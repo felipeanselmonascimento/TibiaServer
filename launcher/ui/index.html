@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TibiaServer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #e8e2d0;
+    background:
+      radial-gradient(1200px 500px at 20% -10%, rgba(120, 90, 40, .35), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, rgba(40, 70, 120, .30), transparent 60%),
+      linear-gradient(160deg, #14100b 0%, #1b150d 55%, #10131a 100%);
+    display: flex; height: 100%;
+  }
+  .news {
+    flex: 1; padding: 34px 30px; overflow-y: auto;
+    border-right: 1px solid rgba(255, 255, 255, .07);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; margin-bottom: 26px; }
+  .brand h1 {
+    font-size: 30px; letter-spacing: 2px; font-weight: 800;
+    background: linear-gradient(180deg, #ffe9b0, #c8952d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .brand span { font-size: 12px; color: #8d8571; letter-spacing: 3px; text-transform: uppercase; }
+  .card {
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
+  }
+  .card h3 { font-size: 14px; color: #ffd97a; margin-bottom: 8px; }
+  .card p { font-size: 13px; line-height: 1.55; color: #cfc8b4; }
+  .login {
+    width: 340px; padding: 44px 34px; display: flex; flex-direction: column; gap: 12px;
+    background: rgba(0, 0, 0, .30);
+  }
+  .login h2 { font-size: 15px; font-weight: 600; color: #d9d2bd; margin-bottom: 6px; }
+  label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #8d8571; }
+  input {
+    width: 100%; padding: 11px 12px; font-size: 14px; color: #efe9d8;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12); border-radius: 7px; outline: none;
+    transition: border-color .15s;
+  }
+  input:focus { border-color: #c8952d; }
+  #play {
+    margin-top: 14px; padding: 13px; font-size: 15px; font-weight: 700; letter-spacing: 2px;
+    color: #241a08; background: linear-gradient(180deg, #ffd97a, #c8952d);
+    border: 0; border-radius: 8px; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(200, 149, 45, .35);
+    transition: transform .1s, filter .15s;
+  }
+  #play:hover { filter: brightness(1.08); }
+  #play:active { transform: translateY(1px); }
+  #play:disabled { filter: grayscale(.7) brightness(.8); cursor: wait; }
+  #error {
+    min-height: 34px; font-size: 12.5px; line-height: 1.4; color: #ff9d8a; padding-top: 4px;
+  }
+  .foot { margin-top: auto; font-size: 11px; color: #6e6753; }
+</style>
+</head>
+<body>
+  <section class="news">
+    <div class="brand"><h1>TibiaServer</h1><span>launcher</span></div>
+    <div class="card">
+      <h3>Bem-vindo!</h3>
+      <p>Servidor em desenvolvimento — Canary 3.6.1, client 15.25. Crie sua conta pelo site e boa jogatina!</p>
+    </div>
+    <div class="card">
+      <h3>Novidades</h3>
+      <p>Em breve as notícias do servidor vão aparecer aqui, direto do site.</p>
+    </div>
+  </section>
+
+  <aside class="login">
+    <h2>Entrar no jogo</h2>
+    <label for="email">Email</label>
+    <input id="email" type="text" autocomplete="username" spellcheck="false">
+    <label for="password">Senha</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="play">JOGAR</button>
+    <div id="error"></div>
+    <div class="foot">TibiaServer Launcher v0.1</div>
+  </aside>
+
+<script>
+  const invoke = window.__TAURI__.core.invoke;
+  const $ = (id) => document.getElementById(id);
+
+  async function play() {
+    const btn = $("play"), err = $("error");
+    err.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "CONECTANDO...";
+    try {
+      await invoke("login_and_play", {
+        email: $("email").value.trim(),
+        password: $("password").value,
+      });
+      btn.textContent = "ABRINDO O JOGO...";
+      setTimeout(() => invoke("quit"), 1500);
+    } catch (e) {
+      err.textContent = String(e);
+      btn.disabled = false;
+      btn.textContent = "JOGAR";
+    }
+  }
+
+  $("play").addEventListener("click", play);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !$("play").disabled) play();
+  });
+  $("email").focus();
+</script>
+</body>
+</html>

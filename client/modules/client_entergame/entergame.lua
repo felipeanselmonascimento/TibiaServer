@@ -297,9 +297,37 @@ function EnterGame.init()
         onGameEnd = EnterGame.showPanels
     })
 
-    if g_app.isRunning() and not g_game.isOnline() then
+    if EnterGame.isLauncherMode() then
+        enterGame:hide()
+        -- defer: init() still runs during module load; wait for the remaining
+        -- modules (game_things, serverlist, characterlist) before logging in
+        scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
+    elseif g_app.isRunning() and not g_game.isOnline() then
         enterGame:show()
     end
+end
+
+-- Launcher mode: the TibiaServer launcher validates the account and passes the
+-- credentials via environment variables, so the in-client login screen is
+-- skipped entirely (RubinOT-style). Without the variables the regular login
+-- screen keeps working as a fallback for development.
+function EnterGame.isLauncherMode()
+    local email = os.getenv('TIBIASERVER_EMAIL')
+    return email ~= nil and #email > 0
+end
+
+function EnterGame.scheduleLauncherLogin()
+    enterGame:hide()
+    if not (modules.game_things and modules.game_things.isLoaded()) then
+        scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
+        return
+    end
+    -- set the text fields directly: setAccountName() also toggles the
+    -- remember-email checkbox, whose handler depends on the serverlist
+    -- module that may not be loaded in launcher mode
+    enterGame:getChildById('accountNameTextEdit'):setText(os.getenv('TIBIASERVER_EMAIL'))
+    enterGame:getChildById('accountPasswordTextEdit'):setText(os.getenv('TIBIASERVER_PASSWORD') or '')
+    EnterGame.doLogin()
 end
 
 function EnterGame.hidePanels()
@@ -680,8 +708,11 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
     math.randomseed(os.time())
     G.requestId = math.random(1)
 
-    local http = LoginHttp.create()
-    http:httpLogin(host, path, G.port, G.account, G.password, G.requestId, httpLogin, G.authenticatorToken)
+    -- keep a strong reference: a plain local would be garbage-collected while
+    -- the async login runs, destroying the C++ object before its callbacks
+    -- fire (loginSuccess would then receive empty session/worlds/characters)
+    G.loginHttp = LoginHttp.create()
+    G.loginHttp:httpLogin(host, path, G.port, G.account, G.password, G.requestId, httpLogin, G.authenticatorToken)
 end
 
 function printTable(t)
