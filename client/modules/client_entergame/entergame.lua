@@ -178,9 +178,14 @@ function EnterGame.init()
     enterGame = g_ui.displayUI('entergame')
 
     -- launcher mode: never let the login window become visible, not even for
-    -- a single frame while the remaining modules load
+    -- a single frame while the remaining modules load; show the branded
+    -- loading screen instead until the game world appears
     if EnterGame.isLauncherMode() then
         enterGame:hide()
+        EnterGame.showLauncherLoading()
+        connect(g_game, {
+            onGameStart = EnterGame.destroyLauncherLoading
+        })
     end
     Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
     Keybind.bind("Misc.", "Change Character", {
@@ -331,15 +336,54 @@ function EnterGame.isLauncherMode()
     return email ~= nil and #email > 0
 end
 
+local launcherLoadingWindow = nil
+local launcherLoadingEvent = nil
+
+function EnterGame.destroyLauncherLoading()
+    if launcherLoadingEvent then
+        removeEvent(launcherLoadingEvent)
+        launcherLoadingEvent = nil
+    end
+    if launcherLoadingWindow then
+        launcherLoadingWindow:destroy()
+        launcherLoadingWindow = nil
+    end
+end
+
+function EnterGame.showLauncherLoading()
+    if launcherLoadingWindow then
+        launcherLoadingWindow:raise()
+        return
+    end
+
+    launcherLoadingWindow = g_ui.displayUI('launcherloading')
+    launcherLoadingWindow:raise()
+
+    local dots = 0
+    local function animate()
+        if not launcherLoadingWindow then
+            return
+        end
+        dots = (dots % 3) + 1
+        local statusLabel = launcherLoadingWindow:getChildById('statusLabel')
+        if statusLabel then
+            statusLabel:setText(tr('Entrando no jogo') .. string.rep('.', dots))
+        end
+        launcherLoadingEvent = scheduleEvent(animate, 400)
+    end
+    animate()
+end
+
 function EnterGame.scheduleLauncherLogin()
     enterGame:hide()
 
     -- keep the whole pre-game UI (background art, top/bottom menus) hidden
-    -- so the window stays clean until the game world appears
+    -- so only the loading screen shows until the game world appears
     if modules.client_background then
         modules.client_background.hide()
     end
     EnterGame.hidePanels()
+    EnterGame.showLauncherLoading()
 
     if not (modules.game_things and modules.game_things.isLoaded()) then
         scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
@@ -607,6 +651,7 @@ function EnterGame.show()
     -- launcher-mode fallback (e.g. login failure): restore the pre-game UI
     -- that scheduleLauncherLogin kept hidden
     if EnterGame.isLauncherMode() then
+        EnterGame.destroyLauncherLoading()
         if modules.client_background then
             modules.client_background.show()
         end
