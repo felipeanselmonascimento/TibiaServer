@@ -1,2 +1,5 @@
 # Rust / Tauri
 launcher/src-tauri/target/
+
+# backups gerados pelo pipeline de outfits
+tools/outfits/backup/
