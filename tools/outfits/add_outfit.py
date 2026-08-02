@@ -1,18 +1,23 @@
 """
-Instala um outfit customizado completo (4 direções, animação de caminhada,
-addons e cores tingíveis) nos assets do client 15.25 e no appearances.dat do
-servidor Canary.
+Instala os outfits customizados da lista OUTFITS (4 direções, animação de
+caminhada, addons e cores tingíveis) nos assets do client 15.25 e no
+appearances.dat do servidor Canary.
 
     python tools/outfits/add_outfit.py
+
+Instala SEMPRE a lista inteira, a partir dos backups — para acrescentar um
+outfit, junte a entrada em OUTFITS e rode de novo (é idempotente). Os sprites
+de um outfit novo saem do fetch_rubinot.py.
 
 Fonte dos sprites: tools/outfits/source/<outfit>/{base,template}/
     base/     -> camada 0, a arte
     template/ -> camada 1, máscara de cor
                  (amarelo = cabeça | vermelho = corpo | verde = pernas | azul = pés)
-    nomes: <outfit>_a<addon>_d<direcao>_f<frame>.png
+    nomes: <outfit>_z<z>_a<addon>_d<direcao>_f<frame>.png
+           z       0 = a pé, 1 = montado
            addon   0..2  (corpo base, addon 1, addon 2)
            direcao 1..4  (Norte, Leste, Sul, Oeste — a ordem do Tibia)
-           frame   idle | 0..7
+           frame   idle0..idle7 | 0..7
 
 Depois de rodar:
     1. adicionar as entradas em server/data/XML/outfits.xml
@@ -34,13 +39,13 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
+
+from PIL import Image
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(REPO, "tools", "outfits")
 SOURCE = os.path.join(HERE, "source")
 BACKUP = os.path.join(HERE, "backup")
-BUILD_SHEETS_PS1 = os.path.join(HERE, "build_sheets.ps1")
 
 THINGS = os.path.join(REPO, "client", "data", "things", "1525")
 CATALOG = os.path.join(THINGS, "catalog-content.json")
@@ -54,17 +59,42 @@ SHEET_SIZE = 384
 CELL = 64                                     # spritetype 3 = 64x64
 SLOTS = (SHEET_SIZE // CELL) ** 2             # 36 sprites por sheet
 SPRITE_TYPE = 3
+# marcadores de região da camada 1 (o client casa por igualdade exata)
+MASK_COLORS = {(255, 255, 0), (255, 0, 0), (0, 255, 0), (0, 0, 255)}
 
 # estrutura de um outfit do Tibia
 DIRECTIONS = 4        # pattern_width  (Norte, Leste, Sul, Oeste)
 ADDONS = 3            # pattern_height (base, addon 1, addon 2)
-DEPTH = 1             # pattern_depth  (montaria — não usado aqui)
+DEPTH = 2             # pattern_depth  (z=0 a pé, z=1 montado). O Canary SÓ deixa
+                      # montar se o appearance tiver pattern_depth > 1 nos dois
+                      # frame groups (Game::outfitAppearanceSupportsMount) — com
+                      # 1, montar responde "Not possible", trocar de outfit zera
+                      # a montaria e a janela de outfit nem oferece a opção.
 LAYERS = 2            # arte + máscara de cor
 WALK_FRAMES = 8
+IDLE_FRAMES = 8       # o grupo parado também anima: é o que faz o efeito do
+                      # outfit (fogo, fumaça) continuar vivo com o personagem
+                      # parado. Com 1 fase só, o efeito congela. 236 outfits
+                      # oficiais do 15.25 fazem igual.
+
+# Duração de cada fase, em ms — os dois grupos NÃO usam o mesmo valor. Medido
+# nos assets oficiais do 15.25: caminhada 300 (10.210 fases contra 100 em 100ms)
+# e parado 100 (1.840 fases contra 123 em 300ms). Pôr 300 no idle deixa o ciclo
+# de 8 quadros em 2,4 s, que se vê na tela como efeito lento demais.
+IDLE_PHASE_MS = 100
+WALK_PHASE_MS = 300
 
 # --- o que instalar -------------------------------------------------------
-OUTFIT_NAME = "draconic"
-LOOKTYPES = {"male": 2608, "female": 2609}    # ids livres (assets oficiais vão até 1949)
+# Um outfit = 768 sprites (22 sheets) + dois looktypes. Por convenção o
+# looktype é o próprio id do outfit no RubinOT (ver rubinot_outfits.json): os
+# assets oficiais do 15.25 vão até 1949, então de 2000 pra cima é tudo nosso.
+# Os sprites são alocados em sequência, na ordem desta lista — mexer na ordem
+# reescreve os ids de quem vem depois (inofensivo, o script reinstala tudo).
+OUTFITS = [
+    {"name": "draconic", "male": 2608, "female": 2609},
+    {"name": "abyssal_archmage", "male": 2516, "female": 2524},
+    {"name": "special_hunter_energy", "male": 2628, "female": 2629},
+]
 FIRST_SPRITE_ID = 289768                      # primeiro id livre depois dos assets 15.25
 
 
@@ -128,64 +158,93 @@ def sprite_order():
 
     Ou seja, o laço mais externo é a fase e o mais interno é a camada. Emitir
     fora dessa ordem faz o outfit renderizar o sprite errado (ou sumir) ao virar.
-    Devolve [(frame, addon, direcao, layer), ...] — IDLE primeiro, depois MOVING.
+    Devolve [(frame, z, addon, direcao, layer), ...] — IDLE primeiro, depois MOVING.
     """
     out = []
-    for frames in (["idle"], [str(f) for f in range(WALK_FRAMES)]):
+    for frames in ([f"idle{f}" for f in range(IDLE_FRAMES)],
+                   [str(f) for f in range(WALK_FRAMES)]):
         for frame in frames:
-            for _z in range(DEPTH):
+            for z in range(DEPTH):
                 for addon in range(ADDONS):
                     for direction in range(DIRECTIONS):
                         for layer in range(LAYERS):
-                            out.append((frame, addon, direction, layer))
+                            out.append((frame, z, addon, direction, layer))
     return out
 
 
-def png_path(frame, addon, direction, layer):
+def png_path(outfit, frame, z, addon, direction, layer):
     folder = "base" if layer == 0 else "template"
-    name = f"{OUTFIT_NAME}_a{addon}_d{direction + 1}_f{frame}.png"
-    return os.path.join(SOURCE, OUTFIT_NAME, folder, name)
+    name = f"{outfit}_z{z}_a{addon}_d{direction + 1}_f{frame}.png"
+    return os.path.join(SOURCE, outfit, folder, name)
 
 
-def build_sheets(order, workdir):
-    """Gera os BMPs 384x384 via System.Drawing e devolve os caminhos."""
-    manifest = {"sheetSize": SHEET_SIZE, "cell": CELL, "sprites": []}
-    for index, key in enumerate(order):
-        path = png_path(*key)
-        if not os.path.exists(path):
-            sys.exit(f"sprite faltando: {path}")
-        manifest["sprites"].append({
-            "sheet": index // SLOTS,
-            "slot": index % SLOTS,
-            "png": path,
-        })
+def downscale_mask(image, size):
+    """Reduz a máscara decidindo cada pixel por MAIORIA do bloco de origem.
 
-    manifest_path = os.path.join(workdir, "manifest.json")
-    with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f)
-
-    res = subprocess.run(
-        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-         "-File", BUILD_SHEETS_PS1, "-Manifest", manifest_path, "-OutDir", workdir],
-        capture_output=True, text=True,
-    )
-    if res.returncode != 0:
-        sys.exit("falha ao montar os sheets:\n" + res.stdout + res.stderr)
-    print(res.stdout.strip())
-
-    count = (len(order) + SLOTS - 1) // SLOTS
-    return [os.path.join(workdir, f"sheet_{i}.bmp") for i in range(count)]
-
-
-def to_cip_bmp(gdi_bmp_path, header):
+    Não dá para interpolar (o client casa a cor do marcador por igualdade
+    exata), e pegar um pixel só do bloco — vizinho-mais-próximo — descarta
+    marcação e deixa parte da arte sem tingir. A moda do bloco preserva a cor
+    exata e mantém a cobertura.
     """
-    Converte o BMP do System.Drawing (BITMAPINFOHEADER, BI_RGB) para o layout
-    que o client espera (mesmo cabeçalho dos sheets oficiais: BITMAPV4, BI_BITFIELDS).
-    Os pixels já vêm no formato certo (BGRA bottom-up), só o cabeçalho muda.
+    src = image.load()
+    block = image.width // size
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    dst = out.load()
+    for y in range(size):
+        for x in range(size):
+            votes = {}
+            for by in range(block):
+                for bx in range(block):
+                    p = src[x * block + bx, y * block + by]
+                    if p[3] and p[:3] in MASK_COLORS:
+                        votes[p[:3]] = votes.get(p[:3], 0) + 1
+            if votes:
+                dst[x, y] = max(votes.items(), key=lambda kv: kv[1])[0] + (255,)
+    return out
+
+
+def build_sheets(outfit, order):
+    """Monta os sheets 384x384 (imagens RGBA) a partir dos PNG de origem.
+
+    A CAMADA DE MÁSCARA É REDUZIDA POR MAIORIA DO BLOCO (downscale_mask):
+    o client compara a cor do pixel com o marcador por igualdade exata
+    (Image::overwriteMask, framework/graphics/image.cpp), então qualquer
+    interpolação que misture amarelo com vermelho gera uma cor que não é
+    marcador nenhum — e aquele pixel simplesmente não é tingido. Sintoma:
+    outfit pintado em manchas, reagindo pouco à troca de cor.
     """
-    data = open(gdi_bmp_path, "rb").read()
-    offbits = struct.unpack("<I", data[10:14])[0]
-    pixels = data[offbits:]
+    sheets = []
+    columns = SHEET_SIZE // CELL
+    for start in range(0, len(order), SLOTS):
+        sheet = Image.new("RGBA", (SHEET_SIZE, SHEET_SIZE), (0, 0, 0, 0))
+        for slot, key in enumerate(order[start:start + SLOTS]):
+            path = png_path(outfit, *key)
+            if not os.path.exists(path):
+                sys.exit(f"sprite faltando: {path}")
+            is_mask = key[4] == 1
+            src = Image.open(path).convert("RGBA")
+            cell = (downscale_mask(src, CELL) if is_mask
+                    else src.resize((CELL, CELL), Image.BICUBIC))
+            if is_mask:
+                bad = {p[:3] for p in cell.getdata() if p[3] and p[:3] not in MASK_COLORS}
+                if bad:
+                    sys.exit(f"máscara com cor que não é marcador em {path}: "
+                             f"{sorted(bad)[:5]} — o client não tinge esses pixels")
+            sheet.paste(cell, ((slot % columns) * CELL, (slot // columns) * CELL))
+        sheets.append(sheet)
+    return sheets
+
+
+def to_cip_bmp(sheet, header):
+    """Sheet RGBA -> BMP com o cabeçalho dos sheets oficiais (BITMAPV4).
+    Pixels bottom-up em BGRA; totalmente transparente vira magenta, que é a
+    convenção que o loader do client reconhece como vazio."""
+    flipped = sheet.transpose(Image.FLIP_TOP_BOTTOM)
+    alpha = flipped.getchannel("A")
+    magenta = Image.new("RGBA", flipped.size, (255, 0, 255, 0))
+    flipped = Image.composite(flipped, magenta, alpha.point(lambda v: 255 if v else 0))
+    r, g, b, a = flipped.split()
+    pixels = Image.merge("RGBA", (b, g, r, a)).tobytes()
     expected = SHEET_SIZE * SHEET_SIZE * 4
     if len(pixels) != expected:
         raise ValueError(f"tamanho de pixels inesperado: {len(pixels)} != {expected}")
@@ -193,11 +252,11 @@ def to_cip_bmp(gdi_bmp_path, header):
 
 
 # ---------------------------------------------------------------- protobuf
-def frame_group(name, group_id, sprite_ids, phases):
+def frame_group(name, group_id, sprite_ids, phases, duration):
     phase_block = ""
     if phases > 1:
         phase_lines = "".join(
-            "        sprite_phase { duration_min: 300 duration_max: 300 }\n"
+            f"        sprite_phase {{ duration_min: {duration} duration_max: {duration} }}\n"
             for _ in range(phases)
         )
         phase_block = (
@@ -231,8 +290,10 @@ def frame_group(name, group_id, sprite_ids, phases):
 def outfit_block(look_type, idle_ids, moving_ids):
     return (
         f"outfit {{\n  id: {look_type}\n"
-        + frame_group("FIXED_FRAME_GROUP_OUTFIT_IDLE", 0, idle_ids, 1)
-        + frame_group("FIXED_FRAME_GROUP_OUTFIT_MOVING", 1, moving_ids, WALK_FRAMES)
+        + frame_group("FIXED_FRAME_GROUP_OUTFIT_IDLE", 0, idle_ids,
+                      IDLE_FRAMES, IDLE_PHASE_MS)
+        + frame_group("FIXED_FRAME_GROUP_OUTFIT_MOVING", 1, moving_ids,
+                      WALK_FRAMES, WALK_PHASE_MS)
         + "  flags {\n  }\n}\n"
     )
 
@@ -260,9 +321,12 @@ def main():
 
     client_dat = find_client_appearances()
     order = sprite_order()
-    idle_count = ADDONS * DIRECTIONS * LAYERS * DEPTH
-    print(f"outfit '{OUTFIT_NAME}': {len(order)} sprites "
-          f"({idle_count} idle + {len(order) - idle_count} caminhada)")
+    idle_count = ADDONS * DIRECTIONS * LAYERS * DEPTH * IDLE_FRAMES
+    # cada outfit reserva sheets inteiros, senão o próximo começaria no meio de um
+    stride = -(-len(order) // SLOTS) * SLOTS
+    print(f"{len(OUTFITS)} outfit(s), {len(order)} sprites cada "
+          f"({idle_count} idle + {len(order) - idle_count} caminhada): "
+          + ", ".join(o["name"] for o in OUTFITS))
 
     print("backups:")
     backup(client_dat, "client-appearances.dat")
@@ -275,45 +339,51 @@ def main():
     template = decompress_sheet(open(os.path.join(THINGS, template_name), "rb").read())
     header = template[:struct.unpack("<I", template[10:14])[0]]
 
-    with tempfile.TemporaryDirectory() as workdir:
-        bmp_paths = build_sheets(order, workdir)
+    catalog = json.load(open(CATALOG, encoding="utf-8"))
+    # remove qualquer instalação anterior: a faixa acima de FIRST_SPRITE_ID é toda nossa
+    for entry in [e for e in catalog if e.get("firstspriteid", -1) >= FIRST_SPRITE_ID]:
+        stale = os.path.join(THINGS, entry["file"])
+        if os.path.exists(stale):
+            os.remove(stale)
+        catalog.remove(entry)
 
-        catalog = json.load(open(CATALOG, encoding="utf-8"))
-        # remove instalações anteriores deste outfit
-        our_ids = range(FIRST_SPRITE_ID, FIRST_SPRITE_ID + len(bmp_paths) * SLOTS)
-        for entry in [e for e in catalog if e.get("firstspriteid") in our_ids]:
-            stale = os.path.join(THINGS, entry["file"])
-            if os.path.exists(stale):
-                os.remove(stale)
-            catalog.remove(entry)
+    text = ""
+    installed = []
+    for n, outfit in enumerate(OUTFITS):
+        name = outfit["name"]
+        first_id = FIRST_SPRITE_ID + n * stride
+        print(f"\n{name}: sprites {first_id}-{first_id + len(order) - 1}")
 
-        for i, bmp_path in enumerate(bmp_paths):
-            bmp = to_cip_bmp(bmp_path, header)
+        for i, sheet_image in enumerate(build_sheets(name, order)):
+            bmp = to_cip_bmp(sheet_image, header)
             container = compress_sheet(bmp)
             if decompress_sheet(container) != bmp:
                 sys.exit("roundtrip do sheet falhou")
-            name = f"sprites-{hashlib.sha256(container).hexdigest()}.bmp.lzma"
-            with open(os.path.join(THINGS, name), "wb") as f:
+            sheet_name = f"sprites-{hashlib.sha256(container).hexdigest()}.bmp.lzma"
+            with open(os.path.join(THINGS, sheet_name), "wb") as f:
                 f.write(container)
-            first = FIRST_SPRITE_ID + i * SLOTS
+            first = first_id + i * SLOTS
             catalog.append({
                 "type": "sprite",
-                "file": name,
+                "file": sheet_name,
                 "spritetype": SPRITE_TYPE,
                 "firstspriteid": first,
                 "lastspriteid": first + SLOTS - 1,
                 "area": 0,
             })
-            print(f"  sheet {i}: {name} ({len(container)} bytes) ids {first}-{first + SLOTS - 1}")
+            print(f"  sheet {i}: {sheet_name} ({len(container)} bytes) "
+                  f"ids {first}-{first + SLOTS - 1}")
+
+        # sprite_ids na ordem de emissão; idle vem antes do walking
+        ids = [first_id + i for i in range(len(order))]
+        idle_ids, moving_ids = ids[:idle_count], ids[idle_count:]
+        for sex in ("male", "female"):
+            text += outfit_block(outfit[sex], idle_ids, moving_ids)
+        installed.append((name, outfit["male"], outfit["female"],
+                          first_id, first_id + len(order) - 1))
 
     json.dump(catalog, open(CATALOG, "w", encoding="utf-8"), indent=2)
-    print("catalog atualizado")
-
-    # sprite_ids na ordem de emissão; idle vem antes do walking
-    ids = [FIRST_SPRITE_ID + i for i in range(len(order))]
-    idle_ids, moving_ids = ids[:idle_count], ids[idle_count:]
-
-    text = "".join(outfit_block(lt, idle_ids, moving_ids) for lt in LOOKTYPES.values())
+    print("\ncatalog atualizado")
     enc = subprocess.run(
         [PROTOC, f"--proto_path={PROTO_DIR}",
          "--encode=Canary.protobuf.appearances.Appearances", "appearances.proto"],
@@ -329,8 +399,10 @@ def main():
             f.write(original + blob)
         print(f"{label}: appearances.dat = {os.path.getsize(path)} bytes (+{len(blob)})")
 
-    print("\nlooktypes:", ", ".join(f"{k}={v}" for k, v in LOOKTYPES.items()))
-    print("Próximos passos: outfits.xml + docker cp + docker restart (ver docstring).")
+    print("\ninstalado:")
+    for name, male, female, first, last in installed:
+        print(f"  {name:20s} male={male} female={female}  sprites {first}-{last}")
+    print("\nPróximos passos: outfits.xml + docker cp + docker restart (ver docstring).")
 
 
 if __name__ == "__main__":

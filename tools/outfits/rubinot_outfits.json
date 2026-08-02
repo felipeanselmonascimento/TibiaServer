@@ -1,0 +1,407 @@
+[
+ {
+  "name": "Demonic Kid",
+  "male": 2502,
+  "female": 2501
+ },
+ {
+  "name": "Gladiator",
+  "male": 2504,
+  "female": 2503
+ },
+ {
+  "name": "King",
+  "male": 2506,
+  "female": 2505
+ },
+ {
+  "name": "Dukoth's Physique",
+  "male": 2512,
+  "female": 2538
+ },
+ {
+  "name": "Abyssal Archmage",
+  "male": 2516,
+  "female": 2524
+ },
+ {
+  "name": "Nightshade Shaman",
+  "male": 2517,
+  "female": 2522
+ },
+ {
+  "name": "Darkness Sentinel",
+  "male": 2518,
+  "female": 2523
+ },
+ {
+  "name": "Darklight Guardian (Axe)",
+  "male": 2519,
+  "female": 2525
+ },
+ {
+  "name": "Darklight Guardian (Club)",
+  "male": 2520,
+  "female": 2526
+ },
+ {
+  "name": "Darklight Guardian (Sword)",
+  "male": 2521,
+  "female": 2527
+ },
+ {
+  "name": "Buozzi",
+  "male": 2536,
+  "female": 2537
+ },
+ {
+  "name": "Nordic Santa",
+  "male": 2555,
+  "female": 2556
+ },
+ {
+  "name": "Brino's Magician",
+  "male": 2557,
+  "female": 2557
+ },
+ {
+  "name": "Flame Reaper",
+  "male": 2560,
+  "female": 2561
+ },
+ {
+  "name": "Special Citizen",
+  "male": 2564,
+  "female": 2565
+ },
+ {
+  "name": "Special Citizen Death",
+  "male": 2566,
+  "female": 2567
+ },
+ {
+  "name": "Special Citizen Energy",
+  "male": 2568,
+  "female": 2569
+ },
+ {
+  "name": "Special Citizen Holy",
+  "male": 2570,
+  "female": 2571
+ },
+ {
+  "name": "Special Citizen Ice",
+  "male": 2572,
+  "female": 2573
+ },
+ {
+  "name": "Special Citizen Earth",
+  "male": 2574,
+  "female": 2575
+ },
+ {
+  "name": "Special Citizen Fire",
+  "male": 2576,
+  "female": 2577
+ },
+ {
+  "name": "Special Warrior",
+  "male": 2578,
+  "female": 2579
+ },
+ {
+  "name": "Special Warrior Death",
+  "male": 2580,
+  "female": 2581
+ },
+ {
+  "name": "Special Warrior Energy",
+  "male": 2582,
+  "female": 2583
+ },
+ {
+  "name": "Special Warrior Holy",
+  "male": 2584,
+  "female": 2585
+ },
+ {
+  "name": "Special Warrior Ice",
+  "male": 2586,
+  "female": 2587
+ },
+ {
+  "name": "Special Warrior Earth",
+  "male": 2588,
+  "female": 2589
+ },
+ {
+  "name": "Special Warrior Fire",
+  "male": 2590,
+  "female": 2591
+ },
+ {
+  "name": "Draconic",
+  "male": 2608,
+  "female": 2609
+ },
+ {
+  "name": "Special Wizard",
+  "male": 2610,
+  "female": 2611
+ },
+ {
+  "name": "Special Wizard Death",
+  "male": 2612,
+  "female": 2613
+ },
+ {
+  "name": "Special Wizard Energy",
+  "male": 2614,
+  "female": 2615
+ },
+ {
+  "name": "Special Wizard Holy",
+  "male": 2616,
+  "female": 2617
+ },
+ {
+  "name": "Special Wizard Ice",
+  "male": 2618,
+  "female": 2619
+ },
+ {
+  "name": "Special Wizard Earth",
+  "male": 2620,
+  "female": 2621
+ },
+ {
+  "name": "Special Wizard Fire",
+  "male": 2622,
+  "female": 2623
+ },
+ {
+  "name": "Special Hunter",
+  "male": 2624,
+  "female": 2625
+ },
+ {
+  "name": "Special Hunter Death",
+  "male": 2626,
+  "female": 2627
+ },
+ {
+  "name": "Special Hunter Energy",
+  "male": 2628,
+  "female": 2629
+ },
+ {
+  "name": "Special Hunter Holy",
+  "male": 2630,
+  "female": 2631
+ },
+ {
+  "name": "Special Hunter Ice",
+  "male": 2632,
+  "female": 2633
+ },
+ {
+  "name": "Special Hunter Earth",
+  "male": 2634,
+  "female": 2635
+ },
+ {
+  "name": "Special Hunter Fire",
+  "male": 2636,
+  "female": 2637
+ },
+ {
+  "name": "Bloodbreaker",
+  "male": 2638,
+  "female": 2639
+ },
+ {
+  "name": "Saintblade",
+  "male": 2665,
+  "female": 2666
+ },
+ {
+  "name": "Royal Vanguard",
+  "male": 2673,
+  "female": 2674
+ },
+ {
+  "name": "King Highlord",
+  "male": 2675,
+  "female": 2676
+ },
+ {
+  "name": "Special Assassin",
+  "male": 2677,
+  "female": 2678
+ },
+ {
+  "name": "Assassin Death",
+  "male": 2679,
+  "female": 2680
+ },
+ {
+  "name": "Assassin Energy",
+  "male": 2681,
+  "female": 2682
+ },
+ {
+  "name": "Assassin Holy",
+  "male": 2683,
+  "female": 2684
+ },
+ {
+  "name": "Assassin Ice",
+  "male": 2685,
+  "female": 2686
+ },
+ {
+  "name": "Assassin Earth",
+  "male": 2687,
+  "female": 2688
+ },
+ {
+  "name": "Assassin Fire",
+  "male": 2689,
+  "female": 2690
+ },
+ {
+  "name": "Special Barbarian",
+  "male": 2691,
+  "female": 2692
+ },
+ {
+  "name": "Barbarian Death",
+  "male": 2693,
+  "female": 2694
+ },
+ {
+  "name": "Barbarian Energy",
+  "male": 2695,
+  "female": 2696
+ },
+ {
+  "name": "Barbarian Holy",
+  "male": 2697,
+  "female": 2698
+ },
+ {
+  "name": "Barbarian Ice",
+  "male": 2699,
+  "female": 2700
+ },
+ {
+  "name": "Barbarian Earth",
+  "male": 2701,
+  "female": 2702
+ },
+ {
+  "name": "Barbarian Fire",
+  "male": 2703,
+  "female": 2704
+ },
+ {
+  "name": "Eclipse Priest (Paladin)",
+  "male": 2718,
+  "female": 2719
+ },
+ {
+  "name": "Eclipse Priest (Sorcerer/Druid)",
+  "male": 2720,
+  "female": 2721
+ },
+ {
+  "name": "Eclipse Priest (Knight)",
+  "male": 2722,
+  "female": 2723
+ },
+ {
+  "name": "Eclipse Priest (Monk)",
+  "male": 2724,
+  "female": 2725
+ },
+ {
+  "name": "Special Knight",
+  "male": 2737,
+  "female": 2738
+ },
+ {
+  "name": "Knight Death",
+  "male": 2739,
+  "female": 2740
+ },
+ {
+  "name": "Knight Energy",
+  "male": 2741,
+  "female": 2742
+ },
+ {
+  "name": "Knight Holy",
+  "male": 2743,
+  "female": 2744
+ },
+ {
+  "name": "Knight Ice",
+  "male": 2745,
+  "female": 2746
+ },
+ {
+  "name": "Knight Earth",
+  "male": 2747,
+  "female": 2748
+ },
+ {
+  "name": "Knight Fire",
+  "male": 2749,
+  "female": 2750
+ },
+ {
+  "name": "Special Oriental",
+  "male": 2751,
+  "female": 2752
+ },
+ {
+  "name": "Oriental Death",
+  "male": 2753,
+  "female": 2754
+ },
+ {
+  "name": "Oriental Energy",
+  "male": 2755,
+  "female": 2756
+ },
+ {
+  "name": "Oriental Holy",
+  "male": 2757,
+  "female": 2758
+ },
+ {
+  "name": "Oriental Ice",
+  "male": 2759,
+  "female": 2760
+ },
+ {
+  "name": "Oriental Earth",
+  "male": 2761,
+  "female": 2762
+ },
+ {
+  "name": "Oriental Fire",
+  "male": 2763,
+  "female": 2764
+ },
+ {
+  "name": "Frostbringer",
+  "male": 2604,
+  "female": 2605
+ },
+ {
+  "name": "Flamebringer",
+  "male": 2606,
+  "female": 2607
+ }
+]
