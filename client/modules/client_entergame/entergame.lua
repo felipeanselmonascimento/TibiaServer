@@ -108,6 +108,15 @@ local function onCharacterList(protocol, characters, account, otui)
     end
 
     CharacterList.create(characters, account, otui)
+
+    -- Launcher mode with a chosen character: skip the character list window
+    -- and connect straight to the game world
+    local launcherCharacter = os.getenv('TIBIASERVER_CHARACTER')
+    if EnterGame.isLauncherMode() and launcherCharacter and #launcherCharacter > 0 and
+        CharacterList.loginToCharacter(launcherCharacter) then
+        return
+    end
+
     CharacterList.show()
 
     if motdEnabled then
@@ -353,6 +362,12 @@ function EnterGame.showServerList()
 end
 
 function EnterGame.firstShow()
+    -- launcher mode: the login window must never appear; the auto-login
+    -- triggered from init() is already connecting to the game
+    if EnterGame.isLauncherMode() then
+        return
+    end
+
     EnterGame.show()
 
     local host = g_settings.get('host')

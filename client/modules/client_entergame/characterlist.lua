@@ -408,6 +408,37 @@ local function tryLogin(charInfo, tries)
     removeAutoReconnectEvent()
 end
 
+-- Launcher mode: connect straight to the game world with the given character,
+-- without ever showing the character list window
+function CharacterList.loginToCharacter(name)
+    if not G.characters then
+        return false
+    end
+    for _, character in ipairs(G.characters) do
+        if character.name == name then
+            tryLogin({
+                worldHost = character.worldIp,
+                worldPort = character.worldPort,
+                worldName = character.worldName,
+                characterName = character.name,
+                characterLevel = character.level,
+                main = character.main,
+                dailyreward = character.dailyreward,
+                hidden = character.hidden,
+                outfitid = character.outfitid,
+                headcolor = character.headcolor,
+                torsocolor = character.torsocolor,
+                legscolor = character.legscolor,
+                detailcolor = character.detailcolor,
+                addonsflags = character.addonsflags,
+                characterVocation = character.vocation
+            })
+            return true
+        end
+    end
+    return false
+end
+
 local function updateWait(timeStart, timeEnd)
     if waitingWindow then
         local time = g_clock.seconds()

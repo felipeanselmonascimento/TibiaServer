@@ -37,12 +37,7 @@ fn find_client_exe() -> Option<PathBuf> {
     }
 }
 
-#[tauri::command]
-async fn login_and_play(email: String, password: String) -> Result<String, String> {
-    if email.trim().is_empty() || password.is_empty() {
-        return Err("Preencha email e senha.".into());
-    }
-
+async fn fetch_login(email: &str, password: &str) -> Result<Value, String> {
     let http = reqwest::Client::new();
     let resp = http
         .post(login_url())
@@ -62,6 +57,25 @@ async fn login_and_play(email: String, password: String) -> Result<String, Strin
     if body.get("playdata").is_none() {
         return Err("Resposta inesperada do servidor de login.".into());
     }
+    Ok(body)
+}
+
+/// Valida a conta e devolve a lista de personagens para o launcher exibir.
+#[tauri::command]
+async fn login(email: String, password: String) -> Result<Value, String> {
+    if email.trim().is_empty() || password.is_empty() {
+        return Err("Preencha email e senha.".into());
+    }
+    let body = fetch_login(&email, &password).await?;
+    Ok(body["playdata"]["characters"].clone())
+}
+
+/// Abre o client direto no jogo com o personagem escolhido.
+#[tauri::command]
+async fn play(email: String, password: String, character: String) -> Result<(), String> {
+    if character.trim().is_empty() {
+        return Err("Escolha um personagem.".into());
+    }
 
     let exe = find_client_exe()
         .ok_or("client/otclient.exe não encontrado — compile o client primeiro.")?;
@@ -71,10 +85,11 @@ async fn login_and_play(email: String, password: String) -> Result<String, Strin
         .current_dir(workdir)
         .env("TIBIASERVER_EMAIL", &email)
         .env("TIBIASERVER_PASSWORD", &password)
+        .env("TIBIASERVER_CHARACTER", &character)
         .spawn()
         .map_err(|e| format!("Falha ao abrir o client: {e}"))?;
 
-    Ok("ok".into())
+    Ok(())
 }
 
 #[tauri::command]
@@ -84,7 +99,7 @@ fn quit(app: tauri::AppHandle) {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![login_and_play, quit])
+        .invoke_handler(tauri::generate_handler![login, play, quit])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o launcher");
 }

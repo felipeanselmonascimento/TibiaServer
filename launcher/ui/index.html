@@ -33,11 +33,11 @@
   }
   .card h3 { font-size: 14px; color: #ffd97a; margin-bottom: 8px; }
   .card p { font-size: 13px; line-height: 1.55; color: #cfc8b4; }
-  .login {
-    width: 340px; padding: 44px 34px; display: flex; flex-direction: column; gap: 12px;
+  .side {
+    width: 340px; padding: 40px 30px; display: flex; flex-direction: column; gap: 12px;
     background: rgba(0, 0, 0, .30);
   }
-  .login h2 { font-size: 15px; font-weight: 600; color: #d9d2bd; margin-bottom: 6px; }
+  .side h2 { font-size: 15px; font-weight: 600; color: #d9d2bd; margin-bottom: 4px; }
   label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #8d8571; }
   input {
     width: 100%; padding: 11px 12px; font-size: 14px; color: #efe9d8;
@@ -46,20 +46,42 @@
     transition: border-color .15s;
   }
   input:focus { border-color: #c8952d; }
-  #play {
-    margin-top: 14px; padding: 13px; font-size: 15px; font-weight: 700; letter-spacing: 2px;
+  button.gold {
+    margin-top: 12px; padding: 13px; font-size: 15px; font-weight: 700; letter-spacing: 2px;
     color: #241a08; background: linear-gradient(180deg, #ffd97a, #c8952d);
     border: 0; border-radius: 8px; cursor: pointer;
     box-shadow: 0 4px 18px rgba(200, 149, 45, .35);
     transition: transform .1s, filter .15s;
   }
-  #play:hover { filter: brightness(1.08); }
-  #play:active { transform: translateY(1px); }
-  #play:disabled { filter: grayscale(.7) brightness(.8); cursor: wait; }
-  #error {
-    min-height: 34px; font-size: 12.5px; line-height: 1.4; color: #ff9d8a; padding-top: 4px;
+  button.gold:hover { filter: brightness(1.08); }
+  button.gold:active { transform: translateY(1px); }
+  button.gold:disabled { filter: grayscale(.7) brightness(.8); cursor: wait; }
+  button.ghost {
+    padding: 9px; font-size: 12px; letter-spacing: 1px; color: #8d8571;
+    background: transparent; border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 7px; cursor: pointer;
   }
+  button.ghost:hover { color: #cfc8b4; border-color: rgba(255, 255, 255, .3); }
+  #error { min-height: 30px; font-size: 12.5px; line-height: 1.4; color: #ff9d8a; padding-top: 2px; }
   .foot { margin-top: auto; font-size: 11px; color: #6e6753; }
+  .hidden { display: none !important; }
+
+  /* character selection */
+  #charList {
+    display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+    margin-top: 4px; padding-right: 4px; max-height: 380px;
+  }
+  .char {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-radius: 8px; cursor: pointer;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .09);
+    transition: border-color .12s, background .12s;
+  }
+  .char:hover { border-color: #c8952d; background: rgba(200, 149, 45, .12); }
+  .char .name { font-size: 14px; font-weight: 600; color: #efe9d8; }
+  .char .meta { font-size: 11.5px; color: #8d8571; margin-top: 2px; }
+  .char .go { font-size: 18px; color: #c8952d; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -75,13 +97,24 @@
     </div>
   </section>
 
-  <aside class="login">
-    <h2>Entrar no jogo</h2>
-    <label for="email">Email</label>
-    <input id="email" type="text" autocomplete="username" spellcheck="false">
-    <label for="password">Senha</label>
-    <input id="password" type="password" autocomplete="current-password">
-    <button id="play">JOGAR</button>
+  <aside class="side">
+    <!-- login view -->
+    <div id="loginView" style="display: flex; flex-direction: column; gap: 12px;">
+      <h2>Entrar</h2>
+      <label for="email">Email</label>
+      <input id="email" type="text" autocomplete="username" spellcheck="false">
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password">
+      <button id="loginBtn" class="gold">ENTRAR</button>
+    </div>
+
+    <!-- character selection view -->
+    <div id="charView" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+      <h2>Escolha seu personagem</h2>
+      <div id="charList"></div>
+      <button id="backBtn" class="ghost">← Voltar</button>
+    </div>
+
     <div id="error"></div>
     <div class="foot">TibiaServer Launcher v0.1</div>
   </aside>
@@ -89,29 +122,69 @@
 <script>
   const invoke = window.__TAURI__.core.invoke;
   const $ = (id) => document.getElementById(id);
+  let session = { email: "", password: "" };
 
-  async function play() {
-    const btn = $("play"), err = $("error");
-    err.textContent = "";
-    btn.disabled = true;
-    btn.textContent = "CONECTANDO...";
-    try {
-      await invoke("login_and_play", {
-        email: $("email").value.trim(),
-        password: $("password").value,
-      });
-      btn.textContent = "ABRINDO O JOGO...";
-      setTimeout(() => invoke("quit"), 1500);
-    } catch (e) {
-      err.textContent = String(e);
-      btn.disabled = false;
-      btn.textContent = "JOGAR";
+  function showView(view) {
+    $("loginView").classList.toggle("hidden", view !== "login");
+    $("charView").classList.toggle("hidden", view !== "chars");
+    $("error").textContent = "";
+  }
+
+  function renderCharacters(chars) {
+    const list = $("charList");
+    list.innerHTML = "";
+    if (!Array.isArray(chars) || chars.length === 0) {
+      $("error").textContent = "Nenhum personagem nesta conta. Crie um pelo site.";
+      return;
+    }
+    for (const c of chars) {
+      const el = document.createElement("div");
+      el.className = "char";
+      const voc = c.vocation && c.vocation !== "None" ? c.vocation : "Sem vocação";
+      el.innerHTML = `<div><div class="name"></div><div class="meta"></div></div><div class="go">›</div>`;
+      el.querySelector(".name").textContent = c.name;
+      el.querySelector(".meta").textContent = `Level ${c.level} — ${voc}`;
+      el.addEventListener("click", () => play(c.name, el));
+      list.appendChild(el);
     }
   }
 
-  $("play").addEventListener("click", play);
+  async function doLogin() {
+    const btn = $("loginBtn");
+    $("error").textContent = "";
+    btn.disabled = true;
+    btn.textContent = "CONECTANDO...";
+    try {
+      session.email = $("email").value.trim();
+      session.password = $("password").value;
+      const chars = await invoke("login", { email: session.email, password: session.password });
+      renderCharacters(chars);
+      showView("chars");
+    } catch (e) {
+      $("error").textContent = String(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ENTRAR";
+    }
+  }
+
+  async function play(character, el) {
+    $("error").textContent = "";
+    el.style.pointerEvents = "none";
+    el.querySelector(".meta").textContent = "Abrindo o jogo...";
+    try {
+      await invoke("play", { email: session.email, password: session.password, character });
+      setTimeout(() => invoke("quit"), 1500);
+    } catch (e) {
+      $("error").textContent = String(e);
+      el.style.pointerEvents = "";
+    }
+  }
+
+  $("loginBtn").addEventListener("click", doLogin);
+  $("backBtn").addEventListener("click", () => showView("login"));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !$("play").disabled) play();
+    if (e.key === "Enter" && !$("loginView").classList.contains("hidden") && !$("loginBtn").disabled) doLogin();
   });
   $("email").focus();
 </script>
