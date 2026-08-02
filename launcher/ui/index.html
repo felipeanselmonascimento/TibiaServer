@@ -187,6 +187,23 @@
     if (e.key === "Enter" && !$("loginView").classList.contains("hidden") && !$("loginBtn").disabled) doLogin();
   });
   $("email").focus();
+
+  // reopened by the client after a logout: credentials come via environment,
+  // skip the login form and go straight to character selection
+  (async () => {
+    try {
+      const creds = await invoke("initial_credentials");
+      if (!creds) return;
+      [session.email, session.password] = creds;
+      $("email").value = session.email;
+      $("password").value = session.password;
+      const chars = await invoke("login", { email: session.email, password: session.password });
+      renderCharacters(chars);
+      showView("chars");
+    } catch (e) {
+      // fall back to the login form silently (e.g. server offline)
+    }
+  })();
 </script>
 </body>
 </html>

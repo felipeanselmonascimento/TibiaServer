@@ -191,6 +191,11 @@ function EnterGame.init()
         connect(g_game, {
             onGameStart = EnterGame.destroyLauncherLoading
         })
+        -- logout goes back to the launcher (character selection), not to the
+        -- old in-client login screen
+        connect(g_game, {
+            onGameEnd = EnterGame.returnToLauncher
+        })
     end
     Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
     Keybind.bind("Misc.", "Change Character", {
@@ -361,6 +366,16 @@ function EnterGame.destroyLauncherLoading()
         launcherLoadingWindow:destroy()
         launcherLoadingWindow = nil
     end
+end
+
+-- logout in launcher mode: reopen the launcher (it inherits the session env
+-- vars and goes straight to character selection) and close the client
+function EnterGame.returnToLauncher()
+    local launcherPath = os.getenv('TIBIASERVER_LAUNCHER_PATH')
+    if launcherPath and #launcherPath > 0 then
+        g_platform.spawnProcess(launcherPath, {})
+    end
+    g_app.exit()
 end
 
 -- how long the loading screen still needs to stay up to honor its minimum

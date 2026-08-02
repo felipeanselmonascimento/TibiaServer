@@ -81,15 +81,33 @@ async fn play(email: String, password: String, character: String) -> Result<(), 
         .ok_or("client/otclient.exe não encontrado — compile o client primeiro.")?;
     let workdir = exe.parent().ok_or("Caminho do client inválido.")?.to_path_buf();
 
-    Command::new(&exe)
-        .current_dir(workdir)
+    let mut cmd = Command::new(&exe);
+    cmd.current_dir(workdir)
         .env("TIBIASERVER_EMAIL", &email)
         .env("TIBIASERVER_PASSWORD", &password)
-        .env("TIBIASERVER_CHARACTER", &character)
-        .spawn()
+        .env("TIBIASERVER_CHARACTER", &character);
+
+    // the client uses this to reopen the launcher after a logout
+    if let Ok(launcher) = std::env::current_exe() {
+        cmd.env("TIBIASERVER_LAUNCHER_PATH", launcher);
+    }
+
+    cmd.spawn()
         .map_err(|e| format!("Falha ao abrir o client: {e}"))?;
 
     Ok(())
+}
+
+/// Credenciais herdadas quando o launcher é reaberto pelo client após um
+/// logout — permitem pular a tela de login e ir direto aos personagens.
+#[tauri::command]
+fn initial_credentials() -> Option<(String, String)> {
+    let email = std::env::var("TIBIASERVER_EMAIL").ok()?;
+    let password = std::env::var("TIBIASERVER_PASSWORD").ok()?;
+    if email.is_empty() {
+        return None;
+    }
+    Some((email, password))
 }
 
 #[tauri::command]
@@ -99,7 +117,7 @@ fn quit(app: tauri::AppHandle) {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![login, play, quit])
+        .invoke_handler(tauri::generate_handler![login, play, quit, initial_credentials])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o launcher");
 }
