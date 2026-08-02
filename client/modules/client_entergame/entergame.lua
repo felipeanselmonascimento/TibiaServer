@@ -176,6 +176,12 @@ end
 -- public functions
 function EnterGame.init()
     enterGame = g_ui.displayUI('entergame')
+
+    -- launcher mode: never let the login window become visible, not even for
+    -- a single frame while the remaining modules load
+    if EnterGame.isLauncherMode() then
+        enterGame:hide()
+    end
     Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
     Keybind.bind("Misc.", "Change Character", {
       {
@@ -685,15 +691,18 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
         return
     end
 
-    -- Show connecting message immediately
-    loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
-    connect(loadBox, {
-        onCancel = function(msgbox)
-            loadBox = nil
-            G.requestId = 0
-            EnterGame.show()
-        end
-    })
+    -- Show connecting message immediately (skipped in launcher mode for a
+    -- popup-free direct entry into the game)
+    if not EnterGame.isLauncherMode() then
+        loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
+        connect(loadBox, {
+            onCancel = function(msgbox)
+                loadBox = nil
+                G.requestId = 0
+                EnterGame.show()
+            end
+        })
+    end
 
     local host, path = G.host, "/"
     if G.host:find("https?://") then
@@ -750,16 +759,19 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
     -- Update the existing loadBox message or create new one if it doesn't exist
     if loadBox then
         loadBox:destroy()
+        loadBox = nil
     end
-    loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
+    if not EnterGame.isLauncherMode() then
+        loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
 
-    connect(loadBox, {
-        onCancel = function(msgbox)
-            loadBox = nil
-            G.requestId = 0
-            EnterGame.show()
-        end
-    })
+        connect(loadBox, {
+            onCancel = function(msgbox)
+                loadBox = nil
+                G.requestId = 0
+                EnterGame.show()
+            end
+        })
+    end
 
     if tokenWindow then
         tokenWindow:destroy()

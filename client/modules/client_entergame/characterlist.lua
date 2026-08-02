@@ -393,14 +393,17 @@ local function tryLogin(charInfo, tries)
     g_game.loginWorld(G.account, G.password, charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
                       charInfo.characterName, G.authenticatorToken, G.sessionKey)
 
-    loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
-    connect(loadBox, {
-        onCancel = function()
-            loadBox = nil
-            g_game.cancelLogin()
-            CharacterList.show()
-        end
-    })
+    -- launcher mode: no intermediate popups, the game window opens directly
+    if not (EnterGame and EnterGame.isLauncherMode and EnterGame.isLauncherMode()) then
+        loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
+        connect(loadBox, {
+            onCancel = function()
+                loadBox = nil
+                g_game.cancelLogin()
+                CharacterList.show()
+            end
+        })
+    end
 
     -- save last used character
     g_settings.set('last-used-character', charInfo.characterName)
