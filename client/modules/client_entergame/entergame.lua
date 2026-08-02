@@ -110,10 +110,15 @@ local function onCharacterList(protocol, characters, account, otui)
     CharacterList.create(characters, account, otui)
 
     -- Launcher mode with a chosen character: skip the character list window
-    -- and connect straight to the game world
+    -- and connect straight to the game world. The connection is delayed
+    -- until the loading screen fulfills its minimum display time.
     local launcherCharacter = os.getenv('TIBIASERVER_CHARACTER')
-    if EnterGame.isLauncherMode() and launcherCharacter and #launcherCharacter > 0 and
-        CharacterList.loginToCharacter(launcherCharacter) then
+    if EnterGame.isLauncherMode() and launcherCharacter and #launcherCharacter > 0 then
+        scheduleEvent(function()
+            if not CharacterList.loginToCharacter(launcherCharacter) then
+                EnterGame.show()
+            end
+        end, EnterGame.getLauncherLoadingRemaining())
         return
     end
 
@@ -338,16 +343,35 @@ end
 
 local launcherLoadingWindow = nil
 local launcherLoadingEvent = nil
+local launcherLoadingShownAt = nil
+local launcherLoadingFinishEvent = nil
+local LAUNCHER_LOADING_MIN_MS = 4000 -- minimum visible time of the loading screen
+local LAUNCHER_LOADING_FADE_MS = 400
 
 function EnterGame.destroyLauncherLoading()
     if launcherLoadingEvent then
         removeEvent(launcherLoadingEvent)
         launcherLoadingEvent = nil
     end
+    if launcherLoadingFinishEvent then
+        removeEvent(launcherLoadingFinishEvent)
+        launcherLoadingFinishEvent = nil
+    end
     if launcherLoadingWindow then
         launcherLoadingWindow:destroy()
         launcherLoadingWindow = nil
     end
+end
+
+-- how long the loading screen still needs to stay up to honor its minimum
+-- display time (the world connection is delayed by this amount, so the
+-- loading screen is always the thing on screen while it waits)
+function EnterGame.getLauncherLoadingRemaining()
+    if not launcherLoadingWindow or not launcherLoadingShownAt then
+        return 0
+    end
+    local elapsed = g_clock.millis() - launcherLoadingShownAt
+    return math.max(0, LAUNCHER_LOADING_MIN_MS - elapsed)
 end
 
 function EnterGame.showLauncherLoading()
@@ -358,18 +382,22 @@ function EnterGame.showLauncherLoading()
 
     launcherLoadingWindow = g_ui.displayUI('launcherloading')
     launcherLoadingWindow:raise()
+    launcherLoadingShownAt = g_clock.millis()
 
     local dots = 0
     local function animate()
         if not launcherLoadingWindow then
             return
         end
+        -- keep the overlay above everything (the game interface raises its
+        -- own root panel when the world starts)
+        launcherLoadingWindow:raise()
         dots = (dots % 3) + 1
         local statusLabel = launcherLoadingWindow:getChildById('statusLabel')
         if statusLabel then
             statusLabel:setText(tr('Entrando no jogo') .. string.rep('.', dots))
         end
-        launcherLoadingEvent = scheduleEvent(animate, 400)
+        launcherLoadingEvent = scheduleEvent(animate, 200)
     end
     animate()
 end
