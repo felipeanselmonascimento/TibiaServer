@@ -333,6 +333,14 @@ end
 
 function EnterGame.scheduleLauncherLogin()
     enterGame:hide()
+
+    -- keep the whole pre-game UI (background art, top/bottom menus) hidden
+    -- so the window stays clean until the game world appears
+    if modules.client_background then
+        modules.client_background.hide()
+    end
+    EnterGame.hidePanels()
+
     if not (modules.game_things and modules.game_things.isLoaded()) then
         scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
         return
@@ -594,6 +602,15 @@ function EnterGame.show()
 
     if loadBox then
         return
+    end
+
+    -- launcher-mode fallback (e.g. login failure): restore the pre-game UI
+    -- that scheduleLauncherLogin kept hidden
+    if EnterGame.isLauncherMode() then
+        if modules.client_background then
+            modules.client_background.show()
+        end
+        EnterGame.showPanels()
     end
 
     enterGame:show()
