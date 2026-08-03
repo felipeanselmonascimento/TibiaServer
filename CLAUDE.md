@@ -116,6 +116,60 @@ Armadilhas, todas custaram uma rodada de tentativa e erro:
 própria cópia; sem isso o login loga `An unregistered creature looktype ... was blocked` e o
 personagem fica invisível.
 
+## Medir a UI do cliente oficial (`tools/qv4dump.py`)
+
+Quando a pergunta for "como é isso no Tibia oficial?", a resposta sai do binário deles, não de
+foto. O cliente oficial **não é protegido** (o do RubinOT é: VMProtect + driver de anti-cheat,
+não mexer). Dois acervos:
+
+- `C:\Users\felip\AppData\Local\Tibia\packages\Tibia\bin\client.exe` — a UI é QML **compilado**
+  (unidades `qv4cdata`): 397 unidades, Qt 6.9.3.
+- `C:\Users\felip\Desktop\Tibia-Global-UI\` — os 1063 arquivos do `graphics_resources.rcc` já
+  extraídos (544 imagens). O `.rcc` **não** tem `.qml` em texto: só o compilado serve.
+
+```powershell
+python tools\qv4dump.py <client.exe>                        # resumo das unidades
+python tools\qv4dump.py <client.exe> --grep "Height|Margin" # strings que casam
+python tools\qv4dump.py <client.exe> --unit StatusBar       # filtra unidades
+```
+
+Em script o proveitoso é a API: `load(exe)` devolve as unidades, cada uma com `.strings`,
+`.functions()` (nome + bytecode Moth), `.lookups()` (índice → nome resolvido em runtime).
+
+**Receita que funciona:**
+
+1. Achar a unidade pela `.qml` que ela contém (`[s for s in u.strings if s.endswith('.qml')]`).
+2. **A lista de imagens da unidade é fechada** — `[s for s in u.strings if '/images/' in s]` diz
+   exatamente qual arte aquela tela usa. Foi assim que se descobriu que a barra de status usa
+   `backdrop-dark-grey` + `1pixel-down-frame` (moldura de **1 px**, não os 3 px pretos do
+   `containerslot` que estavam no nosso) e que o botão de XP Boost dela é o
+   `button-storexp-noborder-idle/pressed` (76x14), não o `button-store-storexp-up/down` (78x14),
+   que é o da janela da loja.
+3. Para uma condição ("quando usa A e quando usa B"), pegar a função `expression for <prop>` e
+   ler o bytecode: `2e <idx>` / `2f <idx32>` carrega lookup, `3d <idx>` acessa propriedade, `02`
+   retorna; resolver os índices em `lookups()`. Exemplo real, a altura das barras:
+   `statusController.dialogStyle === StatusBarController.Large ? healthManaBarLargeHeight :
+   healthManaBarSmallHeight` — ou seja, **só o layout `Large` usa a barra grande**; `Default`,
+   `Parallel` e `Compact` usam a pequena. E `healthManaBarSmallHeight` é alias de
+   `progressBarSmallHeight` (a função dele é um lookup só).
+
+**ARMADILHA — cada componente mora na PRÓPRIA unidade.** A lista de imagens do arquivo da tela
+**não** inclui a arte dos componentes que ela instancia. O `StatusBarHealthMana.qml` não cita
+botão nenhum de proficiency, e daí se concluiu — errado, e o Felipe desmentiu com um print — que
+o quadradinho não existia no oficial. Ele está em `StatusBarProficiencyButton`, unidade
+`0x18f22f0`: um `TibiaButton` com `imageSourceUp = /images/icon-proficiencytree-open.png` e um
+`TibiaRectangleHighlight` (`rectangle-highlight.png`) com `visible: root.isHighlighted`. Antes de
+concluir "não existe", procurar o **nome do componente** nas strings e abrir a unidade dele.
+
+**Limite conhecido: os literais numéricos não saem por aqui.** No registro de binding de 24 B —
+`[loc][loc][nomeIdx][flags=0x00020008][valor][0]` — o campo `valor` é índice para uma tabela de
+constantes que não foi localizada: varrer todas as bases do arquivo como double, float, int32 e
+`QV4::Value` NaN-boxed não fecha (o melhor palpite dá `goldCoinId = 72`, e 3031 não existe na
+unidade). Dá para saber que **duas propriedades com o mesmo índice têm o mesmo valor**
+(`progressBarSlimHeight == marginRelated`), o que já ajuda. Enquanto isso, altura sai da **arte**:
+o widget mede `arte + 2` (1 px de moldura em cima e embaixo) — grande 25→27, pequena 12→14,
+fina 5→7.
+
 ## Versionamento
 
 - Remoto: `origin` = https://github.com/felipeanselmonascimento/TibiaServer.git, branch `main`

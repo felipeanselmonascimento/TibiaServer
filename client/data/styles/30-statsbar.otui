@@ -1,8 +1,14 @@
 StatsBarDarkBackground < UIWidget
+  // Fundo da barra igual ao do cliente oficial: lá o TibiaProgressBar desenha
+  // backdrop-dark-grey.png com a moldura 1pixel-down-frame.png — 1 px de bisel
+  // (topo/esquerda #161616, base/direita #767676) sobre o ruído cinza-escuro.
+  // O containerslot que estava aqui tem borda PRETA de 3 px: numa barra de 7 px
+  // de altura (a de XP) isso é quase a barra inteira, e o resultado é a tarja
+  // preta grossa que não existe no oficial.
   UIWidget
     anchors.fill: parent
-    image-source: /images/ui/containerslot
-    image-border: 3
+    image-source: /images/ui/statsbar_backdrop
+    image-border: 1
 
 StatsHorizontalBarGrade < UIWidget
   UIWidget
@@ -289,6 +295,15 @@ StatsBarTopWithShrink < UIWidget
     anchors.top: rightIncreaseSidePanels.bottom
     size: 9 27
 
+StatsBarXpBoostButton < UIButton
+  // Arte do cliente oficial. É a variante "noborder" (76x14): o
+  // StatusBarHealthMana.qml deles declara button-storexp-noborder-idle/pressed,
+  // não o button-store-storexp-up/down (78x14), que é o da janela da loja.
+  size: 76 14
+  image-source: /images/game/statsbar_xpboost_up
+  $pressed:
+    image-source: /images/game/statsbar_xpboost_down
+
 TopStatsSkillElement < UIWidget
   height: 20
 
@@ -308,11 +323,19 @@ TopStatsSkillElement < UIWidget
     anchors.left: level.right
     margin-left: 7
 
+  StatsBarXpBoostButton
+    id: xpBoost
+    anchors.verticalCenter: level.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5
+    visible: false
+
   StatsBarUp
     id: bar
     anchors.verticalCenter: level.verticalCenter
     anchors.left: icon.right
-    anchors.right: parent.right
+    anchors.right: xpBoost.left
+    margin-right: 5
     !statsbar-size: 'tiny'
     !statsbar-orientation: 'horizontal'
     statsbar-text: true
@@ -529,6 +552,14 @@ TopStatsBarParallelOnTop < UIWidget
     anchors.bottom: parent.bottom
 
 
+// Alturas conferidas por RE do cliente oficial (tools/qv4dump.py).
+// StatusBarHealthMana.qml escolhe a altura assim (lido no bytecode do binding):
+//   statusController.dialogStyle === StatusBarController.Large
+//       ? TibiaStyle.healthManaBarLargeHeight   // 27 = arte de 25 + 1 px de borda em cima e embaixo
+//       : TibiaStyle.healthManaBarSmallHeight   // 14 = arte de 12 + as mesmas bordas
+// Ou seja: SÓ o layout Large usa 27; Default, Parallel e Compact usam 14 — é por
+// isso que estes quatro estilos existem separados aqui.
+// A linha de XP/skill (StatusBarSkill.qml) usa progressBarSlimHeight = 5, a arte 'tiny'.
 TopStatsBarDefaultOnTop < UIWidget
   StatsBarTopWithShrink
     anchors.fill: parent
@@ -726,10 +757,16 @@ TopStatsBar < UIWidget
     phantom: true
 
 StatsBarDarkBackground < UIWidget
+  // Fundo da barra igual ao do cliente oficial: lá o TibiaProgressBar desenha
+  // backdrop-dark-grey.png com a moldura 1pixel-down-frame.png — 1 px de bisel
+  // (topo/esquerda #161616, base/direita #767676) sobre o ruído cinza-escuro.
+  // O containerslot que estava aqui tem borda PRETA de 3 px: numa barra de 7 px
+  // de altura (a de XP) isso é quase a barra inteira, e o resultado é a tarja
+  // preta grossa que não existe no oficial.
   UIWidget
     anchors.fill: parent
-    image-source: /images/ui/containerslot
-    image-border: 3
+    image-source: /images/ui/statsbar_backdrop
+    image-border: 1
 
 StatsHorizontalBarGrade < UIWidget
   UIWidget
@@ -1304,6 +1341,10 @@ ProficiencyTopBarWidget < UIWidget
   size: 113 13
   visible: false
 
+  // Espelha o StatusBarProficiencyButton do cliente oficial (unidade 0x18f22f0):
+  // um TibiaButton com imageSourceUp = /images/icon-proficiencytree-open.png e,
+  // por cima, um TibiaRectangleHighlight (a moldura dourada) com
+  // visible: root.isHighlighted. O ícone da nossa arte foi trocado pelo deles.
   UIButton
     id: proficiencyButton
     anchors.left: parent.left
@@ -1320,17 +1361,6 @@ ProficiencyTopBarWidget < UIWidget
       image-clip: 0 13 13 13
 
   UIWidget
-    id: highlightProficiencyButton
-    size: 15 15
-    anchors.top: proficiencyButton.top
-    anchors.left: proficiencyButton.left
-    margin-top: -1
-    margin-left: -1
-    visible: false
-    phantom: true
-    image-source: /images/game/topbar/highlight-proficiency-button
-
-  UIWidget
     id: proficiencyBg
     anchors.left: proficiencyButton.right
     anchors.right: parent.right
@@ -1340,6 +1370,23 @@ ProficiencyTopBarWidget < UIWidget
     image-source: /images/game/topbar/proficiency-bg
     image-border: 2
     !tooltip: tr('Proficiency Progress')
+
+  // = TibiaRectangleHighlight do oficial (rectangle-highlight.png): moldura de
+  // 1 px em degradê dourado, do #F6E3AB no topo ao #EFC139 embaixo, medida no
+  // arquivo deles. No oficial ela obedece 'isHighlighted' (= tem perk pra
+  // gastar); aqui nasce VISÍVEL porque o nosso servidor não manda esse flag e
+  // ela nunca apareceria. Para voltar ao comportamento deles: 'visible: false'
+  // aqui e devolver o setVisible do proficiency.lua.
+  UIWidget
+    id: highlightProficiencyButton
+    size: 15 15
+    anchors.top: proficiencyButton.top
+    anchors.left: proficiencyButton.left
+    margin-top: -1
+    margin-left: -1
+    visible: true
+    phantom: true
+    image-source: /images/game/topbar/highlight-proficiency-button
 
   ProgressBar
     id: proficiencyProgress

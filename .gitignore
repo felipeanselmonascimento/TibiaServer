@@ -3,3 +3,6 @@ launcher/src-tauri/target/
 
 # backups gerados pelo pipeline de outfits
 tools/outfits/backup/
+
+# cache do Python das ferramentas
+tools/__pycache__/

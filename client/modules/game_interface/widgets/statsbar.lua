@@ -114,7 +114,13 @@ local function reloadSkillsTab(skills, parent)
         widget.icon:setTooltip(skillTuple.name)
 
         widget.bar.statsGrade = 4
-        widget.bar.statsGradeColor = '#070707ff'
+        -- Borda TRANSPARENTE de propósito. O 'statsGradeColor' pinta os 4
+        -- grade_border_* (1 px em cada lado) POR CIMA do fundo da barra, e em
+        -- #070707 isso é uma moldura preta — era ela que fazia a barra de XP
+        -- continuar com tarja preta mesmo depois de o fundo virar o do oficial.
+        -- Transparente, os marcadores continuam aparecendo (eles não usam essa
+        -- cor) e quem fica à mostra é o bisel de 1 px do statsbar_backdrop.
+        widget.bar.statsGradeColor = '#00000000'
         widget.bar:reloadBorder()
 
         widget.bar.showText = false
@@ -122,6 +128,20 @@ local function reloadSkillsTab(skills, parent)
             widget.bar.statsType = 'experience'
         else
             widget.bar.statsType = 'skill'
+        end
+        -- botão XP Boost, só na linha de experiência (como no oficial)
+        local xpBoost = widget:getChildById('xpBoost')
+        if xpBoost then
+            local ehXp = skillTuple.key == 'experience'
+            xpBoost:setVisible(ehXp)
+            if ehXp then
+                xpBoost:setTooltip(tr('XP Boost'))
+                xpBoost.onClick = function()
+                    if modules.game_store and modules.game_store.toggle then
+                        modules.game_store.toggle()
+                    end
+                end
+            end
         end
 
         if skillTuple.placement == 'center' or (i == #tuples and lastPlacement == 'left') then
@@ -701,7 +721,12 @@ function StatsBar.initProficiencyTopBar()
     local profWidget = statsBar:recursiveGetChildById('proficiencyTopBar')
     if profWidget then
         profWidget:setVisible(true)
-        modules.game_proficiency.updateTopBarProficiency()
+        -- o game_proficiency tem autoload-priority 1200 e pode ainda não ter
+        -- carregado quando a stats bar monta (acontece quando ela já vem ligada
+        -- na configuração): sem a guarda, isso estoura no boot
+        if modules.game_proficiency then
+            modules.game_proficiency.updateTopBarProficiency()
+        end
     end
 end
 

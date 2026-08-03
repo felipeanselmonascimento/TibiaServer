@@ -407,10 +407,13 @@ function updateTopBarProficiency()
             bg:setTooltip(string.format("Proficiency Progress: %s / %s", tostring(expInLevel), tostring(expNeeded)))
         end
 
-        -- Show/hide highlight based on unused perk
+        -- A moldura dourada fica sempre visível (o cliente oficial só a mostra
+        -- com perk por gastar, mas o nosso servidor não envia hasUnusedPerk).
+        -- Para voltar ao comportamento do oficial, descomentar a linha abaixo.
         local highlight = profWidget:getChildById('highlightProficiencyButton')
         if highlight then
-            highlight:setVisible(WeaponProficiency.hasUnusedPerk == true)
+            -- highlight:setVisible(WeaponProficiency.hasUnusedPerk == true)
+            highlight:setVisible(true)
         end
 
         -- Store for reference
