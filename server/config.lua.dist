@@ -477,7 +477,8 @@ toggleMountInProtectionZone = false
 freePremium = false
 kickIdlePlayerAfterMinutes = 15
 maxMessageBuffer = 4
-toggleLearnSpells = true
+-- false: magia libera pelo level/vocação, sem precisar comprar/aprender no NPC
+toggleLearnSpells = false
 emoteSpells = false
 allowWalkthrough = true
 coinPacketSize = 25
