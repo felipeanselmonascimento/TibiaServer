@@ -1,0 +1,1225 @@
+// UI no molde 1:1 da janela Helper do RubinOT (ver capturas em tools/).
+// Medidas pensadas para janela 1000x540: painel esquerdo 235px fixo, o resto
+// dividido em caixas FlatPanel como no original.
+//
+// ATENÇÃO ao mexer: CheckBox nasce 12x12 e escreve o texto num offset de 18px.
+// A largura do widget PRECISA cobrir o texto, senão ele corta ("Enable" -> "En").
+// Por isso todo checkbox aqui tem width explícito.
+
+HelperSectionLabel < Label
+  font: Verdana Bold-11px
+  color: #dfdfdf
+  height: 14
+  text-align: center
+
+// o "i" de ajuda ao lado de cada grupo (gerado em /images/ui/icon-info)
+HelperInfo < UIWidget
+  size: 13 13
+  image-source: /images/ui/icon-info
+  phantom: false
+
+HelperCheck < CheckBox
+  height: 14
+  width: 150
+  font: Verdana Bold-11px
+
+// slot escuro com os quatro pontinhos, igual ao da actionbar (34x34)
+HelperSpellSlot < UIWidget
+  size: 34 34
+  image-source: /images/game/actionbar/actionbarslot
+  phantom: false
+
+  UIWidget
+    id: icon
+    anchors.centerIn: parent
+    size: 32 32
+    visible: false
+    phantom: true
+
+HelperItemSlot < Item
+  size: 34 34
+  image-source: /images/game/actionbar/actionbarslot
+  virtual: true
+
+// controle [◄] 80% [►] das regras de cura: setas estreitas/altas e caixa
+// com moldura atrás do número (assets desenhados em /images/ui/helper-*)
+HelperSpin < Panel
+  size: 72 24
+
+  UIButton
+    id: less
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    size: 13 24
+    image-source: /images/ui/helper-arrow-left
+    // precisa existir no estado base, senão o tom do $disabled fica grudado
+    image-color: #ffffff
+    image-clip: 0 0 13 24
+    $pressed:
+      image-clip: 0 24 13 24
+    $disabled:
+      // multiplica opaco: seta desabilitada fica escura, não translúcida
+      image-color: #555555
+
+  UILabel
+    id: value
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: less.right
+    margin-left: 1
+    size: 44 24
+    image-source: /images/ui/helper-spin-bg
+    image-border: 2
+    text-align: center
+    font: Verdana Bold-11px
+    color: #ffffff
+    text: 80%
+
+  UIButton
+    id: more
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: value.right
+    margin-left: 1
+    size: 13 24
+    image-source: /images/ui/helper-arrow-right
+    image-color: #ffffff
+    image-clip: 0 0 13 24
+    $pressed:
+      image-clip: 0 24 13 24
+    $disabled:
+      // multiplica opaco: seta desabilitada fica escura, não translúcida
+      image-color: #555555
+
+// todo estilo derivado de ComboBox precisa do par <Estilo>PopupMenu — o
+// uicombobox monta o nome do popup a partir do styleName do widget
+HelperPercentComboPopupMenuButton < ComboBoxPopupMenuButton
+HelperPercentComboPopupMenu < ComboBoxPopupMenu
+HelperPercentCombo < ComboBox
+  size: 64 20
+  // centraliza na área útil (o -15 padrão foi pensado pro combo de 91px)
+  text-offset: -10 0
+
+HelperSmallComboPopupMenuButton < ComboBoxPopupMenuButton
+HelperSmallComboPopupMenu < ComboBoxPopupMenu
+HelperSmallCombo < ComboBox
+  size: 56 20
+  text-offset: -10 0
+
+// linha de Spell/Potion Healing: slot + ◄ % ► + (i)
+HelperSpellRow < Panel
+  height: 34
+
+  HelperSpellSlot
+    id: slot
+    anchors.top: parent.top
+    anchors.left: parent.left
+    !tooltip: tr('Right click to assign the spell for this rule')
+
+  HelperSpin
+    id: spin
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: slot.right
+    margin-left: 6
+
+  HelperInfo
+    id: info
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: spin.right
+    margin-left: 8
+
+HelperPotionRow < Panel
+  height: 34
+
+  HelperItemSlot
+    id: slot
+    anchors.top: parent.top
+    anchors.left: parent.left
+    !tooltip: tr('Right click to assign the potion (or drag it here)')
+
+  HelperSpin
+    id: spin
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: slot.right
+    margin-left: 6
+
+  HelperInfo
+    id: info
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: spin.right
+    margin-left: 8
+
+// grupo [+] Enable / 99% v / (i) das listas de amigos
+HelperFriendGroup < Panel
+  size: 160 44
+
+  Button
+    id: plus
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    size: 26 26
+    font: Verdana Bold-11px
+    text: +
+
+  HelperCheck
+    id: enabled
+    anchors.top: parent.top
+    anchors.left: plus.right
+    margin-left: 8
+    margin-top: 2
+    width: 96
+
+  HelperPercentCombo
+    id: percent
+    anchors.top: enabled.bottom
+    anchors.left: plus.right
+    margin-left: 8
+    margin-top: 4
+    width: 60
+
+  HelperInfo
+    id: info
+    anchors.verticalCenter: percent.verticalCenter
+    anchors.left: percent.right
+    margin-left: 6
+
+HelperListLabel < Label
+  text-auto-resize: true
+  background-color: alpha
+  focusable: true
+  height: 15
+  padding-left: 2
+  $focus:
+    background-color: #4a4a4a
+
+// linha da aba RTCaster: slot + ◄ % ► + Creatures + Priority
+HelperCasterRow < Panel
+  height: 34
+
+  HelperSpellSlot
+    id: slot
+    anchors.top: parent.top
+    anchors.left: parent.left
+    !tooltip: tr('Right click to assign the attack spell')
+
+  HelperSpin
+    id: spin
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: slot.right
+    margin-left: 6
+
+  HelperSmallCombo
+    id: creatures
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: spin.right
+    margin-left: 10
+
+  HelperSmallCombo
+    id: priority
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: creatures.right
+    margin-left: 8
+
+HelperRuneRow < Panel
+  height: 34
+
+  HelperItemSlot
+    id: slot
+    anchors.top: parent.top
+    anchors.left: parent.left
+    !tooltip: tr('Right click to assign the rune (or drag it here)')
+
+  HelperSmallCombo
+    id: creatures
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: slot.right
+    margin-left: 8
+
+  HelperSmallCombo
+    id: priority
+    anchors.verticalCenter: slot.verticalCenter
+    anchors.left: creatures.right
+    margin-left: 8
+
+HelperStanceButton < UIButton
+  size: 34 34
+  image-source: /images/game/actionbar/actionbarslot
+  icon-color: #b0c8e8
+
+  $hover:
+    icon-color: #ffffff
+
+  $checked:
+    image-color: #9ecbff
+    icon-color: #ffffff
+
+HelperBlueButton < UIButton
+  font: Verdana Bold-11px
+  color: #ffffff
+  height: 20
+  image-source: /images/ui/buttons-blue
+  image-clip: 0 0 43 20
+  image-border: 3
+  text-offset: 0 0
+
+  $pressed:
+    image-clip: 0 20 43 20
+    text-offset: 1 1
+
+  $disabled:
+    color: #ffffff88
+    opacity: 0.7
+
+HelperKeyButton < Button
+  size: 56 20
+  !text: tr('Set Key')
+
+// X vermelho de apagar preset
+HelperDeleteButton < UIWidget
+  size: 14 14
+  image-source: /images/ui/erase-small
+  image-clip: 0 0 14 14
+  image-color: #ff5050
+  phantom: false
+
+  $pressed:
+    image-clip: 0 14 14 14
+
+// ------------------------------------------------------------- Assign Spell
+// janela aberta pelo "Assign Spell" do botão direito nos slots de magia,
+// no molde da "Assign Healing Spell" do RubinOT
+HelperSpellEntry < UIWidget
+  height: 40
+  focusable: true
+  background-color: alpha
+  $hover !focus:
+    background-color: #ffffff1c
+  $focus:
+    background-color: #ffffff2f
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    size: 32 32
+    phantom: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: icon.right
+    anchors.right: level.left
+    margin-left: 8
+    margin-top: 5
+    font: Verdana Bold-11px
+    phantom: true
+
+  Label
+    id: words
+    anchors.top: name.bottom
+    anchors.left: icon.right
+    anchors.right: level.left
+    margin-left: 8
+    phantom: true
+
+  Label
+    id: level
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 16
+    font: Verdana Bold-11px
+    text-auto-resize: true
+    phantom: true
+
+HelperAssignWindow < MainWindow
+  size: 420 540
+  !text: tr('Assign Spell')
+  @onEscape: onAssignCancel()
+
+  UIWidget
+    id: selIcon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 32 32
+    visible: false
+
+  Label
+    id: selName
+    anchors.top: parent.top
+    anchors.left: selIcon.right
+    margin-left: 10
+    font: Verdana Bold-11px
+    text-auto-resize: true
+
+  Label
+    id: selWords
+    anchors.top: selName.bottom
+    anchors.left: selIcon.right
+    margin-left: 10
+    margin-top: 2
+    text-auto-resize: true
+
+  TextEdit
+    id: search
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 40
+    height: 20
+    !placeholder: tr('Type to search')
+
+  UIWidget
+    id: clearSearch
+    anchors.verticalCenter: search.verticalCenter
+    anchors.right: search.right
+    margin-right: 4
+    size: 14 14
+    image-source: /images/ui/erase-small
+    image-clip: 0 0 14 14
+    phantom: false
+    $pressed:
+      image-clip: 0 14 14 14
+
+  TextList
+    id: spellList
+    anchors.top: search.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: onlyLearnt.top
+    margin-top: 6
+    margin-bottom: 10
+    padding-right: 14
+    vertical-scrollbar: spellScroll
+    focusable: false
+    // fundo padrão da janela; as linhas só acendem no hover/seleção
+    background-color: alpha
+
+  VerticalScrollBar
+    id: spellScroll
+    anchors.top: spellList.top
+    anchors.bottom: spellList.bottom
+    anchors.right: spellList.right
+    step: 40
+    pixels-scroll: true
+
+  CheckBox
+    id: onlyLearnt
+    anchors.left: parent.left
+    anchors.bottom: paramLabel.top
+    margin-bottom: 10
+    height: 14
+    width: 220
+    checked: true
+    font: Verdana Bold-11px
+    !text: tr('Only show learnt spells')
+
+  Label
+    id: paramLabel
+    anchors.left: parent.left
+    anchors.bottom: okButton.top
+    margin-bottom: 14
+    text-auto-resize: true
+    !text: tr('Parameter') .. ':'
+
+  TextEdit
+    id: param
+    anchors.verticalCenter: paramLabel.verticalCenter
+    anchors.left: paramLabel.right
+    anchors.right: parent.right
+    margin-left: 8
+    height: 20
+    enabled: false
+
+  Button
+    id: okButton
+    anchors.bottom: parent.bottom
+    anchors.right: applyButton.left
+    margin-right: 8
+    size: 56 22
+    !text: tr('Ok')
+    @onClick: onAssignOk()
+
+  Button
+    id: applyButton
+    anchors.bottom: parent.bottom
+    anchors.right: cancelButton.left
+    margin-right: 8
+    size: 56 22
+    !text: tr('Apply')
+    @onClick: onAssignApply()
+
+  Button
+    id: cancelButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 60 22
+    !text: tr('Cancel')
+    @onClick: onAssignCancel()
+
+// ------------------------------------------------------------- aba Healing
+HelperHealingPanel < TabBarPanel
+
+  QtPanel
+    id: rightTop
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 190
+    padding: 10
+
+    VerticalSeparator
+      id: vsep1
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 228
+
+    VerticalSeparator
+      id: vsep2
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 448
+
+    HelperSectionLabel
+      id: spellLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 20
+      width: 160
+      !text: tr('Spell Healing')
+
+    Panel
+      id: spellRules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 22
+      margin-left: 20
+      width: 180
+      height: 160
+      layout:
+        type: verticalBox
+        spacing: 12
+
+    HelperSectionLabel
+      id: potionLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 250
+      width: 160
+      !text: tr('Potion Healing')
+
+    Panel
+      id: potionRules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 22
+      margin-left: 250
+      width: 180
+      height: 160
+      layout:
+        type: verticalBox
+        spacing: 12
+
+    HelperSectionLabel
+      id: manaLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 470
+      width: 150
+      !text: tr('Mana Training')
+
+    HelperSpellSlot
+      id: manaSlot
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 22
+      margin-left: 470
+      !tooltip: tr('Right click to assign the mana training spell')
+
+    HelperCheck
+      id: manaEnabled
+      anchors.top: manaSlot.top
+      anchors.left: manaSlot.right
+      margin-top: 1
+      margin-left: 8
+      width: 70
+      !text: tr('Enable')
+
+    HelperPercentCombo
+      id: manaPercent
+      anchors.bottom: manaSlot.bottom
+      anchors.left: manaSlot.right
+      margin-left: 8
+
+    HelperInfo
+      id: manaInfo
+      anchors.verticalCenter: manaPercent.verticalCenter
+      anchors.left: manaPercent.right
+      margin-left: 6
+
+    HelperSectionLabel
+      id: exerciseLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 92
+      margin-left: 470
+      width: 150
+      !text: tr('Exercise Training')
+
+    HelperSpellSlot
+      id: exerciseSlot
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 114
+      margin-left: 470
+      enabled: false
+      !tooltip: tr('Not wired yet: an exercise weapon needs a training statue as target')
+
+    HelperCheck
+      id: exerciseEnabled
+      anchors.top: exerciseSlot.top
+      anchors.left: exerciseSlot.right
+      margin-top: 1
+      margin-left: 8
+      width: 70
+      enabled: false
+      !text: tr('Enable')
+      !tooltip: tr('Not wired yet: an exercise weapon needs a training statue as target')
+
+    HelperPercentCombo
+      id: exercisePercent
+      anchors.bottom: exerciseSlot.bottom
+      anchors.left: exerciseSlot.right
+      margin-left: 8
+      enabled: false
+
+  QtPanel
+    id: rightBottom
+    anchors.top: rightTop.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 8
+    padding: 10
+
+    HelperSectionLabel
+      id: sioFriendLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 130
+      !text: tr('Select a Friend')
+
+    HelperInfo
+      id: sioFriendInfo
+      anchors.verticalCenter: sioFriendLabel.verticalCenter
+      anchors.left: sioFriendLabel.right
+
+    TextList
+      id: sioList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20
+      width: 150
+      height: 150
+      vertical-scrollbar: sioScroll
+      focusable: false
+
+    VerticalScrollBar
+      id: sioScroll
+      anchors.top: sioList.top
+      anchors.bottom: sioList.bottom
+      anchors.left: sioList.right
+      step: 14
+      pixels-scroll: true
+
+    HelperSectionLabel
+      id: sioSpellLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 186
+      width: 150
+      !text: tr('Sio Friend List')
+
+    HelperFriendGroup
+      id: sioGroup1
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 22
+      margin-left: 186
+
+    HelperFriendGroup
+      id: sioGroup2
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 82
+      margin-left: 186
+
+    HelperSectionLabel
+      id: granFriendLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 340
+      width: 130
+      !text: tr('Select a Friend')
+
+    HelperInfo
+      id: granFriendInfo
+      anchors.verticalCenter: granFriendLabel.verticalCenter
+      anchors.left: granFriendLabel.right
+
+    TextList
+      id: granList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20
+      margin-left: 340
+      width: 150
+      height: 150
+      vertical-scrollbar: granScroll
+      focusable: false
+
+    VerticalScrollBar
+      id: granScroll
+      anchors.top: granList.top
+      anchors.bottom: granList.bottom
+      anchors.left: granList.right
+      step: 14
+      pixels-scroll: true
+
+    HelperSectionLabel
+      id: granSpellLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 526
+      width: 150
+      !text: tr('Gran Sio Friend List')
+
+    HelperFriendGroup
+      id: granGroup1
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 22
+      margin-left: 526
+
+    HelperFriendGroup
+      id: granGroup2
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 82
+      margin-left: 526
+
+// ------------------------------------------------------------- aba RTCaster
+HelperCasterPanel < TabBarPanel
+
+  QtPanel
+    id: casterPanel
+    anchors.fill: parent
+    padding: 10
+
+    Label
+      id: presetsLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 4
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      text-auto-resize: true
+      !text: tr('Presets:')
+
+    HelperKeyButton
+      id: presetKeyButton
+      anchors.top: parent.top
+      anchors.left: presetsLabel.right
+      margin-left: 8
+      @onClick: onSetKey('preset')
+
+    HelperInfo
+      id: presetKeyInfo
+      anchors.verticalCenter: presetKeyButton.verticalCenter
+      anchors.left: presetKeyButton.right
+      margin-left: 6
+
+    ComboBox
+      id: presetCombo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 26
+      width: 100
+
+    HelperDeleteButton
+      id: presetDelete
+      anchors.verticalCenter: presetCombo.verticalCenter
+      anchors.left: presetCombo.right
+      margin-left: 8
+      !tooltip: tr('Delete this preset')
+      @onClick: onDeletePreset()
+
+    Button
+      id: renamePresetButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 180
+      size: 110 22
+      !text: tr('Rename Preset')
+      @onClick: onRenamePreset()
+
+    HelperBlueButton
+      id: newPresetButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 26
+      margin-left: 180
+      size: 110 22
+      !text: tr('New Preset')
+      @onClick: onNewPreset()
+
+    HelperSectionLabel
+      id: stanceLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 540
+      width: 80
+      !text: tr('Stance')
+
+    HelperStanceButton
+      id: stanceStand
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20
+      margin-left: 540
+      icon: /images/inventory/buttons_general
+      icon-clip: 0 0 20 20
+      !tooltip: tr('Stand while casting')
+      @onClick: onStance('stand')
+
+    HelperStanceButton
+      id: stanceChase
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20
+      margin-left: 580
+      icon: /images/inventory/buttons_general
+      icon-clip: 0 20 20 20
+      !tooltip: tr('Chase the target while casting')
+      @onClick: onStance('chase')
+
+    HelperSectionLabel
+      id: casterSpellLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      width: 34
+      !text: tr('Spell')
+
+    HelperSectionLabel
+      id: casterManaLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      margin-left: 40
+      width: 72
+      // sem tr(): o % solto quebra o string.format interno do tr
+      text: Mana %
+
+    HelperSectionLabel
+      id: casterCreaturesLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      margin-left: 122
+      width: 56
+      !text: tr('Creatures')
+
+    HelperSectionLabel
+      id: casterPriorityLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      margin-left: 186
+      width: 56
+      !text: tr('Priority')
+
+    Panel
+      id: casterRules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 84
+      width: 250
+      height: 224
+      layout:
+        type: verticalBox
+        spacing: 6
+
+    HelperSectionLabel
+      id: runeLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      margin-left: 330
+      width: 34
+      !text: tr('Rune')
+
+    HelperSectionLabel
+      id: runeCreaturesLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      margin-left: 372
+      width: 56
+      !text: tr('Creatures')
+
+    HelperSectionLabel
+      id: runePriorityLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 64
+      margin-left: 436
+      width: 56
+      !text: tr('Priority')
+
+    Panel
+      id: runeRules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 84
+      margin-left: 330
+      width: 200
+      height: 84
+      layout:
+        type: verticalBox
+        spacing: 6
+
+    HelperCheck
+      id: comboPriority
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 186
+      margin-left: 330
+      width: 180
+      !text: tr('Combo in priority order')
+      !tooltip: tr('Always follow the priority order instead of the rule matching most creatures')
+
+    HelperCheck
+      id: hotkeyPriority
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 208
+      margin-left: 330
+      width: 180
+      !text: tr('Hotkey has priority')
+      !tooltip: tr('Pause the caster shortly after you press the Target/Shooter key')
+
+    HelperCheck
+      id: autoTarget
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 232
+      margin-left: 330
+      width: 88
+      !text: tr('Auto Target')
+
+    HelperSmallCombo
+      id: autoTargetMode
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 228
+      margin-left: 424
+      width: 44
+
+    HelperInfo
+      id: autoTargetInfo
+      anchors.verticalCenter: autoTargetMode.verticalCenter
+      anchors.left: autoTargetMode.right
+      margin-left: 6
+
+    HelperKeyButton
+      id: targetKeyButton
+      anchors.verticalCenter: autoTargetMode.verticalCenter
+      anchors.left: parent.left
+      margin-left: 520
+      @onClick: onSetKey('target')
+
+    HelperCheck
+      id: shooterEnabled
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 256
+      margin-left: 330
+      width: 160
+      !text: tr('Enable Shooter Helper')
+      !tooltip: tr('Shoot the configured runes at your current target')
+
+    HelperKeyButton
+      id: shooterKeyButton
+      anchors.verticalCenter: shooterEnabled.verticalCenter
+      anchors.left: parent.left
+      margin-left: 520
+      @onClick: onSetKey('shooter')
+
+    HelperBlueButton
+      id: comboKeyButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 280
+      margin-left: 330
+      size: 246 20
+      !text: tr('Set Key (Target/Shooter)')
+      @onClick: onSetKey('combo')
+
+    HelperInfo
+      id: comboKeyInfo
+      anchors.verticalCenter: comboKeyButton.verticalCenter
+      anchors.left: comboKeyButton.right
+      margin-left: 6
+
+// ------------------------------------------------------------- janela
+MainWindow
+  id: helperWindow
+  !text: tr('Helper')
+  size: 940 500
+  @onEscape: toggle()
+
+  TabBar
+    id: tabBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    height: 20
+    width: 300
+
+  // painel esquerdo fica fora das abas: aparece igual nas duas, como no original
+  QtPanel
+    id: leftPanel
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.bottom: bottomBar.top
+    margin-top: 4
+    margin-bottom: 6
+    width: 225
+    padding: 10
+
+    Label
+      id: charName
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 16
+      font: Verdana Bold-11px
+      text-align: center
+      text: -
+
+    HorizontalSeparator
+      id: nameSep
+      anchors.top: charName.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+
+    UIWidget
+      id: previewBox
+      anchors.top: nameSep.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 12
+      size: 68 68
+      image-source: /images/ui/panel_flat
+      image-border: 2
+      // escurece até o tom do slot da actionbar, como o box da referência
+      image-color: #a0a0a0
+
+      Creature
+        id: charPreview
+        anchors.centerIn: parent
+        size: 64 64
+        fixed-creature-size: true
+        image-source: /images/ui/blank
+        border-width: 0
+
+    Label
+      id: presetLabel
+      anchors.top: previewBox.bottom
+      anchors.left: parent.left
+      margin-top: 14
+      height: 16
+      font: Verdana Bold-11px
+      !text: tr('Preset') .. ': Default'
+
+    Panel
+      id: statusRow
+      anchors.top: presetLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      height: 16
+      phantom: false
+      !tooltip: tr('Click to enable or disable the Helper')
+      @onClick: onToggleEnabled()
+
+      Label
+        id: statusCaption
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        font: Verdana Bold-11px
+        text-auto-resize: true
+        phantom: true
+        !text: tr('Helper Status') .. ':'
+
+      Label
+        id: helperStatusText
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: statusCaption.right
+        margin-left: 5
+        font: Verdana Bold-11px
+        text-auto-resize: true
+        phantom: true
+        color: #cc4444
+        !text: tr('Disabled')
+
+      UIWidget
+        id: statusCheck
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: helperStatusText.right
+        margin-left: 5
+        size: 12 9
+        image-source: /images/ui/icon-yes
+        visible: false
+
+    HorizontalSeparator
+      id: sep1
+      anchors.top: statusRow.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+
+    HelperSectionLabel
+      id: hasteLabel
+      anchors.top: sep1.bottom
+      anchors.left: parent.left
+      margin-top: 10
+      width: 80
+      text-align: left
+      !text: tr('Auto Haste')
+
+    HelperSpellSlot
+      id: hasteSlot
+      anchors.top: hasteLabel.bottom
+      anchors.left: parent.left
+      margin-top: 6
+      !tooltip: tr('Right click to assign the haste spell')
+
+    HelperCheck
+      id: hasteEnabled
+      anchors.top: hasteSlot.top
+      anchors.left: hasteSlot.right
+      margin-top: 1
+      margin-left: 10
+      width: 100
+      !text: tr('Enable')
+
+    HelperCheck
+      id: hastePz
+      anchors.top: hasteEnabled.bottom
+      anchors.left: hasteSlot.right
+      margin-top: 4
+      margin-left: 10
+      width: 100
+      !text: tr('PZ Cast')
+
+    HelperSectionLabel
+      id: toolsLabel
+      anchors.top: hasteSlot.bottom
+      anchors.left: parent.left
+      margin-top: 14
+      width: 84
+      text-align: left
+      !text: tr('Others Tools')
+
+    HelperInfo
+      id: toolsInfo
+      anchors.verticalCenter: toolsLabel.verticalCenter
+      anchors.left: toolsLabel.right
+      margin-left: 4
+
+    HelperCheck
+      id: changeGold
+      anchors.top: toolsLabel.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      width: 210
+      !text: tr('Change Gold')
+
+    HelperCheck
+      id: autoFood
+      anchors.top: changeGold.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      width: 210
+      !text: tr('Auto Eat Food')
+
+    HelperCheck
+      id: autoReconnect
+      anchors.top: autoFood.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      width: 210
+      enabled: false
+      !text: tr('Auto Reconnect')
+      !tooltip: tr('Not wired yet: it would need the login credentials kept by the entergame module')
+
+  Panel
+    id: tabContent
+    anchors.top: tabBar.bottom
+    anchors.left: leftPanel.right
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-top: 4
+    margin-left: 8
+    margin-bottom: 6
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 22
+
+    Button
+      id: helperKeyButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      size: 104 22
+      !text: tr('Set Helper Key')
+      @onClick: onSetKey('helper')
+
+    Button
+      id: exportButton
+      anchors.left: helperKeyButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+      size: 70 22
+      !text: tr('Export')
+      @onClick: onExport()
+
+    Button
+      id: importButton
+      anchors.left: exportButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+      size: 70 22
+      !text: tr('Import')
+      @onClick: onImport()
+
+    Button
+      id: statsButton
+      anchors.right: closeButton.left
+      anchors.bottom: parent.bottom
+      margin-right: 8
+      size: 90 22
+      !text: tr('Helper Stats')
+      @onClick: onHelperStats()
+
+    Button
+      id: closeButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      size: 60 22
+      text: Close
+      @onClick: toggle()
