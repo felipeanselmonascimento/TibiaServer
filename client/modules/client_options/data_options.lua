@@ -248,12 +248,12 @@ return {
         end
     },
     ambientLight                      = {
-        value = 0,
+        value = 100,
         action = function(value, options, controller, panels, extraWidgets)
             panels.graphicsEffectsPanel:recursiveGetChildById('ambientLight'):setText(string.format(
                 'Ambient light: %s%%', value))
             panels.gameMapPanel:setMinimumAmbientLight(value / 100)
-            panels.gameMapPanel:setDrawLights(options.enableLights.value)
+            panels.gameMapPanel:setDrawLights(options.enableLights.value and value < 100)
         end
     },
     displayNames                      = {
