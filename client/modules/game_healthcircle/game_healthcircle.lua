@@ -1,5 +1,25 @@
+-- Tamanho do arco NA TELA (o que os outros modulos leem, ex.: statusiconbar).
 imageSizeBroad = 0
 imageSizeThin = 0
+
+-- Tamanho da ARTE, usado so nos recortes (setImageClip), que sao em pixels da
+-- imagem. Os dois deixaram de ser a mesma coisa quando o arco passou a escalar
+-- junto com o mapa, como no cliente oficial.
+arcImageBroad = 0
+arcImageThin = 0
+
+-- Proporcoes medidas no cliente oficial (receita em tools/healthcircle/make_arcs.py):
+-- o arco ocupa 35% da altura do mapa (opcao playerHudArcHeight) e a ponta dele
+-- comeca a 15.5% dessa altura do centro do personagem.
+ARC_HEIGHT_PCT = 0.35
+ARC_TIP_PCT = 0.1546
+
+-- O oficial centra o circulo no personagem, nao no meio da janela: no screenshot
+-- medido o centro cai 8 px a esquerda e 14 px acima do centro do tile (8 e o
+-- deslocamento com que a criatura e desenhada; os outros 6 sao o verticalOffset
+-- do HUD). Em tiles isso da -0.25 e -0.4375.
+ARC_OFFSET_X_TILES = -0.25
+ARC_OFFSET_Y_TILES = -0.4375
 
 mapPanel = modules.game_interface.getMapPanel()
 gameRootPanel = modules.game_interface.gameBottomPanel
@@ -24,8 +44,11 @@ skillCircleFront = nil
 
 manaShieldImageSizeBroad = 0
 manaShieldImageSizeThin = 0
-manaShieldCircleOffsetX = -52
-manaShieldCircleOffsetY = 7
+-- As tres artes da direita (mana inteira, mana fina e shield) compartilham a
+-- mesma caixa e a mesma ancora, entao a barra de shield fica exatamente por
+-- cima da de mana -- e nao mais deslocada na mao.
+manaShieldCircleOffsetX = 0
+manaShieldCircleOffsetY = 0
 
 optionPanel = nil
 
@@ -41,7 +64,42 @@ if not skillTypes then
 end
 
 distanceFromCenter = g_settings.getNumber('healthcircle_distfromcenter')
-opacityCircle = g_settings.getNumber('healthcircle_opacity', 0.35)
+
+-- O padrao antigo era 35% de alfa; a medicao no cliente oficial deu 75%. Quem
+-- ainda esta no valor velho (ou seja, nunca mexeu no slider) sobe uma vez so.
+-- Tem que subir tambem o 'opacityScrollbar' do client_options: o setup dele roda
+-- depois daqui e reescreve o 'healthcircle_opacity' a partir daquela chave.
+if not g_settings.exists('healthcircle_opacity_measured') then
+    if math.abs(g_settings.getNumber('healthcircle_opacity', 0.75) - 0.35) < 0.001 then
+        g_settings.set('healthcircle_opacity', 0.75)
+        g_settings.set('opacityScrollbar', 75)
+    end
+    g_settings.set('healthcircle_opacity_measured', true)
+end
+
+opacityCircle = g_settings.getNumber('healthcircle_opacity', 0.75)
+
+-- Cores da vida. O verde de vida cheia foi medido no arco do cliente oficial
+-- (#009000, sobre 75% de alfa); os degraus abaixo dele sao a paleta das barras
+-- oficiais (progressbar-*-{95,60,30,10,4}) na mesma proporcao, e os cortes sao
+-- os mesmos que dao nome aquelas artes.
+HEALTH_COLORS = {
+    { 95, '#009000' },
+    { 60, '#527803' },
+    { 30, '#977307' },
+    { 10, '#902424' },
+    { 4,  '#900000' },
+    { -1, '#480000' }
+}
+
+local function healthColor(percent)
+    for _, step in ipairs(HEALTH_COLORS) do
+        if percent > step[1] then
+            return step[2]
+        end
+    end
+    return HEALTH_COLORS[#HEALTH_COLORS][2]
+end
 
 function init()
     g_ui.importStyle("game_healthcircle.otui")
@@ -57,10 +115,13 @@ function init()
     expCircleFront = g_ui.createWidget('ExpCircleFront', mapPanel)
     skillCircleFront = g_ui.createWidget('SkillCircleFront', mapPanel)
 
-    imageSizeBroad = healthCircle:getHeight()
-    imageSizeThin = healthCircle:getWidth()
-    manaShieldImageSizeBroad = manaShieldCircle:getHeight()
-    manaShieldImageSizeThin = manaShieldCircle:getWidth()
+    -- tamanho natural da arte (o widget nasce do tamanho da imagem)
+    arcImageBroad = healthCircle:getHeight()
+    arcImageThin = healthCircle:getWidth()
+    imageSizeBroad = arcImageBroad
+    imageSizeThin = arcImageThin
+    manaShieldImageSizeBroad = arcImageBroad
+    manaShieldImageSizeThin = arcImageThin
     manaShieldCircle:setVisible(false)
     manaShieldCircleFront:setVisible(false)
 
@@ -224,37 +285,26 @@ function whenHealthChange()
 
         local yhppc = math.floor(imageSizeBroad * (1 - (healthPercent / 100)))
         local restYhppc = imageSizeBroad - yhppc
+        local imgY = math.floor(arcImageBroad * (1 - (healthPercent / 100)))
 
         healthCircleFront:setY(healthCircle:getY() + yhppc)
         healthCircleFront:setHeight(restYhppc)
         healthCircleFront:setImageClip({
             x = 0,
-            y = yhppc,
-            width = imageSizeThin,
-            height = restYhppc
+            y = imgY,
+            width = arcImageThin,
+            height = arcImageBroad - imgY
         })
 
         healthCircle:setHeight(yhppc)
         healthCircle:setImageClip({
             x = 0,
             y = 0,
-            width = imageSizeThin,
-            height = yhppc
+            width = arcImageThin,
+            height = imgY
         })
 
-        if healthPercent > 92 then
-            healthCircleFront:setImageColor('#00BC00')
-        elseif healthPercent > 60 then
-            healthCircleFront:setImageColor('#50A150')
-        elseif healthPercent > 30 then
-            healthCircleFront:setImageColor('#A1A100')
-        elseif healthPercent > 8 then
-            healthCircleFront:setImageColor('#BF0A0A')
-        elseif healthPercent > 3 then
-            healthCircleFront:setImageColor('#910F0F')
-        else
-            healthCircleFront:setImageColor('#850C0C')
-        end
+        healthCircleFront:setImageColor(healthColor(healthPercent))
     end
 end
 
@@ -325,22 +375,23 @@ local function updateManaShieldDisplay()
     end
 
     local filledPixels = manaShieldImageSizeBroad - emptyPixels
+    local imgY = math.floor(arcImageBroad * (1 - shieldPercent))
 
     manaShieldCircleFront:setY(manaShieldCircle:getY() + emptyPixels)
     manaShieldCircleFront:setHeight(filledPixels)
     manaShieldCircleFront:setImageClip({
         x = 0,
-        y = emptyPixels,
-        width = manaShieldImageSizeThin,
-        height = filledPixels
+        y = imgY,
+        width = arcImageThin,
+        height = arcImageBroad - imgY
     })
 
     manaShieldCircle:setHeight(emptyPixels)
     manaShieldCircle:setImageClip({
         x = 0,
         y = 0,
-        width = manaShieldImageSizeThin,
-        height = emptyPixels
+        width = arcImageThin,
+        height = imgY
     })
 end
 
@@ -372,6 +423,7 @@ function whenManaChange()
 
         local ymppc = math.floor(imageSizeBroad * (1 - (manaPercent / 100)))
         local restYmppc = imageSizeBroad - ymppc
+        local imgY = math.floor(arcImageBroad * (1 - (manaPercent / 100)))
         if restYmppc <= 0 then
             manaCircleFront:setVisible(false)
         else
@@ -382,9 +434,9 @@ function whenManaChange()
                 manaCircleFront:setHeight(restYmppc)
                 manaCircleFront:setImageClip({
                     x = 0,
-                    y = ymppc,
-                    width = imageSizeThin,
-                    height = restYmppc
+                    y = imgY,
+                    width = arcImageThin,
+                    height = arcImageBroad - imgY
                 })
             end
         end
@@ -393,8 +445,8 @@ function whenManaChange()
         manaCircle:setImageClip({
             x = 0,
             y = 0,
-            width = imageSizeThin,
-            height = ymppc
+            width = arcImageThin,
+            height = imgY
         })
     end
 end
@@ -404,20 +456,21 @@ function whenSkillsChange()
         if isExpCircle then
             local player = g_game.getLocalPlayer()
             local Xexpc = math.floor(imageSizeBroad * (1 - player:getLevelPercent() / 100))
+            local imgX = math.floor(arcImageBroad * (player:getLevelPercent() / 100))
 
             expCircleFront:setImageClip({
                 x = 0,
                 y = 0,
-                width = imageSizeBroad - Xexpc,
-                height = imageSizeThin
+                width = imgX,
+                height = arcImageThin
             })
             expCircleFront:setWidth(imageSizeBroad - Xexpc)
 
             expCircle:setImageClip({
-                x = imageSizeBroad - Xexpc,
+                x = imgX,
                 y = 0,
-                width = Xexpc,
-                height = imageSizeThin
+                width = arcImageBroad - imgX,
+                height = arcImageThin
             })
             expCircle:setWidth(Xexpc)
             expCircle:setX(expCircleFront:getX() + expCircleFront:getWidth())
@@ -458,21 +511,22 @@ function whenSkillsChange()
             end
 
             local Xskpc = math.floor(imageSizeBroad * (1 - skillPercent / 100))
+            local imgX = math.floor(arcImageBroad * (skillPercent / 100))
             skillCircleFront:setImageColor(skillColor)
 
             skillCircleFront:setImageClip({
                 x = 0,
                 y = 0,
-                width = imageSizeBroad - Xskpc,
-                height = imageSizeThin
+                width = imgX,
+                height = arcImageThin
             })
             skillCircleFront:setWidth(imageSizeBroad - Xskpc)
 
             skillCircle:setImageClip({
-                x = imageSizeBroad - Xskpc,
+                x = imgX,
                 y = 0,
-                width = Xskpc,
-                height = imageSizeThin
+                width = arcImageBroad - imgX,
+                height = arcImageThin
             })
             skillCircle:setWidth(Xskpc)
             skillCircle:setX(skillCircleFront:getX() + skillCircleFront:getWidth())
@@ -482,83 +536,64 @@ end
 
 function whenMapResizeChange()
     if g_game.isOnline() then
-        local barDistance = 90
-        if not (math.floor(mapPanel:getHeight() / 2 * 0.2) < 100) then -- 0.381
-            barDistance = math.floor(mapPanel:getHeight() / 2 * 0.2)
+        -- Como no cliente oficial, o arco acompanha o tamanho do mapa: a altura
+        -- dele e 35% da altura da janela e a ponta comeca a 15.5% dessa altura
+        -- do centro. A arte e esticada, entao o tamanho na tela deixou de ser o
+        -- tamanho da imagem.
+        local arcHeight = math.floor(mapPanel:getHeight() * ARC_HEIGHT_PCT)
+        local arcWidth = math.floor(arcHeight * arcImageThin / arcImageBroad)
+        local tipDistance = math.floor(mapPanel:getHeight() * ARC_TIP_PCT) + distanceFromCenter
+
+        imageSizeBroad = arcHeight
+        imageSizeThin = arcWidth
+        manaShieldImageSizeBroad = arcHeight
+        manaShieldImageSizeThin = arcWidth
+
+        for _, widget in ipairs({ healthCircle, healthCircleFront, manaCircle, manaCircleFront,
+            manaShieldCircle, manaShieldCircleFront }) do
+            widget:setWidth(arcWidth)
+            widget:setHeight(arcHeight)
+        end
+        for _, widget in ipairs({ expCircle, expCircleFront, skillCircle, skillCircleFront }) do
+            widget:setWidth(arcHeight)
+            widget:setHeight(arcWidth)
         end
 
-        if currentViewMode() == 2 then
-            healthCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - barDistance - imageSizeThin) -
-                distanceFromCenter)
-            manaCircleFront:setX(math.floor(mapPanel:getWidth() / 2 + barDistance) + distanceFromCenter)
+        local dimension = mapPanel:getVisibleDimension()
+        local tileWidth = mapPanel:getWidth() / ((dimension and dimension.width) or 15)
+        local tileHeight = mapPanel:getHeight() / ((dimension and dimension.height) or 11)
 
-            healthCircle:setX(math.floor(mapPanel:getWidth() / 2 - barDistance - imageSizeThin) - distanceFromCenter)
-            manaCircle:setX(math.floor((mapPanel:getWidth() / 2 + barDistance)) + distanceFromCenter)
+        local originX = currentViewMode() == 2 and 0 or mapPanel:getX()
+        local originY = currentViewMode() == 2 and 0 or mapPanel:getY()
+        local centerX = originX + math.floor(mapPanel:getWidth() / 2 + tileWidth * ARC_OFFSET_X_TILES)
+        local centerY = originY + math.floor(mapPanel:getHeight() / 2 + tileHeight * ARC_OFFSET_Y_TILES)
+        local arcY = centerY - math.floor(arcHeight / 2)
 
-            if manaShieldCircle and manaShieldCircleFront then
-                manaShieldCircle:setX(manaCircle:getX() - manaShieldImageSizeThin - manaShieldCircleOffsetX)
-                manaShieldCircleFront:setX(manaShieldCircle:getX())
-            end
+        healthCircle:setX(centerX - tipDistance - arcWidth)
+        healthCircleFront:setX(healthCircle:getX())
+        manaCircle:setX(centerX + tipDistance)
+        manaCircleFront:setX(manaCircle:getX())
 
-            healthCircle:setY(mapPanel:getHeight() / 2 - imageSizeBroad / 2 + 0)
-            manaCircle:setY(mapPanel:getHeight() / 2 - imageSizeBroad / 2 + 0)
+        healthCircle:setY(arcY)
+        manaCircle:setY(arcY)
 
-            if manaShieldCircle and manaShieldCircleFront then
-                manaShieldCircle:setY(manaCircle:getY() + manaShieldCircleOffsetY)
-                manaShieldCircleFront:setY(manaShieldCircle:getY())
-            end
+        if manaShieldCircle and manaShieldCircleFront then
+            manaShieldCircle:setX(manaCircle:getX() + manaShieldCircleOffsetX)
+            manaShieldCircleFront:setX(manaShieldCircle:getX())
+            manaShieldCircle:setY(arcY + manaShieldCircleOffsetY)
+            manaShieldCircleFront:setY(manaShieldCircle:getY())
+        end
 
-            if isExpCircle then
-                expCircleFront:setY(math.floor(mapPanel:getHeight() / 2 - barDistance - imageSizeThin) -
-                    distanceFromCenter)
+        if isExpCircle then
+            expCircleFront:setY(centerY - tipDistance - arcWidth)
+            expCircle:setY(expCircleFront:getY())
+            expCircleFront:setX(centerX - math.floor(arcHeight / 2))
+        end
 
-                expCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - imageSizeBroad / 2))
-                expCircle:setY(math.floor(mapPanel:getHeight() / 2 - barDistance - imageSizeThin) - distanceFromCenter)
-            end
-
-            if isSkillCircle then
-                skillCircleFront:setY(math.floor(mapPanel:getHeight() / 2 + barDistance) + distanceFromCenter)
-
-                skillCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - imageSizeBroad / 2))
-                skillCircle:setY(math.floor(mapPanel:getHeight() / 2 + barDistance) + distanceFromCenter)
-            end
-        else
-            healthCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeThin - barDistance -
-                distanceFromCenter)
-            manaCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 + barDistance + distanceFromCenter)
-
-            healthCircle:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeThin - barDistance -
-                distanceFromCenter)
-            manaCircle:setX(mapPanel:getX() + mapPanel:getWidth() / 2 + barDistance + distanceFromCenter)
-
-            if manaShieldCircle and manaShieldCircleFront then
-                manaShieldCircle:setX(manaCircle:getX() - manaShieldImageSizeThin - manaShieldCircleOffsetX)
-                manaShieldCircleFront:setX(manaShieldCircle:getX())
-            end
-
-            healthCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeBroad / 2)
-            manaCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeBroad / 2)
-
-            if manaShieldCircle and manaShieldCircleFront then
-                manaShieldCircle:setY(manaCircle:getY() + manaShieldCircleOffsetY)
-                manaShieldCircleFront:setY(manaShieldCircle:getY())
-            end
-
-            if isExpCircle then
-                expCircleFront:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeThin - barDistance -
-                    distanceFromCenter)
-
-                expCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeBroad / 2)
-                expCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeThin - barDistance -
-                    distanceFromCenter)
-            end
-
-            if isSkillCircle then
-                skillCircleFront:setY(mapPanel:getY() + mapPanel:getHeight() / 2 + barDistance + distanceFromCenter)
-
-                skillCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeBroad / 2)
-                skillCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 + barDistance + distanceFromCenter)
-            end
+        if isSkillCircle then
+            skillCircleFront:setY(centerY + tipDistance)
+            skillCircle:setY(skillCircleFront:getY())
+            skillCircleFront:setX(centerX - math.floor(arcHeight / 2))
         end
 
         whenHealthChange()
@@ -681,6 +716,9 @@ function setDistanceFromCenter(value)
 end
 
 function setCircleOpacity(value)
+    -- Medido no cliente oficial: 75% de alfa. A parte vazia usa o MESMO alfa do
+    -- widget porque a diferenca dela ja esta na arte -- moldura preta opaca e
+    -- miolo a 40%, o que da os ~30% de escurecimento do chao que o oficial faz.
     healthCircle:setOpacity(value)
     healthCircleFront:setOpacity(value)
     manaCircle:setOpacity(value)

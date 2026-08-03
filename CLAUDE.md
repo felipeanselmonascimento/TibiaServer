@@ -170,6 +170,16 @@ unidade). Dá para saber que **duas propriedades com o mesmo índice têm o mesm
 o widget mede `arte + 2` (1 px de moldura em cima e embaixo) — grande 25→27, pequena 12→14,
 fina 5→7.
 
+**Quando o binário não abrir, o screenshot abre.** As cores e o alfa do HUD saem de C++
+(`ColorHelper`), não do QML — mas `%LOCALAPPDATA%\Tibia\packages\Tibia\screenshots` tem prints
+do jogo, e `conf\clientoptions.json` guarda os valores das opções. Foi assim que se mediu o HUD
+dos arcos de vida/mana (receita e números em `tools/healthcircle/make_arcs.py`): eles são **um
+círculo só** centrado no personagem, metade esquerda para vida e direita para mana, abertura de
+±45°, faixa de 10 px (opção `playerHudArcWidth`), altura = 35% da altura do mapa
+(`playerHudArcHeight`) e ponta a 15,5% dessa altura do centro. Cheio entra com ~75% de alfa
+(mana é azul puro `#0000FF`, shield é `TibiaStyle.purple1` `#9800C1`, vida cheia mediu `#009000`)
+e o vazio é preto a ~30%.
+
 ## Versionamento
 
 - Remoto: `origin` = https://github.com/felipeanselmonascimento/TibiaServer.git, branch `main`

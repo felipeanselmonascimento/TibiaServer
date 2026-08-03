@@ -595,7 +595,10 @@ return {
         end
     },
     opacityScrollbar                  = {
-        value = 0,
+        -- 75% e o alfa medido no HUD de arcos do cliente oficial. Esta chave
+        -- manda no 'healthcircle_opacity': o setup do client_options roda depois
+        -- do game_healthcircle e reescreve o valor dele a partir daqui.
+        value = 75,
         action = function(value, options, controller, panels, extraWidgets)
             local bar = modules.game_healthcircle.optionPanel:recursiveGetChildById('opacityScrollbar')
             bar:setText(tr('Opacity: %s', bar:recursiveGetChildById('valueBar'):getValue() / 100))
