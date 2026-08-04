@@ -79,20 +79,10 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 # entao REMOVE tudo que nao esta no manifest — sobra de publicacao anterior
 # (ex.: um binario antigo sem as protecoes) continuaria publica e utilizavel.
 Write-Host "== Instalando no client-dist =="
-$cleanup = @'
-import json, os
-root = "/opt/tibiaserver/client-dist"
-keep = {os.path.join(root, f["path"]) for f in json.load(open(os.path.join(root, "manifest.json")))["files"]}
-keep |= {os.path.join(root, "manifest.json"), os.path.join(root, "ElyseraLauncher.zip")}
-removed = 0
-for dirpath, _, names in os.walk(root):
-    for n in names:
-        p = os.path.join(dirpath, n)
-        if p not in keep:
-            os.remove(p); removed += 1
-print(f"removidos {removed} arquivo(s) fora do manifest")
-'@ -replace "`r", ""
-ssh $vps "tar -C /opt/tibiaserver/client-dist -xf /root/client-dist.tar && rm /root/client-dist.tar && python3 -c '$($cleanup -replace "'", "'\''")' && du -sh /opt/tibiaserver/client-dist"
+scp (Join-Path $PSScriptRoot "prune_dist.py") "${vps}:/root/prune_dist.py"
+if ($LASTEXITCODE -ne 0) { exit 1 }
+ssh $vps "tar -C /opt/tibiaserver/client-dist -xf /root/client-dist.tar && rm /root/client-dist.tar && python3 /root/prune_dist.py /opt/tibiaserver/client-dist && du -sh /opt/tibiaserver/client-dist"
+if ($LASTEXITCODE -ne 0) { Write-Error "instalacao no VPS falhou"; exit 1 }
 Remove-Item $tar
 Remove-Item -Recurse -Force $staging
 Write-Host "== Publicado (dist cifrado) =="
