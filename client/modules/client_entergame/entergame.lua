@@ -332,8 +332,35 @@ function EnterGame.init()
         -- defer: init() still runs during module load; wait for the remaining
         -- modules (game_things, serverlist, characterlist) before logging in
         scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
-    elseif g_app.isRunning() and not g_game.isOnline() then
-        enterGame:show()
+    elseif EnterGame.isDevMode() then
+        if g_app.isRunning() and not g_game.isOnline() then
+            enterGame:show()
+        end
+    else
+        -- aberto direto pelo executavel: o jogo so entra pelo launcher
+        scheduleEvent(EnterGame.showLauncherRequired, 100)
+    end
+end
+
+-- Modo desenvolvimento: com TIBIASERVER_DEV=1 a tela de login antiga volta,
+-- para testar o client sem passar pelo launcher.
+function EnterGame.isDevMode()
+    local dev = os.getenv('TIBIASERVER_DEV')
+    return dev ~= nil and #dev > 0 and dev ~= '0'
+end
+
+-- O player abriu o executavel do jogo direto: avisa e fecha, para que a
+-- entrada seja sempre pelo launcher (que autentica e atualiza os arquivos).
+function EnterGame.showLauncherRequired()
+    enterGame:hide()
+    EnterGame.hidePanels()
+    local box = displayInfoBox(tr('Elysera'),
+        tr('Abra o jogo pelo Elysera Launcher.\n\nEle cuida do login e mantém o jogo atualizado.'))
+    box.onOk = function()
+        g_app.exit()
+    end
+    box.onDestroy = function()
+        g_app.exit()
     end
 end
 
