@@ -55,6 +55,26 @@ cmake --build --preset windows-release
 - `otbr-db-1` — MariaDB 11.4 (database `canary`)
 - Conta GM: email `@god`, senha `god`, personagem **GOD** (login no client é pelo email com arroba)
 
+## Launcher (`launcher/`) e updates do client
+
+Launcher Tauri (login + seleção de personagem + updater; o client roda sem tela de login).
+O updater baixa `manifest.json` do serviço `updates` da stack (nginx na porta 8090, servindo a
+pasta `client/` local) e busca só o que mudou — SHA256 por arquivo, download em `.tmp` com
+validação antes de substituir.
+
+```powershell
+python tools/make_manifest.py        # regenerar client/manifest.json após mudar o client
+cd launcher/src-tauri; cargo build   # compilar o launcher
+# teste headless do updater (sem abrir janela):
+$env:TIBIASERVER_CLIENT_DIR = "<pasta>"; .\target\debug\tibiaserver-launcher.exe --update-only
+```
+
+Env vars do launcher: `TIBIASERVER_LOGIN_URL` (padrão `http://127.0.0.1:8088/login`),
+`TIBIASERVER_UPDATE_URL` (padrão `http://127.0.0.1:8090`), `TIBIASERVER_CLIENT_DIR`.
+O manifest cobre `otclient.exe`, `init.lua`, `otclientrc.lua`, `data/`, `modules/`, `mods/`
+(exclui `.log`/`.pdb`); `client/manifest.json` é gitignored. Na reabertura pós-logout o
+launcher pula o update.
+
 ## Build do server (`server/`)
 
 ```powershell

@@ -3,13 +3,20 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde_json::{json, Value};
-use std::path::PathBuf;
+use sha2::{Digest, Sha256};
+use std::path::{Path, PathBuf};
 use std::process::Command;
+use tauri::Emitter;
 
 const DEFAULT_LOGIN_URL: &str = "http://127.0.0.1:8088/login";
+const DEFAULT_UPDATE_URL: &str = "http://127.0.0.1:8090";
 
 fn login_url() -> String {
     std::env::var("TIBIASERVER_LOGIN_URL").unwrap_or_else(|_| DEFAULT_LOGIN_URL.to_string())
+}
+
+fn update_url() -> String {
+    std::env::var("TIBIASERVER_UPDATE_URL").unwrap_or_else(|_| DEFAULT_UPDATE_URL.to_string())
 }
 
 /// Procura o otclient.exe: 1) override por env; 2) subindo os diretórios a
@@ -35,6 +42,177 @@ fn find_client_exe() -> Option<PathBuf> {
             None => return None,
         }
     }
+}
+
+// ------------------------------------------------------------------ updater
+
+#[derive(serde::Deserialize)]
+struct ManifestFile {
+    path: String,
+    size: u64,
+    sha256: String,
+}
+
+#[derive(serde::Deserialize)]
+struct Manifest {
+    files: Vec<ManifestFile>,
+}
+
+/// Pasta onde o client vive (e é atualizado): 1) override por env — usada
+/// mesmo vazia, é a primeira instalação; 2) o client existente achado pelo
+/// find_client_exe; 3) ./client ao lado do launcher.
+fn client_root() -> PathBuf {
+    if let Ok(dir) = std::env::var("TIBIASERVER_CLIENT_DIR") {
+        return PathBuf::from(dir);
+    }
+    if let Some(exe) = find_client_exe() {
+        if let Some(dir) = exe.parent() {
+            return dir.to_path_buf();
+        }
+    }
+    std::env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(|p| p.join("client")))
+        .unwrap_or_else(|| PathBuf::from("client"))
+}
+
+fn sha256_hex(path: &Path) -> Option<String> {
+    let mut f = std::fs::File::open(path).ok()?;
+    let mut hasher = Sha256::new();
+    std::io::copy(&mut f, &mut hasher).ok()?;
+    Some(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+/// Percent-encoda um caminho do manifest para a URL: mantém '/', encoda o
+/// resto do que não é unreserved (RFC 3986) — cobre '#', '?', '%', espaço…
+fn encode_path(rel: &str) -> String {
+    rel.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'/' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// O manifest só pode conter caminhos relativos simples — qualquer coisa com
+/// `..`, raiz absoluta ou letra de drive é recusada.
+fn safe_join(root: &Path, rel: &str) -> Result<PathBuf, String> {
+    let suspicious = Path::new(rel).is_absolute()
+        || rel.contains("..")
+        || rel.contains(':')
+        || rel.starts_with(['/', '\\']);
+    if suspicious {
+        return Err(format!("Caminho suspeito no manifest: {rel}"));
+    }
+    Ok(root.join(rel))
+}
+
+/// Compara os arquivos locais com o manifest e baixa o que mudou. `notify`
+/// recebe o progresso (fases "check" e "download"). Devolve quantos arquivos
+/// foram atualizados.
+async fn run_update(
+    root: &Path,
+    base: &str,
+    notify: &(dyn Fn(Value) + Send + Sync),
+) -> Result<u32, String> {
+    let http = reqwest::Client::new();
+    let manifest: Manifest = http
+        .get(format!("{base}/manifest.json"))
+        .send()
+        .await
+        .map_err(|e| format!("Servidor de updates inacessível: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("Servidor de updates respondeu erro: {e}"))?
+        .json()
+        .await
+        .map_err(|e| format!("manifest.json inválido: {e}"))?;
+
+    // fase 1: conferir o que precisa ser baixado (tamanho e depois hash)
+    let total = manifest.files.len();
+    let mut pending: Vec<&ManifestFile> = Vec::new();
+    for (i, mf) in manifest.files.iter().enumerate() {
+        let local = safe_join(root, &mf.path)?;
+        let same_size = local.metadata().map(|m| m.len() == mf.size).unwrap_or(false);
+        let up_to_date = same_size && sha256_hex(&local).as_deref() == Some(mf.sha256.as_str());
+        if !up_to_date {
+            pending.push(mf);
+        }
+        if (i + 1) % 500 == 0 || i + 1 == total {
+            notify(json!({ "phase": "check", "done": i + 1, "total": total }));
+        }
+    }
+
+    // fase 2: baixar para .tmp, validar o hash e só então substituir
+    let count = pending.len();
+    for (i, mf) in pending.iter().enumerate() {
+        let local = safe_join(root, &mf.path)?;
+        if let Some(dir) = local.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| format!("Criando {}: {e}", dir.display()))?;
+        }
+
+        notify(json!({
+            "phase": "download", "file": mf.path, "index": i + 1, "count": count,
+            "received": 0u64, "size": mf.size,
+        }));
+
+        let mut resp = http
+            .get(format!("{base}/{}", encode_path(&mf.path)))
+            .send()
+            .await
+            .and_then(|r| r.error_for_status())
+            .map_err(|e| format!("Baixando {}: {e}", mf.path))?;
+
+        let tmp = local.with_extension("tibiaserver-tmp");
+        let mut out = std::fs::File::create(&tmp).map_err(|e| format!("Criando {}: {e}", tmp.display()))?;
+        let mut hasher = Sha256::new();
+        let mut received: u64 = 0;
+        let mut last_notified: u64 = 0;
+        while let Some(chunk) = resp.chunk().await.map_err(|e| format!("Baixando {}: {e}", mf.path))? {
+            std::io::Write::write_all(&mut out, &chunk).map_err(|e| format!("Gravando {}: {e}", mf.path))?;
+            hasher.update(&chunk);
+            received += chunk.len() as u64;
+            if received - last_notified >= 2_000_000 {
+                last_notified = received;
+                notify(json!({
+                    "phase": "download", "file": mf.path, "index": i + 1, "count": count,
+                    "received": received, "size": mf.size,
+                }));
+            }
+        }
+        drop(out);
+
+        let got: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
+        if got != mf.sha256 {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(format!("Hash inválido em {} — tente de novo.", mf.path));
+        }
+        if local.exists() {
+            std::fs::remove_file(&local)
+                .map_err(|e| format!("Substituindo {} (o jogo está aberto?): {e}", mf.path))?;
+        }
+        std::fs::rename(&tmp, &local).map_err(|e| format!("Instalando {}: {e}", mf.path))?;
+
+        notify(json!({
+            "phase": "download", "file": mf.path, "index": i + 1, "count": count,
+            "received": mf.size, "size": mf.size,
+        }));
+    }
+
+    Ok(count as u32)
+}
+
+/// Roda a atualização do client, emitindo progresso para a UI no evento
+/// "update-progress". Devolve quantos arquivos foram atualizados.
+#[tauri::command]
+async fn update_client(app: tauri::AppHandle) -> Result<u32, String> {
+    let root = client_root();
+    std::fs::create_dir_all(&root).map_err(|e| format!("Criando {}: {e}", root.display()))?;
+    run_update(&root, &update_url(), &move |v| {
+        let _ = app.emit("update-progress", v);
+    })
+    .await
 }
 
 async fn fetch_login(email: &str, password: &str) -> Result<Value, String> {
@@ -116,8 +294,33 @@ fn quit(app: tauri::AppHandle) {
 }
 
 fn main() {
+    // Modo headless (testes e CI): atualiza o client e sai, sem abrir janela.
+    if std::env::args().any(|a| a == "--update-only") {
+        let root = client_root();
+        std::fs::create_dir_all(&root).expect("criando a pasta do client");
+        let result = tauri::async_runtime::block_on(run_update(&root, &update_url(), &|v| {
+            if v["phase"] == "download" && v["received"] == v["size"] {
+                println!("[{}/{}] {}", v["index"], v["count"], v["file"].as_str().unwrap_or("?"));
+            }
+        }));
+        match result {
+            Ok(n) => println!("ok: {n} arquivo(s) atualizado(s) em {}", root.display()),
+            Err(e) => {
+                eprintln!("erro: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![login, play, quit, initial_credentials])
+        .invoke_handler(tauri::generate_handler![
+            login,
+            play,
+            quit,
+            initial_credentials,
+            update_client
+        ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o launcher");
 }

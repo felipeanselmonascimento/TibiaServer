@@ -118,6 +118,20 @@ services:
       server:
         condition: service_started
 
+  # Servidor de updates do launcher: serve o manifest.json + arquivos do
+  # client. Localmente monta a pasta client/ do repo; no VPS montara a copia
+  # publicada pelo deploy. Regenerar o manifest apos mudar o client:
+  #   python tools/make_manifest.py
+  updates:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - '${UPDATES_DIR:-../../client}:/usr/share/nginx/html:ro'
+    ports:
+      - '${UPDATES_HTTP_PORT:-8090}:80'
+    networks:
+      - canary-net
+
   login-server:
     image: "${LOGIN_SERVER_IMAGE:-opentibiabr/login-server:latest}"
     restart: unless-stopped
