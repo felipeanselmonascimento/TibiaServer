@@ -107,6 +107,19 @@ if not G.currentRsa then
     g_game.setRsa(OTSERV_RSA)
 end
 
+-- Quantos passos o client pode antecipar antes de esperar a confirmacao do
+-- servidor. O padrao (1) faz cada passo de seta esperar um ida-e-volta: em
+-- conexao distante o personagem anda travado e o mapa novo so aparece depois.
+-- Andar por clique nao sofria disso porque o auto-walk ja segue sem esperar.
+-- 3 suaviza a caminhada sem soltar demais a previsao (que causaria correcao
+-- visivel quando o servidor recusa um passo). Aplicado no inicio do jogo:
+-- chamar durante o load do modulo derruba o client.
+connect(g_game, {
+    onGameStart = function()
+        g_game.setWalkMaxSteps(3)
+    end
+})
+
 function g_game.closeContainerByItemId(itemId, tier)
     if not itemId then
         return false
