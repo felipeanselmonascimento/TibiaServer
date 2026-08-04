@@ -146,6 +146,15 @@ async fn run_update(
     base: &str,
     notify: &(dyn Fn(Value) + Send + Sync),
 ) -> Result<u32, String> {
+    // Checkout de desenvolvimento NUNCA é atualizado: o prune apagaria src/,
+    // cmake/, docs/ e tudo mais que não faz parte do pacote do jogo (já
+    // aconteceu — 588 arquivos do repo deletados). Pasta de player não tem
+    // fontes; se tem, é o repo, e o updater não pode tocar nela.
+    if root.join("CMakeLists.txt").exists() || root.join("src").is_dir() {
+        notify(json!({ "phase": "skip", "reason": "dev-checkout" }));
+        return Ok(0);
+    }
+
     let http = reqwest::Client::new();
     let manifest: Manifest = http
         .get(format!("{base}/manifest.json"))
