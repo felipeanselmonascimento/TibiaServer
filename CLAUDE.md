@@ -82,15 +82,17 @@ launcher pula o update.
 - Stack em `/opt/tibiaserver` (clone do repo via deploy key somente-leitura) + `server/docker/.env`
   de produção (senhas fortes, `CANARY_SERVER_NAME=Elysera`, `CANARY_SERVER_IP=179.198.108.111`,
   test accounts off; o `.env` é gitignored — cópia das senhas com o Felipe)
-- Client dos players em `/opt/tibiaserver/client-dist` (servido pelo nginx `updates` na :8090,
-  incluindo `ElyseraLauncher.zip`); site MyAAC em http://179.198.108.111 (admin `myaacadmin`)
+- Domínio `elysera.online` (Hostinger, expira 2027-08-04): site https://elysera.online, login
+  https://login.elysera.online/login, updates/launcher https://updates.elysera.online (Caddy no
+  perfil `prod` do compose faz o HTTPS; MyAAC/updates atrás dele em 127.0.0.1). Admin `myaacadmin`
 - **Deploy = botão no GitHub Actions**: "Deploy server" (git pull + restart) e "Deploy client"
   (sincroniza arquivos versionados + regenera manifest). Exe/assets não versionados sobem com
   `tools/publish_client.ps1`
 - Firewall ufw: só 22/80/7171/7172/8088/8090; 7173–7175 e 9090 amarradas no localhost no compose
   (Docker fura o ufw em porta publicada — sempre amarrar em 127.0.0.1 o que for interno)
 - Backup diário do banco: `/etc/cron.daily/tibiaserver-db-backup` → `/root/db-backups/` (14 dias)
-- Pendências conhecidas: HTTPS/domínio (login e updates ainda em HTTP) e anti-DDoS de host genérico
+- Pendência conhecida: anti-DDoS de host genérico (a porta 8088/8090 HTTP segue aberta por
+  compatibilidade com zips antigos do launcher; dá pra fechar depois)
 
 ## Build do server (`server/`)
 
