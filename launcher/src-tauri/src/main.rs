@@ -39,23 +39,32 @@ fn update_url() -> String {
     config_url("TIBIASERVER_UPDATE_URL", "update_url", DEFAULT_UPDATE_URL)
 }
 
-/// Procura o otclient.exe: 1) override por env; 2) subindo os diretórios a
+/// Nomes do binário do jogo: em produção é `Elysera.bin` (não é .exe de
+/// propósito — só o launcher o executa); em desenvolvimento é o otclient.exe
+/// recém-compilado.
+const CLIENT_BINARIES: [&str; 2] = ["Elysera.bin", "otclient.exe"];
+
+/// Procura o binário do jogo: 1) override por env; 2) subindo os diretórios a
 /// partir do executável do launcher (funciona em dev, rodando de
 /// launcher/src-tauri/target/..., e em produção com o launcher na raiz).
 fn find_client_exe() -> Option<PathBuf> {
     if let Ok(dir) = std::env::var("TIBIASERVER_CLIENT_DIR") {
-        let p = PathBuf::from(dir).join("otclient.exe");
-        if p.exists() {
-            return Some(p);
+        for name in CLIENT_BINARIES {
+            let p = PathBuf::from(&dir).join(name);
+            if p.exists() {
+                return Some(p);
+            }
         }
     }
 
     let exe = std::env::current_exe().ok()?;
     let mut dir = exe.parent()?.to_path_buf();
     loop {
-        let candidate = dir.join("client").join("otclient.exe");
-        if candidate.exists() {
-            return Some(candidate);
+        for name in CLIENT_BINARIES {
+            let candidate = dir.join("client").join(name);
+            if candidate.exists() {
+                return Some(candidate);
+            }
         }
         match dir.parent() {
             Some(parent) => dir = parent.to_path_buf(),
@@ -237,7 +246,41 @@ async fn run_update(
         r?;
     }
 
+    prune_unknown_files(root, &manifest);
     Ok(files_total as u32)
+}
+
+/// Remove da pasta do jogo tudo que não está no manifest. Sem isso, arquivos de
+/// versões antigas ficam para trás — inclusive um binário anterior que rodaria
+/// fora do launcher. Logs e temporários são preservados.
+fn prune_unknown_files(root: &Path, manifest: &Manifest) {
+    let known: std::collections::HashSet<PathBuf> = manifest
+        .files
+        .iter()
+        .filter_map(|f| safe_join(root, &f.path).ok())
+        .collect();
+
+    fn walk(dir: &Path, known: &std::collections::HashSet<PathBuf>) {
+        let Ok(entries) = std::fs::read_dir(dir) else { return };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(&path, known);
+                // diretório que ficou vazio some junto
+                let _ = std::fs::remove_dir(&path);
+            } else {
+                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                let keep_anyway = name.ends_with(".log")
+                    || name.ends_with(".tibiaserver-tmp")
+                    || name == "manifest.json"
+                    || name == "launcher.json";
+                if !keep_anyway && !known.contains(&path) {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+        }
+    }
+    walk(root, &known);
 }
 
 /// Progresso agregado do download paralelo, com eventos limitados a ~10/s.
@@ -319,7 +362,7 @@ async fn play(email: String, password: String, character: String) -> Result<(), 
     }
 
     let exe = find_client_exe()
-        .ok_or("client/otclient.exe não encontrado — compile o client primeiro.")?;
+        .ok_or("Arquivos do jogo não encontrados — reabra o launcher para baixá-los.")?;
     let workdir = exe.parent().ok_or("Caminho do client inválido.")?.to_path_buf();
 
     let mut cmd = Command::new(&exe);

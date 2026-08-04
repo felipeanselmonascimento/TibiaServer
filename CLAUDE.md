@@ -71,9 +71,16 @@ $env:TIBIASERVER_CLIENT_DIR = "<pasta>"; .\target\debug\tibiaserver-launcher.exe
 
 Env vars do launcher: `TIBIASERVER_LOGIN_URL` (padrão `http://127.0.0.1:8088/login`),
 `TIBIASERVER_UPDATE_URL` (padrão `http://127.0.0.1:8090`), `TIBIASERVER_CLIENT_DIR`.
-O manifest cobre `otclient.exe`, `init.lua`, `otclientrc.lua`, `data/`, `modules/`, `mods/`
+O manifest cobre o binário do jogo, `init.lua`, `otclientrc.lua`, `data/`, `modules/`, `mods/`
 (exclui `.log`/`.pdb`); `client/manifest.json` é gitignored. Na reabertura pós-logout o
-launcher pula o update.
+launcher pula o update. Downloads são paralelos (8) e o updater **apaga o que não está no
+manifest** (senão um binário antigo sem proteção sobrevive na pasta do player).
+
+**O jogo só roda pelo launcher.** `src/main.cpp` encerra em silêncio (antes de janela/assets) se
+`TIBIASERVER_EMAIL` não vier do launcher — `TIBIASERVER_DEV=1` libera o fluxo antigo em
+desenvolvimento. No pacote publicado o binário nem é `.exe`: `publish_client.ps1` renomeia para
+`Elysera.bin` **depois** do `--encrypt` (que pula `.exe` de propósito). A guarda tem que ser em
+C++: em Lua ela roda tarde e `EnterGame.firstShow()` reabria a tela de login por cima.
 
 ## Produção (VPS Hostinger — Elysera)
 

@@ -37,12 +37,18 @@ $firstBytes = [System.IO.File]::ReadAllText((Join-Path $staging "init.lua")).Sub
 if ($firstBytes.StartsWith("-- this is the first")) { Write-Error "init.lua NAO foi cifrado"; exit 1 }
 Write-Host "init.lua cifrado OK"
 
+# O binario do jogo nao vai como .exe: vira Elysera.bin, executado apenas pelo
+# launcher (dois cliques no Explorer nem oferecem executar). Renomeia DEPOIS do
+# --encrypt, que pula .exe justamente para nao corromper o proprio binario.
+Write-Host "== Renomeando binario do jogo =="
+Rename-Item (Join-Path $staging "otclient.exe") "Elysera.bin"
+
 Write-Host "== Gerando manifest (dos arquivos cifrados) =="
 python (Join-Path $PSScriptRoot "make_manifest.py") --client $staging
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 Write-Host "== Empacotando =="
-tar -C $staging -cf $tar otclient.exe init.lua otclientrc.lua data modules mods manifest.json
+tar -C $staging -cf $tar Elysera.bin init.lua otclientrc.lua data modules mods manifest.json
 if ($LASTEXITCODE -ne 0) { exit 1 }
 "{0:N0} MB" -f ((Get-Item $tar).Length / 1MB)
 
@@ -51,9 +57,24 @@ scp $tar "${vps}:/root/client-dist.tar"
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 # Extrai POR CIMA da pasta servida (nao trocar a pasta com mv: o bind mount
-# do nginx segura o inode antigo e continuaria servindo a versao velha).
+# do nginx segura o inode antigo e continuaria servindo a versao velha) e
+# entao REMOVE tudo que nao esta no manifest — sobra de publicacao anterior
+# (ex.: um binario antigo sem as protecoes) continuaria publica e utilizavel.
 Write-Host "== Instalando no client-dist =="
-ssh $vps "tar -C /opt/tibiaserver/client-dist -xf /root/client-dist.tar && rm /root/client-dist.tar && du -sh /opt/tibiaserver/client-dist"
+$cleanup = @'
+import json, os
+root = "/opt/tibiaserver/client-dist"
+keep = {os.path.join(root, f["path"]) for f in json.load(open(os.path.join(root, "manifest.json")))["files"]}
+keep |= {os.path.join(root, "manifest.json"), os.path.join(root, "ElyseraLauncher.zip")}
+removed = 0
+for dirpath, _, names in os.walk(root):
+    for n in names:
+        p = os.path.join(dirpath, n)
+        if p not in keep:
+            os.remove(p); removed += 1
+print(f"removidos {removed} arquivo(s) fora do manifest")
+'@ -replace "`r", ""
+ssh $vps "tar -C /opt/tibiaserver/client-dist -xf /root/client-dist.tar && rm /root/client-dist.tar && python3 -c '$($cleanup -replace "'", "'\''")' && du -sh /opt/tibiaserver/client-dist"
 Remove-Item $tar
 Remove-Item -Recurse -Force $staging
 Write-Host "== Publicado (dist cifrado) =="

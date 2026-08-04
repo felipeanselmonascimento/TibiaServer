@@ -37,6 +37,8 @@
 #endif
 #include <iostream>
 #include <ctime>
+#include <algorithm>
+#include <cstdlib>
 
 #ifndef ANDROID
 #if ENABLE_DISCORD_RPC == 1
@@ -111,6 +113,23 @@ std::string buildStartupTimestamp()
 int main(const int argc, const char* argv[])
 {
     std::vector<std::string> args(argv, argv + argc);
+
+    // O jogo so roda pelo launcher, que entrega as credenciais por variavel de
+    // ambiente. Aberto de qualquer outra forma, encerra em silencio — antes de
+    // criar janela ou carregar assets — para que "clicar no arquivo" nao faca
+    // absolutamente nada. TIBIASERVER_DEV=1 libera o fluxo antigo em desenvolvimento.
+#if !defined(ANDROID)
+    {
+        const char* launcherSession = std::getenv("TIBIASERVER_EMAIL");
+        const char* devMode = std::getenv("TIBIASERVER_DEV");
+        const bool fromLauncher = launcherSession != nullptr && launcherSession[0] != '\0';
+        const bool isDev = devMode != nullptr && devMode[0] != '\0' && devMode[0] != '0';
+        const bool isEncryptRun = std::find(args.begin(), args.end(), "--encrypt") != args.end();
+        if (!fromLauncher && !isDev && !isEncryptRun)
+            return 0;
+    }
+#endif
+
     g_logger.info("Application started at {}", buildStartupTimestamp());
 
     // process args encoding

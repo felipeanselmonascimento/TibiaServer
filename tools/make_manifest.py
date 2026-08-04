@@ -19,7 +19,7 @@ from pathlib import Path
 
 # O que o player precisa para rodar o jogo. Tudo fora desta lista (src/,
 # build/, vcpkg_installed/...) e coisa de desenvolvimento e fica de fora.
-INCLUDE = ["otclient.exe", "init.lua", "otclientrc.lua", "data", "modules", "mods"]
+INCLUDE = ["otclient.exe", "Elysera.bin", "init.lua", "otclientrc.lua", "data", "modules", "mods"]
 
 # Nunca distribuir: logs, simbolos de debug e o proprio manifest.
 EXCLUDE_SUFFIXES = {".log", ".pdb"}

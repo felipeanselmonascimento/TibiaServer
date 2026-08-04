@@ -349,6 +349,12 @@ function EnterGame.isDevMode()
     return dev ~= nil and #dev > 0 and dev ~= '0'
 end
 
+-- true quando o executavel foi aberto direto (sem launcher e sem modo dev):
+-- nesse estado a tela de login nunca pode aparecer.
+function EnterGame.isLauncherRequired()
+    return not EnterGame.isLauncherMode() and not EnterGame.isDevMode()
+end
+
 -- O player abriu o executavel do jogo direto: avisa e fecha, para que a
 -- entrada seja sempre pelo launcher (que autentica e atualiza os arquivos).
 function EnterGame.showLauncherRequired()
@@ -491,8 +497,10 @@ end
 
 function EnterGame.firstShow()
     -- launcher mode: the login window must never appear; the auto-login
-    -- triggered from init() is already connecting to the game
-    if EnterGame.isLauncherMode() then
+    -- triggered from init() is already connecting to the game.
+    -- fora do launcher (e fora do modo dev) tambem nao: o aviso de init()
+    -- ja esta na tela e o client vai fechar
+    if EnterGame.isLauncherMode() or EnterGame.isLauncherRequired() then
         return
     end
 
@@ -710,6 +718,11 @@ function EnterGame.postShowCreatureBoost()
 end
 
 function EnterGame.show()
+    -- aberto fora do launcher: a tela de login nunca aparece
+    if EnterGame.isLauncherRequired() then
+        return
+    end
+
     if g_game.isOnline() or CharacterList.isVisible() then -- fix login quickly error (http post)
         return
     end
