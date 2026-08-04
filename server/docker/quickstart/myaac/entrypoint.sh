@@ -75,6 +75,11 @@ cat > /canary/data/XML/groups.xml <<'EOF'
 </groups>
 EOF
 
+# Bug do MyAAC: o setting numerico core.status_port e validado com
+# isset($settingPort[0]), que so funciona para string — o valor int cai no
+# fallback 7171 e o site mostra "Server Offline" para sempre.
+sed -i 's/if(isset($settingPort\[0\])) {/if(!empty($settingPort)) {/' /var/www/html/system/status.php
+
 php /usr/local/bin/myaac-bootstrap.php
 chown -R www-data:www-data /var/www/html/config.local.php /var/www/html/system/cache /var/www/html/system/logs /var/www/html/system/php_sessions
 
