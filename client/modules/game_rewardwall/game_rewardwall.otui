@@ -1,0 +1,144 @@
+// Reward Wall reconstruida a partir do cliente oficial, peca por peca.
+//
+// Janela pai (TibiaDialog, unidade 0x19882b0): 538 x 509, fixa -- 538 vem do
+// proprio binding de width deles (`506 + 2 * dialogMarginBorder(16)`).
+//
+// Secao 1, Resting Area Bonuses (o restingBonusLayout deles):
+//   linha 1  RowLayout spacing marginRelated(5), altura rewardWallItemSize(66):
+//            bloco da streak 66x66 + 6 slots de bonus 66x66  = 492
+//   linha 2  RowLayout spacing 5, altura currencyViewHeight(20):
+//            moeda com a largura da barra de tempo (66) + texto de estado
+//   o quadro pede `conteudo + marginsToContent(7) + topMarginToContent(22)`,
+//   conta feita pelo fit-children do content + o fitFrame do Lua.
+//
+// Cada peca do quadro tem estilo com tag propria (RewardFrameCaptionBar,
+// RewardFrameContent): o merge do OTML casa filho por TAG, entao estilo e
+// instancia usando `UIWidget` nos dois lados duplicaria o widget.
+
+RewardWallWindow
+  id: rewardWallWindow
+  !text: tr('Reward Wall')
+  size: 538 509
+  @onEscape: modules.game_rewardwall.toggle()
+
+  RewardFrameCaption
+    id: restingAreaPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    RewardFrameCaptionBar
+      id: caption
+      !text: tr('Resting Area Bonuses')
+
+    RewardFrameContent
+      id: content
+
+      UIWidget
+        id: bonusRow
+        height: 66
+        layout:
+          type: horizontalBox
+          spacing: 5
+
+        RewardStreakBlock
+          id: restingAreaInfo
+
+        RewardBonusSlot
+          id: bonusIcon1
+
+        RewardBonusSlot
+          id: bonusIcon2
+
+        RewardBonusSlot
+          id: bonusIcon3
+
+        RewardBonusSlot
+          id: bonusIcon4
+
+        RewardBonusSlot
+          id: bonusIcon5
+
+        RewardBonusSlot
+          id: bonusIcon6
+
+      UIWidget
+        id: streakRow
+        height: 20
+        layout:
+          type: horizontalBox
+          spacing: 5
+
+        RewardCurrency
+          id: restingAreaGold
+          size: 66 20
+
+        // O texto de estado quebra em duas linhas no oficial, entao ele cresce
+        // na vertical e o Lua repassa a altura para a linha (horizontalBox nao
+        // ajusta altura sozinho).
+        UIWidget
+          id: streakWarning
+          width: 421
+          text-align: center
+          text-wrap: true
+          text-vertical-auto-resize: true
+          color: #ffffff
+
+  // ------------------------------------------------------- Daily Rewards
+  // dailyRewardLayout do oficial: spacing 0, com a fileira dos 7 dias e a
+  // seta de loop (435x13) centralizada embaixo. 6*(66+5) + 66 = 492.
+
+  RewardFrameCaption
+    id: dailyRewardsPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+
+    RewardFrameCaptionBar
+      id: caption
+      !text: tr('Daily Rewards')
+
+    RewardFrameContent
+      id: content
+      layout:
+        spacing: 0
+
+      UIWidget
+        id: dayRow
+        height: 91
+        layout:
+          type: horizontalBox
+          spacing: 0
+
+        RewardDay
+          id: reward1
+
+        RewardDay
+          id: reward2
+
+        RewardDay
+          id: reward3
+
+        RewardDay
+          id: reward4
+
+        RewardDay
+          id: reward5
+
+        RewardDay
+          id: reward6
+
+        RewardDay
+          id: reward7
+          width: 66
+
+          RewardDayArrow
+            id: arrow
+            visible: false
+
+      UIWidget
+        id: arrowLoop
+        size: 435 13
+        image-source: /game_rewardwall/images/icon-rewardarrow-loop-inactive
+        phantom: true

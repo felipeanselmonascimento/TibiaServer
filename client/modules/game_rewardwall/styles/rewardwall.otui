@@ -1,0 +1,330 @@
+// Moldura da janela do cliente oficial (TibiaDialog, unidade QML 0x19882b0,
+// lida com tools/qv4dump.py --qml). Tudo aqui e valor lido, nada somado:
+//
+//   BorderImage /images/skin/classic/dialog-frame-borderimage.png
+//   border      left 4  right 4  top 17  bottom 4
+//   borderWidth            = dialogFrameWidith          = 4
+//   borderToContentMargin  = dialogContentToFrameMargin = 12
+//   captionHeight          = dialogHeaderLineHeight     = 17
+//   marginsToContent       = 4 + 12 = 16   (esquerda, direita, baixo)
+//   topMarginToContent     = 17 + 12 = 29  (cima)
+//   captionText: altura = border.top (17), centralizado nos dois eixos,
+//                margem lateral = marginUnrelated (10)
+
+// O titulo usa `styleType: Caption`, e a tabela `textColors` do TibiaStyle
+// resolve Caption para o literal #909090 (cinza). Os vizinhos dela, para
+// referencia: Default #F4F4F4, Dialog #C0C0C0, Disabled #707070.
+RewardWallWindow < UIWindow
+  font: verdana-11px-antialised
+  color: #909090
+  opacity: 1
+  image-source: /images/ui/dialog-frame-borderimage
+  image-border-left: 4
+  image-border-right: 4
+  image-border-top: 17
+  image-border-bottom: 4
+  padding-left: 16
+  padding-right: 16
+  padding-bottom: 16
+  padding-top: 29
+  text-align: top
+  text-offset: 0 2
+  anchors.centerIn: parent
+
+  $dragging:
+    opacity: 0.8
+
+// ---------------------------------------------------------------- molduras
+// TibiaFrame2PixelUpFilledWithCaption (unidade 0x198ff20):
+//   borderWidth 2, captionHeight 17
+//   marginsToContent   = borderWidth + marginRelated = 7   (lados e baixo)
+//   topMarginToContent = captionHeight + marginRelated = 22
+//   headerImage: /images/2pixel-up-header-smoother.png, ancorado a
+//     borderWidth do topo/lados, borda {esq 2, dir 2, topo 2, baixo 1}
+//   captionText: altura = captionHeight, centralizado, margem lateral
+//     = borderWidth + marginNarrow = 4, styleType Caption (#909090)
+//
+// O quadro NAO tem altura propria: `content` usa verticalBox com fit-children
+// e o Lua aplica a regra do oficial (conteudo + 22 + 7). Regra do otclient:
+// widget com layout de caixa nao aceita filho ancorado -- por isso so o
+// `content` tem layout, e as pecas de dentro sao caixas tambem.
+RewardFrameCaption < UIWidget
+  image-source: /images/ui/2pixel-up-frame-borderimage
+  image-border: 2
+  focusable: false
+
+// Barra de legenda. No oficial ela e ancorada RENTE ao quadro (left/top/right
+// = parent, sem margem); o `borderWidth` aparece na *borda do BorderImage*
+// dela -- {esq 2, dir 2, topo 2, baixo 1} -- nao como recuo. Encostar 2 px para
+// dentro faz a moldura parecer o dobro de grossa.
+// Altura = captionHeight(17); o texto recua borderWidth + marginNarrow = 4 e
+// usa a cor de Caption (#909090).
+RewardFrameCaptionBar < UIWidget
+  height: 17
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  image-source: /images/ui/2pixel-up-header-smoother
+  image-border-left: 2
+  image-border-right: 2
+  image-border-top: 2
+  image-border-bottom: 1
+  padding-left: 4
+  padding-right: 4
+  text-align: center
+  color: #909090
+  phantom: true
+
+// Area util do quadro: comeca em topMarginToContent(22) e recua
+// marginsToContent(7) dos lados. O verticalBox com fit-children mede a altura
+// do conteudo, e o fitFrame do Lua repassa para o quadro.
+RewardFrameContent < UIWidget
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: 22
+  margin-left: 7
+  margin-right: 7
+  layout:
+    type: verticalBox
+    spacing: 5
+    fit-children: true
+
+// ------------------------------------------------------------------ pecas
+//
+// ARMADILHA: `createWidgetFromOTML` faz `styleNode->merge(widgetNode)`, e o
+// merge do OTML casa filho pela TAG. Entao todo filho declarado dentro de um
+// estilo precisa de tag propria -- se dois usarem `UIWidget`, quem herdar ou
+// instanciar e acrescentar outro `UIWidget` acaba fundindo os dois no mesmo
+// widget. Por isso cada peca abaixo e um estilo nomeado.
+
+// Fundo escuro interno, recuado de 1 px (o BorderImage do oficial usa
+// margins = borderWidth sobre backdrop-dark-grey).
+RewardBackdrop < UIWidget
+  anchors.fill: parent
+  margin: 1
+  image-source: /images/ui/backdrop-dark-grey
+  image-repeated: true
+  phantom: true
+
+// Escurecimento de item indisponivel (TibiaDisabledOverlay).
+RewardDisabled < UIWidget
+  anchors.fill: parent
+  margin: 1
+  background-color: #00000099
+  phantom: true
+  visible: false
+
+// TibiaFrame1PixelDown: moldura de 1 px. O fundo entra como RewardBackdrop.
+RewardSlot < UIWidget
+  size: 66 66
+  image-source: /images/ui/1pixel-down-frame
+  image-border: 1
+  focusable: false
+
+// TibiaProgressBar (unidade 0x19c3200): mesma moldura de 1 px sobre o mesmo
+// backdrop, com frameBorder 1 e fillOffset 1 nos quatro lados. Na Reward Wall
+// a altura vira progressBarLargeHeight (20) -- e a arte do preenchimento tem
+// 1x18, que e exatamente a area interna de 20 - 2.
+RewardProgressBar < UIWidget
+  height: 20
+  image-source: /images/ui/1pixel-down-frame
+  image-border: 1
+  focusable: false
+
+  RewardBackdrop
+    id: background
+
+  // Preenchimento: ESCONDIDO ate existir percentual. A arte tem 1 px de
+  // largura, entao com width 0 ainda sobrava uma listra dourada na esquerda.
+  RewardBarFill
+    id: fill
+
+  RewardBarText
+    id: text
+
+RewardBarFill < UIWidget
+  anchors.left: parent.left
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin: 1
+  width: 0
+  visible: false
+  image-source: /game_rewardwall/images/progressbar-orange-large
+  image-repeated: true
+  phantom: true
+
+RewardBarText < UIWidget
+  anchors.fill: parent
+  text-align: center
+  color: #ffffff
+  phantom: true
+
+// TibiaCurrencyView: altura currencyViewHeight = buttonHeightDefault = 20
+RewardCurrency < UIWidget
+  height: 20
+  image-source: /images/ui/1pixel-down-frame
+  image-border: 1
+  focusable: false
+
+  RewardBackdrop
+    id: backdrop
+
+  RewardCurrencyIcon
+    id: icon
+
+  RewardCurrencyText
+    id: text
+
+RewardCurrencyIcon < UIWidget
+  size: 11 11
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  margin-right: 3
+  image-source: /game_rewardwall/images/icon-daily-reward-joker
+  phantom: true
+
+RewardCurrencyText < UIWidget
+  anchors.left: parent.left
+  anchors.right: prev.left
+  anchors.verticalCenter: parent.verticalCenter
+  margin-right: 3
+  text-align: right
+  phantom: true
+
+// Bonus: icone 64x64 centrado no slot de 66; tarja de premium no canto superior
+// esquerdo e a de dias no inferior direito, com o numero de dias em x=20 y=14.
+RewardBonusSlot < RewardSlot
+  RewardBackdrop
+    id: backdrop
+
+  RewardBonusIcon
+    id: icon
+
+  RewardDisabled
+    id: disabled
+
+  RewardPremiumBanner
+    id: premiumBanner
+
+  RewardDaysBanner
+    id: daysBanner
+
+RewardBonusIcon < UIWidget
+  size: 64 64
+  anchors.centerIn: parent
+  image-source: /game_rewardwall/images/icon-restingareabonuseslevels
+  phantom: true
+
+RewardPremiumBanner < UIWidget
+  size: 36 36
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin: 1
+  image-source: /game_rewardwall/images/icon-banner-premium
+  phantom: true
+  visible: false
+
+RewardDaysBanner < UIWidget
+  size: 35 35
+  anchors.bottom: parent.bottom
+  anchors.right: parent.right
+  margin: 1
+  image-source: /game_rewardwall/images/icon-banner-days
+  text-offset: 20 14
+  color: #ffffff
+  phantom: true
+  visible: false
+
+// Bloco da streak: 66x66 com a tarja (66x44) em cima, o numero por cima dela em
+// x=16 y=15 w=34 h=9, e a barra de tempo colada no rodape.
+RewardStreakBlock < UIWidget
+  size: 66 66
+  focusable: false
+
+  RewardStreakIcon
+    id: rewardStreakIcon
+
+  RewardProgressBar
+    id: timeLeft
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+RewardStreakIcon < UIWidget
+  size: 66 44
+  anchors.top: parent.top
+  anchors.left: parent.left
+  image-source: /game_rewardwall/images/icon-rewardstreak-default
+
+  RewardStreakNumber
+    id: number
+
+RewardStreakNumber < UIWidget
+  size: 34 9
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-left: 16
+  margin-top: 15
+  text-align: center
+  color: #ffffff
+  phantom: true
+
+// ---------------------------------------------------------- Daily Rewards
+// Cada dia mede `rewardWallItemSize + marginRelated` de largura (66 + 5; o
+// ultimo dia nao leva a folga) e `66 + 5 + progressBarLargeHeight` de altura
+// (91). A folga de 5 fica DENTRO da largura do item e e onde a seta e
+// desenhada -- por isso o dailyRewardLayout do oficial tem spacing 0.
+RewardDay < UIWidget
+  size: 71 91
+  focusable: false
+
+  RewardSlot
+    id: frame
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+    RewardBackdrop
+      id: backdrop
+
+    RewardDayIcon
+      id: icon
+
+    RewardDisabled
+      id: disabled
+
+  RewardDayArrow
+    id: arrow
+
+  RewardDayState
+    id: state
+
+RewardDayIcon < UIWidget
+  size: 64 64
+  anchors.centerIn: parent
+  phantom: true
+
+RewardDayArrow < UIWidget
+  size: 5 7
+  anchors.left: frame.right
+  anchors.verticalCenter: frame.verticalCenter
+  image-source: /game_rewardwall/images/icon-rewardarrow-inactive
+  phantom: true
+
+// Faixa de estado embaixo do premio: 66 x progressBarLargeHeight(20), a
+// marginRelated(5) abaixo do slot. E a mesma barra de progresso do oficial --
+// com o checkmark por cima quando coletado e o cadeado quando trancado.
+RewardDayState < RewardProgressBar
+  width: 66
+  anchors.top: frame.bottom
+  anchors.left: parent.left
+  margin-top: 5
+
+  RewardDayMark
+    id: mark
+
+RewardDayMark < UIWidget
+  size: 26 13
+  anchors.centerIn: parent
+  phantom: true
+  visible: false
