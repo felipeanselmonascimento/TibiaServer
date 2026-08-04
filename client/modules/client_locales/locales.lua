@@ -75,16 +75,11 @@ function init()
     if userLocaleName ~= 'false' and setLocale(userLocaleName) then
         pdebug('Using configured locale: ' .. userLocaleName)
     else
+        -- Elysera: ingles e o padrao e nao perguntamos na primeira vez; quem
+        -- quiser outro idioma troca em Options (a janela de escolha so
+        -- atrapalhava a entrada pelo launcher).
         setLocale(defaultLocaleName)
-        if g_app.hasUpdater() then
-            connect(g_app, {
-                onUpdateFinished = createWindow,
-            })
-        else
-            connect(g_app, {
-                onRun = createWindow,
-            })
-        end
+        g_settings.set('locale', defaultLocaleName)
     end
 
     ProtocolGame.registerExtendedOpcode(ExtendedIds.Locale, onExtendedLocales)

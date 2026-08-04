@@ -7,3 +7,6 @@
 
 -- false: magia libera pelo level/vocação, sem precisar comprar/aprender no NPC
 toggleLearnSpells = false
+
+-- usa as faixas de data/stages.lua (100x no inicio -> 2x no 500 -> 1x no 1000)
+rateUseStages = true

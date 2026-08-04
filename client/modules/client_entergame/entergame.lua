@@ -373,7 +373,7 @@ function EnterGame.showLauncherRequired()
     enterGame:hide()
     EnterGame.hidePanels()
     local box = displayInfoBox(tr('Elysera'),
-        tr('Abra o jogo pelo Elysera Launcher.\n\nEle cuida do login e mantém o jogo atualizado.'))
+        tr('Please start the game through the Elysera Launcher.\n\nIt handles your login and keeps the game up to date.'))
     box.onOk = function()
         g_app.exit()
     end
@@ -455,7 +455,7 @@ function EnterGame.showLauncherLoading()
         dots = (dots % 3) + 1
         local statusLabel = launcherLoadingWindow:getChildById('statusLabel')
         if statusLabel then
-            statusLabel:setText(tr('Entrando no jogo') .. string.rep('.', dots))
+            statusLabel:setText(tr('Entering game') .. string.rep('.', dots))
         end
         launcherLoadingEvent = scheduleEvent(animate, 200)
     end

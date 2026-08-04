@@ -76,6 +76,7 @@ services:
       # do container (antes eram publicadas via docker cp e se perdiam).
       - '../data/items/appearances.dat:/canary/data/items/appearances.dat:ro'
       - '../data/XML/outfits.xml:/canary/data/XML/outfits.xml:ro'
+      - '../data/stages.lua:/canary/data/stages.lua:ro'
       - './config-overrides.lua:/canary/config-overrides.lua:ro'
     # Reaplica os overrides de config.lua (idempotente) antes do start.sh.
     entrypoint:
