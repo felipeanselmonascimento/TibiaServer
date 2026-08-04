@@ -1,5 +1,11 @@
 dofile 'neededtranslations'
 
+-- Elysera: o jogo e so em ingles. As traducoes que vem do upstream sao
+-- incompletas e produziam menus meio em ingles meio em portugues; travar num
+-- idioma evita isso. installLocale() so instala o que estiver nesta lista,
+-- entao qualquer 'locale' antigo salvo no config cai no padrao.
+_G.allowedLocales = { en = true }
+
 -- private variables
 local defaultLocaleName = 'en'
 local installedLocales
