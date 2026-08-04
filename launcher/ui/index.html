@@ -164,6 +164,7 @@
   // servidor de updates estiver fora do ar, avisa mas deixa jogar.
   async function runUpdate() {
     showView("update");
+    let dlStart = null;
     const unlisten = await window.__TAURI__.event.listen("update-progress", (ev) => {
       const p = ev.payload;
       if (p.phase === "check") {
@@ -171,9 +172,27 @@
         $("updFill").style.width = (100 * p.done / p.total).toFixed(1) + "%";
         $("updDetail").textContent = `${p.done} / ${p.total}`;
       } else if (p.phase === "download") {
-        $("updStatus").textContent = `Baixando atualização (${p.index} de ${p.count})…`;
-        $("updFill").style.width = p.size ? (100 * p.received / p.size).toFixed(1) + "%" : "100%";
-        $("updDetail").textContent = `${p.file}\n${fmtMB(p.received)} / ${fmtMB(p.size)}`;
+        if (!dlStart) dlStart = Date.now();
+        const pct = p.bytes_total ? (100 * p.bytes_done / p.bytes_total) : 100;
+        $("updStatus").textContent = "Baixando atualização…";
+        $("updFill").style.width = pct.toFixed(1) + "%";
+
+        // velocidade média e estimativa de tempo restante
+        const secs = (Date.now() - dlStart) / 1000;
+        let extra = "";
+        if (secs > 2 && p.bytes_done > 0) {
+          const speed = p.bytes_done / secs;                       // bytes/s
+          const remaining = (p.bytes_total - p.bytes_done) / speed; // s
+          const spd = speed >= 1048576
+            ? (speed / 1048576).toFixed(1) + " MB/s"
+            : (speed / 1024).toFixed(0) + " KB/s";
+          const eta = remaining >= 90
+            ? "~" + Math.round(remaining / 60) + " min restantes"
+            : "~" + Math.max(1, Math.round(remaining)) + "s restantes";
+          extra = ` — ${spd}, ${eta}`;
+        }
+        $("updDetail").textContent =
+          `${fmtMB(p.bytes_done)} / ${fmtMB(p.bytes_total)} (${p.files_done} de ${p.files_total} arquivos)${extra}`;
       }
     });
     try {

@@ -66,7 +66,7 @@ fn find_client_exe() -> Option<PathBuf> {
 
 // ------------------------------------------------------------------ updater
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, Clone)]
 struct ManifestFile {
     path: String,
     size: u64,
@@ -164,63 +164,106 @@ async fn run_update(
         }
     }
 
-    // fase 2: baixar para .tmp, validar o hash e só então substituir
-    let count = pending.len();
-    for (i, mf) in pending.iter().enumerate() {
-        let local = safe_join(root, &mf.path)?;
-        if let Some(dir) = local.parent() {
-            std::fs::create_dir_all(dir).map_err(|e| format!("Criando {}: {e}", dir.display()))?;
-        }
+    // fase 2: baixar em paralelo (8 conexões — milhares de arquivos pequenos
+    // pagam latência por requisição; sequencial passava mais tempo esperando
+    // ida-e-volta do que baixando). Progresso agregado por BYTES do total.
+    let progress = DownloadProgress {
+        notify,
+        files_total: pending.len(),
+        bytes_total: pending.iter().map(|f| f.size).sum(),
+        bytes_done: std::sync::atomic::AtomicU64::new(0),
+        files_done: std::sync::atomic::AtomicU64::new(0),
+        last_emit: std::sync::Mutex::new(std::time::Instant::now()),
+    };
+    let files_total = progress.files_total;
+    progress.emit(true);
 
-        notify(json!({
-            "phase": "download", "file": mf.path, "index": i + 1, "count": count,
-            "received": 0u64, "size": mf.size,
-        }));
-
-        let mut resp = http
-            .get(format!("{base}/{}", encode_path(&mf.path)))
-            .send()
-            .await
-            .and_then(|r| r.error_for_status())
-            .map_err(|e| format!("Baixando {}: {e}", mf.path))?;
-
-        let tmp = local.with_extension("tibiaserver-tmp");
-        let mut out = std::fs::File::create(&tmp).map_err(|e| format!("Criando {}: {e}", tmp.display()))?;
-        let mut hasher = Sha256::new();
-        let mut received: u64 = 0;
-        let mut last_notified: u64 = 0;
-        while let Some(chunk) = resp.chunk().await.map_err(|e| format!("Baixando {}: {e}", mf.path))? {
-            std::io::Write::write_all(&mut out, &chunk).map_err(|e| format!("Gravando {}: {e}", mf.path))?;
-            hasher.update(&chunk);
-            received += chunk.len() as u64;
-            if received - last_notified >= 2_000_000 {
-                last_notified = received;
-                notify(json!({
-                    "phase": "download", "file": mf.path, "index": i + 1, "count": count,
-                    "received": received, "size": mf.size,
-                }));
+    use futures_util::StreamExt;
+    let pending_owned: Vec<ManifestFile> = pending.iter().map(|f| (*f).clone()).collect();
+    let results: Vec<Result<(), String>> = futures_util::stream::iter(pending_owned.into_iter().map(|mf| {
+        let http = &http;
+        let progress = &progress;
+        async move {
+            let local = safe_join(root, &mf.path)?;
+            if let Some(dir) = local.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| format!("Criando {}: {e}", dir.display()))?;
             }
-        }
-        drop(out);
 
-        let got: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        if got != mf.sha256 {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(format!("Hash inválido em {} — tente de novo.", mf.path));
-        }
-        if local.exists() {
-            std::fs::remove_file(&local)
-                .map_err(|e| format!("Substituindo {} (o jogo está aberto?): {e}", mf.path))?;
-        }
-        std::fs::rename(&tmp, &local).map_err(|e| format!("Instalando {}: {e}", mf.path))?;
+            let mut resp = http
+                .get(format!("{base}/{}", encode_path(&mf.path)))
+                .send()
+                .await
+                .and_then(|r| r.error_for_status())
+                .map_err(|e| format!("Baixando {}: {e}", mf.path))?;
 
-        notify(json!({
-            "phase": "download", "file": mf.path, "index": i + 1, "count": count,
-            "received": mf.size, "size": mf.size,
-        }));
+            // sufixo ANEXADO (nao trocar a extensao: "a.png" e "a.otfont"
+            // colidiriam no mesmo tmp e os downloads paralelos se atropelam)
+            let tmp = local.with_file_name(format!(
+                "{}.tibiaserver-tmp",
+                local.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+            ));
+            let mut out = std::fs::File::create(&tmp).map_err(|e| format!("Criando {}: {e}", tmp.display()))?;
+            let mut hasher = Sha256::new();
+            while let Some(chunk) = resp.chunk().await.map_err(|e| format!("Baixando {}: {e}", mf.path))? {
+                std::io::Write::write_all(&mut out, &chunk).map_err(|e| format!("Gravando {}: {e}", mf.path))?;
+                hasher.update(&chunk);
+                progress.bytes_done.fetch_add(chunk.len() as u64, std::sync::atomic::Ordering::Relaxed);
+                progress.emit(false);
+            }
+            drop(out);
+
+            let got: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
+            if got != mf.sha256 {
+                let _ = std::fs::remove_file(&tmp);
+                return Err(format!("Hash inválido em {} — tente de novo.", mf.path));
+            }
+            if local.exists() {
+                std::fs::remove_file(&local)
+                    .map_err(|e| format!("Substituindo {} (o jogo está aberto?): {e}", mf.path))?;
+            }
+            std::fs::rename(&tmp, &local).map_err(|e| format!("Instalando {}: {e}", mf.path))?;
+
+            progress.files_done.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            progress.emit(false);
+            Ok(())
+        }
+    }))
+    .buffer_unordered(8)
+    .collect()
+    .await;
+
+    progress.emit(true);
+    for r in results {
+        r?;
     }
 
-    Ok(count as u32)
+    Ok(files_total as u32)
+}
+
+/// Progresso agregado do download paralelo, com eventos limitados a ~10/s.
+struct DownloadProgress<'a> {
+    notify: &'a (dyn Fn(Value) + Send + Sync),
+    files_total: usize,
+    bytes_total: u64,
+    bytes_done: std::sync::atomic::AtomicU64,
+    files_done: std::sync::atomic::AtomicU64,
+    last_emit: std::sync::Mutex<std::time::Instant>,
+}
+
+impl DownloadProgress<'_> {
+    fn emit(&self, force: bool) {
+        let mut last = self.last_emit.lock().unwrap();
+        if force || last.elapsed().as_millis() >= 100 {
+            *last = std::time::Instant::now();
+            (self.notify)(json!({
+                "phase": "download",
+                "files_done": self.files_done.load(std::sync::atomic::Ordering::Relaxed),
+                "files_total": self.files_total,
+                "bytes_done": self.bytes_done.load(std::sync::atomic::Ordering::Relaxed),
+                "bytes_total": self.bytes_total,
+            }));
+        }
+    }
 }
 
 /// Roda a atualização do client, emitindo progresso para a UI no evento
@@ -319,9 +362,18 @@ fn main() {
     if std::env::args().any(|a| a == "--update-only") {
         let root = client_root();
         std::fs::create_dir_all(&root).expect("criando a pasta do client");
-        let result = tauri::async_runtime::block_on(run_update(&root, &update_url(), &|v| {
-            if v["phase"] == "download" && v["received"] == v["size"] {
-                println!("[{}/{}] {}", v["index"], v["count"], v["file"].as_str().unwrap_or("?"));
+        let printed = std::sync::atomic::AtomicU64::new(0);
+        let result = tauri::async_runtime::block_on(run_update(&root, &update_url(), &move |v| {
+            if v["phase"] == "download" {
+                let mb = v["bytes_done"].as_u64().unwrap_or(0) / 10_000_000;
+                if mb > printed.swap(mb, std::sync::atomic::Ordering::Relaxed) {
+                    println!(
+                        "{}/{} arquivos — {:.1}/{:.1} MB",
+                        v["files_done"], v["files_total"],
+                        v["bytes_done"].as_u64().unwrap_or(0) as f64 / 1e6,
+                        v["bytes_total"].as_u64().unwrap_or(0) as f64 / 1e6
+                    );
+                }
             }
         }));
         match result {
