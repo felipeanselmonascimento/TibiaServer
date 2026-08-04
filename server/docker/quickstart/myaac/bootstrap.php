@@ -382,6 +382,8 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		// Personagem novo nasce no templo de Thais (town 8), nao em Dawnport.
 		// O MyAAC sobrescreve o town_id do sample com essa setting na criacao.
 		['core', 'character_towns', '8'],
+		// Vocacoes na criacao: as 4 classicas + Monk (voc 9, client 15.25).
+		['core', 'character_samples', "1=Sorcerer Sample\n2=Druid Sample\n3=Paladin Sample\n4=Knight Sample\n9=Monk Sample"],
 	];
 
 	$select = $pdo->prepare('SELECT id FROM myaac_settings WHERE `name` = ? AND `key` = ? LIMIT 1');
