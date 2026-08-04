@@ -24,7 +24,9 @@ services:
       retries: 10
 
   server:
-    image: "${CANARY_IMAGE:-ghcr.io/opentibiabr/canary:latest}"
+    # Pinado por digest (build validada em producao em 2026-08-04). Atualizar
+    # e um ato consciente: trocar o digest aqui, testar local, subir pro VPS.
+    image: "${CANARY_IMAGE:-ghcr.io/opentibiabr/canary@sha256:577eb17d31cfb547c1d049a3bcc16fc1542a99360d13fed9f9afd3d0942ac2ea}"
     restart: unless-stopped
     environment:
       CANARY_DB_HOST: "${CANARY_DB_HOST:-db}"
