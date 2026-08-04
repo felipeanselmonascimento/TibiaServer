@@ -44,7 +44,12 @@ cmake --build --preset windows-release
 
 ## Servidor local (docker, stack `otbr`)
 
-- `otbr-server-1` — Canary 3.6.1, portas 7171–7175 (o servidor do docker roda da imagem oficial, **não** desta pasta)
+- Stack definida em `server/docker/docker-compose.yml` (`docker compose up -d` de lá sobe tudo)
+- `otbr-server-1` — Canary 3.6.1, portas 7171–7175 (o servidor do docker roda da imagem oficial, **não** desta pasta).
+  As customizações entram por **bind mount** declarado no compose: `server/data/items/appearances.dat`,
+  `server/data/XML/outfits.xml` e `server/docker/config-overrides.lua` (bloco anexado ao fim do
+  `config.lua` pelo entrypoint a cada boot — configs custom, ex. `toggleLearnSpells`, vão nesse arquivo,
+  nunca via `docker cp`/edição no container, que se perde na recriação)
 - `otbr-login-server-1` — login HTTP em `http://127.0.0.1:8088/login` (e gRPC 9090)
 - `otbr-myaac-1` — site/painel MyAAC em http://localhost:8081
 - `otbr-db-1` — MariaDB 11.4 (database `canary`)
@@ -72,9 +77,8 @@ python tools/outfits/fetch_rubinot.py --list                  # os 81 outfits di
 python tools/outfits/fetch_rubinot.py "Nome Do Outfit"        # baixa os 768 PNG de origem
 # acrescentar {"name": "<slug>", "male": N, "female": M} em OUTFITS no add_outfit.py
 python tools/outfits/add_outfit.py                            # instala TODOS os da lista
-# entradas em server/data/XML/outfits.xml, depois publicar:
-docker cp server/data/items/appearances.dat otbr-server-1:/canary/data/items/appearances.dat
-docker cp server/data/XML/outfits.xml       otbr-server-1:/canary/data/XML/outfits.xml
+# entradas em server/data/XML/outfits.xml, depois publicar (os arquivos são
+# bind mounts do compose — basta reiniciar o server):
 docker restart otbr-server-1
 ```
 
@@ -112,9 +116,9 @@ Armadilhas, todas custaram uma rodada de tentativa e erro:
   vida da interface deles ("HP" + barra laranja) desenhada no 1º quadro da folha do norte, e
   isso vira um "HP" flutuando sobre a cabeça no jogo. Usar 1651.
 
-**Sempre publicar o `appearances.dat` no container junto.** O servidor valida looktype contra a
-própria cópia; sem isso o login loga `An unregistered creature looktype ... was blocked` e o
-personagem fica invisível.
+**O servidor também precisa enxergar o `appearances.dat` novo** (por isso o bind mount): ele
+valida looktype contra a própria cópia; sem isso o login loga `An unregistered creature
+looktype ... was blocked` e o personagem fica invisível.
 
 ## Medir a UI do cliente oficial (`tools/qv4dump.py`)
 

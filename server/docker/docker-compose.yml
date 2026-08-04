@@ -63,6 +63,19 @@ services:
       - '${CANARY_STATUS_PORT:-7173}:${CANARY_STATUS_PORT:-7173}'
     volumes:
       - 'server-data:/data'
+      # Customizações do TibiaServer montadas do repo — sobrevivem à recriação
+      # do container (antes eram publicadas via docker cp e se perdiam).
+      - '../data/items/appearances.dat:/canary/data/items/appearances.dat:ro'
+      - '../data/XML/outfits.xml:/canary/data/XML/outfits.xml:ro'
+      - './config-overrides.lua:/canary/config-overrides.lua:ro'
+    # Reaplica os overrides de config.lua (idempotente) antes do start.sh.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        sed -i '/^-- TIBIASERVER-OVERRIDES-BEGIN/,$$d' /canary/config.lua &&
+        cat /canary/config-overrides.lua >> /canary/config.lua &&
+        exec /canary/start.sh
     depends_on:
       db:
         condition: service_healthy
