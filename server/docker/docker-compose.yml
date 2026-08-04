@@ -11,6 +11,10 @@ services:
       MARIADB_ROOT_PASSWORD: "${CANARY_DB_ROOT_PASSWORD:-root}"
     networks:
       - canary-net
+    ports:
+      # So no localhost: acesso visual (Workbench) direto na maquina local e,
+      # no VPS, via tunel SSH — o banco nunca fica exposto na internet.
+      - '127.0.0.1:${CANARY_DB_PORT:-3306}:3306'
     volumes:
       - 'db-volume:/var/lib/mysql'
     healthcheck:
