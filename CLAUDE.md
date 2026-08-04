@@ -161,14 +161,35 @@ o quadradinho não existia no oficial. Ele está em `StatusBarProficiencyButton`
 `TibiaRectangleHighlight` (`rectangle-highlight.png`) com `visible: root.isHighlighted`. Antes de
 concluir "não existe", procurar o **nome do componente** nas strings e abrir a unidade dele.
 
-**Limite conhecido: os literais numéricos não saem por aqui.** No registro de binding de 24 B —
-`[loc][loc][nomeIdx][flags=0x00020008][valor][0]` — o campo `valor` é índice para uma tabela de
-constantes que não foi localizada: varrer todas as bases do arquivo como double, float, int32 e
-`QV4::Value` NaN-boxed não fecha (o melhor palpite dá `goldCoinId = 72`, e 3031 não existe na
-unidade). Dá para saber que **duas propriedades com o mesmo índice têm o mesmo valor**
-(`progressBarSlimHeight == marginRelated`), o que já ajuda. Enquanto isso, altura sai da **arte**:
-o widget mede `arte + 2` (1 px de moldura em cima e embaixo) — grande 25→27, pequena 12→14,
-fina 5→7.
+**Os literais numéricos saem, sim** (`--qml`). Foi o que destravou tudo: `python tools/qv4dump.py
+<exe> --unit <alvo> --qml` imprime a árvore de objetos com as medidas resolvidas.
+
+O caminho é `offsetToQmlUnit` (cabeçalho +244) → `nObjects`/`offsetToObjects` → cada objeto tem
+`nBindings` nos 16 bits altos de +44 e `offsetToBindings` em +48. Cada binding tem 24 B:
+`[nomeIdx][flags][valor][string][loc][locValor]`, com o **tipo em `flags >> 16`** (2=número,
+3=string com o índice em `[string]`, 7=script, 8=objeto, 9=anexada, 10=grupo). Para número,
+`valor` é índice na tabela de constantes (cabeçalho +168).
+
+**A pegadinha era a codificação da constante**: é um `QV4::Value` de 8 B, e o double vem XORado
+com `0x7FF5400000000000` (não a `NaNEncodeMask` que se supõe); inteiros pequenos nem são double —
+vêm com a tag `0x0003C000` nos 32 bits altos e o valor cru nos 32 baixos. A máscara saiu
+resolvendo por valores conhecidos (`hoveredBonusIndex = -1`, margem do `1pixel-down-frame` = 1) e
+se confirma sozinha: passa a devolver número redondo em **todas** as constantes de todas as
+unidades, e dá `goldCoinId = 3031` — que era justamente o valor que o palpite antigo errava.
+
+`Unit.expr(i)` aproxima uma expressão pelo bytecode (`2e`/`2f` abre termo, `3c`/`3d` acessa
+propriedade): `preferredHeight` do quadro de bônus sai como `restingBonusLayout.height +
+marginsToContent + topMarginToContent`. **Operadores não são reconstruídos**, então termo com
+multiplicação precisa de olhada no bytecode (`14 <constIdx> <reg>` carrega a constante:
+`marginUnrelated` é `2 * marginRelated`).
+
+Medidas do `TibiaStyle` que já saíram: `marginRelated 5`, `marginUnrelated 10`, `marginNarrow 2`,
+`dialogContentToFrameMargin 12`, `dialogFrameWidith 4` (→ `dialogMarginBorder 16`),
+`rewardWallItemSize 66`, `progressBarLargeHeight 20`, `progressBarSmallHeight 14`,
+`progressBarSlimHeight 5`, `healthManaBarLargeHeight 27`, `buttonWidthDefault 43`,
+`buttonWidthSmall 34`, `buttonWidthBroad 64`, `buttonWidthStoreSmall 26`, `scrollBarWidth 12`,
+`tableViewRowHeight 16`, `tableViewRowHeight2Lines 30`, `currencyViewWidthNarrow 26`,
+`disabledOverlayOpacity 0.6`.
 
 **Quando o binário não abrir, o screenshot abre.** As cores e o alfa do HUD saem de C++
 (`ColorHelper`), não do QML — mas `%LOCALAPPDATA%\Tibia\packages\Tibia\screenshots` tem prints

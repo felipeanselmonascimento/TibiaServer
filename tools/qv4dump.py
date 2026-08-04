@@ -25,6 +25,20 @@ import sys
 
 MAGIC = b"qv4cdata"
 
+# Os doubles ficam XORados com esta mascara dentro do QV4::Value (ver
+# Unit.constants). Achada resolvendo por valores conhecidos, confere em todas
+# as unidades testadas.
+NUMBER_MASK = 0x7FF5400000000000
+
+# Constantes inteiras nao sao double: vem marcadas com esta tag nos 32 bits
+# altos e o valor cru nos 32 baixos.
+INT_TAG = 0x0003C000
+
+BINDING_TYPES = {
+    1: "bool", 2: "numero", 3: "string", 4: "null", 5: "traducao",
+    6: "traducaoId", 7: "script", 8: "objeto", 9: "anexada", 10: "grupo",
+}
+
 
 class Unit:
     def __init__(self, buf, base):
@@ -131,11 +145,125 @@ class Unit:
         return out
 
     def constants(self):
+        """Tabela de constantes numericas (cabecalho +168).
+
+        Cada entrada e um QV4::Value de 8 B, e o double vem XORado com
+        NUMBER_MASK. A mascara foi achada resolvendo pelo valor conhecido: o
+        `hoveredBonusIndex` da RewardWall e -1 e a margem do 1pixel-down-frame
+        e 1, o que fixa a mascara -- e ela entao transforma TODAS as outras
+        constantes das unidades em numeros redondos (16, 34, 105, 150, 255...).
+        """
         d = self.data
         qtd, off = struct.unpack_from("<II", d, 168)
         if not (0 <= qtd < 20000) or off + qtd * 8 > len(d):
             return []
-        return [struct.unpack_from("<d", d, off + i * 8)[0] for i in range(qtd)]
+        out = []
+        for i in range(qtd):
+            v, = struct.unpack_from("<Q", d, off + i * 8)
+            if (v >> 32) == INT_TAG:            # inteiro cru nos 32 bits baixos
+                out.append(float(struct.unpack("<i", struct.pack("<I", v & 0xFFFFFFFF))[0]))
+            else:
+                out.append(struct.unpack("<d", struct.pack("<Q", v ^ NUMBER_MASK))[0])
+        return out
+
+    # ---------------------------------------------------------------- QML
+    def qml_objects(self):
+        """Os objetos QML da unidade, com os bindings resolvidos.
+
+        Devolve uma lista de dicts: {'tipo', 'id', 'linha', 'bindings'}, onde
+        cada binding e (nome, tipo, valor). E daqui que saem as MEDIDAS: um
+        binding de numero guarda o indice na tabela de constantes.
+        """
+        d = self.data
+        qml = struct.unpack_from("<I", d, 244)[0]
+        if not (0 < qml < len(d) - 16):
+            return []
+        qtd, off = struct.unpack_from("<II", d, qml + 8)
+        if not (0 < qtd < 20000) or qml + off + qtd * 4 > len(d):
+            return []
+
+        consts = self.constants()
+        objetos = []
+        for oo in struct.unpack_from(f"<{qtd}I", d, qml + off):
+            o = qml + oo
+            if o + 56 > len(d):
+                objetos.append(None)
+                continue
+            tipo_i, id_i = struct.unpack_from("<II", d, o)
+            n_bind = struct.unpack_from("<I", d, o + 44)[0] >> 16
+            off_bind = struct.unpack_from("<I", d, o + 48)[0]
+            linha = struct.unpack_from("<I", d, o + 56)[0] & 0xFFFFF
+
+            bindings = []
+            for b in range(n_bind):
+                p = o + off_bind + b * 24
+                if p + 24 > len(d):
+                    break
+                nome_i, flags, valor, extra = struct.unpack_from("<IIII", d, p)
+                t = flags >> 16
+                nome = self.strings[nome_i] if nome_i < len(self.strings) else "?"
+                bindings.append((nome, BINDING_TYPES.get(t, str(t)),
+                                 self._binding_value(t, valor, extra, consts)))
+            objetos.append({
+                "tipo": self.strings[tipo_i] if tipo_i < len(self.strings) else "?",
+                "id": self.strings[id_i] if id_i < len(self.strings) else "",
+                "linha": linha,
+                "bindings": bindings,
+            })
+        return objetos
+
+    def expr(self, indice):
+        """Aproxima a expressao de um binding de script pelo bytecode dela.
+
+        `2e`/`2f` carregam um lookup (comeco de um termo) e `3c`/`3d` acessam
+        propriedade (continuam o termo corrente); `02` retorna. Os operadores
+        NAO sao reconstruidos -- os termos saem em ordem, que ja basta para
+        layout, onde quase tudo e soma. Ex.: a altura do quadro de bonus da
+        RewardWall sai como
+            restingBonusLayout.height + marginsToContent + topMarginToContent
+        """
+        fs = self.functions()
+        if not (0 <= indice < len(fs)):
+            return None
+        _, bc = fs[indice]
+        lk = self.lookups()
+
+        def nome(i):
+            return lk[i][1] if i < len(lk) else "?"
+
+        termos, atual, p = [], [], 0
+        while p < len(bc):
+            op = bc[p]
+            if op in (0x2E, 0x3C) and p + 1 < len(bc):
+                alvo, tam = bc[p + 1], 2
+            elif op in (0x2F, 0x3D) and p + 4 < len(bc):
+                alvo, tam = struct.unpack_from("<I", bc, p + 1)[0], 5
+            else:
+                p += 1
+                continue
+            if op in (0x2E, 0x2F):          # novo termo
+                if atual:
+                    termos.append(".".join(atual))
+                atual = [nome(alvo)]
+            else:                            # acesso a propriedade
+                atual.append(nome(alvo))
+            p += tam
+        if atual:
+            termos.append(".".join(atual))
+        return " + ".join(termos)
+
+    def _binding_value(self, t, valor, extra, consts):
+        if t == 1:                                   # bool
+            return bool(valor)
+        if t == 2:                                   # numero: indice na tabela
+            return consts[valor] if valor < len(consts) else None
+        if t == 3:                                   # string: indice fica em +12
+            return self.strings[extra] if extra < len(self.strings) else None
+        if t == 4:
+            return None
+        if t in (5, 6):                              # texto traduzido
+            return valor
+        return valor                                 # script/objeto: indice
 
     def name(self):
         """Melhor palpite do arquivo: a primeira string que termina em .qml."""
@@ -162,6 +290,8 @@ def main():
     ap.add_argument("--grep", help="mostra strings que casam com o padrão")
     ap.add_argument("--unit", help="filtra unidades cujo nome/strings contenham isto")
     ap.add_argument("--numbers", action="store_true", help="lista os números da unidade")
+    ap.add_argument("--qml", action="store_true",
+                    help="lista os objetos QML com os literais resolvidos")
     ap.add_argument("--max", type=float, default=4096.0)
     args = ap.parse_args()
 
@@ -187,6 +317,24 @@ def main():
                 print(f"\n{hex(u.base)}  {u.name()}  ({u.size} B)")
                 for h in dict.fromkeys(hits):
                     print("   ", h)
+
+    if args.qml:
+        for u in alvos[:5]:
+            print(f"\n{hex(u.base)}  {u.name()}")
+            for i, obj in enumerate(u.qml_objects()):
+                if not obj:
+                    continue
+                cabeca = f"  [{i:3d}] linha {obj['linha']:4d}  {obj['tipo']}"
+                if obj["id"]:
+                    cabeca += f"  (id: {obj['id']})"
+                print(cabeca)
+                for nome, tipo, valor in obj["bindings"]:
+                    if tipo in ("numero", "string", "bool"):
+                        print(f"          {nome}: {valor}")
+                    elif tipo == "script":
+                        print(f"          {nome}: {u.expr(valor)}")
+                    else:
+                        print(f"          {nome}: <{tipo} {valor}>")
 
     if args.numbers:
         for u in alvos[:5]:
