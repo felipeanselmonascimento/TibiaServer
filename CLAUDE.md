@@ -91,8 +91,11 @@ launcher pula o update.
 - Firewall ufw: só 22/80/7171/7172/8088/8090; 7173–7175 e 9090 amarradas no localhost no compose
   (Docker fura o ufw em porta publicada — sempre amarrar em 127.0.0.1 o que for interno)
 - Backup diário do banco: `/etc/cron.daily/tibiaserver-db-backup` → `/root/db-backups/` (14 dias)
-- Pendência conhecida: anti-DDoS de host genérico (a porta 8088/8090 HTTP segue aberta por
-  compatibilidade com zips antigos do launcher; dá pra fechar depois)
+- **Cloudflare** (conta do Felipe, plano Free) na frente de site/www/login (proxied, anti-DDoS/WAF
+  web); `updates` é DNS-only (arquivos grandes direto do VPS). SSL mode Full (strict). DNS do
+  domínio agora mora no Cloudflare, não na Hostinger
+- SSH do VPS só por chave (senha desabilitada); 8088/8090 localhost-only (acesso público só via
+  Caddy/domínio). Pendência: captcha na criação de conta do MyAAC (reCAPTCHA, precisa de chaves)
 
 ## Build do server (`server/`)
 
