@@ -1,22 +1,48 @@
-# Publica o client COMPLETO (incluindo otclient.exe e assets nao versionados
-# como data/things e data/sounds) na pasta client-dist do VPS.
+# Publica o client no VPS — agora com CRIPTOGRAFIA (estilo RubinOT):
+# monta uma pasta de staging, roda `otclient.exe --encrypt` nela (cifra Lua,
+# OTUI, imagens e assets; .ogg/.xml/.exe/.dll ficam de fora por design do
+# otclient), gera o manifest a partir dos arquivos JA cifrados e sobe tudo.
 #
-# Uso normal (mudou so Lua/OTUI/imagem versionada): botao "Deploy client" no
-# GitHub Actions. Este script e para quando o exe ou os assets mudam.
+# Este e O UNICO caminho de publicacao do client — o antigo botao
+# "Deploy client" do GitHub Actions foi aposentado porque sincronizava os
+# .lua em texto puro por cima dos cifrados.
 #
 #   powershell -File tools\publish_client.ps1
 
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot -Parent
+$client = Join-Path $repo "client"
+$staging = Join-Path $env:TEMP "elysera-client-staging"
 $vps = "root@179.198.108.111"
 $tar = Join-Path $env:TEMP "client-dist.tar"
 
-Write-Host "== Gerando manifest =="
-python (Join-Path $PSScriptRoot "make_manifest.py")
+Write-Host "== Montando staging =="
+if (Test-Path $staging) { Remove-Item -Recurse -Force $staging }
+New-Item -ItemType Directory $staging | Out-Null
+Copy-Item (Join-Path $client "otclient.exe") $staging
+Copy-Item (Join-Path $client "init.lua") $staging
+Copy-Item (Join-Path $client "otclientrc.lua") $staging
+foreach ($d in "data", "modules", "mods") {
+    Copy-Item -Recurse (Join-Path $client $d) (Join-Path $staging $d)
+}
+# nunca publicar logs/simbolos que vierem junto
+Get-ChildItem $staging -Recurse -Include *.log, *.pdb | Remove-Item -Force
+
+Write-Host "== Cifrando (otclient --encrypt) =="
+$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt" -WorkingDirectory $staging -Wait -PassThru
+if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
+
+# sanidade: o init.lua cifrado precisa comecar com o header (nao ser texto)
+$firstBytes = [System.IO.File]::ReadAllText((Join-Path $staging "init.lua")).Substring(0, 20)
+if ($firstBytes.StartsWith("-- this is the first")) { Write-Error "init.lua NAO foi cifrado"; exit 1 }
+Write-Host "init.lua cifrado OK"
+
+Write-Host "== Gerando manifest (dos arquivos cifrados) =="
+python (Join-Path $PSScriptRoot "make_manifest.py") --client $staging
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 Write-Host "== Empacotando =="
-tar -C (Join-Path $repo "client") -cf $tar otclient.exe init.lua otclientrc.lua data modules mods manifest.json
+tar -C $staging -cf $tar otclient.exe init.lua otclientrc.lua data modules mods manifest.json
 if ($LASTEXITCODE -ne 0) { exit 1 }
 "{0:N0} MB" -f ((Get-Item $tar).Length / 1MB)
 
@@ -24,7 +50,10 @@ Write-Host "== Enviando para o VPS (pode demorar) =="
 scp $tar "${vps}:/root/client-dist.tar"
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
+# Extrai POR CIMA da pasta servida (nao trocar a pasta com mv: o bind mount
+# do nginx segura o inode antigo e continuaria servindo a versao velha).
 Write-Host "== Instalando no client-dist =="
 ssh $vps "tar -C /opt/tibiaserver/client-dist -xf /root/client-dist.tar && rm /root/client-dist.tar && du -sh /opt/tibiaserver/client-dist"
 Remove-Item $tar
-Write-Host "== Publicado =="
+Remove-Item -Recurse -Force $staging
+Write-Host "== Publicado (dist cifrado) =="

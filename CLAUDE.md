@@ -85,9 +85,11 @@ launcher pula o update.
 - Domínio `elysera.online` (Hostinger, expira 2027-08-04): site https://elysera.online, login
   https://login.elysera.online/login, updates/launcher https://updates.elysera.online (Caddy no
   perfil `prod` do compose faz o HTTPS; MyAAC/updates atrás dele em 127.0.0.1). Admin `myaacadmin`
-- **Deploy = botão no GitHub Actions**: "Deploy server" (git pull + restart) e "Deploy client"
-  (sincroniza arquivos versionados + regenera manifest). Exe/assets não versionados sobem com
-  `tools/publish_client.ps1`
+- **Deploy do server = botão no GitHub Actions** ("Deploy server": git pull + restart).
+  **Deploy do client = `tools/publish_client.ps1`** (local): monta staging, **cifra** com
+  `otclient --encrypt` (criptografia do mehah ligada em `src/framework/config.h` — senha/header
+  no próprio arquivo, repo privado), gera manifest dos cifrados e sobe. O botão "Deploy client"
+  foi aposentado (sincronizava Lua em texto puro por cima dos cifrados)
 - Firewall ufw: só 22/80/7171/7172/8088/8090; 7173–7175 e 9090 amarradas no localhost no compose
   (Docker fura o ufw em porta publicada — sempre amarrar em 127.0.0.1 o que for interno)
 - Backup diário do banco: `/etc/cron.daily/tibiaserver-db-backup` → `/root/db-backups/` (14 dias)

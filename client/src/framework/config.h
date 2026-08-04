@@ -33,14 +33,16 @@ static constexpr float DEFAULT_DISPLAY_DENSITY = 1.f;
 
 // ENCRYPTION SYSTEM
 // Enable client encryption
-#define ENABLE_ENCRYPTION 0
+#define ENABLE_ENCRYPTION 1
 // Enable client encryption maker/builder.
 // You can compile it once and use this executable to only encrypt client files once with command --encrypt which will be using password below.
-#define ENABLE_ENCRYPTION_BUILDER 0
+// Ligado tambem no exe distribuido: --encrypt so CIFRA (nao existe --decrypt),
+// entao nao da poder extra a ninguem — e nos poupa um segundo build.
+#define ENABLE_ENCRYPTION_BUILDER 1
 // for security reasons make sure you are using password with at last 100+ characters
-#define ENCRYPTION_PASSWORD AY_OBFUSCATE("SET_YOUR_PASSWORD_HERE")
+#define ENCRYPTION_PASSWORD AY_OBFUSCATE("LB67Y38M15j89uOQaAvx3AFxqQ6Y20gO858mvLmLkjtCrYTzjPHKPCVL5JRI7jUAZVAEwlfOXjMTQDFR6HymsV86kwql4eOAPsmVYOC8u2wqzC42D9L0vsRE")
 // do not insert special characters in the header (ONLY UPPERCASE LETTERS, LOWERCASE LETTERS AND NUMBERS) | example: #define ENCRYPTION_HEADER AY_OBFUSCATE("21UsO5ARfRnIScs415BNMab")
-#define ENCRYPTION_HEADER AY_OBFUSCATE("SET_YOUR_HEADER_HERE")
+#define ENCRYPTION_HEADER AY_OBFUSCATE("d7fgkWLymO8v5btS6M0YZIcF")
 
 // DISCORD RPC (https://discord.com/developers/applications)
 // Enable Discord Rich Presence
