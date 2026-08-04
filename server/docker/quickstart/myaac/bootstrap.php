@@ -373,6 +373,37 @@ function finish_myaac_install(PDO $pdo): void
 	$statement->execute(['docker_quickstart_installed', date(DATE_ATOM)]);
 }
 
+// Settings do TibiaServer reaplicadas a cada boot (idempotente, mesmo espirito
+// do config-overrides.lua do server): o repo e a fonte da verdade, mudanca feita
+// so no admin panel para essas chaves e sobrescrita na proxima recriacao.
+function apply_tibiaserver_settings(PDO $pdo): void
+{
+	$overrides = [
+		// Personagem novo nasce no templo de Thais (town 8), nao em Dawnport.
+		// O MyAAC sobrescreve o town_id do sample com essa setting na criacao.
+		['core', 'character_towns', '8'],
+	];
+
+	$select = $pdo->prepare('SELECT id FROM myaac_settings WHERE `name` = ? AND `key` = ? LIMIT 1');
+	$update = $pdo->prepare('UPDATE myaac_settings SET `value` = ? WHERE id = ?');
+	$insert = $pdo->prepare('INSERT INTO myaac_settings (`name`, `key`, `value`) VALUES (?, ?, ?)');
+
+	foreach ($overrides as [$plugin, $key, $value]) {
+		$select->execute([$plugin, $key]);
+		$id = $select->fetchColumn();
+		if ($id === false) {
+			$insert->execute([$plugin, $key, $value]);
+		} else {
+			$update->execute([$value, (int)$id]);
+		}
+	}
+
+	// Settings ficam em cache — purgar para a mudanca valer ja neste boot.
+	foreach (glob('/var/www/html/system/cache/myaac_docker_*') ?: [] as $cacheFile) {
+		@unlink($cacheFile);
+	}
+}
+
 chdir('/var/www/html');
 write_myaac_config();
 
@@ -382,4 +413,5 @@ import_myaac_schema($pdo);
 ensure_canary_myaac_columns($pdo);
 set_myaac_database_version($pdo);
 finish_myaac_install($pdo);
+apply_tibiaserver_settings($pdo);
 echo "MyAAC quickstart is ready.\n";
