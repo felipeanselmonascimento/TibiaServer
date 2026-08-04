@@ -116,7 +116,9 @@ end
 -- chamar durante o load do modulo derruba o client.
 connect(g_game, {
     onGameStart = function()
-        g_game.setWalkMaxSteps(3)
+        -- 2 e o meio-termo: com 3, em conexao distante da para "correr na
+        -- frente do mapa" e ver o vazio azul na borda enquanto os tiles chegam
+        g_game.setWalkMaxSteps(2)
     end
 })
 
