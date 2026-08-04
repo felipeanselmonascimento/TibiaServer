@@ -58,9 +58,11 @@ services:
     ports:
       - '${CANARY_LOGIN_PORT:-7171}:${CANARY_LOGIN_PORT:-7171}'
       - '${CANARY_GAME_PORT:-7172}:${CANARY_GAME_PORT:-7172}'
-      - '${CANARY_LEGACY_1100_GAME_PORT:-7174}:${CANARY_LEGACY_1100_GAME_PORT:-7174}'
-      - '${CANARY_LEGACY_860_GAME_PORT:-7175}:${CANARY_LEGACY_860_GAME_PORT:-7175}'
-      - '${CANARY_STATUS_PORT:-7173}:${CANARY_STATUS_PORT:-7173}'
+      # Portas legadas (clients 8.60/11.00) e status: uso interno/diagnostico,
+      # nao expor publicamente — Docker fura o ufw nas portas publicadas.
+      - '127.0.0.1:${CANARY_LEGACY_1100_GAME_PORT:-7174}:${CANARY_LEGACY_1100_GAME_PORT:-7174}'
+      - '127.0.0.1:${CANARY_LEGACY_860_GAME_PORT:-7175}:${CANARY_LEGACY_860_GAME_PORT:-7175}'
+      - '127.0.0.1:${CANARY_STATUS_PORT:-7173}:${CANARY_STATUS_PORT:-7173}'
     volumes:
       - 'server-data:/data'
       # Customizações do TibiaServer montadas do repo — sobrevivem à recriação

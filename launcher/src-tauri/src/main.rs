@@ -11,12 +11,31 @@ use tauri::Emitter;
 const DEFAULT_LOGIN_URL: &str = "http://127.0.0.1:8088/login";
 const DEFAULT_UPDATE_URL: &str = "http://127.0.0.1:8090";
 
+/// Config opcional gravado ao lado do exe (`launcher.json`) — é como a versão
+/// distribuída aos players aponta para produção. Ordem de precedência:
+/// env var > launcher.json > padrão local de desenvolvimento.
+fn file_config() -> Option<Value> {
+    let exe = std::env::current_exe().ok()?;
+    let text = std::fs::read_to_string(exe.parent()?.join("launcher.json")).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+fn config_url(env_key: &str, json_key: &str, default: &str) -> String {
+    if let Ok(v) = std::env::var(env_key) {
+        return v;
+    }
+    if let Some(s) = file_config().as_ref().and_then(|c| c.get(json_key)).and_then(Value::as_str) {
+        return s.to_string();
+    }
+    default.to_string()
+}
+
 fn login_url() -> String {
-    std::env::var("TIBIASERVER_LOGIN_URL").unwrap_or_else(|_| DEFAULT_LOGIN_URL.to_string())
+    config_url("TIBIASERVER_LOGIN_URL", "login_url", DEFAULT_LOGIN_URL)
 }
 
 fn update_url() -> String {
-    std::env::var("TIBIASERVER_UPDATE_URL").unwrap_or_else(|_| DEFAULT_UPDATE_URL.to_string())
+    config_url("TIBIASERVER_UPDATE_URL", "update_url", DEFAULT_UPDATE_URL)
 }
 
 /// Procura o otclient.exe: 1) override por env; 2) subindo os diretórios a
@@ -263,7 +282,8 @@ async fn play(email: String, password: String, character: String) -> Result<(), 
     cmd.current_dir(workdir)
         .env("TIBIASERVER_EMAIL", &email)
         .env("TIBIASERVER_PASSWORD", &password)
-        .env("TIBIASERVER_CHARACTER", &character);
+        .env("TIBIASERVER_CHARACTER", &character)
+        .env("TIBIASERVER_LOGIN_URL", login_url());
 
     // the client uses this to reopen the launcher after a logout
     if let Ok(launcher) = std::env::current_exe() {

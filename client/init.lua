@@ -56,25 +56,19 @@ Servers_init = {}
 
 if ENABLE_SERVERS then
 
+    -- URL do login server: o launcher passa TIBIASERVER_LOGIN_URL para apontar
+    -- ao servidor de producao; sem a env (rodando o client direto), usa o local.
+    local loginUrl = os.getenv('TIBIASERVER_LOGIN_URL') or "http://127.0.0.1:8088/login"
+    local loginPort = tonumber(loginUrl:match(':(%d+)')) or 8088
+
     ---
     -- List of servers and their configuration parameters.
     -- Each entry defines port, protocol, and authentication options.
     -- @table Servers_init
     --
     Servers_init = {
-
-        -- Local login server
-        ---
-        -- Configuration for local login server.
-        -- @class table
-        -- @name local_login
-        -- @field port Port used for HTTP connection
-        -- @field protocol Protocol identifier used by the application
-        -- @field httpLogin Enables HTTP-based login on the server
-        -- @field useAuthenticator Enables additional authentication layer
-        --
-        ["http://127.0.0.1:8088/login"] = {
-            port = 8088,
+        [loginUrl] = {
+            port = loginPort,
             protocol = 1525,
             httpLogin = true,
             useAuthenticator = false
