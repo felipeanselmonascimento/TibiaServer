@@ -50,6 +50,18 @@ local function onError(protocol, message, errorCode)
         EnterGame.clearAccountFields()
     end
 
+    -- em modo launcher a tela de login do client nao existe: avisa e devolve
+    -- o jogador ao launcher em vez de expor o formulario antigo
+    if EnterGame.isLauncherMode() then
+        EnterGame.destroyLauncherLoading()
+        local box = displayErrorBox(tr('Elysera'), message)
+        connect(box, {
+            onOk = EnterGame.returnToLauncher,
+            onDestroy = EnterGame.returnToLauncher
+        })
+        return
+    end
+
     local errorBox = displayErrorBox(tr('Login Error'), message)
     connect(errorBox, {
         onOk = EnterGame.show
@@ -723,22 +735,20 @@ function EnterGame.show()
         return
     end
 
+    -- em modo launcher a tela de login tambem nao existe: qualquer caminho de
+    -- falha (login, assets, versao) devolve o jogador ao launcher
+    if EnterGame.isLauncherMode() then
+        EnterGame.destroyLauncherLoading()
+        EnterGame.returnToLauncher()
+        return
+    end
+
     if g_game.isOnline() or CharacterList.isVisible() then -- fix login quickly error (http post)
         return
     end
 
     if loadBox then
         return
-    end
-
-    -- launcher-mode fallback (e.g. login failure): restore the pre-game UI
-    -- that scheduleLauncherLogin kept hidden
-    if EnterGame.isLauncherMode() then
-        EnterGame.destroyLauncherLoading()
-        if modules.client_background then
-            modules.client_background.show()
-        end
-        EnterGame.showPanels()
     end
 
     enterGame:show()

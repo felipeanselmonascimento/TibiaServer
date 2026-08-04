@@ -59,7 +59,11 @@ if ENABLE_SERVERS then
     -- URL do login server: o launcher passa TIBIASERVER_LOGIN_URL para apontar
     -- ao servidor de producao; sem a env (rodando o client direto), usa o local.
     local loginUrl = os.getenv('TIBIASERVER_LOGIN_URL') or "http://127.0.0.1:8088/login"
-    local loginPort = tonumber(loginUrl:match(':(%d+)')) or 8088
+    -- httpLogin=true forca requisicao em HTTP puro (LoginHttp::loginHttpJson);
+    -- com https e preciso false, senao ele monta http://host:porta e trava.
+    local isHttps = loginUrl:match('^https://') ~= nil
+    local loginPort = tonumber(loginUrl:match('^https?://[^/:]+:(%d+)'))
+        or (isHttps and 443 or 8088)
 
     ---
     -- List of servers and their configuration parameters.
@@ -70,7 +74,7 @@ if ENABLE_SERVERS then
         [loginUrl] = {
             port = loginPort,
             protocol = 1525,
-            httpLogin = true,
+            httpLogin = not isHttps,
             useAuthenticator = false
         }
     }

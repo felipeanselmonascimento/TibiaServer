@@ -28,9 +28,27 @@ foreach ($d in "data", "modules", "mods") {
 # nunca publicar logs/simbolos que vierem junto
 Get-ChildItem $staging -Recurse -Include *.log, *.pdb | Remove-Item -Force
 
+# Os assets do jogo (data/things, data/sounds) NAO podem ser cifrados: eles sao
+# lidos por caminhos de streaming que nao passam pelo decrypt, e o client acusa
+# "Assets for client 15.25 are not installed". O que interessa proteger e o
+# codigo (Lua/OTUI) e a UI — esses sim vao cifrados.
 Write-Host "== Cifrando (otclient --encrypt) =="
+$hold = Join-Path $env:TEMP "elysera-assets-hold"
+if (Test-Path $hold) { Remove-Item -Recurse -Force $hold }
+New-Item -ItemType Directory $hold | Out-Null
+foreach ($a in "things", "sounds") {
+    $src = Join-Path $staging "data\$a"
+    if (Test-Path $src) { Move-Item $src (Join-Path $hold $a) }
+}
+
 $p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt" -WorkingDirectory $staging -Wait -PassThru
 if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
+
+foreach ($a in "things", "sounds") {
+    $src = Join-Path $hold $a
+    if (Test-Path $src) { Move-Item $src (Join-Path $staging "data\$a") }
+}
+Remove-Item -Recurse -Force $hold
 
 # sanidade: o init.lua cifrado precisa comecar com o header (nao ser texto)
 $firstBytes = [System.IO.File]::ReadAllText((Join-Path $staging "init.lua")).Substring(0, 20)
