@@ -1,0 +1,41 @@
+name: Deploy client
+
+# Botão manual: Actions → Deploy client → Run workflow.
+# Sincroniza os arquivos versionados do client (init.lua, modules/, data/
+# versionado, mods/) para a pasta client-dist do VPS e regenera o
+# manifest.json — todo player recebe na próxima aberta do launcher.
+#
+# Atenção: otclient.exe e os assets não versionados (data/things, data/sounds)
+# NÃO passam por aqui — para esses, rodar tools/publish_client.ps1 da máquina
+# de desenvolvimento (upload direto).
+on:
+  workflow_dispatch:
+
+concurrency: deploy-client
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H 179.198.108.111 >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy
+        run: |
+          ssh root@179.198.108.111 '
+            set -e
+            cd /opt/tibiaserver
+            git pull --ff-only
+            cd client
+            git ls-files init.lua otclientrc.lua data modules mods \
+              | rsync -a --files-from=- . /opt/tibiaserver/client-dist/
+            python3 /opt/tibiaserver/tools/make_manifest.py \
+              --client /opt/tibiaserver/client-dist \
+              --output /opt/tibiaserver/client-dist/manifest.json
+          '
