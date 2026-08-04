@@ -135,7 +135,9 @@ services:
     volumes:
       - '${UPDATES_DIR:-../../client}:/usr/share/nginx/html:ro'
     ports:
-      - '${UPDATES_HTTP_PORT:-8090}:80'
+      # So no localhost: em producao o acesso publico e via Caddy
+      # (https://updates.elysera.online); no dev local tudo e localhost mesmo.
+      - '127.0.0.1:${UPDATES_HTTP_PORT:-8090}:80'
     networks:
       - canary-net
 
@@ -177,7 +179,9 @@ services:
       RATE_LIMITER_RATE: "${LOGIN_RATE_LIMITER_RATE:-2}"
       RATE_LIMITER_BURST: "${LOGIN_RATE_LIMITER_BURST:-5}"
     ports:
-      - '${LOGIN_HTTP_PORT:-8088}:${LOGIN_HTTP_PORT:-8088}'
+      # So no localhost: em producao o acesso publico e via Caddy
+      # (https://login.elysera.online); no dev local tudo e localhost mesmo.
+      - '127.0.0.1:${LOGIN_HTTP_PORT:-8088}:${LOGIN_HTTP_PORT:-8088}'
       # gRPC e so para uso interno/diagnostico — nunca expor publicamente
       - '127.0.0.1:${LOGIN_GRPC_PORT:-9090}:${LOGIN_GRPC_PORT:-9090}'
     networks:
