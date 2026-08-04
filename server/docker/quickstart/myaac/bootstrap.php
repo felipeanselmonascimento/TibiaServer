@@ -404,6 +404,17 @@ function apply_tibiaserver_settings(PDO $pdo): void
 	foreach (glob('/var/www/html/system/cache/myaac_docker_*') ?: [] as $cacheFile) {
 		@unlink($cacheFile);
 	}
+
+	// Os samples nao podem ter itens: o MyAAC copia player_items na criacao E o
+	// send_first_items.lua do Canary da o mesmo set no primeiro login — o novato
+	// nascia com tudo em dobro (a copia do sample equipada + o set do script na
+	// backpack). Fonte unica = o script do Canary (que tambem cobre Monk).
+	// Mantem so o pid 11 (store inbox).
+	$pdo->exec(
+		'DELETE pi FROM player_items pi JOIN players p ON p.id = pi.player_id ' .
+		"WHERE p.name IN ('Rook Sample', 'Sorcerer Sample', 'Druid Sample', 'Paladin Sample', 'Knight Sample', 'Monk Sample') " .
+		'AND pi.pid <> 11'
+	);
 }
 
 chdir('/var/www/html');
