@@ -17,7 +17,8 @@ const DEFAULT_UPDATE_URL: &str = "http://127.0.0.1:8090";
 fn file_config() -> Option<Value> {
     let exe = std::env::current_exe().ok()?;
     let text = std::fs::read_to_string(exe.parent()?.join("launcher.json")).ok()?;
-    serde_json::from_str(&text).ok()
+    // editores/PowerShell costumam salvar UTF-8 com BOM — remover antes do parse
+    serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()
 }
 
 fn config_url(env_key: &str, json_key: &str, default: &str) -> String {
