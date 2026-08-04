@@ -75,6 +75,23 @@ O manifest cobre `otclient.exe`, `init.lua`, `otclientrc.lua`, `data/`, `modules
 (exclui `.log`/`.pdb`); `client/manifest.json` é gitignored. Na reabertura pós-logout o
 launcher pula o update.
 
+## Produção (VPS Hostinger — Elysera)
+
+- VPS KVM2 (2 vCPU/8 GB, Ubuntu 24.04, São Paulo): `root@179.198.108.111`, acesso por chave
+  (`~/.ssh/id_ed25519` local; a `~/.ssh/tibiaserver_actions` é a do GitHub Actions, secret `VPS_SSH_KEY`)
+- Stack em `/opt/tibiaserver` (clone do repo via deploy key somente-leitura) + `server/docker/.env`
+  de produção (senhas fortes, `CANARY_SERVER_NAME=Elysera`, `CANARY_SERVER_IP=179.198.108.111`,
+  test accounts off; o `.env` é gitignored — cópia das senhas com o Felipe)
+- Client dos players em `/opt/tibiaserver/client-dist` (servido pelo nginx `updates` na :8090,
+  incluindo `ElyseraLauncher.zip`); site MyAAC em http://179.198.108.111 (admin `myaacadmin`)
+- **Deploy = botão no GitHub Actions**: "Deploy server" (git pull + restart) e "Deploy client"
+  (sincroniza arquivos versionados + regenera manifest). Exe/assets não versionados sobem com
+  `tools/publish_client.ps1`
+- Firewall ufw: só 22/80/7171/7172/8088/8090; 7173–7175 e 9090 amarradas no localhost no compose
+  (Docker fura o ufw em porta publicada — sempre amarrar em 127.0.0.1 o que for interno)
+- Backup diário do banco: `/etc/cron.daily/tibiaserver-db-backup` → `/root/db-backups/` (14 dias)
+- Pendências conhecidas: HTTPS/domínio (login e updates ainda em HTTP) e anti-DDoS de host genérico
+
 ## Build do server (`server/`)
 
 ```powershell
