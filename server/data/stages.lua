@@ -127,13 +127,14 @@ skillsStages = {
 	},
 	{
 		minlevel = 136,
-		maxlevel = 144,
+		maxlevel = 149,
 		multiplier = 2,
 	},
 	{
-		-- teto classico: chega um pouco depois do 1x de experiencia (lvl 1000),
-		-- entao ainda sobra objetivo para quem ja parou de subir de level
-		minlevel = 145,
+		-- skill sobe mais rapido e chega mais alto que magic level, entao o
+		-- muro do 1x fica acima do dele para as vocacoes baterem o teto na
+		-- mesma altura da jornada (e depois do 1x de experiencia, lvl 1000)
+		minlevel = 150,
 		multiplier = 1,
 	},
 }
@@ -171,13 +172,11 @@ magicLevelStages = {
 	},
 	{
 		minlevel = 136,
-		maxlevel = 149,
+		maxlevel = 144,
 		multiplier = 2,
 	},
 	{
-		-- ML sobe mais alto que skill no fim do jogo, entao o 1x vem um pouco
-		-- depois para as vocacoes magicas nao baterem no muro antes das outras
-		minlevel = 150,
+		minlevel = 145,
 		multiplier = 1,
 	},
 }
