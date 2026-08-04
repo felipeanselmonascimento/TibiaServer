@@ -151,7 +151,8 @@ services:
       RATE_LIMITER_BURST: "${LOGIN_RATE_LIMITER_BURST:-5}"
     ports:
       - '${LOGIN_HTTP_PORT:-8088}:${LOGIN_HTTP_PORT:-8088}'
-      - '${LOGIN_GRPC_PORT:-9090}:${LOGIN_GRPC_PORT:-9090}'
+      # gRPC e so para uso interno/diagnostico — nunca expor publicamente
+      - '127.0.0.1:${LOGIN_GRPC_PORT:-9090}:${LOGIN_GRPC_PORT:-9090}'
     networks:
       - canary-net
     depends_on:
