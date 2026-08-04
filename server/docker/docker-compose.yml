@@ -138,6 +138,26 @@ services:
     networks:
       - canary-net
 
+  # Proxy HTTPS de producao (Caddy, certificados automaticos). So sobe com
+  # COMPOSE_PROFILES=prod no .env — no dev local nao existe.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["prod"]
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - './caddy/Caddyfile:/etc/caddy/Caddyfile:ro'
+      - 'caddy-data:/data'
+      - 'caddy-config:/config'
+    networks:
+      - canary-net
+    depends_on:
+      - myaac
+      - login-server
+      - updates
+
   login-server:
     image: "${LOGIN_SERVER_IMAGE:-opentibiabr/login-server:latest}"
     restart: unless-stopped
@@ -168,6 +188,8 @@ services:
 volumes:
   db-volume:
   server-data:
+  caddy-data:
+  caddy-config:
 
 networks:
   canary-net:

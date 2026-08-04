@@ -1,0 +1,18 @@
+# Proxy HTTPS de producao (perfil "prod" do compose — nao sobe no dev local).
+# O Caddy emite e renova os certificados Let's Encrypt sozinho.
+
+{
+	email felipeanselmodonascimento@gmail.com
+}
+
+elysera.online, www.elysera.online {
+	reverse_proxy myaac:80
+}
+
+login.elysera.online {
+	reverse_proxy login-server:8088
+}
+
+updates.elysera.online {
+	reverse_proxy updates:80
+}
