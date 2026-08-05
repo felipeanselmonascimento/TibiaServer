@@ -315,14 +315,25 @@ local defaultManaWithManaShieldCircleFull = '/data/images/game/healthcircle/righ
 local manaShieldManaCircleEmpty = '/data/images/game/healthcircle/right_extra_empty'
 local manaShieldManaCircleFull = '/data/images/game/healthcircle/right_extra_full'
 
-local function resetManaCircleImages()
-    if manaCircle then
-        manaCircle:setImageSource(defaultManaCircleEmpty)
+-- Troca a arte SO quando ela realmente muda, preservando o tamanho do widget:
+-- setImageSource auto-redimensiona para o tamanho natural da imagem quando o
+-- rect esta invalido (uiwidgetimage.cpp), e o arco vazio fica com height 0
+-- quando a barra esta cheia — a re-aplicacao redundante do mesmo source
+-- ressuscitava o arco em tamanho natural (486px), gigante e fora de escala.
+local function setCircleImage(widget, source)
+    if not widget or widget.arcImageSource == source then
+        return
     end
+    widget.arcImageSource = source
+    local w, h = widget:getWidth(), widget:getHeight()
+    widget:setImageSource(source)
+    widget:setWidth(w)
+    widget:setHeight(h)
+end
 
-    if manaCircleFront then
-        manaCircleFront:setImageSource(defaultManaCircleFull)
-    end
+local function resetManaCircleImages()
+    setCircleImage(manaCircle, defaultManaCircleEmpty)
+    setCircleImage(manaCircleFront, defaultManaCircleFull)
 end
 
 local function updateManaShieldDisplay()
@@ -356,10 +367,10 @@ local function updateManaShieldDisplay()
         maxShield = remainingShield
     end
 
-    manaCircle:setImageSource(defaultManaWithManaShieldCircleEmpty)
-    manaCircleFront:setImageSource(defaultManaWithManaShieldCircleFull)
-    manaShieldCircle:setImageSource(manaShieldManaCircleEmpty)
-    manaShieldCircleFront:setImageSource(manaShieldManaCircleFull)
+    setCircleImage(manaCircle, defaultManaWithManaShieldCircleEmpty)
+    setCircleImage(manaCircleFront, defaultManaWithManaShieldCircleFull)
+    setCircleImage(manaShieldCircle, manaShieldManaCircleEmpty)
+    setCircleImage(manaShieldCircleFront, manaShieldManaCircleFull)
     manaShieldCircle:setVisible(true)
     manaShieldCircleFront:setVisible(true)
 
