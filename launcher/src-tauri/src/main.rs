@@ -353,14 +353,27 @@ async fn fetch_login(email: &str, password: &str) -> Result<Value, String> {
     Ok(body)
 }
 
-/// Valida a conta e devolve a lista de personagens para o launcher exibir.
+/// Valida a conta e devolve o playdata (mundos + personagens) para o launcher.
 #[tauri::command]
 async fn login(email: String, password: String) -> Result<Value, String> {
     if email.trim().is_empty() || password.is_empty() {
         return Err("Preencha email e senha.".into());
     }
     let body = fetch_login(&email, &password).await?;
-    Ok(body["playdata"]["characters"].clone())
+    Ok(body["playdata"].clone())
+}
+
+/// Abre um link do site no navegador padrão (só https, por segurança).
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("URL inválida.".into());
+    }
+    Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", &url])
+        .spawn()
+        .map_err(|e| format!("Falha ao abrir o navegador: {e}"))?;
+    Ok(())
 }
 
 /// Abre o client direto no jogo com o personagem escolhido.
@@ -444,7 +457,8 @@ fn main() {
             play,
             quit,
             initial_credentials,
-            update_client
+            update_client,
+            open_url
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o launcher");

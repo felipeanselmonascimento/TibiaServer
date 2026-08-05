@@ -10,9 +10,9 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "TibiaServer",
-        "width": 960,
-        "height": 620,
+        "title": "Elysera",
+        "width": 1280,
+        "height": 720,
         "resizable": false,
         "center": true
       }
