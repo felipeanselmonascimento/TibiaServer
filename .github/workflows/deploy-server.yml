@@ -2,7 +2,10 @@ name: Deploy server
 
 # Botão manual: Actions → Deploy server → Run workflow.
 # Atualiza o repo no VPS e reinicia o Canary (dados/scripts/config entram
-# por bind mount, então deploy = git pull + restart; sem build).
+# por bind mount, então deploy = git pull + restart). Única imagem buildada
+# é a do MyAAC: entrypoint/bootstrap vivem dentro dela, e `up -d` sozinho
+# não rebuilda — sem o build explícito, mudança no site nunca chega ao ar.
+# Com o layer cache do Docker, rebuild sem mudança é questão de segundos.
 on:
   workflow_dispatch:
 
@@ -28,6 +31,7 @@ jobs:
             cd /opt/tibiaserver
             git pull --ff-only
             cd server/docker
+            docker compose build myaac
             docker compose up -d
             docker compose restart server
             for i in $(seq 1 60); do

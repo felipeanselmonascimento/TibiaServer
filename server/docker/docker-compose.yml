@@ -111,6 +111,10 @@ services:
       CANARY_STATUS_PORT: "${CANARY_STATUS_PORT:-7173}"
       CANARY_STATUS_TIMEOUT: "${CANARY_STATUS_TIMEOUT:-5000}"
       CANARY_DATA_PACK: "${CANARY_DATA_PACK:-data-otservbr-global}"
+      # Host que o site consulta pro status do servidor: o servico da rede do
+      # compose, nao o IP publico do config.lua (que no local e 127.0.0.1 e
+      # aponta pro proprio container do MyAAC — "OFFLINE" eterno).
+      MYAAC_STATUS_IP: "${MYAAC_STATUS_IP:-server}"
       MYAAC_SITE_URL: "${MYAAC_SITE_URL:-http://localhost:8080}"
       MYAAC_ADMIN_ACCOUNT: "${MYAAC_ADMIN_ACCOUNT:-myaacadmin}"
       MYAAC_ADMIN_EMAIL: "${MYAAC_ADMIN_EMAIL:-admin@localhost.local}"

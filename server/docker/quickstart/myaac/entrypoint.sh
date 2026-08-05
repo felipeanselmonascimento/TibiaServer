@@ -82,6 +82,16 @@ EOF
 # fallback 7171 e o site mostra "Server Offline" para sempre.
 sed -i 's/if(isset($settingPort\[0\])) {/if(!empty($settingPort)) {/' /var/www/html/system/status.php
 
+# Ajustes do site do Elysera no template tibiacom (idempotentes, reaplicados a
+# cada boot — o MyAAC vive dentro da imagem, editar por docker exec se perde na
+# recriacao do container).
+TIBIACOM=/var/www/html/templates/tibiacom
+# A faixa "by CipSoft" do logo (#LogoLink, 50x14 invisivel no canto do topo) e
+# um mailto: para core.mail_address — abre o "Selecione um app" do Windows.
+# Nao ha e-mail de contato aqui, entao vira imagem morta: sem onClick, sem cursor.
+sed -i '/id="LogoLink"/ s/ onClick="[^"]*"//' "${TIBIACOM}/index.php"
+sed -i '/#LeftArtwork #LogoLink {/,/}/{/cursor: pointer;/d}' "${TIBIACOM}/basic.css"
+
 php /usr/local/bin/myaac-bootstrap.php
 chown -R www-data:www-data /var/www/html/config.local.php /var/www/html/system/cache /var/www/html/system/logs /var/www/html/system/php_sessions
 

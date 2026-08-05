@@ -379,6 +379,25 @@ function finish_myaac_install(PDO $pdo): void
 function apply_tibiaserver_settings(PDO $pdo): void
 {
 	$overrides = [
+		// Layout do site. Producao ja rodava no tibiacom (trocado a mao no admin
+		// panel) enquanto o local ficava no kathrine, o default do MyAAC — dava
+		// pra mexer no site local sem ver o que o jogador ve. Fixado aqui.
+		['core', 'template', 'tibiacom'],
+		// Onde o site bate pra ler o status do servidor. Sem isso ele cai no
+		// `ip` do config.lua, que e o IP *publico* (CANARY_SERVER_IP) — e no
+		// local isso e 127.0.0.1, ou seja o proprio container do MyAAC: status
+		// sempre "OFFLINE". Falar com o servico da rede do compose funciona nos
+		// dois ambientes e nao depende de hairpin NAT no VPS.
+		['core', 'status_ip', env_value('MYAAC_STATUS_IP', 'server')],
+		// E em que porta. O default do MyAAC pra essa setting e 7171 (a porta de
+		// login), e o patch do !empty() no status.php faz esse default ganhar do
+		// 7173 lido do config.lua — resultado: o site pergunta o status pra uma
+		// porta que nao fala o protocolo de status, e mostra "OFFLINE" com o
+		// servidor no ar. Fixar aqui deixa as duas pontas concordando.
+		['core', 'status_port', env_value('CANARY_STATUS_PORT', '7173')],
+		// Visitante nao pode trocar o template via URL (?template=...). Ja
+		// estava assim em producao (setado no admin panel); fixado pra paridade.
+		['core', 'template_allow_change', 'false'],
 		// Personagem novo nasce no templo de Thais (town 8), nao em Dawnport.
 		// O MyAAC sobrescreve o town_id do sample com essa setting na criacao.
 		['core', 'character_towns', '8'],
