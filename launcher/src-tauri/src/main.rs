@@ -421,12 +421,13 @@ fn has_visible_window(_pid: u32) -> bool {
 /// personagens com uma mensagem. Timeout mata o client pendurado.
 async fn monitor_play(app: tauri::AppHandle, slot: std::sync::Arc<std::sync::Mutex<Option<std::process::Child>>>, pid: u32) {
     const TIMEOUT_MS: u64 = 120_000;
+    const POLL_MS: u64 = 100; // resposta rápida: a troca launcher -> jogo deve ser imediata
     let mut elapsed = 0u64;
     loop {
-        tauri::async_runtime::spawn_blocking(|| std::thread::sleep(std::time::Duration::from_millis(300)))
+        tauri::async_runtime::spawn_blocking(|| std::thread::sleep(std::time::Duration::from_millis(POLL_MS)))
             .await
             .ok();
-        elapsed += 300;
+        elapsed += POLL_MS;
 
         {
             let mut guard = slot.lock().unwrap();
@@ -441,10 +442,9 @@ async fn monitor_play(app: tauri::AppHandle, slot: std::sync::Arc<std::sync::Mut
         }
 
         if has_visible_window(pid) {
+            // a janela do client só aparece com o mundo já renderizado
+            // (shouldRenderHidden no client) — pode sumir na mesma hora
             let _ = app.emit("play-status", json!({ "state": "ingame" }));
-            tauri::async_runtime::spawn_blocking(|| std::thread::sleep(std::time::Duration::from_millis(700)))
-                .await
-                .ok();
             app.exit(0);
             return;
         }

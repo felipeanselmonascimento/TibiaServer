@@ -179,6 +179,22 @@ bool GraphicalApplication::canDrawMap() const {
     return true;
 }
 
+// Modo launcher (TibiaServer): a janela nasce escondida e só aparece com o
+// mundo carregado (g_window.show() no Lua, em onGameStart). Durante essa fase
+// a renderização continua mesmo com a janela invisível, para que o primeiro
+// frame exibido já seja o jogo pronto — sem flash preto na transição. Depois
+// da primeira exibição, janela invisível volta a pausar a renderização.
+static bool shouldRenderHidden()
+{
+    static bool warmup = [] {
+        const char* launcherEmail = std::getenv("TIBIASERVER_EMAIL");
+        return launcherEmail && launcherEmail[0];
+    }();
+    if (warmup && g_window.isVisible())
+        warmup = false; // aqueceu: dali em diante comportamento normal
+    return warmup;
+}
+
 void GraphicalApplication::run()
 {
     // run the first poll
@@ -212,7 +228,7 @@ void GraphicalApplication::run()
         while (!m_stopping) {
             poll();
 
-            if (!g_window.isVisible()) {
+            if (!g_window.isVisible() && !shouldRenderHidden()) {
                 stdext::millisleep(10);
                 continue;
             }
@@ -266,7 +282,7 @@ void GraphicalApplication::run()
     while (!m_stopping) {
         mainPoll();
 
-        if (!g_window.isVisible()) {
+        if (!g_window.isVisible() && !shouldRenderHidden()) {
             stdext::millisleep(10);
             continue;
         }
@@ -309,7 +325,7 @@ void GraphicalApplication::poll()
 
     g_particles.poll();
 
-    if (!g_window.isVisible()) {
+    if (!g_window.isVisible() && !shouldRenderHidden()) {
         g_textDispatcher.poll();
     }
 }

@@ -78,8 +78,9 @@ manifest** (senão um binário antigo sem proteção sobrevive na pasta do playe
 
 **Fluxo de entrada (estilo RubinOT):** no ENTRAR o launcher abre o client com a janela
 **escondida** (modo launcher pula o `g_window.show()` inicial em `graphicalapplication.cpp`) e fica
-num overlay "AGUARDE"; a janela do jogo só aparece no `onGameStart` (`entergame.lua`) e o launcher
-percebe a janela visível (EnumWindows) e se fecha. Falha pré-jogo → o client se encerra sozinho e o
+num overlay "AGUARDE". Escondida, ela **continua renderizando** (`shouldRenderHidden`) e só aparece
+~150 ms depois do `onGameStart` (`entergame.lua`) — assim o primeiro frame exibido já é o mundo
+pronto, sem flash preto — e o launcher percebe a janela visível (EnumWindows) e se fecha na hora. Falha pré-jogo → o client se encerra sozinho e o
 launcher mostra o erro na tela de personagens (timeout de 120 s mata client pendurado; só depois de
 logout é que o client reabre um launcher novo). O preview de outfit da seleção usa strips locais em
 `launcher/ui/outfits/` para os customizados (regenerar com `tools/outfits/make_launcher_previews.py`

@@ -344,8 +344,10 @@ function EnterGame.init()
     if EnterGame.isLauncherMode() then
         enterGame:hide()
         -- defer: init() still runs during module load; wait for the remaining
-        -- modules (game_things, serverlist, characterlist) before logging in
-        scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
+        -- modules (game_things, serverlist, characterlist) before logging in.
+        -- Passos curtos: cada 10 ms a mais aqui é atraso visível na espera do
+        -- launcher ("Conectando ao mundo")
+        scheduleEvent(EnterGame.scheduleLauncherLogin, 10)
     elseif EnterGame.isDevMode() then
         if g_app.isRunning() and not g_game.isOnline() then
             enterGame:show()
@@ -404,12 +406,18 @@ local LAUNCHER_LOADING_FADE_MS = 400
 
 -- o mundo carregou: agora sim a janela do jogo aparece (ela nasce escondida
 -- em modo launcher — ver GraphicalApplication::run) e o launcher, que estava
--- na tela de "aguarde", percebe a janela visível e se fecha
+-- na tela de "aguarde", percebe a janela visível e se fecha. O show é adiado
+-- um instante porque o onGameStart chega ANTES do mapa do primeiro pacote:
+-- como a renderização continua ativa mesmo escondida (shouldRenderHidden),
+-- nesse meio tempo o mundo já é desenhado e a janela abre direto no jogo,
+-- sem flash preto.
 local launcherGameStarted = false
 function EnterGame.onLauncherGameStart()
     launcherGameStarted = true
     EnterGame.destroyLauncherLoading()
-    g_window.show()
+    scheduleEvent(function()
+        g_window.show()
+    end, 150)
 end
 
 function EnterGame.hasLauncherGameStarted()
@@ -492,7 +500,7 @@ function EnterGame.scheduleLauncherLogin()
     EnterGame.showLauncherLoading()
 
     if not (modules.game_things and modules.game_things.isLoaded()) then
-        scheduleEvent(EnterGame.scheduleLauncherLogin, 100)
+        scheduleEvent(EnterGame.scheduleLauncherLogin, 10)
         return
     end
     -- set the text fields directly: setAccountName() also toggles the
