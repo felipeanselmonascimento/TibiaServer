@@ -185,8 +185,12 @@ void GraphicalApplication::run()
     mainPoll();
     poll();
 
-    // show window
-    g_window.show();
+    // show window — em modo launcher (TibiaServer) a janela nasce escondida e
+    // só aparece quando o mundo termina de carregar (onGameStart mostra via
+    // g_window.show() no Lua); até lá quem fica na tela é o launcher
+    const char* launcherEmail = std::getenv("TIBIASERVER_EMAIL");
+    if (!(launcherEmail && launcherEmail[0]))
+        g_window.show();
 
     // run the second poll
     mainPoll();

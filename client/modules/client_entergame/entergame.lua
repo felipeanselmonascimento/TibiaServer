@@ -50,15 +50,16 @@ local function onError(protocol, message, errorCode)
         EnterGame.clearAccountFields()
     end
 
-    -- em modo launcher a tela de login do client nao existe: avisa e devolve
-    -- o jogador ao launcher em vez de expor o formulario antigo
+    -- em modo launcher a janela do jogo ainda está escondida e o launcher
+    -- continua aberto esperando: basta encerrar o client, que o launcher
+    -- percebe a saída e mostra o erro na própria tela de personagens (depois
+    -- de um logout é o returnToLauncher quem reabre o launcher)
     if EnterGame.isLauncherMode() then
-        EnterGame.destroyLauncherLoading()
-        local box = displayErrorBox(tr('Elysera'), message)
-        connect(box, {
-            onOk = EnterGame.returnToLauncher,
-            onDestroy = EnterGame.returnToLauncher
-        })
+        if EnterGame.hasLauncherGameStarted() then
+            EnterGame.returnToLauncher()
+        else
+            g_app.exit()
+        end
         return
     end
 
@@ -128,7 +129,8 @@ local function onCharacterList(protocol, characters, account, otui)
     if EnterGame.isLauncherMode() and launcherCharacter and #launcherCharacter > 0 then
         scheduleEvent(function()
             if not CharacterList.loginToCharacter(launcherCharacter) then
-                EnterGame.show()
+                -- personagem não está na lista: devolve o controle ao launcher
+                g_app.exit()
             end
         end, EnterGame.getLauncherLoadingRemaining())
         return
@@ -201,7 +203,7 @@ function EnterGame.init()
         enterGame:hide()
         EnterGame.showLauncherLoading()
         connect(g_game, {
-            onGameStart = EnterGame.destroyLauncherLoading
+            onGameStart = EnterGame.onLauncherGameStart
         })
         -- logout goes back to the launcher (character selection), not to the
         -- old in-client login screen
@@ -395,8 +397,24 @@ local launcherLoadingWindow = nil
 local launcherLoadingEvent = nil
 local launcherLoadingShownAt = nil
 local launcherLoadingFinishEvent = nil
-local LAUNCHER_LOADING_MIN_MS = 4000 -- minimum visible time of the loading screen
+-- a janela do jogo fica escondida até o onGameStart e quem segura a espera é
+-- o launcher, então a tela de loading interna não precisa de tempo mínimo
+local LAUNCHER_LOADING_MIN_MS = 0
 local LAUNCHER_LOADING_FADE_MS = 400
+
+-- o mundo carregou: agora sim a janela do jogo aparece (ela nasce escondida
+-- em modo launcher — ver GraphicalApplication::run) e o launcher, que estava
+-- na tela de "aguarde", percebe a janela visível e se fecha
+local launcherGameStarted = false
+function EnterGame.onLauncherGameStart()
+    launcherGameStarted = true
+    EnterGame.destroyLauncherLoading()
+    g_window.show()
+end
+
+function EnterGame.hasLauncherGameStarted()
+    return launcherGameStarted
+end
 
 function EnterGame.destroyLauncherLoading()
     if launcherLoadingEvent then
@@ -735,11 +753,14 @@ function EnterGame.show()
         return
     end
 
-    -- em modo launcher a tela de login tambem nao existe: qualquer caminho de
-    -- falha (login, assets, versao) devolve o jogador ao launcher
+    -- em modo launcher a tela de login tambem nao existe: numa falha pre-jogo
+    -- (login, assets, versao) basta encerrar o client — o launcher segue
+    -- aberto na tela de "aguarde" e mostra o erro ao player. Depois de um
+    -- logout quem reabre o launcher e o returnToLauncher (onGameEnd).
     if EnterGame.isLauncherMode() then
-        EnterGame.destroyLauncherLoading()
-        EnterGame.returnToLauncher()
+        if not EnterGame.hasLauncherGameStarted() then
+            g_app.exit()
+        end
         return
     end
 

@@ -76,6 +76,15 @@ O manifest cobre o binário do jogo, `init.lua`, `otclientrc.lua`, `data/`, `mod
 launcher pula o update. Downloads são paralelos (8) e o updater **apaga o que não está no
 manifest** (senão um binário antigo sem proteção sobrevive na pasta do player).
 
+**Fluxo de entrada (estilo RubinOT):** no ENTRAR o launcher abre o client com a janela
+**escondida** (modo launcher pula o `g_window.show()` inicial em `graphicalapplication.cpp`) e fica
+num overlay "AGUARDE"; a janela do jogo só aparece no `onGameStart` (`entergame.lua`) e o launcher
+percebe a janela visível (EnumWindows) e se fecha. Falha pré-jogo → o client se encerra sozinho e o
+launcher mostra o erro na tela de personagens (timeout de 120 s mata client pendurado; só depois de
+logout é que o client reabre um launcher novo). O preview de outfit da seleção usa strips locais em
+`launcher/ui/outfits/` para os customizados (regenerar com `tools/outfits/make_launcher_previews.py`
+após instalar outfit novo) e o outfit-images.ots.me para os oficiais (cobre até looktype ~1800).
+
 **O jogo só roda pelo launcher.** `src/main.cpp` encerra em silêncio (antes de janela/assets) se
 `TIBIASERVER_EMAIL` não vier do launcher — `TIBIASERVER_DEV=1` libera o fluxo antigo em
 desenvolvimento. No pacote publicado o binário nem é `.exe`: `publish_client.ps1` renomeia para

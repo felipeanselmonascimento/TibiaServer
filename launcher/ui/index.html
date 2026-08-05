@@ -223,7 +223,7 @@
   #prevCanvas, #prevImg {
     width: 256px; height: 256px; image-rendering: pixelated;
     filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .65));
-    position: relative;
+    position: absolute; left: 0; top: 0; /* o JS centraliza via translate */
   }
   #prevNone {
     align-self: center; font-family: "Cinzel", serif; font-weight: 800; font-size: 64px;
@@ -234,6 +234,35 @@
     letter-spacing: 2px; color: #ffd76a; text-shadow: 0 2px 5px #000; text-align: center;
   }
   #prevMeta { z-index: 1; font-size: 12.5px; color: #cfc4a4; text-shadow: 0 1px 3px #000; }
+
+  #charError {
+    position: absolute; bottom: 100px; left: 0; right: 0;
+    text-align: center; font-size: 12.5px; color: #ff9d8a; text-shadow: 0 1px 3px #000;
+  }
+
+  /* --------------------------------------------- aguarde (abrindo o jogo) */
+  #waitOverlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(3, 3, 6, .55); backdrop-filter: blur(2px);
+  }
+  #waitPanel {
+    width: 440px; padding: 30px 40px 26px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, rgba(10, 11, 16, .97), rgba(10, 11, 16, .92));
+    border: 1px solid rgba(200, 149, 45, .4); border-radius: 4px;
+    box-shadow: 0 16px 70px rgba(0, 0, 0, .85);
+  }
+  #waitPanel h2 {
+    font-family: "Cinzel", serif; font-weight: 800; font-size: 22px; letter-spacing: 4px;
+    color: #f0e6c8; text-shadow: 0 1px 4px #000;
+  }
+  #waitPanel .diamond {
+    width: 7px; height: 7px; transform: rotate(45deg);
+    background: linear-gradient(135deg, #ffe9a8, #c8952d);
+    box-shadow: 0 0 7px rgba(255, 215, 122, .8);
+  }
+  #waitStatus { font-size: 13px; letter-spacing: 1px; color: #cfc4a4; min-height: 18px; }
 
   /* ------------------------------------------------------ barra inferior */
   #bottomBar {
@@ -312,9 +341,20 @@
       <div id="prevName"></div>
       <div id="prevMeta"></div>
     </div>
+    <div id="charError"></div>
     <div id="charButtons">
       <button id="playBtn" class="gold small">ENTRAR</button>
       <button id="backBtn" class="gold small dim">VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- ------------------------------------- aguarde (abrindo o jogo) -->
+  <div id="waitOverlay" class="hidden">
+    <div id="waitPanel">
+      <h2>AGUARDE</h2>
+      <div class="diamond"></div>
+      <div id="waitStatus"></div>
+      <button id="cancelBtn" class="gold small dim">CANCELAR</button>
     </div>
   </div>
 
@@ -356,6 +396,7 @@
     $("charView").classList.toggle("hidden", view !== "chars");
     $("logo").classList.toggle("hidden", view === "chars");
     $("error").textContent = "";
+    $("charError").textContent = "";
   }
 
   // ------------------------------------------------------------ lembrar-me
@@ -552,6 +593,39 @@
     return frames;
   }
 
+  // bounding box dos pixels visíveis — os sprites são ancorados no canto
+  // inferior-direito do canvas, então sem isso o boneco fica torto no palco
+  function frameBBox(drawable, box) {
+    const cv = document.createElement("canvas");
+    cv.width = drawable.width; cv.height = drawable.height;
+    const ctx = cv.getContext("2d");
+    ctx.drawImage(drawable, 0, 0);
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    for (let y = 0; y < cv.height; y++) {
+      for (let x = 0; x < cv.width; x++) {
+        if (d[(y * cv.width + x) * 4 + 3] > 8) {
+          if (x < box.x0) box.x0 = x;
+          if (x > box.x1) box.x1 = x;
+          if (y < box.y0) box.y0 = y;
+          if (y > box.y1) box.y1 = y;
+        }
+      }
+    }
+    return box;
+  }
+
+  // desloca o elemento (256x256 no palco) para o boneco ficar centralizado
+  // na horizontal e com os pés perto da luz do pedestal
+  function centerSprite(el, box, size) {
+    if (box.x1 < box.x0) { el.style.transform = ""; return; }
+    const scale = 256 / size;
+    const dx = 128 - ((box.x0 + box.x1 + 1) / 2) * scale;
+    const dy = (256 - 26) - (box.y1 + 1) * scale;
+    el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+  }
+
+  const newBox = () => ({ x0: Infinity, y0: Infinity, x1: -1, y1: -1 });
+
   let previewAnim = null;
   let previewToken = 0;
   async function showPreview(c) {
@@ -572,6 +646,9 @@
       try {
         const frames = await renderLocalOutfit(entry, c);
         if (token !== previewToken) return;
+        const box = newBox();
+        for (const f of frames) frameBBox(f, box);
+        centerSprite(canvas, box, entry.size);
         canvas.width = entry.size; canvas.height = entry.size;
         canvas.classList.remove("hidden");
         const ctx = canvas.getContext("2d");
@@ -587,12 +664,32 @@
       } catch (e) { /* strip não carregou — tenta o renderizador público */ }
     }
 
-    img.onload = () => { if (token === previewToken) img.classList.remove("hidden"); };
-    img.onerror = () => { if (token === previewToken) none.classList.remove("hidden"); };
-    img.src = "https://outfit-images.ots.me/latest/animoutfit.php" +
-      `?id=${c.outfitid || 128}&addons=${c.addonsflags || 0}` +
-      `&head=${c.headcolor || 0}&body=${c.torsocolor || 0}` +
-      `&legs=${c.legscolor || 0}&feet=${c.detailcolor || 0}&direction=3`;
+    // outfit oficial: o Rust baixa o GIF (cross-origin não deixa ler pixels
+    // no webview) e daqui saem o <img> animado e a caixa para centralizar
+    try {
+      const url = "https://outfit-images.ots.me/latest/animoutfit.php" +
+        `?id=${c.outfitid || 128}&addons=${c.addonsflags || 0}` +
+        `&head=${c.headcolor || 0}&body=${c.torsocolor || 0}` +
+        `&legs=${c.legscolor || 0}&feet=${c.detailcolor || 0}&direction=3`;
+      const b64 = await invoke("fetch_outfit", { url });
+      if (token !== previewToken) return;
+      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+      const blobUrl = URL.createObjectURL(new Blob([bytes], { type: "image/gif" }));
+      const probe = await new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = blobUrl;
+      });
+      if (token !== previewToken) { URL.revokeObjectURL(blobUrl); return; }
+      centerSprite(img, frameBBox(probe, newBox()), probe.width);
+      img.onload = null;
+      img.onerror = null;
+      img.src = blobUrl;
+      img.classList.remove("hidden");
+    } catch (e) {
+      if (token === previewToken) none.classList.remove("hidden");
+    }
   }
 
   // --------------------------------------------------------- personagens
@@ -661,26 +758,58 @@
     }
   }
 
+  // ------------------------------------------------- aguarde / abrir jogo
+  // O client abre com a janela escondida e ela só aparece quando o mundo
+  // carrega; enquanto isso o launcher fica neste overlay. O Rust avisa por
+  // "play-status": ingame (fecha o launcher) ou died (erro, volta à lista).
+  let waitDots = null;
+  function showWait() {
+    $("charError").textContent = "";
+    $("waitOverlay").classList.remove("hidden");
+    let dots = 0;
+    $("waitStatus").textContent = "Conectando ao mundo…";
+    clearInterval(waitDots);
+    waitDots = setInterval(() => {
+      dots = (dots % 3) + 1;
+      $("waitStatus").textContent = "Conectando ao mundo" + ".".repeat(dots);
+    }, 350);
+  }
+  function hideWait() {
+    clearInterval(waitDots);
+    waitDots = null;
+    $("waitOverlay").classList.add("hidden");
+  }
+
+  window.__TAURI__.event.listen("play-status", (ev) => {
+    if (ev.payload.state === "ingame") {
+      clearInterval(waitDots);
+      $("waitStatus").textContent = "Bom jogo!";
+    } else if (ev.payload.state === "died") {
+      hideWait();
+      $("charError").textContent = "Não foi possível entrar no jogo. Tente novamente.";
+    }
+  });
+
   async function play() {
     if (selectedChar < 0 || !characters[selectedChar]) return;
+    if (!$("waitOverlay").classList.contains("hidden")) return;
     const c = characters[selectedChar];
-    const btn = $("playBtn");
-    $("error").textContent = "";
-    btn.disabled = true;
-    btn.textContent = "ABRINDO…";
+    showWait();
     try {
       await invoke("play", { email: session.email, password: session.password, character: c.name });
-      setTimeout(() => invoke("quit"), 1500);
     } catch (e) {
-      $("error").textContent = String(e);
-      btn.disabled = false;
-      btn.textContent = "ENTRAR";
+      hideWait();
+      $("charError").textContent = String(e);
     }
   }
 
   $("loginBtn").addEventListener("click", doLogin);
   $("playBtn").addEventListener("click", play);
   $("backBtn").addEventListener("click", () => showView("login"));
+  $("cancelBtn").addEventListener("click", () => {
+    invoke("cancel_play");
+    hideWait();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
     if (currentView === "login" && !$("loginBtn").disabled &&

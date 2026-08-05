@@ -376,9 +376,100 @@ fn open_url(url: String) -> Result<(), String> {
     Ok(())
 }
 
-/// Abre o client direto no jogo com o personagem escolhido.
+/// Processo do jogo em andamento (para o monitor e o cancelamento).
+#[derive(Default)]
+struct PlayState(std::sync::Arc<std::sync::Mutex<Option<std::process::Child>>>);
+
+/// A janela do client nasce escondida (modo launcher) e só aparece quando o
+/// mundo termina de carregar — então "tem janela visível" == "entrou no jogo".
+#[cfg(windows)]
+fn has_visible_window(pid: u32) -> bool {
+    use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetWindow, GetWindowThreadProcessId, IsWindowVisible, GW_OWNER,
+    };
+
+    struct Ctx {
+        pid: u32,
+        found: bool,
+    }
+    unsafe extern "system" fn cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let ctx = &mut *(lparam as *mut Ctx);
+        let mut wpid = 0u32;
+        GetWindowThreadProcessId(hwnd, &mut wpid);
+        if wpid == ctx.pid && IsWindowVisible(hwnd) != 0 && GetWindow(hwnd, GW_OWNER).is_null() {
+            ctx.found = true;
+            return 0;
+        }
+        1
+    }
+
+    let mut ctx = Ctx { pid, found: false };
+    unsafe {
+        EnumWindows(Some(cb), &mut ctx as *mut Ctx as LPARAM);
+    }
+    ctx.found
+}
+
+#[cfg(not(windows))]
+fn has_visible_window(_pid: u32) -> bool {
+    true // sem detecção fora do Windows: comporta como o fluxo antigo
+}
+
+/// Acompanha o client até o mundo carregar: janela visível fecha o launcher;
+/// processo morto (erro de conexão etc.) devolve o player à tela de
+/// personagens com uma mensagem. Timeout mata o client pendurado.
+async fn monitor_play(app: tauri::AppHandle, slot: std::sync::Arc<std::sync::Mutex<Option<std::process::Child>>>, pid: u32) {
+    const TIMEOUT_MS: u64 = 120_000;
+    let mut elapsed = 0u64;
+    loop {
+        tauri::async_runtime::spawn_blocking(|| std::thread::sleep(std::time::Duration::from_millis(300)))
+            .await
+            .ok();
+        elapsed += 300;
+
+        {
+            let mut guard = slot.lock().unwrap();
+            let Some(child) = guard.as_mut() else {
+                return; // cancelado pelo player
+            };
+            if let Ok(Some(_)) = child.try_wait() {
+                *guard = None;
+                let _ = app.emit("play-status", json!({ "state": "died" }));
+                return;
+            }
+        }
+
+        if has_visible_window(pid) {
+            let _ = app.emit("play-status", json!({ "state": "ingame" }));
+            tauri::async_runtime::spawn_blocking(|| std::thread::sleep(std::time::Duration::from_millis(700)))
+                .await
+                .ok();
+            app.exit(0);
+            return;
+        }
+
+        if elapsed >= TIMEOUT_MS {
+            if let Some(mut child) = slot.lock().unwrap().take() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+            let _ = app.emit("play-status", json!({ "state": "died" }));
+            return;
+        }
+    }
+}
+
+/// Abre o client no personagem escolhido e fica de olho até o mundo carregar
+/// (eventos "play-status": ingame / died).
 #[tauri::command]
-async fn play(email: String, password: String, character: String) -> Result<(), String> {
+async fn play(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, PlayState>,
+    email: String,
+    password: String,
+    character: String,
+) -> Result<(), String> {
     if character.trim().is_empty() {
         return Err("Escolha um personagem.".into());
     }
@@ -399,10 +490,47 @@ async fn play(email: String, password: String, character: String) -> Result<(), 
         cmd.env("TIBIASERVER_LAUNCHER_PATH", launcher);
     }
 
-    cmd.spawn()
-        .map_err(|e| format!("Falha ao abrir o client: {e}"))?;
+    let child = cmd.spawn().map_err(|e| format!("Falha ao abrir o client: {e}"))?;
+    let pid = child.id();
+    *state.0.lock().unwrap() = Some(child);
 
+    let slot = state.0.clone();
+    tauri::async_runtime::spawn(monitor_play(app, slot, pid));
     Ok(())
+}
+
+/// Player desistiu na tela de "aguarde": derruba o client em carregamento.
+#[tauri::command]
+fn cancel_play(state: tauri::State<'_, PlayState>) {
+    if let Some(mut child) = state.0.lock().unwrap().take() {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+}
+
+/// Baixa o GIF do renderizador público de outfits e devolve em base64 — o
+/// webview não consegue ler os pixels de imagem cross-origin (canvas taint),
+/// e o launcher precisa deles para centralizar o boneco no preview.
+#[tauri::command]
+async fn fetch_outfit(url: String) -> Result<String, String> {
+    if !url.starts_with("https://outfit-images.ots.me/") {
+        return Err("URL não permitida.".into());
+    }
+    let bytes = reqwest::get(&url)
+        .await
+        .map_err(|e| e.to_string())?
+        .error_for_status()
+        .map_err(|e| e.to_string())?
+        .bytes()
+        .await
+        .map_err(|e| e.to_string())?;
+    // o serviço devolve 200 com texto ("Outfit does not exist...") quando não
+    // conhece o looktype — só GIF de verdade interessa
+    if !bytes.starts_with(b"GIF") {
+        return Err("Outfit sem preview.".into());
+    }
+    use base64::Engine;
+    Ok(base64::engine::general_purpose::STANDARD.encode(&bytes))
 }
 
 /// Credenciais herdadas quando o launcher é reaberto pelo client após um
@@ -452,13 +580,16 @@ fn main() {
     }
 
     tauri::Builder::default()
+        .manage(PlayState::default())
         .invoke_handler(tauri::generate_handler![
             login,
             play,
+            cancel_play,
             quit,
             initial_credentials,
             update_client,
-            open_url
+            open_url,
+            fetch_outfit
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o launcher");

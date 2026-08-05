@@ -3557,6 +3557,7 @@ dependencies = [
 name = "tibiaserver-launcher"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "futures-util",
  "reqwest 0.12.28",
  "serde",
@@ -3564,6 +3565,7 @@ dependencies = [
  "sha2",
  "tauri",
  "tauri-build",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
