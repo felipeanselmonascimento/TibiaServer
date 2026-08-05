@@ -492,10 +492,29 @@ void WIN32Window::show()
 {
     g_mainDispatcher.addEvent([this] {
         m_hidden = false;
-        if (m_maximized)
-            ShowWindow(m_window, SW_MAXIMIZE);
-        else
+
+        // aparecer instantânea, já no estado final: ShowWindow(SW_MAXIMIZE)
+        // toca a animação de zoom do Windows a partir do rect restaurado (a
+        // janela "cresce" do canto até a tela cheia — feio no fluxo do
+        // launcher, que revela a janela só com o mundo pronto). O
+        // SetWindowPlacement não anima, e as transições do DWM (fade) ficam
+        // desligadas só durante o show.
+        BOOL disableTransitions = TRUE;
+        DwmSetWindowAttribute(m_window, DWMWA_TRANSITIONS_FORCEDISABLED,
+                              &disableTransitions, sizeof(disableTransitions));
+
+        if (m_maximized) {
+            WINDOWPLACEMENT wp{};
+            wp.length = sizeof(WINDOWPLACEMENT);
+            GetWindowPlacement(m_window, &wp);
+            wp.showCmd = SW_SHOWMAXIMIZED;
+            SetWindowPlacement(m_window, &wp);
+        } else
             ShowWindow(m_window, SW_SHOW);
+
+        disableTransitions = FALSE;
+        DwmSetWindowAttribute(m_window, DWMWA_TRANSITIONS_FORCEDISABLED,
+                              &disableTransitions, sizeof(disableTransitions));
     });
 }
 
