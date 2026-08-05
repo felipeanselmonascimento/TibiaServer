@@ -1,0 +1,32 @@
+{
+  "2608": {
+    "slug": "draconic",
+    "frames": 8,
+    "size": 128
+  },
+  "2609": {
+    "slug": "draconic",
+    "frames": 8,
+    "size": 128
+  },
+  "2516": {
+    "slug": "abyssal_archmage",
+    "frames": 8,
+    "size": 128
+  },
+  "2524": {
+    "slug": "abyssal_archmage",
+    "frames": 8,
+    "size": 128
+  },
+  "2628": {
+    "slug": "special_hunter_energy",
+    "frames": 8,
+    "size": 128
+  },
+  "2629": {
+    "slug": "special_hunter_energy",
+    "frames": 8,
+    "size": 128
+  }
+}
