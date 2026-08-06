@@ -22,6 +22,11 @@ KeyEditWindow < MainWindow
     font: verdana-11px-monochrome
     text-align: center
     color: #c0c0c0
+    // o panel_flat do FlatPanel base pinta um cinza claro no miolo; aqui o campo
+    // e' afundado, so' a moldura de 1px com a pedra da janela aparecendo atras.
+    // image-border: 1 e' obrigatorio -- sem ele a borda de 1px vira tarja grossa
+    image-source: /modules/client_settings/images/ui/1pixel-down-frame
+    image-border: 1
 
   Label
     id: info
@@ -40,13 +45,16 @@ KeyEditWindow < MainWindow
 
   HorizontalSeparator
 
+  // O espaco entre os botoes sai de margin-left, NAO de spacing: com align-right o
+  // UIHorizontalLayout anda da direita para a esquerda e ainda assim SOMA o spacing
+  // (uihorizontallayout.cpp: gap += m_spacing), entao ele encurta o vao em vez de
+  // abri-lo -- era por isso que os tres vinham colados
   Panel
     id: buttons
     height: 20
     layout:
       type: horizontalBox
       align-right: true
-      spacing: 6
 
     Button
       id: ok
@@ -56,9 +64,11 @@ KeyEditWindow < MainWindow
     Button
       id: clear
       width: 45
+      margin-left: 6
       !text: tr('Clear')
 
     Button
       id: cancel
       width: 45
+      margin-left: 6
       !text: tr('Cancel')
