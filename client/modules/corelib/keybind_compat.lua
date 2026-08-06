@@ -66,7 +66,11 @@ local CATEGORY_ALIAS = {
 -- mesma acao, nome ligeiramente diferente dos dois lados
 local ACTION_ALIAS = {
   ["Windows|Show/hide skills windows"] = "Show/hide skills window",
-  ["UI|Show/hide FPS / lag indicator"] = "Show/hide FPS / Lag indicator"
+  ["UI|Show/hide FPS / lag indicator"] = "Show/hide FPS / Lag indicator",
+  -- sem estes dois o game_cyclopedia criaria uma segunda linha na janela, com o
+  -- mesmo nome em outra caixa alta e um jsonName Ext_ proprio
+  ["Windows|Show/hide Bestiary Tracker"] = "Show/hide bestiary tracker",
+  ["Windows|Show/hide Bosstiary Tracker"] = "Show/hide bosstiary tracker"
 }
 
 local legacyConfigs = {}

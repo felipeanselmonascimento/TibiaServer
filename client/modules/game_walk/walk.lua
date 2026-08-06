@@ -237,6 +237,13 @@ local function turn(dir, repeated)
     end
 end
 
+--- As acoes "Go <direcao>" do catalogo de hotkeys entram por aqui: e' o mesmo trio
+--- de callbacks que o bindWalkKey pendura nas setas, so' que exposto para quem
+--- amarrar a tecla pela janela de opcoes.
+function walkKeyDown(dir) changeWalkDir(dir) end
+function walkKeyUp(dir) changeWalkDir(dir, true) end
+function walkKeyPress(dir) smartWalk(dir) end
+
 --- Reamarra as teclas de girar segundo as caixinhas marcadas. Global de proposito:
 --- o apply das opcoes (client_settings) chama isto quando alguma delas muda.
 function rebindTurnKeys()

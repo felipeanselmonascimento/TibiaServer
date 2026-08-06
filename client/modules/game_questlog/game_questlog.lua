@@ -579,6 +579,13 @@ local function toggleTracker()
         trackerMiniWindow:open()
     end
 end
+
+-- exposto para a acao "Show/hide quest tracker" da janela de hotkeys
+function toggleQuestTracker()
+    if trackerMiniWindow then
+        toggleTracker()
+    end
+end
 --[[=================================================
 =                        miniWindows                     =
 =================================================== ]] --

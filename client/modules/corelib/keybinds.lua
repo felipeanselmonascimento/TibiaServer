@@ -70,6 +70,50 @@ local function toggleOption(key)
     end
 end
 
+-- foca uma aba do console, se ela existir. Nao usa addTab direto porque ele
+-- INVENTA a aba quando ela nao existe -- sobraria uma aba solta, sem canal atras
+local function selectConsoleTab(name)
+    return function()
+        local console = modules.game_console
+        local label = tr(name)
+
+        if console.getTab(label) then
+            console.addTab(label, true)
+        end
+    end
+end
+
+-- uma das janelas do seletor de analisadores (game_analyser)
+local function toggleAnalyser(buttonId)
+    return function() modules.game_analyser.toggleAnalysers(buttonId) end
+end
+
+-- pula para o perfil de hotkeys seguinte/anterior, na ordem do combo da janela
+local function cycleHotkeyPreset(step)
+    return function()
+        local presets = Keybind and Keybind.presets or {}
+        if #presets < 2 then
+            return
+        end
+
+        local current = 1
+        for index, name in ipairs(presets) do
+            if name == Keybind.currentPreset then
+                current = index
+                break
+            end
+        end
+
+        modules.client_settings.Hotkeys.changeProfile(presets[(current - 1 + step) % #presets + 1])
+    end
+end
+
+-- o buffer de mensagens da aba aberta no console
+local function currentConsoleBuffer()
+    local tab = modules.game_console.getCurrentTab()
+    return tab and tab.tabPanel and tab.tabPanel:getChildById("consoleBuffer")
+end
+
 --------------------------------------------------------------------------------
 -- catalogo
 --------------------------------------------------------------------------------
@@ -108,16 +152,43 @@ local CATALOG = {
       down = function() modules.game_console.openHelp() end },
     { "Chat Channel", "Show Default Channel", "ShowDefaultChannel",
       down = function() modules.game_console.selectDefault() end },
+    { "Chat Channel", "Open Loot Channel", "OpenLootChannel",
+      down = selectConsoleTab("Loot") },
+    { "Chat Channel", "Open NPC Channel", "OpenNPCChannel",
+      down = selectConsoleTab("NPCs") },
+    { "Chat Channel", "Open Server Channel", "OpenServerChannel",
+      down = selectConsoleTab("Server Log") },
 
     -- Chat ------------------------------------------------------------------
     { "Chat", "Send current chat line", "PressEnterInChat",
       down = function() modules.game_console.sendCurrentMessage() end },
+    -- filtro de mensagem de servidor por canal: o nosso console so tem o global
+    { "Chat", "Show/hide Show Server messages in current channel", "ToggleShowServermessagesInCurrentChannel" },
 
     -- Chat Mode -------------------------------------------------------------
     { "Chat Mode", "Set To Chat Off", "ChatModeOff",
       down = function() modules.game_console.switchChat(false) end },
     { "Chat Mode", "Set To Chat On", "ChatModeOn",
       down = function() modules.game_console.switchChat(true) end },
+    -- chat on temporario (volta sozinho ao mandar a linha): nao existe aqui
+    { "Chat Mode", "Set To Chat On*", "ChatModeTemporaryOnEnter" },
+
+    -- Chat Text ---------------------------------------------------------------
+    -- ignoreFocus: sao acoes do chat, valem com o campo de texto focado
+    { "Chat Text", "Copy to clipboard", "Copy", ignoreFocus = true,
+      down = function()
+          local buffer = currentConsoleBuffer()
+          if buffer and buffer.selectionText then
+              g_window.setClipboardText(buffer.selectionText)
+          end
+      end },
+    { "Chat Text", "Select All", "SelectAll", ignoreFocus = true,
+      down = function()
+          local buffer = currentConsoleBuffer()
+          if buffer then
+              modules.game_console.selectAll(buffer)
+          end
+      end },
 
     -- Combat ----------------------------------------------------------------
     { "Combat", "Toggle Chase Mode", "ToggleChaseOpponents",
@@ -156,6 +227,22 @@ local CATALOG = {
       down = function() g_game.openDailyReward() end },
     { "Dialogs", "Open Wheel of Destiny", "OpenOwnSkillWheel",
       down = function() modules.game_wheel:toggle() end },
+    { "Dialogs", "Open Ignore List", "ShowIgnorelist",
+      down = function() modules.game_console.onClickIgnoreButton() end },
+    { "Dialogs", "Open Manage Containers", "OpenManageLootContainer",
+      down = function() modules.game_quickloot.QuickLoot.toggle() end },
+    { "Dialogs", "Open Options - Custom Hotkeys", "ShowOptionsHotkeys",
+      down = function() modules.client_settings.openCategory("controls", "customHotkeys") end },
+    -- Compendium, Exiva e o menu Social sao features do servidor deles
+    { "Dialogs", "Open Compendium", "ShowCompendium" },
+    { "Dialogs", "Open Exiva Options", "ShowExivaOptions" },
+    { "Dialogs", "Open Social - Assemble Team", "AssembleTeam" },
+    { "Dialogs", "Open Social - Badges", "Badges" },
+    { "Dialogs", "Open Social - Friend List", "FriendList" },
+    { "Dialogs", "Open Social - Friend Config", "FriendsConfiguration" },
+    { "Dialogs", "Open Social - Friend Invitations", "FriendInvites" },
+    { "Dialogs", "Open Social - Friend Search", "AccountSearch" },
+    { "Dialogs", "Open Social - Join Team", "JoinTeam" },
 
     -- Loot ------------------------------------------------------------------
     { "Loot", "Quick Loot Nearby Corpses", "QuickLootAreaAtPlayer",
@@ -192,6 +279,13 @@ local CATALOG = {
       down = function() modules.game_helper.toggleAutoTarget() end },
     { "Helper", "Enable/Disable Magic Shooter", "HelperShooter",
       down = function() modules.game_helper.toggleMagicShooter() end },
+    { "Helper", "Enable/Disable Target and Magic Shooter", "HelperTargetShooter",
+      down = function()
+          modules.game_helper.toggleAutoTarget()
+          modules.game_helper.toggleMagicShooter()
+      end },
+    { "Helper", "Change Shooter Preset", "HelperPreset",
+      down = function() modules.game_helper.toggleShooterPreset() end },
 
     -- Misc. -----------------------------------------------------------------
     { "Misc.", "Change Character", "ChangeCharacter",
@@ -207,12 +301,65 @@ local CATALOG = {
       down = function() modules.game_interface.tryLogout(false) end },
     { "Misc.", "Take Screenshot", "TakeScreenshot", ignoreFocus = true,
       down = function() g_app.doScreenshot("manual") end },
+    { "Misc.", "Next Hotkey Preset", "NextHotkeyPreset", down = cycleHotkeyPreset(1) },
+    { "Misc.", "Previous Hotkey Preset", "PreviousHotkeyPreset", down = cycleHotkeyPreset(-1) },
+    -- o doScreenshot pega a janela inteira; recortar so o mapa nao existe aqui.
+    -- Lenshelp e o Exiva sao features do servidor deles
+    { "Misc.", "Take Map Screenshot", "TakeMapScreenshot" },
+    { "Misc.", "Activate Lenshelp", "ShowLenshelp" },
+    { "Misc.", "Allow/disallow all character to Exiva me", "ToggleExiaAllowAll" },
 
     -- Movement --------------------------------------------------------------
     { "Movement", "Mount/dismount", "ToggleMounted",
       down = function() modules.game_playermount.toggleMount() end },
     { "Movement", "Stop All Actions", "StopPlayer",
       down = function() modules.game_interface.cancelAll() end },
+    -- as direcoes usam os tres callbacks das setas (o press e' o que repete o
+    -- passo). North e cia sao globais do gamelib: so' podem ser lidos em runtime,
+    -- que e' por isso que estao dentro das funcoes e nao num parametro
+    { "Movement", "Go North", "GoNorth", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(North) end,
+      up = function() modules.game_walk.walkKeyUp(North) end,
+      press = function() modules.game_walk.walkKeyPress(North) end },
+    { "Movement", "Go East", "GoEast", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(East) end,
+      up = function() modules.game_walk.walkKeyUp(East) end,
+      press = function() modules.game_walk.walkKeyPress(East) end },
+    { "Movement", "Go South", "GoSouth", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(South) end,
+      up = function() modules.game_walk.walkKeyUp(South) end,
+      press = function() modules.game_walk.walkKeyPress(South) end },
+    { "Movement", "Go West", "GoWest", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(West) end,
+      up = function() modules.game_walk.walkKeyUp(West) end,
+      press = function() modules.game_walk.walkKeyPress(West) end },
+    { "Movement", "Go North-East", "GoNorthEast", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(NorthEast) end,
+      up = function() modules.game_walk.walkKeyUp(NorthEast) end,
+      press = function() modules.game_walk.walkKeyPress(NorthEast) end },
+    { "Movement", "Go North-West", "GoNorthWest", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(NorthWest) end,
+      up = function() modules.game_walk.walkKeyUp(NorthWest) end,
+      press = function() modules.game_walk.walkKeyPress(NorthWest) end },
+    { "Movement", "Go South-East", "GoSouthEast", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(SouthEast) end,
+      up = function() modules.game_walk.walkKeyUp(SouthEast) end,
+      press = function() modules.game_walk.walkKeyPress(SouthEast) end },
+    { "Movement", "Go South-West", "GoSouthWest", dontBindChatoff = true,
+      down = function() modules.game_walk.walkKeyDown(SouthWest) end,
+      up = function() modules.game_walk.walkKeyUp(SouthWest) end,
+      press = function() modules.game_walk.walkKeyPress(SouthWest) end },
+
+    -- PvP Mode ----------------------------------------------------------------
+    -- o setPVPMode ja' se cala sozinho quando o servidor nao tem GamePVPMode
+    { "PvP Mode", "Set to Dove", "SetPvPModeDove",
+      down = function() g_game.setPVPMode(PVPWhiteDove) end },
+    { "PvP Mode", "Set to White Hand", "SetPvPModeWhiteHand",
+      down = function() g_game.setPVPMode(PVPWhiteHand) end },
+    { "PvP Mode", "Set to Yellow Hand", "SetPvPModeYellowHand",
+      down = function() g_game.setPVPMode(PVPYellowHand) end },
+    { "PvP Mode", "Set to Red Fist", "SetPvPModeRedFist",
+      down = function() g_game.setPVPMode(PVPRedFist) end },
 
     -- Sound -----------------------------------------------------------------
     { "Sound", "Mute/unmute", "ToggleSound",
@@ -222,8 +369,23 @@ local CATALOG = {
       end },
 
     -- UI --------------------------------------------------------------------
-    { "UI", "Show/hide Creature Names and Bars", "ToggleCreatureHudsVisible" },
-    { "UI", "Show/hide FPS / Lag indicator", "ToggleFPSLagIndicator" },
+    -- uma tecla so' para as duas opcoes, como no oficial: quem manda e' o estado
+    -- da primeira (nomes), e as barras seguem junto
+    { "UI", "Show/hide Creature Names and Bars", "ToggleCreatureHudsVisible",
+      down = function()
+          local options = modules.client_options
+          local show = not options.getOption("displayNames")
+          options.setOption("displayNames", show)
+          options.setOption("displayHealth", show)
+      end },
+    -- o nosso separa FPS e ping em duas opcoes; a acao deles e' uma so'
+    { "UI", "Show/hide FPS / Lag indicator", "ToggleFPSLagIndicator",
+      down = function()
+          local options = modules.client_options
+          local show = not options.getOption("showFps")
+          options.setOption("showFps", show)
+          options.setOption("showPing", show)
+      end },
     { "UI", "Toggle Fullscreen", "ToggleFullscreen", ignoreFocus = true,
       down = function()
           local fullscreen = not g_window.isFullscreen()
@@ -238,7 +400,8 @@ local CATALOG = {
     { "Windows", "Show/hide VIP list", "ToggleVipWidget" },
     { "Windows", "Show/hide skills window", "ToggleSkillsWidget" },
     { "Windows", "Show/hide spell list", "ToggleSpellListWidget" },
-    { "Windows", "Show/hide quest tracker", "ToggleQuestTrackerWidget" },
+    { "Windows", "Show/hide quest tracker", "ToggleQuestTrackerWidget",
+      down = function() modules.game_questlog.toggleQuestTracker() end },
     { "Windows", "Show/hide prey window", "TogglePreyWidget",
       down = function() modules.game_prey:toggleTracker() end },
     { "Windows", "Open secondary battle list", "OpenSecondaryBattleList",
@@ -254,7 +417,30 @@ local CATALOG = {
     { "Windows", "Show/hide supply analyser", "ToggleSupplyAnalyserWidget",
       down = function() modules.game_analyser.toggleAnalysers("supplyButton") end },
     { "Windows", "Show/hide impact analyser", "ToggleImpactAnalyserWidget",
-      down = function() modules.game_analyser.toggleAnalysers("impactButton") end }
+      down = function() modules.game_analyser.toggleAnalysers("impactButton") end },
+    { "Windows", "Show/hide input analyser", "ToggleDamageInputAnalyserWidget",
+      down = toggleAnalyser("damageButton") },
+    { "Windows", "Show/hide drop tracker", "ToggleLootTrackerWidget",
+      down = toggleAnalyser("dropButton") },
+    { "Windows", "Show/hide party hunt analyser", "PartyHuntAnalyserWidget",
+      down = toggleAnalyser("partyButton") },
+    { "Windows", "Show/hide boss cooldowns", "ToggleBossCooldownsWidget",
+      down = toggleAnalyser("bossButton") },
+    { "Windows", "Show/hide analytics selector", "ToggleAnalyticsSelectorWidget",
+      down = function() modules.game_analyser.toggle() end },
+    -- os dois trackers do cyclopedia ja' chegam com callback proprio pelo
+    -- Keybind.new do modulo (o keybind_compat casa os nomes pelo ACTION_ALIAS)
+    { "Windows", "Show/hide bestiary tracker", "ToggleBestiaryTrackerWidget" },
+    { "Windows", "Show/hide bosstiary tracker", "ToggleBosstiaryTrackerWidget" },
+    -- battle list so' da party: o nosso game_battle nao filtra por party
+    { "Windows", "Show/hide party list", "TogglePartyBattlelist" },
+
+    -- Recorder Viewer ---------------------------------------------------------
+    -- sem engine de gravacao/replay no nosso client (as quatro so' guardam tecla)
+    { "Recorder Viewer", "Pause/Play", "PausePlayCamViewerSpeed" },
+    { "Recorder Viewer", "Increase speed", "IncreaseCamViewerSpeed" },
+    { "Recorder Viewer", "Decrease speed", "DecreaseCamViewerSpeed" },
+    { "Recorder Viewer", "Save Clip", "SaveClip" }
 }
 
 --------------------------------------------------------------------------------
