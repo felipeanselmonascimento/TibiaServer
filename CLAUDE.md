@@ -45,11 +45,12 @@ cmake --build --preset windows-release
 ## Servidor local (docker, stack `otbr`)
 
 - Stack definida em `server/docker/docker-compose.yml` (`docker compose up -d` de lá sobe tudo)
-- `otbr-server-1` — Canary 3.6.1, portas 7171–7175 (o servidor do docker roda da imagem oficial, **não** desta pasta).
-  As customizações entram por **bind mount** declarado no compose: `server/data/items/appearances.dat`,
-  `server/data/XML/outfits.xml` e `server/docker/config-overrides.lua` (bloco anexado ao fim do
-  `config.lua` pelo entrypoint a cada boot — configs custom, ex. `toggleLearnSpells`, vão nesse arquivo,
-  nunca via `docker cp`/edição no container, que se perde na recriação)
+- `otbr-server-1` — Canary 3.6.1, portas 7171–7175 (o servidor do docker roda da imagem oficial, **não** o
+  binário desta pasta). Os **datapacks inteiros** (`server/data/` e `server/data-otservbr-global/`) são bind
+  mounts do compose — editar Lua/XML/items é só `docker restart otbr-server-1`, nada de `docker cp` nem de
+  declarar arquivo por arquivo no compose. `server/docker/config-overrides.lua` também é mount (bloco anexado
+  ao fim do `config.lua` pelo entrypoint a cada boot — configs custom, ex. `toggleLearnSpells`, vão nesse
+  arquivo). O mapa baixado fica em `server/data-otservbr-global/world/otservbr.otbm` (gitignored)
 - `otbr-login-server-1` — login HTTP em `http://127.0.0.1:8088/login` (e gRPC 9090)
 - `otbr-myaac-1` — site/painel MyAAC em http://localhost:8081
 - `otbr-db-1` — MariaDB 11.4 (database `canary`)
