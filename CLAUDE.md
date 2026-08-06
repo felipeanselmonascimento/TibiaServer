@@ -80,9 +80,14 @@ manifest** (senão um binário antigo sem proteção sobrevive na pasta do playe
 **escondida** (modo launcher pula o `g_window.show()` inicial em `graphicalapplication.cpp`) e fica
 num overlay "AGUARDE". Escondida, ela **continua renderizando** (`shouldRenderHidden`) e só aparece
 ~150 ms depois do `onGameStart` (`entergame.lua`) — assim o primeiro frame exibido já é o mundo
-pronto, sem flash preto — e o launcher percebe a janela visível (EnumWindows) e se fecha na hora. Falha pré-jogo → o client se encerra sozinho e o
+pronto, sem flash preto (com um fade de revelação de 350 ms) — e o launcher percebe a janela visível
+(EnumWindows) e se fecha na hora. Falha pré-jogo → o client se encerra sozinho e o
 launcher mostra o erro na tela de personagens (timeout de 120 s mata client pendurado; só depois de
-logout é que o client reabre um launcher novo). O preview de outfit da seleção usa strips locais em
+logout é que o client reabre um launcher novo). **Queda de conexão em jogo** (server save, crash,
+internet) não volta ao launcher: o client entra em **auto-reconnect** (tela "Reconnecting", retry a
+cada 5 s por até 3 min, watchdog de 10 s cancela conexão pendurada — o docker-proxy aceita TCP
+enquanto o Canary sobe e a tentativa ficaria eterna sem evento). Logout deliberado é detectado
+interceptando `g_game.safeLogout`/`forceLogout` no `entergame.lua`. O preview de outfit da seleção usa strips locais em
 `launcher/ui/outfits/` para os customizados (regenerar com `tools/outfits/make_launcher_previews.py`
 após instalar outfit novo) e o outfit-images.ots.me para os oficiais (cobre até looktype ~1800).
 

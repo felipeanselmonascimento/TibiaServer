@@ -519,6 +519,13 @@ local function onLoginWait(message, time)
 end
 
 function onGameLoginError(message)
+    -- em auto-reconnect o servidor pode ainda estar subindo: re-tenta em vez
+    -- de mostrar caixa de erro
+    if EnterGame.isReconnecting and EnterGame.isReconnecting() then
+        CharacterList.destroyLoadBox()
+        EnterGame.scheduleReconnectRetry()
+        return
+    end
     CharacterList.destroyLoadBox()
     errorBox = displayErrorBox(tr('Login Error'), message)
     errorBox.onOk = function()
@@ -533,6 +540,19 @@ function onGameSessionEnd(reason)
 end
 
 function onGameConnectionError(message, code)
+    -- em auto-reconnect (ou na queda que o inicia) o erro de conexao e
+    -- esperado: deixa o fluxo de reconnect cuidar
+    if EnterGame.isReconnecting and EnterGame.isReconnecting() then
+        CharacterList.destroyLoadBox()
+        EnterGame.scheduleReconnectRetry()
+        return
+    end
+    -- queda em jogo no modo launcher: o onGameEnd que vem em seguida decide
+    -- (reconnect ou volta ao launcher); caixa de erro aqui so atrapalha
+    if EnterGame.isLauncherMode() and EnterGame.hasLauncherGameStarted() then
+        CharacterList.destroyLoadBox()
+        return
+    end
     CharacterList.destroyLoadBox()
     local text = translateNetworkError(code, g_game.getProtocolGame() and g_game.getProtocolGame():isConnecting(),
                                        message)

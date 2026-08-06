@@ -55,6 +55,12 @@ local function onError(protocol, message, errorCode)
     -- percebe a saída e mostra o erro na própria tela de personagens (depois
     -- de um logout é o returnToLauncher quem reabre o launcher)
     if EnterGame.isLauncherMode() then
+        -- durante o auto-reconnect o servidor pode ainda estar voltando:
+        -- erro de login vira nova tentativa, nao saida
+        if EnterGame.isReconnecting() then
+            EnterGame.scheduleReconnectRetry()
+            return
+        end
         if EnterGame.hasLauncherGameStarted() then
             EnterGame.returnToLauncher()
         else
@@ -205,11 +211,23 @@ function EnterGame.init()
         connect(g_game, {
             onGameStart = EnterGame.onLauncherGameStart
         })
-        -- logout goes back to the launcher (character selection), not to the
-        -- old in-client login screen
+        -- logout deliberado volta ao launcher; queda de conexao (server save,
+        -- crash, internet) entra em auto-reconnect
         connect(g_game, {
-            onGameEnd = EnterGame.returnToLauncher
+            onGameEnd = EnterGame.onLauncherGameEnd
         })
+        -- o que distingue os dois casos: logout intencional passa por
+        -- safeLogout/forceLogout — marcamos aqui antes de encaminhar
+        local realSafeLogout = g_game.safeLogout
+        g_game.safeLogout = function(...)
+            EnterGame.markIntentionalLogout()
+            return realSafeLogout(...)
+        end
+        local realForceLogout = g_game.forceLogout
+        g_game.forceLogout = function(...)
+            EnterGame.markIntentionalLogout()
+            return realForceLogout(...)
+        end
     end
     Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
     Keybind.bind("Misc.", "Change Character", {
@@ -455,8 +473,106 @@ local function startReveal()
     scheduleEvent(tick, step)
 end
 
+-- ===== auto-reconnect: queda de conexao (server save, crash, internet) =====
+-- religa sozinho no mesmo personagem em vez de voltar ao launcher; logout
+-- deliberado (safeLogout/forceLogout) continua voltando ao launcher
+local intentionalLogout = false
+local reconnecting = false
+local reconnectDeadline = nil
+local reconnectRetryEvent = nil
+local reconnectWatchdogEvent = nil
+local RECONNECT_RETRY_MS = 5000
+-- durante o boot do servidor o docker-proxy ainda aceita o TCP e a conexao
+-- pendura sem evento nenhum; o watchdog cancela e re-tenta
+local RECONNECT_ATTEMPT_TIMEOUT_MS = 10000
+local RECONNECT_MAX_MS = 3 * 60 * 1000
+
+function EnterGame.markIntentionalLogout()
+    intentionalLogout = true
+end
+
+function EnterGame.isReconnecting()
+    return reconnecting
+end
+
+local function clearReconnectEvents()
+    if reconnectRetryEvent then
+        removeEvent(reconnectRetryEvent)
+        reconnectRetryEvent = nil
+    end
+    if reconnectWatchdogEvent then
+        removeEvent(reconnectWatchdogEvent)
+        reconnectWatchdogEvent = nil
+    end
+end
+
+function EnterGame.scheduleReconnectRetry()
+    if not reconnecting then
+        return
+    end
+    if reconnectRetryEvent then
+        removeEvent(reconnectRetryEvent)
+    end
+    reconnectRetryEvent = scheduleEvent(EnterGame.tryReconnect, RECONNECT_RETRY_MS)
+end
+
+function EnterGame.tryReconnect()
+    reconnectRetryEvent = nil
+    if not reconnecting then
+        return
+    end
+    if g_clock.millis() > reconnectDeadline then
+        -- desistimos: devolve o controle ao launcher
+        reconnecting = false
+        clearReconnectEvents()
+        EnterGame.returnToLauncher()
+        return
+    end
+
+    -- se esta tentativa pendurar sem evento de erro, cancela e re-tenta
+    if reconnectWatchdogEvent then
+        removeEvent(reconnectWatchdogEvent)
+    end
+    reconnectWatchdogEvent = scheduleEvent(function()
+        reconnectWatchdogEvent = nil
+        if not reconnecting or g_game.isOnline() then
+            return
+        end
+        g_game.cancelLogin()
+        EnterGame.scheduleReconnectRetry()
+    end, RECONNECT_ATTEMPT_TIMEOUT_MS)
+
+    -- refaz o login HTTP; com as credenciais/personagem do launcher no
+    -- ambiente, o onCharacterList entra sozinho no mesmo personagem
+    local ok = pcall(EnterGame.doLogin)
+    if not ok then
+        EnterGame.scheduleReconnectRetry()
+    end
+end
+
+function EnterGame.startReconnect()
+    if reconnecting then
+        return
+    end
+    reconnecting = true
+    reconnectDeadline = g_clock.millis() + RECONNECT_MAX_MS
+    EnterGame.showLauncherLoading(tr('Reconnecting'))
+    -- primeiro retry rapido: num server save o servidor volta em segundos
+    scheduleEvent(EnterGame.tryReconnect, 2000)
+end
+
+function EnterGame.onLauncherGameEnd()
+    if intentionalLogout or not launcherGameStarted then
+        EnterGame.returnToLauncher()
+        return
+    end
+    EnterGame.startReconnect()
+end
+
 function EnterGame.onLauncherGameStart()
     launcherGameStarted = true
+    reconnecting = false
+    clearReconnectEvents()
     EnterGame.destroyLauncherLoading()
     scheduleEvent(function()
         startReveal()
@@ -504,7 +620,10 @@ function EnterGame.getLauncherLoadingRemaining()
     return math.max(0, LAUNCHER_LOADING_MIN_MS - elapsed)
 end
 
-function EnterGame.showLauncherLoading()
+local launcherLoadingText = nil
+function EnterGame.showLauncherLoading(statusText)
+    launcherLoadingText = statusText or tr('Entering game')
+
     if launcherLoadingWindow then
         launcherLoadingWindow:raise()
         return
@@ -525,7 +644,7 @@ function EnterGame.showLauncherLoading()
         dots = (dots % 3) + 1
         local statusLabel = launcherLoadingWindow:getChildById('statusLabel')
         if statusLabel then
-            statusLabel:setText(tr('Entering game') .. string.rep('.', dots))
+            statusLabel:setText(launcherLoadingText .. string.rep('.', dots))
         end
         launcherLoadingEvent = scheduleEvent(animate, 200)
     end
