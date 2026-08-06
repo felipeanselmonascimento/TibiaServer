@@ -18,7 +18,6 @@ Module
     dofile 'globals'
     dofile 'config'
     dofile 'settings'
-    dofile 'keybind'
     dofile 'keyboard'
     dofile 'mouse'
     dofile 'net'
@@ -32,6 +31,12 @@ Module
     dofile 'json'
     dofile 'http'
     dofile 'objectpool'
+
+    -- hotkeys: Options (dados) -> KeyBinds (motor) -> Keybind (API antiga).
+    -- Precisam do json e do keyboard, por isso vem depois deles.
+    dofile 'options'
+    dofile 'keybinds'
+    dofile 'keybind_compat'
 
     Keybind.init()
     initPlatformKeyDescs()

@@ -468,6 +468,25 @@ function isChatEnabled()
     return consoleTextEdit:isVisible()
 end
 
+-- pontes com o nome que a janela de opcoes do RubinOT usa (chat travado = modo
+-- de chat desligado, andando com WASD)
+function getChatLocked()
+    return not isChatEnabled()
+end
+
+function updateCurrentTab()
+    local tab = getCurrentTab()
+    if tab then
+        onTabChange(consoleTabBar, tab)
+    end
+end
+
+function selectDefault()
+    if defaultTab then
+        consoleTabBar:selectTab(defaultTab)
+    end
+end
+
 function consoleController:onTerminate()
     save()
     Keybind.delete("Chat Channel", "Close Current Channel")
