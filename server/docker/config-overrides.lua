@@ -10,3 +10,6 @@ toggleLearnSpells = false
 
 -- usa as faixas de data/stages.lua (100x no inicio -> 2x no 500 -> 1x no 1000)
 rateUseStages = true
+
+-- ambiente local: todo mundo premium (magias premium como Haste funcionam)
+freePremium = true
