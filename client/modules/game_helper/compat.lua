@@ -126,7 +126,10 @@ if not g_mouse.updateGrabber then
 end
 
 -- singleton C++ 'Helper' do client deles; so o changeGold e usado (troca pilhas de 100
--- gold/platinum usando o item, que e como o servidor converte)
+-- gold/platinum, que e como o servidor converte). No 15.25 as moedas sao 'multiuse'
+-- no appearances.dat e o Canary recusa use simples de item multiuse ("You cannot use
+-- this object") antes de chegar na action — tem que ser use-with; o alvo e a propria
+-- pilha (o script change_gold.lua do servidor ignora o alvo).
 Helper = Helper or {
     changeGold = function()
         for _, container in pairs(g_game.getContainers()) do
@@ -134,7 +137,7 @@ Helper = Helper or {
                 local id = item:getId()
 
                 if (id == 3031 or id == 3035) and item:getCount() == 100 then
-                    g_game.use(item)
+                    g_game.useWith(item, item)
 
                     return
                 end
@@ -242,3 +245,4 @@ g_keyboard.bindKeyDown('Pause', function()
         botStatus()
     end
 end)
+

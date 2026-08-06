@@ -8,7 +8,10 @@ local changeGold = Action()
 
 function changeGold.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local coin = config[item:getId()]
-	if coin.changeTo and item.type == 100 then
+	-- upstream usava `item.type` (heranca do TFS 1.x): no Canary o metatable de Item
+	-- so expoe metodos, entao `item.type` e nil e a troca pra cima nunca acontecia
+	-- (gold coin caia no `return false` => "You cannot use this object").
+	if coin.changeTo and item:getCount() == 100 then
 		item:remove()
 		player:addItem(coin.changeTo, 1)
 		return true
