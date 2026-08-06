@@ -412,10 +412,54 @@ local LAUNCHER_LOADING_FADE_MS = 400
 -- nesse meio tempo o mundo já é desenhado e a janela abre direto no jogo,
 -- sem flash preto.
 local launcherGameStarted = false
+
+-- véu preto que desvanece assim que a janela aparece: a entrada no mundo vira
+-- um fade suave em vez de corte seco (estilo RubinOT: easing cúbico ease-out)
+local revealOverlay = nil
+local REVEAL_FADE_MS = 350
+
+function EnterGame.destroyRevealOverlay()
+    if revealOverlay then
+        revealOverlay:destroy()
+        revealOverlay = nil
+    end
+end
+
+local function startReveal()
+    EnterGame.destroyRevealOverlay()
+
+    revealOverlay = g_ui.createWidget('UIWidget', rootWidget)
+    revealOverlay:setId('launcherRevealOverlay')
+    revealOverlay:fill('parent')
+    revealOverlay:setBackgroundColor('#000000')
+    revealOverlay:setPhantom(true)
+    revealOverlay:setFocusable(false)
+    revealOverlay:raise()
+
+    local elapsed = 0
+    local step = 16
+    local function tick()
+        if not revealOverlay then
+            return
+        end
+        elapsed = elapsed + step
+        local t = math.min(elapsed / REVEAL_FADE_MS, 1)
+        local remaining = 1 - t
+        revealOverlay:setOpacity(remaining * remaining * remaining)
+        if t >= 1 then
+            EnterGame.destroyRevealOverlay()
+        else
+            scheduleEvent(tick, step)
+        end
+    end
+    scheduleEvent(tick, step)
+end
+
 function EnterGame.onLauncherGameStart()
     launcherGameStarted = true
     EnterGame.destroyLauncherLoading()
     scheduleEvent(function()
+        startReveal()
         g_window.show()
     end, 150)
 end
