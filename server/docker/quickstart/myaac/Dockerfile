@@ -36,5 +36,12 @@ RUN set -eux; \
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php
 
+# Endurecimento: instalador fechado para HTTP, IP real do visitante atras do
+# proxy e sessao Secure sob HTTPS. Cada arquivo explica o porque no cabecalho.
+COPY quickstart/myaac/trusted-proxy.php /usr/local/etc/php/elysera-trusted-proxy.php
+COPY quickstart/myaac/php-hardening.ini /usr/local/etc/php/conf.d/zz-elysera-hardening.ini
+COPY quickstart/myaac/apache-hardening.conf /etc/apache2/conf-available/zz-elysera-hardening.conf
+RUN a2enconf zz-elysera-hardening
+
 ENTRYPOINT ["myaac-entrypoint"]
 CMD ["apache2-foreground"]

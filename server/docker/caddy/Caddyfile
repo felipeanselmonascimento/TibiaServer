@@ -1,18 +1,53 @@
 # Proxy HTTPS de producao (perfil "prod" do compose — nao sobe no dev local).
 # O Caddy emite e renova os certificados Let's Encrypt sozinho.
-
 {
 	email felipeanselmodonascimento@gmail.com
+
+	servers {
+		# Quem fala com o Caddy e o Cloudflare, nao o jogador — sem isto o IP
+		# que chega no MyAAC e o da borda do Cloudflare (e, depois do proxy
+		# interno, o do proprio container: o mesmo para todo mundo).
+		#
+		# Listar as faixas e o que torna o CF-Connecting-IP confiavel: vindo
+		# de fora delas o header e forjado e o Caddy o ignora, usando o IP da
+		# conexao. Faixas de https://www.cloudflare.com/ips (revisar de vez em
+		# quando — mudam com pouca frequencia, mas mudam).
+		# (uma linha so: o `caddy fmt` desfaz a quebra com barra invertida)
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+		trusted_proxies_strict
+	}
+}
+
+(seguranca) {
+	header {
+		# O MyAAC responde "max-age=0", que manda o navegador esquecer o
+		# HTTPS obrigatorio. Definido aqui, o valor do Caddy substitui o dele.
+		# Sem "preload" de proposito: entrar na lista dos navegadores e
+		# praticamente irreversivel.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
 }
 
 elysera.online, www.elysera.online {
-	reverse_proxy myaac:80
+	import seguranca
+	reverse_proxy myaac:80 {
+		# {client_ip} ja e o IP real resolvido pelas regras de trusted_proxies
+		# acima. O PHP le este header (ver quickstart/myaac/trusted-proxy.php).
+		header_up X-Real-IP {client_ip}
+	}
 }
 
 login.elysera.online {
+	import seguranca
 	reverse_proxy login-server:8088
 }
 
 updates.elysera.online {
+	import seguranca
 	reverse_proxy updates:80
 }
