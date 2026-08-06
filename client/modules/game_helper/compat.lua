@@ -109,6 +109,28 @@ if not Player.isInPz then
     Player.isInPz = Player.isInProtectionZone
 end
 
+-- getSpells(): lista de magias aprendidas que o server manda no basic data (0x9F).
+-- O C++ guarda em LocalPlayer::m_spells, mas o bind pro Lua so existe a partir do commit
+-- que adicionou `getSpells` em luafunctions.cpp — sem ele o modulo estourava ao montar a
+-- janela "Assign Spell" (lista vazia e botoes sem handler). Fallback para binario antigo:
+-- aproxima "aprendida" por vocacao + level, que e o mesmo filtro que o server aplica
+-- (perde so as magias que precisam ser compradas em NPC).
+if not LocalPlayer.getSpells then
+    function LocalPlayer:getSpells()
+        local spells = {}
+        local vocation = translateVocation(self:getVocation())
+        local level = self:getLevel()
+
+        for _, spell in pairs(modules.gamelib.SpellInfo.Default) do
+            if table.contains(spell.vocations, vocation) and level >= (spell.level or 0) then
+                table.insert(spells, spell.id)
+            end
+        end
+
+        return spells
+    end
+end
+
 -- tooltip rica de magia do client deles; aproximamos com tooltip simples
 if not UIWidget.setSpellPreviewTooltipById then
     function UIWidget:setSpellPreviewTooltipById(spellId, text)
@@ -245,4 +267,3 @@ g_keyboard.bindKeyDown('Pause', function()
         botStatus()
     end
 end)
-
