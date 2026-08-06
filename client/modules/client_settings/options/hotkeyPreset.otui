@@ -28,7 +28,7 @@
 &var-text-cip-store-sale: #C41C1C
 &var-text-cip-color-red: #f75f5f
 
-NewMainWindow
+PresetNameWindow < NewMainWindow
   id: window
   anchors.horizontalCenter: parent.horizontalCenter
   !text: tr('Add hotkey preset')

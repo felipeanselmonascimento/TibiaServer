@@ -4,6 +4,6 @@ Module
   author: Elysera
   sandboxed: true
   reloadable: false
-  scripts: [ compat, version, classes/TempOptions, classes/rollback, classes/GameOptions, settings ]
+  scripts: [ compat, version, classes/TempOptions, classes/rollback, classes/GameOptions, classes/hotkeys, settings ]
   @onLoad: init()
   @onUnload: terminate()

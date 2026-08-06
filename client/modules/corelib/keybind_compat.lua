@@ -544,13 +544,12 @@ function Keybind.isKeyComboUsed(keyCombo, category, action, chatMode)
   return false
 end
 
--- religa todas as acoes que tem callback, a partir do que esta no perfil atual
+-- religa TUDO a partir do hotkey set do perfil atual. Tem que ser o catalogo
+-- inteiro, e nao so' o que algum modulo registrou: acoes que existem apenas no
+-- catalogo (atacar o proximo alvo, rolar o minimapa...) tambem recebem tecla pela
+-- janela de opcoes, e sem isto ficariam gravadas no JSON sem valer nada.
 function Keybind.rebindAll()
-  for _, keybind in pairs(Keybind.defaultKeybinds) do
-    if keybind.callbacks then
-      Keybind.bind(keybind.category, keybind.action, keybind.callbacks, keybind.widget)
-    end
-  end
+  KeyBinds:setupAndReset(Keybind.currentPreset, chatKeyOf(Keybind.chatMode))
 end
 
 local function unbindAllNamed()
@@ -768,6 +767,9 @@ function Keybind.init()
       g_settings.save()
       g_logger.info("[Keybind] teclas migradas do /controls/keybinds para clientoptions.json")
     end
+
+    -- agora que todo modulo registrou, liga o catalogo inteiro de uma vez
+    Keybind.rebindAll()
   end)
 end
 

@@ -41,7 +41,8 @@ local TABS = {
 
 local EXTRA_STYLES = {
     "styles/hotkey", "styles/assingobjectwindow", "styles/assingtextwindow",
-    "styles/spell", "styles/text", "styles/object"
+    "styles/spell", "styles/text", "styles/object", "styles/keyedit",
+    "options/hotkeyPreset"
 }
 
 local SUBTAB_HEIGHT = 20
@@ -119,6 +120,10 @@ local function showWindow(id)
 
     selectedWindow = window
     window:show()
+
+    if id == "generalHotkeys" then
+        Hotkeys.setup()
+    end
 
     RollbackConfig:registerWindow(id)
     return true
@@ -254,6 +259,13 @@ function openOptions()
     end
 end
 
+-- some com a janela sem cancelar nada: usado quando um dialogo abre por cima
+function closeOptionsWindowOnly()
+    if optionsWindow then
+        optionsWindow:hide()
+    end
+end
+
 function closeOptions()
     if not optionsWindow then
         return
@@ -261,6 +273,7 @@ function closeOptions()
 
     -- Cancel: descarta o buffer e desfaz o que a previa ja' mexeu
     TempOptions:resetAllOptions()
+    Hotkeys.discardPending()
     RollbackConfig:apply()
     RollbackConfig:reset()
 
@@ -276,6 +289,7 @@ end
 
 function onApplyOptions()
     TempOptions:applyOptions()
+    Hotkeys.applyPending()
     RollbackConfig:reset()
     RollbackConfig:startRecording()
 
@@ -366,16 +380,17 @@ local function pending(name)
     end
 end
 
--- hotkeys (perfis, listas e atribuicao)
-onSetupProfile = pending("onSetupProfile")
-onChangeProfile = pending("onChangeProfile")
-onCreateProfile = pending("onCreateProfile")
-onCopyProfile = pending("onCopyProfile")
-onRenameProfile = pending("onRenameProfile")
-onRemoveProfile = pending("onRemoveProfile")
-onChatOnCheck = pending("onChatOnCheck")
-onChatOffCheck = pending("onChatOffCheck")
-onSearchHotkey = pending("onSearchHotkey")
+-- hotkeys: a aba General Hotkeys ja' e' de verdade (classes/hotkeys.lua)
+function onSetupProfile(combo) Hotkeys.setupProfileCombo(combo) end
+function onChangeProfile(name) Hotkeys.changeProfile(name) end
+function onCreateProfile() Hotkeys.createProfile() end
+function onCopyProfile() Hotkeys.copyProfile() end
+function onRenameProfile() Hotkeys.renameProfile() end
+function onRemoveProfile() Hotkeys.removeProfile() end
+function onChatOnCheck() Hotkeys.setChatMode(true) end
+function onChatOffCheck() Hotkeys.setChatMode(false) end
+function onSearchHotkey(widget) Hotkeys.onSearch(widget) end
+function clearSearch() Hotkeys.clearSearch() end
 onTextChange = pending("onTextChange")
 onCFocusChange = pending("onCFocusChange")
 resetHotkey = pending("resetHotkey")
