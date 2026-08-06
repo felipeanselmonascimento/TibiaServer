@@ -1146,10 +1146,25 @@ end
 function online()
 	var_0_0 = g_game.getLocalPlayer()
 
+	-- LoadedPlayer e do client do RubinOT (personagem logado) e aqui nasce vazio: sem
+	-- preencher, isLoaded() e false, saveSettings() saia na porta e o perfil do Helper
+	-- nunca era gravado. O id de criatura do Canary e 0x10000000 + guid — estavel por
+	-- personagem, e a mesma pasta de characterdata que os analisadores usam.
+	if var_0_0 then
+		LoadedPlayer:setId(var_0_0:getId())
+		LoadedPlayer:setName(var_0_0:getName())
+		LoadedPlayer:setVocation(var_0_0:getVocation())
+	end
+
 	reset()
 	loadSettings()
 	loadProfileOptions()
 	onLoadHelperData()
+
+	-- o init do modulo sempre liga o Helper; aqui volta pro que o personagem deixou
+	if helperConfig.helperEnabled ~= var_0_16 then
+		botStatus()
+	end
 
 	if var_0_0 and var_0_2 then
 		-- no login o outfit do player pode ainda nao ter chegado (type 0) e o primeiro
@@ -6158,6 +6173,14 @@ function saveSettings()
 		return onError("Something went wrong, file is above 100MB, won't be saved")
 	end
 
+	-- writeFileContents nao cria diretorio; mesmo cuidado do game_analyser
+	pcall(function()
+		g_resources.makeDir("/characterdata")
+	end)
+	pcall(function()
+		g_resources.makeDir("/characterdata/" .. LoadedPlayer:getId())
+	end)
+
 	g_resources.writeFileContents(var_240_0, var_240_2)
 end
 
@@ -6202,6 +6225,7 @@ function loadSettings()
 		autoChangeGold = false,
 		autoReconnect = false,
 		autoEatFood = false,
+		helperEnabled = true,
 		selectedShooterProfile = "Default",
 		spells = {
 			{
@@ -6472,6 +6496,12 @@ function loadSettings()
 			helperConfig.currentLockedTargetId = 0
 		end
 
+		-- estado do liga/desliga do Helper; perfil antigo (sem o campo) nasce ligado,
+		-- que e como o modulo se comportava antes de guardar isso
+		if var_243_3.helperEnabled == nil then
+			helperConfig.helperEnabled = true
+		end
+
 		return true
 	end
 end
@@ -6653,6 +6683,14 @@ function botStatus()
 		var_252_2:setColor("#D33C3C")
 		var_252_0:setTooltip(" - Helper Status: Disabled\n\nYou can Enable or Disable the helper using\nthe default hotkey (Pause Break).\n\nAlso you can change the hotkey on settings.")
 		modules.game_textmessage.displayFailureMessage(tr("Helper Status: Disabled"))
+	end
+
+	-- guarda o estado no perfil do personagem: aqui o logout fecha o client (modo
+	-- launcher), entao sem isso o init do modulo religa o Helper a cada login
+	if helperConfig then
+		helperConfig.helperEnabled = var_0_16
+
+		saveSettings()
 	end
 
 	if not var_0_5.clickHandlersSetup then
