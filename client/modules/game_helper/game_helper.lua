@@ -1500,7 +1500,9 @@ function assignTrainingSpell(arg_43_0, arg_43_1)
 			window.contentPanel.paramLabel:setOn(arg_45_1.param)
 			window.contentPanel.paramText:setEnabled(arg_45_1.param)
 			window.contentPanel.paramText:clearText()
-			window.contentPanel.spellList:ensureChildVisible(arg_45_0)
+			-- arg_45_0 e o proprio radiogroup (self do sinal), nao a magia: passa-lo aqui
+			-- faz a lista rolar pro topo a cada selecao
+			window.contentPanel.spellList:ensureChildVisible(arg_45_1)
 		end
 	end
 
@@ -1729,6 +1731,17 @@ function assignSpell(arg_62_0, arg_62_1, arg_62_2, arg_62_3)
 	var_0_4:hide()
 	window:setText("Assign " .. arg_62_1 .. " Spell")
 
+	local function var_62_11()
+		var_0_4:show()
+		g_client.setInputLockWidget(nil)
+		window:destroy()
+	end
+
+	-- Cancel/Escape ligados JA: se o preenchimento da lista abaixo falhar, a janela
+	-- ainda fecha em vez de prender o jogador numa modal sem saida
+	window.contentPanel.buttonClose.onClick = var_62_11
+	window.onEscape = var_62_11
+
 	local var_62_1 = getShooterProfile()
 	local var_62_2 = translateVocation(var_0_0:getVocation())
 	local var_62_3 = modules.gamelib.SpellInfo.Default
@@ -1810,7 +1823,8 @@ function assignSpell(arg_62_0, arg_62_1, arg_62_2, arg_62_3)
 			window.contentPanel.paramLabel:setOn(arg_65_1.param)
 			window.contentPanel.paramText:setEnabled(arg_65_1.param)
 			window.contentPanel.paramText:clearText()
-			window.contentPanel.spellList:ensureChildVisible(arg_65_0)
+			-- idem: a magia selecionada e arg_65_1 (ver assignTrainingSpell)
+			window.contentPanel.spellList:ensureChildVisible(arg_65_1)
 		end
 	end
 
@@ -1902,12 +1916,6 @@ function assignSpell(arg_62_0, arg_62_1, arg_62_2, arg_62_3)
 		end
 	end
 
-	local function var_62_11()
-		var_0_4:show()
-		g_client.setInputLockWidget(nil)
-		window:destroy()
-	end
-
 	function window.contentPanel.buttonOk.onClick()
 		var_62_10(true)
 	end
@@ -1916,13 +1924,9 @@ function assignSpell(arg_62_0, arg_62_1, arg_62_2, arg_62_3)
 		var_62_10(false)
 	end
 
-	window.contentPanel.buttonClose.onClick = var_62_11
-
 	function window.contentPanel.onEnter()
 		var_62_10(true)
 	end
-
-	window.onEscape = var_62_11
 end
 
 function assignRune(arg_71_0, arg_71_1, arg_71_2, arg_71_3)
