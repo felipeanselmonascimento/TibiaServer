@@ -1,0 +1,314 @@
+// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre arquivos)
+&var-font: verdana-11px-antialised
+&var-cip-font: Verdana Bold-11px
+&var-cip-font-small: Verdana Bold-9px-small
+&var-cip-font-off: Verdana-Strikethrough-11px
+&var-cip-font-rounded: verdana-11px-rounded-lowspace
+&var-text-color: #dfdfdf
+&var-text-color-disabled: #dfdfdf88
+&var-text-cip-color: #c0c0c0
+&var-cip-inactive-color: #707070
+&var-text-cip-color-green: #44ad25
+&var-text-cip-color-green-disabled: #2c4f23
+&var-text-cip-color-white: #f7f7f7
+&var-text-cip-color-highlight: #f4f4f4
+&var-text-cip-color-grey: #909090
+&var-text-cip-color-orange: #ff9854
+&var-text-cip-color-yellow: #ffda34
+&var-text-cip-color-blue: #3fbbca
+&var-text-cip-color-light-red: #f75f5f
+&var-text-cip-store-disabled: #565656
+&var-text-cip-store-red: #D33C3C
+&var-text-cip-store-red-disabled: #562626
+&var-textlist-selected: #585858
+&var-textlist-even: #414141
+&var-textlist-odd: #484848
+&var-progress-red: #c00000
+&var-r-overlay: #00000088
+&var-text-cip-store-sale: #C41C1C
+&var-text-cip-color-red: #f75f5f
+
+GraphicsWindow < Panel
+  id: graphics
+  anchors.fill: parent
+  text-wrap: true
+  image-source: /modules/client_settings/images/ui/2pixel-up-frame-borderimage
+  image-border: 3
+  padding: 3
+
+  Label
+    size: 120 15
+    !text: tr('Graphics Engine:')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 10
+    margin-left: 6
+    color: $var-text-cip-color
+  ComboBox
+    id: engine
+    size: 200 20
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 16
+    margin-top: -5
+    color: $var-text-cip-color
+    @onSetup: |
+      self:addOption("Vulkan")
+      self:addOption("DirectX11")
+      self:addOption("DirectX11 (WARP)")
+      self:addOption("DirectX9")
+      self:addOption("OpenGL")
+      self:addOption("(auto-select)")
+
+    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self.currentIndex)
+
+  Label
+    size: 120 15
+    !text: tr('Antialiasing Mode:')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    margin-left: 6
+    color: $var-text-cip-color
+  ComboBox
+    id: antialiasing
+    size: 200 20
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 16
+    margin-top: -5
+    color: $var-text-cip-color
+    @onSetup: |
+      self:addOption("None")
+      self:addOption("Antialiasing")
+      self:addOption("Smooth Retro")
+      self:setCurrentOption("Smooth Retro")
+
+    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self.currentIndex)
+
+  ComboBox
+    id: upscaledSprites
+    size: 100 20
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 10
+    color: $var-text-cip-store-sale
+    @onSetup: |
+      self:addOption("SD Mode")
+      self:addOption("HD Mode")
+    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self.currentIndex)
+  UIWidget
+    size: 12 12
+    anchors.top: prev.top
+    anchors.right: parent.right
+    margin-right: 9
+    margin-top: 3
+    image-source: /modules/client_settings/images/skin/show-gui-help-grey
+    !tooltip: tr('Antialiasing Mode:\n"None" - Original pixelated look, ideal for retro fans.\n"Antialiasing" - Smoother graphics with reduced jagged edges.\n"Smooth Retro" - A blend of both: smooth yet pixelated style.\n\nHD Mode:\n"SD Mode" - Standard resolution sprites.\n"HD Mode" - High-definition upscaled sprites for sharper visuals.\nRequires HD sprite files to be installed.')
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 15
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: fullscreen
+      size: 12 12
+      !text: tr('Full Screen Mode')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      anchors.left: parent.left
+      anchors.top: parent.top
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      margin-top: 5
+      margin-left: 5
+
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('You can play Elysera both in a full screen mode and in a windowed \nmode. In full screen mode, Elysera will take up the whole screen, \nwhile it is possible to modify the clients size if the windowed mode \nis activated. You can toggle between the two modes by using this \noption. Alternatively, pressing the shortcut Ctrl+F will have the \nsame effect.')
+
+  FlatPanel
+    id: scalingPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: dontStretchShrink
+      size: 12 12
+      !text: tr('Scale Using Only Integral Multiples')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      margin-top: 5
+      margin-left: 5
+
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('Enable this option to use only integral multiples as scale factor \ne.g., 50%%, 100%%, 200%% when scaling the game window. This way \nyou keep the original pixelated look of Elysera when you do not use \nAntialiasing.')
+
+
+  FlatPanel
+    size: 505 76
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: vsync
+      size: 12 12
+      !text: tr('V-Sync')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 4
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('It might help to uncheck this option if your frame rate is low. \nHowever, disabling V-Sync can lead to screen tearing.')
+
+    SettingsCheckBox
+      id: noFrameCheckBox
+      size: 12 12
+      !text: tr('No Frame Rate Limit')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: prev.bottom
+      margin-top: 8
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: -1
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If you check this option, the client will try to produce as many \nframes as possible. If you find your computers performance is bad \nwhen running Elysera, you should rather try to set a frame rate limit.')
+
+    Label
+      id: frameRateLabel
+      !text: tr('Frame Rate Limit: 60')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-cip-inactive-color
+      anchors.left: parent.left
+      anchors.top: noFrameCheckBox.bottom
+      margin-top: 4
+      margin-left: 20
+      @onSetup: |
+        local value = modules.client_settings.getOption('noFrameCheckBox')
+        if not value then
+          self:setColor("#c0c0c0")
+        end
+
+        local value = modules.client_settings.getOption('backgroundFrameRate')
+        self:setText(tr('Frame Rate Limit: %d', value))
+
+    HorizontalScrollBar
+      id: backgroundFrameRate
+      width: 175
+      anchors.top: prev.top
+      anchors.right: parent.right
+      step: 27
+      margin-right: 21
+      margin-top: 1
+      pixels-scroll: true
+      value: 60
+      minimum: 10
+      maximum: 500
+      default-scroll: true
+      @onValueChange: modules.client_settings.setTempOption(self:getId(), self:getValue())
+
+      $!on:
+        width: 0
+
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: -1
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('By using this slider, you can modify the preset frame rate limit \nfrom 10 to 500 fps frames per second. If you find your \ncomputers performance is bad when running Elysera, you should try \nreducing the frame rate. Note that this function is not available if \nyou have checked "No Frame Rate Limit".')
+
+    Label
+      id: currentFrameRateLabel
+      size: 194 15
+      !text: tr('Current Frame Rate: x fps')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-bottom: 3
+      margin-left: 20
+      @onSetup: |
+        local value = modules.client_settings.getOption('backgroundFrameRate')
+        self:setText(tr('Current Frame Rate: %d fps', value))
+        function checkFps()
+          self:setText(tr('Current Frame Rate: %d fps', g_app.getFps()))
+        end
+        cycleEvent(checkFps, 3000)
+
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 1
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If you are logged into the game, you can see your current frame \nrate here. Press Alt+F8 to show or hide your current frame rate in \nthe game window.')
+
+  Button
+    id: resetButton
+    size: 43 20
+    !text: tr('Reset')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 4
+    margin-right: 4
+    @onClick: modules.client_settings.resetGraphics()

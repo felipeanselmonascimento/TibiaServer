@@ -1,0 +1,560 @@
+-- A janela de opcoes (porte da do RubinOT).
+--
+-- Escrita do zero: o settings.lua deles so' existe numa decompilacao que nao roda.
+-- O fluxo abaixo e' o mesmo, reconstruido a partir dela e do que os .otui esperam.
+--
+-- Como funciona o vinculo controle -> opcao: o *id do widget e' a chave da opcao*.
+-- Nenhum codigo aqui liga handler em controle nenhum -- os estilos SettingsCheckBox
+-- e SettingsHorizontalScrollBar (settings.otui) chamam setTempOption(self:getId()).
+--
+-- E o Ok/Apply/Cancel: mexer num controle so' escreve no TempOptions (previa);
+-- Apply empurra tudo para o GameOptions; Cancel joga fora e o RollbackConfig
+-- desfaz o que a previa ja' tinha mexido no jogo.
+
+-- {id, style, parent?, children?}
+--   id      -> options/<id>.otui, id do botao e a arte /images/optionstab/<id>
+--   style   -> nome do estilo raiz dentro daquele .otui
+--   parent  -> e' sub-aba (nao ganha botao no menu)
+--   children-> categoria que abre em sub-abas
+local TABS = {
+    { id = "controls", style = "ControlsWindow", children = { "generalHotkeys", "actionsHotkeys", "customHotkeys" } },
+    { id = "generalHotkeys", style = "HotkeysWindow", parent = "controls" },
+    { id = "actionsHotkeys", style = "HotkeysWindow", parent = "controls" },
+    { id = "customHotkeys", style = "HotkeysWindow", parent = "controls" },
+
+    { id = "interface", style = "InterfaceWindow", children = { "hud", "console", "gameWindow", "actionsBars", "controlButtons" } },
+    { id = "hud", style = "HudWindow", parent = "interface" },
+    { id = "console", style = "ConsoleWindow", parent = "interface" },
+    { id = "gameWindow", style = "GameWindow", parent = "interface" },
+    { id = "actionsBars", style = "ActionsWindow", parent = "interface" },
+    { id = "controlButtons", style = "ControlsButtonsWindow", parent = "interface" },
+
+    { id = "graphics", style = "GraphicsWindow", children = { "effects" } },
+    { id = "effects", style = "EffectsWindow", parent = "graphics" },
+
+    { id = "sound", style = "SoundWindow" },
+
+    { id = "misc", style = "MiscWindow", children = { "gameplay", "screenshot" } },
+    { id = "gameplay", style = "GameplayWindow", parent = "misc" },
+    { id = "screenshot", style = "ScreenshotWindow", parent = "misc" }
+}
+
+local EXTRA_STYLES = {
+    "styles/hotkey", "styles/assingobjectwindow", "styles/assingtextwindow",
+    "styles/spell", "styles/text", "styles/object"
+}
+
+local SUBTAB_HEIGHT = 20
+
+optionsWindow = nil
+loadedWindows = {}
+buttons = {}
+
+local selectedButton = nil
+local selectedWindow = nil
+local optionsButton = nil
+local logoutButton = nil
+local mainButton = nil
+
+-- global: o apply de enableAudio troca o icone deste botao
+audioButton = nil
+local dynamicTabs = {}
+local tabById = {}
+local firstOpen = true
+
+--------------------------------------------------------------------------------
+-- opcoes (as tres pontes que os .otui usam)
+--------------------------------------------------------------------------------
+
+function setOption(key, value, force)
+    GameOptions:setOption(key, value, force)
+end
+
+function getOption(key)
+    return GameOptions:getOption(key)
+end
+
+function setTempOption(key, value)
+    TempOptions:setOption(key, value)
+end
+
+function getTmpOption(key)
+    local value = TempOptions:getOption(key)
+    if value ~= nil then
+        return value
+    end
+
+    return GameOptions:getOption(key)
+end
+
+function toggleOption(key)
+    setOption(key, not getOption(key))
+end
+
+--------------------------------------------------------------------------------
+-- navegacao
+--------------------------------------------------------------------------------
+
+local function collapse(button)
+    if not button then
+        return
+    end
+
+    button.button:setOn(false)
+    button.extraButton:destroyChildren()
+    button.extraButton:setHeight(0)
+    button.extraButton:setVisible(false)
+    button:setHeight(22)
+end
+
+local function showWindow(id)
+    local window = loadedWindows[id]
+    if not window then
+        return false
+    end
+
+    if selectedWindow and selectedWindow ~= window then
+        selectedWindow:hide()
+    end
+
+    selectedWindow = window
+    window:show()
+
+    RollbackConfig:registerWindow(id)
+    return true
+end
+
+function onClickChildOptionButton(childButton)
+    local parentButton = childButton:getParent():getParent()
+
+    for _, other in pairs(parentButton.extraButton:getChildren()) do
+        other.button:setOn(other == childButton)
+    end
+
+    showWindow(childButton:getId())
+end
+
+-- abre a categoria e, quando ela tem filhas, desenha os sub-botoes por baixo
+function onClickOptionButton(button, subId)
+    if not button then
+        return
+    end
+
+    local id = button:getId()
+
+    if selectedButton and selectedButton ~= button then
+        collapse(selectedButton)
+    end
+
+    selectedButton = button
+    button.button:setOn(true)
+
+    showWindow(id)
+
+    local tab = tabById[id]
+    local children = {}
+
+    if tab and tab.children then
+        for _, childId in ipairs(tab.children) do
+            table.insert(children, { id = childId, text = nil })
+        end
+    end
+
+    for _, dynamic in ipairs(dynamicTabs[id] or {}) do
+        table.insert(children, dynamic)
+    end
+
+    if #children == 0 then
+        return
+    end
+
+    button.extraButton:destroyChildren()
+    button.extraButton:setVisible(true)
+    button.extraButton:setHeight(SUBTAB_HEIGHT * #children)
+    button:setHeight(22 + SUBTAB_HEIGHT * #children)
+
+    for _, child in ipairs(children) do
+        local childButton = g_ui.createWidget("NOptionButton", button.extraButton)
+        childButton:setId(child.id)
+
+        if child.text then
+            childButton.button:setText(child.text)
+        else
+            childButton.button:setImageSource("/modules/client_settings/images/optionstab/" .. child.id)
+        end
+
+        childButton.button.onClick = function()
+            onClickChildOptionButton(childButton)
+            if child.callback then
+                child.callback()
+            end
+        end
+    end
+
+    if subId then
+        for _, childButton in pairs(button.extraButton:getChildren()) do
+            if childButton:getId() == subId then
+                scheduleEvent(function() onClickChildOptionButton(childButton) end, 100)
+                break
+            end
+        end
+    end
+end
+
+function openCategory(categoryId, subText)
+    openOptions()
+
+    local button = buttons[categoryId]
+    if not button then
+        return false
+    end
+
+    local subId = nil
+    if subText then
+        for _, dynamic in ipairs(dynamicTabs[categoryId] or {}) do
+            if dynamic.text == subText then
+                subId = dynamic.id
+                break
+            end
+        end
+        subId = subId or subText
+    end
+
+    onClickOptionButton(button, subId)
+    return true
+end
+
+--------------------------------------------------------------------------------
+-- abrir / aplicar / fechar
+--------------------------------------------------------------------------------
+
+function openOptions()
+    if not optionsWindow then
+        return
+    end
+
+    optionsWindow:show()
+    optionsWindow:raise()
+    optionsWindow:focus()
+
+    RollbackConfig:startRecording()
+
+    if firstOpen then
+        firstOpen = false
+        onClickOptionButton(buttons.controls)
+    elseif selectedButton then
+        RollbackConfig:registerWindow(selectedButton:getId())
+    end
+
+    if optionsButton then
+        optionsButton:setOn(true)
+    end
+    if mainButton then
+        mainButton:setOn(true)
+    end
+end
+
+function closeOptions()
+    if not optionsWindow then
+        return
+    end
+
+    -- Cancel: descarta o buffer e desfaz o que a previa ja' mexeu
+    TempOptions:resetAllOptions()
+    RollbackConfig:apply()
+    RollbackConfig:reset()
+
+    optionsWindow:hide()
+
+    if optionsButton then
+        optionsButton:setOn(false)
+    end
+    if mainButton then
+        mainButton:setOn(false)
+    end
+end
+
+function onApplyOptions()
+    TempOptions:applyOptions()
+    RollbackConfig:reset()
+    RollbackConfig:startRecording()
+
+    if selectedButton then
+        RollbackConfig:registerWindow(selectedButton:getId())
+    end
+
+    g_settings.save()
+end
+
+function setupOkButton()
+    onApplyOptions()
+    RollbackConfig:reset()
+
+    optionsWindow:hide()
+
+    if optionsButton then
+        optionsButton:setOn(false)
+    end
+    if mainButton then
+        mainButton:setOn(false)
+    end
+end
+
+function toggle()
+    if not optionsWindow then
+        return
+    end
+
+    if optionsWindow:isVisible() then
+        closeOptions()
+    else
+        openOptions()
+    end
+end
+
+function repairButton()
+    displayGeneralBox(tr("Repair"), tr(
+        "Importing the settings of the official client is not available in this client yet."),
+        { { text = tr("Ok"), callback = function(box) box:destroy() end } })
+end
+
+--------------------------------------------------------------------------------
+-- botao Reset de cada aba: devolve as opcoes daquela aba ao valor de fabrica
+--------------------------------------------------------------------------------
+
+local function resetWindow(id)
+    local window = loadedWindows[id]
+    if not window then
+        return
+    end
+
+    for _, child in pairs(window:recursiveGetChildren()) do
+        local key = child:getId()
+        if key and GameOptions:getDataSet(key) then
+            local default = GameOptions:getDefault(key)
+            if default ~= nil then
+                TempOptions:resetOption(key)
+                GameOptions:setOption(key, default)
+            end
+        end
+    end
+
+    g_settings.save()
+end
+
+function resetControls() resetWindow("controls") end
+function resetInterface() resetWindow("interface") end
+function resetHud() resetWindow("hud") end
+function resetConsole() resetWindow("console") end
+function resetGameWindow() resetWindow("gameWindow") end
+function resetActionBars() resetWindow("actionsBars") end
+function resetControl() resetWindow("controlButtons") end
+function resetGraphics() resetWindow("graphics") end
+function resetEffects() resetWindow("effects") end
+function resetGameplay() resetWindow("gameplay") end
+function resetSound() resetWindow("sound") end
+function resetScreenshotOptions() resetWindow("screenshot") end
+
+--------------------------------------------------------------------------------
+-- ainda nao implementados: as abas ja' existem e chamam estas funcoes, mas o
+-- conteudo delas vem nos marcos seguintes (hotkeys, control buttons, screenshot)
+--------------------------------------------------------------------------------
+
+local function pending(name)
+    return function()
+        g_logger.debug("[client_settings] " .. name .. " ainda nao foi portado")
+    end
+end
+
+-- hotkeys (perfis, listas e atribuicao)
+onSetupProfile = pending("onSetupProfile")
+onChangeProfile = pending("onChangeProfile")
+onCreateProfile = pending("onCreateProfile")
+onCopyProfile = pending("onCopyProfile")
+onRenameProfile = pending("onRenameProfile")
+onRemoveProfile = pending("onRemoveProfile")
+onChatOnCheck = pending("onChatOnCheck")
+onChatOffCheck = pending("onChatOffCheck")
+onSearchHotkey = pending("onSearchHotkey")
+onTextChange = pending("onTextChange")
+onCFocusChange = pending("onCFocusChange")
+resetHotkey = pending("resetHotkey")
+resetAction = pending("resetAction")
+
+-- control buttons
+onMoveControlButton = pending("onMoveControlButton")
+onHideControlButton = pending("onHideControlButton")
+onDisplayControlButton = pending("onDisplayControlButton")
+
+-- screenshot / HUD
+openScreenshotFolder = pending("openScreenshotFolder")
+harmonyArcSide = pending("harmonyArcSide")
+
+-- classes que ainda nao foram portadas (as abas so' as tocam quando abertas)
+CustomHotkeys = setmetatable({}, { __index = function() return function() end end })
+ActionHotkey = setmetatable({}, { __index = function() return function() end end })
+Import13 = setmetatable({}, { __index = function() return function() end end })
+
+--------------------------------------------------------------------------------
+-- API para os modulos de fora (via client_options)
+--------------------------------------------------------------------------------
+
+function getWindow(id)
+    return loadedWindows[id]
+end
+
+function getContentPanel()
+    return optionsWindow and optionsWindow.option or nil
+end
+
+function getPanelName(panel)
+    for id, window in pairs(loadedWindows) do
+        if window == panel then
+            return id
+        end
+    end
+end
+
+-- painel que um modulo de fora carregou com g_ui.loadUI(..., getContentPanel())
+function addDynamicTab(categoryId, text, panel, callback)
+    if not panel then
+        return
+    end
+
+    local id = "dynamic_" .. categoryId .. "_" .. text:gsub("%W", "")
+
+    panel:setId(id)
+    panel:hide()
+    loadedWindows[id] = panel
+
+    dynamicTabs[categoryId] = dynamicTabs[categoryId] or {}
+    for _, existing in ipairs(dynamicTabs[categoryId]) do
+        if existing.id == id then
+            return
+        end
+    end
+
+    table.insert(dynamicTabs[categoryId], { id = id, text = text, callback = callback })
+
+    -- a categoria ja' esta' aberta: redesenha para o botao novo aparecer
+    if selectedButton and selectedButton:getId() == categoryId then
+        onClickOptionButton(selectedButton)
+    end
+end
+
+function removeDynamicTab(categoryId, text)
+    local list = dynamicTabs[categoryId]
+    if not list then
+        return
+    end
+
+    for index, entry in ipairs(list) do
+        if entry.text == text then
+            loadedWindows[entry.id] = nil
+            table.remove(list, index)
+            break
+        end
+    end
+
+    if selectedButton and selectedButton:getId() == categoryId then
+        onClickOptionButton(selectedButton)
+    end
+end
+
+function setupMainButton()
+    if mainButton or not modules.game_mainpanel then
+        return
+    end
+
+    mainButton = modules.game_mainpanel.addSpecialToggleButton("optionsMainButton", tr("Options"),
+        "/images/options/button_options", toggle, false, 1)
+end
+
+--------------------------------------------------------------------------------
+-- ciclo de vida
+--------------------------------------------------------------------------------
+
+-- reaplica tudo que esta' em g_settings depois que os modulos de jogo existem
+local function setup()
+    GameOptions:loadSettings()
+    TempOptions:resetAllOptions()
+end
+
+function init()
+    optionsWindow = g_ui.displayUI("settings")
+    optionsWindow:hide()
+
+    -- importStyle e createWidget INTERCALADOS de proposito: tres abas de hotkey
+    -- definem o mesmo estilo HotkeysWindow, e cada uma sobrescreve a anterior.
+    for _, tab in ipairs(TABS) do
+        tabById[tab.id] = tab
+
+        g_ui.importStyle("options/" .. tab.id)
+
+        local window = g_ui.createWidget(tab.style, optionsWindow.option)
+        window:setId(tab.id)
+        window:hide()
+
+        loadedWindows[tab.id] = window
+    end
+
+    GameOptions:setLoadedWindow(loadedWindows)
+    GameOptions:setupStart()
+
+    for _, style in ipairs(EXTRA_STYLES) do
+        g_ui.importStyle(style)
+    end
+
+    for _, tab in ipairs(TABS) do
+        if not tab.parent then
+            local button = g_ui.createWidget("OptionButton", optionsWindow.options)
+            button:setId(tab.id)
+            button.button:setImageSource("/modules/client_settings/images/optionstab/" .. tab.id)
+            buttons[tab.id] = button
+        end
+    end
+
+    -- os tres botoes do canto superior direito (o de audio e o de sair vinham da
+    -- janela antiga; a janela mudou, eles continuam)
+    audioButton = modules.client_topmenu.addTopRightToggleButton("audioButton", tr("Audio"),
+        "/images/topbuttons/button_mute_up", function() toggleOption("enableAudio") end)
+
+    optionsButton = modules.client_topmenu.addTopRightToggleButton("optionsButton", tr("Options"),
+        "/images/topbuttons/button_options", toggle)
+
+    logoutButton = modules.client_topmenu.addTopRightToggleButton("logoutButton", tr("Exit"),
+        "/images/topbuttons/logout", function()
+            if modules.game_interface then
+                modules.game_interface.tryLogout(false)
+            end
+        end)
+
+    addEvent(setup)
+end
+
+function terminate()
+    for _, button in ipairs({ optionsButton, audioButton, logoutButton }) do
+        button:destroy()
+    end
+    optionsButton, audioButton, logoutButton = nil, nil, nil
+
+    if mainButton then
+        mainButton:destroy()
+        mainButton = nil
+    end
+
+    for _, window in pairs(loadedWindows) do
+        window:destroy()
+    end
+    loadedWindows = {}
+
+    if optionsWindow then
+        optionsWindow:destroy()
+        optionsWindow = nil
+    end
+
+    buttons = {}
+    dynamicTabs = {}
+    selectedButton = nil
+    selectedWindow = nil
+end

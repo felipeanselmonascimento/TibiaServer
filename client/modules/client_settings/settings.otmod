@@ -1,0 +1,9 @@
+Module
+  name: client_settings
+  description: Janela de opcoes (porte da do RubinOT)
+  author: Elysera
+  sandboxed: true
+  reloadable: false
+  scripts: [ compat, version, classes/TempOptions, classes/rollback, classes/GameOptions, settings ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,314 @@
+// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre arquivos)
+&var-font: verdana-11px-antialised
+&var-cip-font: Verdana Bold-11px
+&var-cip-font-small: Verdana Bold-9px-small
+&var-cip-font-off: Verdana-Strikethrough-11px
+&var-cip-font-rounded: verdana-11px-rounded-lowspace
+&var-text-color: #dfdfdf
+&var-text-color-disabled: #dfdfdf88
+&var-text-cip-color: #c0c0c0
+&var-cip-inactive-color: #707070
+&var-text-cip-color-green: #44ad25
+&var-text-cip-color-green-disabled: #2c4f23
+&var-text-cip-color-white: #f7f7f7
+&var-text-cip-color-highlight: #f4f4f4
+&var-text-cip-color-grey: #909090
+&var-text-cip-color-orange: #ff9854
+&var-text-cip-color-yellow: #ffda34
+&var-text-cip-color-blue: #3fbbca
+&var-text-cip-color-light-red: #f75f5f
+&var-text-cip-store-disabled: #565656
+&var-text-cip-store-red: #D33C3C
+&var-text-cip-store-red-disabled: #562626
+&var-textlist-selected: #585858
+&var-textlist-even: #414141
+&var-textlist-odd: #484848
+&var-progress-red: #c00000
+&var-r-overlay: #00000088
+&var-text-cip-store-sale: #C41C1C
+&var-text-cip-color-red: #f75f5f
+
+SoundWindow < Panel
+  id: sound
+  anchors.fill: parent
+  text-wrap: true
+  image-source: /modules/client_settings/images/ui/2pixel-up-frame-borderimage
+  image-border: 3
+  padding: 3
+  Label
+    id: deviceLabel
+    !text: tr('Sound Device')
+    font: $var-cip-font
+    text-auto-resize: true
+    color: $var-text-cip-color
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8
+    margin-left: 4
+  ComboBox
+    id: deviceSettingCombo
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: prev.right
+    margin-top: 5
+    margin-left: 17
+    margin-right: 4
+    @onSetup: |
+      local devices = g_sounds.getDevices()
+      for i, device in ipairs(devices) do
+        self:addOption(device, i)
+      end
+      local currentDeviceId = g_sounds.getCurrentDevice()
+      if currentDeviceId then
+        self:setCurrentOption(currentDeviceId)
+      end
+
+    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self:getCurrentOption().text)
+
+  FlatPanel
+    id: masterVolumePanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 7
+    margin-left: 4
+    margin-right: 4
+    Label
+      id: masterVolumeLabel
+      !text: tr('Master Volume: 0 %% (off)')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 3
+      margin-left: 4
+
+    HorizontalScrollBar
+      id: masterVolumeScrollBar
+      width: 175
+      anchors.top: prev.top
+      anchors.right: parent.right
+      step: 27
+      margin-right: 21
+      margin-top: 1
+      pixels-scroll: true
+      value: 60
+      minimum: 0
+      maximum: 100
+      default-scroll: true
+      @onValueChange: modules.client_settings.setTempOption(self:getId(), self:getValue())
+
+      $!on:
+        width: 0
+
+  FlatPanel
+    size: 505 40
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 10
+    margin-left: 4
+    margin-right: 4
+
+    Label
+      id: musicVolumeLabel
+      !text: tr('Music Volume: 0 %%')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 3
+      margin-left: 4
+
+    HorizontalScrollBar
+      id: musicVolumeScrollBar
+      width: 175
+      anchors.top: prev.top
+      anchors.right: parent.right
+      step: 27
+      margin-right: 21
+      margin-top: 1
+      pixels-scroll: true
+      value: 60
+      minimum: 0
+      maximum: 100
+      default-scroll: true
+      @onValueChange: modules.client_settings.setTempOption(self:getId(), self:getValue())
+
+    CheckBox
+      id: loginScreenMusic
+      size: 12 12
+      !text: tr('Login Screen Music')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: prev.bottom
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      margin-top: 5
+      margin-left: 4
+      $disabled:
+        color: $var-cip-inactive-color
+
+      @onCheckChange: modules.client_settings.setTempOption(self:getId(), self:isChecked())
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    Label
+      id: ambienceVolumeLabel
+      !text: tr('Ambience Volume: 0 %%')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-cip-inactive-color
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 3
+      margin-left: 4
+      enabled: false
+
+    HorizontalScrollBar
+      id: ambienceVolumeScrollBar
+      width: 175
+      anchors.top: prev.top
+      anchors.right: parent.right
+      step: 14
+      margin-right: 21
+      margin-top: 1
+      pixels-scroll: true
+      enabled: false
+
+      $!on:
+        width: 0
+
+  FlatPanel
+    size: 505 57
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 10
+    margin-left: 4
+    margin-right: 4
+
+    Label
+      id: itemVolumeLabel
+      !text: tr('Item Volume: 0 %%')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-cip-inactive-color
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 3
+      margin-left: 4
+      enabled: false
+
+    HorizontalScrollBar
+      id: itemVolumeScrollBar
+      width: 175
+      anchors.top: prev.top
+      anchors.right: parent.right
+      step: 14
+      margin-right: 21
+      margin-top: 3
+      pixels-scroll: true
+      enabled: false
+
+      $!on:
+        width: 0
+
+    CheckBox
+      id: foodBeverages
+      size: 12 12
+      !text: tr('Food and Beverages')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-cip-inactive-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: prev.bottom
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      margin-top: 5
+      margin-left: 4
+      enabled: false
+
+    CheckBox
+      id: moveItemMusic
+      size: 12 12
+      !text: tr('Move Item')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-cip-inactive-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: prev.bottom
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      margin-top: 5
+      margin-left: 4
+      enabled: false
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    Label
+      id: eventVolumeLabel
+      !text: tr('Event Volume: 0 %%')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-cip-inactive-color
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 3
+      margin-left: 4
+      enabled: false
+
+    HorizontalScrollBar
+      id: eventVolumeScrollBar
+      width: 175
+      anchors.top: prev.top
+      anchors.right: parent.right
+      step: 14
+      margin-right: 21
+      margin-top: 1
+      pixels-scroll: true
+      enabled: false
+
+      $!on:
+        width: 0
+
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 4
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('Use this setting to change the volume of sound played on special \noccasions such as level advancements or winning achievements.')
+
+  Button
+    id: resetButton
+    size: 43 20
+    !text: tr('Reset')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 4
+    margin-right: 4
+    enabled: false

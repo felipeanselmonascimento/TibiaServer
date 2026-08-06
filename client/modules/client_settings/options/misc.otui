@@ -1,0 +1,269 @@
+// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre arquivos)
+&var-font: verdana-11px-antialised
+&var-cip-font: Verdana Bold-11px
+&var-cip-font-small: Verdana Bold-9px-small
+&var-cip-font-off: Verdana-Strikethrough-11px
+&var-cip-font-rounded: verdana-11px-rounded-lowspace
+&var-text-color: #dfdfdf
+&var-text-color-disabled: #dfdfdf88
+&var-text-cip-color: #c0c0c0
+&var-cip-inactive-color: #707070
+&var-text-cip-color-green: #44ad25
+&var-text-cip-color-green-disabled: #2c4f23
+&var-text-cip-color-white: #f7f7f7
+&var-text-cip-color-highlight: #f4f4f4
+&var-text-cip-color-grey: #909090
+&var-text-cip-color-orange: #ff9854
+&var-text-cip-color-yellow: #ffda34
+&var-text-cip-color-blue: #3fbbca
+&var-text-cip-color-light-red: #f75f5f
+&var-text-cip-store-disabled: #565656
+&var-text-cip-store-red: #D33C3C
+&var-text-cip-store-red-disabled: #562626
+&var-textlist-selected: #585858
+&var-textlist-even: #414141
+&var-textlist-odd: #484848
+&var-progress-red: #c00000
+&var-r-overlay: #00000088
+&var-text-cip-store-sale: #C41C1C
+&var-text-cip-color-red: #f75f5f
+
+MiscWindow < Panel
+  id: misc
+  anchors.fill: parent
+  text-wrap: true
+  image-source: /modules/client_settings/images/ui/2pixel-up-frame-borderimage
+  image-border: 3
+  padding: 3
+  FlatPanel
+    size: 505 22
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: storeAskBeforeBuyingProducts
+      size: 12 12
+      !text: tr('Ask Before Buying Products')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 5
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      @onSetup: |
+        local value = modules.client_settings.getOption('storeAskBeforeBuyingProducts')
+        self:setChecked(value)
+
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If you have checked this box, a confirmation dialog will open up \nwhenever you try to buy something via the Store. If you uncheck \nthis box, a click on "Buy Now" will get you the selected product \nwithout any delay.')
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: stowContainer
+      size: 12 12
+      !text: tr('Ask Before Stowing Container Content')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 5
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      @onSetup: |
+        local value = modules.client_settings.getOption('stowContainer')
+        self:setChecked(value)
+
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If you have checked this box, a confirmation dialog will open up \nwhenever you try to stow container content.')
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: stayLoggedInforSession
+      size: 12 12
+      !text: tr('Stay Logged In for Session')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 5
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      @onSetup: |
+        local value = modules.client_settings.getOption('stayLoggedInforSession')
+        self:setChecked(value)
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('Check this box to stay logged in until you log out or until server \nsave. Otherwise, you will be asked to enter your account data and, \nif available, your authenticator token whenever you log out of the \ngame, e.g., to change your character.')
+
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: optimiseConnectionStability
+      size: 12 12
+      !text: tr('Optimise Connection Stability')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 5
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      @onSetup: |
+        local value = modules.client_settings.getOption('optimiseConnectionStability')
+        self:setChecked(value)
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If activated, the client keeps trying to optimise your connection. \nEven though this behaviour can lead to increased traffic, it is \nhighly recommended to keep the box for this option ticked as it will \nprovide you with the best gaming experience possible. Only \nplayers who suffer from very serious problems which clearly result \nfrom this function should disable it by removing the tick.')
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: quickLogin
+      size: 12 12
+      !text: tr('Quick Login')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 5
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      @onSetup: |
+        local value = modules.client_settings.getOption('quickLogin')
+        self:setChecked(value)
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If you tick this box, you enable a quicker client start and login to \nthe game. This can lead to temporary invisible game graphics if \nyour hardware is rather slow. However, this effect should only last \na few seconds.')
+
+  FlatPanel
+    size: 505 22
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 4
+    margin-right: 4
+
+    SettingsCheckBox
+      id: exitlagdebugconfigenabled
+      size: 12 12
+      !text: tr('ExitLag Debug Config Enabled')
+      font: $var-cip-font
+      text-auto-resize: true
+      color: $var-text-cip-color
+      text-offset: 14 -2
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 5
+      margin-left: 4
+      image-source: /modules/client_settings/images/ui/checkbox
+      image-clip: 0 0 12 12
+      @onSetup: |
+        local value = modules.client_settings.getOption('exitlagdebugconfigenabled')
+        self:setChecked(value)
+    UIWidget
+      size: 12 12
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5
+      margin-top: 5
+      image-source: /modules/client_settings/images/skin/show-gui-help-grey
+      !tooltip: tr('If you tick this box, you enable the ExitLag debug configuration. This can help with troubleshooting and debugging issues related to ExitLag. Only enable this option if you are experiencing problems or if instructed by support.')
+
+  Button
+    id: repairMinimapButton
+    size: 83 20
+    !text: tr('Repair Minimap')
+    anchors.bottom: parent.bottom
+    anchors.right: next.left
+    margin-bottom: 4
+    margin-right: 4
+    @onClick: |
+      g_settings.set('minimapDataEtag', '')
+      g_settings.save()
+      modules.game_minimap.setDownloadButtonVisible(true)
+  Button
+    id: resetButton
+    size: 43 20
+    !text: tr('Reset')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 4
+    margin-right: 4

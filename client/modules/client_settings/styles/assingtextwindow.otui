@@ -1,0 +1,91 @@
+// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre arquivos)
+&var-font: verdana-11px-antialised
+&var-cip-font: Verdana Bold-11px
+&var-cip-font-small: Verdana Bold-9px-small
+&var-cip-font-off: Verdana-Strikethrough-11px
+&var-cip-font-rounded: verdana-11px-rounded-lowspace
+&var-text-color: #dfdfdf
+&var-text-color-disabled: #dfdfdf88
+&var-text-cip-color: #c0c0c0
+&var-cip-inactive-color: #707070
+&var-text-cip-color-green: #44ad25
+&var-text-cip-color-green-disabled: #2c4f23
+&var-text-cip-color-white: #f7f7f7
+&var-text-cip-color-highlight: #f4f4f4
+&var-text-cip-color-grey: #909090
+&var-text-cip-color-orange: #ff9854
+&var-text-cip-color-yellow: #ffda34
+&var-text-cip-color-blue: #3fbbca
+&var-text-cip-color-light-red: #f75f5f
+&var-text-cip-store-disabled: #565656
+&var-text-cip-store-red: #D33C3C
+&var-text-cip-store-red-disabled: #562626
+&var-textlist-selected: #585858
+&var-textlist-even: #414141
+&var-textlist-odd: #484848
+&var-progress-red: #c00000
+&var-r-overlay: #00000088
+&var-text-cip-store-sale: #C41C1C
+&var-text-cip-color-red: #f75f5f
+
+AssingTextWindow < MainWindow
+  size: 275 145
+  !text: tr('Assing Text')
+
+  Label
+    !text: tr('Text:')
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  TextEdit
+    id: text
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    @onTextChange: modules.client_settings.onTextChange(self)
+
+  FlatPanel
+    id: automaticallyPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    size: 240 25
+    CheckBox
+      id: automatically
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 5
+      margin-top: 5
+    Label
+      !text: tr('Send automatically')
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 5
+      margin-top: 5
+
+  HorizontalSeparator
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+
+  Button
+    id: cancel
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 60 20
+    font: cipsoftFont
+    opacity: 0.7
+  Button
+    id: okButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: prev.left
+    size: 60 20
+    font: cipsoftFont
+    margin-right: 5
+    opacity: 0.7
+    enabled: false

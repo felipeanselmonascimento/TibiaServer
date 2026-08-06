@@ -1,9 +1,10 @@
 Module
   name: client_options
-  description: Create the options window
-  author: edubart, BeniS
-  website: https://github.com/edubart/otclient
+  description: Contrato das opcoes do client (a janela mora no client_settings)
+  author: Elysera
   sandboxed: true
-  scripts: [ options, keybins ]
+  reloadable: false
+  dependencies: [ client_settings ]
+  scripts: [ contract ]
   @onLoad: controller:init()
   @onUnload: controller:terminate()
