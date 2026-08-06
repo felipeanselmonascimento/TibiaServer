@@ -104,7 +104,8 @@ ControlsButtonsWindow < Panel
       margin-top: -1
       margin-right: 4
       tooltip: Click to hide the elected button.
-      @onClick: modules.client_settings.onHideControlButton()
+      @onClick: |
+        modules.client_settings.onHideControlButton()
       $pressed:
         image-clip: 0 20 20 20
     UIButton
@@ -192,7 +193,8 @@ ControlsButtonsWindow < Panel
       margin-right: 4
       enabled: false
       tooltip: Click to display the selected button.
-      @onClick: modules.client_settings.onDisplayControlButton()
+      @onClick: |
+        modules.client_settings.onDisplayControlButton()
       $pressed:
         image-clip: 60 20 20 20
       $disabled:
@@ -206,4 +208,5 @@ ControlsButtonsWindow < Panel
     anchors.right: parent.right
     margin-bottom: 4
     margin-right: 4
-    @onClick: modules.client_settings.resetControl()
+    @onClick: |
+      modules.client_settings.resetControl()

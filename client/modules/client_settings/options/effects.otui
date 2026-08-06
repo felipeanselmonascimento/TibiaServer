@@ -594,4 +594,5 @@ EffectsWindow < Panel
     anchors.right: parent.right
     margin-bottom: 4
     margin-right: 4
-    @onClick: modules.client_settings.resetEffects()
+    @onClick: |
+      modules.client_settings.resetEffects()

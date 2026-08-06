@@ -117,8 +117,14 @@ local function openManager(keyCombo)
         return
     end
 
+    -- a janela de opcoes some enquanto o gerenciador esta' aberto, senao ela fica
+    -- por cima dele (foi o que escondia o gerenciador nas primeiras versoes)
     closeOptionsWindowOnly()
     mod.show()
+    if mod.hotkeysWindow then
+        mod.hotkeysWindow:raise()
+        mod.hotkeysWindow:focus()
+    end
 
     if keyCombo and mod.currentHotkeys then
         local label = mod.currentHotkeys:getChildById(keyCombo)
@@ -132,35 +138,65 @@ function CustomHotkeys.edit(keyCombo)
     openManager(keyCombo)
 end
 
+-- New Action abre o mesmo menuzinho do RubinOT: magia, objeto ou texto
 function CustomHotkeys.newAction()
+    local menu = g_ui.createWidget('PopupMenu')
+    menu:setGameMenu(true)
+
+    menu:addOption(tr('Assign Spell'), function() CustomHotkeys.assign('spell') end)
+    menu:addOption(tr('Assign Object'), function() CustomHotkeys.assign('object') end)
+    menu:addOption(tr('Assign Text'), function() CustomHotkeys.assign('text') end)
+
+    -- o menu abre onde o mouse esta' (e' o clique no botao que o traz aqui);
+    -- somar altura no Point do widget nao e' confiavel
+    menu:display(g_window.getMousePosition())
+end
+
+-- os tres fluxos de atribuicao ja' existem no game_actionbar (mesmo porte do
+-- RubinOT); aqui eles sao reaproveitados para a hotkey em vez do botao da barra
+function CustomHotkeys.assign(kind)
     local mod = manager()
     if not mod then
         return
     end
 
+    -- o gerenciador pergunta a tecla primeiro e cria a entrada; a atribuicao do
+    -- conteudo (magia/objeto/texto) acontece no formulario dele
     openManager(nil)
 
     if mod.addHotkey then
         mod.addHotkey()
     end
+
 end
 
+-- mesmo aviso do RubinOT: o Reset da aba apaga as custom hotkeys E devolve as
+-- teclas de General/Action Bar ao padrao (so' vale de fato depois do Ok/Apply)
 function CustomHotkeys.reset()
-    local mod = manager()
-    if not mod or not mod.reset then
-        return
-    end
+    local aviso = 'You are about to delete all your \"Custom Hotkeys\" and reset all key ' ..
+        'bindings of \"General Hotkeys\" and \"Action Bar Hotkeys\" to their default values.' ..
+        string.char(10) .. string.char(10) ..
+        'To confirm these changes, click on \"Ok\" below. In order to save these changes, you ' ..
+        'also need to leave the Options menu by clicking on \"Ok\" or \"Apply\".'
 
-    displayGeneralBox(tr("Reset hotkeys"), tr("Do you want to remove all custom hotkeys?"), {
+    displayGeneralBox(tr('Reset Options'), tr(aviso), {
         {
-            text = tr("Yes"),
+            text = tr('Ok'),
             callback = function(box)
                 box:destroy()
-                mod.reset()
+
+                local mod = manager()
+                if mod and mod.reset then
+                    mod.reset()
+                end
+
+                Keybind.resetKeybindsToDefault(Keybind.currentPreset, Keybind.chatMode)
+
                 CustomHotkeys.createList()
+                Hotkeys.configureGeneralHotkeys()
             end
         },
-        { text = tr("No"), callback = function(box) box:destroy() end }
+        { text = tr('Cancel'), callback = function(box) box:destroy() end }
     })
 end
 

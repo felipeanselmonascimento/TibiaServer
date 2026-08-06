@@ -311,4 +311,5 @@ GraphicsWindow < Panel
     anchors.right: parent.right
     margin-bottom: 4
     margin-right: 4
-    @onClick: modules.client_settings.resetGraphics()
+    @onClick: |
+      modules.client_settings.resetGraphics()
