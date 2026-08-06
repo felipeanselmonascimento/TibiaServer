@@ -87,6 +87,10 @@ function UIComboBox:getCurrentOption()
     end
 end
 
+function UIComboBox:getOptionsCount()
+    return #self.options
+end
+
 function UIComboBox:addOption(text, data)
     table.insert(self.options, {
         text = text,

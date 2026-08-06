@@ -1,1225 +1,3082 @@
-// UI no molde 1:1 da janela Helper do RubinOT (ver capturas em tools/).
-// Medidas pensadas para janela 1000x540: painel esquerdo 235px fixo, o resto
-// dividido em caixas FlatPanel como no original.
-//
-// ATENÇÃO ao mexer: CheckBox nasce 12x12 e escreve o texto num offset de 18px.
-// A largura do widget PRECISA cobrir o texto, senão ele corta ("Enable" -> "En").
-// Por isso todo checkbox aqui tem width explícito.
-
-HelperSectionLabel < Label
-  font: Verdana Bold-11px
-  color: #dfdfdf
-  height: 14
-  text-align: center
-
-// o "i" de ajuda ao lado de cada grupo (gerado em /images/ui/icon-info)
-HelperInfo < UIWidget
-  size: 13 13
-  image-source: /images/ui/icon-info
-  phantom: false
-
-HelperCheck < CheckBox
-  height: 14
-  width: 150
-  font: Verdana Bold-11px
-
-// slot escuro com os quatro pontinhos, igual ao da actionbar (34x34)
-HelperSpellSlot < UIWidget
-  size: 34 34
-  image-source: /images/game/actionbar/actionbarslot
-  phantom: false
-
-  UIWidget
-    id: icon
-    anchors.centerIn: parent
-    size: 32 32
-    visible: false
-    phantom: true
-
-HelperItemSlot < Item
-  size: 34 34
-  image-source: /images/game/actionbar/actionbarslot
-  virtual: true
-
-// controle [◄] 80% [►] das regras de cura: setas estreitas/altas e caixa
-// com moldura atrás do número (assets desenhados em /images/ui/helper-*)
-HelperSpin < Panel
-  size: 72 24
-
-  UIButton
-    id: less
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: parent.left
-    size: 13 24
-    image-source: /images/ui/helper-arrow-left
-    // precisa existir no estado base, senão o tom do $disabled fica grudado
-    image-color: #ffffff
-    image-clip: 0 0 13 24
-    $pressed:
-      image-clip: 0 24 13 24
-    $disabled:
-      // multiplica opaco: seta desabilitada fica escura, não translúcida
-      image-color: #555555
-
-  UILabel
-    id: value
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: less.right
-    margin-left: 1
-    size: 44 24
-    image-source: /images/ui/helper-spin-bg
-    image-border: 2
-    text-align: center
-    font: Verdana Bold-11px
-    color: #ffffff
-    text: 80%
-
-  UIButton
-    id: more
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: value.right
-    margin-left: 1
-    size: 13 24
-    image-source: /images/ui/helper-arrow-right
-    image-color: #ffffff
-    image-clip: 0 0 13 24
-    $pressed:
-      image-clip: 0 24 13 24
-    $disabled:
-      // multiplica opaco: seta desabilitada fica escura, não translúcida
-      image-color: #555555
-
-// todo estilo derivado de ComboBox precisa do par <Estilo>PopupMenu — o
-// uicombobox monta o nome do popup a partir do styleName do widget
-HelperPercentComboPopupMenuButton < ComboBoxPopupMenuButton
-HelperPercentComboPopupMenu < ComboBoxPopupMenu
-HelperPercentCombo < ComboBox
-  size: 64 20
-  // centraliza na área útil (o -15 padrão foi pensado pro combo de 91px)
-  text-offset: -10 0
-
-HelperSmallComboPopupMenuButton < ComboBoxPopupMenuButton
-HelperSmallComboPopupMenu < ComboBoxPopupMenu
-HelperSmallCombo < ComboBox
-  size: 56 20
-  text-offset: -10 0
-
-// linha de Spell/Potion Healing: slot + ◄ % ► + (i)
-HelperSpellRow < Panel
-  height: 34
-
-  HelperSpellSlot
-    id: slot
-    anchors.top: parent.top
-    anchors.left: parent.left
-    !tooltip: tr('Right click to assign the spell for this rule')
-
-  HelperSpin
-    id: spin
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: slot.right
-    margin-left: 6
-
-  HelperInfo
-    id: info
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: spin.right
-    margin-left: 8
-
-HelperPotionRow < Panel
-  height: 34
-
-  HelperItemSlot
-    id: slot
-    anchors.top: parent.top
-    anchors.left: parent.left
-    !tooltip: tr('Right click to assign the potion (or drag it here)')
-
-  HelperSpin
-    id: spin
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: slot.right
-    margin-left: 6
-
-  HelperInfo
-    id: info
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: spin.right
-    margin-left: 8
-
-// grupo [+] Enable / 99% v / (i) das listas de amigos
-HelperFriendGroup < Panel
-  size: 160 44
-
-  Button
-    id: plus
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: parent.left
-    size: 26 26
-    font: Verdana Bold-11px
-    text: +
-
-  HelperCheck
-    id: enabled
-    anchors.top: parent.top
-    anchors.left: plus.right
-    margin-left: 8
-    margin-top: 2
-    width: 96
-
-  HelperPercentCombo
-    id: percent
-    anchors.top: enabled.bottom
-    anchors.left: plus.right
-    margin-left: 8
-    margin-top: 4
-    width: 60
-
-  HelperInfo
-    id: info
-    anchors.verticalCenter: percent.verticalCenter
-    anchors.left: percent.right
-    margin-left: 6
-
-HelperListLabel < Label
-  text-auto-resize: true
-  background-color: alpha
-  focusable: true
-  height: 15
-  padding-left: 2
-  $focus:
-    background-color: #4a4a4a
-
-// linha da aba RTCaster: slot + ◄ % ► + Creatures + Priority
-HelperCasterRow < Panel
-  height: 34
-
-  HelperSpellSlot
-    id: slot
-    anchors.top: parent.top
-    anchors.left: parent.left
-    !tooltip: tr('Right click to assign the attack spell')
-
-  HelperSpin
-    id: spin
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: slot.right
-    margin-left: 6
-
-  HelperSmallCombo
-    id: creatures
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: spin.right
-    margin-left: 10
-
-  HelperSmallCombo
-    id: priority
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: creatures.right
-    margin-left: 8
-
-HelperRuneRow < Panel
-  height: 34
-
-  HelperItemSlot
-    id: slot
-    anchors.top: parent.top
-    anchors.left: parent.left
-    !tooltip: tr('Right click to assign the rune (or drag it here)')
-
-  HelperSmallCombo
-    id: creatures
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: slot.right
-    margin-left: 8
-
-  HelperSmallCombo
-    id: priority
-    anchors.verticalCenter: slot.verticalCenter
-    anchors.left: creatures.right
-    margin-left: 8
-
-HelperStanceButton < UIButton
-  size: 34 34
-  image-source: /images/game/actionbar/actionbarslot
-  icon-color: #b0c8e8
-
-  $hover:
-    icon-color: #ffffff
-
-  $checked:
-    image-color: #9ecbff
-    icon-color: #ffffff
-
-HelperBlueButton < UIButton
-  font: Verdana Bold-11px
-  color: #ffffff
-  height: 20
-  image-source: /images/ui/buttons-blue
-  image-clip: 0 0 43 20
-  image-border: 3
-  text-offset: 0 0
-
-  $pressed:
-    image-clip: 0 20 43 20
-    text-offset: 1 1
-
-  $disabled:
-    color: #ffffff88
-    opacity: 0.7
-
-HelperKeyButton < Button
-  size: 56 20
-  !text: tr('Set Key')
-
-// X vermelho de apagar preset
-HelperDeleteButton < UIWidget
-  size: 14 14
-  image-source: /images/ui/erase-small
-  image-clip: 0 0 14 14
-  image-color: #ff5050
-  phantom: false
-
-  $pressed:
-    image-clip: 0 14 14 14
-
-// ------------------------------------------------------------- Assign Spell
-// janela aberta pelo "Assign Spell" do botão direito nos slots de magia,
-// no molde da "Assign Healing Spell" do RubinOT
-HelperSpellEntry < UIWidget
-  height: 40
-  focusable: true
-  background-color: alpha
-  $hover !focus:
-    background-color: #ffffff1c
-  $focus:
-    background-color: #ffffff2f
-
-  UIWidget
-    id: icon
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 4
-    size: 32 32
-    phantom: true
-
-  Label
-    id: name
-    anchors.top: parent.top
-    anchors.left: icon.right
-    anchors.right: level.left
-    margin-left: 8
-    margin-top: 5
-    font: Verdana Bold-11px
-    phantom: true
-
-  Label
-    id: words
-    anchors.top: name.bottom
-    anchors.left: icon.right
-    anchors.right: level.left
-    margin-left: 8
-    phantom: true
-
-  Label
-    id: level
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
-    margin-right: 16
-    font: Verdana Bold-11px
-    text-auto-resize: true
-    phantom: true
-
-HelperAssignWindow < MainWindow
-  size: 420 540
-  !text: tr('Assign Spell')
-  @onEscape: onAssignCancel()
-
-  UIWidget
-    id: selIcon
-    anchors.top: parent.top
-    anchors.left: parent.left
-    size: 32 32
-    visible: false
-
-  Label
-    id: selName
-    anchors.top: parent.top
-    anchors.left: selIcon.right
-    margin-left: 10
-    font: Verdana Bold-11px
-    text-auto-resize: true
-
-  Label
-    id: selWords
-    anchors.top: selName.bottom
-    anchors.left: selIcon.right
-    margin-left: 10
-    margin-top: 2
-    text-auto-resize: true
-
-  TextEdit
-    id: search
-    anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 40
-    height: 20
-    !placeholder: tr('Type to search')
-
-  UIWidget
-    id: clearSearch
-    anchors.verticalCenter: search.verticalCenter
-    anchors.right: search.right
-    margin-right: 4
-    size: 14 14
-    image-source: /images/ui/erase-small
-    image-clip: 0 0 14 14
-    phantom: false
-    $pressed:
-      image-clip: 0 14 14 14
-
-  TextList
-    id: spellList
-    anchors.top: search.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: onlyLearnt.top
-    margin-top: 6
-    margin-bottom: 10
-    padding-right: 14
-    vertical-scrollbar: spellScroll
-    focusable: false
-    // fundo padrão da janela; as linhas só acendem no hover/seleção
-    background-color: alpha
-
-  VerticalScrollBar
-    id: spellScroll
-    anchors.top: spellList.top
-    anchors.bottom: spellList.bottom
-    anchors.right: spellList.right
-    step: 40
-    pixels-scroll: true
-
-  CheckBox
-    id: onlyLearnt
-    anchors.left: parent.left
-    anchors.bottom: paramLabel.top
-    margin-bottom: 10
-    height: 14
-    width: 220
-    checked: true
-    font: Verdana Bold-11px
-    !text: tr('Only show learnt spells')
-
-  Label
-    id: paramLabel
-    anchors.left: parent.left
-    anchors.bottom: okButton.top
-    margin-bottom: 14
-    text-auto-resize: true
-    !text: tr('Parameter') .. ':'
-
-  TextEdit
-    id: param
-    anchors.verticalCenter: paramLabel.verticalCenter
-    anchors.left: paramLabel.right
-    anchors.right: parent.right
-    margin-left: 8
-    height: 20
-    enabled: false
-
-  Button
-    id: okButton
-    anchors.bottom: parent.bottom
-    anchors.right: applyButton.left
-    margin-right: 8
-    size: 56 22
-    !text: tr('Ok')
-    @onClick: onAssignOk()
-
-  Button
-    id: applyButton
-    anchors.bottom: parent.bottom
-    anchors.right: cancelButton.left
-    margin-right: 8
-    size: 56 22
-    !text: tr('Apply')
-    @onClick: onAssignApply()
-
-  Button
-    id: cancelButton
-    anchors.bottom: parent.bottom
-    anchors.right: parent.right
-    size: 60 22
-    !text: tr('Cancel')
-    @onClick: onAssignCancel()
-
-// ------------------------------------------------------------- aba Healing
-HelperHealingPanel < TabBarPanel
-
-  QtPanel
-    id: rightTop
-    anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.right: parent.right
-    height: 190
-    padding: 10
-
-    VerticalSeparator
-      id: vsep1
+// Variaveis de estilo do RubinOT (locais ao documento; o parser OTML nao compartilha vars entre arquivos)
+&var-font: verdana-11px-antialised
+&var-cip-font: Verdana Bold-11px
+&var-cip-font-small: Verdana Bold-9px-small
+&var-cip-font-off: Verdana-Strikethrough-11px
+&var-cip-font-rounded: verdana-11px-rounded-lowspace
+&var-text-color: #dfdfdf
+&var-text-color-disabled: #dfdfdf88
+&var-text-cip-color: #c0c0c0
+&var-cip-inactive-color: #707070
+&var-text-cip-color-green: #44ad25
+&var-text-cip-color-green-disabled: #2c4f23
+&var-text-cip-color-white: #f7f7f7
+&var-text-cip-color-highlight: #f4f4f4
+&var-text-cip-color-grey: #909090
+&var-text-cip-color-orange: #ff9854
+&var-text-cip-color-yellow: #ffda34
+&var-text-cip-color-blue: #3fbbca
+&var-text-cip-color-light-red: #f75f5f
+&var-text-cip-store-disabled: #565656
+&var-text-cip-store-red: #D33C3C
+&var-text-cip-store-red-disabled: #562626
+&var-textlist-selected: #585858
+&var-textlist-even: #414141
+&var-textlist-odd: #484848
+&var-progress-red: #c00000
+&var-r-overlay: #00000088
+HelperTracker < MiniWindow
+  id: helperMiniWindow
+  !text: tr('Helper Stats')
+  icon: /images/icons/icon-healing
+  height: 145
+  &type: 'helper'
+  MiniWindowContents
+    id: contentsPanel
+    anchors.fill: parent
+    margin: 20 9 5 9
+    Label
+      id: helperLabel
       anchors.top: parent.top
+      anchors.left: parent.left
+      !text: tr('General Helper')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    UIWidget
+      id: hierarchy
+      size: 7 7
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      margin-left: 5
+      image-source: /images/ui/hierarchy-branch
+      phantom: true
+    UIWidget
+      id: helperStatus
+      size: 155 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      !text: tr('Inactive')
+      margin-top: -3
+      margin-left: 5
+      font: $var-cip-font
+      color: $var-text-cip-store-red
+      text-auto-resize: true
+      tooltip-delayed: true
+
+    Label
+      id: targetLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 3
+      !text: tr('Target Helper')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    UIWidget
+      id: hierarchy
+      size: 7 7
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      margin-left: 5
+      image-source: /images/ui/hierarchy-branch
+      phantom: true
+    UIWidget
+      id: targetStatus
+      size: 155 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      !text: tr('Inactive')
+      margin-top: -3
+      margin-left: 5
+      font: $var-cip-font
+      color: $var-text-cip-store-red
+      text-auto-resize: true
+      tooltip-delayed: true
+
+    Label
+      id: shooterLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 3
+      !text: tr('Shooter Helper')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    UIWidget
+      id: hierarchy
+      size: 7 7
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      margin-left: 5
+      image-source: /images/ui/hierarchy-branch
+      phantom: true
+    UIWidget
+      id: shooterStatus
+      size: 155 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      !text: tr('Inactive')
+      margin-top: -3
+      margin-left: 5
+      font: $var-cip-font
+      color: $var-text-cip-store-red
+      text-auto-resize: true
+      tooltip-delayed: true
+
+    Label
+      id: currentPresetLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 3
+      !text: tr('Shooter Preset')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    UIWidget
+      id: hierarchy
+      size: 7 7
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      margin-left: 5
+      image-source: /images/ui/hierarchy-branch
+      phantom: true
+    UIWidget
+      id: currentPresetName
+      size: 155 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      !text: tr('No data yet')
+      margin-top: -3
+      margin-left: 5
+      font: $var-cip-font
+      color: $var-text-cip-color-green
+      text-auto-resize: true
+      tooltip-delayed: true
+
+    Button
+      id: openHelper
+      size: 108 20
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      !text: tr('Open Helper')
+      margin-top: 5
+      margin-left: 24
+      @onClick: modules.game_helper:show(true)
+
+  UIWidget
+    id: miniborder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/miniborder
+    size: 14 14
+    margin-left: 2
+    margin-bottom: 2
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 3
+    minimum: 155
+    maximum: 155
+    margin-left: 3
+    margin-right: 3
+
+HelperRules < NewHeadlessWindow
+  id: helperRules
+  anchors.horizontalCenter: parent.horizontalCenter
+  size: 450 345
+  @onEscape: modules.game_helper.hide()
+  UIWidget
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
+
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 15 13 17 13
+    TextList
+      id: rules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: separator.top
+      margin-top: 10
+      margin-bottom: 10
+      text-align: center
+      padding: 1
+      focusable: false
+      background-color: #484848
+    
+    HorizontalSeparator
+      id: separator
+      anchors.bottom: next.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 10
+    Button
+      id: next
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Next')
+      size: 43 20
+      enabled: false
+      @onClick: modules.game_helper:onHelperTermConditionNext()
+    Button
+      id: close
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 5
+      !text: tr('Close')
+      size: 43 20
+      @onClick: modules.game_helper.closeTerms()
+    CheckBox
+      id: termCondition
+      width: 100
       anchors.bottom: parent.bottom
       anchors.left: parent.left
-      margin-left: 228
+      text-offset: 16 -2
+      !text: tr('I agree with RubinOT Terms and Conditions.')
+      !tooltip: tr('I have read and I agree to the Extended RubinOT Service Agreement and the RubinOT Privacy Policy.')
+      margin-bottom: 5
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+      @onCheckChange: modules.game_helper.onHelperTermCondition(self:getId(), self:isChecked())
+
+
+PlayerName < Label
+  focusable: true
+  height: 15
+  font: $var-cip-font
+  color: $var-text-cip-color-grey
+
+  $focus:
+    background-color: #484848
+    color: #f4f4f4
+  $!focus:
+    background-color: alpha
+    color: #c0c0c0
+
+CastModeBadge < UIButton
+  size: 13 12
+  anchors.bottom: parent.bottom
+  anchors.right: parent.right
+  font: verdana-8px-rounded
+  color: #f5c542
+  background-color: #0d0d0db4
+  text-align: center
+  margin-bottom: 1
+  margin-right: 1
+  change-cursor-image: false
+
+RepeatBadge < UIButton
+  size: 13 12
+  anchors.top: parent.top
+  anchors.right: parent.right
+  font: verdana-8px-rounded
+  color: #4fb0e6
+  background-color: #0d0d0db4
+  text-align: center
+  margin-top: 1
+  margin-right: 1
+  change-cursor-image: false
+
+CycleBadge < UIButton
+  size: 13 12
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  font: verdana-8px-rounded
+  color: #5fc46a
+  background-color: #0d0d0db4
+  text-align: center
+  margin-bottom: 1
+  margin-left: 1
+  change-cursor-image: false
+
+TurnBorder < Panel
+  anchors.fill: parent
+  image-source: /images/game/actionbar/border_activespell
+  phantom: true
+  visible: false
+
+InstanceSlot < UIButton
+  size: 34 34
+  image-source: /images/game/actionbar/actionbarslot
+  change-cursor-image: false
+  @onClick: modules.game_helper.onInstanceSlotClick(self)
+  UIWidget
+    id: icon
+    anchors.fill: parent
+    margin: 1 1 1 1
+    phantom: true
+  Panel
+    id: cooldown
+    anchors.fill: parent
+    margin: 1 1 1 1
+    image-source: /images/ui/ditherpattern
+    image-border: 3
+    phantom: true
+    visible: false
+    Label
+      id: cooldownText
+      anchors.fill: parent
+      font: $var-cip-font-small
+      color: #ffffff
+      text-align: center
+      phantom: true
+  Panel
+    id: activeBorder
+    anchors.fill: parent
+    image-source: /images/game/actionbar/border_activespell
+    phantom: true
+    visible: false
+  Panel
+    id: pending
+    anchors.fill: parent
+    image-source: /images/game/actionbar/action-slot-highlight
+    phantom: true
+    visible: false
+
+PotionItem < UIItem
+  size: 32 32
+  phantom: true
+  draggable: false
+  virtual: true
+  priceable: false
+  anchors.top: parent.top
+  anchors.left: parent.left
+
+RuneItem < UIItem
+  size: 32 32
+  phantom: true
+  draggable: false
+  virtual: true
+  priceable: false
+  anchors.top: parent.top
+  anchors.left: parent.left
+
+HelperInfoPanel < Panel
+  size: 222 316
+  image-source: /images/ui/t2pixel-up-frame-borderimage
+  image-border: 18
+  Label
+    id: playerNameLabel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 1
+    !text: tr('Helper')
+    font: $var-cip-font
+    color: $var-text-cip-color-grey
+    text-auto-resize: true
+  UIWidget
+    id: avatarBg
+    size: 66 66
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/ui/item66
+    margin-top: 15
+    phantom: true
+    UICreature
+      id: playerCreature
+      size: 64 64
+      anchors.top: parent.top
+      anchors.left: parent.left
+      outfit-id: 418
+      idle-animate: true
+  Label
+    id: presetStatusTitle
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 15
+    margin-left: 10
+    !text: tr('Preset:')
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+  Label
+    id: presetStatusLabel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 5
+    !text: tr('None')
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+  Label
+    id: helperStatusTitle
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 10
+    !text: tr('Helper Status:')
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+  Label
+    id: helperStatusLabel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 5
+    !text: tr('Status')
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+  UIButton
+    id: helperStatus
+    size: 12 9
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 7
+    image-source: /images/store/icon-yes
+    @onClick: modules.game_helper.botStatus()
+    !tooltip: tr(' - Helper Status: [ENABLED]')
+  HorizontalSeparator
+    id: infoSep1
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 16
+    margin-left: 2
+    margin-right: 2
+
+  Label
+    id: hasteTitle
+    anchors.top: helperStatusTitle.bottom
+    anchors.left: parent.left
+    margin-top: 30
+    margin-left: 10
+    !text: tr('Auto Haste')
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+  UIButton
+    id: hasteButton0
+    size: 34 34
+    anchors.top: prev.bottom
+    anchors.left: hasteTitle.left
+    margin-top: 7
+    image-source: /images/game/actionbar/actionbarslot
+    @onClick: modules.game_helper.updateButton(self)
+    @onMouseRelease: modules.game_helper.updateButton(self)
+  CheckBox
+    id: enableHaste0
+    width: 100
+    anchors.top: prev.top
+    anchors.left: hasteButton0.right
+    !text: tr('Enable')
+    margin-left: 8
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-offset: 13 -3
+    @onCheckChange: modules.game_helper.toggleAutoHaste(self:isChecked())
+    change-cursor-image: false
+    $hover !disabled:
+      color: #c0c0c0
+  CheckBox
+    id: castOnPz
+    width: 100
+    anchors.top: prev.bottom
+    anchors.left: hasteButton0.right
+    !text: tr('PZ Cast')
+    margin-left: 8
+    margin-top: 5
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-offset: 13 -3
+    @onCheckChange: modules.game_helper.toggleAutoHastePz(self:isChecked())
+    change-cursor-image: false
+    $hover !disabled:
+      color: #c0c0c0
+
+  Label
+    id: othersTitle
+    anchors.top: hasteButton0.bottom
+    anchors.left: parent.left
+    margin-top: 9
+    margin-left: 10
+    !text: tr('Others Tools')
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+  UIWidget
+    size: 12 12
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 5
+    image-source: /images/skin/show-gui-help-grey
+    !tooltip: tr('Some other useful tools to make your gameplay easier.')
+  CheckBox
+    id: changeGold
+    width: 130
+    anchors.top: othersTitle.bottom
+    anchors.left: othersTitle.left
+    !text: tr('Change Gold')
+    margin-top: 7
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-offset: 13 -3
+    change-cursor-image: false
+    @onCheckChange: modules.game_helper.toogleChangeGold(self:isChecked())
+    $hover !disabled:
+      color: #c0c0c0
+    !tooltip: tr('The gold exchange will only work if the gold container is open.')
+  CheckBox
+    id: eatFood
+    width: 130
+    anchors.top: prev.bottom
+    anchors.left: othersTitle.left
+    !text: tr('Auto Eat Food')
+    margin-top: 7
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-offset: 13 -3
+    @onCheckChange: modules.game_helper.toggleAutoEat(self:isChecked())
+    change-cursor-image: false
+    $hover !disabled:
+      color: #c0c0c0
+  CheckBox
+    id: reconnect
+    width: 130
+    anchors.top: prev.bottom
+    anchors.left: othersTitle.left
+    !text: tr('Auto Reconnect')
+    margin-top: 7
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-offset: 13 -3
+    text-auto-resize: true
+    @onCheckChange: modules.game_helper.toggleReconnect(self:isChecked())
+    change-cursor-image: false
+    $hover !disabled:
+      color: #c0c0c0
+
+HealingPanel < Panel
+  anchors.fill: parent
+
+  Panel
+    id: rightPanel
+    size: 581 316
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel-up-frame-borderimage
+    image-border: 18
+
+    Panel
+      id: healingPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 18
+      width: 332
+      height: 150
+
+      Panel
+        id: spellHealingPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        margin-left: 50
+        margin-top: 15
+        width: 134
+        Label
+          id: healingLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Spell Healing')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+
+        UIButton
+          id: spellButton0
+          size: 34 34
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          margin-top: 7
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPercentButton0
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-top: 3
+          margin-left: 5
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateHealingPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: spellPercentBg0
+          size: 42 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          Label
+            id: spellPercentLabel0
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('80%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+        UIButton
+          id: addPercentButton0
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateHealingPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('Cast a healing spell when your health reaches the defined percentage.')
+
+        UIButton
+          id: spellButton1
+          size: 34 34
+          anchors.top: spellButton0.bottom
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPercentButton1
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-top: 3
+          margin-left: 5
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateHealingPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: spellPercentBg1
+          size: 42 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          Label
+            id: spellPercentLabel1
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('80%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+        UIButton
+          id: addPercentButton1
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateHealingPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('Cast a healing spell when your health reaches the defined percentage.')
+
+        UIButton
+          id: spellButton2
+          size: 34 34
+          anchors.top: spellButton1.bottom
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPercentButton2
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-top: 3
+          margin-left: 5
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateHealingPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: spellPercentBg2
+          size: 42 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          Label
+            id: spellPercentLabel2
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('80%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+        UIButton
+          id: addPercentButton2
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateHealingPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('Cast a healing spell when your health reaches the defined percentage.')
+
+      VerticalSeparator
+        id: separator
+        anchors.top: parent.top
+        anchors.left: spellHealingPanel.right
+        anchors.bottom: parent.bottom
+        margin-bottom: 5
+        margin-top: 20
+        margin-left: 6
+
+      Panel
+        id: potionHealingPanel
+        anchors.top: parent.top
+        anchors.left: separator.right
+        anchors.bottom: parent.bottom
+        margin-top: 15
+        margin-left: 16
+        width: 134
+        Label
+          id: healingLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Potion Healing')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+        UIButton
+          id: potionButton0
+          size: 34 34
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          margin-top: 7
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onHoverChange: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPotionPercentButton0
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-top: 3
+          margin-left: 5
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updatePotionPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: potionPercentBg
+          size: 42 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          Label
+            id: potionPercentLabel0
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('50%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+        UIButton
+          id: addPotionPercentButton0
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updatePotionPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        UIButton
+          id: priority0
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          @onClick: modules.game_helper.onCheckPotionPriority(self)
+          !tooltip: tr('')
+
+        UIButton
+          id: potionButton1
+          size: 34 34
+          anchors.top: potionButton0.bottom
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onHoverChange: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPotionPercentButton1
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-top: 3
+          margin-left: 5
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updatePotionPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: potionPercentBg
+          size: 42 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          Label
+            id: potionPercentLabel1
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('50%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+        UIButton
+          id: addPotionPercentButton1
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updatePotionPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        UIButton
+          id: priority1
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          @onClick: modules.game_helper.onCheckPotionPriority(self)
+          !tooltip: tr('')
+
+        UIButton
+          id: potionButton2
+          size: 34 34
+          anchors.top: potionButton1.bottom
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onHoverChange: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPotionPercentButton2
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-top: 3
+          margin-left: 5
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updatePotionPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: potionPercentBg2
+          size: 42 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          Label
+            id: potionPercentLabel2
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('50%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+        UIButton
+          id: addPotionPercentButton2
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updatePotionPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        UIButton
+          id: priority2
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          @onClick: modules.game_helper.onCheckPotionPriority(self)
+          !tooltip: tr('')
 
     VerticalSeparator
       id: vsep2
-      anchors.top: parent.top
-      anchors.bottom: parent.bottom
-      anchors.left: parent.left
-      margin-left: 448
+      anchors.top: healingPanel.top
+      anchors.left: healingPanel.right
+      anchors.bottom: healingPanel.bottom
+      margin-bottom: 5
+      margin-top: 20
+      margin-left: 15
 
-    HelperSectionLabel
-      id: spellLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 20
-      width: 160
-      !text: tr('Spell Healing')
-
-    Panel
-      id: spellRules
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 22
-      margin-left: 20
-      width: 180
-      height: 160
-      layout:
-        type: verticalBox
-        spacing: 12
-
-    HelperSectionLabel
-      id: potionLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 250
-      width: 160
-      !text: tr('Potion Healing')
-
-    Panel
-      id: potionRules
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 22
-      margin-left: 250
-      width: 180
-      height: 160
-      layout:
-        type: verticalBox
-        spacing: 12
-
-    HelperSectionLabel
-      id: manaLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 470
-      width: 150
+    Label
+      id: manaTrainingLabel
+      anchors.top: healingPanel.top
+      anchors.left: vsep2.right
+      margin-top: 15
+      margin-left: 16
       !text: tr('Mana Training')
-
-    HelperSpellSlot
-      id: manaSlot
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 22
-      margin-left: 470
-      !tooltip: tr('Right click to assign the mana training spell')
-
-    HelperCheck
-      id: manaEnabled
-      anchors.top: manaSlot.top
-      anchors.left: manaSlot.right
-      margin-top: 1
-      margin-left: 8
-      width: 70
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    UIButton
+      id: spellTrainingButton0
+      size: 34 34
+      anchors.top: prev.bottom
+      anchors.left: manaTrainingLabel.left
+      margin-top: 7
+      margin-left: 2
+      image-source: /images/game/actionbar/actionbarslot
+      @onClick: modules.game_helper.updateButton(self)
+      @onMouseRelease: modules.game_helper.updateButton(self)
+    CheckBox
+      id: enableTraining0
+      width: 100
+      anchors.top: prev.top
+      anchors.left: spellTrainingButton0.right
       !text: tr('Enable')
-
-    HelperPercentCombo
-      id: manaPercent
-      anchors.bottom: manaSlot.bottom
-      anchors.left: manaSlot.right
       margin-left: 8
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-offset: 13 -3
+      change-cursor-image: false
+      $hover !disabled:
+        color: #c0c0c0
+      @onCheckChange: modules.game_helper.onEnableTraining(self:getId(), self:isChecked())
+    ComboBox
+      id: spellTrainingPercent0
+      size: 67 20
+      anchors.top: prev.bottom
+      anchors.left: spellTrainingButton0.right
+      margin-top: 2
+      margin-left: 8
+      color: $var-text-cip-color
+      @onOptionChange: modules.game_helper.updateTrainingPercent('spellTrainingButton0', self:getCurrentOption().text:match("%d+"))
+      @onSetup: |
+        for i = 10, 100, 10 do
+          self:addOption(i .. "%")
+        end
+        self:setCurrentOption("100%")
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 5
+      margin-top: 4
+      image-source: /images/skin/show-gui-help-grey
+      !tooltip: tr('Cast a spell when your mana reaches the defined percentage to avoid regeneration waste.')
 
-    HelperInfo
-      id: manaInfo
-      anchors.verticalCenter: manaPercent.verticalCenter
-      anchors.left: manaPercent.right
-      margin-left: 6
-
-    HelperSectionLabel
-      id: exerciseLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 92
-      margin-left: 470
-      width: 150
+    Label
+      id: exerciseTrainingLabel
+      anchors.top: spellTrainingButton0.bottom
+      anchors.left: manaTrainingLabel.left
+      margin-top: 12
       !text: tr('Exercise Training')
-
-    HelperSpellSlot
-      id: exerciseSlot
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 114
-      margin-left: 470
-      enabled: false
-      !tooltip: tr('Not wired yet: an exercise weapon needs a training statue as target')
-
-    HelperCheck
-      id: exerciseEnabled
-      anchors.top: exerciseSlot.top
-      anchors.left: exerciseSlot.right
-      margin-top: 1
-      margin-left: 8
-      width: 70
-      enabled: false
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    UIButton
+      id: autoTrainingItem
+      size: 34 34
+      anchors.top: prev.bottom
+      anchors.left: exerciseTrainingLabel.left
+      margin-top: 7
+      margin-left: 2
+      image-source: /images/game/actionbar/actionbarslot
+      @onClick: modules.game_helper.updateButton(self)
+      @onHoverChange: modules.game_helper.updateButton(self)
+      @onMouseRelease: modules.game_helper.updateButton(self)
+    CheckBox
+      id: autoTrainingCheck
+      width: 100
+      anchors.top: prev.top
+      anchors.left: autoTrainingItem.right
       !text: tr('Enable')
-      !tooltip: tr('Not wired yet: an exercise weapon needs a training statue as target')
-
-    HelperPercentCombo
-      id: exercisePercent
-      anchors.bottom: exerciseSlot.bottom
-      anchors.left: exerciseSlot.right
       margin-left: 8
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-offset: 13 -3
+      @onCheckChange: modules.game_helper.checkExerciseEvent()
+      change-cursor-image: false
+      $hover !disabled:
+        color: #c0c0c0
+    ComboBox
+      id: trainingBox
+      size: 67 20
+      anchors.top: prev.bottom
+      anchors.left: autoTrainingItem.right
+      margin-top: 2
+      margin-left: 8
+      color: $var-text-cip-color
       enabled: false
+      @onSetup: |
+        self:addOption("")
+        self:setCurrentOption("")
 
-  QtPanel
-    id: rightBottom
-    anchors.top: rightTop.bottom
+    HorizontalSeparator
+      id: friendSeparator
+      anchors.top: healingPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+      margin-left: 8
+      margin-right: 8
+
+    Panel
+      id: friendHealingPanel
+      anchors.top: friendSeparator.bottom
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      margin-left: 8
+      margin-bottom: 8
+      width: 278
+      enabled: true
+      visible: false
+      Panel
+        id: firstPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: separator1.left
+        anchors.bottom: parent.bottom
+        margin-right: 5
+        focusable: true
+        Label
+          id: selectFriendLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Select a Friend')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 2
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('You must be in a party to assign a player to be healed')
+        TextList
+          id: friendList
+          anchors.top: selectFriendLabel.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          margin-top: 6
+          margin-bottom: 2
+          padding: 1
+          focusable: true
+          vertical-scrollbar: friendListScrollBar
+          // visual do TextList base do RubinOT (nosso pinta #636363 por padrao)
+          image-source: /images/ui/scrollarea
+          image-border: 1
+          background-color: alpha
+          border-width: 0
+          background-color: #484848
+        VerticalScrollBar
+          id: friendListScrollBar
+          anchors.top: prev.top
+          anchors.right: prev.right
+          anchors.bottom: prev.bottom
+          margin: 1 1 1 0
+          step: 14
+          pixels-scroll: true
+
+      VerticalSeparator
+        id: separator1
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        margin-top: 3
+        margin-left: 118
+        margin-bottom: 2
+
+      Panel
+        id: secondPanel
+        anchors.top: parent.top
+        anchors.left: separator1.right
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 3
+        margin-left: 5
+        Label
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Sio Friend List')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+        UICreature
+          id: friendButton0
+          size: 34 34
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          margin-top: 6
+          margin-left: 2
+          image-source: /images/store/bazaar-add-item
+          image-clip: 0 0 34 34
+          idle-animate: true
+          $pressed:
+            image-clip: 34 0 34 34
+          $hover !pressed:
+            image-clip: 0 0 34 34
+          @onClick: modules.game_helper.onAddPartyMember(self)
+        CheckBox
+          id: enableSio0
+          width: 100
+          anchors.top: prev.top
+          anchors.left: friendButton0.right
+          !text: tr('Enable')
+          margin-left: 5
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-offset: 13 -3
+          change-cursor-image: false
+          @onCheckChange: modules.game_helper.onEnableSio(self, self:isChecked())
+          $hover !disabled:
+            color: #c0c0c0
+        ComboBox
+          id: healPercent0
+          size: 67 20
+          anchors.top: prev.bottom
+          anchors.left: friendButton0.right
+          margin-top: 2
+          margin-left: 5
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateFriendHealingPercent(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            for i = 10, 100, 10 do
+              if i == 100 then
+                i = 99
+              end
+              self:addOption(i .. "%")
+            end
+            self:setCurrentOption("99%")
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('')
+        UICreature
+          id: friendButton1
+          size: 34 34
+          anchors.top: friendButton0.bottom
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 2
+          image-source: /images/store/bazaar-add-item
+          image-clip: 0 0 34 34
+          $pressed:
+            image-clip: 34 0 34 34
+          $hover !pressed:
+            image-clip: 0 0 34 34
+          @onClick: modules.game_helper.onAddPartyMember(self)
+        CheckBox
+          id: enableSio1
+          width: 100
+          anchors.top: prev.top
+          anchors.left: friendButton1.right
+          !text: tr('Enable')
+          margin-left: 5
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-offset: 13 -3
+          change-cursor-image: false
+          @onCheckChange: modules.game_helper.onEnableSio(self, self:isChecked())
+          $hover !disabled:
+            color: #c0c0c0
+        ComboBox
+          id: healPercent1
+          size: 67 20
+          anchors.top: prev.bottom
+          anchors.left: friendButton1.right
+          margin-top: 2
+          margin-left: 5
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateFriendHealingPercent(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            for i = 10, 100, 10 do
+              if i == 100 then
+                i = 99
+              end
+              self:addOption(i .. "%")
+            end
+            self:setCurrentOption("99%")
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('')
+
+      Panel
+        id: blockedOverlay
+        anchors.fill: parent
+        image-source: /images/ui/ditherpattern
+        image-border: 3
+        phantom: true
+        visible: false
+
+    VerticalSeparator
+      id: friendCenterSep
+      anchors.top: friendSeparator.bottom
+      anchors.left: friendHealingPanel.right
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      margin-left: 6
+      margin-bottom: 8
+
+    Panel
+      id: granSioPanel
+      anchors.top: friendSeparator.bottom
+      anchors.left: friendCenterSep.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      margin-left: 6
+      margin-right: 8
+      margin-bottom: 8
+      enabled: true
+      visible: false
+      Panel
+        id: firstPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: separator1.left
+        anchors.bottom: parent.bottom
+        margin-right: 5
+        focusable: true
+        Label
+          id: selectFriendLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Select a Friend')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 2
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('You must be in a party to assign a player to be healed')
+        TextList
+          id: friendList2
+          anchors.top: selectFriendLabel.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          margin-top: 6
+          margin-bottom: 2
+          padding: 1
+          focusable: true
+          vertical-scrollbar: friendListScrollBar
+          // visual do TextList base do RubinOT (nosso pinta #636363 por padrao)
+          image-source: /images/ui/scrollarea
+          image-border: 1
+          background-color: alpha
+          border-width: 0
+          background-color: #484848
+        VerticalScrollBar
+          id: friendListScrollBar
+          anchors.top: prev.top
+          anchors.right: prev.right
+          anchors.bottom: prev.bottom
+          margin: 1 1 1 0
+          step: 14
+          pixels-scroll: true
+
+      VerticalSeparator
+        id: separator1
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        margin-top: 3
+        margin-left: 118
+        margin-bottom: 2
+
+      Panel
+        id: secondPanel2
+        anchors.top: parent.top
+        anchors.left: separator1.right
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 3
+        margin-left: 5
+        Label
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Gran Sio Friend List')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+        UICreature
+          id: friendButton0
+          size: 34 34
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          margin-top: 6
+          margin-left: 2
+          image-source: /images/store/bazaar-add-item
+          image-clip: 0 0 34 34
+          idle-animate: true
+          $pressed:
+            image-clip: 34 0 34 34
+          $hover !pressed:
+            image-clip: 0 0 34 34
+          @onClick: modules.game_helper.onAddPartyGranSioMember(self)
+        CheckBox
+          id: enableSio0
+          width: 100
+          anchors.top: prev.top
+          anchors.left: friendButton0.right
+          !text: tr('Enable')
+          margin-left: 5
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-offset: 13 -3
+          change-cursor-image: false
+          @onCheckChange: modules.game_helper.onEnableGranSio(self, self:isChecked())
+          $hover !disabled:
+            color: #c0c0c0
+        ComboBox
+          id: healPercent0
+          size: 67 20
+          anchors.top: prev.bottom
+          anchors.left: friendButton0.right
+          margin-top: 2
+          margin-left: 5
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateGranSioPercent(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            for i = 10, 100, 10 do
+              if i == 100 then
+                i = 99
+              end
+              self:addOption(i .. "%")
+            end
+            self:setCurrentOption("99%")
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('')
+        UICreature
+          id: friendButton1
+          size: 34 34
+          anchors.top: friendButton0.bottom
+          anchors.left: parent.left
+          margin-top: 5
+          margin-left: 2
+          image-source: /images/store/bazaar-add-item
+          image-clip: 0 0 34 34
+          $pressed:
+            image-clip: 34 0 34 34
+          $hover !pressed:
+            image-clip: 0 0 34 34
+          @onClick: modules.game_helper.onAddPartyGranSioMember(self)
+        CheckBox
+          id: enableSio1
+          width: 100
+          anchors.top: prev.top
+          anchors.left: friendButton1.right
+          !text: tr('Enable')
+          margin-left: 5
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-offset: 13 -3
+          change-cursor-image: false
+          @onCheckChange: modules.game_helper.onEnableGranSio(self, self:isChecked())
+          $hover !disabled:
+            color: #c0c0c0
+        ComboBox
+          id: healPercent1
+          size: 67 20
+          anchors.top: prev.bottom
+          anchors.left: friendButton1.right
+          margin-top: 2
+          margin-left: 5
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateGranSioPercent(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            for i = 10, 100, 10 do
+              if i == 100 then
+                i = 99
+              end
+              self:addOption(i .. "%")
+            end
+            self:setCurrentOption("99%")
+        UIWidget
+          size: 12 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 4
+          image-source: /images/skin/show-gui-help-grey
+          !tooltip: tr('')
+
+      Panel
+        id: blockedOverlay
+        anchors.fill: parent
+        image-source: /images/ui/ditherpattern
+        image-border: 3
+        phantom: true
+        visible: false
+
+ShooterPanel < Panel
+  size: 581 316
+  image-source: /images/ui/2pixel-up-frame-borderimage
+  image-border: 18
+  Panel
+    id: presetsPanel
+    height: 50
+    anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    margin-top: 8
-    padding: 10
-
-    HelperSectionLabel
-      id: sioFriendLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      width: 130
-      !text: tr('Select a Friend')
-
-    HelperInfo
-      id: sioFriendInfo
-      anchors.verticalCenter: sioFriendLabel.verticalCenter
-      anchors.left: sioFriendLabel.right
-
-    TextList
-      id: sioList
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 20
-      width: 150
-      height: 150
-      vertical-scrollbar: sioScroll
-      focusable: false
-
-    VerticalScrollBar
-      id: sioScroll
-      anchors.top: sioList.top
-      anchors.bottom: sioList.bottom
-      anchors.left: sioList.right
-      step: 14
-      pixels-scroll: true
-
-    HelperSectionLabel
-      id: sioSpellLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 186
-      width: 150
-      !text: tr('Sio Friend List')
-
-    HelperFriendGroup
-      id: sioGroup1
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 22
-      margin-left: 186
-
-    HelperFriendGroup
-      id: sioGroup2
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 82
-      margin-left: 186
-
-    HelperSectionLabel
-      id: granFriendLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 340
-      width: 130
-      !text: tr('Select a Friend')
-
-    HelperInfo
-      id: granFriendInfo
-      anchors.verticalCenter: granFriendLabel.verticalCenter
-      anchors.left: granFriendLabel.right
-
-    TextList
-      id: granList
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 20
-      margin-left: 340
-      width: 150
-      height: 150
-      vertical-scrollbar: granScroll
-      focusable: false
-
-    VerticalScrollBar
-      id: granScroll
-      anchors.top: granList.top
-      anchors.bottom: granList.bottom
-      anchors.left: granList.right
-      step: 14
-      pixels-scroll: true
-
-    HelperSectionLabel
-      id: granSpellLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 526
-      width: 150
-      !text: tr('Gran Sio Friend List')
-
-    HelperFriendGroup
-      id: granGroup1
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 22
-      margin-left: 526
-
-    HelperFriendGroup
-      id: granGroup2
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 82
-      margin-left: 526
-
-// ------------------------------------------------------------- aba RTCaster
-HelperCasterPanel < TabBarPanel
-
-  QtPanel
-    id: casterPanel
-    anchors.fill: parent
-    padding: 10
-
+    margin-top: 15
+    margin-left: 8
+    margin-right: 8
     Label
       id: presetsLabel
       anchors.top: parent.top
       anchors.left: parent.left
-      margin-top: 4
-      font: Verdana Bold-11px
-      color: #dfdfdf
-      text-auto-resize: true
+      margin-left: 2
+      margin-top: 3
       !text: tr('Presets:')
-
-    HelperKeyButton
-      id: presetKeyButton
-      anchors.top: parent.top
-      anchors.left: presetsLabel.right
-      margin-left: 8
-      @onClick: onSetKey('preset')
-
-    HelperInfo
-      id: presetKeyInfo
-      anchors.verticalCenter: presetKeyButton.verticalCenter
-      anchors.left: presetKeyButton.right
-      margin-left: 6
-
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
     ComboBox
-      id: presetCombo
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 26
-      width: 100
-
-    HelperDeleteButton
-      id: presetDelete
-      anchors.verticalCenter: presetCombo.verticalCenter
-      anchors.left: presetCombo.right
-      margin-left: 8
-      !tooltip: tr('Delete this preset')
-      @onClick: onDeletePreset()
-
+      id: presets
+      size: 90 20
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 7
+      color: $var-text-cip-color
+      text-offset: -20 0
+      @onOptionChange: modules.game_helper.toggleShooterPreset(self)
+    UIButton
+      id: rmvPresetButton
+      size: 25 20
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 5
+      image-source: /images/ui/rmv-button
+      image-clip: 0 0 25 20
+      !tooltip: tr('Remove Preset')
+      $hover !pressed:
+        image-clip: 0 0 25 20
+      $pressed:
+        image-clip: 0 20 25 20
+      @onClick: modules.game_helper.removeProfile()
     Button
-      id: renamePresetButton
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 180
-      size: 110 22
-      !text: tr('Rename Preset')
-      @onClick: onRenamePreset()
-
-    HelperBlueButton
-      id: newPresetButton
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 26
-      margin-left: 180
-      size: 110 22
-      !text: tr('New Preset')
-      @onClick: onNewPreset()
-
-    HelperSectionLabel
-      id: stanceLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-left: 540
-      width: 80
-      !text: tr('Stance')
-
-    HelperStanceButton
-      id: stanceStand
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 20
-      margin-left: 540
-      icon: /images/inventory/buttons_general
-      icon-clip: 0 0 20 20
-      !tooltip: tr('Stand while casting')
-      @onClick: onStance('stand')
-
-    HelperStanceButton
-      id: stanceChase
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 20
-      margin-left: 580
-      icon: /images/inventory/buttons_general
-      icon-clip: 0 20 20 20
-      !tooltip: tr('Chase the target while casting')
-      @onClick: onStance('chase')
-
-    HelperSectionLabel
-      id: casterSpellLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      width: 34
-      !text: tr('Spell')
-
-    HelperSectionLabel
-      id: casterManaLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      margin-left: 40
-      width: 72
-      // sem tr(): o % solto quebra o string.format interno do tr
-      text: Mana %
-
-    HelperSectionLabel
-      id: casterCreaturesLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      margin-left: 122
-      width: 56
-      !text: tr('Creatures')
-
-    HelperSectionLabel
-      id: casterPriorityLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      margin-left: 186
-      width: 56
-      !text: tr('Priority')
-
-    Panel
-      id: casterRules
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 84
-      width: 250
-      height: 224
-      layout:
-        type: verticalBox
-        spacing: 6
-
-    HelperSectionLabel
-      id: runeLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      margin-left: 330
-      width: 34
-      !text: tr('Rune')
-
-    HelperSectionLabel
-      id: runeCreaturesLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      margin-left: 372
-      width: 56
-      !text: tr('Creatures')
-
-    HelperSectionLabel
-      id: runePriorityLabel
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 64
-      margin-left: 436
-      width: 56
-      !text: tr('Priority')
-
-    Panel
-      id: runeRules
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 84
-      margin-left: 330
-      width: 200
-      height: 84
-      layout:
-        type: verticalBox
-        spacing: 6
-
-    HelperCheck
-      id: comboPriority
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 186
-      margin-left: 330
-      width: 180
-      !text: tr('Combo in priority order')
-      !tooltip: tr('Always follow the priority order instead of the rule matching most creatures')
-
-    HelperCheck
-      id: hotkeyPriority
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 208
-      margin-left: 330
-      width: 180
-      !text: tr('Hotkey has priority')
-      !tooltip: tr('Pause the caster shortly after you press the Target/Shooter key')
-
-    HelperCheck
-      id: autoTarget
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 232
-      margin-left: 330
-      width: 88
-      !text: tr('Auto Target')
-
-    HelperSmallCombo
-      id: autoTargetMode
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 228
-      margin-left: 424
-      width: 44
-
-    HelperInfo
-      id: autoTargetInfo
-      anchors.verticalCenter: autoTargetMode.verticalCenter
-      anchors.left: autoTargetMode.right
-      margin-left: 6
-
-    HelperKeyButton
-      id: targetKeyButton
-      anchors.verticalCenter: autoTargetMode.verticalCenter
-      anchors.left: parent.left
-      margin-left: 520
-      @onClick: onSetKey('target')
-
-    HelperCheck
-      id: shooterEnabled
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 256
-      margin-left: 330
-      width: 160
-      !text: tr('Enable Shooter Helper')
-      !tooltip: tr('Shoot the configured runes at your current target')
-
-    HelperKeyButton
-      id: shooterKeyButton
-      anchors.verticalCenter: shooterEnabled.verticalCenter
-      anchors.left: parent.left
-      margin-left: 520
-      @onClick: onSetKey('shooter')
-
-    HelperBlueButton
-      id: comboKeyButton
-      anchors.top: parent.top
-      anchors.left: parent.left
-      margin-top: 280
-      margin-left: 330
-      size: 246 20
-      !text: tr('Set Key (Target/Shooter)')
-      @onClick: onSetKey('combo')
-
-    HelperInfo
-      id: comboKeyInfo
-      anchors.verticalCenter: comboKeyButton.verticalCenter
-      anchors.left: comboKeyButton.right
-      margin-left: 6
-
-// ------------------------------------------------------------- janela
-MainWindow
-  id: helperWindow
-  !text: tr('Helper')
-  size: 940 500
-  @onEscape: toggle()
-
-  TabBar
-    id: tabBar
-    anchors.top: parent.top
-    anchors.left: parent.left
-    height: 20
-    width: 300
-
-  // painel esquerdo fica fora das abas: aparece igual nas duas, como no original
-  QtPanel
-    id: leftPanel
-    anchors.top: tabBar.bottom
-    anchors.left: parent.left
-    anchors.bottom: bottomBar.top
-    margin-top: 4
-    margin-bottom: 6
-    width: 225
-    padding: 10
-
-    Label
-      id: charName
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-      height: 16
-      font: Verdana Bold-11px
-      text-align: center
-      text: -
-
-    HorizontalSeparator
-      id: nameSep
-      anchors.top: charName.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 4
-
+      id: setKeyPresetButton
+      size: 41 15
+      anchors.top: presetsLabel.top
+      anchors.left: presetsLabel.right
+      !text: tr('Set Key')
+      margin-left: 5
+      @onClick: modules.game_helper.manageHotkeys("Change Shooter Preset")
     UIWidget
-      id: previewBox
-      anchors.top: nameSep.bottom
-      anchors.horizontalCenter: parent.horizontalCenter
-      margin-top: 12
-      size: 68 68
-      image-source: /images/ui/panel_flat
-      image-border: 2
-      // escurece até o tom do slot da actionbar, como o box da referência
-      image-color: #a0a0a0
-
-      Creature
-        id: charPreview
-        anchors.centerIn: parent
-        size: 64 64
-        fixed-creature-size: true
-        image-source: /images/ui/blank
-        border-width: 0
-
-    Label
-      id: presetLabel
-      anchors.top: previewBox.bottom
-      anchors.left: parent.left
-      margin-top: 14
-      height: 16
-      font: Verdana Bold-11px
-      !text: tr('Preset') .. ': Default'
-
-    Panel
-      id: statusRow
-      anchors.top: presetLabel.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 6
-      height: 16
-      phantom: false
-      !tooltip: tr('Click to enable or disable the Helper')
-      @onClick: onToggleEnabled()
-
-      Label
-        id: statusCaption
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: parent.left
-        font: Verdana Bold-11px
-        text-auto-resize: true
-        phantom: true
-        !text: tr('Helper Status') .. ':'
-
-      Label
-        id: helperStatusText
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: statusCaption.right
-        margin-left: 5
-        font: Verdana Bold-11px
-        text-auto-resize: true
-        phantom: true
-        color: #cc4444
-        !text: tr('Disabled')
-
-      UIWidget
-        id: statusCheck
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: helperStatusText.right
-        margin-left: 5
-        size: 12 9
-        image-source: /images/ui/icon-yes
-        visible: false
-
-    HorizontalSeparator
-      id: sep1
-      anchors.top: statusRow.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 10
-
-    HelperSectionLabel
-      id: hasteLabel
-      anchors.top: sep1.bottom
-      anchors.left: parent.left
-      margin-top: 10
-      width: 80
-      text-align: left
-      !text: tr('Auto Haste')
-
-    HelperSpellSlot
-      id: hasteSlot
-      anchors.top: hasteLabel.bottom
-      anchors.left: parent.left
-      margin-top: 6
-      !tooltip: tr('Right click to assign the haste spell')
-
-    HelperCheck
-      id: hasteEnabled
-      anchors.top: hasteSlot.top
-      anchors.left: hasteSlot.right
+      size: 12 12
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10
       margin-top: 1
-      margin-left: 10
-      width: 100
-      !text: tr('Enable')
-
-    HelperCheck
-      id: hastePz
-      anchors.top: hasteEnabled.bottom
-      anchors.left: hasteSlot.right
-      margin-top: 4
-      margin-left: 10
-      width: 100
-      !text: tr('PZ Cast')
-
-    HelperSectionLabel
-      id: toolsLabel
-      anchors.top: hasteSlot.bottom
-      anchors.left: parent.left
-      margin-top: 14
-      width: 84
-      text-align: left
-      !text: tr('Others Tools')
-
-    HelperInfo
-      id: toolsInfo
-      anchors.verticalCenter: toolsLabel.verticalCenter
-      anchors.left: toolsLabel.right
-      margin-left: 4
-
-    HelperCheck
-      id: changeGold
-      anchors.top: toolsLabel.bottom
-      anchors.left: parent.left
-      margin-top: 8
-      width: 210
-      !text: tr('Change Gold')
-
-    HelperCheck
-      id: autoFood
-      anchors.top: changeGold.bottom
-      anchors.left: parent.left
-      margin-top: 8
-      width: 210
-      !text: tr('Auto Eat Food')
-
-    HelperCheck
-      id: autoReconnect
-      anchors.top: autoFood.bottom
-      anchors.left: parent.left
-      margin-top: 8
-      width: 210
-      enabled: false
-      !text: tr('Auto Reconnect')
-      !tooltip: tr('Not wired yet: it would need the login credentials kept by the entergame module')
+      image-source: /images/skin/show-gui-help-grey
+      !tooltip: tr('Choose a hotkey to switch the preset.')
+    VerticalSeparator
+      id: sep1
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.bottom: parent.bottom
+      margin-left: 16
+      margin-bottom: 5
+    Button
+      id: renameButton
+      size: 120 20
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Rename Preset')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      margin-top: 2
+      margin-left: 15
+      !tooltip: tr('Rename the current preset.')
+      @onClick: modules.game_helper.sendRenameOrAddWindow(true)
+    Button
+      id: saveButton
+      size: 120 20
+      anchors.top: presets.top
+      anchors.left: prev.left
+      !text: tr('New Preset')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      image-source: /images/ui/buttons-blue
+      !tooltip: tr('Create a new preset.')
+      @onClick: modules.game_helper.sendRenameOrAddWindow(false)
 
   Panel
-    id: tabContent
-    anchors.top: tabBar.bottom
-    anchors.left: leftPanel.right
-    anchors.right: parent.right
-    anchors.bottom: bottomBar.top
+    id: spellPanel
+    height: 238
+    anchors.top: presetsPanel.bottom
+    anchors.left: parent.left
     margin-top: 4
     margin-left: 8
+    width: 345
+    Panel
+      id: firstPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 2 2 2 2
+      Label
+        id: spellLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        !text: tr('Spell')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+      VerticalSeparator
+        id: sep0
+        anchors.top: prev.top
+        anchors.left: prev.right
+        anchors.bottom: parent.bottom
+        margin-left: 15
+        margin-bottom: 5
+      Label
+        id: manaPercentLabel
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 7
+        !text: tr('Mana %%')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+      VerticalSeparator
+        id: sep1
+        anchors.top: prev.top
+        anchors.left: prev.right
+        anchors.bottom: parent.bottom
+        margin-left: 13
+        margin-bottom: 5
+      Label
+        id: creaturesLabel
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 7
+        !text: tr('Creatures')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+      VerticalSeparator
+        id: sep2
+        anchors.top: prev.top
+        anchors.left: prev.right
+        anchors.bottom: parent.bottom
+        margin-left: 5
+        margin-bottom: 5
+      Label
+        id: priorityLabel
+        anchors.top: parent.top
+        anchors.left: sep2.right
+        margin-left: 5
+        !text: tr('Priority')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+
+      UIButton
+        id: attackSpellButton0
+        size: 34 34
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 20
+        margin-left: 2
+        image-source: /images/game/actionbar/actionbarslot
+        @onClick: modules.game_helper.updateButton(self)
+        @onMouseRelease: modules.game_helper.updateButton(self)
+      UIButton
+        id: rmvPercentButton0
+        size: 10 24
+        anchors.top: prev.top
+        anchors.left: sep0.right
+        margin-left: 4
+        margin-top: 10
+        image-source: /images/ui/percent-buttons
+        image-clip: 0 0 10 24
+        @onSetup: |
+          g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+        $hover !pressed:
+          image-clip: 0 0 10 24
+        $pressed:
+          image-clip: 0 24 10 24
+        $disabled:
+          image-clip: 0 48 10 24
+      FlatPanel
+        id: spellPercentBg0
+        size: 35 24
+        image-source: /images/ui/percentBg
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 2
+        !tooltip: tr('Mana Percent')
+        Label
+          id: spellPercentLabel0
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 4
+          !text: tr('80%%')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+          phantom: true
+      UIButton
+        id: addPercentButton0
+        size: 10 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 2
+        image-source: /images/ui/percent-buttons
+        image-clip: 10 0 10 24
+        @onSetup: |
+          g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+        $hover !pressed:
+          image-clip: 10 0 10 24
+        $pressed:
+          image-clip: 10 24 10 24
+        $disabled:
+          image-clip: 10 48 10 24
+      ComboBox
+        id: countMinCreature0
+        size: 50 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 18
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateMagicShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1+")
+          self:addOption("2+")
+          self:addOption("3+")
+          self:addOption("4+")
+          self:addOption("5+")
+          self:addOption("6+")
+          self:addOption("7+")
+          self:addOption("8+")
+          self:addOption("9+")
+          self:addOption("10+")
+          self:setCurrentOption("1+")
+      CheckBox
+        id: conditionSetting0
+        width: 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 5
+        margin-top: 7
+        change-cursor-image: false
+        !tooltip: tr('Cast if have +1 creatures')
+        visible: false
+        @onCheckChange: modules.game_helper.toggleForceCast(self:getId():match("%d+"), self:isChecked())
+      ComboBox
+        id: priority0
+        size: 53 24
+        anchors.top: countMinCreature0.top
+        anchors.left: prev.right
+        margin-left: 14
+        font: Icon-VBold-11px
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateMagicShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1st")
+          self:addOption("2nd")
+          self:addOption("3rd")
+          self:addOption("4th")
+          self:addOption("5th")
+          self:addOption("6th")
+          self:addOption("7th")
+          self:setCurrentOption("1st")
+
+      UIButton
+        id: attackSpellButton1
+        size: 34 34
+        anchors.top: attackSpellButton0.bottom
+        anchors.left: parent.left
+        margin-top: 11
+        margin-left: 2
+        image-source: /images/game/actionbar/actionbarslot
+        @onClick: modules.game_helper.updateButton(self)
+        @onMouseRelease: modules.game_helper.updateButton(self)
+      UIButton
+        id: rmvPercentButton1
+        size: 10 24
+        anchors.top: prev.top
+        anchors.left: sep0.right
+        margin-left: 4
+        margin-top: 6
+        image-source: /images/ui/percent-buttons
+        image-clip: 0 0 10 24
+        @onSetup: |
+          g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+        $hover !pressed:
+          image-clip: 0 0 10 24
+        $pressed:
+          image-clip: 0 24 10 24
+        $disabled:
+          image-clip: 0 48 10 24
+      FlatPanel
+        id: spellPercentBg1
+        size: 35 24
+        image-source: /images/ui/percentBg
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 2
+        !tooltip: tr('Mana Percent')
+        Label
+          id: spellPercentLabel1
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 4
+          !text: tr('80%%')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+          phantom: true
+      UIButton
+        id: addPercentButton1
+        size: 10 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 2
+        image-source: /images/ui/percent-buttons
+        image-clip: 10 0 10 24
+        @onSetup: |
+          g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+        $hover !pressed:
+          image-clip: 10 0 10 24
+        $pressed:
+          image-clip: 10 24 10 24
+        $disabled:
+          image-clip: 10 48 10 24
+      ComboBox
+        id: countMinCreature1
+        size: 50 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 18
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateMagicShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1+")
+          self:addOption("2+")
+          self:addOption("3+")
+          self:addOption("4+")
+          self:addOption("5+")
+          self:addOption("6+")
+          self:addOption("7+")
+          self:addOption("8+")
+          self:addOption("9+")
+          self:addOption("10+")
+          self:setCurrentOption("1+")
+      CheckBox
+        id: conditionSetting1
+        width: 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 5
+        margin-top: 7
+        change-cursor-image: false
+        !tooltip: tr('Cast if have +1 creatures')
+        visible: false
+        @onCheckChange: modules.game_helper.toggleForceCast(self:getId():match("%d+"), self:isChecked())
+      ComboBox
+        id: priority1
+        size: 53 24
+        anchors.top: countMinCreature1.top
+        anchors.left: prev.right
+        margin-left: 14
+        font: Icon-VBold-11px
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateMagicShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1st")
+          self:addOption("2nd")
+          self:addOption("3rd")
+          self:addOption("4th")
+          self:addOption("5th")
+          self:addOption("6th")
+          self:addOption("7th")
+          self:setCurrentOption("1st")
+
+      UIButton
+        id: attackSpellButton2
+        size: 34 34
+        anchors.top: attackSpellButton1.bottom
+        anchors.left: parent.left
+        margin-top: 11
+        margin-left: 2
+        image-source: /images/game/actionbar/actionbarslot
+        @onClick: modules.game_helper.updateButton(self)
+        @onMouseRelease: modules.game_helper.updateButton(self)
+      UIButton
+        id: rmvPercentButton2
+        size: 10 24
+        anchors.top: prev.top
+        anchors.left: sep0.right
+        margin-left: 4
+        margin-top: 6
+        image-source: /images/ui/percent-buttons
+        image-clip: 0 0 10 24
+        @onSetup: |
+          g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+        $hover !pressed:
+          image-clip: 0 0 10 24
+        $pressed:
+          image-clip: 0 24 10 24
+        $disabled:
+          image-clip: 0 48 10 24
+      FlatPanel
+        id: spellPercentBg2
+        size: 35 24
+        image-source: /images/ui/percentBg
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 2
+        !tooltip: tr('Mana Percent')
+        Label
+          id: spellPercentLabel2
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 4
+          !text: tr('80%%')
+          font: $var-cip-font
+          color: $var-text-cip-color
+          text-auto-resize: true
+          phantom: true
+      UIButton
+        id: addPercentButton2
+        size: 10 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 2
+        image-source: /images/ui/percent-buttons
+        image-clip: 10 0 10 24
+        @onSetup: |
+          g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+        $hover !pressed:
+          image-clip: 10 0 10 24
+        $pressed:
+          image-clip: 10 24 10 24
+        $disabled:
+          image-clip: 10 48 10 24
+      ComboBox
+        id: countMinCreature2
+        size: 50 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 18
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateMagicShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1+")
+          self:addOption("2+")
+          self:addOption("3+")
+          self:addOption("4+")
+          self:addOption("5+")
+          self:addOption("6+")
+          self:addOption("7+")
+          self:addOption("8+")
+          self:addOption("9+")
+          self:addOption("10+")
+          self:setCurrentOption("1+")
+      CheckBox
+        id: conditionSetting2
+        width: 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 5
+        margin-top: 7
+        change-cursor-image: false
+        !tooltip: tr('Cast if have +1 creatures')
+        visible: false
+        @onCheckChange: modules.game_helper.toggleForceCast(self:getId():match("%d+"), self:isChecked())
+      ComboBox
+        id: priority2
+        size: 53 24
+        anchors.top: countMinCreature2.top
+        anchors.left: prev.right
+        margin-left: 14
+        font: Icon-VBold-11px
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateMagicShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1st")
+          self:addOption("2nd")
+          self:addOption("3rd")
+          self:addOption("4th")
+          self:addOption("5th")
+          self:addOption("6th")
+          self:addOption("7th")
+          self:setCurrentOption("1st")
+
+      Panel
+        id: attackSpellPanel3
+        height: 34
+        anchors.top: attackSpellButton2.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 11
+        UIButton
+          id: attackSpellButton3
+          size: 34 34
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPercentButton3
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 16
+          margin-top: 3
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: spellPercentBg3
+          size: 35 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          !tooltip: tr('Mana Percent')
+          Label
+            id: spellPercentLabel3
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('80%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+            phantom: true
+        UIButton
+          id: addPercentButton3
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        ComboBox
+          id: countMinCreature3
+          size: 50 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 18
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateMagicShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            self:addOption("1+")
+            self:addOption("2+")
+            self:addOption("3+")
+            self:addOption("4+")
+            self:addOption("5+")
+            self:addOption("6+")
+            self:addOption("7+")
+            self:addOption("8+")
+            self:addOption("9+")
+            self:addOption("10+")
+            self:setCurrentOption("1+")
+        CheckBox
+          id: conditionSetting3
+          width: 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 7
+          change-cursor-image: false
+          !tooltip: tr('Cast if have +1 creatures')
+          visible: false
+          @onCheckChange: modules.game_helper.toggleForceCast(self:getId():match("%d+"), self:isChecked())
+        ComboBox
+          id: priority3
+          size: 53 24
+          anchors.top: countMinCreature3.top
+          anchors.left: prev.right
+          margin-left: 14
+          font: Icon-VBold-11px
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateMagicShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            self:addOption("1st")
+            self:addOption("2nd")
+            self:addOption("3rd")
+            self:addOption("4th")
+            self:addOption("5th")
+            self:addOption("6th")
+            self:addOption("7th")
+            self:setCurrentOption("1st")
+      
+      Panel
+        id: attackSpellPanel4
+        height: 34
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 11
+        UIButton
+          id: attackSpellButton4
+          size: 34 34
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-left: 2
+          image-source: /images/game/actionbar/actionbarslot
+          @onClick: modules.game_helper.updateButton(self)
+          @onMouseRelease: modules.game_helper.updateButton(self)
+        UIButton
+          id: rmvPercentButton4
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 16
+          margin-top: 3
+          image-source: /images/ui/percent-buttons
+          image-clip: 0 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 0 0 10 24
+          $pressed:
+            image-clip: 0 24 10 24
+          $disabled:
+            image-clip: 0 48 10 24
+        FlatPanel
+          id: spellPercentBg4
+          size: 35 24
+          image-source: /images/ui/percentBg
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          !tooltip: tr('Mana Percent')
+          Label
+            id: spellPercentLabel4
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 4
+            !text: tr('80%%')
+            font: $var-cip-font
+            color: $var-text-cip-color
+            text-auto-resize: true
+            phantom: true
+        UIButton
+          id: addPercentButton4
+          size: 10 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 2
+          image-source: /images/ui/percent-buttons
+          image-clip: 10 0 10 24
+          @onSetup: |
+            g_mouse.bindAutoPress(self, function() modules.game_helper.updateMagicShooterPercent(self:getId()) end, 150)
+          $hover !pressed:
+            image-clip: 10 0 10 24
+          $pressed:
+            image-clip: 10 24 10 24
+          $disabled:
+            image-clip: 10 48 10 24
+        ComboBox
+          id: countMinCreature4
+          size: 50 24
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 18
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateMagicShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            self:addOption("1+")
+            self:addOption("2+")
+            self:addOption("3+")
+            self:addOption("4+")
+            self:addOption("5+")
+            self:addOption("6+")
+            self:addOption("7+")
+            self:addOption("8+")
+            self:addOption("9+")
+            self:addOption("10+")
+            self:setCurrentOption("1+")
+        CheckBox
+          id: conditionSetting4
+          width: 12
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 5
+          margin-top: 7
+          change-cursor-image: false
+          !tooltip: tr('Cast if have +1 creatures')
+          visible: false
+          @onCheckChange: modules.game_helper.toggleForceCast(self:getId():match("%d+"), self:isChecked())
+        ComboBox
+          id: priority4
+          size: 53 24
+          anchors.top: countMinCreature4.top
+          anchors.left: prev.right
+          margin-left: 14
+          font: Icon-VBold-11px
+          color: $var-text-cip-color
+          @onOptionChange: modules.game_helper.updateMagicShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+          @onSetup: |
+            self:addOption("1st")
+            self:addOption("2nd")
+            self:addOption("3rd")
+            self:addOption("4th")
+            self:addOption("5th")
+            self:addOption("6th")
+            self:addOption("7th")
+            self:setCurrentOption("1st")
+
+  VerticalSeparator
+    id: spellRuneSep
+    anchors.top: spellPanel.top
+    anchors.left: spellPanel.right
+    anchors.bottom: spellPanel.bottom
+    margin-left: -56
     margin-bottom: 6
 
   Panel
-    id: bottomBar
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    height: 22
-
-    Button
-      id: helperKeyButton
+    id: instancePanel
+    height: 52
+    anchors.top: presetsPanel.bottom
+    anchors.left: spellRuneSep.right
+    margin-top: -33
+    margin-left: 22
+    width: 230
+    visible: false
+    Label
+      id: instanceLabel
+      anchors.top: parent.top
       anchors.left: parent.left
-      anchors.bottom: parent.bottom
-      size: 104 22
-      !text: tr('Set Helper Key')
-      @onClick: onSetKey('helper')
-
-    Button
-      id: exportButton
-      anchors.left: helperKeyButton.right
-      anchors.bottom: parent.bottom
+      margin-left: 2
+      !text: tr('Stance')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+    Label
+      id: auraLabel
+      anchors.top: instanceLabel.top
+      anchors.left: instanceSlot3.left
+      !text: tr('Aura')
+      margin-left: -2
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+      visible: false
+    InstanceSlot
+      id: instanceSlot0
+      anchors.top: instanceLabel.bottom
+      anchors.left: parent.left
+      margin-top: 6
+      margin-left: 5
+      visible: false
+    InstanceSlot
+      id: instanceSlot1
+      anchors.top: prev.top
+      anchors.left: prev.right
       margin-left: 8
-      size: 70 22
-      !text: tr('Export')
-      @onClick: onExport()
-
-    Button
-      id: importButton
-      anchors.left: exportButton.right
-      anchors.bottom: parent.bottom
+      visible: false
+    InstanceSlot
+      id: instanceSlot2
+      anchors.top: prev.top
+      anchors.left: prev.right
       margin-left: 8
-      size: 70 22
-      !text: tr('Import')
-      @onClick: onImport()
+      visible: false
+    InstanceSlot
+      id: instanceSlot3
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 18
+      visible: false
+    InstanceSlot
+      id: instanceSlot4
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 8
+      visible: false
+    UIWidget
+      id: stanceWarning
+      anchors.top: instanceSlot0.top
+      anchors.left: instanceLabel.left
+      anchors.right: instanceSlot4.right
+      height: 56
+      margin-top: -5
+      background-color: #161616ff
+      border-width: 1
+      border-color: #f3aa07
+      phantom: true
+      visible: false
+      UIWidget
+        id: icon
+        size: 12 12
+        anchors.left: parent.left
+        anchors.top: parent.top
+        margin-left: 6
+        margin-top: 6
+        image-source: /images/skin/show-gui-help-grey
+        phantom: true
+      Label
+        id: text
+        anchors.left: icon.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        margin-left: 6
+        margin-right: 6
+        margin-top: 4
+        margin-bottom: 4
+        !text: tr('Disable the Shooter Helper to change the stance or aura.')
+        font: $var-cip-font
+        color: #f3aa07
+        text-align: left
+        text-wrap: true
+        text-auto-resize: false
+        phantom: true
 
-    Button
-      id: statsButton
-      anchors.right: closeButton.left
-      anchors.bottom: parent.bottom
-      margin-right: 8
-      size: 90 22
-      !text: tr('Helper Stats')
-      @onClick: onHelperStats()
-
-    Button
-      id: closeButton
+  Panel
+    id: runePanel
+    height: 106
+    anchors.top: presetsPanel.bottom
+    anchors.left: spellRuneSep.right
+    margin-top: 40
+    margin-left: 22
+    width: 200
+    Panel
+      id: firstPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
+      margin: 2 2 2 2
+      Label
+        id: runeLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        !text: tr('Rune')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+      VerticalSeparator
+        id: sep0
+        anchors.top: prev.top
+        anchors.left: prev.right
+        anchors.bottom: parent.bottom
+        margin-left: 15
+        margin-bottom: 5
+      Label
+        id: creaturesLabel
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 7
+        !text: tr('Creatures')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+      VerticalSeparator
+        id: sep1
+        anchors.top: prev.top
+        anchors.left: prev.right
+        anchors.bottom: parent.bottom
+        margin-left: 5
+        margin-bottom: 5
+      Label
+        id: priorityLabel
+        anchors.top: parent.top
+        anchors.left: sep1.right
+        margin-left: 7
+        !text: tr('Priority')
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-auto-resize: true
+      UIButton
+        id: runeShooterButton0
+        size: 34 34
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 20
+        margin-left: 2
+        image-source: /images/game/actionbar/actionbarslot
+        @onClick: modules.game_helper.updateButton(self)
+        @onMouseRelease: modules.game_helper.updateButton(self)
+      ComboBox
+        id: countMinCreature0
+        size: 50 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 19
+        margin-top: 3
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateRuneShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1+")
+          self:addOption("2+")
+          self:addOption("3+")
+          self:addOption("4+")
+          self:addOption("5+")
+          self:addOption("6+")
+          self:addOption("7+")
+          self:addOption("8+")
+          self:addOption("9+")
+          self:addOption("10+")
+          self:setCurrentOption("1+")
+      CheckBox
+        id: conditionSetting0
+        width: 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 5
+        margin-top: 7
+        change-cursor-image: false
+        !tooltip: tr('Cast if have +1 creatures')
+        visible: false
+        @onCheckChange: modules.game_helper.toggleForceRuneCast(self:getId():match("%d+"), self:isChecked())
+      ComboBox
+        id: runePriority0
+        size: 55 24
+        anchors.top: countMinCreature0.top
+        anchors.left: prev.right
+        margin-left: 17
+        font: Icon-VBold-11px
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateRuneShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1st")
+          self:addOption("2nd")
+          self:addOption("3rd")
+          self:addOption("4th")
+          self:addOption("5th")
+          self:addOption("6th")
+          self:addOption("7th")
+          self:setCurrentOption("1st")
+      UIWidget
+        size: 12 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 10
+        margin-top: 4
+        image-source: /images/skin/show-gui-help-grey
+        !tooltip: tr('Select an attack rune to be used on monsters or targets.\nIf the rune is single target, it will be used on individual enemies.\nFor area runes, the system will choose the best target\nto hit the maximum number of creatures.')
+
+      UIButton
+        id: runeShooterButton1
+        size: 34 34
+        anchors.top: runeShooterButton0.bottom
+        anchors.left: runeShooterButton0.left
+        margin-top: 10
+        image-source: /images/game/actionbar/actionbarslot
+        @onClick: modules.game_helper.updateButton(self)
+        @onMouseRelease: modules.game_helper.updateButton(self)
+      ComboBox
+        id: countMinCreature1
+        size: 50 24
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 19
+        margin-top: 3
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateRuneShooterCreatures(self:getId(), self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1+")
+          self:addOption("2+")
+          self:addOption("3+")
+          self:addOption("4+")
+          self:addOption("5+")
+          self:addOption("6+")
+          self:addOption("7+")
+          self:addOption("8+")
+          self:addOption("9+")
+          self:addOption("10+")
+          self:setCurrentOption("1+")
+      CheckBox
+        id: conditionSetting1
+        width: 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 5
+        margin-top: 7
+        change-cursor-image: false
+        !tooltip: tr('Cast if have +1 creatures')
+        visible: false
+        @onCheckChange: modules.game_helper.toggleForceRuneCast(self:getId():match("%d+"), self:isChecked())
+      ComboBox
+        id: runePriority1
+        size: 55 24
+        anchors.top: countMinCreature1.top
+        anchors.left: prev.right
+        margin-left: 17
+        font: Icon-VBold-11px
+        color: $var-text-cip-color
+        @onOptionChange: modules.game_helper.updateRuneShooterPriority(self:getId():match("%d+"), self:getCurrentOption().text:match("%d+"))
+        @onSetup: |
+          self:addOption("1st")
+          self:addOption("2nd")
+          self:addOption("3rd")
+          self:addOption("4th")
+          self:addOption("5th")
+          self:addOption("6th")
+          self:addOption("7th")
+          self:setCurrentOption("1st")
+      UIWidget
+        size: 12 12
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 10
+        margin-top: 4
+        image-source: /images/skin/show-gui-help-grey
+        !tooltip: tr('Select an attack rune to be used on monsters or targets.\nIf the rune is single target, it will be used on individual enemies.\nFor area runes, the system will choose the best target\nto hit the maximum number of creatures.')
+    Panel
+      id: blockedOverlay
+      anchors.fill: parent
+      image-source: /images/ui/ditherpattern
+      image-border: 3
+      phantom: true
+      visible: false
+  Panel
+    id: enableButtons
+    height: 97
+    anchors.top: runePanel.bottom
+    anchors.left: runePanel.left
+    anchors.right: parent.right
+    margin-top: 11
+    margin-right: 8
+    CheckBox
+      id: enableStrictOrder
+      width: 200
+      anchors.top: parent.top
+      anchors.left: parent.left
+      !text: tr('Combo in priority order')
+      margin-left: 2
+      margin-top: 7
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-offset: 13 -3
+      @onCheckChange: modules.game_helper.toggleStrictOrder(self)
+      change-cursor-image: false
+      !tooltip: tr('When enabled, the RTCaster casts only one spell per cycle,\nfollowing the priority order strictly (1st, 2nd, 3rd...).')
+      $hover !disabled:
+      color: #c0c0c0
+    CheckBox
+      id: enableHotkeyPriority
+      width: 200
+      anchors.top: enableStrictOrder.bottom
+      anchors.left: parent.left
+      !text: tr('Hotkey has priority')
+      margin-left: 2
+      margin-top: 6
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-offset: 13 -3
+      @onCheckChange: modules.game_helper.toggleHotkeyPriority(self)
+      change-cursor-image: false
+      !tooltip: tr('When enabled, the RTCaster yields right after you press a\nhotkey or actionbar, so your manual cast always goes first.')
+      $hover !disabled:
+      color: #c0c0c0
+    CheckBox
+      id: enableAutoTarget
+      width: 90
+      anchors.top: enableHotkeyPriority.bottom
+      anchors.left: parent.left
+      !text: tr('Auto Target')
+      margin-left: 2
+      margin-top: 6
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-offset: 13 -3
+      @onCheckChange: modules.game_helper.toggleAutoTarget(self)
+      change-cursor-image: false
+      $hover !disabled:
+      color: #c0c0c0
+    ComboBox
+      id: autoTargetMode
+      size: 50 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+      margin-top: -1
+      color: $var-text-cip-color
+      text-offset: -20 0
+      @onOptionChange: modules.game_helper.updateAutoTargetMode(self:getCurrentOption().text)
+      @onSetup: |
+        self:addOption("A")
+        self:addOption("B")
+        self:addOption("C")
+        self:addOption("D")
+        self:addOption("E")
+        self:addOption("F")
+        self:addOption("G")
+        self:addOption("H")
+        self:addOption("I")
+        self:setCurrentOption("A")
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10
+      margin-top: 1
+      image-source: /images/skin/show-gui-help-grey
+      !tooltip: tr('Mode A = Prioritizes the closest target\nMode B = Prioritizes the farthest target\nMode C = Prioritizes target with the lowest health\nMode D = Prioritizes target with the highest health\nMode E = Prioritizes the best target to throw runes (diamond arrows for paladins)\nMode F = Prioritizes the closest target with the lowest health\nMode G = Prioritizes the closest target with the highest health\nMode H = Prioritizes the farthest target with the lowest health\nMode I = Prioritizes the farthest target with the highest health')
+    Button
+      id: setKeyAutoTargetButton
+      size: 43 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      !text: tr('Set Key')
+      margin-left: 20
+      margin-top: -2
+      @onClick: modules.game_helper.manageHotkeys("Enable/Disable Auto Target")
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10
+      margin-top: 1
+      image-source: /images/skin/show-gui-help-grey
+      !tooltip: tr('Choose a hotkey to toggle auto target on/off.')
+    CheckBox
+      id: enableMagicShooter
+      width: 160
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      !text: tr('Enable Shooter Helper')
+      margin-left: 2
+      margin-top: 8
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-offset: 13 -3
+      @onCheckChange: modules.game_helper.toggleMagicShooter(self)
+      change-cursor-image: false
+      $hover !disabled:
+      color: #c0c0c0
+    Button
+      id: setKeyMSButton
+      size: 43 15
+      anchors.top: prev.top
+      anchors.left: prev.right
+      !text: tr('Set Key')
+      margin-left: 27
+      margin-top: -2
+      @onClick: modules.game_helper.manageHotkeys("Enable/Disable Magic Shooter")
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10
+      margin-top: 1
+      image-source: /images/skin/show-gui-help-grey
+      !tooltip: tr('Choose a hotkey to toggle RTCaster on/off.')
+    Button
+      id: setKeyDisableButton
+      height: 15
+      anchors.top: setKeyMSButton.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+      margin-left: 2
+      margin-right: 23
+      image-source: /images/ui/buttons-blue
+      !text: tr('Set Key (Target/Shooter)')
+      color: $var-text-cip-color-white
+      @onClick: modules.game_helper.manageHotkeys("Enable/Disable Target and Magic Shooter")
+    UIWidget
+      size: 12 12
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10
+      margin-top: 1
+      image-source: /images/skin/show-gui-help-grey
+      !tooltip: tr('Choose a hotkey to toggle RTCaster and Target on/off.')
+      
+NewHeadlessWindow
+  id: helperWindow
+  anchors.horizontalCenter: parent.horizontalCenter
+  size: 840 443
+  @onEscape: modules.game_helper.hide()
+  UIWidget
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
+
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 15 13 17 13
+    Panel
+      id: optionsTabBar
+      height: 36
+      image-source: /images/game/destiny_wheel/menuBg
+      image-border: 1
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+      Button
+        id: healingMenu
+        anchors.top: parent.top
+        anchors.left: parent.left
+        size: 34 34
+        margin-left: 1
+        margin-top: 1
+        image-source: /images/ui/helper
+        image-clip: 0 102 34 34
+        $hover !checked:
+          size: 34 34
+          image-clip: 0 102 34 34
+        $pressed:
+          size: 34 34
+          image-clip: 0 136 34 34
+        $checked:
+          size: 134 34
+          image-clip: 0 0 134 34
+        @onClick: modules.game_helper.loadMenu('healingMenu')
+      Button
+        id: shooterMenu
+        anchors.top: parent.top
+        anchors.left: prev.right
+        size: 34 34
+        margin-left: 1
+        margin-top: 1
+        image-source: /images/ui/helper
+        image-clip: 68 102 34 34
+        visible: true
+        enabled: true
+        $hover !checked:
+          size: 34 34
+          image-clip: 68 102 34 34
+        $pressed:
+          size: 34 34
+          image-clip: 68 136 34 34
+        $checked:
+          size: 134 34
+          image-clip: 0 68 134 34
+        @onClick: modules.game_helper.loadMenu('shooterMenu')
+
+    HelperInfoPanel
+      id: leftInfoPanel
+      anchors.top: optionsTabBar.bottom
+      anchors.left: parent.left
+      margin-top: 5
+
+    HealingPanel
+      id: healingPanel
+      anchors.top: optionsTabBar.bottom
+      anchors.left: leftInfoPanel.right
+      margin-top: 5
+      margin-left: 5
+      visible: false
+
+    ShooterPanel
+      id: shooterPanel
+      anchors.top: optionsTabBar.bottom
+      anchors.left: leftInfoPanel.right
+      margin-top: 5
+      margin-left: 5
+      visible: false
+
+    HorizontalSeparator
+      id: separator
+      anchors.bottom: next.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 14
+
+    Button
+      id: setKeyHelperButton
+      size: 85 20
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      !text: tr('Set Helper Key')
+      @onClick: modules.game_helper.manageHotkeys("Enable/Disable Helper")
+
+    Button
+      id: exportCodeButton
+      size: 60 20
+      anchors.bottom: parent.bottom
+      anchors.left: prev.right
+      margin-left: 6
+      !text: tr('Export')
+      !tooltip: tr('Copy a shareable code of this preset (spells, runes, stance,\naura, potions and healing) to the clipboard.')
+      @onClick: modules.game_helper.exportShooterCode()
+
+    Button
+      id: importCodeButton
+      size: 60 20
+      anchors.bottom: parent.bottom
+      anchors.left: prev.right
+      margin-left: 6
+      !text: tr('Import')
+      !tooltip: tr('Enter a preset name and paste an RTC- code to import it.\nYou choose what to apply (combat and/or potions/healing).')
+      @onClick: modules.game_helper.openImportShooterCodeWindow()
+
+    Label
+      id: shareStatusLabel
+      anchors.verticalCenter: importCodeButton.verticalCenter
+      anchors.left: importCodeButton.right
+      margin-left: 8
+      !text: tr('')
+      font: $var-cip-font
+      color: $var-text-cip-color-green
+      text-auto-resize: true
+      visible: false
+
+    Button
+      id: close
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Close')
+      size: 43 20
+      @onClick: modules.game_helper.hide()
+
+    Button
+      id: tracker
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 5
+      !text: tr('Helper Stats')
+      size: 73 20
+      @onClick: modules.game_helper.toggleHelperTracker()
+
+ImportPresetWindow < NewHeadlessWindow
+  id: window
+  size: 320 324
+  anchors.horizontalCenter: parent.horizontalCenter
+  @onEscape: self:destroy()
+  UIWidget
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 22 16 14 16
+    Label
+      id: titleLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Import RTCaster code')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-align: center
+      text-auto-resize: true
+
+    Label
+      id: nameLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+      !text: tr('Preset name:')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+
+    TextEdit
+      id: presetName
+      size: 288 20
+      focusable: true
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      padding-top: 3
+      padding-left: 5
+      margin-top: 4
+      max-length: 7
+
+    Label
+      id: codeLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+      !text: tr('RTC- code:')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+
+    MultilineTextEdit
+      id: presetCode
+      size: 288 80
+      focusable: true
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      padding-top: 5
+      padding-left: 5
+      padding-right: 15
+      margin-top: 4
+      text-wrap: true
+      vertical-scrollbar: presetCodeScroll
+
+    VerticalScrollBar
+      id: presetCodeScroll
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.right: prev.right
+      margin-right: 1
+      margin-top: 1
+      margin-bottom: 1
+      step: 16
+      pixels-scroll: true
+
+    Label
+      id: introLabel
+      anchors.top: presetCode.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+      !text: tr('Choose what to import from the code:')
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+
+    CheckBox
+      id: importCombat
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+      margin-left: 4
+      !text: tr('Combat (spells, runes, stance, aura)')
+      checked: true
+      font: $var-cip-font
+      color: $var-text-cip-color
+
+    CheckBox
+      id: importGlobals
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      margin-left: 4
+      !text: tr('Potions, healing, training and haste')
+      font: $var-cip-font
+      color: $var-text-cip-color
+
+    Label
+      id: vocWarning
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+      margin-left: 4
+      !text: tr('')
+      font: $var-cip-font
+      color: $var-text-cip-store-red
+      text-auto-resize: true
+      text-wrap: true
+      visible: false
+
+    HorizontalSeparator
+      id: separator
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: confirmButton.top
+      margin-bottom: 14
+
+    Button
+      id: pasteButton
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      !text: tr('Paste')
+      !tooltip: tr('Paste the code from your clipboard into the code field.')
       size: 60 22
-      text: Close
-      @onClick: toggle()
+
+    Button
+      id: cancelButton
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Cancel')
+      size: 60 22
+
+    Button
+      id: confirmButton
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 5
+      !text: tr('Import')
+      image-source: /images/ui/buttons-blue
+      size: 60 22

@@ -1,9 +1,9 @@
 Module
   name: game_helper
-  description: Helper window - auto healing, mana training and support tools
-  author: TibiaServer
+  description: RTC Helper
+  author: R!ck && ZLukSrT#8740 && Christianlb && worthdavi bjos
   sandboxed: true
-  scripts: [ game_helper ]
+  scripts: [ spellareas, compat, game_helper ]
   autoload: true
   dependencies: [ game_interface, game_mainpanel ]
   @onLoad: init()
