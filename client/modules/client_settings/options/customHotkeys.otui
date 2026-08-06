@@ -278,6 +278,7 @@ HotkeysWindow < Panel
     margin-left: 6
     margin-right: 29
     max-length: 35
+    @onTextChange: modules.client_settings.onSearchHotkey(self, 'customHotkeys')
 
   Button
     id: clearSearchButton
@@ -292,7 +293,7 @@ HotkeysWindow < Panel
       image-clip: 0 0 20 20
     $pressed:
       image-clip: 0 20 20 20
-    @onClick: clearSearch()
+    @onClick: clearSearch('customHotkeys')
 
   Panel
     size: 505 298
@@ -399,3 +400,4 @@ HotkeysWindow < Panel
     anchors.left: parent.left
     margin-bottom: 4
     margin-left: 4
+    @onClick: modules.client_settings.CustomHotkeys.newAction()

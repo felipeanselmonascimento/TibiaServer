@@ -123,6 +123,8 @@ local function showWindow(id)
 
     if id == "generalHotkeys" then
         Hotkeys.setup()
+    elseif id == "customHotkeys" then
+        CustomHotkeys.setup()
     end
 
     RollbackConfig:registerWindow(id)
@@ -389,11 +391,25 @@ function onRenameProfile() Hotkeys.renameProfile() end
 function onRemoveProfile() Hotkeys.removeProfile() end
 function onChatOnCheck() Hotkeys.setChatMode(true) end
 function onChatOffCheck() Hotkeys.setChatMode(false) end
-function onSearchHotkey(widget) Hotkeys.onSearch(widget) end
-function clearSearch() Hotkeys.clearSearch() end
+-- a mesma busca serve as duas abas; o segundo parametro diz qual e'
+function onSearchHotkey(widget, tab)
+    if tab == "customHotkeys" then
+        CustomHotkeys.onSearch(widget)
+    else
+        Hotkeys.onSearch(widget)
+    end
+end
+
+function clearSearch(tab)
+    if tab == "customHotkeys" then
+        CustomHotkeys.clearSearch()
+    else
+        Hotkeys.clearSearch()
+    end
+end
+function resetHotkey() CustomHotkeys.reset() end
 onTextChange = pending("onTextChange")
 onCFocusChange = pending("onCFocusChange")
-resetHotkey = pending("resetHotkey")
 resetAction = pending("resetAction")
 
 -- control buttons
