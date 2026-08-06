@@ -531,8 +531,20 @@ function onTradeWith(clickedWidget, mousePosition)
     end
 end
 
+-- moedas sao 'multiuse' no appearances do 15.25 (o Canary exige use-with nelas), mas o
+-- use so converte a propria pilha (change_gold.lua do servidor ignora o alvo) — entrar
+-- em modo mira nao faz sentido: usa direto na pilha, sem crosshair
+local coinIds = { [3031] = true, [3035] = true, [3043] = true }
+local function isCoin(thing)
+    return thing and thing:isItem() and coinIds[thing:getId()] == true
+end
+
 function startUseWith(thing)
     if not thing then
+        return
+    end
+    if isCoin(thing) then
+        g_game.useWith(thing, thing)
         return
     end
     if g_ui.isMouseGrabbed() then
@@ -676,7 +688,8 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
             end
         else
             if useThing:isMultiUse() then
-                menu:addOption(tr('Use with ...'), function()
+                -- moeda converte direto (sem mira) — o rotulo "com ..." mentiria
+                menu:addOption(tr(isCoin(useThing) and 'Use' or 'Use with ...'), function()
                     startUseWith(useThing)
                 end, shortcut)
             else
