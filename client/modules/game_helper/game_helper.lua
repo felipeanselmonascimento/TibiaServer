@@ -4767,7 +4767,7 @@ function checkAutoHaste()
 
 	local var_203_2 = g_clock.millis()
 
-	if var_203_2 < var_0_83 + var_203_1.duration then
+	if var_203_2 < var_0_83 + (var_203_1.duration or hasteSpellDurations[var_203_1.id] or 30000) then
 		return
 	end
 

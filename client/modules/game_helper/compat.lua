@@ -73,6 +73,31 @@ end
 Spells.getImageClipNormal = Spells.getImageClipNormal or Spells.getImageClip
 SpelllistSettings.Default.iconsFolder = SpelllistSettings.Default.iconsFolder or SpelllistSettings.Default.iconFile
 
+-- No RubinOT SpellInfo id == clientId; aqui divergem (ex.: Haste id 6, clientId 100 —
+-- e clientId 6 e o Intense Healing!). O modulo sempre guarda o .id, entao a busca
+-- "por clientId" do port precisa resolver por .id primeiro (sombra so neste modulo).
+local realSpells = Spells
+
+Spells = setmetatable({
+    getSpellByClientId = function(spellId)
+        spellId = tonumber(spellId)
+
+        if not spellId then
+            return nil
+        end
+
+        return realSpells.getSpellDataById(spellId) or realSpells.getSpellByClientId(spellId)
+    end
+}, { __index = realSpells })
+
+-- duracao dos hastes (campo 'duration' do SpellInfo deles; o nosso nao tem)
+hasteSpellDurations = {
+    [6] = 33000, -- Haste (utani hur)
+    [39] = 22000, -- Strong Haste (utani gran hur)
+    [131] = 5000, -- Charge (utani tempo hur)
+    [134] = 10000 -- Swift Foot (utamo tempo san)
+}
+
 -- isInPz/isInProtectionZone do client deles: aqui o estado de PZ vem do bitmask de states
 if not Player.isInProtectionZone then
     function Player:isInProtectionZone()
