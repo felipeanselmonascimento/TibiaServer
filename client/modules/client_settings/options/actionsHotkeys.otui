@@ -277,6 +277,11 @@ HotkeysWindow < Panel
       anchors.bottom: parent.bottom
       keep-scroll-range: true
       vertical-scrollbar: hotkeyListScrollBar
+      // visual do TextList base do RubinOT (o nosso pinta #636363 por padrao)
+      image-source: /images/ui/scrollarea
+      image-border: 1
+      background-color: alpha
+      border-width: 0
     VerticalScrollBar
       id: hotkeyListScrollBar
       anchors.top: parent.top

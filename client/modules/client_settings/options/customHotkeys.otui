@@ -311,6 +311,11 @@ HotkeysWindow < Panel
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       vertical-scrollbar: hotkeyListScrollBar
+      // visual do TextList base do RubinOT (o nosso pinta #636363 por padrao)
+      image-source: /images/ui/scrollarea
+      image-border: 1
+      background-color: alpha
+      border-width: 0
       @onSetup: |
         g_keyboard.bindKeyPress('Up', function() self:focusPreviousChild(KeyboardFocusReason) self:ensureChildVisible(self:getFocusedChild()) end, self)
         g_keyboard.bindKeyPress('Down', function() self:focusNextChild(KeyboardFocusReason) self:ensureChildVisible(self:getFocusedChild()) end, self)

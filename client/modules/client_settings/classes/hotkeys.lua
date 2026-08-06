@@ -9,7 +9,22 @@
 
 Hotkeys = Hotkeys or {}
 
-local ROW_STYLE = "HotkeyDescriptionPanel"
+-- HotkeysLabel (options/actionsHotkeys.otui) e' a linha DESTA lista: focavel, com os
+-- rotulos phantom para o clique chegar nela. O HotkeyDescriptionPanel, que estava aqui,
+-- e' a linha da aba Custom -- fundo #353535 chapado, sem foco e com o texto indentado.
+local ROW_STYLE = "HotkeysLabel"
+
+-- zebra e selecao da lista, iguais as' do RubinOT
+local ROW_EVEN = "#414141"
+local ROW_ODD = "#484848"
+local ROW_SELECTED = "#585858"
+
+-- a categoria sai em branco e a acao em cinza, na mesma label
+local CATEGORY_COLOR = "#f7f7f7"
+local ACTION_COLOR = "#c0c0c0"
+local ACTION_MAX_CHARS = 29
+
+local focusedRow = nil
 
 -- pendingKeys[perfil][jsonName] = { primary = "...", secondary = "..." }
 local pendingKeys = {}
@@ -120,6 +135,26 @@ local function matchesSearch(category, action, keys)
         or (keys.secondary or ""):lower():find(needle, 1, true) ~= nil
 end
 
+-- So' a linha selecionada fica clara e mostra os lapis. No RubinOT isto e' o
+-- onHKFocusChange, pendurado no onChildFocusChange da lista.
+local function focusRow(row)
+    if focusedRow and not focusedRow:isDestroyed() then
+        focusedRow.firstKey.actionEdit:setVisible(false)
+        focusedRow.secondKey.actionEdit:setVisible(false)
+        focusedRow:setBackgroundColor(focusedRow.rowColor)
+    end
+
+    focusedRow = row
+
+    if not row then
+        return
+    end
+
+    row:setBackgroundColor(ROW_SELECTED)
+    row.firstKey.actionEdit:setVisible(true)
+    row.secondKey.actionEdit:setVisible(true)
+end
+
 function Hotkeys.configureGeneralHotkeys()
     local window = GameOptions:getLoadedWindow("generalHotkeys")
     if not window then
@@ -131,7 +166,16 @@ function Hotkeys.configureGeneralHotkeys()
         return
     end
 
+    -- connect e' de proposito: atribuir onChildFocusChange na instancia esconderia o
+    -- metodo do UIScrollArea, que e' quem rola a lista ate' a linha focada. A lista
+    -- sobrevive aos rebuilds (so' os filhos morrem), entao liga-se uma vez so'.
+    if not list.rowFocusConnected then
+        list.rowFocusConnected = true
+        connect(list, { onChildFocusChange = function(_, child) focusRow(child) end })
+    end
+
     list:destroyChildren()
+    focusedRow = nil
 
     -- ordena por categoria e depois por acao, para a lista nao dancar entre aberturas
     local rows = {}
@@ -150,29 +194,34 @@ function Hotkeys.configureGeneralHotkeys()
         return a.action < b.action
     end)
 
+    local index = 0
+
     for _, row in ipairs(rows) do
         local keys = keysOf(row.jsonName)
 
         if matchesSearch(row.category, row.action, keys) then
+            index = index + 1
+
             local widget = g_ui.createWidget(ROW_STYLE, list)
-            widget.category = row.category
-            widget.action = row.action
+            -- nomes proprios: 'action' colidiria com o rotulo de mesmo id do estilo
+            widget.hotkeyCategory = row.category
+            widget.hotkeyAction = row.action
             widget.jsonName = row.jsonName
 
-            local label = widget:getChildById("action")
-            label:getChildById("action"):setText(string.format("%s: %s", row.category, row.action))
-            label:getChildById("item"):setVisible(false)
+            widget.rowColor = index % 2 == 0 and ROW_EVEN or ROW_ODD
+            widget:setBackgroundColor(widget.rowColor)
 
-            widget:getChildById("firstKey"):setText(keys.primary)
-            widget:getChildById("secondKey"):setText(keys.secondary)
+            widget.action:setColoredText(string.format("{%s: , %s}{%s, %s}",
+                row.category, CATEGORY_COLOR, short_text(row.action, ACTION_MAX_CHARS), ACTION_COLOR))
 
-            widget:getChildById("firstKey").actionEdit:setVisible(true)
-            widget:getChildById("firstKey").actionEdit.onClick = function()
+            widget.firstKey:setText(keys.primary)
+            widget.secondKey:setText(keys.secondary)
+
+            -- os lapis nascem escondidos no estilo: quem os mostra e' o focusRow
+            widget.firstKey.actionEdit.onClick = function()
                 Hotkeys.editKey(widget, "primary")
             end
-
-            widget:getChildById("secondKey").actionEdit:setVisible(true)
-            widget:getChildById("secondKey").actionEdit.onClick = function()
+            widget.secondKey.actionEdit.onClick = function()
                 Hotkeys.editKey(widget, "secondary")
             end
         end
@@ -237,10 +286,15 @@ function Hotkeys.editKey(row, field)
     local current = field == "primary" and keys.primary or keys.secondary
 
     keyEditWindow = g_ui.createWidget("KeyEditWindow", rootWidget)
-    keyEditWindow.target = { category = row.category, action = row.action, jsonName = row.jsonName, field = field }
+    keyEditWindow.target = {
+        category = row.hotkeyCategory,
+        action = row.hotkeyAction,
+        jsonName = row.jsonName,
+        field = field
+    }
 
     keyEditWindow:setText(tr("Edit %s Key for '%s: %s'",
-        field == "primary" and tr("Primary") or tr("Secondary"), row.category, row.action))
+        field == "primary" and tr("Primary") or tr("Secondary"), row.hotkeyCategory, row.hotkeyAction))
     keyEditWindow.mode:setText(tr("Mode: %s", chatKey() == "chatOn" and tr("Chat On") or tr("Chat Off")))
     keyEditWindow.keyCombo:setText(current)
     keyEditWindow.info:setText(tr("Press the key combination you want to use, then click Ok. Click Clear to remove it."))

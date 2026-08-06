@@ -237,6 +237,12 @@ HotkeysWindow < Panel
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       vertical-scrollbar: hotkeyListScrollBar
+      // visual do TextList base do RubinOT: o nosso pinta #636363 e nao tem
+      // image-border, e esse cinza aparecia atras/abaixo das linhas
+      image-source: /images/ui/scrollarea
+      image-border: 1
+      background-color: alpha
+      border-width: 0
     VerticalScrollBar
       id: hotkeyListScrollBar
       anchors.top: parent.top
