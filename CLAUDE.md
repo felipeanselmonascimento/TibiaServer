@@ -14,7 +14,8 @@ Os diretórios foram importados de clones dos projetos originais em 2026-08-02 e
 - client: mehah/otclient @ `9bfac7719fd5cd2d8a2cddf2ea6219e908e129f9`
 - server: opentibiabr/canary @ `f7ae4d17ed1eb58621a9bed3e0a7d912b9eb9c32` (release 3.6.1, client 15.25)
 
-Para trazer updates do upstream no futuro, aplicar diffs a partir desses commits.
+**Os forks são definitivos: não se puxa mais nada dos upstreams.** Os commits acima ficam só como
+registro de origem; toda mudança daqui pra frente sai deste repo.
 
 Cada pasta tem seu `AGENTS.md` com políticas herdadas do upstream (estilo de commit, build, PCH) — as regras de
 branch/push dos upstreams não se aplicam mais; o remoto é só o TibiaServer.
