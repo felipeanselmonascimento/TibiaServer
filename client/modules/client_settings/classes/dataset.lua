@@ -33,6 +33,18 @@ local function dead(value)
     return { value = value, unsupported = true }
 end
 
+-- 'To Rotate Your Character Hold': o walk.lua reamarra as setas com os modificadores
+-- marcados. Espera um tick porque o GameOptions so' grava o valor DEPOIS do apply --
+-- rebindar aqui dentro leria a caixinha antiga.
+local function applyTurnHold()
+    addEvent(function()
+        if modules.game_walk then
+            modules.game_walk.rebindTurnKeys()
+        end
+    end)
+    return true
+end
+
 local function soundChannel(channel, fn)
     if not g_sounds then
         return true
@@ -109,6 +121,13 @@ return {
             GameOptions:updateWidget("classicControl", classic)
             GameOptions:updateWidget("smartLeftClick", smart)
             return true
+        end,
+        -- o combo de loot acompanha o preset (so' o classic o usa)
+        updateWidget = function(widget, value)
+            widget:setCurrentOptionByData(value, true)
+            if modules.client_settings then
+                modules.client_settings.updateLootControlState(widget:getParent(), value)
+            end
         end
     },
     lootControlMode = { value = 0 },
@@ -116,7 +135,13 @@ return {
     smartWalk = { value = false },
     autoChaseOverride = { value = true },
     talkOnRightClick = { value = false },
+    -- arrastar pilha: 'Move stacks directly' e' a chave antiga (move tudo sem
+    -- perguntar, ficou sem controle na janela nova); a caixinha da aba Controls e'
+    -- a de baixo -- ligada, Ctrl+arrastar leva a pilha inteira em vez de abrir o
+    -- "quantas?". O nome da chave e' novo de proposito: o ctrlDragCheckBox ja' foi
+    -- gravado como false no config.otml de quem jogou com ele inerte.
     moveStack = { value = false },
+    ctrlDragCompleteStacks = { value = true },
     walkTurnDelay = { value = 100 },
     walkTeleportDelay = { value = 50 },
     walkStairsDelay = { value = 50 },
@@ -133,11 +158,10 @@ return {
     containerMoveToManagedContainerRecursive = dead(false),
     containerMoveToManagedContainerRecursiveWarning = dead(false),
     containerMoveToManagedContainerRecursiveShowWarningAgain = dead(false),
-    -- as teclas modificadoras de giro sao do sistema de walking deles
-    ctrlCheckBox = dead(true),
-    altCheckBox = dead(false),
-    shiftCheckBox = dead(false),
-    ctrlDragCheckBox = dead(false),
+    -- modificadores que giram o personagem com as setas (mais de um pode valer)
+    turnHoldCtrl = { value = true, apply = applyTurnHold },
+    turnHoldShift = { value = false, apply = applyTurnHold },
+    turnHoldAlt = { value = false, apply = applyTurnHold },
     wsadWalking = dead(false),
 
     --------------------------------------------------------------------------

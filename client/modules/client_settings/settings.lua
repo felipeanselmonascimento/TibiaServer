@@ -92,6 +92,20 @@ function toggleOption(key)
     setOption(key, not getOption(key))
 end
 
+-- O combo de loot da aba Controls so' vale no Classic Controls: o game_interface
+-- so' consulta lootControlMode dentro daquele ramo. Chamado pelo combo do preset
+-- (troca na mao) e pelo updateWidget de mouseControlMode (Apply/Cancel/Reset).
+function updateLootControlState(parent, mode)
+    if not parent then
+        return
+    end
+
+    local combo = parent:recursiveGetChildById("lootControlMode")
+    if combo then
+        combo:setEnabled(mode == 1)
+    end
+end
+
 --------------------------------------------------------------------------------
 -- navegacao
 --------------------------------------------------------------------------------

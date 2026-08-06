@@ -1103,24 +1103,18 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
                     end
                 end
 
-                -- Standard handling for other usable items
-                -- For containers (including corpses), only execute quicklooting with Smart Left-Click
-                -- Exception: If container has a parent container, open it instead of quicklooting
+                -- Corpo ou container: o esquerdo sozinho ABRE. Neste preset o esquerdo e'
+                -- o "use target" do tooltip, e o quick loot e' o Alt+esquerdo (ramo la' no
+                -- fim da cadeia) -- antes o esquerdo lootava e o Alt nao existia, o que
+                -- deixava as duas linhas do tooltip erradas de uma vez so'.
                 if useThing:isContainer() or useThing:isLyingCorpse() then
                     -- Prioritize containers/corpses even if there are creatures on the same tile
                     if useThing:getParentContainer() then
-                        -- For containers inside other containers, we want to open them, not quickloot
                         g_game.open(useThing, useThing:getParentContainer())
-                        return true
-                    elseif useThing:isPickupable() then
-                        -- For pickupable containers like quivers, backpacks, etc., open them instead of quicklooting
+                    else
                         g_game.open(useThing)
-                        return true
-                    elseif g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
-                        -- For containers in the world (not inside another container), quickloot
-                        g_game.sendQuickLoot(1, useThing)
-                        return true
                     end
+                    return true
                 elseif useThing:isMultiUse() then
                     startUseWith(useThing)
                     return true
@@ -1181,9 +1175,35 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
         if keyboardModifiers == KeyboardNoModifier and mouseButton == MouseRightButton then
             createThingMenu(menuPosition, lookThing, useThing, creatureThing)
             return true
+        -- Regular Controls: "quick looting: Shift + right-click on corpse". Vem antes do
+        -- Shift do olhar, que e' o mesmo modificador -- so' que o do loot pede o botao
+        -- direito e um corpo/container no chao. Sem quickloot no servidor a condicao
+        -- inteira falha e o clique cai no olhar de sempre.
+        elseif not smartLeftClick and mouseButton == MouseRightButton and
+            keyboardModifiers == KeyboardShiftModifier and
+            useThing and (useThing:isContainer() or useThing:isLyingCorpse()) and
+            not useThing:getParentContainer() and
+            g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+            g_game.sendQuickLoot(1, useThing)
+            return true
         elseif lookThing and keyboardModifiers == KeyboardShiftModifier and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.look(lookThing)
+            return true
+        -- Regular Controls: Ctrl+clique e' "use/attack target" -- criatura sob o cursor
+        -- ataca, e so' o que sobra vai pro use do ramo abaixo. Sem este ramo o Ctrl caia
+        -- sempre no use e, como getTopUseThing pula criaturas, o que ia' pro servidor era
+        -- o chao do tile: clicar no monstro nao fazia nada.
+        elseif not smartLeftClick and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
+            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) and
+            attackCreature and attackCreature ~= g_game.getLocalPlayer() and not attackCreature:isNpc() then
+            g_game.attack(attackCreature)
+            return true
+        elseif not smartLeftClick and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
+            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) and
+            creatureThing and creatureThing ~= g_game.getLocalPlayer() and not creatureThing:isNpc() and
+            autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
+            g_game.attack(creatureThing)
             return true
         elseif useThing and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
@@ -1227,6 +1247,15 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
         elseif creatureThing and not creatureThing:isNpc() and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.attack(creatureThing)
+            return true
+        -- Left Smart-Click: "quick looting: Alt + left-click on corpse". Fica depois dos
+        -- ramos de ataque do Alt de proposito: com um monstro em cima do corpo, atacar
+        -- ganha do loot.
+        elseif smartLeftClick and mouseButton == MouseLeftButton and g_keyboard.isAltPressed() and
+            useThing and (useThing:isContainer() or useThing:isLyingCorpse()) and
+            not useThing:getParentContainer() and
+            g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+            g_game.sendQuickLoot(1, useThing)
             return true
         end
 
@@ -1639,7 +1668,16 @@ function moveStackableItem(item, toPos)
     if g_keyboard.isShiftPressed() then
         g_game.move(item, toPos, 1)
         return
-    elseif g_keyboard.isCtrlPressed() ~= modules.client_options.getOption('moveStack') then
+    end
+
+    -- 'Move stacks directly' (chave antiga, sem controle na janela nova) move a pilha
+    -- toda sem perguntar nada. Fora dela quem decide e' a caixinha 'Press CTRL to Drag
+    -- Complete Stacks': ligada, Ctrl+arrastar leva a pilha inteira; desligada, o Ctrl
+    -- nao muda nada e o "quantas?" aparece sempre.
+    local moveWholeStack = modules.client_options.getOption('moveStack') or
+        (g_keyboard.isCtrlPressed() and modules.client_options.getOption('ctrlDragCompleteStacks'))
+
+    if moveWholeStack then
         g_game.move(item, toPos, item:getCount())
         return
     end

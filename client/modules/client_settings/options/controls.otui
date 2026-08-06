@@ -45,8 +45,12 @@ ControlsWindow < Panel
     margin-left: 6
     color: $var-text-cip-color
     text-auto-resize: true
+  // O id do widget e' a chave da opcao: aqui ela e' mouseControlMode (0 regular,
+  // 1 classic, 2 smart-click), NAO o classicControl -- esse e' booleano e derivado.
+  // O data de cada opcao e' o valor da chave; sem ele o combo mandaria o indice da
+  // lista e o updateWidget nunca conseguiria devolver o valor gravado pra ca'.
   ComboBox
-    id: classicControl
+    id: mouseControlMode
     size: 150 20
     anchors.top: prev.top
     anchors.left: prev.right
@@ -54,30 +58,31 @@ ControlsWindow < Panel
     margin-top: -5
     color: $var-text-cip-color
     @onSetup: |
-      self:addOption("Classic Controls")
-      self:addOption("Regular Controls")
-      self:addOption("Left Smart-Click")
-      self:setCurrentOption("Classic Controls")
-      local value = modules.client_settings.getOption("classicControl")
-      if not value then
-        self:setCurrentOption("Regular Controls")
-      end
-    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self.currentIndex)
+      self:addOption(tr('Classic Controls'), 1)
+      self:addOption(tr('Regular Controls'), 0)
+      self:addOption(tr('Left Smart-Click'), 2)
+      self:setCurrentOptionByData(modules.client_settings.getOption('mouseControlMode') or 0, true)
+    @onOptionChange: |
+      local mode = self:getCurrentOption().data
+      modules.client_settings.setTempOption(self:getId(), mode)
+      modules.client_settings.updateLootControlState(self:getParent(), mode)
 
+  // So' o Classic Controls usa este combo (o game_interface so' le lootControlMode
+  // naquele ramo); nos outros dois presets ele fica desligado, como no oficial.
   ComboBox
-    id: lootControl
+    id: lootControlMode
     size: 150 20
     anchors.top: prev.top
     anchors.left: prev.right
     margin-left: 6
-    !text: tr('Loot: Right')
     color: $var-text-cip-color
     @onSetup: |
-      self:addOption('Loot: Right')
-      self:addOption('Loot: SHIFT+Right')
-      self:addOption('Loot: Left')
-      self:setCurrentIndex(1)
-    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self.currentIndex)
+      self:addOption(tr('Loot: Right'), 0)
+      self:addOption(tr('Loot: SHIFT+Right'), 1)
+      self:addOption(tr('Loot: Left'), 2)
+      self:setCurrentOptionByData(modules.client_settings.getOption('lootControlMode') or 0, true)
+      self:setEnabled(modules.client_settings.getOption('mouseControlMode') == 1)
+    @onOptionChange: modules.client_settings.setTempOption(self:getId(), self:getCurrentOption().data)
   UIWidget
     size: 12 12
     anchors.top: prev.top

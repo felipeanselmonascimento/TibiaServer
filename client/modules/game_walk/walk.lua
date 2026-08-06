@@ -22,12 +22,22 @@ local keys = {
     { "Numpad7", NorthWest },
 }
 
-local turnKeys = {
-    { "Control+Up",    North },
-    { "Control+Right", East },
-    { "Control+Down",  South },
-    { "Control+Left",  West },
+local turnDirs = {
+    { "Up",    North },
+    { "Right", East },
+    { "Down",  South },
+    { "Left",  West },
 }
+
+-- 'To Rotate Your Character Hold' da aba Controls: cada caixinha liga um modificador,
+-- e mais de um pode valer ao mesmo tempo. Antes so' o Ctrl existia, chumbado aqui.
+local turnModifiers = {
+    { option = "turnHoldCtrl",  prefix = "Ctrl+" },
+    { option = "turnHoldShift", prefix = "Shift+" },
+    { option = "turnHoldAlt",   prefix = "Alt+" },
+}
+
+local boundTurnKeys = {}
 
 WalkController = Controller:new()
 
@@ -72,6 +82,31 @@ local function canChangeFloor(pos, deltaZ)
     return fromTile and fromTile:hasElevation(3) and toTile:isWalkable()
 end
 
+--- Opcao 'Always turn towards the direction of movement': o passo foi barrado (parede,
+--- borda do mapa), e em vez de engolir a tecla o personagem pelo menos vira pra la'.
+--- So' as quatro cardeais -- Game::turn nao tem diagonal no protocolo, e criatura so'
+--- olha para quatro lados mesmo.
+local cardinalDirs = { [North] = true, [East] = true, [South] = true, [West] = true }
+
+local function turnTowardsBlocked(player, dir)
+    if not cardinalDirs[dir] or player:getDirection() == dir then
+        return
+    end
+
+    if not modules.client_options.getOption('alwaysTurnTowardsMoveDirection') then
+        return
+    end
+
+    -- a tecla de andar tem auto-repeat: sem isto, cada repeticao ate' o servidor
+    -- confirmar a direcao vira um pacote de turn
+    if lastTurn + 50 >= g_clock.millis() then
+        return
+    end
+
+    g_game.turn(dir)
+    lastTurn = g_clock.millis()
+end
+
 --- Makes the player walk in the given direction.
 local function walk(dir)
     local player = g_game.getLocalPlayer()
@@ -113,6 +148,7 @@ local function walk(dir)
         local toTile = g_map.getTile(toPos)
         if not toTile or not toTile:isWalkable() then
             if not canChangeFloor(toPos, 1) and not canChangeFloor(toPos, -1) then
+                turnTowardsBlocked(player, dir)
                 return false
             end
         else
@@ -201,17 +237,42 @@ local function turn(dir, repeated)
     end
 end
 
+--- Reamarra as teclas de girar segundo as caixinhas marcadas. Global de proposito:
+--- o apply das opcoes (client_settings) chama isto quando alguma delas muda.
+function rebindTurnKeys()
+    if not modules.game_interface or not modules.game_interface.getRootPanel() then
+        return
+    end
+
+    for _, key in ipairs(boundTurnKeys) do
+        unbindTurnKey(key)
+    end
+    boundTurnKeys = {}
+
+    for _, modifier in ipairs(turnModifiers) do
+        if modules.client_options.getOption(modifier.option) then
+            for _, dirKey in ipairs(turnDirs) do
+                local key = modifier.prefix .. dirKey[1]
+                bindTurnKey(key, dirKey[2])
+                table.insert(boundTurnKeys, key)
+            end
+        end
+    end
+end
+
 --- Binds movement keys to their respective directions.
 local function bindKeys()
     modules.game_interface.getRootPanel():setAutoRepeatDelay(200)
 
     for _, keyDir in ipairs(keys) do bindWalkKey(keyDir[1], keyDir[2]) end
-    for _, keyDir in ipairs(turnKeys) do bindTurnKey(keyDir[1], keyDir[2]) end
+    rebindTurnKeys()
 end
 
 local function unbindKeys()
     for _, keyDir in ipairs(keys) do unbindWalkKey(keyDir[1]) end
-    for _, keyDir in ipairs(turnKeys) do unbindTurnKey(keyDir[1]) end
+
+    for _, key in ipairs(boundTurnKeys) do unbindTurnKey(key) end
+    boundTurnKeys = {}
 end
 
 --- Handles player teleportation events.
