@@ -2563,7 +2563,9 @@ function assignSpell(arg_92_0)
 				var_0_2.contentPanel.paramText:setText("up|down")
 			end
 
-			var_0_2.contentPanel.spellList:ensureChildVisible(arg_96_0)
+			-- arg_96_0 e o proprio radiogroup (self do sinal), nao a magia: passa-lo aqui
+			-- faz a lista rolar pro topo a cada selecao
+			var_0_2.contentPanel.spellList:ensureChildVisible(arg_96_1)
 			var_92_3(arg_96_1.spellData)
 		end
 	end
@@ -2782,7 +2784,8 @@ function assignMultiActionSpell(arg_102_0, arg_102_1)
 				var_0_2.contentPanel.paramText:setText("up|down")
 			end
 
-			var_0_2.contentPanel.spellList:ensureChildVisible(arg_106_0)
+			-- idem: a magia selecionada e arg_106_1, nao o radiogroup
+			var_0_2.contentPanel.spellList:ensureChildVisible(arg_106_1)
 			var_102_3(arg_106_1.spellData)
 		end
 	end
@@ -3559,7 +3562,8 @@ function assignPassive(arg_160_0)
 		if arg_162_1 then
 			var_0_2.contentPanel.preview:setText(arg_162_1:getText())
 			var_0_2.contentPanel.preview.image:setImageSource(arg_162_1.source)
-			var_0_2.contentPanel.passiveList:ensureChildVisible(arg_162_0)
+			-- idem: a passiva selecionada e arg_162_1, nao o radiogroup
+			var_0_2.contentPanel.passiveList:ensureChildVisible(arg_162_1)
 		end
 	end
 
