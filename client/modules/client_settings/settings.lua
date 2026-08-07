@@ -141,6 +141,18 @@ local function showWindow(id)
         ActionHotkey.setup()
     elseif id == "customHotkeys" then
         CustomHotkeys.setup()
+    elseif id == "controlButtons" then
+        -- o motor esta' no game_mainpanel; ele preenche as duas listas desta aba
+        if modules.game_mainpanel and modules.game_mainpanel.initControlButtons then
+            modules.game_mainpanel.initControlButtons()
+        end
+    elseif id == "hud" then
+        -- a lista de condicoes e' montada pelo ConditionsHUD (game_healthcircle);
+        -- no boot ele tenta com retry, mas se a aba abre antes de tudo carregar a
+        -- lista fica vazia -- remontar aqui e' o que garante que ela sempre aparece
+        if ConditionsHUD and ConditionsHUD.setupHudList then
+            ConditionsHUD.setupHudList()
+        end
     end
 
     RollbackConfig:registerWindow(id)
@@ -382,7 +394,14 @@ function resetHud() resetWindow("hud") end
 function resetConsole() resetWindow("console") end
 function resetGameWindow() resetWindow("gameWindow") end
 function resetActionBars() resetWindow("actionsBars") end
-function resetControl() resetWindow("controlButtons") end
+-- a disposicao dos botoes nao e' opcao do dataset (mora no g_settings), entao o
+-- resetWindow generico nao a alcanca: quem devolve ao padrao e' o game_mainpanel
+function resetControl()
+    resetWindow("controlButtons")
+    if modules.game_mainpanel and modules.game_mainpanel.resetButtonConfig then
+        modules.game_mainpanel.resetButtonConfig()
+    end
+end
 function resetGraphics() resetWindow("graphics") end
 function resetEffects() resetWindow("effects") end
 function resetGameplay() resetWindow("gameplay") end
@@ -442,14 +461,47 @@ onTextChange = pending("onTextChange")
 onCFocusChange = pending("onCFocusChange")
 resetAction = pending("resetAction")
 
--- control buttons
-onMoveControlButton = pending("onMoveControlButton")
-onHideControlButton = pending("onHideControlButton")
-onDisplayControlButton = pending("onDisplayControlButton")
+-- Control Buttons: a tela e' desta aba, mas o motor (config, ordem, visibilidade)
+-- continua no game_mainpanel, que e' quem tem os botoes. Antes ele injetava um
+-- painel proprio na janela velha; agora so' preenche as listas daqui.
+local function mainpanel()
+    return modules.game_mainpanel
+end
 
--- screenshot / HUD
-openScreenshotFolder = pending("openScreenshotFolder")
-harmonyArcSide = pending("harmonyArcSide")
+function onMoveControlButton(direction)
+    local mod = mainpanel()
+    if not mod then
+        return
+    end
+
+    if direction < 0 then
+        mod.moveButtonUp()
+    else
+        mod.moveButtonDown()
+    end
+end
+
+function onHideControlButton()
+    local mod = mainpanel()
+    if mod then
+        mod.moveToAvailable()
+    end
+end
+
+function onDisplayControlButton()
+    local mod = mainpanel()
+    if mod then
+        mod.moveToDisplayed()
+    end
+end
+
+-- screenshot: o .otui chama com dois-pontos (modules.client_settings:openScreenshotFolder()),
+-- entao o primeiro argumento e' o proprio modulo -- por isso a funcao ignora argumento
+function openScreenshotFolder() ScreenShot.openFolder() end
+
+-- HUD: por qual metade do arco a harmonia do monge aparece. Fica inerte -- a arte
+-- dos slots so' existe do lado esquerdo e nao temos bind para espelhar imagem.
+function harmonyArcSide() end
 
 -- classes que ainda nao foram portadas (as abas so' as tocam quando abertas).
 -- NAO stubar classe ja' portada aqui: o .otmod carrega classes/* ANTES de settings,
@@ -591,10 +643,16 @@ function init()
             end
         end)
 
+    -- o print automatico ouve o LocalPlayer, nao a janela: tem que estar ligado
+    -- mesmo com a aba Screenshot nunca aberta
+    ScreenShot.setup()
+
     addEvent(setup)
 end
 
 function terminate()
+    ScreenShot.terminate()
+
     for _, button in ipairs({ optionsButton, audioButton, logoutButton }) do
         button:destroy()
     end

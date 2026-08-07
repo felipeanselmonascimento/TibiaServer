@@ -1,9 +1,9 @@
 Module
   name: game_notifications
-  description: Handles in-game notifications (popups and screenshots)
+  description: Handles in-game notifications (popups)
   author: game_notifications
   website: https://github.com/mehah/otclient
   sandboxed: true
-  scripts: [ game_notifications, controllers/infobanner, controllers/screenshot ]
+  scripts: [ game_notifications, controllers/infobanner ]
   @onLoad: notificationsController:init()
   @onUnload: notificationsController:terminate()

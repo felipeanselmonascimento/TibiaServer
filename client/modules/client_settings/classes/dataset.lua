@@ -392,7 +392,9 @@ return {
     statusBars = dead(true),
     customisableBars = dead(true),
     sizeBox = dead(1),
-    gameWindowScreen = dead(false),
+    -- "capturar so' a janela do jogo": lida pelo classes/screenshot.lua, que escolhe
+    -- entre g_app.doMapScreenshot e g_app.doScreenshot
+    gameWindowScreen = { value = false },
     windowMode = dead(1),
     showMarks = dead(true),
     showOthersMarks = dead(false),
@@ -524,8 +526,31 @@ return {
     showOwnHealth = dead(true),
     showOwnMana = dead(true),
     showOwnName = dead(true),
-    showHarmony = dead(true),
-    showHealthManaCircle = dead(false),
+    -- os 5 slots de harmonia do monge (game_healthcircle_monk)
+    showHarmony = {
+        value = true,
+        apply = function(value)
+            if modules.game_healthcircle and modules.game_healthcircle.setHarmonyVisible then
+                modules.game_healthcircle.setHarmonyVisible(value)
+            end
+            return true
+        end
+    },
+    -- o arco de vida/mana em volta do personagem
+    showHealthManaCircle = {
+        value = false,
+        apply = function(value)
+            local hc = modules.game_healthcircle
+            if hc and hc.setHealthCircle and hc.setManaCircle then
+                hc.setHealthCircle(value)
+                hc.setManaCircle(value)
+            end
+            return true
+        end
+    },
+    -- INERTE de proposito: por qual metade do arco a harmonia aparece. A arte dos
+    -- slots so' existe em /healthcircle/left/ e o client nao tem bind de espelhar
+    -- imagem (setFlipDirection), entao nao ha' como desenhar do lado da mana.
     harmonyArcSide = dead(true),
     displayHealthOnTop = dead(false),
     hidePlayerBars = dead(false),

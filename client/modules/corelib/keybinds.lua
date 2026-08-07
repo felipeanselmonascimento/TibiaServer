@@ -300,12 +300,13 @@ local CATALOG = {
     { "Misc.", "Logout", "Logout",
       down = function() modules.game_interface.tryLogout(false) end },
     { "Misc.", "Take Screenshot", "TakeScreenshot", ignoreFocus = true,
-      down = function() g_app.doScreenshot("manual") end },
+      down = function() modules.client_settings.ScreenShot.take(false) end },
     { "Misc.", "Next Hotkey Preset", "NextHotkeyPreset", down = cycleHotkeyPreset(1) },
     { "Misc.", "Previous Hotkey Preset", "PreviousHotkeyPreset", down = cycleHotkeyPreset(-1) },
-    -- o doScreenshot pega a janela inteira; recortar so o mapa nao existe aqui.
+    { "Misc.", "Take Map Screenshot", "TakeMapScreenshot", ignoreFocus = true,
+      down = function() modules.client_settings.ScreenShot.take(true) end },
     -- Lenshelp e o Exiva sao features do servidor deles
-    { "Misc.", "Take Map Screenshot", "TakeMapScreenshot" },
+
     { "Misc.", "Activate Lenshelp", "ShowLenshelp" },
     { "Misc.", "Allow/disallow all character to Exiva me", "ToggleExiaAllowAll" },
 

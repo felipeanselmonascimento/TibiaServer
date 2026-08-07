@@ -118,7 +118,7 @@ function switchToMonkMode(enabled)
     monkHealthCircle:setVisible(enabled)
     monkSereneCircle:setVisible(enabled)
     for i = 1, 5 do
-        monkHarmonySlots[i]:setVisible(enabled)
+        monkHarmonySlots[i]:setVisible(enabled and harmonyVisible)
     end
     if enabled then
         local player = g_game.getLocalPlayer()
@@ -187,6 +187,20 @@ end
 function whenMonkHarmonyChange(localplayer, harmony)
     monkHarmony = clampMonkHarmony(harmony)
     refreshMonkDynamicOpacity()
+end
+
+-- opcao showHarmony da aba HUD: esconde os 5 slots de harmonia sem sair do modo monge
+harmonyVisible = true
+
+function setHarmonyVisible(enabled)
+    harmonyVisible = enabled and true or false
+
+    for i = 1, 5 do
+        local slot = monkHarmonySlots[i]
+        if slot then
+            slot:setVisible(isMonkMode and harmonyVisible)
+        end
+    end
 end
 
 function positionMonkWidgets()

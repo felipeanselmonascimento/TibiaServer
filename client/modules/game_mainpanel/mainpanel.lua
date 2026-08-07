@@ -6,7 +6,23 @@ local storeAmount = 0
 
 local chaseModeRadioGroup
 local controlButton1400 = nil
-local optionPanel = nil
+-- As duas listas da aba Control Buttons vivem na janela de opcoes nativa; aqui so'
+-- se pergunta por elas. Devolvem nil enquanto a aba nunca foi aberta -- e' o caso
+-- normal, nao erro: o motor (ordem/visibilidade dos botoes) roda sem tela nenhuma.
+local function controlButtonsWindow()
+    local settings = modules.client_settings
+    return settings and settings.getWindow and settings.getWindow("controlButtons") or nil
+end
+
+local function displayedList()
+    local window = controlButtonsWindow()
+    return window and window:recursiveGetChildById("buttonsList") or nil
+end
+
+local function availableList()
+    local window = controlButtonsWindow()
+    return window and window:recursiveGetChildById("availableButtonsList") or nil
+end
 local buttonConfigs = {}
 local buttonOrder = {}
 local COLORS = {
@@ -174,10 +190,10 @@ function optionsController:onInit()
     createButton_large('Store shop', tr('Store shop'), '/images/options/store_large', toggleStore,
     false, 8)
 
-    if not optionPanel then
-        optionPanel = g_ui.loadUI('option_control_buttons', modules.client_options:getPanel())
-        modules.client_options.addButton("Interface", "Control Buttons", optionPanel, function() initControlButtons() end)
-    end
+    -- A aba Control Buttons agora e' NATIVA da janela de opcoes
+    -- (client_settings/options/controlButtons.otui). Este modulo continua dono do
+    -- motor (config, ordem, mostrar/esconder); quem monta a tela e' o client_settings,
+    -- que chama initControlButtons() ao abrir a aba.
 end
 
 function toggleStore()
@@ -189,11 +205,6 @@ function toggleStore()
 end
 
 function optionsController:onTerminate()
-    if optionPanel then
-        optionPanel:destroy()
-        optionPanel = nil
-        modules.client_options.removeButton("Interface", "Control Buttons")  -- hot reload
-    end
     if controlButton1400 then
         controlButton1400:destroy()
         controlButton1400 = nil
@@ -212,7 +223,9 @@ function optionsController:onGameStart()
     end)
     getOptionsPanel:reorderChildren(children)
     optionsController:scheduleEvent(function()
-        if optionPanel then
+        do
+            -- antes isto so' rodava se a aba de opcoes ja' tivesse sido montada; a
+            -- visibilidade e a ordem gravadas valem sempre, aba aberta ou nao
             local config = loadButtonConfig()
             buttonConfigs = config.buttons or {}
             buttonOrder = config.order or {}
@@ -347,6 +360,26 @@ function loadButtonConfig()
     }
 end
 
+-- Reset da aba Control Buttons. A disposicao dos botoes NAO e' uma opcao do
+-- clientoptions.json (mora no no' 'control_buttons' do g_settings), entao o
+-- resetWindow() generico do client_settings nao a alcanca -- tem que ser aqui.
+function resetButtonConfig()
+    g_settings.remove('control_buttons')
+
+    buttonConfigs = {}
+    buttonOrder = {}
+
+    local optionsPanel = optionsController.ui and optionsController.ui.onPanel.options
+    if optionsPanel then
+        for _, button in ipairs(optionsPanel:getChildren()) do
+            button:setVisible(true)
+        end
+    end
+
+    initControlButtons()
+    saveButtonConfig()
+end
+
 local function updateList(listWidget, isVisibleList)
     if not g_game.isOnline() or not listWidget then
         return
@@ -417,16 +450,19 @@ local function updateList(listWidget, isVisibleList)
 end
 
 function updateDisplayedButtonsList()
-    updateList(optionPanel.optionControlButtonsScrollArea.panelDisplayedButtons.displayedButtonsList, true)
+    local list = displayedList()
+    if list then updateList(list, true) end
 end
 
 function updateAvailableButtonsList()
-    updateList(optionPanel.optionControlButtonsScrollArea.panelAvailableButtons.displayedAvailableButtonsList, false)
+    local list = availableList()
+    if list then updateList(list, false) end
 end
 
 function moveToAvailable()
-    local displayedList = optionPanel.optionControlButtonsScrollArea.panelDisplayedButtons.displayedButtonsList
-    local selectedItem = displayedList:getFocusedChild()
+    local displayed = displayedList()
+    if not displayed then return end
+    local selectedItem = displayed:getFocusedChild()
 
     if not selectedItem then
         return
@@ -443,13 +479,14 @@ function moveToAvailable()
         updateAvailableButtonsList()
         saveButtonConfig()
         reloadMainPanelSizes()
-        displayedList:focusNextChild(KeyboardFocusReason)
+        displayed:focusNextChild(KeyboardFocusReason)
     end
 end
 
 function moveToDisplayed()
-    local availableList = optionPanel.panelAvailableButtons.displayedAvailableButtonsList
-    local selectedItem = availableList:getFocusedChild()
+    local available = availableList()
+    if not available then return end
+    local selectedItem = available:getFocusedChild()
 
     if not selectedItem then
         return
@@ -468,7 +505,7 @@ function moveToDisplayed()
         reorderButtons()
         saveButtonConfig()
         reloadMainPanelSizes()
-        availableList:focusNextChild(KeyboardFocusReason)
+        available:focusNextChild(KeyboardFocusReason)
     end
 end
 
@@ -477,8 +514,9 @@ function moveButtonUp()
         return
     end
 
-    local displayedList = optionPanel.optionControlButtonsScrollArea.panelDisplayedButtons.displayedButtonsList
-    local selectedItem = displayedList:getFocusedChild()
+    local displayed = displayedList()
+    if not displayed then return end
+    local selectedItem = displayed:getFocusedChild()
 
     if not selectedItem then
         return
@@ -492,9 +530,9 @@ function moveButtonUp()
         updateDisplayedButtonsList()
         reorderButtons()
         saveButtonConfig()
-        local focusedChild = displayedList:getFocusedChild()
+        local focusedChild = displayed:getFocusedChild()
         if focusedChild then
-            displayedList:ensureChildVisible(focusedChild)
+            displayed:ensureChildVisible(focusedChild)
         end
     end
 end
@@ -504,8 +542,9 @@ function moveButtonDown()
         return
     end
 
-    local displayedList = optionPanel.optionControlButtonsScrollArea.panelDisplayedButtons.displayedButtonsList
-    local selectedItem = displayedList:getFocusedChild()
+    local displayed = displayedList()
+    if not displayed then return end
+    local selectedItem = displayed:getFocusedChild()
 
     if not selectedItem then
         return
@@ -520,9 +559,9 @@ function moveButtonDown()
         updateDisplayedButtonsList()
         reorderButtons()
         saveButtonConfig()
-        local focusedChild = displayedList:getFocusedChild()
+        local focusedChild = displayed:getFocusedChild()
         if focusedChild then
-            displayedList:ensureChildVisible(focusedChild)
+            displayed:ensureChildVisible(focusedChild)
         end
     end
 end
