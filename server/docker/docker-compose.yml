@@ -158,7 +158,12 @@ services:
       - '80:80'
       - '443:443'
     volumes:
-      - './caddy/Caddyfile:/etc/caddy/Caddyfile:ro'
+      # A PASTA, nao o arquivo: bind mount de arquivo unico amarra o container
+      # ao inode, e o `git pull` do deploy substitui o arquivo (inode novo).
+      # O container continuava lendo a versao antiga, entao o `caddy reload`
+      # respondia "config is unchanged" e a config nova nunca subia — sem erro
+      # nenhum no deploy. Montando a pasta, o arquivo e resolvido a cada leitura.
+      - './caddy:/etc/caddy:ro'
       - 'caddy-data:/data'
       - 'caddy-config:/config'
     networks:
