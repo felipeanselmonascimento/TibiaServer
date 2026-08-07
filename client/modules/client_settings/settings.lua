@@ -435,8 +435,10 @@ onDisplayControlButton = pending("onDisplayControlButton")
 openScreenshotFolder = pending("openScreenshotFolder")
 harmonyArcSide = pending("harmonyArcSide")
 
--- classes que ainda nao foram portadas (as abas so' as tocam quando abertas)
-CustomHotkeys = setmetatable({}, { __index = function() return function() end end })
+-- classes que ainda nao foram portadas (as abas so' as tocam quando abertas).
+-- NAO stubar classe ja' portada aqui: o .otmod carrega classes/* ANTES de settings,
+-- entao o stub sobrescreve a tabela real e todo metodo vira no-op silencioso -- o
+-- clique chega no botao, a chamada roda, nao da erro e nao faz nada.
 ActionHotkey = setmetatable({}, { __index = function() return function() end end })
 Import13 = setmetatable({}, { __index = function() return function() end end })
 
