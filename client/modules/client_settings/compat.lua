@@ -15,43 +15,35 @@ if g_map and not g_map.getLimitEffects then
     end
 end
 
-if g_sounds then
-    if not g_sounds.getDevices then
-        -- so' existe o device padrao do sistema
-        function g_sounds.getDevices()
-            return { "None" }
-        end
-    end
+-- g_sounds.getDevices/getCurrentDevice/setDevice/setMasterGain e
+-- g_resources.importConfigData agora existem em C++; os stubs sairam daqui.
+-- O que sobra e' o que continua sem motor nosso.
 
-    if not g_sounds.getCurrentDevice then
-        function g_sounds.getCurrentDevice()
-            return "None"
-        end
-    end
-
-    if not g_sounds.setDevice then
-        function g_sounds.setDevice() end
-    end
-
-    if not g_sounds.setMasterGain then
-        function g_sounds.setMasterGain() end
+if g_sounds and not g_sounds.getDevices then
+    -- client antigo (sem o binding novo): so' o device padrao do sistema
+    function g_sounds.getDevices()
+        return { "None" }
     end
 end
 
+if g_sounds and not g_sounds.getCurrentDevice then
+    function g_sounds.getCurrentDevice()
+        return "None"
+    end
+end
+
+-- exportar todas as opcoes para um arquivo: nao temos o formato deles
 if g_resources and not g_resources.exportAllOptions then
     function g_resources.exportAllOptions()
         return false
     end
 end
 
-if g_resources and not g_resources.importConfigData then
-    function g_resources.importConfigData()
-        return false
-    end
-end
-
+-- o RubinOT expoe a trava modal em g_client; o nosso binding e' g_ui
 if g_client and not g_client.setInputLockWidget then
-    -- travar o input do jogo enquanto a janela esta' aberta: a MainWindow da
-    -- nossa skin ja' segura o foco, entao aqui e' no-op
-    function g_client.setInputLockWidget() end
+    function g_client.setInputLockWidget(widget)
+        if g_ui.setInputLockWidget then
+            g_ui.setInputLockWidget(widget)
+        end
+    end
 end

@@ -76,6 +76,12 @@ public:
     bool isMouseGrabbed() { return m_mouseReceiver != m_rootWidget; }
     bool isKeyboardGrabbed() { return m_keyboardReceiver != m_rootWidget; }
 
+    // Trava modal de input: enquanto houver widget, mouse e teclado so' chegam
+    // nele -- e' o que impede o personagem de andar/atacar com uma janela aberta
+    // por cima do mapa. Passar nullptr devolve os dois ao root.
+    void setInputLockWidget(const UIWidgetPtr& widget);
+    UIWidgetPtr getInputLockWidget() { return m_inputLockWidget; }
+
     bool isDrawingDebugBoxes() { return m_drawDebugBoxes; }
 
 protected:
@@ -90,6 +96,7 @@ private:
     UIWidgetPtr m_rootWidget;
     UIWidgetPtr m_mouseReceiver;
     UIWidgetPtr m_keyboardReceiver;
+    UIWidgetPtr m_inputLockWidget;
     UIWidgetPtr m_draggingWidget;
     UIWidgetPtr m_hoveredWidget;
     UIWidgetPtr m_pressedWidget;

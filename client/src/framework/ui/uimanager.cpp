@@ -45,10 +45,34 @@ void UIManager::init()
     m_keyboardReceiver = m_rootWidget;
 }
 
+void UIManager::setInputLockWidget(const UIWidgetPtr& widget)
+{
+    // A checagem de destruido vem ANTES do atalho por igualdade: travar de novo no
+    // mesmo widget, ja' destruido, tem que soltar a trava. Sem isso o input fica
+    // preso num objeto morto e o jogo para de responder ate' reiniciar.
+    if (widget && !widget->isDestroyed()) {
+        if (m_inputLockWidget == widget)
+            return;
+
+        m_inputLockWidget = widget;
+        m_mouseReceiver = widget;
+        m_keyboardReceiver = widget;
+        return;
+    }
+
+    if (!m_inputLockWidget)
+        return;
+
+    m_inputLockWidget = nullptr;
+    resetMouseReceiver();
+    resetKeyboardReceiver();
+}
+
 void UIManager::terminate()
 {
     // destroy root widget and its children
     m_rootWidget->destroy();
+    m_inputLockWidget = nullptr;
     m_mouseReceiver = nullptr;
     m_keyboardReceiver = nullptr;
     m_rootWidget = nullptr;
@@ -365,6 +389,9 @@ void UIManager::onWidgetDestroy(const UIWidgetPtr& widget)
     AutoStat s(STATS_MAIN, "UIManager::onWidgetDestroy", extra);
 
     // release input grabs
+    if (m_inputLockWidget == widget)
+        m_inputLockWidget = nullptr;
+
     if (m_keyboardReceiver == widget)
         resetKeyboardReceiver();
 

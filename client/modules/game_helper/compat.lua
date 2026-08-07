@@ -60,10 +60,14 @@ if not g_ui.getActionTimer then
     end
 end
 
--- setInputLockWidget(w): trava modal de input deles; aproximamos com foco
+-- setInputLockWidget(w): trava modal de input. Existe de verdade em C++ agora
+-- (g_ui.setInputLockWidget, UIManager), mas o RubinOT expoe em g_client e o
+-- game_helper foi portado chamando assim -- este alias so' encaminha.
 if not g_client.setInputLockWidget then
     function g_client.setInputLockWidget(widget)
-        if widget then
+        if g_ui.setInputLockWidget then
+            g_ui.setInputLockWidget(widget)
+        elseif widget then
             widget:focus()
         end
     end

@@ -21,6 +21,8 @@
  */
 
 #include "soundmanager.h"
+#include <algorithm>
+#include <cstring>
 #include <nlohmann/json.hpp>
 #ifdef FRAMEWORK_PROTOBUF
 #include <sounds.pb.h>
@@ -48,6 +50,53 @@ using json = nlohmann::json;
 
 SoundManager g_sounds;
 
+bool SoundManager::openDevice(const std::string& name)
+{
+    m_device = alcOpenDevice(name.empty() ? nullptr : name.c_str());
+    if (!m_device) {
+        g_logger.error("Unable to open audio device");
+        return false;
+    }
+
+    m_context = alcCreateContext(m_device, nullptr);
+    if (!m_context) {
+        g_logger.error(fmt::format("unable to create audio context: {}", alcGetString(m_device, alcGetError(m_device))));
+        closeDevice();
+        return false;
+    }
+
+    if (alcMakeContextCurrent(m_context) != ALC_TRUE) {
+        g_logger.error(fmt::format("unable to make context current: {}", alcGetString(m_device, alcGetError(m_device))));
+        closeDevice();
+        return false;
+    }
+
+    // o nome real do device aberto, nao o pedido: com nullptr queremos saber qual
+    // o sistema escolheu, para a aba Sound conseguir marcar a linha certa da lista
+    if (const char* opened = alcGetString(m_device, ALC_ALL_DEVICES_SPECIFIER))
+        m_deviceName = opened;
+    else
+        m_deviceName = name;
+
+    alListenerf(AL_GAIN, m_masterGain);
+    return true;
+}
+
+void SoundManager::closeDevice()
+{
+    alcMakeContextCurrent(nullptr);
+
+    if (m_context) {
+        alcDestroyContext(m_context);
+        m_context = nullptr;
+    }
+
+    if (m_device) {
+        alcCloseDevice(m_device);
+        m_device = nullptr;
+    }
+}
+
 void SoundManager::init()
 {
 #ifdef ANDROID
@@ -55,21 +104,64 @@ void SoundManager::init()
     g_androidManager.attachToAppMainThread();
 #endif
 
-    m_device = alcOpenDevice(nullptr);
-    if (!m_device) {
-        g_logger.error("Unable to open audio device");
+    openDevice("");
+}
+
+void SoundManager::setMasterGain(const float gain)
+{
+    m_masterGain = std::clamp<float>(gain, 0.f, 1.f);
+
+    if (!m_context)
         return;
+
+    ensureContext();
+    alListenerf(AL_GAIN, m_masterGain);
+}
+
+std::vector<std::string> SoundManager::getDevices()
+{
+    std::vector<std::string> devices;
+
+    // ALC_ENUMERATE_ALL_EXT devolve os devices "de verdade"; sem ele so' existe a
+    // lista generica. A string e' uma sequencia de C-strings terminada por \0\0.
+    const ALCchar* specifier = alcIsExtensionPresent(nullptr, "ALC_ENUMERATE_ALL_EXT") == ALC_TRUE
+        ? alcGetString(nullptr, ALC_ALL_DEVICES_SPECIFIER)
+        : alcGetString(nullptr, ALC_DEVICE_SPECIFIER);
+
+    if (!specifier)
+        return devices;
+
+    for (const ALCchar* it = specifier; *it != '\0'; it += std::strlen(it) + 1)
+        devices.emplace_back(it);
+
+    return devices;
+}
+
+bool SoundManager::setDevice(const std::string& name)
+{
+    if (name == m_deviceName)
+        return true;
+
+    // trocar de device invalida buffers, sources e canais: eles pertencem ao
+    // contexto antigo. Recriar tudo do zero e' mais barato que migrar.
+    const bool wasEnabled = m_audioEnabled;
+
+    ensureContext();
+    m_streamFiles.clear();
+    m_sources.clear();
+    m_buffers.clear();
+    m_channels.clear();
+    m_effects.clear();
+
+    closeDevice();
+
+    if (!openDevice(name)) {
+        // volta para o padrao do sistema em vez de deixar o jogo mudo
+        openDevice("");
     }
 
-    m_context = alcCreateContext(m_device, nullptr);
-    if (!m_context) {
-        g_logger.error(fmt::format("unable to create audio context: {}", alcGetString(m_device, alcGetError(m_device))));
-        return;
-    }
-
-    if (alcMakeContextCurrent(m_context) != ALC_TRUE) {
-        g_logger.error(fmt::format("unable to make context current: {}", alcGetString(m_device, alcGetError(m_device))));
-    }
+    m_audioEnabled = wasEnabled;
+    return m_device != nullptr;
 }
 
 void SoundManager::terminate()
@@ -88,17 +180,7 @@ void SoundManager::terminate()
 
     m_audioEnabled = false;
 
-    alcMakeContextCurrent(nullptr);
-
-    if (m_context) {
-        alcDestroyContext(m_context);
-        m_context = nullptr;
-    }
-
-    if (m_device) {
-        alcCloseDevice(m_device);
-        m_device = nullptr;
-    }
+    closeDevice();
 }
 
 void SoundManager::poll()

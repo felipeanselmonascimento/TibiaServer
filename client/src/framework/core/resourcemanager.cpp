@@ -23,6 +23,7 @@
 #include "resourcemanager.h"
 
 #include <physfs.h>
+#include <nlohmann/json.hpp>
 
 #include "filestream.h"
 #include "graphicalapplication.h"
@@ -1295,4 +1296,46 @@ std::unordered_map<std::string, std::string> ResourceManager::decompressArchive(
 {
     std::unordered_map<std::string, std::string> ret;
     return ret;
+}
+
+// Reparo do clientoptions.json. O contrato veio do client do RubinOT (a aba
+// "Import Config" chama sem argumento e le' um bool; se der certo, o client
+// precisa reiniciar). Aqui ele faz o que faz sentido no NOSSO client: se o
+// arquivo de opcoes sumiu ou deixou de ser JSON valido, volta do .bak que o
+// corelib/options.lua grava no primeiro save de cada sessao -- sem isso um
+// arquivo truncado custa ao jogador as hotkeys e as action bars inteiras.
+bool ResourceManager::importConfigData()
+{
+    const std::string settingsFile = "/settings/clientoptions.json";
+    const std::string backupFile = settingsFile + ".bak";
+
+    if (!fileExists(backupFile))
+        return false;
+
+    if (fileExists(settingsFile)) {
+        try {
+            const std::string contents = readFileContents(settingsFile);
+            if (!contents.empty() && nlohmann::json::accept(contents))
+                return false; // esta' saudavel, nao ha' o que reparar
+        } catch (const std::exception&) {
+            // ilegivel conta como corrompido: segue para a restauracao
+        }
+    }
+
+    try {
+        const std::string backup = readFileContents(backupFile);
+        if (backup.empty() || !nlohmann::json::accept(backup)) {
+            g_logger.error("importConfigData: the backup is unusable too");
+            return false;
+        }
+
+        if (!writeFileContents(settingsFile, backup))
+            return false;
+
+        g_logger.info("importConfigData: clientoptions.json restored from backup");
+        return true;
+    } catch (const std::exception& e) {
+        g_logger.error(fmt::format("importConfigData failed: {}", e.what()));
+        return false;
+    }
 }

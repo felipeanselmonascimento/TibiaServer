@@ -147,11 +147,14 @@ local function showWindow(id)
             modules.game_mainpanel.initControlButtons()
         end
     elseif id == "hud" then
-        -- a lista de condicoes e' montada pelo ConditionsHUD (game_healthcircle);
-        -- no boot ele tenta com retry, mas se a aba abre antes de tudo carregar a
-        -- lista fica vazia -- remontar aqui e' o que garante que ela sempre aparece
-        if ConditionsHUD and ConditionsHUD.setupHudList then
-            ConditionsHUD.setupHudList()
+        -- A lista de condicoes e' montada pelo ConditionsHUD, que mora no
+        -- game_healthcircle. Modulo sandboxado tem env proprio: tem que ser
+        -- modules.game_healthcircle.ConditionsHUD, o global daqui e' sempre nil.
+        -- No boot ele ja' tenta com retry, mas se a aba abre antes de tudo estar
+        -- carregado a lista fica vazia -- remontar aqui garante que ela aparece.
+        local hc = modules.game_healthcircle
+        if hc and hc.ConditionsHUD and hc.ConditionsHUD.setupHudList then
+            hc.ConditionsHUD.setupHudList()
         end
     end
 
@@ -503,11 +506,6 @@ function openScreenshotFolder() ScreenShot.openFolder() end
 -- dos slots so' existe do lado esquerdo e nao temos bind para espelhar imagem.
 function harmonyArcSide() end
 
--- classes que ainda nao foram portadas (as abas so' as tocam quando abertas).
--- NAO stubar classe ja' portada aqui: o .otmod carrega classes/* ANTES de settings,
--- entao o stub sobrescreve a tabela real e todo metodo vira no-op silencioso -- o
--- clique chega no botao, a chamada roda, nao da erro e nao faz nada.
-Import13 = setmetatable({}, { __index = function() return function() end end })
 
 --------------------------------------------------------------------------------
 -- API para os modulos de fora (via client_options)

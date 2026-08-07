@@ -272,6 +272,7 @@ void Application::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_resources", "getFileTime", &ResourceManager::getFileTime, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "makeDir", &ResourceManager::makeDir, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "deleteFile", &ResourceManager::deleteFile, &g_resources);
+    g_lua.bindSingletonFunction("g_resources", "importConfigData", &ResourceManager::importConfigData, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "resolvePath", &ResourceManager::resolvePath, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "fileChecksum", &ResourceManager::fileChecksum, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "fileSha256", &ResourceManager::fileSha256, &g_resources);
@@ -485,6 +486,8 @@ void Application::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_ui", "isDrawingDebugBoxes", &UIManager::isDrawingDebugBoxes, &g_ui);
     g_lua.bindSingletonFunction("g_ui", "isMouseGrabbed", &UIManager::isMouseGrabbed, &g_ui);
     g_lua.bindSingletonFunction("g_ui", "isKeyboardGrabbed", &UIManager::isKeyboardGrabbed, &g_ui);
+    g_lua.bindSingletonFunction("g_ui", "setInputLockWidget", &UIManager::setInputLockWidget, &g_ui);
+    g_lua.bindSingletonFunction("g_ui", "getInputLockWidget", &UIManager::getInputLockWidget, &g_ui);
 
     g_lua.registerSingletonClass("g_html");
     g_lua.bindSingletonFunction("g_html", "load", &HtmlManager::load, &g_html);
@@ -1102,6 +1105,11 @@ void Application::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_sounds", "setAudioEnabled", &SoundManager::setAudioEnabled, &g_sounds);
     g_lua.bindSingletonFunction("g_sounds", "isAudioEnabled", &SoundManager::isAudioEnabled, &g_sounds);
     g_lua.bindSingletonFunction("g_sounds", "setPosition", &SoundManager::setPosition, &g_sounds);
+    g_lua.bindSingletonFunction("g_sounds", "setMasterGain", &SoundManager::setMasterGain, &g_sounds);
+    g_lua.bindSingletonFunction("g_sounds", "getMasterGain", &SoundManager::getMasterGain, &g_sounds);
+    g_lua.bindSingletonFunction("g_sounds", "getDevices", &SoundManager::getDevices, &g_sounds);
+    g_lua.bindSingletonFunction("g_sounds", "getCurrentDevice", &SoundManager::getCurrentDevice, &g_sounds);
+    g_lua.bindSingletonFunction("g_sounds", "setDevice", &SoundManager::setDevice, &g_sounds);
     g_lua.bindSingletonFunction("g_sounds", "createSoundEffect", &SoundManager::createSoundEffect, &g_sounds);
     g_lua.bindSingletonFunction("g_sounds", "isEaxEnabled", &SoundManager::isEaxEnabled, &g_sounds);
     g_lua.bindSingletonFunction("g_sounds", "loadClientFiles", &SoundManager::loadClientFiles, &g_sounds);

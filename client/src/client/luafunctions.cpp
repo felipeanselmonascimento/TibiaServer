@@ -464,6 +464,13 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_client", "setCreatureSpellEffectAlpha", &Client::setCreatureSpellEffectAlpha, &g_client);
     g_lua.bindSingletonFunction("g_client", "setBossAreaCreatureEffectAlpha", &Client::setBossAreaCreatureEffectAlpha, &g_client);
     g_lua.bindSingletonFunction("g_client", "setMissileAlpha", &Client::setMissileAlpha, &g_client);
+    // os getters faltavam: sem eles a aba Effects nao consegue mostrar o valor
+    // gravado e todo controle de alpha nascia no default do .otui
+    g_lua.bindSingletonFunction("g_client", "getOwnSpellEffectAlpha", &Client::getOwnSpellEffectAlpha, &g_client);
+    g_lua.bindSingletonFunction("g_client", "getOtherPlayerSpellEffectAlpha", &Client::getOtherPlayerSpellEffectAlpha, &g_client);
+    g_lua.bindSingletonFunction("g_client", "getCreatureSpellEffectAlpha", &Client::getCreatureSpellEffectAlpha, &g_client);
+    g_lua.bindSingletonFunction("g_client", "getBossAreaCreatureEffectAlpha", &Client::getBossAreaCreatureEffectAlpha, &g_client);
+    g_lua.bindSingletonFunction("g_client", "getMissileAlpha", &Client::getMissileAlpha, &g_client);
 
     g_lua.registerSingletonClass("g_attachedEffects");
     g_lua.bindSingletonFunction("g_attachedEffects", "getById", &AttachedEffectManager::getById, &g_attachedEffects);

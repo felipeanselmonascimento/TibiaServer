@@ -137,6 +137,18 @@ public:
     bool loadClientFiles(const std::string& directory);
     std::string getAudioFileNameById(int32_t audioFileId);
 
+    // volume mestre (AL_GAIN do listener): multiplica TODOS os canais de uma vez.
+    // A aba Sound precisa dele porque o controle "Master" do RubinOT nao e' um
+    // canal, e sim o ganho global.
+    void setMasterGain(float gain);
+    float getMasterGain() const { return m_masterGain; }
+
+    // dispositivos de audio. setDevice("") volta ao padrao do sistema; trocar de
+    // device recria contexto e canais, entao o que estava tocando para.
+    std::vector<std::string> getDevices();
+    std::string getCurrentDevice() const { return m_deviceName; }
+    bool setDevice(const std::string& name);
+
     void preload(std::string filename);
     SoundSourcePtr play(const std::string& filename, float fadetime = 0, float gain = 0, float pitch = 0);
     SoundChannelPtr getChannel(int channel);
@@ -149,8 +161,13 @@ private:
     SoundSourcePtr createSoundSource(const std::string& name);
     bool loadFromProtobuf(const std::string& directory, const std::string& fileName);
 
+    bool openDevice(const std::string& name);
+    void closeDevice();
+
     ALCdevice* m_device{};
     ALCcontext* m_context{};
+    std::string m_deviceName;
+    float m_masterGain{ 1.f };
     ALuint m_effect;
     ALuint m_effectSlot;
 
