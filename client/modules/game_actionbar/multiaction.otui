@@ -1,0 +1,28 @@
+BottomMultiAction < HeadlessWindow
+  id: multiActionPanel
+  size: 67 116
+  image-source: /images/ui/multiaction-bottom
+  draggable: false
+  position: 100 100
+  @onEscape: modules.game_actionbar.closeCurrentMultiActionPanel()
+
+  ActionButton
+    id: actionButton3
+    size: 34 34
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8
+
+  ActionButton
+    id: actionButton2
+    size: 34 34
+    anchors.top: actionButton3.bottom
+    anchors.right: parent.right
+    margin-top: 8
+
+  ActionButton
+    id: actionButton1
+    size: 34 34
+    anchors.top: actionButton2.bottom
+    anchors.right: parent.right
+    margin-top: 8

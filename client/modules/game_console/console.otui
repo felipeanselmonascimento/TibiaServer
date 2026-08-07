@@ -1,3 +1,8 @@
+// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre
+// arquivos). Valores do data/styles/0-vars.otui do RubinOT.
+&var-cip-font: Verdana Bold-11px
+&var-text-cip-color: #c0c0c0
+
 InviteNameWindow < NewMainWindow
   id: inviteCharacterName
   !text: tr('Invite player to selected chat channel')
@@ -8,12 +13,13 @@ InviteNameWindow < NewMainWindow
     id: contentPanel
     anchors.fill: parent
     margin: 12 12 12 13
-
     Label
       id: nameLabel
       anchors.top: parent.top
       anchors.left: parent.left
       !text: tr('Please Enter a character name:')
+      font: $var-cip-font
+      color: $var-text-cip-color
 
     TextEdit
       id: characterName
@@ -23,6 +29,7 @@ InviteNameWindow < NewMainWindow
       anchors.left: parent.left
       anchors.right: parent.right
       margin-top: 7
+      @onTextChange:
 
     HorizontalSeparator
       id: separator
@@ -37,6 +44,7 @@ InviteNameWindow < NewMainWindow
       anchors.right: parent.right
       !text: tr('Cancel')
       size: 43 20
+      @onClick:
 
     Button
       id: ok
@@ -45,6 +53,7 @@ InviteNameWindow < NewMainWindow
       !text: tr('Ok')
       size: 43 20
       margin-right: 10
+      @onClick:
 
 ExcludeNameWindow < NewMainWindow
   id: excludeCharacterName
@@ -56,12 +65,13 @@ ExcludeNameWindow < NewMainWindow
     id: contentPanel
     anchors.fill: parent
     margin: 12 12 12 13
-
     Label
       id: nameLabel
       anchors.top: parent.top
       anchors.left: parent.left
       !text: tr('Please Enter a character name:')
+      font: $var-cip-font
+      color: $var-text-cip-color
 
     TextEdit
       id: characterName
@@ -71,6 +81,7 @@ ExcludeNameWindow < NewMainWindow
       anchors.left: parent.left
       anchors.right: parent.right
       margin-top: 7
+      @onTextChange:
 
     HorizontalSeparator
       id: separator
@@ -85,6 +96,7 @@ ExcludeNameWindow < NewMainWindow
       anchors.right: parent.right
       !text: tr('Cancel')
       size: 43 20
+      @onClick:
 
     Button
       id: ok
@@ -93,16 +105,99 @@ ExcludeNameWindow < NewMainWindow
       !text: tr('Ok')
       size: 43 20
       margin-right: 10
+      @onClick:
+
+MOTDWindow < NewMainWindow
+  id: MOTDWindow
+  size: 313 445
+  focus-child: text
+
+  MultilineTextEdit
+    id: text
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: separator.top
+    margin-top: 12
+    margin-right: 12
+    margin-left: 12
+    margin-bottom: 10
+    padding-right: 5
+    padding-top: 5
+    vertical-scrollbar: textScroll
+    text-wrap: true
+
+  VerticalScrollBar
+    id: textScroll
+    anchors.top: prev.top
+    anchors.bottom: prev.bottom
+    anchors.right: prev.right
+    margin-right: 1
+    margin-top: 1
+    margin-bottom: 1
+    step: 16
+    pixels-scroll: true
+
+  HorizontalSeparator
+    id: separator
+    anchors.bottom: okButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20
+    margin-left: 12
+    margin-right: 12
+    margin-bottom: 9
+
+  Button
+    id: okButton
+    size: 43 20
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: next.left
+    margin-right: 5
+    margin-bottom: 12
+
+  Button
+    id: cancelButton
+    size: 43 20
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 12
+    margin-bottom: 12
+
+// ============================================================================
+// Estilos do console.
+//
+// No cliente do RubinOT estes 10 estilos NAO sao .otui: eles sao montados em C++
+// (rubinot_dx.exe, funcoes 0x140334260-0x14033e7a7), por isso nao vieram no
+// assets.rtc junto com o resto do modulo. Recuperados do binario lendo, na ordem
+// de emissao, as chaves/valores de cada writeAt -- ver tools/rubinot/ para os
+// scripts. Valores numericos sao imediatos no codigo, nao strings.
+// ============================================================================
+
+TextEditCipsoft < UITextEdit
+  color: white
+  font: verdana-11px-monochrome
+  height: 16
+  opacity: 1
+  image-source: /images/ui/textedit
+  image-border: 1
+  selection-background-color: #808080
+  padding-left: 4
+  padding-top: 1
+  cursor: none
+  blink-speed: 600
 
 ConsoleLabel < UITextEdit
-  font: verdana-11px-antialised
+  font: verdana-11px-monochrome
   height: 14
-  color: yellow
+  color: #f0f000
   margin-left: 2
   text-wrap: true
   text-auto-resize: true
-  selection-color: #f4f4f4ff
-  selection-background-color: #808080ff
+  selection-color: #ffffff
+  selection-background-color: #808080
   change-cursor-image: false
   cursor-visible: false
   editable: false
@@ -111,376 +206,407 @@ ConsoleLabel < UITextEdit
   focusable: false
 
 ConsolePhantomLabel < UILabel
-  font: verdana-11px-antialised
+  font: verdana-11px-monochrome
   height: 14
-  color: yellow
+  color: #f0f000
   text-wrap: true
   text-auto-resize: true
   selection-color: #111416
-  selection-background-color: #999999
+  selection-background-color: #808080
 
 ConsoleTabBar < MoveableTabBar
-  height: 28
-  phantom: true
+  height: 14
+  padding: 0 5
+  border-width-top: 0
+  margin-top: 1
+  margin-right: -1
 
 ConsoleTabBarPanel < MoveableTabBarPanel
   id: consoleTab
 
-  ScrollablePanel
-    id: consoleBuffer
-    anchors.fill: parent
-    image-source: /images/ui/3pixel_frame_borderimage
-    image-border: 4
-    padding: 1
-    padding-right: 12
-    padding-left: 4
-    padding-top: 4
-    padding-bottom: 4
-    vertical-scrollbar: consoleScrollBar
-    layout:
-      type: verticalBox
-      align-bottom: true
-    inverted-scroll: true
+ConsoleIconButton < UIButton
+  image-source: /images/ui/console
+  size: 16 16
 
-  VerticalQtScrollBar
-    id: consoleScrollBar
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    anchors.right: parent.right
-    step: 14
-    pixels-scroll: true
-    margin-top: 4
-    margin-right: 4
-    margin-bottom: 4
+NewConsoleIconButton < UIButton
+  image-source: /images/ui/console
+  size: 100 16
 
 ConsoleTabBarButton < UIButton
-  size: 96 18
-  image-source: /images/ui/console_button
-  image-clip: 0 18 96 18
-  color: #7f7f7fff
-  text-offset: 0 -1
+  size: 20 20
   font: verdana-11px-rounded
+  image-source: /images/ui/chat_channel_deselected
+  image-border: 2
   anchors.top: parent.top
   anchors.left: parent.left
-  padding: 5
-  tab-spacing: 0
+  anchors.bottom: parent.bottom
+  color: #7F7F7F
+  // No binario deles isto e 'text-offset: 0 4'. Aqui o texto ja nasce centralizado
+  // (m_textAlign = AlignCenter em uiwidgettext.cpp) e o text-offset e SOMADO a essa
+  // posicao -- os 4 px jogavam a linha para baixo do centro e cortavam o descendente do
+  // 'g' na borda da aba. Por isso os nossos botoes usam 0 1 / 0 2, nao 0 4.
+  text-offset: 0 0
+  margin-bottom: 0
   padding-left: 20
   padding-right: 20
   &tabWidth: 95
+  &globalchannel: false
 
-  $checked:
-    image-clip: 0 0 96 18
-    color: #dfdfdfff
+  $checked !globalchannel:
+    color: #dfdfdf
+    image-source: /images/ui/chat_channel_selected
+    margin-bottom: -2
+
+  $checked globalchannel:
+    color: #dfdfdf
+    image-source: /images/ui/chat_channel_selected_blue
+    margin-bottom: -2
+
+  $globalchannel !checked:
+    color: #7F7F7F
+    image-source: /images/ui/chat_channel_deselected_blue
+    margin-bottom: 0
 
   $on !checked:
-    image-clip: 0 18 96 18
-    color: #7f7f7fff
+    color: #f75f5f
 
-Panel
+ClickConsole < UIWidget
+  id: invisibleClick
+  anchors.fill: consoleTextEdit
+
+ConsolePanel < Panel
   id: consolePanel
   anchors.fill: parent
+  margin-top: 1
+  image-source: /images/ui/background-dark
+  image-border: 4
 
-  UIWidget
-    image-source: /images/ui/2pixel_up_frame_borderimage
+  // parentPanel ancora em 'next.bottom' -- o irmao seguinte e o consoleTabBar,
+  // entao a area de chat comeca embaixo da fileira de abas.
+  Panel
+    id: parentPanel
+    image-source: /images/ui/console
+    image-clip: 184 0 166 150
     image-border: 3
-    anchors.fill: parent
-    margin-top: 16
-    focusable: false
-  Panel
-    id: consoleContentPanel
-    anchors.top: parent.top
+    anchors.top: next.bottom
     anchors.left: parent.left
-    anchors.right: parent.horizontalCenter
-    anchors.bottom: consoleTextEdit.top
-    margin-left: 3
-    margin-right: 2
-    margin-bottom: 4
-    margin-top: 20
-    padding: 1
-    focusable: false
-
-  Panel
-    id: readOnlyPanel
-    anchors.top: parent.top
-    anchors.left: parent.horizontalCenter
     anchors.right: parent.right
-    anchors.bottom: consoleTextEdit.top
-    margin-left: 2
-    margin-right: 6
-    margin-bottom: 4
-    margin-top: 20
-    padding: 1
-    focusable: false
-    ScrollablePanel
-      id: panel
-      anchors.fill: parent
-      vertical-scrollbar: consoleScrollBarReadOnlyPanel
-      image-source: /images/ui/3pixel_frame_borderimage
-      image-border: 4
-      padding: 1
-      padding-right: 12
-      padding-left: 4
-      padding-top: 4
-      padding-bottom: 4
-      inverted-scroll: true
-      layout:
-        type: verticalBox
-        align-bottom: true
-    VerticalQtScrollBar
-      id: consoleScrollBarReadOnlyPanel
-      anchors.top: parent.top
-      anchors.bottom: parent.bottom
+    anchors.bottom: parent.bottom
+    margin-top: 1
+    margin-right: -1
+    padding: 3
+
+    Button
+      id: toggleChat
+      !tooltip: tr('Enable/disable chat')
+      !text: tr('Chat On')
+      size: 64 16
       anchors.right: parent.right
-      step: 14
-      pixels-scroll: true
-      margin-top: 4
-      margin-bottom: 4
+      anchors.bottom: parent.bottom
+      margin-bottom: 1
+
+    TextEditCipsoft
+      id: consoleTextEdit
+      anchors.top: sayModeButton.top
+      anchors.left: sayModeButton.right
+      anchors.right: prev.left
+      anchors.bottom: parent.bottom
+      margin-left: 3
       margin-right: 4
+      shift-navigation: true
+      max-length: 255
+      text-auto-submit: true
+      !placeholder: tr('Type here to chat')
+
+    ConsoleIconButton
+      id: sayModeButton
+      icon: /images/game/console/say
+      !tooltip: tr('Adjust volume')
+      &sayMode: 2
+      size: 16 16
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-left: 2
+      margin-bottom: 1
+
+    Panel
+      id: consoleContentPanel
+      image-source: /images/ui/console
+      image-clip: 0 50 184 124
+      image-border: 4
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: consoleTextEdit.top
+      margin-bottom: 3
+      margin-left: 1
+      margin-top: 1
+      focusable: false
+
+      $on:
+        anchors.right: parent.horizontalCenter
+
+      $!on:
+        anchors.right: parent.right
+
+      ScrollablePanel
+        id: consoleBuffer
+        anchors.fill: parent
+        margin-right: 12
+        vertical-scrollbar: consoleScrollBar
+        layout:
+          type: verticalBox
+          align-bottom: true
+        inverted-scroll: true
+        image-border: 7
+        padding: 6
+        padding-top: 3
+        padding-bottom: 2
+        padding-left: 2
+
+      VerticalScrollBar
+        id: consoleScrollBar
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 3
+        margin-right: 3
+        margin-bottom: 3
+        step: 22
+        pixels-scroll: true
+
+    Panel
+      id: consoleReadyOnlyPanel
+      image-source: /images/ui/console
+      image-clip: 0 50 184 124
+      image-border: 4
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.right: parent.right
+      anchors.bottom: consoleTextEdit.top
+      margin-bottom: 3
+      margin-left: 3
+      margin-top: 2
+      focusable: false
+      visible: false
+
+      ScrollablePanel
+        id: consoleReadyOnlyBuffer
+        anchors.fill: parent
+        margin-right: 12
+        vertical-scrollbar: consoleReadyOnlyScrollBar
+        layout:
+          type: verticalBox
+          align-bottom: true
+        inverted-scroll: true
+        image-border: 7
+        padding: 6
+        padding-bottom: 2
+        padding-left: 2
+
+      VerticalScrollBar
+        id: consoleReadyOnlyScrollBar
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 3
+        margin-right: 3
+        margin-bottom: 3
+        step: 22
+        pixels-scroll: true
 
   ConsoleTabBar
     id: consoleTabBar
     anchors.left: parent.left
-    anchors.bottom: consoleContentPanel.top
-    anchors.right: closeChannelButton.left
-    margin-right: 20
-    margin-left: 18
-    margin-bottom: -7
-    tab-spacing: 2
-    movable: true
-
-  TabButton
-    id: prevChannelButton
-    image-source: /images/ui/console_flash_left
-    image-clip: 36 0 18 18
-    anchors.left: parent.left
-    anchors.top: consoleTabBar.top
-    size: 18 18
-    enabled: false
-    &dynamicNavigation: 96
-
-    $disabled:
-      image-clip: 36 0 18 18
-
-    $!disabled:
-      image-clip: 0 0 18 18
-
-    $pressed !disabled:
-      image-clip: 18 0 18 18
-
-  TabButton
-    id: nextChannelButton
-    image-source: /images/ui/console_flash_right
-    image-clip: 36 0 18 18
-    anchors.left: consoleTabBar.right
-    anchors.top: consoleTabBar.top
-    margin-right: 1
-    size: 0 18
-    enabled: false
-    &dynamicNavigation: 96
-
-    $disabled:
-      image-clip: 36 0 18 18
-      width: 0
-
-    $!disabled:
-      image-clip: 0 0 18 18
-      width: 18
-
-    $pressed !disabled:
-      image-clip: 18 0 18 18
-
-  TabButton
-    id: extendedViewDraggable
-    !tooltip: tr('Enable/ Disable draggable chat')
-    image-source: /images/ui/console_buttons
-    image-clip: 0 64 16 16
-    anchors.right: extendedViewHide.left
-    anchors.bottom: consoleContentPanel.top
-    margin-bottom: 5
-    margin-right: 1
-    size: 16 16
-    visible: false
-    checked: true
-
-    @onClick: |
-      self:setChecked(not self:isChecked())
-      extendedViewDraggable(self:isChecked())
-
-    $checked:
-      image-clip: 16 64 16 16
-    $!checked:
-      image-clip: 0 64 16 16
-    $pressed:
-      image-clip: 16 64 16 16
-
-  TabButton
-    id: extendedViewHide
-    !tooltip: tr('Hide Chat')
-    image-source: /images/ui/console_buttons
-    image-clip: 0 80 16 16
-    anchors.right: closeChannelButton.left
-    anchors.bottom: consoleContentPanel.top
-    margin-bottom: 5
-    margin-right: 1
-    visible: false
-    size: 16 16
-    @onClick: |
-      self:setChecked(not self:isChecked())
-      extendedViewHide(self:isChecked())
-
-    $checked:
-      image-clip: 16 80 16 16
-    $!checked:
-      image-clip: 0 80 16 16
-    $pressed:
-      image-clip: 16 80 16 16
-
-  TabButton
-    id: closeChannelButton
-    !tooltip: tr('Close this channel') .. ' (Ctrl+E)'
-    image-source: /images/ui/console_buttons
-    image-clip: 0 48 16 16
-    anchors.right: channelsButton.left
-    anchors.bottom: consoleContentPanel.top
-    margin-bottom: 5
-    margin-right: 1
-    size: 16 16
-    @onClick: removeCurrentTab()
-
-    $hover !disabled:
-      image-clip: 0 48 16 16
-
-    $pressed:
-      image-clip: 16 48 16 16
-
-  TabButton
-    id: channelsButton
-    !tooltip: tr('Open new channel') .. ' (Ctrl+O)'
-    image-source: /images/ui/console_buttons
-    image-clip: 0 0 16 16
-    anchors.right: ignoreButton.left
-    anchors.bottom: consoleContentPanel.top
-    margin-bottom: 5
-    margin-right: 1
-    size: 16 16
-    @onClick: g_game.requestChannels()
-
-    $hover !disabled:
-      image-clip: 0 0 16 16
-
-    $pressed:
-      image-clip: 16 0 16 16
-
-  TabButton
-    id: ignoreButton
-    !tooltip: tr('Ignore players')
-    image-source: /images/ui/console_buttons
-    image-clip: 0 32 16 16
-    anchors.right: exivaOption.left
-    anchors.bottom: consoleContentPanel.top
-    margin-bottom: 5
-    margin-right: 1
-    size: 16 16
-    @onClick: onClickIgnoreButton()
-
-    $hover !disabled:
-      image-clip: 0 32 16 16
-
-    $pressed:
-      image-clip: 16 32 16 16
-
-  TabButton
-    id: exivaOption
-    image-clip: 16 64 16 16
-    image-source: /images/ui/console_buttons
-    anchors.right: readOnlyButton.left
-    anchors.bottom: consoleContentPanel.top
-    margin-bottom: 5
-    margin-right: 5
-    size: 16 16
-    @onClick: |
-      if self:isOn() then
-        modules.game_console.onRequestExivaOptions()
-      end
-    !tooltip: tr('Exiva Options are only available on Optional Pvp game worlds')
-    $on:
-      image-clip: 0 95 16 16
-    $!on:
-      image-clip: 32 95 16 16
-    $pressed:
-      image-clip: 16 95 16 16
-    $pressed !on:
-      image-clip: 32 95 16 16
-    $disabled:
-      image-clip: 32 95 16 16
-      
-  UIButton
-    id: readOnlyButton
-    text: ""
     anchors.right: parent.right
     anchors.top: parent.top
-    margin-right: 5
-    size: 96 18
-    image-clip: 0 0 96 18
-    icon: /images/game/console/readOnly
-    color: #dfdfdfff
-    font: verdana-11px-rounded
-    padding: 5
-    tab-spacing: 0
-    &tabWidth: 95
-    padding-left: 20
-    padding-right: 20
-    $checked:
-      image-clip: 0 0 96 18
-      color: #dfdfdfff
+    height: 17
+    margin-top: 1
+    margin-left: 13
+    movable: true
+    phantom: true
+    tab-draggable: true
+    tab-todrag: readOnly
 
-    $on !checked:
-      image-clip: 0 0 96 18
-      color: #dfdfdfff
+  Panel
+    id: consoleHelperBar
+    height: 22
+    anchors.left: parentPanel.left
+    anchors.right: parentPanel.right
+    anchors.bottom: parentPanel.bottom
+    margin-bottom: 25
+    margin-left: 6
+    margin-right: 19
+    image-source: /images/ui/bosstiary-bg
+    image-border: 1
+    visible: false
+    opacity: 0.6
 
-  UIButton
-    id: sayModeButton
+    UIWidget
+      id: replyAccent
+      width: 3
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      margin-left: 1
+      margin-top: 1
+      margin-bottom: 1
+      background-color: #44ad25
+      phantom: true
+
+    UIWidget
+      id: replyIcon
+      size: 16 16
+      image-source: /images/game/console/yell
+      anchors.left: replyAccent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 6
+      phantom: true
+
+    Label
+      id: replyMessage
+      text-auto-resize: true
+      font: verdana-11px-monochrome
+      color: #f4f4f4
+      anchors.left: replyIcon.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      margin-top: 1
+      phantom: true
+
+    UIButton
+      id: cancelReply
+      size: 18 18
+      image-source: /images/store/button-erase-small-up
+      image-clip: 0 0 18 18
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 3
+
+      $hover !pressed:
+        image-source: /images/store/button-erase-small-up
+        image-clip: 0 0 18 18
+        opacity: 1.0
+
+      $pressed:
+        image-source: /images/store/button-erase-small-down
+        image-clip: 0 0 18 18
+
+  ConsoleIconButton
+    id: prevChannelButton
+    size: 18 17
+    image-clip: 351 17 18 17
     anchors.left: parent.left
-    anchors.bottom: parent.bottom
-    margin-bottom: 4
-    margin-left: 5
-    size: 18 18
-    image-source: /images/ui/console_say
-    image-clip: 0 0 18 18
-    !tooltip: tr('Set talk type')
-    &sayMode: 2
-    @onClick: sayModeChange()
+    anchors.top: parent.top
+    margin-top: 2
+    visible: true
+    !tooltip: tr('Move channels to the right')
 
     $pressed:
-      image-clip: 18 0 18 18
+      image-clip: 369 17 18 17
 
-    $hover !disabled:
-      image-clip: 0 0 18 18
-
-  TextEdit
-    id: consoleTextEdit
-    anchors.left: sayModeButton.right
-    anchors.right: toggleChat.left
-    anchors.bottom: parent.bottom
-    margin-right: 5
-    margin-left: 5
-    margin-bottom: 3
-    shift-navigation: true
-    max-length: 255
-    height: 18
-    placeholder:  "Type here to chat"
-    placeholder-color: #707070
-    @onTextChange: onTextChange(self:getText())
-
-  TopToggleButton
-    id: toggleChat
+  NewConsoleIconButton
+    id: readOnly
+    size: 96 16
+    image-clip: 64 0 96 16
     anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    margin-bottom: 3
-    margin-right: 3
-    size: 64 18
-    color: #c0c0c0ff
-    font: cipsoftFont
-    !text: tr('Chat Off')
-    &isChecked: false
-    @onClick: toggleChat()
+    anchors.top: parent.top
+    margin-top: 2
+    !tooltip: tr('Drop a channel tab here to open the read-only channel tab.')
+
+    $on:
+      $hover !pressed:
+        image-clip: 64 0 96 16
+
+      $pressed:
+        image-clip: 64 16 96 16
+
+    $!on:
+      $hover !pressed:
+        image-clip: 0 0 96 16
+
+      $pressed:
+        image-clip: 0 0 96 16
+
+  ConsoleIconButton
+    id: exivaOption
+    image-clip: 351 50 16 16
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 2
+    !tooltip: tr('Exiva Options are only available on Optional Pvp game worlds')
+
+    $on:
+      image-clip: 351 50 16 16
+
+    $!on:
+      image-clip: 351 34 16 16
+
+    $pressed:
+      image-clip: 351 66 16 16
+
+    $pressed !on:
+      image-clip: 351 34 16 16
+
+  ConsoleIconButton
+    id: ignoreButton
+    image-clip: 48 0 16 16
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 1
+    !tooltip: tr('Ignore and unignore other players (Ctrl+I)')
+
+    $pressed:
+      image-clip: 48 16 16 16
+
+  ConsoleIconButton
+    id: channelsButton
+    image-clip: 16 0 16 16
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 1
+    !tooltip: tr('Open new channel (Ctrl+O)')
+
+    $pressed:
+      image-clip: 16 16 16 16
+
+  ConsoleIconButton
+    id: closeChannelButton
+    image-clip: 160 0 16 16
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 1
+    visible: false
+    !tooltip: tr('Close this channel (Ctrl+E)')
+
+    $pressed:
+      image-clip: 160 16 16 16
+
+  UIButton
+    id: orangeTalkButton
+    size: 16 16
+    image-clip: 0 0 16 16
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 1
+    image-source: /images/game/console/orangechat
+    visible: false
+
+    $!on:
+      image-clip: 0 16 16 16
+
+  ConsoleIconButton
+    id: nextChannelButton
+    image-clip: 351 0 18 17
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 1
+    visible: true
+    !tooltip: tr('Move channels to the left')
+
+    $pressed:
+      image-clip: 369 0 18 17
+
+ConsolePanel
+  id: consolePanel
+  phantom: false
+  margin-right: 1

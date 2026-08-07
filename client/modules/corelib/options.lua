@@ -274,6 +274,7 @@ local function rebuildStateFromArray()
 
     Options.chatOptions = array.chatOptions or {}
     array.chatOptions = Options.chatOptions
+    Options.chatOptions.openChannels = Options.chatOptions.openChannels or {}
     Options.isChatOnEnabled = Options.chatOptions.chatModeOn and true or false
 
     Options.pinnedCharacters = array.pinnedCharacters
@@ -820,6 +821,58 @@ function Options.hotkeyIsUsed(keysequence, chatKey, setName)
 end
 
 --------------------------------------------------------------------------------
+-- canais de chat abertos -- o que o game_console consome
+--
+-- Lista persistida de canais para reabrir no login. Os ids 0 (Nearby Chat) e 100
+-- (Server Log) ficam de fora: sao abas fixas, nao canais do servidor.
+--------------------------------------------------------------------------------
+
+local function openChannels()
+    Options.chatOptions = Options.chatOptions or {}
+    Options.chatOptions.openChannels = Options.chatOptions.openChannels or {}
+
+    return Options.chatOptions.openChannels
+end
+
+function Options.getOpenChannels()
+    return openChannels()
+end
+
+function Options.addChannel(channelId)
+    if channelId == 0 or channelId == 100 then
+        return
+    end
+
+    local channels = openChannels()
+    channels[#channels + 1] = channelId
+end
+
+function Options.removeChannel(channelId)
+    local channels = openChannels()
+
+    for index, id in pairs(channels) do
+        if id == channelId then
+            table.remove(channels, index)
+            break
+        end
+    end
+end
+
+function Options.swapChannel(first, second)
+    local channels = openChannels()
+    channels[first], channels[second] = channels[second], channels[first]
+end
+
+function Options.setReadOnlyChannel(channelId)
+    Options.chatOptions = Options.chatOptions or {}
+    Options.chatOptions.readOnlyChannel = channelId
+end
+
+function Options.getReadOnlyChannel()
+    return Options.chatOptions and Options.chatOptions.readOnlyChannel
+end
+
+--------------------------------------------------------------------------------
 -- action bars (mapeamentos) -- o que o game_actionbar consome
 --------------------------------------------------------------------------------
 
@@ -962,6 +1015,21 @@ function Options.createOrUpdatePassive(barId, buttonId, passiveId)
 
     entry["actionsetting"] = {
         ["passiveAbility"] = passiveId
+    }
+end
+
+-- Preset de equipamento (o botao Apply da janela do game_actionbar). O 'preset' e um mapa
+-- equipSlotN -> { itemId, tier, identifier } e o 'icon' e o nome do arquivo escolhido em
+-- /images/game/actionbar/equip-preset/.
+function Options.createOrUpdatePreset(barId, buttonId, preset, icon)
+    local entry = getOrCreateMappingEntry(barId, buttonId)
+    if not entry then
+        return
+    end
+
+    entry["actionsetting"] = {
+        ["equipmentPreset"] = preset or {},
+        ["equipmentPresetIcon"] = icon
     }
 end
 

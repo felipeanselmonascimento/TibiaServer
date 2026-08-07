@@ -555,6 +555,110 @@ function UIMoveableTabBar:blinkTab(tab)
     tabBlink(tab)
 end
 
+-- Os tres metodos abaixo vem do uimovabletabbar do RubinOT (o game_console portado os
+-- chama). A mecanica interna aqui ja e a mesma -- preTabs/tabs/postTabs --, entao sao so
+-- os pontos de entrada publicos.
+
+function UIMoveableTabBar:removeBlinkTab(tab)
+    if tab:isChecked() then
+        return
+    end
+
+    if not tab.blinking then
+        return
+    end
+
+    tab.blinking = false
+
+    if tab.blinkEvent then
+        removeEvent(tab.blinkEvent)
+        tab.blinkEvent = nil
+    end
+
+    tab:setColor('#7F7F7F')
+end
+
+function UIMoveableTabBar:getAllTabs()
+    local all = {}
+
+    for _, list in ipairs({ self.preTabs, self.tabs, self.postTabs }) do
+        for i = 1, #list do
+            table.insert(all, list[i])
+        end
+    end
+
+    return all
+end
+
+-- Reordena pela lista dada; o que sobrar entra no fim na ordem atual.
+function UIMoveableTabBar:reorderTabs(order)
+    if not order then
+        return
+    end
+
+    local current = self:getAllTabs()
+    local known = {}
+    for i = 1, #current do
+        known[current[i]] = true
+    end
+
+    local placed = {}
+    local result = {}
+
+    for i = 1, #order do
+        local tab = order[i]
+        if tab and known[tab] and not placed[tab] then
+            table.insert(result, tab)
+            placed[tab] = true
+        end
+    end
+
+    for i = 1, #current do
+        local tab = current[i]
+        if tab and not placed[tab] then
+            table.insert(result, tab)
+            placed[tab] = true
+        end
+    end
+
+    self.preTabs = {}
+    self.tabs = result
+    self.postTabs = {}
+
+    for i = 1, #self.tabs do
+        self.tabs[i]:setVisible(true)
+    end
+
+    updateMargins(self)
+    updateNavigation(self)
+end
+
+-- Semantica do RubinOT: as setas de navegacao ficam **escondidas** enquanto todas as abas
+-- couberem na barra; a nossa 'updateNavigation' local so liga/desliga. Sem isto o console
+-- portado mostra as duas setas o tempo todo (uma a esquerda do 'Server Log', outra na
+-- fileira de botoes). O unico consumidor de setNavigation e o game_console.
+function UIMoveableTabBar:updateNavigation()
+    local function hiddenCount(list)
+        local count = 0
+
+        for _, tab in pairs(list or {}) do
+            if not tab:isVisible() then
+                count = count + 1
+            end
+        end
+
+        return count
+    end
+
+    if self.prevNavigation then
+        self.prevNavigation:setVisible(hiddenCount(self.preTabs) > 0)
+    end
+
+    if self.nextNavigation then
+        self.nextNavigation:setVisible(hiddenCount(self.postTabs) > 0)
+    end
+end
+
 function UIMoveableTabBar:getTabPanel(tab)
     return tab.tabPanel
 end
@@ -584,6 +688,7 @@ function UIMoveableTabBar:setNavigation(prevButton, nextButton)
         end
     end
     updateNavigation(self)
+    self:updateNavigation()
 end
 
 function UIMoveableTabBar:setDropTarget(widget, callback)

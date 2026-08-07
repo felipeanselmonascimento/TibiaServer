@@ -95,10 +95,23 @@ function loadIcon(iconId)
     return icon, spellName
 end
 
+-- O console antigo expunha 'consolePanel' no sandbox dele; o portado do RubinOT guarda o
+-- painel num local de arquivo, entao ali so da para achar pelo id. Sem isto o reanchor
+-- abaixo nao acontece e a fileira de icones de cooldown fica desenhada por cima das abas
+-- de chat (as duas ocupam o topo do gameBottomPanel).
+local function getConsolePanel()
+    local console = modules.game_console
+    if not console then
+        return nil
+    end
+
+    return console.consolePanel or rootWidget:recursiveGetChildById('consolePanel')
+end
+
 function online()
     tierUpgradeFeatureEnabled = g_game.getFeature(GameForgeSkillStats) or g_game.getFeature(GameCharacterSkillStats)
 
-    local console = modules.game_console.consolePanel
+    local console = getConsolePanel()
     if console then
         console:addAnchor(AnchorTop, cooldownWindow:getId(), AnchorBottom)
     end
@@ -131,7 +144,7 @@ end
 function offline()
     tierUpgradeFeatureEnabled = false
 
-    local console = modules.game_console.consolePanel
+    local console = getConsolePanel()
     if console then
         console:removeAnchor(AnchorTop)
         console:fill('parent')

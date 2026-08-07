@@ -32,6 +32,9 @@ Module
     dofile 'http'
     dofile 'objectpool'
 
+    -- lacunas de framework dos modulos portados do RubinOT (depende de keyboard/mouse/ui)
+    dofile 'rubinot_compat'
+
     -- hotkeys: Options (dados) -> KeyBinds (motor) -> Keybind (API antiga).
     -- Precisam do json e do keyboard, por isso vem depois deles.
     dofile 'options'

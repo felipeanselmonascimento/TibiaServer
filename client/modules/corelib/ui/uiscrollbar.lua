@@ -90,7 +90,12 @@ local function updateSlider(self)
     end
     updateValueDisplay(self)
 
-    local status = true
+    -- So fica ativa quando ha o que rolar. Veio 'true' fixo do import do mehah, mas o
+    -- proprio estilo ja espera o contrario: o ScrollBarSlider tem '$disabled: opacity: 0'
+    -- (o trilho fica, o slider some) -- e o corelib do RubinOT usa exatamente esta
+    -- comparacao. Com 'true' fixo o slider aparecia sempre e clicar nele mexia numa lista
+    -- que nao rola.
+    local status = self.maximum ~= self.minimum
 
     self:setOn(status)
     for _i, child in pairs(self:getChildren()) do

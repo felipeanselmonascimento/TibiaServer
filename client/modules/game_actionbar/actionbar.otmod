@@ -1,0 +1,8 @@
+Module
+  name: game_actionbar
+  author:
+  sandboxed: true
+  call-name: actionbar
+  @onLoad: init()
+  @onUnload: terminate()
+  scripts: [ compat, actionbar, equipmentpreset ]

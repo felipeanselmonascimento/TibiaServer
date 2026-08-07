@@ -4,6 +4,7 @@ Module
   author: edubart, andrefaramir, baxnie, sn4ake, BeniS
   website: https://github.com/edubart/otclient
   sandboxed: true
-  scripts: [ console, exiva_option]
-  @onLoad: consoleController:init()
-  @onUnload: consoleController:terminate()
+  call-name: console
+  scripts: [ compat, messagetypes, console, classes/Chat, classes/Message, classes/TabMessages, classes/Communication, classes/Channel ]
+  @onLoad: init()
+  @onUnload: terminate()

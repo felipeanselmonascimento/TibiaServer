@@ -16,6 +16,13 @@ function UIDragIcon:display(item)
     end
 end
 
+-- O icone fica na raiz, na posicao exata do cursor e com phantom: true. Quem faz hit-test
+-- durante o arrasto (o UIItem:onDrop/onDragMove) precisa saber pular ele, senao acha o
+-- icone no lugar do alvo de verdade.
+function UIDragIcon:getWidget()
+    return uiIcon
+end
+
 function UIDragIcon:hide()
     if uiIcon ~= nil then
         uiIcon:hide()
