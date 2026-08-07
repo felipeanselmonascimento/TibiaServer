@@ -275,8 +275,10 @@ HotkeysWindow < Panel
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
+      // SEM vertical-scrollbar de proposito: esta lista e' virtualizada (14 widgets
+      // para 450 linhas) e quem manda na barra e' o classes/actionhotkeys.lua. Ligar
+      // a barra aqui faria o UIScrollArea reescrever o range a cada rebuild.
       keep-scroll-range: true
-      vertical-scrollbar: hotkeyListScrollBar
       // visual do TextList base do RubinOT (o nosso pinta #636363 por padrao)
       image-source: /images/ui/scrollarea
       image-border: 1

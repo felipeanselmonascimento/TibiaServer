@@ -501,7 +501,10 @@ function Keybind.resetKeybindsToDefault(presetName, chatMode)
   end
 end
 
-function Keybind.isKeyComboUsed(keyCombo, category, action, chatMode)
+-- selfJsonName: para acao que NAO esta' no catalogo do KeyBinds (os 450 botoes das
+-- barras de acao, cujo jsonName e' montado na hora). Sem ele o proprio combo atual
+-- da acao contaria como conflito e ninguem conseguiria reeditar a tecla que ja' tem.
+function Keybind.isKeyComboUsed(keyCombo, category, action, chatMode, selfJsonName)
   if not keyCombo or keyCombo == "" then
     return false
   end
@@ -515,7 +518,6 @@ function Keybind.isKeyComboUsed(keyCombo, category, action, chatMode)
   end
 
   local chatKey = chatKeyOf(chatMode)
-  local selfJsonName = nil
 
   if category and action then
     category, action = normalize(category, action)

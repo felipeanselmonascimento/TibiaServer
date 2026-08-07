@@ -363,6 +363,7 @@ function Hotkeys.changeProfile(name)
 
     -- trocar de perfil descarta edicao pendente do perfil anterior
     Hotkeys.discardPending()
+    ActionHotkey.discardPending()
 
     if Keybind.selectPreset(name) then
         if modules.game_actionbar and modules.game_actionbar.selectHotkeySet then
@@ -372,6 +373,9 @@ function Hotkeys.changeProfile(name)
 
     refreshProfileCombos()
     Hotkeys.configureGeneralHotkeys()
+    -- a aba de barras mostra as teclas do MESMO perfil; se ela ja' esta' carregada,
+    -- ficaria exibindo as do perfil anterior
+    ActionHotkey.refreshRows()
 end
 
 local function askName(title, initial, callback)

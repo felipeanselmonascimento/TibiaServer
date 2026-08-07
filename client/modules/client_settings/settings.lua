@@ -137,6 +137,8 @@ local function showWindow(id)
 
     if id == "generalHotkeys" then
         Hotkeys.setup()
+    elseif id == "actionsHotkeys" then
+        ActionHotkey.setup()
     elseif id == "customHotkeys" then
         CustomHotkeys.setup()
     end
@@ -290,6 +292,7 @@ function closeOptions()
     -- Cancel: descarta o buffer e desfaz o que a previa ja' mexeu
     TempOptions:resetAllOptions()
     Hotkeys.discardPending()
+    ActionHotkey.discardPending()
     RollbackConfig:apply()
     RollbackConfig:reset()
 
@@ -306,6 +309,7 @@ end
 function onApplyOptions()
     TempOptions:applyOptions()
     Hotkeys.applyPending()
+    ActionHotkey.applyPending()
     RollbackConfig:reset()
     RollbackConfig:startRecording()
 
@@ -403,8 +407,18 @@ function onCreateProfile() Hotkeys.createProfile() end
 function onCopyProfile() Hotkeys.copyProfile() end
 function onRenameProfile() Hotkeys.renameProfile() end
 function onRemoveProfile() Hotkeys.removeProfile() end
-function onChatOnCheck() Hotkeys.setChatMode(true) end
-function onChatOffCheck() Hotkeys.setChatMode(false) end
+-- Chat On/Off nao e' opcao gravada: e' qual dos dois conjuntos de teclas a janela
+-- esta' editando. Vale para as tres abas de hotkey, entao as duas listas seguem
+-- juntas -- cada uma ignora a chamada se a aba dela nao estiver carregada.
+function onChatOnCheck()
+    Hotkeys.setChatMode(true)
+    ActionHotkey.setChatMode(true)
+end
+
+function onChatOffCheck()
+    Hotkeys.setChatMode(false)
+    ActionHotkey.setChatMode(false)
+end
 -- a mesma busca serve as duas abas; o segundo parametro diz qual e'
 function onSearchHotkey(widget, tab)
     if tab == "customHotkeys" then
@@ -417,6 +431,8 @@ end
 function clearSearch(tab)
     if tab == "customHotkeys" then
         CustomHotkeys.clearSearch()
+    elseif tab == "actionHotkeys" then
+        ActionHotkey.clearSearch()
     else
         Hotkeys.clearSearch()
     end
@@ -439,7 +455,6 @@ harmonyArcSide = pending("harmonyArcSide")
 -- NAO stubar classe ja' portada aqui: o .otmod carrega classes/* ANTES de settings,
 -- entao o stub sobrescreve a tabela real e todo metodo vira no-op silencioso -- o
 -- clique chega no botao, a chamada roda, nao da erro e nao faz nada.
-ActionHotkey = setmetatable({}, { __index = function() return function() end end })
 Import13 = setmetatable({}, { __index = function() return function() end end })
 
 --------------------------------------------------------------------------------
