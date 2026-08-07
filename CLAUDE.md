@@ -191,8 +191,9 @@ looktype ... was blocked` e o personagem fica invisível.
 ## Medir a UI do cliente oficial (`tools/qv4dump.py`)
 
 Quando a pergunta for "como é isso no Tibia oficial?", a resposta sai do binário deles, não de
-foto. O cliente oficial **não é protegido** (o do RubinOT é: VMProtect + driver de anti-cheat,
-não mexer). Dois acervos:
+foto. O cliente oficial **não é protegido** (o do RubinOT tem VMProtect, mas só em ~10% do
+código — o `.text` dele também se lê inteiro; receita em `RubinOT-Assets\_tools\LEIA-ME.md`.
+O que não se faz é **rodar** o cliente deles: tem driver de anti-cheat). Dois acervos:
 
 - `C:\Users\felip\AppData\Local\Tibia\packages\Tibia\bin\client.exe` — a UI é QML **compilado**
   (unidades `qv4cdata`): 397 unidades, Qt 6.9.3.
