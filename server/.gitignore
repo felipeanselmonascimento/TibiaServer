@@ -384,6 +384,9 @@ data-otservbr-global/world/otservbr.otbm
 
 # Extensions
 *.ini
+# ...menos os .ini que fazem parte da imagem do MyAAC: sem eles versionados o
+# COPY do Dockerfile falha no build do VPS e o deploy quebra.
+!docker/quickstart/myaac/*.ini
 *.otb
 *.exe
 *.manifest

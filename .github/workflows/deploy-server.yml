@@ -33,6 +33,11 @@ jobs:
             cd server/docker
             docker compose build myaac
             docker compose up -d
+            # O Caddyfile entra por bind mount: o `up -d` nao ve mudanca na
+            # spec do container e deixa o Caddy rodando com a config antiga.
+            # O reload troca a config sem derrubar conexao; se a config nova
+            # for invalida ele mantem a de antes e o deploy falha aqui.
+            docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
             docker compose restart server
             for i in $(seq 1 60); do
               if docker compose logs server --since 2m | grep -q "server online"; then

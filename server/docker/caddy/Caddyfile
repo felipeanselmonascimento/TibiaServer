@@ -1,18 +1,103 @@
 # Proxy HTTPS de producao (perfil "prod" do compose — nao sobe no dev local).
 # O Caddy emite e renova os certificados Let's Encrypt sozinho.
-
 {
 	email felipeanselmodonascimento@gmail.com
+
+	servers {
+		# Quem fala com o Caddy e o Cloudflare, nao o jogador — sem isto o IP
+		# que chega no MyAAC e o da borda do Cloudflare (e, depois do proxy
+		# interno, o do proprio container: o mesmo para todo mundo).
+		#
+		# Listar as faixas e o que torna o CF-Connecting-IP confiavel: vindo
+		# de fora delas o header e forjado e o Caddy o ignora, usando o IP da
+		# conexao. Faixas de https://www.cloudflare.com/ips (revisar de vez em
+		# quando — mudam com pouca frequencia, mas mudam).
+		# (uma linha so: o `caddy fmt` desfaz a quebra com barra invertida)
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+		trusted_proxies_strict
+	}
+}
+
+(seguranca) {
+	header {
+		# O MyAAC responde "max-age=0", que manda o navegador esquecer o
+		# HTTPS obrigatorio. Definido aqui, o valor do Caddy substitui o dele.
+		# Sem "preload" de proposito: entrar na lista dos navegadores e
+		# praticamente irreversivel.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
 }
 
 elysera.online, www.elysera.online {
-	reverse_proxy myaac:80
+	import seguranca
+
+	# CSP so do site (o login e um endpoint JSON e o updates serve arquivo).
+	#
+	# 'unsafe-inline' entra porque o template do MyAAC tem script inline e ~57
+	# atributos style= por pagina; tirar isso e reescrever o template, nao
+	# configurar proxy. Mesmo assim o resto vale: object-src 'none' mata plugin
+	# e Flash-like, base-uri trava injecao de <base>, form-action impede que um
+	# XSS aponte formulario para fora, e a lista de script-src barra script de
+	# terceiro que nao seja o widget do Facebook.
+	#
+	# Hosts medidos varrendo 10 paginas do site no ar: connect.facebook.net
+	# (widget), outfit-images.ots.me e item-images.ots.me (previews). Os dois
+	# ultimos entram pelo `img-src https:` largo de proposito — o MyAAC monta
+	# URL de imagem externa em varios lugares e travar host a host quebraria
+	# pagina por pagina, sem ganho real (imagem nao executa codigo).
+	#
+	# platform.twitter.com/syndication.twitter.com sairam do console em modo
+	# Report-Only, nao da varredura de HTML: o botao "Follow" injeta o iframe
+	# por JavaScript, e ler o HTML da pagina nunca acharia isso. Foi exatamente
+	# o que o modo de observacao existia para pegar.
+	#
+	# 'wasm-unsafe-eval' entrou pela mesma via, so que navegando logado: a
+	# deteccao de bot do Cloudflare (feature_collector.js, do
+	# /cdn-cgi/challenge-platform/) compila um modulo WebAssembly, e sem
+	# permissao explicita o navegador barraria — quebrando a propria protecao
+	# que colocamos na tela de cadastro. O certo aqui NAO e 'unsafe-eval': esse
+	# libera eval() e new Function() no site inteiro, que e o que uma CSP
+	# existe para impedir. 'wasm-unsafe-eval' libera so a compilacao de WASM.
+	#
+	# ATENCAO — esta em Report-Only DE PROPOSITO: nesse modo o navegador nao
+	# bloqueia nada, so registra a violacao no console (F12). E o unico jeito
+	# de descobrir o que a varredura de HTML nao ve — recurso carregado por
+	# JavaScript, pagina que so existe logado, painel de admin. Depois de
+	# navegar o site inteiro sem violacao no console, PROMOVER trocando o nome
+	# do header para "Content-Security-Policy" (sem o -Report-Only). Enquanto
+	# nao promover, esta linha nao protege de nada: ela so observa.
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://connect.facebook.net https://*.facebook.com https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.facebook.com https://syndication.twitter.com; frame-src 'self' https://*.facebook.com https://platform.twitter.com https://syndication.twitter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+
+	# Canal para quem achar falha avisar em vez de vender. E o unico "achado"
+	# de scanner que se fecha escrevendo tres linhas.
+	handle /.well-known/security.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		# Expires e obrigatorio na RFC 9116 — renovar antes da data.
+		respond `Contact: mailto:felipeanselmodonascimento@gmail.com
+Expires: 2027-08-07T00:00:00.000Z
+Preferred-Languages: pt-BR, en
+Canonical: https://elysera.online/.well-known/security.txt
+` 200
+	}
+
+	reverse_proxy myaac:80 {
+		# {client_ip} ja e o IP real resolvido pelas regras de trusted_proxies
+		# acima. O PHP le este header (ver quickstart/myaac/trusted-proxy.php).
+		header_up X-Real-IP {client_ip}
+	}
 }
 
 login.elysera.online {
+	import seguranca
 	reverse_proxy login-server:8088
 }
 
 updates.elysera.online {
+	import seguranca
 	reverse_proxy updates:80
 }
