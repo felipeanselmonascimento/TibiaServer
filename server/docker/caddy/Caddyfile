@@ -51,6 +51,11 @@ elysera.online, www.elysera.online {
 	# URL de imagem externa em varios lugares e travar host a host quebraria
 	# pagina por pagina, sem ganho real (imagem nao executa codigo).
 	#
+	# platform.twitter.com/syndication.twitter.com sairam do console em modo
+	# Report-Only, nao da varredura de HTML: o botao "Follow" injeta o iframe
+	# por JavaScript, e ler o HTML da pagina nunca acharia isso. Foi exatamente
+	# o que o modo de observacao existia para pegar.
+	#
 	# ATENCAO — esta em Report-Only DE PROPOSITO: nesse modo o navegador nao
 	# bloqueia nada, so registra a violacao no console (F12). E o unico jeito
 	# de descobrir o que a varredura de HTML nao ve — recurso carregado por
@@ -58,7 +63,7 @@ elysera.online, www.elysera.online {
 	# navegar o site inteiro sem violacao no console, PROMOVER trocando o nome
 	# do header para "Content-Security-Policy" (sem o -Report-Only). Enquanto
 	# nao promover, esta linha nao protege de nada: ela so observa.
-	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://*.facebook.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.facebook.com; frame-src 'self' https://*.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://*.facebook.com https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.facebook.com https://syndication.twitter.com; frame-src 'self' https://*.facebook.com https://platform.twitter.com https://syndication.twitter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 
 	# Canal para quem achar falha avisar em vez de vender. E o unico "achado"
 	# de scanner que se fecha escrevendo tres linhas.

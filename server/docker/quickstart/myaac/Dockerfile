@@ -1,3 +1,19 @@
+# O MyAAC serve jquery/bootstrap/tinymce de tools/ext, e essa pasta so existe
+# depois do `npm install` (o postinstall do package.json copia de node_modules
+# para la). O build nunca rodava npm, entao tools/ext nao existia e o site
+# pedia /tools/ext/jquery/jquery.min.js recebendo o 404 do MyAAC — que responde
+# HTML, e o navegador ainda recusava por MIME type. Fica num estagio separado
+# para o node nao sobrar na imagem final.
+FROM node:20-alpine AS npmdeps
+ARG MYAAC_REF=develop
+RUN set -eux; \
+	apk add --no-cache curl tar; \
+	curl --retry 5 --retry-delay 2 --retry-connrefused -fsSL "https://github.com/slawkens/myaac/archive/${MYAAC_REF}.tar.gz" -o /tmp/myaac.tar.gz; \
+	mkdir -p /src; \
+	tar -xzf /tmp/myaac.tar.gz -C /src --strip-components=1; \
+	cd /src; \
+	npm install --omit=dev --no-audit --no-fund
+
 FROM php:8.3-apache
 
 ARG MYAAC_REF=develop
@@ -8,10 +24,17 @@ RUN apt-get update \
 		ca-certificates \
 		curl \
 		git \
+		libfreetype6-dev \
 		libicu-dev \
+		libjpeg62-turbo-dev \
 		libpng-dev \
 		libzip-dev \
 		unzip \
+	`# Sem --with-freetype o GD sai sem imagettftext(), e o headline.php do` \
+	`# template tibiacom morre com "Call to undefined function" — todo titulo` \
+	`# de pagina do site e uma imagem gerada por ele, entao davam 500 em` \
+	`# silencio (o navegador so nao mostra a imagem).` \
+	&& docker-php-ext-configure gd --with-freetype --with-jpeg \
 	&& docker-php-ext-install -j"$(nproc)" gd intl mysqli opcache pdo_mysql zip \
 	&& a2enmod headers rewrite \
 	&& rm -rf /var/lib/apt/lists/*
@@ -32,6 +55,9 @@ RUN set -eux; \
 	chown -R www-data:www-data /var/www/html; \
 	apt-get purge -y --auto-remove git; \
 	rm -rf /tmp/myaac.tar.gz /tmp/myaac-src /root/.cache/composer
+
+# Depois do cp -a acima, senao a copia do fonte apagaria a pasta.
+COPY --from=npmdeps --chown=www-data:www-data /src/tools/ext /var/www/html/tools/ext
 
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php
