@@ -578,6 +578,38 @@ local function openDropMenu(mousePos)
         end
     end
 
+    -- Circulos de experiencia e de skill em volta do personagem. Sao um extra
+    -- NOSSO (o RubinOT so' tem os arcos de vida/mana, que ficam na aba HUD), e o
+    -- unico controle deles era a aba "HP/MP Circle", aposentada por nao existir na
+    -- janela do RubinOT. Vieram para ca' porque este menu ja' e' o lugar onde se
+    -- liga e desliga indicador em volta do personagem.
+    local hc = modules.game_healthcircle
+    if hc and hc.setExpCircle then
+        menu:addSeparator()
+
+        if hc.isExpCircle then
+            menu:addOption(tr('Hide Experience Circle'), function() hc.setExpCircle(false) end)
+        else
+            menu:addOption(tr('Show Experience Circle'), function() hc.setExpCircle(true) end)
+        end
+
+        if hc.isSkillCircle then
+            menu:addOption(tr('Hide Skill Circle'), function() hc.setSkillCircle(false) end)
+        else
+            menu:addOption(tr('Show Skill Circle'), function() hc.setSkillCircle(true) end)
+        end
+
+        if hc.isSkillCircle and hc.setSkillType then
+            for _, skill in ipairs({ { 'magic', 'Magic Level' }, { 'fist', 'Fist Fighting' },
+                { 'club', 'Club Fighting' }, { 'sword', 'Sword Fighting' }, { 'axe', 'Axe Fighting' },
+                { 'distance', 'Distance Fighting' }, { 'shielding', 'Shielding' }, { 'fishing', 'Fishing' } }) do
+                menu:addOption(tr('Skill Circle') .. ': ' .. tr(skill[2]), function()
+                    hc.setSkillType(skill[1])
+                end)
+            end
+        end
+    end
+
     menu:addSeparator()
     menu:addOption(tr('Hide Customisable Status Bars'), function()
         StatsBar.hideAll()

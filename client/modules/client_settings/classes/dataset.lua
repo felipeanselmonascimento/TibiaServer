@@ -536,14 +536,45 @@ return {
             return true
         end
     },
-    -- o arco de vida/mana em volta do personagem
+    -- "Show Arcs": os arcos de vida e mana em volta do personagem. Este e' o unico
+    -- controle deles desde que a aba "HP/MP Circle" foi aposentada (o RubinOT nao
+    -- tem aquela aba; os arcos moram aqui na HUD).
+    --
+    -- O padrao e' true de proposito: o motor nasce com o arco LIGADO
+    -- ('healthcircle_hpcircle' e' invertido e comeca falso). Um padrao false aqui
+    -- apagaria o arco de todo mundo que nunca tocou na opcao -- foi o que
+    -- aconteceu, e o Felipe pegou.
     showHealthManaCircle = {
-        value = false,
+        -- herda o estado que o jogador ja' tinha no painel antigo (chave invertida)
+        value = not g_settings.getBoolean('healthcircle_hpcircle'),
         apply = function(value)
             local hc = modules.game_healthcircle
-            if hc and hc.setHealthCircle and hc.setManaCircle then
+            if hc and hc.setHealthCircle then
                 hc.setHealthCircle(value)
                 hc.setManaCircle(value)
+            end
+            return true
+        end
+    },
+    -- distancia do arco ao centro do personagem
+    distanceArc = {
+        value = g_settings.getNumber('healthcircle_distfromcenter', 25),
+        apply = function(value)
+            local hc = modules.game_healthcircle
+            if hc and hc.setDistanceFromCenter then
+                hc.setDistanceFromCenter(value)
+            end
+            return true
+        end
+    },
+    -- opacidade do arco. Na janela e' 1..100; o motor trabalha em 0..1 (75% e' a
+    -- medida tirada do cliente oficial, ver tools/healthcircle/make_arcs.py)
+    opacityArc = {
+        value = math.floor(g_settings.getNumber('healthcircle_opacity', 0.75) * 100 + 0.5),
+        apply = function(value)
+            local hc = modules.game_healthcircle
+            if hc and hc.setCircleOpacity then
+                hc.setCircleOpacity(value / 100)
             end
             return true
         end

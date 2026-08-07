@@ -50,8 +50,6 @@ manaShieldImageSizeThin = 0
 manaShieldCircleOffsetX = 0
 manaShieldCircleOffsetY = 0
 
-optionPanel = nil
-
 isHealthCircle = not g_settings.getBoolean('healthcircle_hpcircle')
 isManaCircle = not g_settings.getBoolean('healthcircle_mpcircle')
 isExpCircle = g_settings.getBoolean('healthcircle_expcircle')
@@ -67,8 +65,9 @@ distanceFromCenter = g_settings.getNumber('healthcircle_distfromcenter')
 
 -- O padrao antigo era 35% de alfa; a medicao no cliente oficial deu 75%. Quem
 -- ainda esta no valor velho (ou seja, nunca mexeu no slider) sobe uma vez so.
--- Tem que subir tambem o 'opacityScrollbar' do client_options: o setup dele roda
--- depois daqui e reescreve o 'healthcircle_opacity' a partir daquela chave.
+-- Subia tambem o 'opacityScrollbar' do painel antigo, que reescrevia o
+-- 'healthcircle_opacity' a partir dele; o painel morreu, mas a chave fica gravada
+-- para nao reverter quem ja' passou por esta migracao.
 if not g_settings.exists('healthcircle_opacity_measured') then
     if math.abs(g_settings.getNumber('healthcircle_opacity', 0.75) - 0.35) < 0.001 then
         g_settings.set('healthcircle_opacity', 0.75)
@@ -747,6 +746,9 @@ function setCircleOpacity(value)
     -- @ MONK
     setMonkCircleOpacity(value)
     -- @
+    -- o global tambem, senao ele fica congelado no que foi lido no boot: e' dele
+    -- que a aba HUD tira o valor a mostrar na proxima abertura
+    opacityCircle = value
     g_settings.set('healthcircle_opacity', value)
 end
 
@@ -754,103 +756,49 @@ end
 -- Option Settings--------------------------------
 -------------------------------------------------
 
-optionPanel = nil
-healthCheckBox = nil
-manaCheckBox = nil
-experienceCheckBox = nil
-skillCheckBox = nil
-chooseSkillComboBox = nil
-chooseStatsBarDimension = nil
-chooseStatsBarPlacement = nil
-distFromCenScrollbar = nil
-opacityScrollbar = nil
+-- A aba "HP/MP Circle" NAO existe mais. Ela era um painel proprio deste modulo,
+-- injetado na janela de opcoes, e o RubinOT nao tem nada equivalente: os arcos de
+-- vida/mana sao controlados na aba Interface > HUD ("Show Arcs", Distance,
+-- Opacity) e a customizacao das status bars sai do menu de clique-direito nelas
+-- (o statsbar.lua ja' tinha esse menu -- os dois combos daqui eram duplicata).
+--
+-- O estado continua sendo o mesmo de sempre, no g_settings; o que sumiu foram os
+-- widgets. Por isso as funcoes abaixo passaram a ler/gravar direto la'.
 
 function addToOptionsModule()
-    -- Add to options module
-    optionPanel = g_ui.loadUI('option_healthcircle', modules.client_options:getPanel())
-
-    -- UI values
-    healthCheckBox = optionPanel:recursiveGetChildById('healthCheckBox')
-    manaCheckBox = optionPanel:recursiveGetChildById('manaCheckBox')
-    experienceCheckBox = optionPanel:recursiveGetChildById('experienceCheckBox')
-    skillCheckBox = optionPanel:recursiveGetChildById('skillCheckBox')
-    chooseSkillComboBox = optionPanel:recursiveGetChildById('chooseSkillComboBox')
-    chooseStatsBarDimension = optionPanel:recursiveGetChildById('chooseStatsBarDimension')
-    chooseStatsBarPlacement = optionPanel:recursiveGetChildById('chooseStatsBarPlacement')
-    distFromCenScrollbar = optionPanel:recursiveGetChildById('distFromCenScrollbar')
-    opacityScrollbar = optionPanel:recursiveGetChildById('opacityScrollbar')
-
-    -- ComboBox start values
-    chooseSkillComboBox:addOption('Magic Level', 'magic')
-    chooseSkillComboBox:addOption('Fist Fighting', 'fist')
-    chooseSkillComboBox:addOption('Club Fighting', 'club')
-    chooseSkillComboBox:addOption('Sword Fighting', 'sword')
-    chooseSkillComboBox:addOption('Axe Fighting', 'axe')
-    chooseSkillComboBox:addOption('Distance Fighting', 'distance')
-    chooseSkillComboBox:addOption('Shielding', 'shielding')
-    chooseSkillComboBox:addOption('Fishing', 'fishing')
-
-    chooseStatsBarPlacement:addOption(tr('Top'), 'top')
-    chooseStatsBarPlacement:addOption(tr('Bottom'), 'bottom')
-
-    chooseStatsBarDimension:addOption(tr('Hide'), 'hide')
-    chooseStatsBarDimension:addOption(tr('Compact'), 'compact')
-    chooseStatsBarDimension:addOption(tr('Default'), 'default')
-    chooseStatsBarDimension:addOption(tr('Large'), 'large')
-    chooseStatsBarDimension:addOption(tr('Parallel'), 'parallel')
-
+    -- as combos de statsbar viviam neste painel; sem elas o updateStatsBar passa a
+    -- ler o g_settings, entao o "menu carregado" e' verdade desde o inicio
     statsBarMenuLoaded = true
-
-    chooseStatsBarDimension:setCurrentOptionByData(g_settings.getString('statsbar_dimension'), true)
-    chooseStatsBarPlacement:setCurrentOptionByData(g_settings.getString('statsbar_placement'), true)
-
-    -- Set values
-    healthCheckBox:setChecked(isHealthCircle)
-    manaCheckBox:setChecked(isManaCircle)
-    experienceCheckBox:setChecked(isExpCircle)
-    skillCheckBox:setChecked(isSkillCircle)
-
-    -- Prevent skill overwritten before initialize
     skillsLoaded = true
-
-    distFromCenScrollbar:setText(tr('Distance') .. ': ' .. distanceFromCenter)
-    distFromCenScrollbar:setValue(distanceFromCenter)
-    opacityScrollbar:setText(tr('Opacity') .. ': ' .. opacityCircle)
-    opacityScrollbar:setValue(opacityCircle * 100)
-    modules.client_options.addButton("Interface", "HP/MP Circle", optionPanel)
 end
 
 function updateStatsBar()
     if statsBarMenuLoaded then
-        modules.game_interface.updateStatsBar(chooseStatsBarDimension:getCurrentOption().data,
-            chooseStatsBarPlacement:getCurrentOption().data)
+        modules.game_interface.updateStatsBar(g_settings.getString('statsbar_dimension'),
+            g_settings.getString('statsbar_placement'))
     end
 end
 
 function setPlayerValues()
-    local skillType = skillTypes[g_game.getCharacterName()]
-    if not skillType then
-        skillType = 'magic'
+    -- o skill do circulo e' escolhido por personagem; garante uma entrada para
+    -- quem esta' logando agora (antes isto so' marcava a combo do painel)
+    local char = g_game.getCharacterName()
+    if char and not skillTypes[char] then
+        skillTypes[char] = 'magic'
+        g_settings.setNode('healthcircle_skilltypes', skillTypes)
     end
-    chooseSkillComboBox:setCurrentOptionByData(skillType, true)
 end
 
+-- o menu de clique-direito chama isto com um argumento so' ("hide"), entao o
+-- placement e' opcional -- gravar nil apagaria a posicao escolhida pelo jogador
 function setStatsBarOption(dimension, placement)
-    chooseStatsBarDimension:setCurrentOptionByData(dimension, true)
-    chooseStatsBarPlacement:setCurrentOptionByData(placement, true)
+    if dimension then
+        g_settings.set('statsbar_dimension', dimension)
+    end
+    if placement then
+        g_settings.set('statsbar_placement', placement)
+    end
 end
 
 function destroyOptionsModule()
-    healthCheckBox = nil
-    manaCheckBox = nil
-    experienceCheckBox = nil
-    skillCheckBox = nil
-    chooseSkillComboBox = nil
-    distFromCenScrollbar = nil
-    opacityScrollbar = nil
-    chooseStatsBarDimension = nil
-    chooseStatsBarPlacement = nil
-
-    modules.client_options.removeButton("Interface", "HP/MP Circle")
-    optionPanel = nil
 end
