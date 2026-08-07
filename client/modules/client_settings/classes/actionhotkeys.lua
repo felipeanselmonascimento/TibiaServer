@@ -387,17 +387,29 @@ end
 -- captura de tecla (mesma janela da aba General)
 --------------------------------------------------------------------------------
 
+-- mesmas duas mensagens da aba General (no RubinOT conflito e' aviso, nao bloqueio)
+local WARN_OVERWRITE = "This hotkey is already in use and will be overwritten."
+local WARN_BLOCKED = "This hotkey is already in use and cannot be overwritten."
+
 local function onKeyEditKeyDown(_, keyCode, modifiers)
     local combo = determineKeyComboDesc(keyCode, modifiers)
     keyEditWindow.keyCombo:setText(combo)
+
+    if Keybind.isKeyComboBlocked(combo) then
+        keyEditWindow.used:setText(tr(WARN_BLOCKED))
+        keyEditWindow.used:setVisible(true)
+        keyEditWindow.buttons.ok:setEnabled(false)
+        return true
+    end
 
     -- botao de barra nao esta' no catalogo do KeyBinds: o jsonName vai direto,
     -- senao a propria tecla atual do botao seria acusada de conflito
     local used = Keybind.isKeyComboUsed(combo, nil, nil,
         chatKey() == "chatOn" and CHAT_MODE.ON or CHAT_MODE.OFF, keyEditWindow.target.jsonName)
 
+    keyEditWindow.used:setText(tr(WARN_OVERWRITE))
     keyEditWindow.used:setVisible(used)
-    keyEditWindow.buttons.ok:setEnabled(not used)
+    keyEditWindow.buttons.ok:setEnabled(true)
     return true
 end
 
@@ -438,7 +450,19 @@ function ActionHotkey.editKey(row, field)
     keyEditWindow.used:setVisible(false)
 
     keyEditWindow.buttons.ok.onClick = function()
-        setPending(row.jsonName, field, keyEditWindow.keyCombo:getText())
+        local combo = keyEditWindow.keyCombo:getText()
+
+        -- sobrescrever = tirar de quem tinha, no mesmo buffer (Apply grava junto)
+        if combo ~= "" then
+            for _, owner in ipairs(Keybind.findKeyComboOwners(combo,
+                chatKey() == "chatOn" and CHAT_MODE.ON or CHAT_MODE.OFF, currentPreset())) do
+                if owner.jsonName ~= row.jsonName then
+                    setPending(owner.jsonName, owner.secondary and "secondary" or "primary", "")
+                end
+            end
+        end
+
+        setPending(row.jsonName, field, combo)
         closeKeyEdit()
         refreshRows()
     end

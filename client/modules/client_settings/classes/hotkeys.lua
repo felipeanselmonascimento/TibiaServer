@@ -250,16 +250,57 @@ end
 -- captura de tecla
 --------------------------------------------------------------------------------
 
+-- Conflito de tecla, como no RubinOT: tomar a tecla de outra acao e' PERMITIDO --
+-- o aviso diz que ela vai ser sobrescrita e o Ok continua clicavel. So' a lista de
+-- teclas reservadas do client bloqueia de verdade.
+local WARN_OVERWRITE = "This hotkey is already in use and will be overwritten."
+local WARN_BLOCKED = "This hotkey is already in use and cannot be overwritten."
+
+-- estado do combo digitado: nil (livre), "overwrite" ou "blocked"
+local function updateConflictWarning(window, combo, category, action, jsonName)
+    if Keybind.isKeyComboBlocked(combo) then
+        window.used:setText(tr(WARN_BLOCKED))
+        window.used:setVisible(true)
+        window.buttons.ok:setEnabled(false)
+        return "blocked"
+    end
+
+    local used = Keybind.isKeyComboUsed(combo, category, action,
+        chatKey() == "chatOn" and CHAT_MODE.ON or CHAT_MODE.OFF, jsonName)
+
+    window.used:setText(tr(WARN_OVERWRITE))
+    window.used:setVisible(used)
+    window.buttons.ok:setEnabled(true)
+
+    return used and "overwrite" or nil
+end
+
+Hotkeys.updateConflictWarning = updateConflictWarning
+
+-- tira a tecla de quem estiver com ela (menos da propria acao que esta' editando).
+-- Vai para o MESMO buffer de pendencias, entao Apply grava e Cancel desfaz junto.
+local function stealCombo(combo, selfJsonName, apply)
+    if not combo or combo == "" then
+        return
+    end
+
+    for _, owner in ipairs(Keybind.findKeyComboOwners(combo,
+        chatKey() == "chatOn" and CHAT_MODE.ON or CHAT_MODE.OFF, currentPreset())) do
+        if owner.jsonName ~= selfJsonName then
+            apply(owner.jsonName, owner.secondary and "secondary" or "primary")
+        end
+    end
+end
+
+Hotkeys.stealCombo = stealCombo
+
 local function onKeyEditKeyDown(_, keyCode, modifiers)
     local combo = determineKeyComboDesc(keyCode, modifiers)
     keyEditWindow.keyCombo:setText(combo)
 
     local target = keyEditWindow.target
-    local used = Keybind.isKeyComboUsed(combo, target.category, target.action,
-        chatKey() == "chatOn" and CHAT_MODE.ON or CHAT_MODE.OFF)
-
-    keyEditWindow.used:setVisible(used)
-    keyEditWindow.buttons.ok:setEnabled(not used)
+    keyEditWindow.conflict = updateConflictWarning(keyEditWindow, combo,
+        target.category, target.action, target.jsonName)
     return true
 end
 
@@ -282,6 +323,12 @@ function Hotkeys.getEditWindow()
 end
 
 function Hotkeys.editKey(row, field)
+    -- linha destruida nao tem jsonName: a lista e' reconstruida a cada mudanca, e
+    -- quem guardou a referencia antiga chegaria aqui com um widget morto
+    if not row or row:isDestroyed() or not row.jsonName then
+        return
+    end
+
     local keys = keysOf(row.jsonName)
     local current = field == "primary" and keys.primary or keys.secondary
 
@@ -301,7 +348,13 @@ function Hotkeys.editKey(row, field)
     keyEditWindow.used:setVisible(false)
 
     keyEditWindow.buttons.ok.onClick = function()
-        setPending(row.jsonName, field, keyEditWindow.keyCombo:getText())
+        local combo = keyEditWindow.keyCombo:getText()
+
+        -- sobrescrever = tirar de quem tinha. Sem isto as duas acoes ficariam com a
+        -- mesma tecla no JSON e o rebindAll daria a vitoria a uma delas por sorteio
+        stealCombo(combo, row.jsonName, setPending)
+
+        setPending(row.jsonName, field, combo)
         closeKeyEdit()
         Hotkeys.configureGeneralHotkeys()
     end

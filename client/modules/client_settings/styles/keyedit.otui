@@ -40,7 +40,7 @@ KeyEditWindow < MainWindow
     font: verdana-11px-monochrome
     text-align: center
     color: #f75f5f
-    !text: tr('This hotkey is already in use.')
+    !text: tr('This hotkey is already in use and will be overwritten.')
     visible: false
 
   HorizontalSeparator

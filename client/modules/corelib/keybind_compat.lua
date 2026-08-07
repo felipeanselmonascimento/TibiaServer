@@ -501,6 +501,46 @@ function Keybind.resetKeybindsToDefault(presetName, chatMode)
   end
 end
 
+-- Tecla que o client reserva e que NENHUMA acao pode tomar. No RubinOT e' a lista
+-- blockedKeys, e e' o unico caso em que o Ok da janela de captura fica desabilitado
+-- ("cannot be overwritten"); conflito com outra acao la' e' so' aviso.
+function Keybind.isKeyComboBlocked(keyCombo)
+  if not keyCombo or keyCombo == "" then
+    return false
+  end
+
+  return Keybind.reservedKeys[keyCombo] == true
+end
+
+-- Quem esta' com esta tecla hoje, no hotkey set gravado. Devolve uma lista de
+-- { jsonName = ..., secondary = bool } -- e' o que a janela de captura precisa para
+-- TIRAR a tecla do dono anterior quando o jogador escolhe sobrescrever.
+function Keybind.findKeyComboOwners(keyCombo, chatMode, setName)
+  local owners = {}
+
+  if not keyCombo or keyCombo == "" then
+    return owners
+  end
+
+  local entries = Options.getHotkeyEntries(chatKeyOf(chatMode or Keybind.chatMode),
+    setName or Keybind.currentPreset)
+  if not entries then
+    return owners
+  end
+
+  for _, entry in ipairs(entries) do
+    if entry.keysequence == keyCombo then
+      local setting = entry["actionsetting"]
+      local action = setting and setting["action"]
+      if action then
+        owners[#owners + 1] = { jsonName = action, secondary = entry.secondary == true }
+      end
+    end
+  end
+
+  return owners
+end
+
 -- selfJsonName: para acao que NAO esta' no catalogo do KeyBinds (os 450 botoes das
 -- barras de acao, cujo jsonName e' montado na hora). Sem ele o proprio combo atual
 -- da acao contaria como conflito e ninguem conseguiria reeditar a tecla que ja' tem.
