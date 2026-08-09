@@ -373,6 +373,42 @@ if UIWidget and not UIWidget.setRichText then
     end
 end
 
+-- Sombra de texto (tooltip.lua), marcas e arcos de vida/mana no mapa
+-- (dataset.lua do client_settings) sao binds C++ deles sem equivalente aqui.
+-- Sem o stub, o erro de Lua estoura dentro de callback C++ (tooltip no hover,
+-- gamemap ao aplicar opcoes) e o unwind do LuaJIT chega a derrubar o client.
+
+if UIWidget and not UIWidget.setShadowColor then
+    function UIWidget:setShadowColor()
+    end
+
+    function UIWidget:setShadowOffset()
+    end
+
+    function UIWidget:setShadowOpacity()
+    end
+end
+
+-- Toggles de HUD que o client_settings deles aplica no painel do mapa. Os que
+-- existem nativos ficam na classe UIMap, que vem antes de UIWidget no lookup —
+-- o stub em UIWidget so' e' alcancado quando o bind nao existe mesmo.
+if UIWidget then
+    local mapPanelToggles = {
+        'setCanDrawMarks', 'setShowArcs', 'setCrosshairVisible',
+        'setDrawHUDStatus', 'setDrawHarmonyBar', 'setDrawHealthBarsOnTop',
+        'setDrawNpcIcon', 'setDrawOtherHUD', 'setDrawOwnBars', 'setDrawOwnHUD',
+        'setDrawOwnHealth', 'setDrawOwnName', 'setDrawPlayerBars',
+        'setDrawMarks', 'setHarmonyLeftDraw'
+    }
+
+    for _, name in ipairs(mapPanelToggles) do
+        if not UIWidget[name] then
+            UIWidget[name] = function()
+            end
+        end
+    end
+end
+
 -- ===== UIItem:setItemShader =====
 
 if UIItem and not UIItem.setItemShader then
@@ -671,6 +707,19 @@ if not g_logger.getLastLog then
     function g_logger.getLastLog()
         return ''
     end
+end
+
+-- ===== g_adaptiveRenderer =====
+--
+-- Otimizador de render deles (nivel de qualidade adaptativo). Sem equivalente
+-- aqui; o stub aceita o nivel e responde neutro para o painel de stats.
+
+if not g_adaptiveRenderer then
+    g_adaptiveRenderer = {
+        setLevel = function() end,
+        getLevel = function() return 0 end,
+        getDebugInfo = function() return '' end
+    }
 end
 
 -- ===== g_map: arcos de vida/mana e limites de efeito (C++ futuro) =====

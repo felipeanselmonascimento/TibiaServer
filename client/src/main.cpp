@@ -52,6 +52,17 @@
 #include <framework/net/protocolhttp.h>
 #endif
 
+#ifdef _WIN32
+// Em notebooks hibridos (NVIDIA Optimus / AMD switchable) o contexto OpenGL
+// abre por padrao na GPU integrada — driver da Intel Arc chegou a derrubar a
+// maquina (bugcheck 0x119) ao redimensionar a janela. Estes exports pedem a
+// GPU dedicada diretamente ao driver.
+extern "C" {
+    __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 #ifdef ANDROID
 extern "C" {
 #endif
