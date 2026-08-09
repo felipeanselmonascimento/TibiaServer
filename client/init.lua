@@ -78,7 +78,21 @@ if ENABLE_SERVERS then
             useAuthenticator = false
         }
     }
+
+    -- formato que o client_login do RubinOT consome (getSelectedServerInfo):
+    -- loginLink e' o POST JSON do login; googleLogin fica vazio (sem OAuth aqui)
+    Servers = {
+        {
+            name = 'Elysera',
+            loginLink = loginUrl,
+            googleLogin = '',
+            worldHost = ''
+        }
+    }
 end
+
+-- versao do pacote que o login/updater deles mandam no payload
+APP_VERSION = 1525
 
 g_app.setName("Elysera");
 g_app.setCompactName("otclient");
@@ -161,6 +175,16 @@ local function loadModules()
     -- client modules 100-499
     g_modules.autoLoadModules(499)
     g_modules.ensureModuleLoaded('client')
+
+    -- eram dependencias do client_entergame (aposentado no port do RubinOT) e
+    -- ninguem mais os garante: game_features aplica o set canonico de features do
+    -- 15.25 no setClientVersion (sem ele o primeiro pacote sai com layout errado e
+    -- o Canary recusa com "RSA Decrypt Failed") e game_things carrega os
+    -- appearances (sem ele toda criatura e' invisivel). Depois do 'client' de
+    -- proposito: o client_assets (que configura os paths dos assets 15.25) mora
+    -- nesse lote -- antes dele o game_things cai no loader de .dat antigo
+    g_modules.ensureModuleLoaded('game_features')
+    g_modules.ensureModuleLoaded('game_things')
 
     -- game modules 500-999
     g_modules.autoLoadModules(999)

@@ -231,7 +231,10 @@ local function var_0_31(arg_14_0, arg_14_1)
 		var_14_4.subStatus = SubscriptionStatus.Free
 	end
 
-	G.clientVersion = arg_14_0.version
+	-- COMPAT Elysera: o login server deles devolve 'version' na sessao; o nosso
+	-- (Canary/OTBR) nao -- sem o fallback o protocolo e' montado com versao nil e
+	-- o game server recusa a autenticacao
+	G.clientVersion = arg_14_0.version or GameInfo.version
 
 	var_0_25(nil, arg_14_0.sessionkey)
 	Worlds:loadWorlds(arg_14_1)

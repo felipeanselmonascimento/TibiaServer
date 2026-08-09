@@ -95,6 +95,26 @@ if not GameInfo then
     }
 end
 
+-- ===== g_game.loginWorld devolve sucesso =====
+--
+-- O nosso C++ e' void; o login.lua deles testa o retorno e, com nil, mostra
+-- "Couldn't authenticate" e CANCELA a conexao que tinha acabado de abrir.
+
+if g_game and g_game.loginWorld then
+    local nativeLoginWorld = g_game.loginWorld
+
+    g_game.loginWorld = function(...)
+        local ok, err = pcall(nativeLoginWorld, ...)
+
+        if not ok then
+            g_logger.error('loginWorld: ' .. tostring(err))
+            return nil
+        end
+
+        return true
+    end
+end
+
 -- ===== g_game: a superficie de protocolo deles (159 funcoes a mais) =====
 --
 -- O protocolo do RubinOT tem ~159 g_game.* que o nosso C++ nao tem (request*,
@@ -313,7 +333,7 @@ if UIMap then
         'setDrawLights', 'setDrawManaBar', 'setDrawMarks', 'setDrawNames',
         'setDrawOtherHUD', 'setDrawOwnBars', 'setDrawOwnHUD', 'setDrawOwnManaBar',
         'setDrawOwnManaShieldBar', 'setDrawOwnName', 'setDrawPlayerBars',
-        'setFloorFading', 'setHarmonyLeftDraw'
+        'setFloorFading', 'setHarmonyLeftDraw', 'setCinematicView'
     }
 
     for _, name in ipairs(mapToggles) do
