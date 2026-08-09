@@ -165,6 +165,9 @@ g_modules.ensureModuleLoaded('corelib')
 dofile('/rubinot_compat_post')
 g_modules.autoLoadModules(99)
 g_modules.ensureModuleLoaded('gamelib')
+-- o const.lua do RubinOT numera as features pelo enum do engine DELES; este
+-- arquivo (gerado, ver cabecalho) impoe os numeros do nosso const.h por cima
+dofile('/rubinot_compat_features')
 g_modules.ensureModuleLoaded('modulelib')
 g_modules.ensureModuleLoaded("startup")
 

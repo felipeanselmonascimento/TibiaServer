@@ -467,6 +467,27 @@ do
     end
 end
 
+-- ===== bit32 =====
+--
+-- O engine deles expoe a API bit32 (Lua 5.2); o LuaJIT traz a biblioteca 'bit'.
+-- O keyboard.lua deles usa no combo de teclas.
+
+if not bit32 then
+    local ok, bitlib = pcall(require, 'bit')
+
+    if ok and bitlib then
+        bit32 = {
+            band = bitlib.band,
+            bor = bitlib.bor,
+            bxor = bitlib.bxor,
+            bnot = bitlib.bnot,
+            lshift = bitlib.lshift,
+            rshift = bitlib.rshift,
+            arshift = bitlib.arshift
+        }
+    end
+end
+
 -- ===== modules =====
 --
 -- No nosso corelib antigo era `modules = package.loaded`; o corelib deles nao
