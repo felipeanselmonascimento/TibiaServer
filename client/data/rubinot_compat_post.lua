@@ -79,6 +79,116 @@ do
     local probe = os.getenv('ELYSERA_PROBE_LOGIN')
 
     if probe and probe ~= '' then
+        -- ELYSERA_PROBE_LOGIN=hit: loga quem esta sob o ponto do botao LOGIN
+        -- (diagnostico de overlay roubando clique)
+        if probe == 'hit' then
+            scheduleEvent(function()
+                local root = g_ui.getRootWidget()
+                local size = root:getSize()
+                local x = math.floor(size.width * 0.4994)
+                local y = math.floor(size.height * 0.655)
+                local w = root:recursiveGetChildByPos({ x = x, y = y }, false)
+
+                g_logger.error(('probe-hit: ponto %d,%d'):format(x, y))
+
+                while w do
+                    g_logger.error(('probe-hit: id=%s class=%s phantom=%s enabled=%s onClick=%s onMouseRelease=%s'):format(
+                        tostring(w:getId()), w:getClassName(), tostring(w:isPhantom()), tostring(w:isEnabled()),
+                        type(w.onClick), type(w.onMouseRelease)))
+                    w = w:getParent()
+                end
+            end, 8000)
+            return
+        end
+
+        -- ELYSERA_PROBE_LOGIN=locktrace: loga toda chamada de setInputLockWidget
+        if probe == 'locktrace' then
+            local nativeSetLock = g_ui.setInputLockWidget
+
+            g_ui.setInputLockWidget = function(widget)
+                local id = widget and (widget.getId and widget:getId() or '?') or 'nil'
+                g_logger.error(('locktrace: setInputLockWidget(%s) de %s'):format(
+                    tostring(id), debug.traceback('', 2):gsub('\n', ' | '):sub(1, 300)))
+
+                return nativeSetLock(widget)
+            end
+            return
+        end
+
+        -- ELYSERA_PROBE_LOGIN=unlock: solta o input lock e instala o trace do
+        -- botao (diagnostico: lock preso engolindo cliques)
+        if probe == 'unlock' then
+            scheduleEvent(function()
+                g_ui.setInputLockWidget(nil)
+                g_logger.error('probe-unlock: lock solto')
+
+                local btn = g_ui.getRootWidget():recursiveGetChildById('loginButton')
+
+                if btn then
+                    local oldClick = btn.onClick
+                    btn.onClick = function(...)
+                        g_logger.error('probe-unlock: onClick!')
+                        return oldClick and oldClick(...)
+                    end
+                end
+            end, 8000)
+            return
+        end
+
+        -- ELYSERA_PROBE_LOGIN=trace: embrulha os eventos do loginButton com log
+        -- para ver o que um clique REAL entrega
+        if probe == 'trace' then
+            scheduleEvent(function()
+                local root = g_ui.getRootWidget()
+                local btn = root:recursiveGetChildById('loginButton')
+
+                if not btn then
+                    g_logger.error('probe-trace: loginButton nao achado')
+                    return
+                end
+
+                local oldClick = btn.onClick
+                btn.onClick = function(...)
+                    g_logger.error('probe-trace: onClick!')
+                    return oldClick and oldClick(...)
+                end
+
+                local oldPress = btn.onMousePress
+                btn.onMousePress = function(...)
+                    g_logger.error('probe-trace: onMousePress')
+                    if oldPress then
+                        return oldPress(...)
+                    end
+                end
+
+                local oldRelease = btn.onMouseRelease
+                btn.onMouseRelease = function(...)
+                    g_logger.error('probe-trace: onMouseRelease')
+                    if oldRelease then
+                        return oldRelease(...)
+                    end
+                end
+
+                g_logger.error('probe-trace: instalado')
+            end, 8000)
+            return
+        end
+
+        -- ELYSERA_PROBE_LOGIN=ui: chama doLogin() SEM argumentos, exercitando o
+        -- caminho do clique no botao (le e-mail/senha dos campos lembrados)
+        if probe == 'ui' then
+            scheduleEvent(function()
+                local login = modules.client_login
+
+                if login and login.EnterGame then
+                    g_logger.error('probe-ui: doLogin() sem args')
+                    login.EnterGame.doLogin()
+                    g_logger.error('probe-ui: doLogin() retornou')
+                end
+            end, 6000)
+            return
+        end
+
         local email, password = probe:match('^([^:]+):(.+)$')
 
         if email then

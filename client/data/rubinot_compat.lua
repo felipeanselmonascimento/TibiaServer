@@ -567,6 +567,16 @@ if not g_ui.getCustomInputWidget then
     end
 end
 
+-- marca "tecla consumida" do engine deles; o UIWindow.onKeyDown chama para TODO
+-- Enter/Escape em janela -- sem o stub a excecao mata o resto do handler
+if not g_ui.setCallEnterKey then
+    function g_ui.setCallEnterKey()
+    end
+
+    function g_ui.setCallEscapeKey()
+    end
+end
+
 if not g_ui.addDiagonalKey then
     function g_ui.addDiagonalKey()
     end

@@ -1279,6 +1279,12 @@ void UIWidget::setVisible(const bool visible)
             parent->focusPreviousChild(Fw::ActiveFocusReason, true);
     }
 
+    // widget escondido nao pode segurar o input lock (semantica do client do
+    // RubinOT: os modulos deles trancam a janela no load e so escondem -- o
+    // pvp_queue trancava a UI inteira na tela de login e todo clique morria)
+    if (!visible && g_ui.getInputLockWidget().get() == this)
+        g_ui.setInputLockWidget(nullptr);
+
     // visibility can change change parent layout
     updateParentLayout();
 
