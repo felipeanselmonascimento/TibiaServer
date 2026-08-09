@@ -1,0 +1,372 @@
+CharacterWidget < UIWidget
+  height: 77
+  image-source: /images/ui/entergame/character-button
+  image-border: 10
+  focusable: true
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    font: rajdhani-semibold-18
+    color: #b2aca6
+    background-color: alpha
+    margin-left: 18
+    margin-top: 16
+    margin-right: 18
+    text-align: left
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 -1
+    text-shadow-opacity: 0.7
+
+  Label
+    id: worldName
+    anchors.top: parent.top
+    anchors.right: parent.right
+    font: rajdhani-bold-14
+    color: #b2aca6
+    background-color: alpha
+    margin-right: 18
+    margin-top: 12
+    text-align: right
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 -1
+    text-shadow-opacity: 0.5
+
+  Label
+    id: level
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    font: rajdhani-semibold-14
+    color: #808080
+    background-color: alpha
+    margin-left: 18
+    margin-top: 2
+    text-align: left
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.5
+
+  Label
+    id: vocation
+    anchors.top: name.bottom
+    anchors.left: level.right
+    font: rajdhani-semibold-14
+    color: #4e4c48
+    background-color: alpha
+    margin-left: 4
+    margin-top: 2
+    text-align: left
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.5
+
+  Label
+    id: pvpType
+    anchors.top: worldName.bottom
+    anchors.right: parent.right
+    font: rajdhani-semibold-12
+    color: #d28524
+    background-color: alpha
+    margin-right: 18
+    margin-top: 1
+    text-align: right
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.5
+
+  UIButton
+    id: pinButton
+    size: 13 14
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 18
+    margin-bottom: 14
+    image-source: /images/ui/entergame/pin-off
+    change-cursor-image: true
+    cursor: pointer
+
+UIWidget
+  id: charactersWindow
+  anchors.fill: parent
+  visible: false
+  focusable: true
+  phantom: true
+
+  // ===== LEFT PANEL - Character List =====
+  Panel
+    id: leftPanel
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    width: 439
+    margin-bottom: 148
+    margin-left: 80
+    margin-top: 80
+    image-source: /images/ui/entergame/c-list-bg
+    image-border-top: 90
+    image-border-bottom: 60
+    opacity: 0.0
+    phantom: false
+    RComboBox
+      id: sortComboBox
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 62
+      size: 220 24
+      font: rajdhani-semibold-14
+      color: #b0a898
+      text-align: center
+      text-offset: -8 0
+      background-color: alpha
+      background-gradient-start: alpha
+      background-gradient-end: alpha
+      border: 0 alpha
+      stroke-in: 0
+      stroke-in-color: alpha
+
+      $hover !disabled:
+        color: #d4a828
+        background-color: alpha
+        background-gradient-start: alpha
+        background-gradient-end: alpha
+        border-color: alpha
+        stroke-in-color: alpha
+
+      $on:
+        color: #d4a828
+        stroke-in-color: alpha
+        border-color: alpha
+
+      UIWidget
+        id: arrowIcon
+        size: 11 7
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        margin-right: 4
+        image-source: /images/ui/entergame/arrow
+        image-auto-resize: true
+        phantom: true
+
+    ScrollablePanel
+      id: characters
+      anchors.top: sortComboBox.bottom
+      anchors.left: parent.left
+      anchors.right: characterListScrollBar.left
+      anchors.bottom: parent.bottom
+      background-color: alpha
+      margin-top: 6
+      margin-bottom: 45
+      margin-left: 12
+      margin-right: 15
+      padding-bottom: 15
+      vertical-scrollbar: characterListScrollBar
+      auto-focus: none
+      layout:
+        type: verticalBox
+        spacing: -11
+
+    GradientVerticalScrollBar
+      id: characterListScrollBar
+      anchors.top: sortComboBox.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 6
+      margin-bottom: 14
+      margin-right: 8
+      step: 25
+
+    Panel
+      id: accountStatusPanel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 24
+      margin-bottom: 22
+      margin-left: -5
+      phantom: true
+      Label
+        id: accountStatusIcon
+        size: 22 20
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: accountStatusLabel.left
+        margin-right: 8
+        image-source: /images/game/entergame/nopremium
+        image-clip: 0 0 22 20
+        phantom: true
+      Label
+        id: accountStatusLabel
+        !text: tr('FREE ACCOUNT')
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-left: 15
+        font: rajdhani-bold-18
+        color: #f04040
+        text-auto-resize: true
+        shadow: true
+        text-shadow-color: #000000
+        text-shadow-offset: 1 1
+        text-shadow-opacity: 0.7
+        phantom: true
+
+  // ===== CENTER PANEL - Character Preview =====
+  Panel
+    id: centerPanel
+    anchors.top: parent.top
+    anchors.left: leftPanel.right
+    anchors.bottom: parent.bottom
+    anchors.right: eventsPanel.left
+    margin-top: 80
+    margin-left: 15
+    margin-right: 80
+    margin-bottom: 95
+    opacity: 0.0
+    phantom: true
+
+    UIWidget
+      id: previewAltar
+      size: 626 612
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.verticalCenter: parent.verticalCenter
+      margin-top: -30
+      margin-left: -60
+      image-source: /images/ui/entergame/altar_0
+      image-auto-resize: true
+      phantom: true
+      visible: false
+
+    UIWidget
+      id: prevAltar
+      size: 64 64
+      anchors.verticalCenter: previewAltar.verticalCenter
+      anchors.left: previewAltar.left
+      margin-left: -10
+      image-source: /images/game/ranked-queue/cast/arrow-left
+      image-clip: 0 0 64 64
+      @onClick: modules.client_login.CharacterList.showPrevAltar()
+      visible: false
+      opacity: 0.5
+      $hover:
+        opacity: 0.8
+
+    UIWidget
+      id: nextAltar
+      size: 64 64
+      anchors.verticalCenter: previewAltar.verticalCenter
+      anchors.right: previewAltar.right
+      margin-right: -10
+      image-source: /images/game/ranked-queue/cast/arrow-right
+      image-clip: 0 0 64 64
+      @onClick: modules.client_login.CharacterList.showNextAltar()
+      visible: false
+      opacity: 0.5
+      $hover:
+        opacity: 0.8
+
+    UICreature
+      id: previewCreature
+      size: 128 128
+      anchors.horizontalCenter: previewAltar.horizontalCenter
+      anchors.verticalCenter: previewAltar.verticalCenter
+      margin-top: -60
+      margin-left: -70
+      idle-animate: true
+      phantom: true
+      visible: false
+    UIEffect
+      id: previewEffect
+      size: 64 64
+      anchors.horizontalCenter: previewAltar.horizontalCenter
+      anchors.verticalCenter: previewAltar.verticalCenter
+      margin-top: -20
+      margin-left: -27
+      phantom: true
+      visible: false
+
+  Panel
+    id: eventsPanel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 280
+    height: 160
+    margin-top: 243
+    margin-right: 80
+    image-source: /images/ui/entergame/ntextedit
+    image-border: 1
+    padding: 4
+    opacity: 0.0
+    visible: true
+    phantom: false
+    Label
+      id: eventsHeader
+      !text: tr('EVENTS')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 26
+      font: rajdhani-semibold-18
+      color: #d4a828
+      text-align: center
+      margin-top: 2
+      shadow: true
+      text-shadow-color: #000000
+      text-shadow-offset: 1 1
+      text-shadow-opacity: 0.7
+
+    UIWidget
+      id: eventsSeparator
+      anchors.top: eventsHeader.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 1
+      background-color: #5b5450
+      margin-top: 5
+      margin-left: 6
+      margin-right: 6
+
+    ScrollablePanel
+      id: eventsContent
+      anchors.top: eventsSeparator.bottom
+      anchors.left: parent.left
+      anchors.right: eventsScrollBar.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      margin-bottom: 4
+      margin-left: 8
+      margin-right: 2
+      padding: 1
+      vertical-scrollbar: eventsScrollBar
+      layout:
+        type: verticalBox
+        spacing: 2
+
+    GradientVerticalScrollBar
+      id: eventsScrollBar
+      anchors.top: eventsSeparator.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 2
+      margin-bottom: 2
+      margin-right: 2
+      step: 14
+      visible: false
+
+  GrandOpeningPanel
+    id: countdownChar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 93
+    margin-right: 80
+    opacity: 0.0
+    visible: false
+

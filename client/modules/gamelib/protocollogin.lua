@@ -1,6 +1,4 @@
--- @docclass
-ProtocolLogin = extends(Protocol, 'ProtocolLogin')
-
+﻿ProtocolLogin = extends(Protocol, "ProtocolLogin")
 LoginServerError = 10
 LoginServerTokenSuccess = 12
 LoginServerTokenError = 13
@@ -10,272 +8,307 @@ LoginServerUpdateNeeded = 30
 LoginServerSessionKey = 40
 LoginServerCharacterList = 100
 LoginServerExtendedCharacterList = 101
-
--- Since 10.76
+LoginServerProxyList = 110
 LoginServerRetry = 10
 LoginServerErrorNew = 11
 
-function ProtocolLogin:login(host, port, accountName, accountPassword, authenticatorToken, stayLogged)
-    if string.len(host) == 0 or port == nil or port == 0 then
-        signalcall(self.onLoginError, self, tr('You must enter a valid server address and port.'))
-        return
-    end
+function ProtocolLogin.login(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, arg_1_5, arg_1_6)
+	if string.len(arg_1_1) == 0 or arg_1_2 == nil or arg_1_2 == 0 then
+		signalcall(arg_1_0.onLoginError, arg_1_0, tr("You must enter a valid server address and port."))
 
-    self.accountName = accountName
-    self.accountPassword = accountPassword
-    self.authenticatorToken = authenticatorToken
-    self.stayLogged = stayLogged
-    self.connectCallback = self.sendLoginPacket
+		return
+	end
 
-    self:connect(host, port)
+	arg_1_0.accountName = arg_1_3
+	arg_1_0.accountPassword = arg_1_4
+	arg_1_0.authenticatorToken = arg_1_5
+	arg_1_0.stayLogged = arg_1_6
+	arg_1_0.connectCallback = arg_1_0.sendLoginPacket
+
+	arg_1_0:connect(arg_1_1, arg_1_2)
 end
 
-function ProtocolLogin:cancelLogin()
-    self:disconnect()
+function ProtocolLogin.cancelLogin(arg_2_0)
+	arg_2_0:disconnect()
 end
 
-function ProtocolLogin:sendLoginPacket()
-    local msg = OutputMessage.create()
-    msg:addU8(ClientOpcodes.ClientEnterAccount)
-    msg:addU16(g_game.getOs())
+function ProtocolLogin.sendLoginPacket(arg_3_0)
+	local var_3_0 = OutputMessage.create()
 
-    msg:addU16(g_game.getProtocolVersion())
+	var_3_0:addU8(ClientOpcodes.ClientEnterAccount)
+	var_3_0:addU16(g_game.getOs())
 
-    if g_game.getFeature(GameClientVersion) then
-        msg:addU32(g_game.getClientVersion())
-    end
+	if g_game.getCustomProtocolVersion() > 0 then
+		var_3_0:addU16(g_game.getCustomProtocolVersion())
+	else
+		var_3_0:addU16(g_game.getProtocolVersion())
+	end
 
-    if g_game.getFeature(GameContentRevision) then
-        msg:addU16(g_things.getContentRevision())
-        msg:addU16(0)
-    else
-        msg:addU32(g_things.getDatSignature())
-    end
-    msg:addU32(g_sprites.getSprSignature())
-    msg:addU32(PIC_SIGNATURE)
+	if g_game.getFeature(GameClientVersion) then
+		var_3_0:addU32(g_game.getClientVersion())
+	end
 
-    if g_game.getFeature(GamePreviewState) then
-        msg:addU8(0)
-    end
+	if g_game.getFeature(GameContentRevision) then
+		var_3_0:addU16(g_things.getContentRevision())
+		var_3_0:addU16(0)
+	else
+		var_3_0:addU32(g_things.getDatSignature())
+	end
 
-    local offset = msg:getMessageSize()
-    if g_game.getFeature(GameLoginPacketEncryption) then
-        -- first RSA byte must be 0
-        msg:addU8(0)
+	var_3_0:addU32(g_sprites.getSprSignature())
+	var_3_0:addU32(PIC_SIGNATURE)
 
-        -- xtea key
-        self:generateXteaKey()
-        local xteaKey = self:getXteaKey()
-        msg:addU32(xteaKey[1])
-        msg:addU32(xteaKey[2])
-        msg:addU32(xteaKey[3])
-        msg:addU32(xteaKey[4])
-    end
+	if g_game.getFeature(GamePreviewState) then
+		var_3_0:addU8(0)
+	end
 
-    if g_game.getFeature(GameAccountNames) then
-        msg:addString(self.accountName)
-    else
-        msg:addU32(tonumber(self.accountName))
-    end
+	local var_3_1 = var_3_0:getMessageSize()
 
-    msg:addString(self.accountPassword)
+	if g_game.getFeature(GameLoginPacketEncryption) then
+		var_3_0:addU8(0)
+		arg_3_0:generateXteaKey()
 
-    if self.getLoginExtendedData then
-        local data = self:getLoginExtendedData()
-        msg:addString(data)
-    end
+		local var_3_2 = arg_3_0:getXteaKey()
 
-    local paddingBytes = g_crypt.rsaGetSize() - (msg:getMessageSize() - offset)
-    assert(paddingBytes >= 0)
-    for i = 1, paddingBytes do
-        msg:addU8(math.random(0, 0xff))
-    end
+		var_3_0:addU32(var_3_2[1])
+		var_3_0:addU32(var_3_2[2])
+		var_3_0:addU32(var_3_2[3])
+		var_3_0:addU32(var_3_2[4])
+	end
 
-    if g_game.getFeature(GameLoginPacketEncryption) then
-        msg:encryptRsa()
-    end
+	if g_game.getFeature(GameAccountNames) then
+		var_3_0:addString(arg_3_0.accountName)
+	else
+		var_3_0:addU32(tonumber(arg_3_0.accountName))
+	end
 
-    if g_game.getFeature(GameOGLInformation) then
-        msg:addU8(1) -- unknown
-        msg:addU8(1) -- unknown
+	var_3_0:addString(arg_3_0.accountPassword)
 
-        if g_game.getClientVersion() >= 1072 then
-            msg:addString(string.format('%s %s', g_graphics.getVendor(), g_graphics.getRenderer()))
-        else
-            msg:addString(g_graphics.getRenderer())
-        end
-        msg:addString(g_graphics.getVersion())
-    end
+	local var_3_3 = g_crypt.rsaGetSize() - (var_3_0:getMessageSize() - var_3_1)
 
-    -- add RSA encrypted auth token
-    if g_game.getFeature(GameAuthenticator) then
-        offset = msg:getMessageSize()
+	assert(var_3_3 >= 0)
 
-        -- first RSA byte must be 0
-        msg:addU8(0)
-        msg:addString(self.authenticatorToken)
+	for iter_3_0 = 1, var_3_3 do
+		var_3_0:addU8(math.random(0, 255))
+	end
 
-        if g_game.getFeature(GameSessionKey) then
-            msg:addU8(booleantonumber(self.stayLogged))
-        end
+	if g_game.getFeature(GameLoginPacketEncryption) then
+		var_3_0:encryptRsa()
+	end
 
-        paddingBytes = g_crypt.rsaGetSize() - (msg:getMessageSize() - offset)
-        assert(paddingBytes >= 0)
-        for i = 1, paddingBytes do
-            msg:addU8(math.random(0, 0xff))
-        end
+	if g_game.getFeature(GameOGLInformation) then
+		var_3_0:addU8(1)
+		var_3_0:addU8(1)
 
-        msg:encryptRsa()
-    end
+		if g_game.getProtocolVersion() >= 1072 then
+			var_3_0:addString(string.format("%s %s", g_graphics.getVendor(), g_graphics.getRenderer()))
+		else
+			var_3_0:addString(g_graphics.getRenderer())
+		end
 
-    if g_game.getFeature(GameProtocolChecksum) then
-        self:enableChecksum()
-    end
+		var_3_0:addString(g_graphics.getVersion())
+	end
 
-    self:send(msg)
+	if g_game.getFeature(GameAuthenticator) then
+		local var_3_4 = var_3_0:getMessageSize()
 
-    if g_game.getFeature(GameLoginPacketEncryption) then
-        self:enableXteaEncryption()
-    end
+		var_3_0:addU8(0)
+		var_3_0:addString(arg_3_0.authenticatorToken)
 
-    if g_game.getFeature(GameSequencedPackets) then
-        scheduleEvent(function()
-            self:enabledSequencedPackets()
-        end, 1000)
-    end
+		if g_game.getFeature(GameSessionKey) then
+			var_3_0:addU8(booleantonumber(arg_3_0.stayLogged))
+		end
 
-    self:recv()
+		local var_3_5 = g_crypt.rsaGetSize() - (var_3_0:getMessageSize() - var_3_4)
+
+		assert(var_3_5 >= 0)
+
+		for iter_3_1 = 1, var_3_5 do
+			var_3_0:addU8(math.random(0, 255))
+		end
+
+		var_3_0:encryptRsa()
+	end
+
+	if g_game.getFeature(GamePacketSizeU32) then
+		arg_3_0:enableBigPackets()
+	end
+
+	if g_game.getFeature(GameProtocolChecksum) then
+		arg_3_0:enableChecksum()
+	end
+
+	arg_3_0:send(var_3_0)
+
+	if g_game.getFeature(GameLoginPacketEncryption) then
+		arg_3_0:enableXteaEncryption()
+	end
+
+	arg_3_0:recv()
 end
 
-function ProtocolLogin:onConnect()
-    self.gotConnection = true
-    self:connectCallback()
-    self.connectCallback = nil
+function ProtocolLogin.onConnect(arg_4_0)
+	arg_4_0.gotConnection = true
+
+	arg_4_0:connectCallback()
+
+	arg_4_0.connectCallback = nil
 end
 
-function ProtocolLogin:onRecv(msg)
-    while not msg:eof() do
-        local opcode = msg:getU8()
-        if opcode == LoginServerErrorNew then
-            self:parseError(msg)
-        elseif opcode == LoginServerError then
-            self:parseError(msg)
-        elseif opcode == LoginServerMotd then
-            self:parseMotd(msg)
-        elseif opcode == LoginServerUpdateNeeded then
-            signalcall(self.onLoginError, self, tr('Client needs update.'))
-        elseif opcode == LoginServerTokenSuccess then
-            local unknown = msg:getU8()
-        elseif opcode == LoginServerTokenError then
-            local unknown = msg:getU8()
-            signalcall(self.onLoginError, self, tr('Invalid authenticator token.'))
-        elseif opcode == LoginServerCharacterList then
-            self:parseCharacterList(msg)
-        elseif opcode == LoginServerExtendedCharacterList then
-            self:parseExtendedCharacterList(msg)
-        elseif opcode == LoginServerUpdate then
-            local signature = msg:getString()
-            signalcall(self.onUpdateNeeded, self, signature)
-        elseif opcode == LoginServerSessionKey then
-            self:parseSessionKey(msg)
-        else
-            self:parseOpcode(opcode, msg)
-        end
-    end
-    self:disconnect()
+function ProtocolLogin.onRecv(arg_5_0, arg_5_1)
+	while not arg_5_1:eof() do
+		local var_5_0 = arg_5_1:getU8()
+
+		if var_5_0 == LoginServerErrorNew then
+			arg_5_0:parseError(arg_5_1)
+		elseif var_5_0 == LoginServerError then
+			arg_5_0:parseError(arg_5_1)
+		elseif var_5_0 == LoginServerMotd then
+			arg_5_0:parseMotd(arg_5_1)
+		elseif var_5_0 == LoginServerUpdateNeeded then
+			signalcall(arg_5_0.onLoginError, arg_5_0, tr("Client needs update."))
+		elseif var_5_0 == LoginServerTokenSuccess then
+			local var_5_1 = arg_5_1:getU8()
+		elseif var_5_0 == LoginServerTokenError then
+			local var_5_2 = arg_5_1:getU8()
+
+			signalcall(arg_5_0.onLoginError, arg_5_0, tr("Invalid authentification token."))
+		elseif var_5_0 == LoginServerCharacterList then
+			arg_5_0:parseCharacterList(arg_5_1)
+		elseif var_5_0 == LoginServerExtendedCharacterList then
+			arg_5_0:parseExtendedCharacterList(arg_5_1)
+		elseif var_5_0 == LoginServerUpdate then
+			local var_5_3 = arg_5_1:getString()
+
+			signalcall(arg_5_0.onUpdateNeeded, arg_5_0, var_5_3)
+		elseif var_5_0 == LoginServerSessionKey then
+			arg_5_0:parseSessionKey(arg_5_1)
+		elseif var_5_0 == LoginServerProxyList then
+			local var_5_4 = {}
+			local var_5_5 = arg_5_1:getU8()
+
+			for iter_5_0 = 1, var_5_5 do
+				local var_5_6 = arg_5_1:getString()
+				local var_5_7 = arg_5_1:getU16()
+				local var_5_8 = arg_5_1:getU16()
+
+				table.insert(var_5_4, {
+					host = var_5_6,
+					port = var_5_7,
+					priority = var_5_8
+				})
+			end
+
+			signalcall(arg_5_0.onProxyList, arg_5_0, var_5_4)
+		else
+			arg_5_0:parseOpcode(var_5_0, arg_5_1)
+		end
+	end
+
+	arg_5_0:disconnect()
 end
 
-function ProtocolLogin:parseError(msg)
-    local errorMessage = msg:getString()
-    signalcall(self.onLoginError, self, errorMessage)
+function ProtocolLogin.parseError(arg_6_0, arg_6_1)
+	local var_6_0 = arg_6_1:getString()
+
+	signalcall(arg_6_0.onLoginError, arg_6_0, var_6_0)
 end
 
-function ProtocolLogin:parseMotd(msg)
-    local motd = msg:getString()
-    signalcall(self.onMotd, self, motd)
+function ProtocolLogin.parseMotd(arg_7_0, arg_7_1)
+	local var_7_0 = arg_7_1:getString()
+
+	signalcall(arg_7_0.onMotd, arg_7_0, var_7_0)
 end
 
-function ProtocolLogin:parseSessionKey(msg)
-    local sessionKey = msg:getString()
-    signalcall(self.onSessionKey, self, sessionKey)
+function ProtocolLogin.parseSessionKey(arg_8_0, arg_8_1)
+	local var_8_0 = arg_8_1:getString()
+
+	signalcall(arg_8_0.onSessionKey, arg_8_0, var_8_0)
 end
 
-function ProtocolLogin:parseCharacterList(msg)
-    local characters = {}
+function ProtocolLogin.parseCharacterList(arg_9_0, arg_9_1)
+	local var_9_0 = {}
 
-    if g_game.getClientVersion() > 1010 then
-        local worlds = {}
+	if g_game.getProtocolVersion() > 1010 then
+		local var_9_1 = {}
+		local var_9_2 = arg_9_1:getU8()
 
-        local worldsCount = msg:getU8()
-        for i = 1, worldsCount do
-            local world = {}
-            local worldId = msg:getU8()
-            world.worldName = msg:getString()
-            world.worldIp = msg:getString()
-            world.worldPort = msg:getU16()
-            world.previewState = msg:getU8()
-            worlds[worldId] = world
-        end
+		for iter_9_0 = 1, var_9_2 do
+			local var_9_3 = {}
+			local var_9_4 = arg_9_1:getU8()
 
-        local charactersCount = msg:getU8()
-        for i = 1, charactersCount do
-            local character = {}
-            local worldId = msg:getU8()
-            character.name = msg:getString()
-            character.worldName = worlds[worldId].worldName
-            character.worldIp = worlds[worldId].worldIp
-            character.worldPort = worlds[worldId].worldPort
-            character.previewState = worlds[worldId].previewState
-            characters[i] = character
-        end
+			var_9_3.worldName = arg_9_1:getString()
+			var_9_3.worldIp = arg_9_1:getString()
+			var_9_3.worldPort = arg_9_1:getU16()
+			var_9_3.previewState = arg_9_1:getU8()
+			var_9_1[var_9_4] = var_9_3
+		end
 
-    else
-        local charactersCount = msg:getU8()
-        for i = 1, charactersCount do
-            local character = {}
-            character.name = msg:getString()
-            character.worldName = msg:getString()
-            character.worldIp = iptostring(msg:getU32())
-            character.worldPort = msg:getU16()
+		local var_9_5 = arg_9_1:getU8()
 
-            if g_game.getFeature(GamePreviewState) then
-                character.previewState = msg:getU8()
-            end
+		for iter_9_1 = 1, var_9_5 do
+			local var_9_6 = {}
+			local var_9_7 = arg_9_1:getU8()
 
-            characters[i] = character
-        end
-    end
+			var_9_6.name = arg_9_1:getString()
+			var_9_6.worldName = var_9_1[var_9_7].worldName
+			var_9_6.worldIp = var_9_1[var_9_7].worldIp
+			var_9_6.worldPort = var_9_1[var_9_7].worldPort
+			var_9_6.previewState = var_9_1[var_9_7].previewState
+			var_9_0[iter_9_1] = var_9_6
+		end
+	else
+		local var_9_8 = arg_9_1:getU8()
 
-    local account = {}
-    if g_game.getProtocolVersion() > 1077 then
-        account.status = msg:getU8()
-        account.subStatus = msg:getU8()
+		for iter_9_2 = 1, var_9_8 do
+			local var_9_9 = {
+				name = arg_9_1:getString(),
+				worldName = arg_9_1:getString(),
+				worldIp = iptostring(arg_9_1:getU32()),
+				worldPort = arg_9_1:getU16()
+			}
 
-        account.premDays = msg:getU32()
-        if account.premDays ~= 0 and account.premDays ~= 65535 then
-            account.premDays = math.floor((account.premDays - os.time()) / 86400)
-        end
-    else
-        account.status = AccountStatus.Ok
-        account.premDays = msg:getU16()
-        account.subStatus = account.premDays > 0 and SubscriptionStatus.Premium or SubscriptionStatus.Free
-    end
+			if g_game.getFeature(GamePreviewState) then
+				var_9_9.previewState = arg_9_1:getU8()
+			end
 
-    signalcall(self.onCharacterList, self, characters, account)
+			var_9_0[iter_9_2] = var_9_9
+		end
+	end
+
+	local var_9_10 = {}
+
+	if g_game.getProtocolVersion() > 1077 then
+		var_9_10.status = arg_9_1:getU8()
+		var_9_10.subStatus = arg_9_1:getU8()
+		var_9_10.premDays = arg_9_1:getU32()
+
+		if var_9_10.premDays ~= 0 and var_9_10.premDays ~= 65535 then
+			var_9_10.premDays = math.floor((var_9_10.premDays - os.time()) / 86400)
+		end
+	else
+		var_9_10.status = AccountStatus.Ok
+		var_9_10.premDays = arg_9_1:getU16()
+		var_9_10.subStatus = var_9_10.premDays > 0 and SubscriptionStatus.Premium or SubscriptionStatus.Free
+	end
+
+	signalcall(arg_9_0.onCharacterList, arg_9_0, var_9_0, var_9_10)
 end
 
-function ProtocolLogin:parseExtendedCharacterList(msg)
-    local characters = msg:getTable()
-    local account = msg:getTable()
-    local otui = msg:getString()
-    signalcall(self.onCharacterList, self, characters, account, otui)
+function ProtocolLogin.parseExtendedCharacterList(arg_10_0, arg_10_1)
+	local var_10_0 = arg_10_1:getTable()
+	local var_10_1 = arg_10_1:getTable()
+	local var_10_2 = arg_10_1:getString()
+
+	signalcall(arg_10_0.onCharacterList, arg_10_0, var_10_0, var_10_1, var_10_2)
 end
 
-function ProtocolLogin:parseOpcode(opcode, msg)
-    signalcall(self.onOpcode, self, opcode, msg)
+function ProtocolLogin.parseOpcode(arg_11_0, arg_11_1, arg_11_2)
+	signalcall(arg_11_0.onOpcode, arg_11_0, arg_11_1, arg_11_2)
 end
 
-function ProtocolLogin:onError(msg, code)
-    local text = translateNetworkError(code, self:isConnecting(), msg)
-    signalcall(self.onLoginError, self, text)
+function ProtocolLogin.onError(arg_12_0, arg_12_1, arg_12_2)
+	local var_12_0 = translateNetworkError(arg_12_2, arg_12_0:isConnecting(), arg_12_1)
+
+	signalcall(arg_12_0.onLoginError, arg_12_0, var_12_0)
 end

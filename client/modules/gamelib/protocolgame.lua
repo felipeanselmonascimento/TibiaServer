@@ -1,139 +1,157 @@
-local opcodeCallbacks = {}
-local extendedCallbacks = {}
-local extendedJSONCallbacks = {}
-local extendedJSONData = {}
-local maxPacketSize = 65000
+﻿local var_0_0 = {}
+local var_0_1 = {}
+local var_0_2 = {}
+local var_0_3 = {}
+local var_0_4 = 65000
 
-function ProtocolGame:onOpcode(opcode, msg)
-    for i, callback in pairs(opcodeCallbacks) do
-        if i == opcode then
-            callback(self, msg)
-            return true
-        end
-    end
-    return false
+function ProtocolGame.onOpcode(arg_1_0, arg_1_1, arg_1_2)
+	for iter_1_0, iter_1_1 in pairs(var_0_0) do
+		if iter_1_0 == arg_1_1 then
+			iter_1_1(arg_1_0, arg_1_2)
+
+			return true
+		end
+	end
+
+	return false
 end
 
-function ProtocolGame:onExtendedOpcode(opcode, buffer)
-    local callback = extendedCallbacks[opcode]
-    if callback then
-        callback(self, opcode, buffer)
-    end
+function ProtocolGame.onExtendedOpcode(arg_2_0, arg_2_1, arg_2_2)
+	local var_2_0 = var_0_1[arg_2_1]
 
-    callback = extendedJSONCallbacks[opcode]
-    if callback then
-        local status = buffer:sub(1, 1) -- O - just one message, S - start, P - part, E - end
-        local data = buffer:sub(2)
-        if status ~= 'E' and status ~= 'P' then
-            extendedJSONData[opcode] = ''
-        end
-        if status ~= 'S' and status ~= 'P' and status ~= 'E' then
-            extendedJSONData[opcode] = buffer
-        else
-            extendedJSONData[opcode] = extendedJSONData[opcode] .. data
-        end
-        if status ~= 'S' and status ~= 'P' then
-            local json_status, json_data = pcall(function()
-                return json.decode(extendedJSONData[opcode])
-            end)
-            extendedJSONData[opcode] = nil
-            if not json_status then
-                error('Invalid data in extended JSON opcode (' .. json_status .. '): ' .. json_data)
-                return
-            end
-            callback(self, opcode, json_data)
-        end
-    end
+	if var_2_0 then
+		var_2_0(arg_2_0, arg_2_1, arg_2_2)
+	end
+
+	local var_2_1 = var_0_2[arg_2_1]
+
+	if var_2_1 then
+		local var_2_2 = arg_2_2:sub(1, 1)
+		local var_2_3 = arg_2_2:sub(2)
+
+		if var_2_2 ~= "E" and var_2_2 ~= "P" then
+			var_0_3[arg_2_1] = ""
+		end
+
+		if var_2_2 ~= "S" and var_2_2 ~= "P" and var_2_2 ~= "E" then
+			var_0_3[arg_2_1] = arg_2_2
+		else
+			var_0_3[arg_2_1] = var_0_3[arg_2_1] .. var_2_3
+		end
+
+		if var_2_2 ~= "S" and var_2_2 ~= "P" then
+			local var_2_4, var_2_5 = pcall(function()
+				return json.decode(var_0_3[arg_2_1])
+			end)
+
+			var_0_3[arg_2_1] = nil
+
+			if not var_2_4 then
+				error("Invalid data in extended JSON opcode (" .. var_2_4 .. "): " .. var_2_5)
+
+				return
+			end
+
+			var_2_1(arg_2_0, arg_2_1, var_2_5)
+		end
+	end
 end
 
-function ProtocolGame.registerOpcode(opcode, callback)
-    if opcodeCallbacks[opcode] then
-        error('opcode ' .. opcode .. ' already registered will be overriden')
-    end
+function ProtocolGame.registerOpcode(arg_4_0, arg_4_1)
+	if var_0_0[arg_4_0] then
+		error("opcode " .. arg_4_0 .. " already registered will be overriden")
+	end
 
-    opcodeCallbacks[opcode] = callback
+	var_0_0[arg_4_0] = arg_4_1
 end
 
-function ProtocolGame.unregisterOpcode(opcode)
-    opcodeCallbacks[opcode] = nil
+function ProtocolGame.unregisterOpcode(arg_5_0)
+	var_0_0[arg_5_0] = nil
 end
 
-function ProtocolGame.registerExtendedOpcode(opcode, callback)
-    if not callback or type(callback) ~= 'function' then
-        error('Invalid callback.')
-    end
+function ProtocolGame.registerExtendedOpcode(arg_6_0, arg_6_1)
+	if not arg_6_1 or type(arg_6_1) ~= "function" then
+		error("Invalid callback.")
+	end
 
-    if opcode < 0 or opcode > 255 then
-        error('Invalid opcode. Range: 0-255')
-    end
+	if arg_6_0 < 0 or arg_6_0 > 255 then
+		error("Invalid opcode. Range: 0-255")
+	end
 
-    if extendedCallbacks[opcode] then
-        error('Opcode is already taken.')
-    end
+	if var_0_1[arg_6_0] then
+		error("Opcode is already taken.")
+	end
 
-    extendedCallbacks[opcode] = callback
+	var_0_1[arg_6_0] = arg_6_1
 end
 
-function ProtocolGame.unregisterExtendedOpcode(opcode)
-    if opcode < 0 or opcode > 255 then
-        error('Invalid opcode. Range: 0-255')
-    end
+function ProtocolGame.unregisterExtendedOpcode(arg_7_0)
+	if arg_7_0 < 0 or arg_7_0 > 255 then
+		error("Invalid opcode. Range: 0-255")
+	end
 
-    if not extendedCallbacks[opcode] then
-        error('Opcode is not registered.')
-    end
+	if not var_0_1[arg_7_0] then
+		error("Opcode is not registered.")
+	end
 
-    extendedCallbacks[opcode] = nil
+	var_0_1[arg_7_0] = nil
 end
 
-function ProtocolGame.registerExtendedJSONOpcode(opcode, callback)
-    if not callback or type(callback) ~= 'function' then
-        error('Invalid callback.')
-    end
+function ProtocolGame.registerExtendedJSONOpcode(arg_8_0, arg_8_1)
+	if not arg_8_1 or type(arg_8_1) ~= "function" then
+		error("Invalid callback.")
+	end
 
-    if opcode < 0 or opcode > 255 then
-        error('Invalid opcode. Range: 0-255')
-    end
+	if arg_8_0 < 0 or arg_8_0 > 255 then
+		error("Invalid opcode. Range: 0-255")
+	end
 
-    if extendedJSONCallbacks[opcode] then
-        error('Opcode is already taken.')
-    end
+	if var_0_2[arg_8_0] then
+		error("Opcode is already taken.")
+	end
 
-    extendedJSONCallbacks[opcode] = callback
+	var_0_2[arg_8_0] = arg_8_1
 end
 
-function ProtocolGame.unregisterExtendedJSONOpcode(opcode)
-    if opcode < 0 or opcode > 255 then
-        error('Invalid opcode. Range: 0-255')
-    end
+function ProtocolGame.unregisterExtendedJSONOpcode(arg_9_0)
+	if arg_9_0 < 0 or arg_9_0 > 255 then
+		error("Invalid opcode. Range: 0-255")
+	end
 
-    if not extendedJSONCallbacks[opcode] then
-        error('Opcode is not registered.')
-    end
+	if not var_0_2[arg_9_0] then
+		error("Opcode is not registered.")
+	end
 
-    extendedJSONCallbacks[opcode] = nil
+	var_0_2[arg_9_0] = nil
 end
 
-function ProtocolGame:sendExtendedJSONOpcode(opcode, data)
-    if opcode < 0 or opcode > 255 then
-        error('Invalid opcode. Range: 0-255')
-    end
-    if type(data) ~= 'table' then
-        error('Invalid data type, should be table')
-    end
+function ProtocolGame.sendExtendedJSONOpcode(arg_10_0, arg_10_1, arg_10_2)
+	if arg_10_1 < 0 or arg_10_1 > 255 then
+		error("Invalid opcode. Range: 0-255")
+	end
 
-    local buffer = json.encode(data)
-    local s = {}
-    for i = 1, #buffer, maxPacketSize do
-        s[#s + 1] = buffer:sub(i, i + maxPacketSize - 1)
-    end
-    if #s == 1 then
-        self:sendExtendedOpcode(opcode, s[1])
-        return
-    end
-    self:sendExtendedOpcode(opcode, 'S' .. s[1])
-    for i = 2, #s - 1 do
-        self:sendExtendedOpcode(opcode, 'P' .. s[i])
-    end
-    self:sendExtendedOpcode(opcode, 'E' .. s[#s])
+	if type(arg_10_2) ~= "table" then
+		error("Invalid data type, should be table")
+	end
+
+	local var_10_0 = json.encode(arg_10_2)
+	local var_10_1 = {}
+
+	for iter_10_0 = 1, #var_10_0, var_0_4 do
+		var_10_1[#var_10_1 + 1] = var_10_0:sub(iter_10_0, iter_10_0 + var_0_4 - 1)
+	end
+
+	if #var_10_1 == 1 then
+		arg_10_0:sendExtendedOpcode(arg_10_1, var_10_1[1])
+
+		return
+	end
+
+	arg_10_0:sendExtendedOpcode(arg_10_1, "S" .. var_10_1[1])
+
+	for iter_10_1 = 2, #var_10_1 - 1 do
+		arg_10_0:sendExtendedOpcode(arg_10_1, "P" .. var_10_1[iter_10_1])
+	end
+
+	arg_10_0:sendExtendedOpcode(arg_10_1, "E" .. var_10_1[#var_10_1])
 end

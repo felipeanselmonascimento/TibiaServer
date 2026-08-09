@@ -5,4 +5,4 @@ Module
   call-name: actionbar
   @onLoad: init()
   @onUnload: terminate()
-  scripts: [ compat, actionbar, equipmentpreset ]
+  scripts: [ actionbar, equipmentpreset ]

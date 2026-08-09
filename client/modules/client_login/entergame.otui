@@ -1,0 +1,260 @@
+﻿ButtonInformation < Button
+
+UIWidget
+  id: enterGameClip
+  anchors.fill: parent
+  clipping: true
+  phantom: true
+  UIWindow
+    id: enterGame
+    size: 350 450
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    visible: false
+    &static: true
+    @onEnter: EnterGame.doLogin()
+    UIWidget
+      id: emailLabel
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      image-source: /images/ui/entergame/email
+
+    RAccTextEdit
+      id: accountNameTextEdit
+      size: 282 53
+      anchors.top: emailLabel.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 4
+      max-length: 60
+      padding-left: 40
+      padding-right: 40
+      // font: $var-cip-font-ttf
+      // font-bold: true
+      // font-size: 11
+      @onTextChange: modules.client_login.onTextChange()
+    UIWidget
+      id: emailStatus
+      !tooltip: tr('You have not entered a valid email address.')
+      tooltip-side: left
+      tooltip-pos: 15 20
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 5
+      margin-top: 8
+      image-source: /images/ui/entergame/attention-icon
+      image-auto-resize: true
+      visible: false
+      focusable: false
+
+    UIButton
+      id: savedAccounts
+      anchors.top: accountNameTextEdit.top
+      anchors.left: accountNameTextEdit.left
+      margin-top: 22
+      margin-left: 13
+      image-source: /images/ui/entergame/save-account
+      image-auto-resize: true
+      opacity: 0.7
+      cursor: pointer
+      $hover !pressed:
+        opacity: 1.0
+      @onClick: toggleSavedAccountsDropdown()
+
+    UIButton
+      id: toggleEmailVisibility
+      size: 19 13
+      anchors.top: accountNameTextEdit.top
+      anchors.right: accountNameTextEdit.right
+      margin-top: 21
+      margin-right: 16
+      image-source: /images/ui/entergame/disable
+      image-auto-resize: true
+      opacity: 0.5
+      cursor: pointer
+      $on:
+        image-source: /images/ui/entergame/enable
+      $hover !pressed:
+        opacity: 1.0
+      @onClick: toggleEmailVisibility()
+
+    UIWidget
+      id: passLabel
+      anchors.top: accountNameTextEdit.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 18
+      image-source: /images/ui/entergame/password-label
+
+    RPasswordTextEdit
+      id: accountPasswordTextEdit
+      size: 282 53
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3
+      max-length: 45
+      box-text-padding: 30
+      padding-right: 40
+    UIButton
+      id: togglePasswordVisibility
+      size: 19 13
+      anchors.top: accountPasswordTextEdit.top
+      anchors.right: accountPasswordTextEdit.right
+      margin-top: 21
+      margin-right: 16
+      image-source: /images/ui/entergame/disable
+      image-auto-resize: true
+      opacity: 0.5
+      cursor: pointer
+      $on:
+        image-source: /images/ui/entergame/enable
+      $hover !pressed:
+        opacity: 1.0
+      @onClick: togglePasswordVisibility()
+    
+    SmallCheckBox
+      id: rememberMeBox
+      size: 160 24
+      anchors.top: accountPasswordTextEdit.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 22
+      margin-left: 20
+      !tooltip: tr('Remember account and password')
+      UIWidget
+        id: rememberMeLabel
+        !text: tr('REMEMBER ME')
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font: rajdhani-semibold-14
+        color: #b0b0b0
+        margin-top: 2
+        margin-left: 30
+        phantom: true
+        shadow: true
+        text-shadow-color: #000000
+        text-shadow-offset: 1 1
+        text-shadow-opacity: 0.6
+
+    // Button
+    //   id: googleLoginButton
+    //   size: 29 30
+    //   anchors.top: accountNameTextEdit.top
+    //   anchors.left: accountNameTextEdit.right
+    //   image-source: /images/ui/entergame/google-login-btn
+    //   image-clip: 0 0 29 30
+    //   margin-top: 11
+    //   margin-left: 5
+    //   visible: false
+    //   $hover !pressed:
+    //     image-clip: 0 0 29 30
+    //   $pressed:
+    //     image-clip: -1 -1 29 30
+    //   @onClick: EnterGame.onGoogleClick()
+
+    UIButton
+      id: loginButton
+      size: 153 57
+      anchors.top: rememberMeBox.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 19
+      cursor: pointer
+      image-source: /images/ui/entergame/login-button
+      $hover !pressed:
+        image-source: /images/ui/entergame/login-button-hover
+      $pressed:
+        image-source: /images/ui/entergame/login-button-pressed
+      @onClick: EnterGame.doLogin()
+
+    Button
+      id: googleLoginButton
+      size: 32 29
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      image-source: /images/ui/entergame/gmail
+      image-clip: 0 0 32 29
+      margin-left: 42
+      cursor: pointer
+      $hover !pressed:
+        image-source: /images/ui/entergame/gmail-hover
+        image-clip: 0 0 32 29
+      $pressed:
+        image-clip: -1 -1 32 29
+      @onClick: EnterGame.onGoogleClick()
+
+    Button
+      id: discordLoginButton
+      size: 32 29
+      anchors.top: prev.top
+      anchors.left: prev.right
+      image-source: /images/ui/entergame/discord
+      image-clip: 0 0 32 29
+      margin-left: 5
+      cursor: pointer
+      $hover !pressed:
+        image-source: /images/ui/entergame/discord-hover
+        image-clip: 0 0 32 29
+      $pressed:
+        image-clip: -1 -1 32 29
+      @onClick: EnterGame.onDiscordClick()
+
+    UIButton
+      id: forgotPasswordBtn
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 35
+      image-source: /images/ui/entergame/forgot-password
+      image-auto-resize: true
+      opacity: 0.7
+      cursor: pointer
+      $hover:
+        opacity: 1.0
+      @onClick: g_platform.openUrl(Services.recoveryPassword)
+
+    // ===== Create Account =====
+    UIButton
+      id: createAccountBtn
+      anchors.top: forgotPasswordBtn.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 20
+      image-source: /images/ui/entergame/create-account
+      image-auto-resize: true
+      opacity: 0.7
+      cursor: pointer
+      $hover:
+        opacity: 1.0
+      @onClick: g_platform.openUrl(Services.createAccount)
+
+    // ===== Saved Accounts Dropdown =====
+    Panel
+      id: savedAccountsDropdown
+      anchors.top: accountNameTextEdit.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 320 0
+      margin-top: -2
+      visible: false
+      phantom: false
+      focusable: true
+      image-source: /images/ui/entergame/ntextedit
+      image-border: 6
+
+      ScrollablePanel
+        id: savedAccountsList
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: savedAccountsScrollBar.left
+        anchors.bottom: parent.bottom
+        margin: 6 2 6 6
+        vertical-scrollbar: savedAccountsScrollBar
+        layout:
+          type: verticalBox
+
+      GradientVerticalScrollBar
+        id: savedAccountsScrollBar
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 6
+        margin-right: 4
+        margin-bottom: 6
+        step: 24
+        pixels-scroll: true
+

@@ -1,568 +1,790 @@
--- @docclass
-UIMiniWindow = extends(UIWindow, 'UIMiniWindow')
+﻿UIMiniWindow = extends(UIWindow, "UIMiniWindow")
+
+local var_0_0 = {
+	questTracker = "questTrackerWidget",
+	preyTracker = "preyWidget",
+	analyserMiniWindow = "analyticsSelectorWidget",
+	skillWindow = "skillsWidget",
+	spellList = "spellListWidget",
+	vipWindow = "vipWidget",
+	BattleWindow = "battleListWidget",
+	bestiaryTrackerWindow = "bestiaryTrackerWidget",
+	imbuementTrackerWindow = "imbuementTrackerWidget",
+	bossTrackerWindow = "bosstiaryTrackerWidget",
+	unjustifiedPointsWindow = "unjustifiedPoinsWidget"
+}
+
+local function var_0_1(arg_1_0)
+	for iter_1_0, iter_1_1 in pairs(var_0_0) do
+		if string.find(arg_1_0, iter_1_0) then
+			return iter_1_1
+		end
+	end
+
+	return nil
+end
 
 function UIMiniWindow.create()
-    local miniwindow = UIMiniWindow.internalCreate()
-    miniwindow.UIMiniWindowContainer = true
-    return miniwindow
+	local var_2_0 = UIMiniWindow.internalCreate()
+
+	var_2_0.UIMiniWindowContainer = true
+	var_2_0.dragStarted = false
+
+	var_2_0:addSound(ESoundUI.SoundTypeClick, 2785)
+	var_2_0:insertLuaCall("onFocusChange")
+
+	return var_2_0
 end
 
-function UIMiniWindow:open(dontSave)
-    self:setVisible(true)
-    if not dontSave then
-        self:setSettings({
-            closed = false
-        })
-    end
-    signalcall(self.onOpen, self)
+function UIMiniWindow.open(arg_3_0)
+	arg_3_0:setVisible(true)
+
+	arg_3_0.isOpen = true
+
+	signalcall(arg_3_0.onOpen, arg_3_0)
 end
 
-function UIMiniWindow:close(dontSave)
-    if not self:isExplicitlyVisible() then
-        return
-    end
-    self:setVisible(false)
-
-    if not dontSave then
-        self:setSettings({
-            closed = true
-        })
-    end
-
-    signalcall(self.onClose, self)
+function UIMiniWindow.isOpened(arg_4_0)
+	return arg_4_0.isOpen
 end
 
-function UIMiniWindow:minimize(dontSave)
-    self:setOn(true)
-    self:getChildById('contentsPanel'):hide()
-    self:getChildById('miniwindowScrollBar'):hide()
-    self:getChildById('bottomResizeBorder'):hide()
-    self:getChildById('minimizeButton'):setOn(true)
-    self.maximizedHeight = self:getHeight()
-    self:setHeight(self.minimizedHeight)
+function UIMiniWindow.close(arg_5_0)
+	if not arg_5_0:isExplicitlyVisible() then
+		return
+	end
 
-    -- Hide miniborder when minimizing
-    local miniborder = self:recursiveGetChildById('miniborder')
-    if miniborder then
-        miniborder:setVisible(false)
-    end
+	if arg_5_0.forceOpen then
+		return
+	end
 
-    if not dontSave then
-        self:setSettings({
-            minimized = true
-        })
-    end
+	arg_5_0:setVisible(false)
 
-    signalcall(self.onMinimize, self)
+	local var_5_0 = var_0_1(arg_5_0:getId())
+
+	if var_5_0 and modules.game_sidebuttons then
+		local var_5_1 = true
+
+		if var_5_0 == "battleListWidget" then
+			for iter_5_0, iter_5_1 in ipairs(modules.game_battle.battleClasses) do
+				if iter_5_1.window:getId() == arg_5_0:getId() then
+					iter_5_1.window:close()
+				end
+
+				if iter_5_1.window:isVisible() then
+					var_5_1 = false
+
+					break
+				end
+			end
+		end
+
+		if var_5_1 or var_5_0 ~= "battleListWidget" then
+			modules.game_sidebuttons.setButtonVisible(var_5_0, false)
+		end
+	end
+
+	if arg_5_0:getId():find("container") then
+		g_game.doThing(false)
+		g_game.close(arg_5_0.container)
+		g_game.doThing(true)
+	elseif arg_5_0:getId():find("PartyWindow") then
+		modules.game_sidebuttons.setButtonVisible("partyWidget", false)
+	elseif arg_5_0:getId() == "lockerSearchWindow" then
+		modules.game_search_locker.toggleSearchFocus()
+	end
+
+	arg_5_0.isOpen = false
+
+	signalcall(arg_5_0.onClose, arg_5_0)
 end
 
-function UIMiniWindow:maximize(dontSave)
-    self:setOn(false)
-    self:getChildById('contentsPanel'):show()
-    self:getChildById('miniwindowScrollBar'):show()
-    self:getChildById('bottomResizeBorder'):show()
-    self:getChildById('minimizeButton'):setOn(false)
-    self:setHeight(self:getSettings('height') or self.maximizedHeight)
+function UIMiniWindow.minimize(arg_6_0)
+	arg_6_0:setOn(true)
 
-    -- Show miniborder when maximizing
-    local miniborder = self:recursiveGetChildById('miniborder')
-    if miniborder then
-        miniborder:setVisible(true)
-    end
+	if arg_6_0:getChildById("contentsPanel") then
+		arg_6_0:getChildById("contentsPanel"):hide()
+	end
 
-    if not dontSave then
-        self:setSettings({
-            minimized = false
-        })
-    end
+	if arg_6_0:getChildById("contentPanel") then
+		arg_6_0:getChildById("contentPanel"):hide()
+	end
 
-    local parent = self:getParent()
-    if parent and parent:getClassName() == 'UIMiniWindowContainer' then
-        parent:fitAll(self)
-    end
+	if arg_6_0:getChildById("headPanel") then
+		arg_6_0:getChildById("headPanel"):hide()
+	end
 
-    signalcall(self.onMaximize, self)
+	if arg_6_0:getChildById("setupPanel") then
+		arg_6_0:getChildById("setupPanel"):hide()
+	end
+
+	if arg_6_0:getChildById("filterPanel") then
+		arg_6_0:getChildById("filterPanel"):hide()
+	end
+
+	if arg_6_0:recursiveGetChildById("pagePanel") then
+		arg_6_0:recursiveGetChildById("pagePanel"):setHeight(0)
+	end
+
+	if arg_6_0:getChildById("miniwindowScrollBar") then
+		arg_6_0:getChildById("miniwindowScrollBar"):hide()
+	end
+
+	if arg_6_0:getChildById("bottomResizeBorder") then
+		arg_6_0:getChildById("bottomResizeBorder"):hide()
+	end
+
+	local var_6_0 = arg_6_0:recursiveGetChildById("miniborder")
+
+	if var_6_0 then
+		var_6_0:hide()
+	end
+
+	if arg_6_0.minimizeButton then
+		arg_6_0.minimizeButton:setOn(true)
+	end
+
+	arg_6_0.minimized = true
+	arg_6_0.maximizedHeight = arg_6_0:getHeight()
+
+	arg_6_0:setHeight(arg_6_0.minimizedHeight)
 end
 
-function UIMiniWindow:setup()
-    self:getChildById('closeButton').onClick = function()
-        self:close()
-    end
+function UIMiniWindow.maximize(arg_7_0)
+	arg_7_0:setOn(false)
 
-    self:getChildById('minimizeButton').onClick = function()
-        if self:isOn() then
-            self:maximize()
-        else
-            self:minimize()
-        end
-    end
+	if arg_7_0:getChildById("contentsPanel") then
+		arg_7_0:getChildById("contentsPanel"):show()
+	end
 
-    local lockButton = self:getChildById('lockButton')
-    if lockButton then
-        lockButton.onClick = function()
-            if self:isDraggable() then
-                self:lock()
-            else
-                self:unlock()
-            end
-        end
-    end
+	if arg_7_0:getChildById("contentPanel") then
+		arg_7_0:getChildById("contentPanel"):show()
+	end
 
-    self:getChildById('miniwindowTopBar').onDoubleClick = function()
-        if self:isOn() then
-            self:maximize()
-        else
-            self:minimize()
-        end
-    end
+	if arg_7_0:getChildById("miniwindowScrollBar") then
+		arg_7_0:getChildById("miniwindowScrollBar"):show()
+	end
+
+	if arg_7_0:getChildById("bottomResizeBorder") then
+		arg_7_0:getChildById("bottomResizeBorder"):show()
+	end
+
+	if arg_7_0:getChildById("headPanel") then
+		arg_7_0:getChildById("headPanel"):show()
+	end
+
+	if arg_7_0:getChildById("setupPanel") then
+		arg_7_0:getChildById("setupPanel"):show()
+	end
+
+	if arg_7_0:recursiveGetChildById("pagePanel") then
+		arg_7_0:recursiveGetChildById("pagePanel"):setHeight(24)
+	end
+
+	if arg_7_0:getChildById("filterPanel") then
+		arg_7_0:getChildById("filterPanel"):show()
+	end
+
+	local var_7_0 = arg_7_0:recursiveGetChildById("miniborder")
+
+	if var_7_0 then
+		var_7_0:show()
+	end
+
+	if arg_7_0.minimizeButton then
+		arg_7_0.minimizeButton:setOn(false)
+	end
+
+	arg_7_0.minimized = false
+
+	arg_7_0:setHeight(arg_7_0.maximizedHeight)
+
+	local var_7_1 = arg_7_0:getParent()
+
+	if var_7_1 and var_7_1:getClassName() == "UIMiniWindowContainer" then
+		var_7_1:fitAll(arg_7_0)
+	end
+
+	signalcall(arg_7_0.onMaximize, arg_7_0)
 end
 
-function UIMiniWindow:setupOnStart()
-    local char = g_game.getCharacterName()
-    if not char or #char == 0 then
-        return
-    end
+function UIMiniWindow.lock(arg_8_0)
+	local var_8_0 = arg_8_0:getChildById("lockButton")
 
-    local oldParent = self:getParent()
-    local newParentSet = false
-    local settings = g_settings.getNode('CharMiniWindows')
+	if var_8_0 then
+		var_8_0:setOn(true)
+	end
 
-    if not settings then
-        settings = {
-            [char] = {}
-        }
-    elseif not settings[char] then
-        -- if there are no settings for this character, we'll copy the settings from
-        -- another one, so we'll have something better than all the windows randomly positioned
-        for k, v in pairs(settings) do
-            settings[char] = v
-            g_settings.setNode('CharMiniWindows', settings)
-            break
-        end
-    end
-
-    local selfSettings = settings[char][self:getId()]
-    if selfSettings then
-        if selfSettings.parentId then
-            local parent = rootWidget:recursiveGetChildById(selfSettings.parentId)
-            if parent and parent:isVisible() then
-                if parent:getClassName() == 'UIMiniWindowContainer' and selfSettings.index and parent:isOn() then
-                    self.miniIndex = selfSettings.index
-                    parent:scheduleInsert(self, selfSettings.index)
-                    newParentSet = true
-                elseif selfSettings.position then
-                    self:setParent(parent, true)
-                    self:setPosition(topoint(selfSettings.position))
-                    newParentSet = true
-                end
-            end
-        end
-
-        if selfSettings.minimized then
-            self:minimize(true)
-        elseif selfSettings.height then
-            if self:isResizeable() then
-                self:setHeight(selfSettings.height)
-            else
-                self:eraseSettings({
-                    height = true
-                })
-            end
-        end
-
-        if selfSettings.closed then
-            self:close(true)
-        else
-            self:open(true)
-        end
-    else
-        if self:getId() == "battleWindow" then
-            self:open(true)
-        end
-    end
-
-    local newParent = self:getParent()
-
-    if not oldParent and not newParentSet then
-        oldParent = modules.game_interface.getRightPanel()
-        self:setParent(oldParent)
-    end
-
-    self.miniLoaded = true
-
-    if self.save then
-        if oldParent and oldParent:getClassName() == 'UIMiniWindowContainer' then
-            addEvent(function()
-                oldParent:order()
-            end)
-        end
-        if newParent and newParent:getClassName() == 'UIMiniWindowContainer' and newParent ~= oldParent then
-            addEvent(function()
-                newParent:order()
-            end)
-        end
-    end
-
-    self:fitOnParent()
-    if self:getId() == "botWindow" then
-        local parent = self:getParent()
-        local parentId = parent:getId()
-
-        if parentId == "gameLeftPanel" or
-            parentId == "gameLeftExtraPanel" or
-            parentId == "gameRightExtraPanel" then
-            if parent:isVisible() then
-                parent:setWidth(190)
-            end
-        end
-    end
+	arg_8_0:setDraggable(false)
+	arg_8_0:setBorderWidth(1)
+	arg_8_0:setBorderColor("$var-text-cip-store-red")
+	signalcall(arg_8_0.onLockChange, arg_8_0)
 end
 
-function UIMiniWindow:onVisibilityChange(visible)
-    self:fitOnParent()
+function UIMiniWindow.unlock(arg_9_0)
+	local var_9_0 = arg_9_0:getChildById("lockButton")
+
+	if var_9_0 then
+		var_9_0:setOn(false)
+	end
+
+	arg_9_0:setDraggable(true)
+	arg_9_0:setBorderWidth(0)
+	signalcall(arg_9_0.onLockChange, arg_9_0)
 end
 
-function UIMiniWindow:onDragEnter(mousePos)
-    local parent = self:getParent()
-    if not parent then
-        return false
-    end
+function UIMiniWindow.setup(arg_10_0)
+	if arg_10_0.closeButton then
+		function arg_10_0.closeButton.onClick()
+			arg_10_0:close()
+		end
 
-    if parent:getClassName() == 'UIMiniWindowContainer' then
-        self.oldParentDrag = parent
-        self.oldParentDragIndex = parent:getChildIndex(self)
-        local containerParent = parent:getParent()
-        parent:removeChild(self)
-        containerParent:addChild(self)
-        parent:saveChildren()
-    end
+		if arg_10_0.forceOpen and arg_10_0.closeButton then
+			arg_10_0.closeButton:hide()
+		end
+	end
 
-    local oldPos = self:getPosition()
-    self.movingReference = {
-        x = mousePos.x - oldPos.x,
-        y = mousePos.y - oldPos.y
-    }
-    self:setPosition(oldPos)
-    self.free = true
-    return true
+	if arg_10_0.minimizeButton then
+		function arg_10_0.minimizeButton.onClick()
+			if arg_10_0:isOn() then
+				arg_10_0:maximize()
+			else
+				arg_10_0:minimize()
+			end
+		end
+	end
+
+	local var_10_0 = arg_10_0:getChildById("lockButton")
+
+	if var_10_0 then
+		function var_10_0.onClick()
+			if arg_10_0:isDraggable() then
+				arg_10_0:lock()
+			else
+				arg_10_0:unlock()
+			end
+		end
+	end
+
+	local var_10_1 = arg_10_0:getChildById("filterBattleButton")
+
+	if var_10_1 then
+		var_10_1:setOn(true)
+
+		if arg_10_0.onFilter ~= nil then
+			function var_10_1.onClick()
+				signalcall(arg_10_0.onFilter, arg_10_0)
+			end
+		else
+			var_10_1:hide()
+		end
+	end
+
+	local var_10_2 = arg_10_0:getChildById("extraBattleButton")
+
+	if var_10_2 then
+		if arg_10_0.onBattleExtra ~= nil then
+			function var_10_2.onClick()
+				signalcall(arg_10_0.onBattleExtra, arg_10_0)
+			end
+		else
+			var_10_2:hide()
+		end
+	end
+
+	local var_10_3 = arg_10_0:getChildById("redirectBattleButton")
+
+	if var_10_3 then
+		if arg_10_0.onBattleRedirect ~= nil then
+			function var_10_3.onClick()
+				signalcall(arg_10_0.onBattleRedirect, arg_10_0)
+			end
+		else
+			var_10_3:hide()
+		end
+	end
+
+	local var_10_4 = arg_10_0:getChildById("extraButton")
+
+	if var_10_4 then
+		if arg_10_0.onExtra ~= nil then
+			function var_10_4.onClick()
+				signalcall(arg_10_0.onExtra, arg_10_0)
+			end
+		else
+			var_10_4:hide()
+		end
+	end
+
+	local var_10_5 = arg_10_0:getChildById("filterContainer")
+
+	if var_10_5 and not arg_10_0.containerWindow then
+		var_10_5:hide()
+	end
+
+	local var_10_6 = arg_10_0:getChildById("redirectButton")
+
+	if var_10_6 then
+		if arg_10_0.onRedirect ~= nil then
+			function var_10_6.onClick()
+				signalcall(arg_10_0.onRedirect, arg_10_0)
+			end
+		else
+			var_10_6:hide()
+		end
+	end
+
+	if arg_10_0.miniwindowTopBar then
+		function arg_10_0.miniwindowTopBar.onDoubleClick()
+			if arg_10_0:isOn() then
+				arg_10_0:maximize()
+			else
+				arg_10_0:minimize()
+			end
+		end
+	end
+
+	if arg_10_0.bottomResizeBorder then
+		function arg_10_0.bottomResizeBorder.onDoubleClick()
+			arg_10_0:setHeight(arg_10_0.bottomResizeBorder:getMinimum())
+		end
+	end
+
+	local var_10_7 = arg_10_0:getParent()
+	local var_10_8 = {}
+
+	if g_settings.getNodeSize("MiniWindows") < 50 then
+		var_10_8 = g_settings.getNode("MiniWindows")
+	end
+
+	if var_10_8 then
+		local var_10_9 = var_10_8[arg_10_0:getId()]
+
+		if var_10_9 then
+			if arg_10_0:getId() == "skillWindow" and not var_10_9.closed then
+				modules.game_sidebuttons.setButtonVisible("skillsWidget", true)
+			end
+
+			if arg_10_0:getId() == "battleWindow" and not var_10_9.closed then
+				modules.game_sidebuttons.setButtonVisible("battleListWidget", true)
+			end
+
+			if arg_10_0:getId() == "vipWindow" and not var_10_9.closed then
+				modules.game_sidebuttons.setButtonVisible("vipWidget", true)
+			end
+
+			if arg_10_0:getId() == "spellListWidget" and not var_10_9.closed then
+				modules.game_sidebuttons.setButtonVisible("spellListWidget", true)
+			end
+
+			if var_10_9.parentId then
+				local var_10_10 = rootWidget:recursiveGetChildById(var_10_9.parentId)
+
+				if var_10_10 then
+					if var_10_10:getClassName() == "UIMiniWindowContainer" and var_10_9.index and var_10_10:isOn() then
+						arg_10_0:setParent(var_10_10, true)
+
+						arg_10_0.miniIndex = var_10_9.index
+
+						var_10_10:scheduleInsert(arg_10_0, var_10_9.index)
+					elseif var_10_9.position then
+						arg_10_0:setParent(var_10_10, true)
+						arg_10_0:setPosition(topoint(var_10_9.position))
+					end
+				end
+			end
+
+			if var_10_9.minimized then
+				arg_10_0:minimize(true)
+			elseif var_10_9.height and arg_10_0:isResizeable() then
+				arg_10_0:setHeight(var_10_9.height)
+			end
+
+			if var_10_9.closed and not arg_10_0.multiOpen and not arg_10_0.forceOpen and not arg_10_0.containerWindow then
+				arg_10_0:close(true)
+			end
+
+			if var_10_9.locked then
+				arg_10_0:lock(true)
+			end
+		elseif not arg_10_0.forceOpen and arg_10_0.autoOpen ~= nil and (arg_10_0.autoOpen == 0 or arg_10_0.autoOpen == false) and not arg_10_0.containerWindow then
+			arg_10_0:close(true)
+		end
+	end
+
+	local var_10_11 = arg_10_0:getParent()
+
+	arg_10_0.miniLoaded = true
+
+	if arg_10_0.save then
+		if var_10_7 and var_10_7:getClassName() == "UIMiniWindowContainer" and not arg_10_0.containerWindow then
+			addEvent(function()
+				var_10_7:order()
+			end)
+		end
+
+		if var_10_11 and var_10_11:getClassName() == "UIMiniWindowContainer" and var_10_11 ~= var_10_7 then
+			addEvent(function()
+				var_10_11:order()
+			end)
+		end
+	end
+
+	arg_10_0:fitOnParent()
 end
 
-function UIMiniWindow:onDragLeave(droppedWidget, mousePos)
-    if self.movedWidget then
-        self.setMovedChildMargin(self.movedOldMargin or 0)
-        self.movedWidget = nil
-        self.setMovedChildMargin = nil
-        self.movedOldMargin = nil
-        self.movedIndex = nil
-    end
-
-    self:saveParent(self:getParent())
-
-    -- Note: It seems to prevent the minimap, inventory, and health widgets from moving off the interface panel.
-    if self.moveOnlyToMain or droppedWidget and droppedWidget.onlyPhantomDrop then
-        if not (droppedWidget) or (self.moveOnlyToMain and not (droppedWidget.onlyPhantomDrop)) or
-            (not (self.moveOnlyToMain) and droppedWidget.onlyPhantomDrop) then
-            local virtualParent = self:getParent()
-            virtualParent:removeChild(self)
-            self.oldParentDrag:insertChild(self.oldParentDragIndex, self)
-            self.movedWidget = nil
-        end
-    end
-    return true
+function UIMiniWindow.onVisibilityChange(arg_23_0, arg_23_1)
+	arg_23_0:fitOnParent()
 end
 
-function UIMiniWindow:onDragMove(mousePos, mouseMoved)
-    local oldMousePosY = mousePos.y - mouseMoved.y
-    local children = rootWidget:recursiveGetChildrenByMarginPos(mousePos)
-    local overAnyWidget = false
-    for i = 1, #children do
-        local child = children[i]
-        if child:getParent():getClassName() == 'UIMiniWindowContainer' then
-            overAnyWidget = true
+function UIMiniWindow.onDragEnter(arg_24_0, arg_24_1)
+	local var_24_0 = arg_24_0:getParent()
 
-            local childCenterY = child:getY() + child:getHeight() / 2
-            if child == self.movedWidget and mousePos.y < childCenterY and oldMousePosY < childCenterY then
-                break
-            end
+	if not var_24_0 then
+		return false
+	end
 
-            if self.movedWidget then
-                self.setMovedChildMargin(self.movedOldMargin or 0)
-                self.setMovedChildMargin = nil
-            end
+	local var_24_1 = arg_24_0:getChildById("lockButton")
 
-            if mousePos.y < childCenterY then
-                self.movedOldMargin = child:getMarginTop()
-                self.setMovedChildMargin = function(v)
-                    child:setMarginTop(v)
-                end
-                self.movedIndex = 0
-            else
-                self.movedOldMargin = child:getMarginBottom()
-                self.setMovedChildMargin = function(v)
-                    child:setMarginBottom(v)
-                end
-                self.movedIndex = 1
-            end
+	if var_24_1 and var_24_1:isOn() then
+		return false
+	end
 
-            self.movedWidget = child
-            self.setMovedChildMargin(self:getHeight())
-            break
-        end
-    end
+	if var_24_0:getClassName() == "UIMiniWindowContainer" then
+		local var_24_2 = var_24_0:getParent():getParent()
 
-    if not overAnyWidget and self.movedWidget then
-        self.setMovedChildMargin(self.movedOldMargin or 0)
-        self.movedWidget = nil
-    end
+		var_24_0:removeChild(arg_24_0)
+		var_24_2:addChild(arg_24_0)
+	end
 
-    return UIWindow.onDragMove(self, mousePos, mouseMoved)
+	local var_24_3 = arg_24_0:getPosition()
+
+	arg_24_0.movingReference = {
+		x = arg_24_1.x - var_24_3.x,
+		y = arg_24_1.y - var_24_3.y
+	}
+
+	arg_24_0:setPosition(var_24_3)
+
+	arg_24_0.free = true
+	arg_24_0.dragStarted = true
+
+	return true
 end
 
-function UIMiniWindow:onMousePress()
-    local parent = self:getParent()
-    if not parent then
-        return false
-    end
-    if parent:getClassName() ~= 'UIMiniWindowContainer' then
-        self:raise()
-        return true
-    end
+function UIMiniWindow.onDragLeave(arg_25_0, arg_25_1, arg_25_2)
+	local var_25_0 = arg_25_0:getChildById("lockButton")
+
+	if var_25_0 and var_25_0:isOn() then
+		return false
+	end
+
+	if not arg_25_0.dragStarted then
+		return false
+	end
+
+	arg_25_0.dragStarted = false
+
+	local var_25_1 = rootWidget:recursiveGetChildrenByMarginPos(arg_25_2)
+	local var_25_2 = {
+		"inventoryWindow",
+		"analyserMiniWindow",
+		"mainButtonsWindow",
+		"healthInfoWindow",
+		"tradeWindow",
+		"imbuementTrackerWindow"
+	}
+	local var_25_3 = {
+		"gameLeftPanel",
+		"gameRightPanel",
+		"rightPanel2",
+		"rightPanel3",
+		"rightPanel4",
+		"leftPanel1",
+		"leftPanel2",
+		"leftPanel3",
+		"leftPanel4",
+		"horizontalLeftPanel",
+		"horizontalRightPanel"
+	}
+	local var_25_4 = 0
+	local var_25_5
+
+	for iter_25_0 = 1, #var_25_1 do
+		local var_25_6 = var_25_1[iter_25_0]
+
+		if table.contains(var_25_3, var_25_6:getId()) and (not table.contains({
+			"horizontalLeftPanel",
+			"horizontalRightPanel"
+		}, var_25_6:getId()) or not table.contains(var_25_2, arg_25_0:getId())) then
+			if table.contains({
+				"horizontalLeftPanel",
+				"horizontalRightPanel"
+			}, var_25_6:getId()) then
+				if var_25_6:getChildInPanel() == 1 then
+					var_25_4 = 1
+					var_25_5 = var_25_6
+				end
+			else
+				var_25_4 = 1
+				var_25_5 = var_25_6
+			end
+		end
+	end
+
+	if var_25_4 == 0 and not m_interface.addToPanels(arg_25_0) then
+		arg_25_0:close()
+
+		return false
+	end
+
+	if var_25_5 and var_25_5:getEmptySlot(arg_25_0) < arg_25_0:getHeight() and var_25_5:getEmptySlot(arg_25_0) < arg_25_0:getMinimumHeight() and var_25_5:getEmptySlot(arg_25_0) > 10 then
+		arg_25_0:setHeight(var_25_5:getEmptySlot(arg_25_0))
+	end
+
+	if arg_25_0.movedWidget then
+		arg_25_0.setMovedChildMargin(arg_25_0.movedOldMargin or 0)
+
+		arg_25_0.movedWidget = nil
+		arg_25_0.setMovedChildMargin = nil
+		arg_25_0.movedOldMargin = nil
+		arg_25_0.movedIndex = nil
+	end
+
+	if table.contains({
+		"horizontalLeftPanel",
+		"horizontalRightPanel"
+	}, arg_25_0:getParent():getId()) then
+		arg_25_0:getParent():setHeight(arg_25_0:getParent():getHeight() - 5)
+	end
+
+	UIWindow:onDragLeave(arg_25_0, arg_25_1, arg_25_2)
+
+	if table.contains({
+		"horizontalLeftPanel",
+		"horizontalRightPanel"
+	}, arg_25_0:getParent():getId()) then
+		arg_25_0:getParent():setHeight(arg_25_0:getParent():getHeight() + 5)
+	end
+
+	if arg_25_0:getHeight() > arg_25_0:getParent():getHeight() then
+		arg_25_0:setHeight(arg_25_0:getParent():getHeight() - 5)
+	end
 end
 
-function UIMiniWindow:onFocusChange(focused)
-    if not focused then
-        return
-    end
-    local parent = self:getParent()
-    if parent and parent:getClassName() ~= 'UIMiniWindowContainer' then
-        self:raise()
-    end
+function UIMiniWindow.onDragMove(arg_26_0, arg_26_1, arg_26_2)
+	local var_26_0 = arg_26_1.y - arg_26_2.y
+	local var_26_1 = rootWidget:recursiveGetChildrenByMarginPos(arg_26_1)
+	local var_26_2 = false
+
+	for iter_26_0 = 1, #var_26_1 do
+		local var_26_3 = var_26_1[iter_26_0]
+
+		if var_26_3:getParent():getClassName() == "UIMiniWindowContainer" then
+			var_26_2 = true
+
+			local var_26_4 = var_26_3:getY() + var_26_3:getHeight() / 2
+
+			if var_26_3 == arg_26_0.movedWidget and var_26_4 > arg_26_1.y and var_26_0 < var_26_4 then
+				break
+			end
+
+			if arg_26_0.movedWidget then
+				arg_26_0.setMovedChildMargin(arg_26_0.movedOldMargin or 0)
+
+				arg_26_0.setMovedChildMargin = nil
+			end
+
+			if var_26_4 > arg_26_1.y then
+				arg_26_0.movedOldMargin = var_26_3:getMarginTop()
+
+				function arg_26_0.setMovedChildMargin(arg_27_0)
+					var_26_3:setMarginTop(arg_27_0)
+				end
+
+				arg_26_0.movedIndex = 0
+			else
+				arg_26_0.movedOldMargin = var_26_3:getMarginBottom()
+
+				function arg_26_0.setMovedChildMargin(arg_28_0)
+					var_26_3:setMarginBottom(arg_28_0)
+				end
+
+				arg_26_0.movedIndex = 1
+			end
+
+			arg_26_0.movedWidget = var_26_3
+
+			arg_26_0.setMovedChildMargin(arg_26_0:getHeight())
+
+			break
+		end
+	end
+
+	if not var_26_2 and arg_26_0.movedWidget then
+		arg_26_0.setMovedChildMargin(arg_26_0.movedOldMargin or 0)
+
+		arg_26_0.movedWidget = nil
+	end
+
+	return UIWindow.onDragMove(arg_26_0, arg_26_1, arg_26_2)
 end
 
-function UIMiniWindow:onHeightChange(height)
-    if not self:isOn() then
-        self:setSettings({
-            height = height
-        })
-    end
-    self:fitOnParent()
+function UIMiniWindow.onMousePress(arg_29_0)
+	local var_29_0 = arg_29_0:getParent()
+
+	if not var_29_0 then
+		return false
+	end
+
+	if var_29_0:getClassName() ~= "UIMiniWindowContainer" then
+		arg_29_0:raise()
+
+		return true
+	end
 end
 
-function UIMiniWindow:getSettings(name)
-    if not self.save then
-        return nil
-    end
-    local char = g_game.getCharacterName()
-    if not char or #char == 0 then
-        return nil
-    end
+function UIMiniWindow.onFocusChange(arg_30_0, arg_30_1)
+	if not arg_30_1 then
+		return
+	end
 
-    local settings = g_settings.getNode('CharMiniWindows')
-    if settings then
-        local selfSettings = settings[char][self:getId()]
-        if selfSettings then
-            return selfSettings[name]
-        end
-    end
+	local var_30_0 = arg_30_0:getParent()
 
-    return nil
+	if var_30_0 and var_30_0:getClassName() ~= "UIMiniWindowContainer" then
+		arg_30_0:raise()
+	end
 end
 
-function UIMiniWindow:setSettings(data)
-    if not self.save then
-        return
-    end
-    local char = g_game.getCharacterName()
-    if not char or #char == 0 then
-        return
-    end
-
-    local settings = g_settings.getNode('CharMiniWindows')
-    if not settings then
-        settings = {}
-    end
-    if not settings[char] then
-        settings[char] = {}
-    end
-
-    local id = self:getId()
-    if not settings[char][id] then
-        settings[char][id] = {}
-    end
-
-    for key, value in pairs(data) do
-        settings[char][id][key] = value
-    end
-
-    g_settings.setNode('CharMiniWindows', settings)
+function UIMiniWindow.onHeightChange(arg_31_0, arg_31_1)
+	arg_31_0:fitOnParent()
 end
 
-function UIMiniWindow:eraseSettings(data)
-    if not self.save then
-        return
-    end
-    local char = g_game.getCharacterName()
-    if not char or #char == 0 then
-        return
-    end
-
-    local settings = g_settings.getNode('CharMiniWindows')
-    if not settings then
-        settings = {}
-    end
-    if not settings[char] then
-        settings[char] = {}
-    end
-
-    local id = self:getId()
-    if not settings[char][id] then
-        settings[char][id] = {}
-    end
-
-    for key, value in pairs(data) do
-        settings[char][id][key] = nil
-    end
-
-    g_settings.setNode('CharMiniWindows', settings)
+function UIMiniWindow.disableResize(arg_32_0)
+	if arg_32_0.bottomResizeBorder then
+		arg_32_0.bottomResizeBorder:disable()
+	end
 end
 
-function UIMiniWindow:saveParent(parent)
-    local parent = self:getParent()
-    if parent then
-        if parent:getClassName() == 'UIMiniWindowContainer' then
-            parent:saveChildren()
-        else
-            self:saveParentPosition(parent:getId(), self:getPosition())
-        end
-    end
+function UIMiniWindow.enableResize(arg_33_0)
+	if arg_33_0.bottomResizeBorder then
+		arg_33_0.bottomResizeBorder:enable()
+	end
 end
 
-function UIMiniWindow:saveParentPosition(parentId, position)
-    local selfSettings = {}
-    selfSettings.parentId = parentId
-    selfSettings.position = pointtostring(position)
-    self:setSettings(selfSettings)
+function UIMiniWindow.fitOnParent(arg_34_0)
+	local var_34_0 = arg_34_0:getParent()
+
+	if arg_34_0:isVisible() and var_34_0 and var_34_0:getClassName() == "UIMiniWindowContainer" then
+		var_34_0:fitAll(arg_34_0)
+	end
 end
 
-function UIMiniWindow:saveParentIndex(parentId, index)
-    local selfSettings = {}
-    selfSettings.parentId = parentId
-    selfSettings.index = index
-    self:setSettings(selfSettings)
-    self.miniIndex = index
+function UIMiniWindow.setParent(arg_35_0, arg_35_1)
+	UIWidget.setParent(arg_35_0, arg_35_1)
+	arg_35_0:fitOnParent()
 end
 
-function UIMiniWindow:disableResize()
-    self:getChildById('bottomResizeBorder'):disable()
+function UIMiniWindow.setHeight(arg_36_0, arg_36_1)
+	UIWidget.setHeight(arg_36_0, arg_36_1)
+	signalcall(arg_36_0.onHeightChange, arg_36_0, arg_36_1)
 end
 
-function UIMiniWindow:enableResize()
-    self:getChildById('bottomResizeBorder'):enable()
+function UIMiniWindow.setContentHeight(arg_37_0, arg_37_1)
+	local var_37_0 = arg_37_0:getChildById("contentsPanel")
+	local var_37_1 = var_37_0:getMarginTop() + var_37_0:getMarginBottom() + var_37_0:getPaddingTop() + var_37_0:getPaddingBottom()
+	local var_37_2 = arg_37_0:getChildById("bottomResizeBorder")
+
+	if var_37_2 then
+		var_37_2:setParentSize(var_37_1 + arg_37_1)
+	end
 end
 
-function UIMiniWindow:fitOnParent()
-    local parent = self:getParent()
-    if self:isVisible() and parent and parent:getClassName() == 'UIMiniWindowContainer' then
-        parent:fitAll(self)
-    end
+function UIMiniWindow.getContentHeight(arg_38_0)
+	local var_38_0 = arg_38_0:getChildById("bottomResizeBorder")
+
+	if var_38_0 then
+		return var_38_0:getParentSize()
+	end
+
+	return 0
 end
 
-function UIMiniWindow:setParent(parent, dontsave)
-    UIWidget.setParent(self, parent)
-    if not dontsave then
-        self:saveParent(parent)
-    end
-    self:fitOnParent()
+function UIMiniWindow.setContentMinimumHeight(arg_39_0, arg_39_1)
+	local var_39_0 = arg_39_0:getChildById("contentsPanel")
+	local var_39_1 = var_39_0:getMarginTop() + var_39_0:getMarginBottom() + var_39_0:getPaddingTop() + var_39_0:getPaddingBottom()
+	local var_39_2 = arg_39_0:getChildById("bottomResizeBorder")
+
+	if var_39_2 then
+		var_39_2:setMinimum(var_39_1 + arg_39_1)
+	end
 end
 
-function UIMiniWindow:setHeight(height)
-    UIWidget.setHeight(self, height)
-    signalcall(self.onHeightChange, self, height)
+function UIMiniWindow.setContentMaximumHeight(arg_40_0, arg_40_1)
+	local var_40_0 = arg_40_0:getChildById("contentsPanel")
+	local var_40_1 = var_40_0:getMarginTop() + var_40_0:getMarginBottom() + var_40_0:getPaddingTop() + var_40_0:getPaddingBottom()
+	local var_40_2 = arg_40_0:getChildById("bottomResizeBorder")
+
+	if var_40_2 then
+		var_40_2:setMaximum(var_40_1 + arg_40_1)
+	end
 end
 
-function UIMiniWindow:setContentHeight(height)
-    local contentsPanel = self:getChildById('contentsPanel')
-    local minHeight = contentsPanel:getMarginTop() + contentsPanel:getMarginBottom() + contentsPanel:getPaddingTop() +
-        contentsPanel:getPaddingBottom()
+function UIMiniWindow.getMinimumHeight(arg_41_0)
+	local var_41_0 = arg_41_0:getChildById("bottomResizeBorder")
 
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    resizeBorder:setParentSize(minHeight + height)
+	if not var_41_0 then
+		return 0
+	end
+
+	return var_41_0:getMinimum()
 end
 
-function UIMiniWindow:setContentMinimumHeight(height)
-    local contentsPanel = self:getChildById('contentsPanel')
-    local minHeight = contentsPanel:getMarginTop() + contentsPanel:getMarginBottom() + contentsPanel:getPaddingTop() +
-        contentsPanel:getPaddingBottom()
+function UIMiniWindow.getMaximumHeight(arg_42_0)
+	local var_42_0 = arg_42_0:getChildById("bottomResizeBorder")
 
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    resizeBorder:setMinimum(minHeight + height)
+	if not var_42_0 then
+		return 0
+	end
+
+	return var_42_0:getMaximum()
 end
 
-function UIMiniWindow:setContentMaximumHeight(height)
-    local contentsPanel = self:getChildById('contentsPanel')
-    local minHeight = contentsPanel:getMarginTop() + contentsPanel:getMarginBottom() + contentsPanel:getPaddingTop() +
-        contentsPanel:getPaddingBottom()
+function UIMiniWindow.isResizeable(arg_43_0)
+	local var_43_0 = arg_43_0:getChildById("bottomResizeBorder")
 
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    resizeBorder:setMaximum(minHeight + height)
+	if not var_43_0 then
+		return 0
+	end
+
+	return var_43_0:isExplicitlyVisible() and var_43_0:isEnabled()
 end
 
-function UIMiniWindow:getMinimumHeight()
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    return resizeBorder:getMinimum()
+function UIMiniWindow.getFilterButton(arg_44_0)
+	return arg_44_0:getChildById("filterBattleButton")
 end
 
-function UIMiniWindow:getMaximumHeight()
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    return resizeBorder:getMaximum()
+function UIMiniWindow.getExtraBattleButton(arg_45_0)
+	return arg_45_0:getChildById("extraBattleButton")
 end
 
-function UIMiniWindow:modifyMaximumHeight(height)
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    local newHeight = resizeBorder:getMaximum() + height
-    local curHeight = self:getHeight()
-    resizeBorder:setMaximum(newHeight)
-    if newHeight < curHeight or newHeight - height == curHeight then
-        self:setHeight(newHeight)
-    end
+function UIMiniWindow.getRedirectBattleButton(arg_46_0)
+	return arg_46_0:getChildById("redirectBattleButton")
 end
 
-function UIMiniWindow:isResizeable()
-    local resizeBorder = self:getChildById('bottomResizeBorder')
-    if not resizeBorder then
-        return false
-    end
-    return resizeBorder:isExplicitlyVisible() and resizeBorder:isEnabled()
+function UIMiniWindow.getExtraButton(arg_47_0)
+	return arg_47_0:getChildById("extraButton")
 end
 
-function UIMiniWindow:lock(dontSave)
-    local lockButton = self:getChildById('lockButton')
-    if lockButton then
-        lockButton:setOn(true)
-    end
-    self:setDraggable(false)
-    self:setBorderWidth(1)
-    self:setBorderColor('#d33c3c')
-    if not dontSave then
-        self:setSettings({
-            locked = true
-        })
-    end
-
-    signalcall(self.onLockChange, self)
+function UIMiniWindow.getRedirectButton(arg_48_0)
+	return arg_48_0:getChildById("redirectButton")
 end
 
-function UIMiniWindow:unlock(dontSave)
-    local lockButton = self:getChildById('lockButton')
-    if lockButton then
-        lockButton:setOn(false)
-    end
-    self:setDraggable(true)
-    self:setBorderWidth(0)
-    if not dontSave then
-        self:setSettings({
-            locked = false
-        })
-    end
-    signalcall(self.onLockChange, self)
+function UIMiniWindow.getType(arg_49_0)
+	return arg_49_0.type
+end
+
+function UIMiniWindow.isLocked(arg_50_0)
+	local var_50_0 = arg_50_0:getChildById("lockButton")
+
+	return var_50_0 and var_50_0:isOn()
 end

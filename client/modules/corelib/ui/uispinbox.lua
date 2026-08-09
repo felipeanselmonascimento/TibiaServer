@@ -1,290 +1,297 @@
--- @docclass
-UISpinBox = extends(UITextEdit, 'UISpinBox')
+﻿UISpinBox = extends(UITextEdit, "UISpinBox")
 
 function UISpinBox.create()
-    local spinbox = UISpinBox.internalCreate()
-    spinbox:setFocusable(false)
-    spinbox:setValidCharacters('0123456789,')
-    spinbox.displayButtons = true
-    spinbox.minimum = 0
-    spinbox.maximum = 1
-    spinbox.value = 0
-    spinbox.step = 1
-    spinbox.firstchange = true
-    spinbox.mouseScroll = true
-    spinbox:setText('1')
-    spinbox:setValue(1)
-    return spinbox
+	local var_1_0 = UISpinBox.internalCreate()
+
+	var_1_0:setFocusable(false)
+	var_1_0:setValidCharacters("0123456789")
+
+	var_1_0.displayButtons = true
+	var_1_0.minimum = 0
+	var_1_0.maximum = 1
+	var_1_0.value = 0
+	var_1_0.step = 1
+	var_1_0.firstchange = true
+	var_1_0.mouseScroll = true
+	var_1_0.allowModifiers = false
+	var_1_0.possibleValues = {}
+
+	var_1_0:setText("1")
+	var_1_0:setValue(1)
+	var_1_0:insertLuaCall("onSetup")
+	var_1_0:insertLuaCall("onFocusChange")
+
+	return var_1_0
 end
 
-function UISpinBox:onSetup()
-    g_mouse.bindAutoPress(self:getChildById('up'), function()
-        self:upSpin()
-    end, 300)
-    g_mouse.bindAutoPress(self:getChildById('down'), function()
-        self:downSpin()
-    end, 300)
+function UISpinBox.onSetup(arg_2_0)
+	g_mouse.bindAutoPress(arg_2_0:getChildById("up"), function()
+		arg_2_0:up()
+	end, 300)
+	g_mouse.bindAutoPress(arg_2_0:getChildById("down"), function()
+		arg_2_0:down()
+	end, 300)
 end
 
-function UISpinBox:onMouseWheel(mousePos, direction)
-    if not self.mouseScroll then
-        return false
-    end
-    if direction == MouseWheelUp then
-        self:upSpin()
-    elseif direction == MouseWheelDown then
-        self:downSpin()
-    end
-    return true
+function UISpinBox.onMouseWheel(arg_5_0, arg_5_1, arg_5_2)
+	if not arg_5_0.mouseScroll or arg_5_0.disableScroll then
+		return false
+	end
+
+	if arg_5_2 == MouseWheelUp then
+		arg_5_0:up()
+	elseif arg_5_2 == MouseWheelDown then
+		arg_5_0:down()
+	end
+
+	return true
 end
 
-function UISpinBox:onKeyPress()
-    if self.firstchange then
-        self.firstchange = false
-        self:setText('')
-    end
-    return false
+function UISpinBox.onKeyPress(arg_6_0)
+	if arg_6_0.firstchange then
+		arg_6_0.firstchange = false
+
+		arg_6_0:setText("")
+	end
+
+	scheduleEvent(function()
+		arg_6_0.firstchange = true
+	end, 800)
+
+	return false
 end
 
-function UISpinBox:onTextChange(text, oldText)
-    if self.formattedMode then
-        local cursorPos = self:getCursorPos()
-        local cleanText = text:gsub(",", "")
+function UISpinBox.onTextChange(arg_8_0, arg_8_1, arg_8_2)
+	if arg_8_1:len() == 0 then
+		return
+	end
 
-        if cleanText:len() == 0 then
-            self:setValue(self.minimum)
-            return
-        end
+	local var_8_0 = tonumber(arg_8_1)
 
-        local number = tonumber(cleanText)
-        if not number then
-            self:setText(oldText or "")
-            self:setCursorPos(cursorPos)
-            return
-        else
-            if number < self.minimum then
-                local formattedText = comma_value(self.minimum)
-                self:setText(formattedText)
-                self.value = self.minimum
-                self:setCursorPos(formattedText:len())
-                return
-            elseif number > self.maximum then
-                local formattedText = comma_value(self.maximum)
-                self:setText(formattedText)
-                self.value = self.maximum
-                self:setCursorPos(formattedText:len())
-                return
-            end
-        end
+	if not var_8_0 then
+		arg_8_0:setText(var_8_0)
 
-        local formattedText = comma_value(number)
-        self:setText(formattedText)
-        self.value = number
-        self.originalValue = number
+		return
+	elseif var_8_0 < arg_8_0.minimum then
+		arg_8_0:setText(arg_8_0.minimum)
 
-        local commasBefore = 0
-        local cleanPos = 0
-        for i = 1, cursorPos do
-            if string.sub(text, i, i) ~= "," then
-                cleanPos = cleanPos + 1
-            end
-        end
+		return
+	elseif var_8_0 > arg_8_0.maximum then
+		arg_8_0:setText(arg_8_0.maximum)
 
-        local formattedPos = 0
-        local cleanCount = 0
-        for i = 1, formattedText:len() do
-            if string.sub(formattedText, i, i) ~= "," then
-                cleanCount = cleanCount + 1
-                if cleanCount <= cleanPos then
-                    formattedPos = i
-                end
-            end
-        end
+		return
+	end
 
-        self:setCursorPos(formattedPos)
-        signalcall(self.onValueChange, self, number)
-    else
-        if text:len() == 0 then
-            self:setValue(self.minimum)
-            return
-        end
-
-        local number = tonumber(text)
-        if not number then
-            self:setText(number)
-            return
-        else
-            if number < self.minimum then
-                self:setText(self.minimum)
-                return
-            elseif number > self.maximum then
-                self:setText(self.maximum)
-                return
-            end
-        end
-
-        self:setValue(number)
-    end
+	arg_8_0:setValue(var_8_0)
 end
 
-function UISpinBox:onValueChange(value)
-    -- nothing to do
+function UISpinBox.onValueChange(arg_9_0, arg_9_1)
+	return
 end
 
-function UISpinBox:onFocusChange(focused)
-    if not focused then
-        if self:getText():len() == 0 then
-            self:setText(self.minimum)
-        end
-    end
+function UISpinBox.onFocusChange(arg_10_0, arg_10_1)
+	if not arg_10_1 and arg_10_0:getText():len() == 0 then
+		arg_10_0:setText(arg_10_0.minimum)
+	end
 end
 
-function UISpinBox:onStyleApply(styleName, styleNode)
-    for name, value in pairs(styleNode) do
-        if name == 'maximum' then
-            self.maximum = value
-            addEvent(function()
-                self:setMaximum(value)
-            end)
-        elseif name == 'minimum' then
-            self.minimum = value
-            addEvent(function()
-                self:setMinimum(value)
-            end)
-        elseif name == 'mouse-scroll' then
-            addEvent(function()
-                self:setMouseScroll(value)
-            end)
-        elseif name == 'buttons' then
-            addEvent(function()
-                if value then
-                    self:showButtons()
-                else
-                    self:hideButtons()
-                end
-            end)
-        end
-    end
+function UISpinBox.onStyleApply(arg_11_0, arg_11_1, arg_11_2)
+	for iter_11_0, iter_11_1 in pairs(arg_11_2) do
+		if iter_11_0 == "maximum" then
+			arg_11_0.maximum = iter_11_1
+
+			addEvent(function()
+				arg_11_0:setMaximum(iter_11_1)
+			end)
+		elseif iter_11_0 == "minimum" then
+			arg_11_0.minimum = iter_11_1
+
+			addEvent(function()
+				arg_11_0:setMinimum(iter_11_1)
+			end)
+		elseif iter_11_0 == "mouse-scroll" then
+			addEvent(function()
+				arg_11_0:setMouseScroll(iter_11_1)
+			end)
+		elseif iter_11_0 == "allow-modifier" then
+			arg_11_0.allowModifiers = iter_11_1
+		elseif iter_11_0 == "buttons" then
+			addEvent(function()
+				if iter_11_1 then
+					arg_11_0:showButtons()
+				else
+					arg_11_0:hideButtons()
+				end
+			end)
+		end
+	end
 end
 
-function UISpinBox:showButtons()
-    self:getChildById('up'):show()
-    self:getChildById('down'):show()
-    self.displayButtons = true
+function UISpinBox.showButtons(arg_16_0)
+	arg_16_0:getChildById("up"):show()
+	arg_16_0:getChildById("down"):show()
+
+	arg_16_0.displayButtons = true
 end
 
-function UISpinBox:hideButtons()
-    self:getChildById('up'):hide()
-    self:getChildById('down'):hide()
-    self.displayButtons = false
+function UISpinBox.hideButtons(arg_17_0)
+	arg_17_0:getChildById("up"):hide()
+	arg_17_0:getChildById("down"):hide()
+
+	arg_17_0.displayButtons = false
 end
 
-function UISpinBox:up()
-    self:setValue(self.value + self.step)
+function UISpinBox.getCountByModifier(arg_18_0)
+	if not arg_18_0.allowModifiers then
+		return 0
+	end
+
+	local var_18_0 = 1
+
+	if g_keyboard.getModifiers() == KeyboardAltModifier then
+		var_18_0 = 1
+	elseif g_keyboard.getModifiers() == KeyboardShiftModifier then
+		var_18_0 = 50
+	elseif g_keyboard.getModifiers() == KeyboardCtrlModifier then
+		var_18_0 = 100
+	end
+
+	return var_18_0
 end
 
-function UISpinBox:down()
-    self:setValue(self.value - self.step)
+function UISpinBox.up(arg_19_0)
+	if not table.empty(arg_19_0.possibleValues) then
+		local var_19_0 = arg_19_0.value
+
+		for iter_19_0 = #arg_19_0.possibleValues, 1, -1 do
+			if var_19_0 > arg_19_0.possibleValues[iter_19_0] then
+				var_19_0 = arg_19_0.possibleValues[iter_19_0]
+
+				break
+			end
+		end
+
+		arg_19_0:setValue(var_19_0)
+
+		return
+	end
+
+	local var_19_1 = arg_19_0.step
+
+	if arg_19_0.allowModifiers then
+		var_19_1 = arg_19_0:getCountByModifier()
+	end
+
+	arg_19_0:setValue(arg_19_0.value + var_19_1)
 end
 
-function UISpinBox:setValue(value, dontSignal)
-    value = value or 0
-    value = math.max(math.min(self.maximum, value), self.minimum)
+function UISpinBox.down(arg_20_0)
+	if not table.empty(arg_20_0.possibleValues) then
+		local var_20_0 = arg_20_0.value
 
-    if value == self.value then
-        return
-    end
+		for iter_20_0, iter_20_1 in pairs(arg_20_0.possibleValues) do
+			if var_20_0 < iter_20_1 then
+				var_20_0 = iter_20_1
 
-    self.value = value
-    if self:getText():len() > 0 then
-        self:setText(value)
-    end
+				break
+			end
+		end
 
-    local upButton = self:getChildById('up')
-    local downButton = self:getChildById('down')
-    if upButton then
-        upButton:setEnabled(self.maximum ~= self.minimum and self.value ~= self.maximum)
-    end
-    if downButton then
-        downButton:setEnabled(self.maximum ~= self.minimum and self.value ~= self.minimum)
-    end
+		arg_20_0:setValue(var_20_0)
 
-    if not dontSignal then
-        signalcall(self.onValueChange, self, value)
-    end
+		return
+	end
+
+	local var_20_1 = arg_20_0.step
+
+	if arg_20_0.allowModifiers then
+		var_20_1 = arg_20_0:getCountByModifier()
+	end
+
+	arg_20_0:setValue(arg_20_0.value - var_20_1)
 end
 
-function UISpinBox:getValue()
-    return self.value
+function UISpinBox.setValue(arg_21_0, arg_21_1, arg_21_2)
+	if type(arg_21_1) == "string" then
+		arg_21_1 = tonumber(arg_21_1)
+	end
+
+	arg_21_1 = arg_21_1 or 0
+	arg_21_1 = math.max(math.min(arg_21_0.maximum, arg_21_1), arg_21_0.minimum)
+
+	if arg_21_1 == arg_21_0.value then
+		return
+	end
+
+	arg_21_0.value = arg_21_1
+
+	if arg_21_0:getText():len() > 0 then
+		arg_21_0:setText(arg_21_1)
+	end
+
+	local var_21_0 = arg_21_0:getChildById("up")
+	local var_21_1 = arg_21_0:getChildById("down")
+
+	if var_21_0 then
+		var_21_0:setEnabled(arg_21_0.maximum ~= arg_21_0.minimum and arg_21_0.value ~= arg_21_0.maximum)
+	end
+
+	if var_21_1 then
+		var_21_1:setEnabled(arg_21_0.maximum ~= arg_21_0.minimum and arg_21_0.value ~= arg_21_0.minimum)
+	end
+
+	if not arg_21_2 then
+		signalcall(arg_21_0.onValueChange, arg_21_0, arg_21_1)
+	end
 end
 
-function UISpinBox:setMinimum(minimum)
-    minimum = minimum or -9223372036854775808
-    self.minimum = minimum
-    if self.minimum > self.maximum then
-        self.maximum = self.minimum
-    end
-    if self.value < minimum then
-        self:setValue(minimum)
-    end
+function UISpinBox.getValue(arg_22_0)
+	return arg_22_0.value
 end
 
-function UISpinBox:getMinimum()
-    return self.minimum
+function UISpinBox.setMinimum(arg_23_0, arg_23_1)
+	arg_23_1 = arg_23_1 or -9.223372036854776e+18
+	arg_23_0.minimum = arg_23_1
+
+	if arg_23_0.minimum > arg_23_0.maximum then
+		arg_23_0.maximum = arg_23_0.minimum
+	end
+
+	if arg_23_1 > arg_23_0.value then
+		arg_23_0:setValue(arg_23_1)
+	end
 end
 
-function UISpinBox:setMaximum(maximum)
-    maximum = maximum or 9223372036854775807
-    self.maximum = maximum
-    if self.value > maximum then
-        self:setValue(maximum)
-    end
+function UISpinBox.getMinimum(arg_24_0)
+	return arg_24_0.minimum
 end
 
-function UISpinBox:getMaximum()
-    return self.maximum
+function UISpinBox.setMaximum(arg_25_0, arg_25_1)
+	arg_25_1 = arg_25_1 or 9.223372036854776e+18
+	arg_25_0.maximum = arg_25_1
+
+	if arg_25_1 < arg_25_0.value then
+		arg_25_0:setValue(arg_25_1)
+	end
 end
 
-function UISpinBox:setStep(step)
-    self.step = step or 1
+function UISpinBox.getMaximum(arg_26_0)
+	return arg_26_0.maximum
 end
 
-function UISpinBox:setMouseScroll(mouseScroll)
-    self.mouseScroll = mouseScroll
+function UISpinBox.setStep(arg_27_0, arg_27_1)
+	arg_27_0.step = arg_27_1 or 1
 end
 
-function UISpinBox:getMouseScroll()
-    return self.mouseScroll
+function UISpinBox.setMouseScroll(arg_28_0, arg_28_1)
+	arg_28_0.mouseScroll = arg_28_1
 end
 
-function UISpinBox:upSpin()
-    self:setValue(self.value + self.step)
+function UISpinBox.getMouseScroll(arg_29_0)
+	return arg_29_0.mouseScroll
 end
 
-function UISpinBox:downSpin()
-    self:setValue(self.value - self.step)
-end
-
-function UISpinBox:setFormattedValue(value)  
-    self.originalValue = value  
-    self:setText(comma_value(value))  
-    self.value = value  
-end  
-  
-function UISpinBox:getFormattedValue()  
-    if self.originalValue then  
-        return self.originalValue  
-    end  
-    local text = self:getText() or ""  
-    text = text:gsub(",", "")  
-    return tonumber(text) or 0  
-end  
-  
-function UISpinBox:setFormattedMode(enabled)  
-    self.formattedMode = enabled  
-    if enabled then  
-        self:setValidCharacters('0123456789,')  
-    else  
-        self:setValidCharacters('0123456789')  
-    end  
+function UISpinBox.updatePossibleValues(arg_30_0, arg_30_1)
+	arg_30_0.possibleValues = {}
+	arg_30_0.possibleValues = arg_30_1
 end

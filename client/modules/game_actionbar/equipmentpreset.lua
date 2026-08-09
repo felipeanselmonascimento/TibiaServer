@@ -528,10 +528,7 @@ function isValidEquipSlot(arg_23_0, arg_23_1)
 	local var_23_11 = translateWheelVocation(var_23_9:getVocation())
 	local var_23_12 = var_23_3.restrictVocation
 
-	-- Original: `if #var_23_12 > 0 and not table.contains(var_23_12, var_23_11)`. La o
-	-- restrictVocation e uma lista; aqui e bitmask, e o '#' estourava. O helper em
-	-- compat.lua aceita as duas formas.
-	if not vocationRestrictionAllows(var_23_12, var_23_11) then
+	if #var_23_12 > 0 and not table.contains(var_23_12, var_23_11) then
 		return false, "You don't have the required profession"
 	end
 

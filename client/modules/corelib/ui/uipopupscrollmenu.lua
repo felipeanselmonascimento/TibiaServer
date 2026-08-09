@@ -1,138 +1,161 @@
--- @docclass
-UIPopupScrollMenu = extends(UIWidget, 'UIPopupScrollMenu')
+﻿UIPopupScrollMenu = extends(UIWidget, "UIPopupScrollMenu")
 
-local currentMenu
+local var_0_0
 
 function UIPopupScrollMenu.create()
-    local menu = UIPopupScrollMenu.internalCreate()
+	local var_1_0 = UIPopupScrollMenu.internalCreate()
+	local var_1_1 = g_ui.createWidget("UIScrollArea", var_1_0)
 
-    local scrollArea = g_ui.createWidget('UIScrollArea', menu)
-    scrollArea:setLayout(UIVerticalLayout.create(menu))
-    scrollArea:setId('scrollArea')
+	var_1_1:setLayout(UIVerticalLayout.create(var_1_0))
+	var_1_1:setId("scrollArea")
 
-    local scrollBar = g_ui.createWidget('VerticalScrollBar', menu)
-    scrollBar:setId('scrollBar')
-    scrollBar.pixelsScroll = false
+	local var_1_2 = g_ui.createWidget("VerticalScrollBar", var_1_0)
 
-    scrollBar:addAnchor(AnchorRight, 'parent', AnchorRight)
-    scrollBar:addAnchor(AnchorTop, 'parent', AnchorTop)
-    scrollBar:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+	var_1_2:setId("scrollBar")
 
-    scrollArea:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-    scrollArea:addAnchor(AnchorTop, 'parent', AnchorTop)
-    scrollArea:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-    scrollArea:addAnchor(AnchorRight, 'next', AnchorLeft)
-    scrollArea:setVerticalScrollBar(scrollBar)
+	var_1_2.pixelsScroll = false
 
-    menu.scrollArea = scrollArea
-    menu.scrollBar = scrollBar
-    return menu
+	var_1_2:addAnchor(AnchorRight, "parent", AnchorRight)
+	var_1_2:addAnchor(AnchorTop, "parent", AnchorTop)
+	var_1_2:addAnchor(AnchorBottom, "parent", AnchorBottom)
+	var_1_1:addAnchor(AnchorLeft, "parent", AnchorLeft)
+	var_1_1:addAnchor(AnchorTop, "parent", AnchorTop)
+	var_1_1:addAnchor(AnchorBottom, "parent", AnchorBottom)
+	var_1_1:addAnchor(AnchorRight, "next", AnchorLeft)
+	var_1_1:setVerticalScrollBar(var_1_2)
+	var_1_0:insertLuaCall("onGeometryChange")
+	var_1_0:insertLuaCall("onDestroy")
+
+	var_1_0.scrollArea = var_1_1
+	var_1_0.scrollBar = var_1_2
+
+	return var_1_0
 end
 
-function UIPopupScrollMenu:setScrollbarStep(step)
-    self.scrollBar:setStep(step)
+function UIPopupScrollMenu.setScrollbarStep(arg_2_0, arg_2_1)
+	arg_2_0.scrollBar:setStep(arg_2_1)
+	arg_2_0.scrollBar:setMarginBottom(1)
+	arg_2_0.scrollBar:setMarginTop(1)
 end
 
-function UIPopupScrollMenu:display(pos)
-    -- don't display if not options was added
-    if self.scrollArea:getChildCount() == 0 then
-        self:destroy()
-        return
-    end
+function UIPopupScrollMenu.display(arg_3_0, arg_3_1)
+	if arg_3_0.scrollArea:getChildCount() == 0 then
+		arg_3_0:destroy()
 
-    if g_ui.isMouseGrabbed() then
-        self:destroy()
-        return
-    end
+		return
+	end
 
-    if currentMenu then
-        currentMenu:destroy()
-    end
+	if g_ui.isMouseGrabbed() then
+		arg_3_0:destroy()
 
-    if pos == nil then
-        pos = g_window.getMousePosition()
-    end
+		return
+	end
 
-    rootWidget:addChild(self)
-    self:setPosition(pos)
-    self:grabMouse()
-    currentMenu = self
+	if var_0_0 then
+		var_0_0:destroy()
+	end
+
+	if arg_3_1 == nil then
+		arg_3_1 = g_window.getMousePosition()
+	end
+
+	rootWidget:addChild(arg_3_0)
+	arg_3_0:setPosition(arg_3_1)
+	g_mouse.updateGrabber(arg_3_0, "")
+	arg_3_0:grabMouse()
+
+	var_0_0 = arg_3_0
 end
 
-function UIPopupScrollMenu:onGeometryChange(newRect, oldRect)
-    local parent = self:getParent()
-    if not parent then
-        return
-    end
-    local ymax = parent:getY() + parent:getHeight()
-    local xmax = parent:getX() + parent:getWidth()
-    if newRect.y + newRect.height > ymax then
-        local newy = newRect.y - newRect.height
-        if newy > 0 and newy + newRect.height < ymax then
-            self:setY(newy)
-        end
-    end
-    if newRect.x + newRect.width > xmax then
-        local newx = newRect.x - newRect.width
-        if newx > 0 and newx + newRect.width < xmax then
-            self:setX(newx)
-        end
-    end
-    self:bindRectToParent()
+function UIPopupScrollMenu.onGeometryChange(arg_4_0, arg_4_1, arg_4_2)
+	local var_4_0 = arg_4_0:getParent()
+
+	if not var_4_0 then
+		return
+	end
+
+	local var_4_1 = var_4_0:getY() + var_4_0:getHeight()
+	local var_4_2 = var_4_0:getX() + var_4_0:getWidth()
+
+	if var_4_1 < arg_4_2.y + arg_4_2.height then
+		local var_4_3 = arg_4_2.y - arg_4_2.height
+
+		if var_4_3 > 0 and var_4_1 > var_4_3 + arg_4_2.height then
+			arg_4_0:setY(var_4_3)
+		end
+	end
+
+	if var_4_2 < arg_4_2.x + arg_4_2.width then
+		local var_4_4 = arg_4_2.x - arg_4_2.width
+
+		if var_4_4 > 0 and var_4_2 > var_4_4 + arg_4_2.width then
+			arg_4_0:setX(var_4_4)
+		end
+	end
+
+	arg_4_0:bindRectToParent()
 end
 
-function UIPopupScrollMenu:addOption(optionName, optionCallback, shortcut)
-    local optionWidget = g_ui.createWidget(self:getStyleName() .. 'Button', self.scrollArea)
-    optionWidget.onClick = function(widget)
-        self:destroy()
-        optionCallback()
-    end
-    optionWidget:setText(optionName)
-    local width = optionWidget:getTextSize().width + optionWidget:getMarginLeft() + optionWidget:getMarginRight() + 15
+function UIPopupScrollMenu.addOption(arg_5_0, arg_5_1, arg_5_2, arg_5_3)
+	local var_5_0 = g_ui.createWidget(arg_5_0:getStyleName() .. "Button", arg_5_0.scrollArea)
 
-    if shortcut then
-        local shortcutLabel = g_ui.createWidget(self:getStyleName() .. 'ShortcutLabel', optionWidget)
-        shortcutLabel:setText(shortcut)
-        width = width + shortcutLabel:getTextSize().width + shortcutLabel:getMarginLeft() +
-                    shortcutLabel:getMarginRight()
-    end
+	function var_5_0.onClick(arg_6_0)
+		arg_5_0:destroy()
+		arg_5_2()
+	end
 
-    self:setWidth(math.max(self:getWidth(), width))
+	var_5_0:setText(arg_5_1)
+
+	local var_5_1 = var_5_0:getTextSize().width + var_5_0:getMarginLeft() + var_5_0:getMarginRight() + 15
+
+	if arg_5_3 then
+		local var_5_2 = g_ui.createWidget(arg_5_0:getStyleName() .. "ShortcutLabel", var_5_0)
+
+		var_5_2:setText(arg_5_3)
+
+		var_5_1 = var_5_1 + var_5_2:getTextSize().width + var_5_2:getMarginLeft() + var_5_2:getMarginRight()
+	end
+
+	arg_5_0:setWidth(math.max(arg_5_0:getWidth(), var_5_1))
 end
 
-function UIPopupScrollMenu:addSeparator()
-    g_ui.createWidget(self:getStyleName() .. 'Separator', self.scrollArea)
+function UIPopupScrollMenu.addSeparator(arg_7_0)
+	g_ui.createWidget(arg_7_0:getStyleName() .. "Separator", arg_7_0.scrollArea)
 end
 
-function UIPopupScrollMenu:onDestroy()
-    if currentMenu == self then
-        currentMenu = nil
-    end
-    self:ungrabMouse()
+function UIPopupScrollMenu.onDestroy(arg_8_0)
+	if var_0_0 == arg_8_0 then
+		var_0_0 = nil
+	end
+
+	g_mouse.updateGrabber(arg_8_0, "")
+	arg_8_0:ungrabMouse()
 end
 
-function UIPopupScrollMenu:onMousePress(mousePos, mouseButton)
-    -- clicks outside menu area destroys the menu
-    if not self:containsPoint(mousePos) then
-        self:destroy()
-    end
-    return true
+function UIPopupScrollMenu.onMousePress(arg_9_0, arg_9_1, arg_9_2)
+	if not arg_9_0:containsPoint(arg_9_1) then
+		arg_9_0:destroy()
+	end
+
+	return true
 end
 
-function UIPopupScrollMenu:onKeyPress(keyCode, keyboardModifiers)
-    if keyCode == KeyEscape then
-        self:destroy()
-        return true
-    end
-    return false
+function UIPopupScrollMenu.onKeyPress(arg_10_0, arg_10_1, arg_10_2)
+	if arg_10_1 == KeyEscape then
+		arg_10_0:destroy()
+
+		return true
+	end
+
+	return false
 end
 
--- close all menus when the window is resized
-local function onRootGeometryUpdate()
-    if currentMenu then
-        currentMenu:destroy()
-    end
+local function var_0_1()
+	if var_0_0 then
+		var_0_0:destroy()
+	end
 end
+
 connect(rootWidget, {
-    onGeometryChange = onRootGeometryUpdate
+	onGeometryChange = var_0_1
 })

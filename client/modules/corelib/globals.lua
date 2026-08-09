@@ -1,88 +1,80 @@
--- @docvars @{
--- root widget
-rootWidget = g_ui.getRootWidget()
-modules = package.loaded
+﻿rootWidget = g_ui.getRootWidget()
 
--- G is used as a global table to save variables in memory between reloads
+rootWidget:insertLuaCall("onGeometryChange")
+
 G = G or {}
 
--- @}
+function scheduleEvent(arg_1_0, arg_1_1, arg_1_2)
+	local var_1_0 = "lua"
+	local var_1_1 = debug.getinfo(2, "Sl")
 
--- @docfuncs @{
-
-local function getEventName(callback)
-	local ok, info = pcall(debug.getinfo, callback, "S")
-	if ok and info then
-		local src = info.short_src or "lua"
-		local line = info.linedefined or 0
-		return src .. ":" .. line
+	if var_1_1 then
+		var_1_0 = var_1_1.short_src .. ":" .. var_1_1.currentline
 	end
-	return "lua"
+
+	local var_1_2 = g_dispatcher.scheduleEvent(var_1_0, arg_1_0, arg_1_1, arg_1_2)
+
+	var_1_2._callback = arg_1_0
+
+	return var_1_2
 end
 
-function scheduleEvent(callback, delay)
-	local name = getEventName(callback)
-	local event
-	if g_dispatcher.scheduleEventEx then
-		event = g_dispatcher.scheduleEventEx(name, callback, delay)
-	else
-		event = g_dispatcher.scheduleEvent(callback, delay)
+function addEvent(arg_2_0, arg_2_1)
+	local var_2_0 = "lua"
+	local var_2_1 = debug.getinfo(2, "Sl")
+
+	if var_2_1 then
+		var_2_0 = var_2_1.short_src .. ":" .. var_2_1.currentline
 	end
-	-- must hold a reference to the callback, otherwise it would be collected
-	event._callback = callback
-	return event
+
+	local var_2_2 = g_dispatcher.addEvent(var_2_0, arg_2_0, arg_2_1)
+
+	var_2_2._callback = arg_2_0
+
+	return var_2_2
 end
 
-function addEvent(callback, front)
-	local name = getEventName(callback)
-	local event
-	if g_dispatcher.addEventEx then
-		event = g_dispatcher.addEventEx(name, callback)
-	else
-		event = g_dispatcher.addEvent(callback, front)
+function cycleEvent(arg_3_0, arg_3_1)
+	local var_3_0 = "lua"
+	local var_3_1 = debug.getinfo(2, "Sl")
+
+	if var_3_1 then
+		var_3_0 = var_3_1.short_src .. ":" .. var_3_1.currentline
 	end
-	-- must hold a reference to the callback, otherwise it would be collected
-	event._callback = callback
-	return event
+
+	local var_3_2 = g_dispatcher.cycleEvent(var_3_0, arg_3_0, arg_3_1)
+
+	var_3_2._callback = arg_3_0
+
+	return var_3_2
 end
 
-function cycleEvent(callback, interval)
-	local name = getEventName(callback)
-	local event
-	if g_dispatcher.cycleEventEx then
-		event = g_dispatcher.cycleEventEx(name, callback, interval)
-	else
-		event = g_dispatcher.cycleEvent(callback, interval)
-	end
-	-- must hold a reference to the callback, otherwise it would be collected
-	event._callback = callback
-	return event
-end
+function periodicalEvent(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
+	arg_4_2 = arg_4_2 or 30
+	arg_4_3 = arg_4_3 or arg_4_2
 
-function periodicalEvent(eventFunc, conditionFunc, delay, autoRepeatDelay)
-	delay = delay or 30
-	autoRepeatDelay = autoRepeatDelay or delay
+	local var_4_0
 
-	local func
-	func = function()
-		if conditionFunc and not conditionFunc() then
-			func = nil
+	local function var_4_1()
+		if arg_4_1 and not arg_4_1() then
+			var_4_1 = nil
+
 			return
 		end
-		eventFunc()
-		scheduleEvent(func, delay)
+
+		arg_4_0()
+		scheduleEvent(var_4_1, arg_4_2)
 	end
 
 	scheduleEvent(function()
-		func()
-	end, autoRepeatDelay)
+		var_4_1()
+	end, arg_4_3)
 end
 
-function removeEvent(event)
-	if event then
-		event:cancel()
-		event._callback = nil
+function removeEvent(arg_7_0)
+	if arg_7_0 then
+		arg_7_0:cancel()
+
+		arg_7_0._callback = nil
 	end
 end
-
--- @}

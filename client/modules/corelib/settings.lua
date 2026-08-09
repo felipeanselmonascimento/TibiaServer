@@ -1,3 +1,1 @@
-g_settings = makesingleton(g_configs.getSettings())
-
--- Reserved for future functionality
+﻿g_settings = makesingleton(g_configs.getSettings())

@@ -22,6 +22,7 @@
 
 #include "luainterface.h"
 #include <framework/otml/otmlnode.h>
+#include <framework/otml/otmldocument.h>
 
  // bool
 int push_luavalue(const bool b)
@@ -125,7 +126,16 @@ bool luavalue_cast(const int index, Color& color)
         return true;
     }
     if (g_lua.isString()) {
-        return stdext::cast(g_lua.toString(index), color);
+        std::string str = g_lua.toString(index);
+        // sintaxe do RubinOT: "$var-nome" resolve em runtime pela variavel OTML
+        // global (0-vars.otui e afins) -- ver OTMLDocument::persistentAliases
+        if (!str.empty() && str.front() == '$') {
+            const auto& aliases = OTMLDocument::persistentAliases();
+            const auto it = aliases.find(str.substr(1));
+            if (it != aliases.end())
+                str = it->second;
+        }
+        return stdext::cast(str, color);
     }
     if (g_lua.isNil()) {
         color = Color::white;

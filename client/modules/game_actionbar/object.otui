@@ -1,8 +1,3 @@
-// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre
-// arquivos). Valores do data/styles/0-vars.otui do RubinOT.
-&var-cip-font: Verdana Bold-11px
-&var-text-cip-color: #c0c0c0
-
 SmartMode < CheckBox
   id: smartMode
   text: Smart mode

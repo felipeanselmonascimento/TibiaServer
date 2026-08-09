@@ -1,9 +1,3 @@
-// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre
-// arquivos). Valores do data/styles/0-vars.otui do RubinOT.
-&var-cip-font: Verdana Bold-11px
-&var-text-cip-color: #c0c0c0
-&var-text-cip-color-grey: #909090
-
 ChannelListLabel < Label
   font: $var-cip-font
   color: $var-text-cip-color
@@ -34,13 +28,6 @@ NewMainWindow
 
     TextList
       id: channelList
-      // O TextList base do RubinOT traz 'image-source: /images/ui/scrollarea' +
-      // 'image-border: 1' e nenhum fundo/borda proprios; o nosso pinta #636363 e desenha
-      // borda #272727, e sem image-border a moldura de 1px estica em tarjas grossas.
-      image-source: /images/ui/scrollarea
-      image-border: 1
-      background-color: alpha
-      border-width: 0
       size: 218 146
       anchors.top: prev.bottom
       anchors.left: parent.left

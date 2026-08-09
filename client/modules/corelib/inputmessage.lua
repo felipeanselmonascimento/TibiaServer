@@ -1,51 +1,53 @@
-function InputMessage:getData()
-    local dataType = self:getU8()
-    if dataType == NetworkMessageTypes.Boolean then
-        return numbertoboolean(self:getU8())
-    elseif dataType == NetworkMessageTypes.U8 then
-        return self:getU8()
-    elseif dataType == NetworkMessageTypes.U16 then
-        return self:getU16()
-    elseif dataType == NetworkMessageTypes.U32 then
-        return self:getU32()
-    elseif dataType == NetworkMessageTypes.U64 then
-        return self:getU64()
-    elseif dataType == NetworkMessageTypes.NumberString then
-        return tonumber(self:getString())
-    elseif dataType == NetworkMessageTypes.String then
-        return self:getString()
-    elseif dataType == NetworkMessageTypes.Table then
-        return self:getTable()
-    else
-        perror('Unknown data type ' .. dataType)
-    end
-    return nil
+﻿function InputMessage.getData(arg_1_0)
+	local var_1_0 = arg_1_0:getU8()
+
+	if var_1_0 == NetworkMessageTypes.Boolean then
+		return numbertoboolean(arg_1_0:getU8())
+	elseif var_1_0 == NetworkMessageTypes.U8 then
+		return arg_1_0:getU8()
+	elseif var_1_0 == NetworkMessageTypes.U16 then
+		return arg_1_0:getU16()
+	elseif var_1_0 == NetworkMessageTypes.U32 then
+		return arg_1_0:getU32()
+	elseif var_1_0 == NetworkMessageTypes.U64 then
+		return arg_1_0:getU64()
+	elseif var_1_0 == NetworkMessageTypes.NumberString then
+		return tonumber(arg_1_0:getString())
+	elseif var_1_0 == NetworkMessageTypes.String then
+		return arg_1_0:getString()
+	elseif var_1_0 == NetworkMessageTypes.Table then
+		return arg_1_0:getTable()
+	else
+		perror("Unknown data type " .. var_1_0)
+	end
+
+	return nil
 end
 
-function InputMessage:getTable()
-    local ret = {}
-    local size = self:getU16()
-    for i = 1, size do
-        local index = self:getData()
-        local value = self:getData()
-        ret[index] = value
-    end
-    return ret
+function InputMessage.getTable(arg_2_0)
+	local var_2_0 = {}
+	local var_2_1 = arg_2_0:getU16()
+
+	for iter_2_0 = 1, var_2_1 do
+		var_2_0[arg_2_0:getData()] = arg_2_0:getData()
+	end
+
+	return var_2_0
 end
 
-function InputMessage:getColor()
-    local color = {}
-    color.r = self:getU8()
-    color.g = self:getU8()
-    color.b = self:getU8()
-    color.a = self:getU8()
-    return color
+function InputMessage.getColor(arg_3_0)
+	return {
+		r = arg_3_0:getU8(),
+		g = arg_3_0:getU8(),
+		b = arg_3_0:getU8(),
+		a = arg_3_0:getU8()
+	}
 end
 
-function InputMessage:getPosition()
-    local position = {}
-    position.x = self:getU16()
-    position.y = self:getU16()
-    position.z = self:getU8()
-    return position
+function InputMessage.getPosition(arg_4_0)
+	return {
+		x = arg_4_0:getU16(),
+		y = arg_4_0:getU16(),
+		z = arg_4_0:getU8()
+	}
 end

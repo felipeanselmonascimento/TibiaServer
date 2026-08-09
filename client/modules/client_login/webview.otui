@@ -1,0 +1,57 @@
+WebviewLoading < UIWidget
+  id: webviewLoading
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  focusable: true
+  phantom: false
+  size: 540 810
+  UIWidget
+    id: windowBg
+    phantom: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 790
+    image-source: /images/ui/entergame/windowbg
+    image-border-top: 100
+    image-border-bottom: 20
+  Label
+    id: popupTitle
+    !text: tr('PLEASE WAIT')
+    anchors.top: windowBg.top
+    anchors.horizontalCenter: windowBg.horizontalCenter
+    margin-top: 45
+    text-auto-resize: true
+    font: rajdhani-semibold-24
+    color: #d4a828
+    text-align: center
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.7
+  WebView
+    id: popupText
+    anchors.top: windowBg.top
+    anchors.horizontalCenter: windowBg.horizontalCenter
+    webview-backend: edge
+    anchors.left: windowBg.left
+    anchors.right: windowBg.right
+    anchors.bottom: windowBg.bottom
+    margin-top: 115
+    margin-left: 5
+    margin-right: 5
+    margin-bottom: 56
+    text-auto-resize: true
+    font: rajdhani-semibold-18
+    color: #f6ede5
+    text-align: center
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.6
+  EntergameButton
+    id: webviewCancelButton
+    !text: tr('CANCEL')
+    size: 178 56
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter

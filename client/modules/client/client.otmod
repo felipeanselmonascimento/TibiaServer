@@ -16,7 +16,7 @@ Module
     - client_init
     - client_locales
     - client_topmenu
-    - client_entergame
+    - client_login
     - client_textedit
     - client_options
     - client_terminal

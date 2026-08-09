@@ -1,0 +1,7 @@
+Module
+  name: client_login
+  description: Handles background, login, and character list
+  sandboxed: true
+  scripts: [ background, schedule, entergame, characterlist, classes/login, classes/proxy, classes/world ]
+  @onLoad: init() EnterGame.init() CharacterList.init()
+  @onUnload: EnterGame.terminate() CharacterList.terminate() terminate()

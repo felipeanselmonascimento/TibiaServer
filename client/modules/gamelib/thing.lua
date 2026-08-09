@@ -1,11 +1,9 @@
-ThingCategoryItem = 0
+﻿ThingCategoryItem = 0
 ThingCategoryCreature = 1
 ThingCategoryEffect = 2
 ThingCategoryMissile = 3
 ThingInvalidCategory = 4
-ThingExternalTexture = 5
 ThingLastCategory = ThingInvalidCategory
-
 ThingAttrGround = 0
 ThingAttrGroundBorder = 1
 ThingAttrOnBottom = 2
@@ -40,15 +38,11 @@ ThingAttrFullGround = 30
 ThingAttrLook = 31
 ThingAttrCloth = 32
 ThingAttrMarket = 33
-ThingAttrNoMoveAnimation = 253 -- >= 1010, value = 16
-ThingAttrChargeable = 254 -- deprecated
+ThingAttrCustomMarket = 59
+ThingAttrNoMoveAnimation = 253
+ThingAttrChargeable = 254
 ThingLastAttr = 255
-
 SpriteMaskRed = 1
 SpriteMaskGreen = 2
 SpriteMaskBlue = 3
 SpriteMaskYellow = 4
-
-function Thing:isTile()
-  return false
-end

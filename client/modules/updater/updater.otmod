@@ -5,8 +5,8 @@ Module
   website: otclient.ovh
   reloadable: false
   scripts: [ updater ]
-  dependencies: [ client_locales, client_styles ]
+  dependencies: [ client_locales, client_styles, client_textedit ]
   @onUnload: Updater.terminate()
-  
+
   load-later:
-    - client_background
+    - client_login

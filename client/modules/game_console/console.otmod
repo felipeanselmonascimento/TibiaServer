@@ -5,6 +5,6 @@ Module
   website: https://github.com/edubart/otclient
   sandboxed: true
   call-name: console
-  scripts: [ compat, messagetypes, console, classes/Chat, classes/Message, classes/TabMessages, classes/Communication, classes/Channel ]
+  scripts: [ console, classes/Chat, classes/Message, classes/TabMessages, classes/Communication, classes/Channel ]
   @onLoad: init()
   @onUnload: terminate()

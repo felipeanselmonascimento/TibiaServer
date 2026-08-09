@@ -1,53 +1,58 @@
-StaticMainWindow
+UpdaterMainWindow
   id: updaterWindow
-  !text: tr('Updater')
-  width: 350
+  anchors.centerIn: parent
 
-  layout:
-    type: verticalBox
-    fit-children: true
-      
+  Button
+    id: startDownload
+    size: 98 40
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 17
+    image-source: /images/updater/start-download
+    image-clip: 0 0 98 40
+    $pressed:
+      image-clip: 0 80 98 40
+    $hover !pressed:
+      image-clip: 0 40 98 40
+
+  UIWidget
+    id: progressBg
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 17
+    image-source: /images/updater/progress-bg
+
+    ProgressBarSD
+      id: mainProgress
+      size: 93 35
+      anchors.top: parent.top
+      anchors.left: parent.left
+      image-source: /images/updater/progress
+      margin-top: 2
+      margin-left: 2
+
+    Label
+      id: downloadStatus
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 10
+      margin-left: 10
+      !text: tr('Loading...')
+      font: Verdana Bold-13px
+      color: $var-text-cip-color
+      text-auto-resize: true
+      text-wrap: false
+      visible: true
+
   Label
-    id: status
-    !text: tr('Checking for updates')
-    text-align: center
-
-  ProgressBar
-    id: mainProgress
-    height: 15
-    background-color: #4444ff
-    margin-bottom: 5
-    margin-top: 5
-
-  Label
-    id: downloadStatus
-    text-align: center
+    id: version
+    !text: tr('Connecting...')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    font: Verdana Bold-13px
+    color: $var-text-cip-color
     text-auto-resize: true
-    text-wrap: true
-    visible: false
-
-  ProgressBar
-    id: downloadProgress
-    height: 15
-    background-color: #4444ff
-    margin-bottom: 5
-    margin-top: 5
-    visible: false
-          
-  Button
-    id: changeUrlButton
-    margin-left: 50
-    margin-right: 50
-    margin-top: 5
-    margin-bottom: 10
-    !text: tr('Change updater URL')
-    @onClick: Updater.changeUrl()
-    $!mobile:
-      visible: false
-
-  Button
-    margin-left: 90
-    margin-right: 90
-    !text: tr('Cancel')
-    @onClick: Updater.abort()
-
+    margin-top: 10
+    margin-left: 6

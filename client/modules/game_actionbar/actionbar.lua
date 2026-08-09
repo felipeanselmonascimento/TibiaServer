@@ -341,13 +341,7 @@ function onCreateActionBars()
 	end
 
 	resizeLockButtons()
-
-	-- No client do RubinOT a fileira de barras fica dentro da area do mapa, entao eles
-	-- encolhem o mapa em 41/80/119 conforme as barras visiveis. Aqui as barras moram num
-	-- painel proprio (gameBottomActionPanel) e o gameinterface ja reserva o espaco pelo
-	-- bottomSplitter (@canUpdateMargin usa getActiveBottomBars). Aplicar a margem tambem
-	-- reservava duas vezes e abria uma faixa preta de ~44 px entre o mapa e as barras.
-	-- var_13_0:setMarginBottom(var_13_2)
+	var_13_0:setMarginBottom(var_13_2)
 end
 
 function createActionBars()
@@ -2563,9 +2557,7 @@ function assignSpell(arg_92_0)
 				var_0_2.contentPanel.paramText:setText("up|down")
 			end
 
-			-- arg_96_0 e o proprio radiogroup (self do sinal), nao a magia: passa-lo aqui
-			-- faz a lista rolar pro topo a cada selecao
-			var_0_2.contentPanel.spellList:ensureChildVisible(arg_96_1)
+			var_0_2.contentPanel.spellList:ensureChildVisible(arg_96_0)
 			var_92_3(arg_96_1.spellData)
 		end
 	end
@@ -2784,8 +2776,7 @@ function assignMultiActionSpell(arg_102_0, arg_102_1)
 				var_0_2.contentPanel.paramText:setText("up|down")
 			end
 
-			-- idem: a magia selecionada e arg_106_1, nao o radiogroup
-			var_0_2.contentPanel.spellList:ensureChildVisible(arg_106_1)
+			var_0_2.contentPanel.spellList:ensureChildVisible(arg_106_0)
 			var_102_3(arg_106_1.spellData)
 		end
 	end
@@ -3562,8 +3553,7 @@ function assignPassive(arg_160_0)
 		if arg_162_1 then
 			var_0_2.contentPanel.preview:setText(arg_162_1:getText())
 			var_0_2.contentPanel.preview.image:setImageSource(arg_162_1.source)
-			-- idem: a passiva selecionada e arg_162_1, nao o radiogroup
-			var_0_2.contentPanel.passiveList:ensureChildVisible(arg_162_1)
+			var_0_2.contentPanel.passiveList:ensureChildVisible(arg_162_0)
 		end
 	end
 

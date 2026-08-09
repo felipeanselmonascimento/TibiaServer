@@ -1,230 +1,228 @@
-if not UIMiniWindow then
-    dofile 'uiminiwindow'
+﻿if not UIWindow then
+	dofile("uiwindow")
 end
 
--- @docclass
-UIMessageBox = extends(UIMiniWindow, 'UIMessageBox')
+UIMessageBox = extends(UIWindow, "UIMessageBox")
+UIMessageBox.create = nil
 
--- messagebox cannot be created from otui files
-function UIMessageBox.create(title, okCallback, cancelCallback)
-    local calendar = UIMessageBox.internalCreate()
-    return calendar
+function UIMessageBox.display(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4)
+	local var_1_0 = UIMessageBox.internalCreate()
+
+	rootWidget:addChild(var_1_0)
+	var_1_0:setStyle("MainWindow")
+	var_1_0:setText(arg_1_0)
+	var_1_0:setFont("$var-cip-font")
+	var_1_0:insertLuaCall("onDestroy")
+
+	function var_1_0.onDestroy()
+		if var_1_0.lastLockedWidget then
+			g_client.setInputLockWidget(var_1_0.lastLockedWidget)
+		end
+
+		if g_game.isOnline() then
+			modules.game_console.getConsole():recursiveFocus(ActiveFocusReason)
+		end
+	end
+
+	local var_1_1 = g_ui.createWidget("MessageBoxLabel", var_1_0)
+
+	if type(arg_1_1) == "table" then
+		var_1_1:setColoredText(arg_1_1)
+	else
+		var_1_1:setRichText(arg_1_1)
+	end
+
+	local var_1_2 = 0
+	local var_1_3 = 0
+	local var_1_4
+
+	if #arg_1_2 > 0 then
+		var_1_4 = g_ui.createWidget("HorizontalSeparator", var_1_0)
+
+		var_1_4:addAnchor(AnchorTop, "prev", AnchorBottom)
+		var_1_4:addAnchor(AnchorLeft, "parent", AnchorLeft)
+		var_1_4:addAnchor(AnchorRight, "parent", AnchorRight)
+		var_1_4:setMarginTop(10)
+	end
+
+	if g_ui.getCustomInputWidget() then
+		var_1_0.lastLockedWidget = g_ui.getCustomInputWidget()
+	end
+
+	g_client.setInputLockWidget(nil)
+	g_client.setInputLockWidget(var_1_0)
+
+	local var_1_5 = AnchorRight
+
+	if arg_1_2.anchor then
+		var_1_5 = arg_1_2.anchor
+	end
+
+	local var_1_6 = g_ui.createWidget("MessageBoxButtonHolder", var_1_0)
+
+	var_1_6:addAnchor(var_1_5, "parent", var_1_5)
+
+	for iter_1_0 = 1, #arg_1_2 do
+		local var_1_7 = var_1_0:addButton(arg_1_2[iter_1_0].text, arg_1_2[iter_1_0].callback)
+
+		if iter_1_0 == 1 then
+			var_1_7:setMarginLeft(0)
+			var_1_7:addAnchor(AnchorLeft, "parent", AnchorLeft)
+
+			var_1_3 = var_1_7:getHeight()
+		else
+			var_1_7:addAnchor(AnchorBottom, "prev", AnchorBottom)
+			var_1_7:addAnchor(AnchorLeft, "prev", AnchorRight)
+		end
+
+		if arg_1_2[iter_1_0].disabled then
+			var_1_7:setEnabled(false)
+		end
+
+		var_1_2 = var_1_2 + var_1_7:getWidth() + var_1_7:getMarginLeft()
+	end
+
+	var_1_6:setWidth(var_1_2)
+	var_1_6:setHeight(var_1_3)
+
+	if arg_1_3 then
+		connect(var_1_0, {
+			onEnter = arg_1_3
+		})
+	end
+
+	if arg_1_4 then
+		connect(var_1_0, {
+			onEscape = arg_1_4
+		})
+	end
+
+	local var_1_8 = var_1_1:getHeight() + var_1_0:getPaddingTop() + var_1_0:getPaddingBottom() + var_1_6:getHeight() + var_1_6:getMarginTop()
+
+	if var_1_4 then
+		var_1_8 = var_1_8 + var_1_4:getHeight() + var_1_4:getMarginTop()
+	end
+
+	var_1_0:setWidth(math.max(var_1_1:getWidth(), var_1_0:getTextSize().width, var_1_6:getWidth()) + var_1_0:getPaddingLeft() + var_1_0:getPaddingRight())
+	var_1_0:setHeight(var_1_8)
+
+	return var_1_0
 end
 
-function UIMessageBox.display(title, message, buttons, onEnterCallback, onEscapeCallback)
-    local rootWidth = rootWidget and rootWidget:getWidth() or 956
-    local rootHeight = rootWidget and rootWidget:getHeight() or 656
-    local staticSizes = {
-        width = {
-            max = math.min(916, math.max(260, rootWidth - 40)),
-            min = 246
-        },
-        height = {
-            min = 56,
-            max = math.min(616, math.max(120, rootHeight - 40))
-        }
-    }
-    local horizontalPadding = 32
-    local maxContentWidth = staticSizes.width.max - horizontalPadding
-    local currentSizes = {
-        width = 0,
-        height = 0
-    }
+function displayInfoBox(arg_3_0, arg_3_1)
+	local var_3_0
 
-    local messageBox = g_ui.createWidget('MessageBoxWindow', rootWidget)
-    messageBox.title = messageBox:getChildById('title')
-    messageBox.title:setText(title)
+	local function var_3_1()
+		var_3_0:ok()
+	end
 
-    messageBox.content = messageBox:getChildById('content')
-    messageBox.content:setTextWrap(true)
-    messageBox.content:setWidth(maxContentWidth)
-    messageBox.content:setText(message)
-    messageBox.content:resizeToText()
-    currentSizes.width = currentSizes.width + math.min(maxContentWidth, math.max(messageBox.content:getWidth(), messageBox.content:getTextSize().width)) + horizontalPadding
-    currentSizes.height = currentSizes.height + messageBox.content:getHeight() + 20
+	var_3_0 = UIMessageBox.display(arg_3_0, arg_3_1, {
+		{
+			text = "Ok",
+			callback = var_3_1
+		}
+	}, var_3_1, var_3_1)
 
-    messageBox.holder = messageBox:getChildById('holder')
-
-    currentSizes.height = currentSizes.height + 22
-    for i = 1, #buttons do
-        local button = messageBox:addButton(buttons[i].text, buttons[i].callback)
-        button:addAnchor(AnchorTop, 'parent', AnchorTop)
-        if i == 1 then
-            button:addAnchor(AnchorRight, 'parent', AnchorRight)
-            currentSizes.height = currentSizes.height + button:getHeight() + 22
-        else
-            button:addAnchor(AnchorRight, 'prev', AnchorLeft)
-            button:setMarginRight(10)
-        end
-    end
-
-    local finalWidth = math.min(staticSizes.width.max, math.max(staticSizes.width.min, currentSizes.width))
-    messageBox:setWidth(finalWidth)
-    messageBox.content:setWidth(finalWidth - horizontalPadding)
-    messageBox.content:resizeToText()
-
-    currentSizes.height = messageBox.content:getHeight() + 20 + 22
-    if #buttons > 0 then
-        currentSizes.height = currentSizes.height + 42
-    end
-    messageBox:setHeight(math.min(staticSizes.height.max, math.max(staticSizes.height.min, currentSizes.height)))
-
-    if onEnterCallback then
-        connect(messageBox, {
-            onEnter = onEnterCallback
-        })
-    end
-    if onEscapeCallback then
-        connect(messageBox, {
-            onEscape = onEscapeCallback
-        })
-    end
-
-    return messageBox
+	return var_3_0
 end
 
-function alert(msg)
-    displayInfoBox("Alert", msg)
+function displayInfoBox(arg_5_0, arg_5_1, arg_5_2)
+	local var_5_0
+
+	local function var_5_1()
+		var_5_0:ok()
+	end
+
+	if arg_5_2 then
+		function var_5_1()
+			arg_5_2()
+			var_5_0:ok()
+		end
+	end
+
+	var_5_0 = UIMessageBox.display(arg_5_0, arg_5_1, {
+		{
+			text = "Ok",
+			callback = var_5_1
+		}
+	}, var_5_1, var_5_1)
+
+	return var_5_0
 end
 
-function displayInfoBox(title, message)
-    local messageBox
-    local defaultCallback = function()
-        messageBox:ok()
-    end
-    messageBox = UIMessageBox.display(title, message, { {
-        text = 'Ok',
-        callback = defaultCallback
-    } }, defaultCallback, defaultCallback)
-    return messageBox
+function displayNonCloseInfoBox(arg_8_0, arg_8_1)
+	local var_8_0
+	local var_8_1
+
+	return (UIMessageBox.display(arg_8_0, arg_8_1, {}, var_8_1, var_8_1))
 end
 
-function displayErrorBox(title, message)
-    local messageBox
-    local defaultCallback = function()
-        messageBox:ok()
-    end
-    messageBox = UIMessageBox.display(title, message, { {
-        text = 'Ok',
-        callback = defaultCallback
-    } }, defaultCallback, defaultCallback)
-    return messageBox
+function displayErrorBox(arg_9_0, arg_9_1)
+	local var_9_0
+
+	local function var_9_1()
+		var_9_0:ok()
+	end
+
+	var_9_0 = UIMessageBox.display(arg_9_0, arg_9_1, {
+		{
+			text = "Ok",
+			callback = var_9_1
+		}
+	}, var_9_1, var_9_1)
+
+	return var_9_0
 end
 
-function displayCancelBox(title, message)
-    local messageBox
-    local defaultCallback = function()
-        messageBox:cancel()
-    end
-    messageBox = UIMessageBox.display(title, message, { {
-        text = 'Cancel',
-        callback = defaultCallback
-    } }, defaultCallback, defaultCallback)
-    return messageBox
+function displayCancelBox(arg_11_0, arg_11_1)
+	local var_11_0
+
+	local function var_11_1()
+		var_11_0:cancel()
+	end
+
+	var_11_0 = UIMessageBox.display(arg_11_0, arg_11_1, {
+		{
+			text = "Cancel",
+			callback = var_11_1
+		}
+	}, var_11_1, var_11_1)
+
+	return var_11_0
 end
 
-function displayGeneralBox(title, message, buttons, onEnterCallback, onEscapeCallback)
-    return UIMessageBox.display(title, message, buttons, onEnterCallback, onEscapeCallback)
+function displayGeneralBox(arg_13_0, arg_13_1, arg_13_2, arg_13_3, arg_13_4)
+	return UIMessageBox.display(arg_13_0, arg_13_1, arg_13_2, arg_13_3, arg_13_4)
 end
 
-function displayGeneralSHOPBox(title, message, description, buttons, onEnterCallback, onEscapeCallback)
-    return UIMessageBox.displaySHOP(title, message, description, buttons, onEnterCallback, onEscapeCallback)
+function UIMessageBox.addButton(arg_14_0, arg_14_1, arg_14_2)
+	local var_14_0 = arg_14_0:getChildById("buttonHolder")
+	local var_14_1 = g_ui.createWidget("MessageBoxButton", var_14_0)
+
+	var_14_1:setText(arg_14_1)
+	connect(var_14_1, {
+		onClick = arg_14_2
+	})
+
+	return var_14_1
 end
 
-function UIMessageBox:addButton(text, callback)
-    local holder = self:getChildById('holder')
-    local button = g_ui.createWidget('QtButton', holder)
-    button:setWidth(math.max(48, 10 + (string.len(text) * 8)))
-    button:setHeight(20)
-    button:setText(text)
-    connect(button, {
-        onClick = callback
-    })
-    return button
+function UIMessageBox.ok(arg_15_0)
+	signalcall(arg_15_0.onOk, arg_15_0)
+
+	arg_15_0.onOk = nil
+
+	arg_15_0:destroy()
+
+	if g_game.isOnline() then
+		modules.game_console.getConsole():recursiveFocus(ActiveFocusReason)
+	end
 end
 
-function UIMessageBox:ok()
-    signalcall(self.onOk, self)
-    self.onOk = nil
-    self:destroy()
-end
+function UIMessageBox.cancel(arg_16_0)
+	signalcall(arg_16_0.onCancel, arg_16_0)
 
-function UIMessageBox:cancel()
-    signalcall(self.onCancel, self)
-    self.onCancel = nil
-    self:destroy()
-end
+	arg_16_0.onCancel = nil
 
-function UIMessageBox.displaySHOP(title, message, description, buttons, onEnterCallback, onEscapeCallback)
-    local staticSizes = {
-        width = {
-            max = 390,
-            min = 390
-        },
-        height = {
-            min = 200,
-            max = 200
-        }
-    }
-    local currentSizes = {
-        width = 0,
-        height = 0
-    }
-
-    local messageBox = g_ui.createWidget('MessageBoxShopWindow', rootWidget)
-    messageBox.title = messageBox:getChildById('title')
-    messageBox.title:setText(title)
-    messageBox.title:setTextAutoResize(true)
-
-    messageBox.content = messageBox:getChildById('content')
-    messageBox.content:setText(message)
-    messageBox.content:setTextAutoResize(true)
-    messageBox.content:setTextWrap(true)
-    messageBox.content:setTextAlign(AlignCenter)
-
-    messageBox.additionalLabel:setText(description)
-    messageBox.additionalLabel:setTextWrap(true)
-    messageBox.additionalLabel:setTextAlign(AlignCenter)
-
-    local contentWidth = messageBox.content:getTextSize().width + messageBox.content:getPaddingLeft() +
-    messageBox.content:getPaddingRight()
-    local contentHeight = messageBox.content:getHeight() + messageBox.content:getPaddingTop() +
-    messageBox.content:getPaddingBottom()
-
-    currentSizes.width = contentWidth + 32
-    currentSizes.height = contentHeight + 20
-
-    messageBox.holder = messageBox:getChildById('holder')
-
-    currentSizes.height = currentSizes.height + 22
-    for i = 1, #buttons do
-        local button = messageBox:addButton(buttons[i].text, buttons[i].callback)
-        button:addAnchor(AnchorTop, 'parent', AnchorTop)
-        if i == 1 then
-            button:addAnchor(AnchorRight, 'parent', AnchorRight)
-            currentSizes.height = currentSizes.height + button:getHeight() + 22
-            button:setImageSource('/images/options/blue_large')
-            button:setImageClip("0 0 108 20")
-        else
-            button:addAnchor(AnchorRight, 'prev', AnchorLeft)
-
-            button:setMarginRight(10)
-        end
-    end
-
-    messageBox:setWidth(currentSizes.width)
-    messageBox:setHeight(math.min(staticSizes.height.max, math.max(staticSizes.height.min, currentSizes.height)))
-
-    if onEnterCallback then
-        connect(messageBox, {
-            onEnter = onEnterCallback
-        })
-    end
-    if onEscapeCallback then
-        connect(messageBox, {
-            onEscape = onEscapeCallback
-        })
-    end
-
-    return messageBox
+	arg_16_0:destroy()
 end

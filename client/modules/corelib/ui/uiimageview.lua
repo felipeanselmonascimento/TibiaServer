@@ -1,102 +1,120 @@
--- @docclass
-UIImageView = extends(UIWidget, 'UIImageView')
+﻿UIImageView = extends(UIWidget, "UIImageView")
 
 function UIImageView.create()
-    local imageView = UIImageView.internalCreate()
-    imageView.zoom = 1
-    imageView.minZoom = math.pow(10, -2)
-    imageView.maxZoom = math.pow(10, 2)
-    imageView:setClipping(true)
-    return imageView
+	local var_1_0 = UIImageView.internalCreate()
+
+	var_1_0.zoom = 1
+	var_1_0.minZoom = math.pow(10, -2)
+	var_1_0.maxZoom = math.pow(10, 2)
+
+	var_1_0:setClipping(true)
+
+	return var_1_0
 end
 
-function UIImageView:getDefaultZoom()
-    local width = self:getWidth()
-    local height = self:getHeight()
-    local textureWidth = self:getImageTextureWidth()
-    local textureHeight = self:getImageTextureHeight()
-    local zoomX = width / textureWidth
-    local zoomY = height / textureHeight
-    return math.min(zoomX, zoomY)
+function UIImageView.getDefaultZoom(arg_2_0)
+	local var_2_0 = arg_2_0:getWidth()
+	local var_2_1 = arg_2_0:getHeight()
+	local var_2_2 = arg_2_0:getImageTextureWidth()
+	local var_2_3 = arg_2_0:getImageTextureHeight()
+	local var_2_4 = var_2_0 / var_2_2
+	local var_2_5 = var_2_1 / var_2_3
+
+	return math.min(var_2_4, var_2_5)
 end
 
-function UIImageView:getImagePosition(x, y)
-    x = x or self:getWidth() / 2
-    y = y or self:getHeight() / 2
-    local offsetX = self:getImageOffsetX()
-    local offsetY = self:getImageOffsetY()
-    local posX = (x - offsetX) / self.zoom
-    local posY = (y - offsetY) / self.zoom
-    return posX, posY
+function UIImageView.getImagePosition(arg_3_0, arg_3_1, arg_3_2)
+	arg_3_1 = arg_3_1 or arg_3_0:getWidth() / 2
+	arg_3_2 = arg_3_2 or arg_3_0:getHeight() / 2
+
+	local var_3_0 = arg_3_0:getImageOffsetX()
+	local var_3_1 = arg_3_0:getImageOffsetY()
+	local var_3_2 = (arg_3_1 - var_3_0) / arg_3_0.zoom
+	local var_3_3 = (arg_3_2 - var_3_1) / arg_3_0.zoom
+
+	return var_3_2, var_3_3
 end
 
-function UIImageView:setImage(image)
-    self:setImageSource(image)
-    local zoom = self:getDefaultZoom()
-    self:setZoom(zoom)
-    self:center()
+function UIImageView.setImage(arg_4_0, arg_4_1)
+	arg_4_0:setImageSource(arg_4_1)
+
+	local var_4_0 = arg_4_0:getDefaultZoom()
+
+	arg_4_0:setZoom(var_4_0)
+	arg_4_0:center()
 end
 
-function UIImageView:setZoom(zoom, x, y)
-    zoom = math.max(math.min(zoom, self.maxZoom), self.minZoom)
-    local posX, posY = self:getImagePosition(x, y)
-    local textureWidth = self:getImageTextureWidth()
-    local textureHeight = self:getImageTextureHeight()
-    local imageWidth = textureWidth * zoom
-    local imageHeight = textureHeight * zoom
-    self:setImageWidth(imageWidth)
-    self:setImageHeight(imageHeight)
-    self.zoom = zoom
-    self:move(posX, posY, x, y)
+function UIImageView.setZoom(arg_5_0, arg_5_1, arg_5_2, arg_5_3)
+	arg_5_1 = math.max(math.min(arg_5_1, arg_5_0.maxZoom), arg_5_0.minZoom)
+
+	local var_5_0, var_5_1 = arg_5_0:getImagePosition(arg_5_2, arg_5_3)
+	local var_5_2 = arg_5_0:getImageTextureWidth()
+	local var_5_3 = arg_5_0:getImageTextureHeight()
+	local var_5_4 = var_5_2 * arg_5_1
+	local var_5_5 = var_5_3 * arg_5_1
+
+	arg_5_0:setImageWidth(var_5_4)
+	arg_5_0:setImageHeight(var_5_5)
+
+	arg_5_0.zoom = arg_5_1
+
+	arg_5_0:move(var_5_0, var_5_1, arg_5_2, arg_5_3)
 end
 
-function UIImageView:zoomIn(x, y)
-    local zoom = self.zoom * 1.1
-    self:setZoom(zoom, x, y)
+function UIImageView.zoomIn(arg_6_0, arg_6_1, arg_6_2)
+	local var_6_0 = arg_6_0.zoom * 1.1
+
+	arg_6_0:setZoom(var_6_0, arg_6_1, arg_6_2)
 end
 
-function UIImageView:zoomOut(x, y)
-    local zoom = self.zoom / 1.1
-    self:setZoom(zoom, x, y)
+function UIImageView.zoomOut(arg_7_0, arg_7_1, arg_7_2)
+	local var_7_0 = arg_7_0.zoom / 1.1
+
+	arg_7_0:setZoom(var_7_0, arg_7_1, arg_7_2)
 end
 
-function UIImageView:center()
-    self:move(self:getImageTextureWidth() / 2, self:getImageTextureHeight() / 2)
+function UIImageView.center(arg_8_0)
+	arg_8_0:move(arg_8_0:getImageTextureWidth() / 2, arg_8_0:getImageTextureHeight() / 2)
 end
 
-function UIImageView:move(x, y, centerX, centerY)
-    x = math.max(math.min(x, self:getImageTextureWidth()), 0)
-    y = math.max(math.min(y, self:getImageTextureHeight()), 0)
-    local centerX = centerX or self:getWidth() / 2
-    local centerY = centerY or self:getHeight() / 2
-    local offsetX = centerX - x * self.zoom
-    local offsetY = centerY - y * self.zoom
-    self:setImageOffset({
-        x = offsetX,
-        y = offsetY
-    })
+function UIImageView.move(arg_9_0, arg_9_1, arg_9_2, arg_9_3, arg_9_4)
+	arg_9_1 = math.max(math.min(arg_9_1, arg_9_0:getImageTextureWidth()), 0)
+	arg_9_2 = math.max(math.min(arg_9_2, arg_9_0:getImageTextureHeight()), 0)
+
+	local var_9_0 = arg_9_3 or arg_9_0:getWidth() / 2
+	local var_9_1 = arg_9_4 or arg_9_0:getHeight() / 2
+	local var_9_2 = var_9_0 - arg_9_1 * arg_9_0.zoom
+	local var_9_3 = var_9_1 - arg_9_2 * arg_9_0.zoom
+
+	arg_9_0:setImageOffset({
+		x = var_9_2,
+		y = var_9_3
+	})
 end
 
-function UIImageView:onDragEnter(pos)
-    return true
+function UIImageView.onDragEnter(arg_10_0, arg_10_1)
+	return true
 end
 
-function UIImageView:onDragMove(pos, moved)
-    local posX, posY = self:getImagePosition()
-    self:move(posX - moved.x / self.zoom, posY - moved.y / self.zoom)
-    return true
+function UIImageView.onDragMove(arg_11_0, arg_11_1, arg_11_2)
+	local var_11_0, var_11_1 = arg_11_0:getImagePosition()
+
+	arg_11_0:move(var_11_0 - arg_11_2.x / arg_11_0.zoom, var_11_1 - arg_11_2.y / arg_11_0.zoom)
+
+	return true
 end
 
-function UIImageView:onDragLeave(widget, pos)
-    return true
+function UIImageView.onDragLeave(arg_12_0, arg_12_1, arg_12_2)
+	return true
 end
 
-function UIImageView:onMouseWheel(mousePos, direction)
-    local x = mousePos.x - self:getX()
-    local y = mousePos.y - self:getY()
-    if direction == MouseWheelUp then
-        self:zoomIn(x, y)
-    elseif direction == MouseWheelDown then
-        self:zoomOut(x, y)
-    end
+function UIImageView.onMouseWheel(arg_13_0, arg_13_1, arg_13_2)
+	local var_13_0 = arg_13_1.x - arg_13_0:getX()
+	local var_13_1 = arg_13_1.y - arg_13_0:getY()
+
+	if arg_13_2 == MouseWheelUp then
+		arg_13_0:zoomIn(var_13_0, var_13_1)
+	elseif arg_13_2 == MouseWheelDown then
+		arg_13_0:zoomOut(var_13_0, var_13_1)
+	end
 end

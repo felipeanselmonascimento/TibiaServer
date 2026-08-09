@@ -6,12 +6,12 @@ Module
   reloadable: false
 
   @onLoad: |
+    dofile 'compat'
     dofile 'math'
     dofile 'string'
     dofile 'table'
     dofile 'bitwise'
     dofile 'struct'
-    dofile 'base64'
 
     dofile 'const'
     dofile 'util'
@@ -27,21 +27,11 @@ Module
 
     dofile 'inputmessage'
     dofile 'outputmessage'
+    dofile 'orderedtable'
 
+    dofile 'base64'
     dofile 'json'
     dofile 'http'
-    dofile 'objectpool'
-
-    -- lacunas de framework dos modulos portados do RubinOT (depende de keyboard/mouse/ui)
-    dofile 'rubinot_compat'
-
-    -- hotkeys: Options (dados) -> KeyBinds (motor) -> Keybind (API antiga).
-    -- Precisam do json e do keyboard, por isso vem depois deles.
-    dofile 'options'
+    dofile 'test'
     dofile 'keybinds'
-    dofile 'keybind_compat'
-
-    Keybind.init()
-    initPlatformKeyDescs()
-
-  @onUnload: Keybind.terminate()
+    dofile 'options'

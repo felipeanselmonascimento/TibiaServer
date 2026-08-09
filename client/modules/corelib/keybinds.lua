@@ -1,805 +1,2024 @@
--- KeyBinds / KeyBind: o motor de hotkeys nomeadas do modelo RubinOT.
---
--- Cada acao tem um `jsonName` -- e' com ele que a tecla e' gravada em
--- Options.hotkeySets[perfil][chatOn|chatOff], no clientoptions.json. O catalogo
--- abaixo e' a lista canonica de acoes (categoria + nome legivel + jsonName), a
--- mesma do client deles, com os callbacks apontando para os NOSSOS modulos.
---
--- Quem registra callback proprio (todo modulo que chamava Keybind.bind) continua
--- mandando: o keybind_compat injeta os callbacks do modulo por cima da entrada do
--- catalogo. As acoes que ninguem registra ficam com o callback daqui -- e as que
--- nosso client ainda nao faz ficam sem callback nenhum (aparecem na janela de
--- opcoes e nao fazem nada, em vez de quebrar).
-
-KeyBinds = {}
+﻿KeyBinds = {}
 KeyBind = {}
 
-KeyBinds.Hotkeys = {}
+local var_0_0 = {}
+local var_0_1 = {
+	"Go North",
+	"Go South",
+	"Go East",
+	"Go West"
+}
+local var_0_2 = 0
 
--- keysequence -> { option = categoria, action = nome da acao }
-local keysInUse = {}
-local actionThrottle = 0
+function canPerformAction(arg_1_0)
+	if arg_1_0 == nil then
+		arg_1_0 = false
+	end
 
-local DIAGONAL_ACTIONS = {
-    ["Go North-East"] = true,
-    ["Go North-West"] = true,
-    ["Go South-East"] = true,
-    ["Go South-West"] = true
+	if not arg_1_0 and not rootWidget:getChildById("gameRootPanel"):isFocused() then
+		return false
+	end
+
+	if var_0_2 > g_clock.millis() then
+		return false
+	end
+
+	var_0_2 = g_clock.millis() + 10
+
+	return true
+end
+
+local function var_0_3(arg_2_0)
+	return function()
+		if canPerformAction() then
+			arg_2_0()
+		end
+	end
+end
+
+local function var_0_4(arg_4_0)
+	return var_0_3(function()
+		m_settings.toggleOption(arg_4_0)
+	end)
+end
+
+KeyBinds.Hotkeys = {
+	["Action Bar"] = {
+		["Show/hide Bottom Action Bar 1"] = {
+			jsonName = "ToggleActionBar1",
+			bindKeyDown = var_0_4("actionBarShowBottom1")
+		},
+		["Show/hide Bottom Action Bar 2"] = {
+			jsonName = "ToggleActionBar2",
+			bindKeyDown = var_0_4("actionBarShowBottom2")
+		},
+		["Show/hide Bottom Action Bar 3"] = {
+			jsonName = "ToggleActionBar3",
+			bindKeyDown = var_0_4("actionBarShowBottom3")
+		},
+		["Show/hide Bottom Action Bars"] = {
+			jsonName = "ToggleBottomActionBars",
+			bindKeyDown = var_0_4("allActionBar13")
+		},
+		["Show/hide Left Action Bar 1"] = {
+			jsonName = "ToggleLeftActionBar1",
+			bindKeyDown = var_0_4("actionBarShowLeft1")
+		},
+		["Show/hide Left Action Bar 2"] = {
+			jsonName = "ToggleLeftActionBar2",
+			bindKeyDown = var_0_4("actionBarShowLeft2")
+		},
+		["Show/hide Left Action Bar 3"] = {
+			jsonName = "ToggleLeftActionBar3",
+			bindKeyDown = var_0_4("actionBarShowLeft3")
+		},
+		["Show/hide Left Action Bars"] = {
+			jsonName = "ToggleLeftActionBars",
+			bindKeyDown = var_0_4("allActionBar46")
+		},
+		["Show/hide Right Bar 1"] = {
+			jsonName = "ToggleRightActionBar1",
+			bindKeyDown = var_0_4("actionBarShowRight1")
+		},
+		["Show/hide Right Bar 2"] = {
+			jsonName = "ToggleRightActionBar2",
+			bindKeyDown = var_0_4("actionBarShowRight2")
+		},
+		["Show/hide Right Bar 3"] = {
+			jsonName = "ToggleRightActionBar3",
+			bindKeyDown = var_0_4("actionBarShowRight3")
+		},
+		["Show/hide Right Bars"] = {
+			jsonName = "ToggleRightActionBars",
+			bindKeyDown = var_0_4("allActionBar79")
+		}
+	},
+	["Battle List"] = {
+		["Attack First Target"] = {
+			jsonName = "AttackFirstTarget",
+			bindKeyDown = function()
+				if var_0_2 > g_clock.millis() then
+					return
+				end
+
+				var_0_2 = g_clock.millis() + 50
+
+				modules.game_battle.chooseFirstCreature()
+			end
+		},
+		["Attack Next Target"] = {
+			jsonName = "AttackNextTarget",
+			bindKeyDown = function()
+				if var_0_2 > g_clock.millis() then
+					return
+				end
+
+				var_0_2 = g_clock.millis() + 50
+
+				modules.game_battle.chooseNextCreature()
+			end
+		},
+		["Attack Previous Target"] = {
+			jsonName = "AttackPreviousTarget",
+			bindKeyDown = function()
+				if var_0_2 > g_clock.millis() then
+					return
+				end
+
+				var_0_2 = g_clock.millis() + 50
+
+				modules.game_battle.choosePrevCreature()
+			end
+		}
+	},
+	["Chat Channel"] = {
+		["Close Current Channel"] = {
+			jsonName = "CloseCurrentChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.removeCurrentTab()
+			end
+		},
+		["Next Channel"] = {
+			jsonName = "NextChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.nextChannel()
+			end
+		},
+		["Open Channel List"] = {
+			jsonName = "OpenChannelList",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				g_game.requestChannels()
+			end
+		},
+		["Open Support Channel"] = {
+			jsonName = "OpenHelpChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.openHelp()
+			end
+		},
+		["Open Loot Channel"] = {
+			jsonName = "OpenLootChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.openLootChannel()
+			end
+		},
+		["Open NPC Channel"] = {
+			jsonName = "OpenNPCChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.openNPCChannel()
+			end
+		},
+		["Open Server Channel"] = {
+			jsonName = "OpenServerChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.openServerChannel()
+			end
+		},
+		["Previous Channel"] = {
+			jsonName = "PreviousChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.prevChannel()
+			end
+		},
+		["Show Default Channel"] = {
+			jsonName = "ShowDefaultChannel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.selectDefault()
+			end
+		}
+	},
+	["Chat Mode"] = {
+		["Set To Chat Off"] = {
+			jsonName = "ChatModeOff",
+			bindKeyDown = function()
+				if not canPerformAction() or modules.game_interface.isInternalLocked() then
+					return
+				end
+
+				modules.game_console.toggleChat(true)
+			end
+		},
+		["Set To Chat On"] = {
+			jsonName = "ChatModeOn",
+			bindKeyDown = function()
+				if not canPerformAction() or modules.game_interface.isInternalLocked() then
+					return
+				end
+
+				modules.game_console.toggleChat()
+			end
+		},
+		["Set To Chat On*"] = {
+			jsonName = "ChatModeTemporaryOnEnter",
+			bindKeyDown = function()
+				if not g_game.isOnline() then
+					return
+				end
+
+				if var_0_2 > g_clock.millis() or modules.game_interface.isInternalLocked() then
+					return
+				end
+
+				var_0_2 = g_clock.millis() + 50
+
+				modules.game_console.onEnterPressed()
+			end
+		}
+	},
+	["Chat Text"] = {
+		["Copy to clipboard"] = {
+			jsonName = "Copy",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Select All"] = {
+			jsonName = "SelectAll",
+			bindKeyPress = function(arg_22_0, arg_22_1, arg_22_2)
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.clearOrSelectText()
+			end
+		}
+	},
+	Chat = {
+		["Send current chat line"] = {
+			jsonName = "PressEnterInChat",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.sendCurrentMessage(true)
+			end
+		},
+		["Show/hide Show Server messages in current channel"] = {
+			jsonName = "ToggleShowServermessagesInCurrentChannel",
+			bindKeyDown = function()
+				return
+			end
+		}
+	},
+	Combat = {
+		["Toggle Chase Mode"] = {
+			jsonName = "ToggleChaseOpponents",
+			bindKeyDown = function()
+				local var_25_0 = g_game.getChaseMode()
+
+				g_game.setChaseMode(var_25_0 == ChaseOpponent and DontChase or ChaseOpponent)
+			end
+		},
+		["Toggle Secure Mode"] = {
+			jsonName = "ToggleSecureMode",
+			bindKeyDown = function()
+				g_game.setSafeFight(not g_game.isSafeFight())
+			end
+		}
+	},
+	Containers = {
+		["Toggle Manual Sort Mode"] = {
+			jsonName = "ToggleManualSortMode",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_containers.toggleManualSort()
+			end
+		}
+	},
+	Dialogs = {
+		["Open Bugreport"] = {
+			jsonName = "Bugreport",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_bugreport.show(nil, 3)
+			end
+		},
+		["Open Compendium"] = {
+			jsonName = "ShowCompendium",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_compendium.show()
+			end
+		},
+		["Open Cyclopedia - Bestiary"] = {
+			jsonName = "ShowBestiary",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_cyclopedia.toggleRedirect("Bestiary")
+			end
+		},
+		["Open Cyclopedia - Character"] = {
+			jsonName = "ShowCharacterInfo",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_cyclopedia.toggleRedirect("Character")
+			end
+		},
+		["Open Cyclopedia - Charms"] = {
+			jsonName = "ShowCharms",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_cyclopedia.toggleRedirect("Charm")
+			end
+		},
+		["Open Cyclopedia - Items"] = {
+			jsonName = "ShowItemInformation",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_cyclopedia.toggleRedirect("Items")
+			end
+		},
+		["Open Cyclopedia - Map"] = {
+			jsonName = "ShowCyclopediaMap",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_cyclopedia.toggleRedirect("Map")
+			end
+		},
+		["Open Exaltation Forge"] = {
+			jsonName = "OpenExaltationForgeDialog",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_forge:toggle()
+			end
+		},
+		["Open Exiva Options"] = {
+			jsonName = "ShowExivaOptions",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Ignore List"] = {
+			jsonName = "ShowIgnorelist",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_console.Communication:onClickIgnoreButton()
+			end
+		},
+		["Open Manage Containers"] = {
+			jsonName = "OpenManageLootContainer",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Options"] = {
+			jsonName = "ShowOptions",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				m_settings.openOptions()
+			end
+		},
+		["Open Options - Custom Hotkeys"] = {
+			jsonName = "ShowOptionsHotkeys",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				m_settings.toggleHotkeys()
+			end
+		},
+		["Open Prey Dialog"] = {
+			jsonName = "ShowPrey",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_prey:show()
+			end
+		},
+		["Open Questlog"] = {
+			jsonName = "ShowQuestlog",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_questlog:toggle()
+			end
+		},
+		["Open Reward Wall"] = {
+			jsonName = "OpenRewardWall",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				g_game.openDailyReward()
+			end
+		},
+		["Open Social - Assemble Team"] = {
+			jsonName = "AssembleTeam",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Social - Badges"] = {
+			jsonName = "Badges",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Social - Friend List"] = {
+			jsonName = "FriendList",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Social - Friend Config"] = {
+			jsonName = "FriendsConfiguration",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Social - Friend Invitations"] = {
+			jsonName = "FriendInvites",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Social - Friend Search"] = {
+			jsonName = "AccountSearch",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Social - Join Team"] = {
+			jsonName = "JoinTeam",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Open Wheel of Destiny"] = {
+			jsonName = "OpenOwnSkillWheel",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_wheel:toggle()
+			end
+		}
+	},
+	Loot = {
+		["Quick Loot Nearby Corpses"] = {
+			jsonName = "QuickLootAreaAtPlayer",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				g_game.quickLootArea()
+			end
+		}
+	},
+	Minimap = {
+		Center = {
+			jsonName = "MinimapCenter",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_53_0 = modules.game_minimap.minimapWidget
+
+				if var_53_0 then
+					var_53_0:center()
+				end
+			end
+		},
+		["One Floor Down"] = {
+			jsonName = "MinimapFloorDown",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_54_0 = modules.game_minimap.minimapWidget
+
+				if var_54_0 then
+					var_54_0:floorDown(1)
+				end
+			end
+		},
+		["One Floor Up"] = {
+			jsonName = "MinimapFloorUp",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_55_0 = modules.game_minimap.minimapWidget
+
+				if var_55_0 then
+					var_55_0:floorUp(1)
+				end
+			end
+		},
+		["Scroll East"] = {
+			jsonName = "MinimapScrollEast",
+			bindKeyPress = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_56_0 = modules.game_minimap.minimapWidget
+
+				if var_56_0 then
+					var_56_0:move(-1, 0)
+				end
+			end
+		},
+		["Scroll North"] = {
+			jsonName = "MinimapScrollNorth",
+			bindKeyPress = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_57_0 = modules.game_minimap.minimapWidget
+
+				if var_57_0 then
+					var_57_0:move(0, 1)
+				end
+			end
+		},
+		["Scroll South"] = {
+			jsonName = "MinimapScrollSouth",
+			bindKeyPress = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_58_0 = modules.game_minimap.minimapWidget
+
+				if var_58_0 then
+					var_58_0:move(0, -1)
+				end
+			end
+		},
+		["Scroll West"] = {
+			jsonName = "MinimapScrollWest",
+			bindKeyPress = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_59_0 = modules.game_minimap.minimapWidget
+
+				if var_59_0 then
+					var_59_0:move(1, 0)
+				end
+			end
+		},
+		["Zoom In"] = {
+			jsonName = "MinimapZoomIn",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_60_0 = modules.game_minimap.minimapWidget
+
+				if var_60_0 then
+					var_60_0:zoomIn()
+				end
+			end
+		},
+		["Zoom Out"] = {
+			jsonName = "MinimapZoomOut",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				local var_61_0 = modules.game_minimap.minimapWidget
+
+				if var_61_0 then
+					var_61_0:zoomOut()
+				end
+			end
+		},
+		Show = {
+			jsonName = "MinimapShow",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_minimap:toggle()
+			end
+		}
+	},
+	Helper = {
+		["Enable/Disable Helper"] = {
+			jsonName = "HelperStatus",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_helper:botStatus()
+			end
+		},
+		["Enable/Disable Auto Target"] = {
+			jsonName = "HelperTarget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_helper.toggleAutoTarget()
+			end
+		},
+		["Enable/Disable Magic Shooter"] = {
+			jsonName = "HelperShooter",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_helper.toggleMagicShooter()
+			end
+		},
+		["Change Shooter Preset"] = {
+			jsonName = "HelperPreset",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_helper.toggleShooterPreset()
+			end
+		},
+		["Enable/Disable Target and Magic Shooter"] = {
+			jsonName = "HelperTargetShooter",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_helper.toggleMagicShooter()
+				modules.game_helper.toggleAutoTarget()
+			end
+		},
+		["Show Helper"] = {
+			jsonName = "ShowHelper",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_helper.toggle()
+			end
+		}
+	},
+	["Misc."] = {
+		["Activate Lenshelp"] = {
+			jsonName = "ShowLenshelp",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Allow/disallow all character to Exiva me"] = {
+			jsonName = "ToggleExiaAllowAll",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Change Character"] = {
+			jsonName = "ChangeCharacter",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.client_login.EnterGame.openWindow()
+			end
+		},
+		["Clear oldest message from Game Window"] = {
+			jsonName = "ClearOldestMessage",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				g_map.cleanTexts()
+				modules.game_textmessage.clearMessages()
+			end
+		},
+		["Customise Character"] = {
+			jsonName = "RequestOutfitsFromServer",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				g_game.requestOutfit(0)
+			end
+		},
+		Logout = {
+			jsonName = "Logout",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				m_interface.tryLogout(false)
+			end
+		},
+		["Next Hotkey Preset"] = {
+			jsonName = "NextHotkeyPreset",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				m_settings.toggleNextPreset()
+			end
+		},
+		["Previous Hotkey Preset"] = {
+			jsonName = "PreviousHotkeyPreset",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				m_settings.togglePreviousPreset()
+			end
+		},
+		["Take Screenshot"] = {
+			jsonName = "TakeScreenshot",
+			bindKeyDown = function()
+				if not canPerformAction(true) then
+					return
+				end
+
+				m_settings.takeScreenshot(false)
+			end
+		},
+		["Take Map Screenshot"] = {
+			jsonName = "TakeMapScreenshot",
+			bindKeyDown = function()
+				if not canPerformAction(true) then
+					return
+				end
+
+				m_settings.takeScreenshot(true)
+			end
+		}
+	},
+	Movement = {
+		["Go East"] = {
+			jsonName = "GoEast",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_79_0, arg_79_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(East)
+					else
+						modules.game_walking.walk(East)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_79_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if not rootWidget:getChildById("gameRootPanel"):isFocused() or modules.game_console:isChatEnabled() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(East, true)
+			end,
+			bindKeyPress = function(arg_81_0, arg_81_1, arg_81_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(East, arg_81_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_81_1))
+					modules.game_walking.walk(East, arg_81_2)
+				end
+			end
+		},
+		["Go North"] = {
+			jsonName = "GoNorth",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_82_0, arg_82_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(North)
+					else
+						modules.game_walking.walk(North)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_82_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(North, true)
+			end,
+			bindKeyPress = function(arg_84_0, arg_84_1, arg_84_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(North, arg_84_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_84_1))
+					modules.game_walking.walk(North, arg_84_2)
+				end
+			end
+		},
+		["Go West"] = {
+			jsonName = "GoWest",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_85_0, arg_85_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(West)
+					else
+						modules.game_walking.walk(West)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_85_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(West, true)
+			end,
+			bindKeyPress = function(arg_87_0, arg_87_1, arg_87_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(West, arg_87_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_87_1))
+					modules.game_walking.walk(West, arg_87_2)
+				end
+			end
+		},
+		["Go South"] = {
+			jsonName = "GoSouth",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_88_0, arg_88_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(South)
+					else
+						modules.game_walking.walk(South)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_88_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(South, true)
+			end,
+			bindKeyPress = function(arg_90_0, arg_90_1, arg_90_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(South, arg_90_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_90_1))
+					modules.game_walking.walk(South, arg_90_2)
+				end
+			end
+		},
+		["Go North-East"] = {
+			jsonName = "GoNorthEast",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_91_0, arg_91_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(NorthEast)
+					else
+						modules.game_walking.walk(NorthEast)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_91_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(NorthEast, true)
+			end,
+			bindKeyPress = function(arg_93_0, arg_93_1, arg_93_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(NorthEast, arg_93_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_93_1))
+					modules.game_walking.walk(NorthEast, arg_93_2)
+				end
+			end
+		},
+		["Go North-West"] = {
+			jsonName = "GoNorthWest",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_94_0, arg_94_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(NorthWest)
+					else
+						modules.game_walking.walk(NorthWest)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_94_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(NorthWest, true)
+			end,
+			bindKeyPress = function(arg_96_0, arg_96_1, arg_96_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(NorthWest, arg_96_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_96_1))
+					modules.game_walking.walk(NorthWest, arg_96_2)
+				end
+			end
+		},
+		["Go South-East"] = {
+			jsonName = "GoSouthEast",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_97_0, arg_97_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(SouthEast)
+					else
+						modules.game_walking.walk(SouthEast)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_97_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(SouthEast, true)
+			end,
+			bindKeyPress = function(arg_99_0, arg_99_1, arg_99_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(SouthEast, arg_99_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_99_1))
+					modules.game_walking.walk(SouthEast, arg_99_2)
+				end
+			end
+		},
+		["Go South-West"] = {
+			jsonName = "GoSouthWest",
+			dontBindChatoff = true,
+			bindKeyDown = function(arg_100_0, arg_100_1)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if g_keyboard.getModifiers() == KeyboardNoModifier then
+					if m_settings.getOption("smartWalk") then
+						modules.game_walking.changeWalkDir(SouthWest)
+					else
+						modules.game_walking.walk(SouthWest)
+						modules.game_walking.checkPressedWalkKeys(getKeyDesc(arg_100_1))
+					end
+				end
+			end,
+			bindKeyUp = function()
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				modules.game_walking.changeWalkDir(SouthWest, true)
+			end,
+			bindKeyPress = function(arg_102_0, arg_102_1, arg_102_2)
+				if modules.game_walking.isBlockWalk() then
+					return
+				end
+
+				if m_settings.getOption("smartWalk") then
+					modules.game_walking.smartWalk(SouthWest, arg_102_2)
+				else
+					checkPressedWalkKeys(getKeyDesc(arg_102_1))
+					modules.game_walking.walk(SouthWest, arg_102_2)
+				end
+			end
+		},
+		["Mount/dismount"] = {
+			jsonName = "ToggleMounted",
+			bindKeyDown = function(arg_103_0, arg_103_1, arg_103_2)
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_playermount.toggleMount()
+			end
+		},
+		["Stop All Actions"] = {
+			jsonName = "StopPlayer",
+			bindKeyDown = function()
+				if not canPerformAction() or g_ui.isUsedCallEscapeKey() then
+					return
+				end
+
+				m_interface.cancelAll()
+			end
+		}
+	},
+	["PvP Mode"] = {
+		["Set to Dove"] = {
+			jsonName = "SetPvPModeDove",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Set to Red Fist"] = {
+			jsonName = "SetPvPModeRedFist",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Set to White Hand"] = {
+			jsonName = "SetPvPModeWhiteHand",
+			bindKeyDown = function()
+				return
+			end
+		},
+		["Set to Yellow Hand"] = {
+			jsonName = "SetPvPModeYellowHand",
+			bindKeyDown = function()
+				return
+			end
+		}
+	},
+	Sound = {
+		["Mute/unmute"] = {
+			jsonName = "ToggleSound",
+			bindKeyDown = function()
+				return
+			end
+		}
+	},
+	UI = {
+		["Show/hide Creature Names and Bars"] = {
+			jsonName = "ToggleCreatureHudsVisible",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				m_settings:toggleDisplays()
+			end
+		},
+		["Show/hide FPS / Lag indicator"] = {
+			jsonName = "ToggleFPSLagIndicator",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_stats:show()
+			end
+		},
+		["Toggle Fullscreen"] = {
+			jsonName = "ToggleFullscreen",
+			bindKeyDown = function()
+				local var_112_0 = not g_window.isFullscreen()
+
+				g_window.setBorderless(false)
+				g_window.setFullscreen(var_112_0)
+			end
+		}
+	},
+	Windows = {
+		["Open secondary battle list"] = {
+			jsonName = "OpenSecondaryBattleList",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_battle:addBattleWindow()
+			end
+		},
+		["Show/hide VIP list"] = {
+			jsonName = "ToggleVipWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_viplist.toggle()
+			end
+		},
+		["Show/hide XP analyser"] = {
+			jsonName = "ToggleXPAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("xpButton")
+			end
+		},
+		["Show/hide analytics selector"] = {
+			jsonName = "ToggleAnalyticsSelectorWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser:toggle()
+			end
+		},
+		["Show/hide battle list"] = {
+			jsonName = "ToggleBattlelist",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_battle.toggle()
+			end
+		},
+		["Show/hide bestiary tracker"] = {
+			jsonName = "ToggleBestiaryTrackerWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_cyclopedia.toggleTracker()
+			end
+		},
+		["Show/hide boss cooldowns"] = {
+			jsonName = "ToggleBossCooldownsWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("bossButton")
+			end
+		},
+		["Show/hide bosstiary tracker"] = {
+			jsonName = "ToggleBosstiaryTrackerWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_trackers.toggleBossTracker()
+			end
+		},
+		["Show/hide drop tracker"] = {
+			jsonName = "ToggleLootTrackerWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("dropButton")
+			end
+		},
+		["Show/hide hunting analyser"] = {
+			jsonName = "ToggleHuntingSessionAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("huntingButton")
+			end
+		},
+		["Show/hide imbuement tracker"] = {
+			jsonName = "ImbuementTrackerWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_trackers.toggleImbuementTracker()
+			end
+		},
+		["Show/hide impact analyser"] = {
+			jsonName = "ToggleImpactAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("impactButton")
+			end
+		},
+		["Show/hide input analyser"] = {
+			jsonName = "ToggleDamageInputAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("damageButton")
+			end
+		},
+		["Show/hide loot analyser"] = {
+			jsonName = "ToggleLootAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("lootButton")
+			end
+		},
+		["Show/hide party hunt analyser"] = {
+			jsonName = "PartyHuntAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("partyButton")
+			end
+		},
+		["Show/hide party list"] = {
+			jsonName = "TogglePartyBattlelist",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_party_list.toggle()
+			end
+		},
+		["Show/hide prey window"] = {
+			jsonName = "TogglePreyWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_prey:toggleTracker()
+			end
+		},
+		["Show/hide quest tracker"] = {
+			jsonName = "ToggleQuestTrackerWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_questlog:toggleTracker()
+			end
+		},
+		["Show/hide skills window"] = {
+			jsonName = "ToggleSkillsWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_skills.toggle()
+			end
+		},
+		["Show/hide spell list"] = {
+			jsonName = "ToggleSpellListWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_spells.toggle()
+			end
+		},
+		["Show/hide supply analyser"] = {
+			jsonName = "ToggleSupplyAnalyserWidget",
+			bindKeyDown = function()
+				if not canPerformAction() then
+					return
+				end
+
+				modules.game_analyser.toggleAnalysers("supplyButton")
+			end
+		}
+	},
+	["Recorder Viewer"] = {
+		["Increase speed"] = {
+			jsonName = "IncreaseCamViewerSpeed",
+			bindKeyDown = function()
+				local var_134_0 = g_game.getCamViewerSpeed()
+
+				g_game.setCamViewerSpeed(math.max(0.2, var_134_0 - 0.2))
+			end
+		},
+		["Decrease speed"] = {
+			jsonName = "DecreaseCamViewerSpeed",
+			bindKeyDown = function()
+				local var_135_0 = g_game.getCamViewerSpeed()
+
+				g_game.setCamViewerSpeed(math.min(1.8, var_135_0 + 0.2))
+			end
+		},
+		["Pause/Play"] = {
+			jsonName = "PausePlayCamViewerSpeed",
+			bindKeyDown = function()
+				local var_136_0 = g_game.getCamViewerSpeed()
+
+				g_game.setCamViewerSpeed(var_136_0 == 0 and 1 or 0)
+			end
+		},
+		["Save Clip"] = {
+			jsonName = "SaveClip",
+			bindKeyDown = function()
+				if not canPerformAction(true) then
+					return
+				end
+
+				if modules.game_cliprecorder then
+					modules.game_cliprecorder.saveClipAction()
+				end
+			end
+		}
+	}
 }
 
--- guarda das acoes: so dispara com o painel do jogo focado (senao digitar no chat
--- executaria hotkey) e com um respiro de 10ms entre disparos
-function canPerformAction(ignoreFocus)
-    if not ignoreFocus then
-        local gameRootPanel = rootWidget and rootWidget:getChildById("gameRootPanel")
-        if not gameRootPanel or not gameRootPanel:isFocused() then
-            return false
-        end
-    end
+function KeyBinds.getOptionType(arg_138_0, arg_138_1)
+	for iter_138_0, iter_138_1 in pairs(KeyBinds.Hotkeys) do
+		for iter_138_2, iter_138_3 in pairs(iter_138_1) do
+			if iter_138_3.jsonName and iter_138_3.jsonName == arg_138_1 then
+				return iter_138_0
+			end
+		end
+	end
 
-    if actionThrottle > g_clock.millis() then
-        return false
-    end
-
-    actionThrottle = g_clock.millis() + 10
-    return true
+	return nil
 end
 
--- callback do catalogo: nunca deixa um modulo ausente derrubar o client, so vira
--- no-op registrado no log (o catalogo cobre acoes que nem todo servidor tem)
-local function guarded(fn, ignoreFocus)
-    return function(...)
-        if not canPerformAction(ignoreFocus) then
-            return
-        end
+function KeyBinds.getActionName(arg_139_0, arg_139_1)
+	for iter_139_0, iter_139_1 in pairs(KeyBinds.Hotkeys) do
+		for iter_139_2, iter_139_3 in pairs(iter_139_1) do
+			if iter_139_3.jsonName and iter_139_3.jsonName == arg_139_1 then
+				return iter_139_2
+			end
+		end
+	end
 
-        local ok, err = pcall(fn, ...)
-        if not ok then
-            g_logger.debug("[KeyBinds] acao falhou: " .. tostring(err))
-        end
-    end
+	return nil
 end
 
--- atalho para as acoes que so ligam/desligam uma opcao do client
-local function toggleOption(key)
-    return function()
-        local options = modules.client_options
-        if options and options.getOption then
-            options.setOption(key, not options.getOption(key))
-        end
-    end
+function KeyBinds.getBindFunction(arg_140_0, arg_140_1)
+	for iter_140_0, iter_140_1 in pairs(KeyBinds.Hotkeys) do
+		for iter_140_2, iter_140_3 in pairs(iter_140_1) do
+			if iter_140_3.jsonName and iter_140_3.jsonName == arg_140_1 then
+				return iter_140_3
+			end
+		end
+	end
+
+	return nil
 end
 
--- foca uma aba do console, se ela existir. Nao usa addTab direto porque ele
--- INVENTA a aba quando ela nao existe -- sobraria uma aba solta, sem canal atras
-local function selectConsoleTab(name)
-    return function()
-        local console = modules.game_console
-        local label = tr(name)
+function KeyBinds.reset(arg_141_0)
+	for iter_141_0, iter_141_1 in pairs(KeyBinds.Hotkeys) do
+		for iter_141_2, iter_141_3 in pairs(iter_141_1) do
+			if iter_141_3.firstKey and iter_141_3.firstKey ~= "" then
+				if table.find(var_0_1, iter_141_2) then
+					updateTurnKey(iter_141_2, iter_141_3.firstKey, true)
+				end
 
-        if console.getTab(label) then
-            console.addTab(label, true)
-        end
-    end
+				g_keyboard.unbindKeyDown(iter_141_3.firstKey, nil)
+				g_keyboard.unbindKeyUp(iter_141_3.firstKey, nil)
+				g_keyboard.unbindKeyPress(iter_141_3.firstKey, nil)
+
+				iter_141_3.firstKey = ""
+			end
+
+			if iter_141_3.secondKey and iter_141_3.secondKey ~= "" then
+				if table.find(var_0_1, iter_141_2) then
+					updateTurnKey(iter_141_2, iter_141_3.secondKey, true)
+				end
+
+				g_keyboard.unbindKeyDown(iter_141_3.secondKey, nil)
+				g_keyboard.unbindKeyUp(iter_141_3.secondKey, nil)
+				g_keyboard.unbindKeyPress(iter_141_3.secondKey, nil)
+
+				iter_141_3.secondKey = ""
+			end
+		end
+	end
 end
 
--- uma das janelas do seletor de analisadores (game_analyser)
-local function toggleAnalyser(buttonId)
-    return function() modules.game_analyser.toggleAnalysers(buttonId) end
+function KeyBinds.setupAndReset(arg_142_0, arg_142_1, arg_142_2)
+	var_0_0 = {}
+
+	KeyBinds:reset()
+
+	if not Options.hotkeySets or not Options.hotkeySets[arg_142_1] or not Options.hotkeySets[arg_142_1][arg_142_2] then
+		return
+	end
+
+	for iter_142_0, iter_142_1 in pairs(Options.hotkeySets[arg_142_1][arg_142_2]) do
+		local var_142_0 = iter_142_1.actionsetting and iter_142_1.actionsetting.action
+		local var_142_1 = iter_142_1.keysequence
+		local var_142_2 = iter_142_1.secondary
+
+		if var_142_1 == "Return" then
+			var_142_1 = "Enter"
+		elseif var_142_1 == "Esc" then
+			var_142_1 = "Escape"
+		elseif var_142_1 == "Shift+Backtab" then
+			var_142_1 = "Shift+Tab"
+		end
+
+		local var_142_3 = var_142_0 and KeyBinds:getOptionType(var_142_0)
+		local var_142_4 = var_142_0 and KeyBinds:getActionName(var_142_0)
+
+		if table.find(var_0_1, var_142_4) then
+			updateTurnKey(var_142_4, var_142_1, false)
+		end
+
+		if var_142_3 and var_142_4 then
+			if var_142_2 ~= nil and var_142_2 == true then
+				KeyBinds.Hotkeys[var_142_3][var_142_4].secondKey = var_142_1
+				var_0_0[var_142_1] = {
+					option = var_142_3,
+					action = var_142_4
+				}
+			else
+				KeyBinds.Hotkeys[var_142_3][var_142_4].firstKey = var_142_1
+				var_0_0[var_142_1] = {
+					option = var_142_3,
+					action = var_142_4
+				}
+			end
+
+			local var_142_5 = KeyBinds:getBindFunction(var_142_0)
+			local var_142_6 = true
+
+			if var_142_5.dontBindChatoff and arg_142_2 == "chatOff" then
+				var_142_6 = false
+			end
+
+			if var_142_5.bindKeyDown and var_142_6 then
+				g_keyboard.bindKeyDown(var_142_1, var_142_5.bindKeyDown)
+			end
+
+			if var_142_5.bindKeyUp and var_142_6 then
+				g_keyboard.bindKeyUp(var_142_1, var_142_5.bindKeyUp)
+			end
+
+			if var_142_5.bindKeyPress and var_142_6 then
+				g_keyboard.bindKeyPress(var_142_1, var_142_5.bindKeyPress)
+			end
+		end
+	end
 end
 
--- pula para o perfil de hotkeys seguinte/anterior, na ordem do combo da janela
-local function cycleHotkeyPreset(step)
-    return function()
-        local presets = Keybind and Keybind.presets or {}
-        if #presets < 2 then
-            return
-        end
+function KeyBinds.setup(arg_143_0)
+	for iter_143_0, iter_143_1 in pairs(Options.currentHotkeySet.chatOn) do
+		local var_143_0 = iter_143_1.actionsetting.action
+		local var_143_1 = iter_143_1.keysequence
 
-        local current = 1
-        for index, name in ipairs(presets) do
-            if name == Keybind.currentPreset then
-                current = index
-                break
-            end
-        end
+		if var_143_1 == "Return" then
+			var_143_1 = "Enter"
+		elseif var_143_1 == "Esc" then
+			var_143_1 = "Escape"
+		end
 
-        modules.client_settings.Hotkeys.changeProfile(presets[(current - 1 + step) % #presets + 1])
-    end
+		local var_143_2 = KeyBinds:getOptionType(var_143_0)
+		local var_143_3 = KeyBinds:getActionName(var_143_0)
+
+		if var_143_2 and var_143_3 then
+			KeyBinds.Hotkeys[var_143_2][var_143_3].firstKey = var_143_1
+			var_0_0[var_143_1] = {
+				secondKey = "",
+				option = var_143_2,
+				action = var_143_3,
+				firstKey = var_143_1
+			}
+
+			local var_143_4 = KeyBinds:getBindFunction(var_143_0)
+			local var_143_5 = true
+
+			if var_143_4.dontBindChatoff and chatType == "chatOff" then
+				var_143_5 = false
+			end
+
+			if var_143_4.bindKeyDown and var_143_5 then
+				g_keyboard.bindKeyDown(var_143_1, var_143_4.bindKeyDown)
+			end
+
+			if var_143_4.bindKeyUp and var_143_5 then
+				g_keyboard.bindKeyUp(var_143_1, var_143_4.bindKeyUp)
+			end
+
+			if var_143_4.bindKeyPress and var_143_5 then
+				g_keyboard.bindKeyPress(var_143_1, var_143_4.bindKeyPress)
+			end
+		end
+	end
 end
 
--- o buffer de mensagens da aba aberta no console
-local function currentConsoleBuffer()
-    local tab = modules.game_console.getCurrentTab()
-    return tab and tab.tabPanel and tab.tabPanel:getChildById("consoleBuffer")
+function KeyBinds.offline(arg_144_0)
+	return
 end
 
---------------------------------------------------------------------------------
--- catalogo
---------------------------------------------------------------------------------
+function KeyBind.getKeyBind(arg_145_0, arg_145_1, arg_145_2)
+	local var_145_0 = KeyBinds.Hotkeys[arg_145_1][arg_145_2]
 
-local CATALOG = {
-    -- Action Bar ------------------------------------------------------------
-    { "Action Bar", "Show/hide Bottom Action Bar 1", "ToggleActionBar1", down = toggleOption("actionBarShowBottom1") },
-    { "Action Bar", "Show/hide Bottom Action Bar 2", "ToggleActionBar2", down = toggleOption("actionBarShowBottom2") },
-    { "Action Bar", "Show/hide Bottom Action Bar 3", "ToggleActionBar3", down = toggleOption("actionBarShowBottom3") },
-    { "Action Bar", "Show/hide Bottom Action Bars", "ToggleBottomActionBars", down = toggleOption("allActionBar13") },
-    { "Action Bar", "Show/hide Left Action Bar 1", "ToggleLeftActionBar1", down = toggleOption("actionBarShowLeft1") },
-    { "Action Bar", "Show/hide Left Action Bar 2", "ToggleLeftActionBar2", down = toggleOption("actionBarShowLeft2") },
-    { "Action Bar", "Show/hide Left Action Bar 3", "ToggleLeftActionBar3", down = toggleOption("actionBarShowLeft3") },
-    { "Action Bar", "Show/hide Left Action Bars", "ToggleLeftActionBars", down = toggleOption("allActionBar46") },
-    { "Action Bar", "Show/hide Right Bar 1", "ToggleRightActionBar1", down = toggleOption("actionBarShowRight1") },
-    { "Action Bar", "Show/hide Right Bar 2", "ToggleRightActionBar2", down = toggleOption("actionBarShowRight2") },
-    { "Action Bar", "Show/hide Right Bar 3", "ToggleRightActionBar3", down = toggleOption("actionBarShowRight3") },
-    { "Action Bar", "Show/hide Right Bars", "ToggleRightActionBars", down = toggleOption("allActionBar79") },
+	if not var_145_0 then
+		return false
+	end
 
-    -- Battle List -----------------------------------------------------------
-    { "Battle List", "Attack First Target", "AttackFirstTarget",
-      down = function() modules.game_battle.chooseFirstCreature() end },
-    { "Battle List", "Attack Next Target", "AttackNextTarget",
-      down = function() modules.game_battle.chooseNextCreature() end },
-    { "Battle List", "Attack Previous Target", "AttackPreviousTarget",
-      down = function() modules.game_battle.choosePrevCreature() end },
+	var_145_0.option = arg_145_1
+	var_145_0.action = arg_145_2
 
-    -- Chat Channel ----------------------------------------------------------
-    { "Chat Channel", "Close Current Channel", "CloseCurrentChannel",
-      down = function() modules.game_console.removeCurrentTab() end },
-    { "Chat Channel", "Next Channel", "NextChannel" },
-    { "Chat Channel", "Previous Channel", "PreviousChannel" },
-    { "Chat Channel", "Open Channel List", "OpenChannelList",
-      down = function() g_game.requestChannels() end },
-    { "Chat Channel", "Open Help Channel", "OpenHelpChannel",
-      down = function() modules.game_console.openHelp() end },
-    { "Chat Channel", "Show Default Channel", "ShowDefaultChannel",
-      down = function() modules.game_console.selectDefault() end },
-    { "Chat Channel", "Open Loot Channel", "OpenLootChannel",
-      down = selectConsoleTab("Loot") },
-    { "Chat Channel", "Open NPC Channel", "OpenNPCChannel",
-      down = selectConsoleTab("NPCs") },
-    { "Chat Channel", "Open Server Channel", "OpenServerChannel",
-      down = selectConsoleTab("Server Log") },
-
-    -- Chat ------------------------------------------------------------------
-    { "Chat", "Send current chat line", "PressEnterInChat",
-      down = function() modules.game_console.sendCurrentMessage() end },
-    -- filtro de mensagem de servidor por canal: o nosso console so tem o global
-    { "Chat", "Show/hide Show Server messages in current channel", "ToggleShowServermessagesInCurrentChannel" },
-
-    -- Chat Mode -------------------------------------------------------------
-    { "Chat Mode", "Set To Chat Off", "ChatModeOff",
-      down = function() modules.game_console.switchChat(false) end },
-    { "Chat Mode", "Set To Chat On", "ChatModeOn",
-      down = function() modules.game_console.switchChat(true) end },
-    -- chat on temporario (volta sozinho ao mandar a linha): nao existe aqui
-    { "Chat Mode", "Set To Chat On*", "ChatModeTemporaryOnEnter" },
-
-    -- Chat Text ---------------------------------------------------------------
-    -- ignoreFocus: sao acoes do chat, valem com o campo de texto focado
-    { "Chat Text", "Copy to clipboard", "Copy", ignoreFocus = true,
-      down = function()
-          local buffer = currentConsoleBuffer()
-          if buffer and buffer.selectionText then
-              g_window.setClipboardText(buffer.selectionText)
-          end
-      end },
-    { "Chat Text", "Select All", "SelectAll", ignoreFocus = true,
-      down = function()
-          local buffer = currentConsoleBuffer()
-          if buffer then
-              modules.game_console.selectAll(buffer)
-          end
-      end },
-
-    -- Combat ----------------------------------------------------------------
-    { "Combat", "Toggle Chase Mode", "ToggleChaseOpponents",
-      down = function()
-          g_game.setChaseMode(g_game.getChaseMode() == ChaseOpponent and DontChase or ChaseOpponent)
-      end },
-    { "Combat", "Toggle Secure Mode", "ToggleSecureMode",
-      down = function() g_game.setSafeFight(not g_game.isSafeFight()) end },
-
-    -- Containers ------------------------------------------------------------
-    { "Containers", "Toggle Manual Sort Mode", "ToggleManualSortMode",
-      down = function() modules.game_containers.toggleManualSort() end },
-
-    -- Dialogs ---------------------------------------------------------------
-    { "Dialogs", "Open Bugreport", "Bugreport",
-      down = function() modules.game_bugreport.show(nil, 3) end },
-    { "Dialogs", "Open Cyclopedia - Bestiary", "ShowBestiary",
-      down = function() modules.game_cyclopedia.toggleRedirect("Bestiary") end },
-    { "Dialogs", "Open Cyclopedia - Character", "ShowCharacterInfo",
-      down = function() modules.game_cyclopedia.toggleRedirect("Character") end },
-    { "Dialogs", "Open Cyclopedia - Charms", "ShowCharms",
-      down = function() modules.game_cyclopedia.toggleRedirect("Charm") end },
-    { "Dialogs", "Open Cyclopedia - Items", "ShowItemInformation",
-      down = function() modules.game_cyclopedia.toggleRedirect("Items") end },
-    { "Dialogs", "Open Cyclopedia - Map", "ShowCyclopediaMap",
-      down = function() modules.game_cyclopedia.toggleRedirect("Map") end },
-    { "Dialogs", "Open Exaltation Forge", "OpenExaltationForgeDialog",
-      down = function() modules.game_forge:toggle() end },
-    { "Dialogs", "Open Options", "ShowOptions",
-      down = function() modules.client_options.toggle() end },
-    { "Dialogs", "Open Prey Dialog", "ShowPrey",
-      down = function() modules.game_prey:show() end },
-    { "Dialogs", "Open Questlog", "ShowQuestlog",
-      down = function() modules.game_questlog:toggle() end },
-    { "Dialogs", "Open Reward Wall", "OpenRewardWall",
-      down = function() g_game.openDailyReward() end },
-    { "Dialogs", "Open Wheel of Destiny", "OpenOwnSkillWheel",
-      down = function() modules.game_wheel:toggle() end },
-    { "Dialogs", "Open Ignore List", "ShowIgnorelist",
-      down = function() modules.game_console.onClickIgnoreButton() end },
-    { "Dialogs", "Open Manage Containers", "OpenManageLootContainer",
-      down = function() modules.game_quickloot.QuickLoot.toggle() end },
-    { "Dialogs", "Open Options - Custom Hotkeys", "ShowOptionsHotkeys",
-      down = function() modules.client_settings.openCategory("controls", "customHotkeys") end },
-    -- Compendium, Exiva e o menu Social sao features do servidor deles
-    { "Dialogs", "Open Compendium", "ShowCompendium" },
-    { "Dialogs", "Open Exiva Options", "ShowExivaOptions" },
-    { "Dialogs", "Open Social - Assemble Team", "AssembleTeam" },
-    { "Dialogs", "Open Social - Badges", "Badges" },
-    { "Dialogs", "Open Social - Friend List", "FriendList" },
-    { "Dialogs", "Open Social - Friend Config", "FriendsConfiguration" },
-    { "Dialogs", "Open Social - Friend Invitations", "FriendInvites" },
-    { "Dialogs", "Open Social - Friend Search", "AccountSearch" },
-    { "Dialogs", "Open Social - Join Team", "JoinTeam" },
-
-    -- Loot ------------------------------------------------------------------
-    { "Loot", "Quick Loot Nearby Corpses", "QuickLootAreaAtPlayer",
-      down = function() g_game.quickLootArea() end },
-
-    -- Minimap ---------------------------------------------------------------
-    { "Minimap", "Center", "MinimapCenter",
-      down = function() modules.game_minimap.minimapWidget:center() end },
-    { "Minimap", "One Floor Down", "MinimapFloorDown",
-      down = function() modules.game_minimap.minimapWidget:floorDown(1) end },
-    { "Minimap", "One Floor Up", "MinimapFloorUp",
-      down = function() modules.game_minimap.minimapWidget:floorUp(1) end },
-    { "Minimap", "Scroll East", "MinimapScrollEast",
-      press = function() modules.game_minimap.minimapWidget:move(-1, 0) end },
-    { "Minimap", "Scroll North", "MinimapScrollNorth",
-      press = function() modules.game_minimap.minimapWidget:move(0, 1) end },
-    { "Minimap", "Scroll South", "MinimapScrollSouth",
-      press = function() modules.game_minimap.minimapWidget:move(0, -1) end },
-    { "Minimap", "Scroll West", "MinimapScrollWest",
-      press = function() modules.game_minimap.minimapWidget:move(1, 0) end },
-    { "Minimap", "Zoom In", "MinimapZoomIn",
-      down = function() modules.game_minimap.minimapWidget:zoomIn() end },
-    { "Minimap", "Zoom Out", "MinimapZoomOut",
-      down = function() modules.game_minimap.minimapWidget:zoomOut() end },
-    { "Minimap", "Show", "MinimapShow",
-      down = function() modules.game_minimap:toggle() end },
-
-    -- Helper (nosso modulo portado do RubinOT) -------------------------------
-    { "Helper", "Show Helper", "ShowHelper",
-      down = function() modules.game_helper.toggle() end },
-    { "Helper", "Enable/Disable Helper", "HelperStatus",
-      down = function() modules.game_helper:botStatus() end },
-    { "Helper", "Enable/Disable Auto Target", "HelperTarget",
-      down = function() modules.game_helper.toggleAutoTarget() end },
-    { "Helper", "Enable/Disable Magic Shooter", "HelperShooter",
-      down = function() modules.game_helper.toggleMagicShooter() end },
-    { "Helper", "Enable/Disable Target and Magic Shooter", "HelperTargetShooter",
-      down = function()
-          modules.game_helper.toggleAutoTarget()
-          modules.game_helper.toggleMagicShooter()
-      end },
-    { "Helper", "Change Shooter Preset", "HelperPreset",
-      down = function() modules.game_helper.toggleShooterPreset() end },
-
-    -- Misc. -----------------------------------------------------------------
-    { "Misc.", "Change Character", "ChangeCharacter",
-      down = function() modules.client_entergame.EnterGame.show() end },
-    { "Misc.", "Clear oldest message from Game Window", "ClearOldestMessage",
-      down = function()
-          g_map.cleanTexts()
-          modules.game_textmessage.clearMessages()
-      end },
-    { "Misc.", "Customise Character", "RequestOutfitsFromServer",
-      down = function() g_game.requestOutfit(0) end },
-    { "Misc.", "Logout", "Logout",
-      down = function() modules.game_interface.tryLogout(false) end },
-    { "Misc.", "Take Screenshot", "TakeScreenshot", ignoreFocus = true,
-      down = function() modules.client_settings.ScreenShot.take(false) end },
-    { "Misc.", "Next Hotkey Preset", "NextHotkeyPreset", down = cycleHotkeyPreset(1) },
-    { "Misc.", "Previous Hotkey Preset", "PreviousHotkeyPreset", down = cycleHotkeyPreset(-1) },
-    { "Misc.", "Take Map Screenshot", "TakeMapScreenshot", ignoreFocus = true,
-      down = function() modules.client_settings.ScreenShot.take(true) end },
-    -- Lenshelp e o Exiva sao features do servidor deles
-
-    { "Misc.", "Activate Lenshelp", "ShowLenshelp" },
-    { "Misc.", "Allow/disallow all character to Exiva me", "ToggleExiaAllowAll" },
-
-    -- Movement --------------------------------------------------------------
-    { "Movement", "Mount/dismount", "ToggleMounted",
-      down = function() modules.game_playermount.toggleMount() end },
-    { "Movement", "Stop All Actions", "StopPlayer",
-      down = function() modules.game_interface.cancelAll() end },
-    -- as direcoes usam os tres callbacks das setas (o press e' o que repete o
-    -- passo). North e cia sao globais do gamelib: so' podem ser lidos em runtime,
-    -- que e' por isso que estao dentro das funcoes e nao num parametro
-    { "Movement", "Go North", "GoNorth", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(North) end,
-      up = function() modules.game_walk.walkKeyUp(North) end,
-      press = function() modules.game_walk.walkKeyPress(North) end },
-    { "Movement", "Go East", "GoEast", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(East) end,
-      up = function() modules.game_walk.walkKeyUp(East) end,
-      press = function() modules.game_walk.walkKeyPress(East) end },
-    { "Movement", "Go South", "GoSouth", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(South) end,
-      up = function() modules.game_walk.walkKeyUp(South) end,
-      press = function() modules.game_walk.walkKeyPress(South) end },
-    { "Movement", "Go West", "GoWest", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(West) end,
-      up = function() modules.game_walk.walkKeyUp(West) end,
-      press = function() modules.game_walk.walkKeyPress(West) end },
-    { "Movement", "Go North-East", "GoNorthEast", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(NorthEast) end,
-      up = function() modules.game_walk.walkKeyUp(NorthEast) end,
-      press = function() modules.game_walk.walkKeyPress(NorthEast) end },
-    { "Movement", "Go North-West", "GoNorthWest", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(NorthWest) end,
-      up = function() modules.game_walk.walkKeyUp(NorthWest) end,
-      press = function() modules.game_walk.walkKeyPress(NorthWest) end },
-    { "Movement", "Go South-East", "GoSouthEast", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(SouthEast) end,
-      up = function() modules.game_walk.walkKeyUp(SouthEast) end,
-      press = function() modules.game_walk.walkKeyPress(SouthEast) end },
-    { "Movement", "Go South-West", "GoSouthWest", dontBindChatoff = true,
-      down = function() modules.game_walk.walkKeyDown(SouthWest) end,
-      up = function() modules.game_walk.walkKeyUp(SouthWest) end,
-      press = function() modules.game_walk.walkKeyPress(SouthWest) end },
-
-    -- PvP Mode ----------------------------------------------------------------
-    -- o setPVPMode ja' se cala sozinho quando o servidor nao tem GamePVPMode
-    { "PvP Mode", "Set to Dove", "SetPvPModeDove",
-      down = function() g_game.setPVPMode(PVPWhiteDove) end },
-    { "PvP Mode", "Set to White Hand", "SetPvPModeWhiteHand",
-      down = function() g_game.setPVPMode(PVPWhiteHand) end },
-    { "PvP Mode", "Set to Yellow Hand", "SetPvPModeYellowHand",
-      down = function() g_game.setPVPMode(PVPYellowHand) end },
-    { "PvP Mode", "Set to Red Fist", "SetPvPModeRedFist",
-      down = function() g_game.setPVPMode(PVPRedFist) end },
-
-    -- Sound -----------------------------------------------------------------
-    { "Sound", "Mute/unmute", "ToggleSound",
-      down = function()
-          local enabled = modules.client_options.getOption("enableAudio")
-          modules.client_options.setOption("enableAudio", not enabled)
-      end },
-
-    -- UI --------------------------------------------------------------------
-    -- uma tecla so' para as duas opcoes, como no oficial: quem manda e' o estado
-    -- da primeira (nomes), e as barras seguem junto
-    { "UI", "Show/hide Creature Names and Bars", "ToggleCreatureHudsVisible",
-      down = function()
-          local options = modules.client_options
-          local show = not options.getOption("displayNames")
-          options.setOption("displayNames", show)
-          options.setOption("displayHealth", show)
-      end },
-    -- o nosso separa FPS e ping em duas opcoes; a acao deles e' uma so'
-    { "UI", "Show/hide FPS / Lag indicator", "ToggleFPSLagIndicator",
-      down = function()
-          local options = modules.client_options
-          local show = not options.getOption("showFps")
-          options.setOption("showFps", show)
-          options.setOption("showPing", show)
-      end },
-    { "UI", "Toggle Fullscreen", "ToggleFullscreen", ignoreFocus = true,
-      down = function()
-          local fullscreen = not g_window.isFullscreen()
-          g_window.setBorderless(false)
-          g_window.setFullscreen(fullscreen)
-      end },
-    { "UI", "Toggle Top Menu", "ToggleTopMenu" },
-    { "UI", "Clear All Texts", "ClearAllTexts" },
-
-    -- Windows ---------------------------------------------------------------
-    { "Windows", "Show/hide battle list", "ToggleBattlelist" },
-    { "Windows", "Show/hide VIP list", "ToggleVipWidget" },
-    { "Windows", "Show/hide skills window", "ToggleSkillsWidget" },
-    { "Windows", "Show/hide spell list", "ToggleSpellListWidget" },
-    { "Windows", "Show/hide quest tracker", "ToggleQuestTrackerWidget",
-      down = function() modules.game_questlog.toggleQuestTracker() end },
-    { "Windows", "Show/hide prey window", "TogglePreyWidget",
-      down = function() modules.game_prey:toggleTracker() end },
-    { "Windows", "Open secondary battle list", "OpenSecondaryBattleList",
-      down = function() modules.game_battle:addBattleWindow() end },
-    { "Windows", "Show/hide imbuement tracker", "ImbuementTrackerWidget",
-      down = function() modules.game_imbuementtracker.toggle() end },
-    { "Windows", "Show/hide XP analyser", "ToggleXPAnalyserWidget",
-      down = function() modules.game_analyser.toggleAnalysers("xpButton") end },
-    { "Windows", "Show/hide hunting analyser", "ToggleHuntingSessionAnalyserWidget",
-      down = function() modules.game_analyser.toggleAnalysers("huntingButton") end },
-    { "Windows", "Show/hide loot analyser", "ToggleLootAnalyserWidget",
-      down = function() modules.game_analyser.toggleAnalysers("lootButton") end },
-    { "Windows", "Show/hide supply analyser", "ToggleSupplyAnalyserWidget",
-      down = function() modules.game_analyser.toggleAnalysers("supplyButton") end },
-    { "Windows", "Show/hide impact analyser", "ToggleImpactAnalyserWidget",
-      down = function() modules.game_analyser.toggleAnalysers("impactButton") end },
-    { "Windows", "Show/hide input analyser", "ToggleDamageInputAnalyserWidget",
-      down = toggleAnalyser("damageButton") },
-    { "Windows", "Show/hide drop tracker", "ToggleLootTrackerWidget",
-      down = toggleAnalyser("dropButton") },
-    { "Windows", "Show/hide party hunt analyser", "PartyHuntAnalyserWidget",
-      down = toggleAnalyser("partyButton") },
-    { "Windows", "Show/hide boss cooldowns", "ToggleBossCooldownsWidget",
-      down = toggleAnalyser("bossButton") },
-    { "Windows", "Show/hide analytics selector", "ToggleAnalyticsSelectorWidget",
-      down = function() modules.game_analyser.toggle() end },
-    -- os dois trackers do cyclopedia ja' chegam com callback proprio pelo
-    -- Keybind.new do modulo (o keybind_compat casa os nomes pelo ACTION_ALIAS)
-    { "Windows", "Show/hide bestiary tracker", "ToggleBestiaryTrackerWidget" },
-    { "Windows", "Show/hide bosstiary tracker", "ToggleBosstiaryTrackerWidget" },
-    -- battle list so' da party: o nosso game_battle nao filtra por party
-    { "Windows", "Show/hide party list", "TogglePartyBattlelist" },
-
-    -- Recorder Viewer ---------------------------------------------------------
-    -- sem engine de gravacao/replay no nosso client (as quatro so' guardam tecla)
-    { "Recorder Viewer", "Pause/Play", "PausePlayCamViewerSpeed" },
-    { "Recorder Viewer", "Increase speed", "IncreaseCamViewerSpeed" },
-    { "Recorder Viewer", "Decrease speed", "DecreaseCamViewerSpeed" },
-    { "Recorder Viewer", "Save Clip", "SaveClip" }
-}
-
---------------------------------------------------------------------------------
--- registro
---------------------------------------------------------------------------------
-
-local jsonIndex = {}
-
-local function indexEntry(category, action, entry)
-    if entry.jsonName then
-        jsonIndex[entry.jsonName] = { option = category, action = action, entry = entry }
-    end
+	return setmetatable(var_145_0, {
+		__index = arg_145_0
+	})
 end
 
--- cria (ou devolve) a entrada do catalogo; e' por aqui que o keybind_compat
--- registra acao de modulo que nao existe na lista do RubinOT
-function KeyBinds.registerAction(category, action, jsonName, opts)
-    opts = opts or {}
+function KeyBind.getKeyBindByHotkey(arg_146_0, arg_146_1)
+	if not var_0_0[arg_146_1] then
+		return false
+	end
 
-    KeyBinds.Hotkeys[category] = KeyBinds.Hotkeys[category] or {}
-
-    local entry = KeyBinds.Hotkeys[category][action]
-    if not entry then
-        entry = {
-            jsonName = jsonName,
-            firstKey = "",
-            secondKey = ""
-        }
-        KeyBinds.Hotkeys[category][action] = entry
-    end
-
-    if jsonName then
-        entry.jsonName = jsonName
-    end
-
-    if opts.bindKeyDown then entry.bindKeyDown = opts.bindKeyDown end
-    if opts.bindKeyUp then entry.bindKeyUp = opts.bindKeyUp end
-    if opts.bindKeyPress then entry.bindKeyPress = opts.bindKeyPress end
-    if opts.callbacks then entry.callbacks = opts.callbacks end
-    if opts.widget ~= nil then entry.widget = opts.widget end
-    if opts.dontBindChatoff ~= nil then entry.dontBindChatoff = opts.dontBindChatoff end
-    if opts.alone ~= nil then entry.alone = opts.alone end
-
-    indexEntry(category, action, entry)
-    return entry
+	return KeyBind:getKeyBind(var_0_0[arg_146_1].option, var_0_0[arg_146_1].action)
 end
 
-for _, def in ipairs(CATALOG) do
-    local category, action, jsonName = def[1], def[2], def[3]
-    KeyBinds.registerAction(category, action, jsonName, {
-        bindKeyDown = def.down and guarded(def.down, def.ignoreFocus) or nil,
-        bindKeyUp = def.up and guarded(def.up, def.ignoreFocus) or nil,
-        bindKeyPress = def.press and guarded(def.press, def.ignoreFocus) or nil,
-        dontBindChatoff = def.dontBindChatoff
-    })
+function KeyBind.getKeyBindBySecondHotkey(arg_147_0, arg_147_1)
+	for iter_147_0, iter_147_1 in pairs(KeyBinds.Hotkeys) do
+		for iter_147_2, iter_147_3 in pairs(iter_147_1) do
+			if iter_147_3.secondKey and iter_147_3.secondKey == arg_147_1 then
+				return KeyBind:getKeyBind(iter_147_0, iter_147_2)
+			end
+		end
+	end
+
+	return false
 end
 
-function KeyBinds.getOptionType(_, jsonName)
-    local found = jsonIndex[jsonName]
-    return found and found.option or nil
+function KeyBind.getbindKeyDown(arg_148_0)
+	return arg_148_0.bindKeyDown
 end
 
-function KeyBinds.getActionName(_, jsonName)
-    local found = jsonIndex[jsonName]
-    return found and found.action or nil
+function KeyBind.getFirstKey(arg_149_0)
+	return arg_149_0.firstKey
 end
 
-function KeyBinds.getBindFunction(_, jsonName)
-    local found = jsonIndex[jsonName]
-    return found and found.entry or nil
+function KeyBind.getSecondKey(arg_150_0)
+	return arg_150_0.secondKey
 end
 
-function KeyBinds.getEntry(category, action)
-    local categoryTable = KeyBinds.Hotkeys[category]
-    return categoryTable and categoryTable[action] or nil
+function KeyBind.setFirstKey(arg_151_0, arg_151_1)
+	if (arg_151_0.action == "Go North-East" or arg_151_0.action == "Go North-West" or arg_151_0.action == "Go South-East" or arg_151_0.action == "Go South-West") and arg_151_0.firstKey then
+		g_ui.removeDiagonalKey(getKeyCode(arg_151_0.firstKey))
+	end
+
+	if arg_151_0.called then
+		if arg_151_0.parent then
+			if arg_151_0.bindKeyDown and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+				g_keyboard.unbindKeyDown(arg_151_0.firstKey, arg_151_0.bindKeyDown, arg_151_0.parent)
+			end
+
+			if arg_151_0.bindKeyUp and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+				g_keyboard.unbindKeyUp(arg_151_0.firstKey, arg_151_0.bindKeyUp, arg_151_0.parent, true)
+			end
+
+			if arg_151_0.bindKeyPress and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+				g_keyboard.unbindKeyPress(arg_151_0.firstKey, arg_151_0.bindKeyPress, arg_151_0.parent)
+			end
+		elseif arg_151_0.bindKeyDown and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+			g_keyboard.unbindKeyDown(arg_151_0.firstKey, arg_151_0.bindKeyDown)
+		end
+	end
+
+	arg_151_0.firstKey = arg_151_1
+
+	if (arg_151_0.action == "Go North-East" or arg_151_0.action == "Go North-West" or arg_151_0.action == "Go South-East" or arg_151_0.action == "Go South-West") and arg_151_0.firstKey then
+		g_ui.addDiagonalKey(getKeyCode(arg_151_0.firstKey))
+	end
+
+	if arg_151_1 ~= "" then
+		var_0_0[arg_151_1] = {
+			option = arg_151_0.option,
+			action = arg_151_0.action
+		}
+	else
+		var_0_0[arg_151_1] = nil
+	end
+
+	KeyBinds.Hotkeys[arg_151_0.option][arg_151_0.action].firstKey = arg_151_1
+
+	local var_151_0 = m_settings.getGeneralHotkeyWidget(arg_151_0.option .. "." .. arg_151_0.action)
+
+	if var_151_0 and var_151_0.firstKey then
+		var_151_0.firstKey:setText(arg_151_1)
+	end
+
+	if not arg_151_0.called then
+		return
+	end
+
+	if not arg_151_0.parent then
+		if arg_151_0.bindKeyDown and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+			g_keyboard.bindKeyDown(arg_151_0.firstKey, arg_151_0.bindKeyDown)
+		end
+
+		if arg_151_0.bindKeyUp and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+			g_keyboard.bindKeyUp(arg_151_0.firstKey, arg_151_0.bindKeyUp)
+		end
+
+		if arg_151_0.bindKeyPress and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+			g_keyboard.bindKeyPress(arg_151_0.firstKey, arg_151_0.bindKeyPress)
+		end
+
+		return
+	end
+
+	if arg_151_0.bindKeyDown and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+		g_keyboard.bindKeyDown(arg_151_0.firstKey, arg_151_0.bindKeyDown, arg_151_0.parent, arg_151_0.repeatable)
+	end
+
+	if arg_151_0.bindKeyUp and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+		g_keyboard.bindKeyUp(arg_151_0.firstKey, arg_151_0.bindKeyUp, arg_151_0.parent, arg_151_0.repeatable)
+	end
+
+	if arg_151_0.bindKeyPress and arg_151_0.firstKey and arg_151_0.firstKey ~= "" then
+		g_keyboard.bindKeyPress(arg_151_0.firstKey, arg_151_0.bindKeyPress, arg_151_0.parent, arg_151_0.repeatable)
+	end
 end
 
-function KeyBinds.getJsonName(category, action)
-    local entry = KeyBinds.getEntry(category, action)
-    return entry and entry.jsonName or nil
+function KeyBind.setSecondKey(arg_152_0, arg_152_1)
+	if (arg_152_0.action == "Go North-East" or arg_152_0.action == "Go North-West" or arg_152_0.action == "Go South-East" or arg_152_0.action == "Go South-West") and arg_152_0.secondKey then
+		g_ui.removeDiagonalKey(getKeyCode(arg_152_0.secondKey))
+	end
+
+	if arg_152_0.called then
+		if arg_152_0.parent then
+			if arg_152_0.bindKeyDown and arg_152_0.secondKey ~= "" then
+				g_keyboard.unbindKeyDown(arg_152_0.secondKey, arg_152_0.bindKeyDown, arg_152_0.parent)
+			end
+
+			if arg_152_0.bindKeyUp and arg_152_0.secondKey ~= "" then
+				g_keyboard.unbindKeyUp(arg_152_0.secondKey, arg_152_0.bindKeyUp, arg_152_0.parent, true)
+			end
+
+			if arg_152_0.bindKeyPress and arg_152_0.secondKey ~= "" then
+				g_keyboard.unbindKeyPress(arg_152_0.secondKey, arg_152_0.bindKeyPress, arg_152_0.parent)
+			end
+		else
+			g_keyboard.unbindKeyDown(arg_152_0.secondKey, arg_152_0.bindKeyDown)
+		end
+	end
+
+	arg_152_0.secondKey = arg_152_1
+
+	if (arg_152_0.action == "Go North-East" or arg_152_0.action == "Go North-West" or arg_152_0.action == "Go South-East" or arg_152_0.action == "Go South-West") and arg_152_0.secondKey then
+		g_ui.addDiagonalKey(getKeyCode(arg_152_0.secondKey))
+	end
+
+	if arg_152_1 ~= "" then
+		var_0_0[arg_152_1] = {
+			option = arg_152_0.option,
+			action = arg_152_0.action
+		}
+	else
+		var_0_0[arg_152_1] = nil
+	end
+
+	KeyBinds.Hotkeys[arg_152_0.option][arg_152_0.action].secondKey = arg_152_1
+
+	if not arg_152_0.called then
+		return
+	end
+
+	if not arg_152_0.parent then
+		if arg_152_0.bindKeyDown and arg_152_0.secondKey ~= "" then
+			g_keyboard.bindKeyDown(arg_152_0.secondKey, arg_152_0.bindKeyDown)
+		end
+
+		if arg_152_0.bindKeyUp and arg_152_0.secondKey ~= "" then
+			g_keyboard.bindKeyUp(arg_152_0.secondKey, arg_152_0.bindKeyUp)
+		end
+
+		if arg_152_0.bindKeyPress and arg_152_0.secondKey ~= "" then
+			g_keyboard.bindKeyPress(arg_152_0.secondKey, arg_152_0.bindKeyPress)
+		end
+
+		return
+	end
+
+	if arg_152_0.bindKeyDown and arg_152_0.secondKey ~= "" then
+		g_keyboard.bindKeyDown(arg_152_0.secondKey, arg_152_0.bindKeyDown, arg_152_0.parent, arg_152_0.repeatable)
+	end
+
+	if arg_152_0.bindKeyUp and arg_152_0.secondKey ~= "" then
+		g_keyboard.bindKeyUp(arg_152_0.secondKey, arg_152_0.bindKeyUp, arg_152_0.parent, arg_152_0.repeatable)
+	end
+
+	if arg_152_0.bindKeyPress and arg_152_0.secondKey ~= "" then
+		g_keyboard.bindKeyPress(arg_152_0.secondKey, arg_152_0.bindKeyPress, arg_152_0.parent, arg_152_0.repeatable)
+	end
 end
 
---------------------------------------------------------------------------------
--- ligar / desligar teclas
---------------------------------------------------------------------------------
+function KeyBind.active(arg_153_0, arg_153_1, arg_153_2)
+	if arg_153_0.firstKey == "" then
+		return
+	end
 
--- quem tem callbacks (registrados por modulo nosso) manda; senao valem os
--- bindKeyDown/Up/Press do catalogo
-local function eachBinding(entry, fn)
-    if entry.callbacks then
-        for _, callback in ipairs(entry.callbacks) do
-            fn(callback.type, callback.callback, callback.alone)
-        end
-        return
-    end
+	if arg_153_1 then
+		arg_153_0.parent = arg_153_1
+	end
 
-    if entry.bindKeyDown then fn(KEY_DOWN, entry.bindKeyDown, entry.alone) end
-    if entry.bindKeyUp then fn(KEY_UP, entry.bindKeyUp, entry.alone) end
-    if entry.bindKeyPress then fn(KEY_PRESS, entry.bindKeyPress, entry.alone) end
+	if arg_153_2 then
+		arg_153_0.repeatable = arg_153_2
+	end
+
+	if arg_153_0.action == "Go North-East" or arg_153_0.action == "Go North-West" or arg_153_0.action == "Go South-East" or arg_153_0.action == "Go South-West" then
+		if arg_153_0.firstKey then
+			g_ui.addDiagonalKey(getKeyCode(arg_153_0.firstKey))
+		end
+
+		if arg_153_0.secondKey then
+			g_ui.addDiagonalKey(getKeyCode(arg_153_0.secondKey))
+		end
+	end
+
+	arg_153_0.called = true
+
+	if not arg_153_0.parent then
+		if arg_153_0.bindKeyDown then
+			g_keyboard.bindKeyDown(arg_153_0.firstKey, arg_153_0.bindKeyDown)
+
+			if arg_153_0.secondKey then
+				g_keyboard.bindKeyDown(arg_153_0.secondKey, arg_153_0.bindKeyDown)
+			end
+		end
+
+		if arg_153_0.bindKeyUp then
+			g_keyboard.bindKeyUp(arg_153_0.firstKey, arg_153_0.bindKeyUp)
+
+			if arg_153_0.secondKey then
+				g_keyboard.bindKeyUp(arg_153_0.secondKey, arg_153_0.bindKeyUp)
+			end
+		end
+
+		if arg_153_0.bindKeyPress then
+			g_keyboard.bindKeyPress(arg_153_0.firstKey, arg_153_0.bindKeyPress)
+
+			if arg_153_0.secondKey then
+				g_keyboard.bindKeyPress(arg_153_0.secondKey, arg_153_0.bindKeyPress)
+			end
+		end
+
+		return
+	end
+
+	if arg_153_0.bindKeyDown then
+		g_keyboard.bindKeyDown(arg_153_0.firstKey, arg_153_0.bindKeyDown, arg_153_0.parent, arg_153_0.repeatable)
+
+		if arg_153_0.secondKey then
+			g_keyboard.bindKeyDown(arg_153_0.secondKey, arg_153_0.bindKeyDown, arg_153_0.parent, arg_153_0.repeatable)
+		end
+	end
+
+	if arg_153_0.bindKeyUp then
+		g_keyboard.bindKeyUp(arg_153_0.firstKey, arg_153_0.bindKeyUp, arg_153_0.parent, arg_153_0.repeatable)
+
+		if arg_153_0.secondKey then
+			g_keyboard.bindKeyUp(arg_153_0.secondKey, arg_153_0.bindKeyUp, arg_153_0.parent, arg_153_0.repeatable)
+		end
+	end
+
+	if arg_153_0.bindKeyPress then
+		g_keyboard.bindKeyPress(arg_153_0.firstKey, arg_153_0.bindKeyPress, arg_153_0.parent, arg_153_0.repeatable)
+
+		if arg_153_0.secondKey then
+			g_keyboard.bindKeyPress(arg_153_0.secondKey, arg_153_0.bindKeyPress, arg_153_0.parent, arg_153_0.repeatable)
+		end
+	end
 end
 
-local function bindKey(entry, key)
-    if not key or key == "" then
-        return
-    end
+function KeyBind.deactive(arg_154_0)
+	if arg_154_0.firstKey == "" then
+		return
+	end
 
-    eachBinding(entry, function(kind, callback, alone)
-        if kind == KEY_UP then
-            g_keyboard.bindKeyUp(key, callback, entry.widget, alone)
-        elseif kind == KEY_PRESS then
-            g_keyboard.bindKeyPress(key, callback, entry.widget)
-        else
-            g_keyboard.bindKeyDown(key, callback, entry.widget, alone)
-        end
-    end)
+	if arg_154_0.action == "Go North-East" or arg_154_0.action == "Go North-West" or arg_154_0.action == "Go South-East" or arg_154_0.action == "Go South-West" then
+		if arg_154_0.firstKey then
+			g_ui.removeDiagonalKey(getKeyCode(arg_154_0.firstKey))
+		end
+
+		if arg_154_0.secondKey then
+			g_ui.removeDiagonalKey(getKeyCode(arg_154_0.secondKey))
+		end
+	end
+
+	arg_154_0.called = false
+
+	if arg_154_0.parent then
+		g_keyboard.unbindKeyDown(arg_154_0.firstKey, arg_154_0.bindKeyDown, arg_154_0.parent, arg_154_0.repeatable)
+
+		if arg_154_0.secondKey then
+			g_keyboard.unbindKeyDown(arg_154_0.secondKey, arg_154_0.bindKeyDown, arg_154_0.parent, arg_154_0.repeatable)
+		end
+
+		if arg_154_0.bindKeyUp then
+			g_keyboard.unbindKeyUp(arg_154_0.firstKey, arg_154_0.bindKeyUp, arg_154_0.parent, arg_154_0.repeatable)
+
+			if arg_154_0.secondKey then
+				g_keyboard.unbindKeyUp(arg_154_0.secondKey, arg_154_0.bindKeyUp, arg_154_0.parent, arg_154_0.repeatable)
+			end
+		end
+
+		if arg_154_0.bindKeyPress then
+			g_keyboard.unbindKeyPress(arg_154_0.firstKey, arg_154_0.bindKeyPress, arg_154_0.parent, arg_154_0.repeatable)
+
+			if arg_154_0.secondKey then
+				g_keyboard.unbindKeyPress(arg_154_0.secondKey, arg_154_0.bindKeyPress, arg_154_0.parent, arg_154_0.repeatable)
+			end
+		end
+
+		return
+	end
+
+	g_keyboard.unbindKeyDown(arg_154_0.firstKey, arg_154_0.bindKeyDown)
+
+	if arg_154_0.secondKey then
+		g_keyboard.unbindKeyDown(arg_154_0.secondKey, arg_154_0.bindKeyDown)
+	end
 end
 
-local function unbindKey(entry, key)
-    if not key or key == "" then
-        return
-    end
-
-    eachBinding(entry, function(kind, callback, _)
-        if kind == KEY_UP then
-            g_keyboard.unbindKeyUp(key, callback, entry.widget)
-        elseif kind == KEY_PRESS then
-            g_keyboard.unbindKeyPress(key, callback, entry.widget)
-        else
-            g_keyboard.unbindKeyDown(key, callback, entry.widget)
-        end
-    end)
+function KeyBinds.hotkeyIsUsed(arg_155_0, arg_155_1)
+	return var_0_0[arg_155_1] ~= nil
 end
 
-KeyBinds.bindKey = bindKey
-KeyBinds.unbindKey = unbindKey
+function KeyBinds.isUsedHotkey(arg_156_0, arg_156_1)
+	if KeyBinds:hotkeyIsUsed(arg_156_1) then
+		return true
+	end
 
-function KeyBinds.reset()
-    for _, categoryTable in pairs(KeyBinds.Hotkeys) do
-        for _, entry in pairs(categoryTable) do
-            if entry.bound then
-                unbindKey(entry, entry.firstKey)
-                unbindKey(entry, entry.secondKey)
-                entry.bound = false
-            end
-            entry.firstKey = ""
-            entry.secondKey = ""
-        end
-    end
+	if modules.game_actionbar.isHotkeyUsed(arg_156_1) then
+		return true
+	end
 
-    keysInUse = {}
+	if m_settings.hotkeyIsUsed(arg_156_1) then
+		return true
+	end
+
+	return false
 end
 
--- le o hotkey set do perfil e religa tudo: e' o unico caminho que aplica teclas
--- (troca de perfil, troca de chat mode, cancelar a janela de opcoes)
-function KeyBinds.setupAndReset(_, setName, chatKey)
-    KeyBinds.reset()
-
-    setName = setName or Options.currentHotkeySetName
-    chatKey = chatKey or Options.getCurrentChatKey()
-
-    local entries = Options.getHotkeyEntries(chatKey, setName)
-    if not entries then
-        return
-    end
-
-    for _, data in ipairs(entries) do
-        local setting = data["actionsetting"]
-        local jsonName = setting and setting["action"]
-        local keysequence = Options.translateKeySequence(data["keysequence"])
-
-        if jsonName and keysequence and keysequence ~= "" then
-            local found = jsonIndex[jsonName]
-            if found then
-                local entry = found.entry
-
-                if data.secondary == true then
-                    entry.secondKey = keysequence
-                else
-                    entry.firstKey = keysequence
-                end
-
-                keysInUse[keysequence] = { option = found.option, action = found.action }
-
-                local skip = entry.dontBindChatoff and chatKey == "chatOff"
-                if not skip then
-                    bindKey(entry, keysequence)
-                    entry.bound = true
-                end
-            end
-        end
-    end
+function KeyBinds.getHotkeyByName(arg_157_0, arg_157_1)
+	for iter_157_0, iter_157_1 in pairs(KeyBinds.Hotkeys) do
+		for iter_157_2, iter_157_3 in pairs(iter_157_1) do
+			if iter_157_3.jsonName and iter_157_3.jsonName == arg_157_1 then
+				return iter_157_3.firstKey
+			end
+		end
+	end
 end
 
-function KeyBinds.setup(self)
-    return KeyBinds.setupAndReset(self)
-end
+function KeyBinds.removeHotkey(arg_158_0, arg_158_1)
+	if KeyBinds:hotkeyIsUsed(text) then
+		local var_158_0 = KeyBind:getKeyBindByHotkey(arg_158_1)
 
-function KeyBinds.offline()
-    -- os binds vivem no gameRootPanel; nada a fazer ao sair do jogo
-end
-
-function KeyBinds.hotkeyIsUsed(_, keysequence)
-    return keysInUse[keysequence] ~= nil
-end
-
-function KeyBinds.isUsedHotkey(self, keysequence)
-    if KeyBinds.hotkeyIsUsed(self, keysequence) then
-        return true
-    end
-
-    if modules.game_actionbar and modules.game_actionbar.isHotkeyUsed then
-        if modules.game_actionbar.isHotkeyUsed(keysequence) then
-            return true
-        end
-    end
-
-    return false
-end
-
-function KeyBinds.getHotkeyByName(_, jsonName)
-    local found = jsonIndex[jsonName]
-    return found and found.entry.firstKey or nil
-end
-
-function KeyBinds.removeHotkey(_, keysequence)
-    local used = keysInUse[keysequence]
-    if not used then
-        return
-    end
-
-    local bind = KeyBind:getKeyBind(used.option, used.action)
-    if bind then
-        if bind.firstKey == keysequence then
-            bind:setFirstKey("")
-        end
-        if bind.secondKey == keysequence then
-            bind:setSecondKey("")
-        end
-    end
-end
-
-function KeyBinds.getKeysInUse()
-    return keysInUse
-end
-
---------------------------------------------------------------------------------
--- KeyBind: a entrada vista como objeto (e' o que a janela de opcoes manipula)
---------------------------------------------------------------------------------
-
-function KeyBind.getKeyBind(_, category, action)
-    local entry = KeyBinds.getEntry(category, action)
-    if not entry then
-        return false
-    end
-
-    entry.option = category
-    entry.action = action
-
-    return setmetatable(entry, { __index = KeyBind })
-end
-
-function KeyBind.getKeyBindByHotkey(_, keysequence)
-    local used = keysInUse[keysequence]
-    if not used then
-        return false
-    end
-
-    return KeyBind:getKeyBind(used.option, used.action)
-end
-
-function KeyBind.getKeyBindBySecondHotkey(_, keysequence)
-    for category, categoryTable in pairs(KeyBinds.Hotkeys) do
-        for action, entry in pairs(categoryTable) do
-            if entry.secondKey and entry.secondKey == keysequence then
-                return KeyBind:getKeyBind(category, action)
-            end
-        end
-    end
-
-    return false
-end
-
-function KeyBind.getbindKeyDown(self)
-    return self.bindKeyDown
-end
-
-function KeyBind.getFirstKey(self)
-    return self.firstKey
-end
-
-function KeyBind.getSecondKey(self)
-    return self.secondKey
-end
-
-local function replaceKey(self, field, keysequence)
-    keysequence = keysequence or ""
-
-    local oldKey = self[field]
-    if oldKey and oldKey ~= "" then
-        if self.bound then
-            unbindKey(self, oldKey)
-        end
-        if keysInUse[oldKey] and keysInUse[oldKey].action == self.action then
-            keysInUse[oldKey] = nil
-        end
-    end
-
-    self[field] = keysequence
-
-    if keysequence ~= "" then
-        keysInUse[keysequence] = { option = self.option, action = self.action }
-        if self.bound then
-            bindKey(self, keysequence)
-        end
-    end
-
-    -- grava no perfil atual (chave primaria e secundaria sao entradas distintas)
-    if self.jsonName then
-        Options.updateGeneralHotkey(nil, self.jsonName, keysequence, field == "secondKey")
-    end
-end
-
-function KeyBind.setFirstKey(self, keysequence)
-    replaceKey(self, "firstKey", keysequence)
-end
-
-function KeyBind.setSecondKey(self, keysequence)
-    replaceKey(self, "secondKey", keysequence)
-end
-
-function KeyBind.active(self, widget, repeatable)
-    if widget then
-        self.widget = widget
-    end
-
-    if repeatable ~= nil then
-        self.repeatable = repeatable
-    end
-
-    if self.bound then
-        return
-    end
-
-    self.bound = true
-    bindKey(self, self.firstKey)
-    bindKey(self, self.secondKey)
-end
-
-function KeyBind.deactive(self)
-    if not self.bound then
-        return
-    end
-
-    self.bound = false
-    unbindKey(self, self.firstKey)
-    unbindKey(self, self.secondKey)
-end
-
-function KeyBind.isDiagonal(self)
-    return DIAGONAL_ACTIONS[self.action] == true
+		if var_158_0 then
+			var_158_0:setFirstKey("")
+			var_158_0:setSecondKey("")
+		end
+	end
 end

@@ -1,50 +1,17 @@
-Bit = {}
+﻿Bit = {}
 
-function Bit.bit(p)
-    return 2 ^ (p - 1)
+function Bit.bit(arg_1_0)
+	return 2^arg_1_0
 end
 
-function Bit.hasBit(x, p)
-    return x % (p + p) >= p
+function Bit.hasBit(arg_2_0, arg_2_1)
+	return arg_2_1 <= arg_2_0 % (arg_2_1 + arg_2_1)
 end
 
-function Bit.setbit(x, p)
-    return Bit.hasBit(x, p) and x or x + p
+function Bit.setbit(arg_3_0, arg_3_1)
+	return Bit.hasBit(arg_3_0, arg_3_1) and arg_3_0 or arg_3_0 + arg_3_1
 end
 
-function Bit.clearbit(x, p)
-    return Bit.hasBit(x, p) and x - p or x
-end
-
-function Bit.bxor(a, b)
-    local result = 0
-    local bitVal = 1
-    while a > 0 and b > 0 do
-        local aMod = a % 2
-        local bMod = b % 2
-        if aMod ~= bMod then
-            result = result + bitVal
-        end
-        a = math.floor(a * 0.5)
-        b = math.floor(b * 0.5)
-        bitVal = bitVal * 2
-    end
-    result = result + (a + b) * bitVal
-    return result
-end
-
-function Bit.band(a, b)
-    local result = 0
-    local bitVal = 1
-    while a > 0 and b > 0 do
-        local aMod = a % 2
-        local bMod = b % 2
-        if aMod == 1 and bMod == 1 then
-            result = result + bitVal
-        end
-        a = math.floor(a * 0.5)
-        b = math.floor(b * 0.5)
-        bitVal = bitVal * 2
-    end
-    return result
+function Bit.clearbit(arg_4_0, arg_4_1)
+	return Bit.hasBit(arg_4_0, arg_4_1) and arg_4_0 - arg_4_1 or arg_4_0
 end

@@ -1,719 +1,891 @@
--- @docclass
-UIMoveableTabBar = extends(UIWidget, 'UIMoveableTabBar')
+﻿UIMoveableTabBar = extends(UIWidget, "UIMoveableTabBar")
 
--- private functions
-local function onTabClick(tab)
-    tab.tabBar:selectTab(tab)
+local function var_0_0(arg_1_0)
+	arg_1_0.tabBar:selectTab(arg_1_0)
 end
 
-local function updateMargins(tabBar)
-    if #tabBar.tabs == 0 then
-        return
-    end
+local function var_0_1(arg_2_0)
+	if #arg_2_0.tabs == 0 then
+		return
+	end
 
-    local currentMargin = 0
-    for i = 1, #tabBar.tabs do
-        tabBar.tabs[i]:setMarginLeft(currentMargin)
-        currentMargin = currentMargin + tabBar.tabSpacing + tabBar.tabs[i]:getWidth()
-    end
+	local var_2_0 = 0
+
+	for iter_2_0 = 1, #arg_2_0.tabs do
+		arg_2_0.tabs[iter_2_0]:setMarginLeft(var_2_0)
+
+		var_2_0 = var_2_0 + arg_2_0.tabSpacing + arg_2_0.tabs[iter_2_0]:getWidth()
+	end
 end
 
-local function updateNavigation(tabBar)
-    if tabBar.prevNavigation then
-        if tabBar.prevNavigation.dynamicNavigation ~= nil and tabBar.prevNavigation.dynamicNavigation > 0 then
-            local fitsOnBar = math.floor(tabBar:getWidth() / tabBar.prevNavigation.dynamicNavigation)
-            if #tabBar.tabs >= fitsOnBar and (#tabBar.preTabs > 0 or table.find(tabBar.tabs, tabBar.currentTab) ~= 1) then
-                tabBar.prevNavigation:enable()
-            else
-                tabBar.prevNavigation:disable()
-            end
-        else
-            if #tabBar.preTabs > 0 or table.find(tabBar.tabs, tabBar.currentTab) ~= 1 then
-                tabBar.prevNavigation:enable()
-            else
-                tabBar.prevNavigation:disable()
-            end
-        end
-    end
+local function var_0_2(arg_3_0)
+	if arg_3_0.prevNavigation then
+		local var_3_0 = 0
 
-    if tabBar.nextNavigation then
-        if tabBar.nextNavigation.dynamicNavigation ~= nil and tabBar.nextNavigation.dynamicNavigation > 0 then
-            local fitsOnBar = math.floor(tabBar:getWidth() / tabBar.nextNavigation.dynamicNavigation)
-            if #tabBar.tabs >= fitsOnBar and
-                (#tabBar.postTabs > 0 or table.find(tabBar.tabs, tabBar.currentTab) ~= #tabBar.tabs) then
-                tabBar.nextNavigation:enable()
-            else
-                tabBar.nextNavigation:disable()
-            end
-        else
-            if #tabBar.postTabs > 0 or table.find(tabBar.tabs, tabBar.currentTab) ~= #tabBar.tabs then
-                tabBar.nextNavigation:enable()
-            else
-                tabBar.nextNavigation:disable()
-            end
-        end
-    end
+		for iter_3_0, iter_3_1 in pairs(arg_3_0.preTabs) do
+			if not iter_3_1:isVisible() then
+				var_3_0 = var_3_0 + 1
+			end
+		end
+
+		arg_3_0.prevNavigation:setVisible(var_3_0 > 0)
+	end
+
+	if arg_3_0.nextNavigation then
+		local var_3_1 = 0
+
+		for iter_3_2, iter_3_3 in pairs(arg_3_0.postTabs) do
+			if not iter_3_3:isVisible() then
+				var_3_1 = var_3_1 + 1
+			end
+		end
+
+		arg_3_0.nextNavigation:setVisible(var_3_1 > 0)
+	end
 end
 
-local function updateIndexes(tabBar, tab, xoff)
-    local tabs = tabBar.tabs
-    local currentMargin = 0
-    local prevIndex = table.find(tabs, tab)
-    local newIndex = prevIndex
-    local xmid = xoff + tab:getWidth() / 2
-    for i = 1, #tabs do
-        local nextTab = tabs[i]
-        if xmid >= currentMargin + nextTab:getWidth() / 2 then
-            newIndex = table.find(tabs, nextTab)
-        end
-        currentMargin = currentMargin + tabBar.tabSpacing * (i - 1) + tabBar.tabs[i]:getWidth()
-    end
-    if newIndex ~= prevIndex then
-        table.remove(tabs, table.find(tabs, tab))
-        table.insert(tabs, newIndex, tab)
-    end
-    updateNavigation(tabBar)
+local function var_0_3(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
+	local var_4_0 = arg_4_0.tabs
+	local var_4_1 = table.find(var_4_0, arg_4_1)
+	local var_4_2 = var_4_1
+	local var_4_3 = arg_4_2 + arg_4_1:getWidth() / 2
+	local var_4_4 = 0
+
+	for iter_4_0 = 1, #var_4_0 do
+		local var_4_5 = var_4_0[iter_4_0]
+
+		if var_4_5 ~= arg_4_1 then
+			local var_4_6 = 0
+
+			if arg_4_3 < 0 then
+				var_4_6 = var_4_4 + var_4_5:getWidth() / 1
+			else
+				var_4_6 = var_4_4 + var_4_5:getWidth() / 2
+			end
+
+			if arg_4_3 > 0 and var_4_1 < iter_4_0 and var_4_6 <= var_4_3 then
+				var_4_2 = iter_4_0
+			elseif arg_4_3 < 0 and iter_4_0 < var_4_1 and var_4_3 <= var_4_6 then
+				var_4_2 = iter_4_0
+
+				break
+			end
+		end
+
+		var_4_4 = var_4_4 + arg_4_0.tabSpacing * (iter_4_0 - 1) + var_4_5:getWidth()
+	end
+
+	if var_4_2 ~= var_4_1 then
+		table.remove(var_4_0, var_4_1)
+		table.insert(var_4_0, var_4_2, arg_4_1)
+
+		if arg_4_0.onIndexChange then
+			arg_4_0.onIndexChange(var_4_1, var_4_2)
+		end
+	end
+
+	var_0_2(arg_4_0)
 end
 
-local function getMaxMargin(tabBar, tab)
-    if #tabBar.tabs == 0 then
-        return 0
-    end
+local function var_0_4(arg_5_0, arg_5_1)
+	if #arg_5_0.tabs == 0 then
+		return 0
+	end
 
-    local maxMargin = 0
-    for i = 1, #tabBar.tabs do
-        if tabBar.tabs[i] ~= tab then
-            maxMargin = maxMargin + tabBar.tabs[i]:getWidth()
-        end
-    end
-    return maxMargin + tabBar.tabSpacing * (#tabBar.tabs - 1)
+	local var_5_0 = 0
+
+	for iter_5_0 = 1, #arg_5_0.tabs do
+		if arg_5_0.tabs[iter_5_0] ~= arg_5_1 then
+			var_5_0 = var_5_0 + arg_5_0.tabs[iter_5_0]:getWidth()
+		end
+	end
+
+	local var_5_1 = 0
+
+	if arg_5_0.tabToDrag then
+		var_5_1 = 185
+	end
+
+	return var_5_0 + arg_5_0.tabSpacing * (#arg_5_0.tabs - 1) + var_5_1
 end
 
-local function updateTabs(tabBar)
-    if #tabBar.postTabs > 0 then
-        local i = 1
-        while i <= #tabBar.postTabs do
-            local tab = tabBar.postTabs[i]
-            if getMaxMargin(tabBar) + tab:getWidth() > tabBar:getWidth() then
-                break
-            end
-
-            table.remove(tabBar.postTabs, i)
-            table.insert(tabBar.tabs, tab)
-            tab:setVisible(true)
-        end
-    end
-    if #tabBar.preTabs > 0 then
-        for i = #tabBar.preTabs, 1, -1 do
-            local tab = tabBar.preTabs[i]
-            if getMaxMargin(tabBar) + tab:getWidth() > tabBar:getWidth() then
-                break
-            end
-
-            table.remove(tabBar.preTabs, i)
-            table.insert(tabBar.tabs, 1, tab)
-            tab:setVisible(true)
-        end
-    end
-    updateNavigation(tabBar)
-    updateMargins(tabBar)
-
-    if not tabBar.currentTab and #tabBar.tabs > 0 then
-        tabBar:selectTab(tabBar.tabs[1])
-    end
+local function var_0_5(arg_6_0, arg_6_1)
+	return arg_6_0:getSize().width
 end
 
-local function hideTabs(tabBar, fromBack, toArray, width)
-    while #tabBar.tabs > 0 and getMaxMargin(tabBar) + width > tabBar:getWidth() do
-        local index = fromBack and #tabBar.tabs or 1
-        local tab = tabBar.tabs[index]
-        table.remove(tabBar.tabs, index)
-        if fromBack then
-            table.insert(toArray, 1, tab)
-        else
-            table.insert(toArray, tab)
-        end
-        if tabBar.currentTab == tab then
-            if #tabBar.tabs > 0 then
-                tabBar:selectTab(tabBar.tabs[#tabBar.tabs])
-            else
-                tabBar.currentTab:setChecked(false)
-                tabBar.currentTab = nil
-            end
-        end
-        tab:setVisible(false)
-    end
+local function var_0_6(arg_7_0)
+	if #arg_7_0.postTabs > 0 then
+		local var_7_0 = 1
+
+		while var_7_0 <= #arg_7_0.postTabs do
+			local var_7_1 = arg_7_0.postTabs[var_7_0]
+
+			if var_0_4(arg_7_0) + var_7_1:getWidth() > arg_7_0:getWidth() then
+				break
+			end
+
+			table.remove(arg_7_0.postTabs, var_7_0)
+			table.insert(arg_7_0.tabs, var_7_1)
+			var_7_1:setVisible(true)
+		end
+	end
+
+	if #arg_7_0.preTabs > 0 then
+		for iter_7_0 = #arg_7_0.preTabs, 1, -1 do
+			local var_7_2 = arg_7_0.preTabs[iter_7_0]
+
+			if var_0_4(arg_7_0) + var_7_2:getWidth() > arg_7_0:getWidth() then
+				break
+			end
+
+			table.remove(arg_7_0.preTabs, iter_7_0)
+			table.insert(arg_7_0.tabs, 1, var_7_2)
+			var_7_2:setVisible(true)
+		end
+	end
+
+	var_0_2(arg_7_0)
+	var_0_1(arg_7_0)
+
+	if not arg_7_0.currentTab and #arg_7_0.tabs > 0 then
+		arg_7_0:selectTab(arg_7_0.tabs[1])
+	end
 end
 
-local function showPreTab(tabBar)
-    if #tabBar.preTabs == 0 then
-        return nil
-    end
+local function var_0_7(arg_8_0, arg_8_1, arg_8_2, arg_8_3)
+	while #arg_8_0.tabs > 0 and var_0_4(arg_8_0) + arg_8_3 > arg_8_0:getWidth() do
+		local var_8_0 = arg_8_1 and #arg_8_0.tabs or 1
+		local var_8_1 = arg_8_0.tabs[var_8_0]
 
-    local tmpTab = tabBar.preTabs[#tabBar.preTabs]
-    hideTabs(tabBar, true, tabBar.postTabs, tmpTab:getWidth())
+		table.remove(arg_8_0.tabs, var_8_0)
 
-    table.remove(tabBar.preTabs, #tabBar.preTabs)
-    table.insert(tabBar.tabs, 1, tmpTab)
-    tmpTab:setVisible(true)
-    return tmpTab
+		if arg_8_1 then
+			table.insert(arg_8_2, 1, var_8_1)
+		else
+			table.insert(arg_8_2, var_8_1)
+		end
+
+		if arg_8_0.currentTab == var_8_1 then
+			if #arg_8_0.tabs > 0 then
+				arg_8_0:selectTab(arg_8_0.tabs[#arg_8_0.tabs])
+			else
+				arg_8_0.currentTab:setChecked(false)
+
+				arg_8_0.currentTab = nil
+			end
+		end
+
+		var_8_1:setVisible(false)
+	end
 end
 
-local function showPostTab(tabBar)
-    if #tabBar.postTabs == 0 then
-        return nil
-    end
+local function var_0_8(arg_9_0)
+	if #arg_9_0.preTabs == 0 then
+		return nil
+	end
 
-    local tmpTab = tabBar.postTabs[1]
-    hideTabs(tabBar, false, tabBar.preTabs, tmpTab:getWidth())
+	local var_9_0 = arg_9_0.preTabs[#arg_9_0.preTabs]
 
-    table.remove(tabBar.postTabs, 1)
-    table.insert(tabBar.tabs, tmpTab)
-    tmpTab:setVisible(true)
-    return tmpTab
+	var_0_7(arg_9_0, true, arg_9_0.postTabs, var_9_0:getWidth())
+	table.remove(arg_9_0.preTabs, #arg_9_0.preTabs)
+	table.insert(arg_9_0.tabs, 1, var_9_0)
+	var_9_0:setVisible(true)
+
+	return var_9_0
 end
 
-local function onTabMousePress(tab, mousePos, mouseButton)
-    if mouseButton == MouseRightButton then
-        if tab.menuCallback then
-            tab.menuCallback(tab, mousePos, mouseButton)
-        end
-        return true
-    end
+local function var_0_9(arg_10_0)
+	if #arg_10_0.postTabs == 0 then
+		return nil
+	end
+
+	local var_10_0 = arg_10_0.postTabs[1]
+
+	var_0_7(arg_10_0, false, arg_10_0.preTabs, var_10_0:getWidth())
+	table.remove(arg_10_0.postTabs, 1)
+	table.insert(arg_10_0.tabs, var_10_0)
+	var_10_0:setVisible(true)
+
+	return var_10_0
 end
 
-local function onTabDragEnter(tab, mousePos)
-    tab:raise()
-    tab.hotSpot = mousePos.x - tab:getMarginLeft()
-    tab.tabBar.selected = tab
-    return true
+local function var_0_10(arg_11_0, arg_11_1, arg_11_2)
+	if arg_11_2 == MouseRightButton then
+		if arg_11_0.menuCallback then
+			arg_11_0.menuCallback(arg_11_0, arg_11_1, arg_11_2)
+		end
+
+		return true
+	end
 end
 
-local function onTabDragLeave(tab)
-    updateMargins(tab.tabBar)
-    tab.tabBar.selected = nil
-    return true
+local function var_0_11(arg_12_0, arg_12_1)
+	if not focus then
+		arg_12_0.tabBar:selectTab(arg_12_0)
+	end
+
+	arg_12_0:raise()
+
+	arg_12_0.hotSpot = arg_12_1.x - arg_12_0:getMarginLeft()
+	arg_12_0.tabBar.selected = arg_12_0
+
+	return true
 end
 
-local function onTabDragMove(tab, mousePos, mouseMoved)
-    if tab == tab.tabBar.selected then
-        local xoff = mousePos.x - tab.hotSpot
-
-        -- update indexes
-        updateIndexes(tab.tabBar, tab, xoff)
-        updateIndexes(tab.tabBar, tab, xoff)
-
-        -- update margins
-        updateMargins(tab.tabBar)
-        xoff = math.max(xoff, 0)
-        local maxMargin = getMaxMargin(tab.tabBar, tab)
-        local parentLimit = tab.tabBar:getParent():getWidth() - tab:getWidth()
-        if parentLimit > maxMargin then
-            maxMargin = parentLimit
-        end
-        if tab.tabBar.dropTarget then
-            local dt = tab.tabBar.dropTarget
-            local hovered = dt:containsPoint(mousePos)
-            if hovered and not tab.tabBar.dropTargetHighlighted then
-                dt:setBorderColor('#FFFFFF')
-                dt:setBorderWidth(1)
-                tab.tabBar.dropTargetHighlighted = true
-            elseif not hovered and tab.tabBar.dropTargetHighlighted then
-                dt:setBorderColor('alpha')
-                dt:setBorderWidth(0)
-                tab.tabBar.dropTargetHighlighted = false
-            end
-            local dtLimit = dt:getX() - tab.tabBar:getX() + dt:getWidth()
-            if dtLimit > maxMargin then
-                maxMargin = dtLimit
-            end
-        end
-        xoff = math.min(xoff, maxMargin)
-        tab:setMarginLeft(xoff)
-    end
+local function var_0_12(arg_13_0, arg_13_1, arg_13_2)
+	signalcall(arg_13_0.onTabDrop, arg_13_0, arg_13_1, arg_13_2)
 end
 
-local function tabBlink(tab, step)
-    local step = step or 0
-    tab:setOn(not tab:isOn())
+local function var_0_13(arg_14_0)
+	var_0_1(arg_14_0.tabBar)
 
-    removeEvent(tab.blinkEvent)
-    if step < 4 then
-        tab.blinkEvent = scheduleEvent(function()
-            tabBlink(tab, step + 1)
-        end, 500)
-    else
-        tab:setOn(true)
-        tab.blinkEvent = nil
-    end
+	arg_14_0.tabBar.selected = nil
+
+	if arg_14_0.tabBar.tabDraggable then
+		local var_14_0 = g_ui.getRootWidget():recursiveGetChildrenByPos(g_window.getMousePosition())
+
+		for iter_14_0, iter_14_1 in pairs(var_14_0) do
+			if iter_14_1:getId() == arg_14_0.tabBar.tabToDrag then
+				var_0_12(arg_14_0.tabBar, arg_14_0, iter_14_1, g_window.getMousePosition())
+
+				return true
+			end
+		end
+	end
+
+	return true
 end
 
--- public functions
+local function var_0_14(arg_15_0, arg_15_1, arg_15_2)
+	if arg_15_0 == arg_15_0.tabBar.selected then
+		local var_15_0 = arg_15_1.x - arg_15_0.hotSpot
+
+		var_0_3(arg_15_0.tabBar, arg_15_0, var_15_0, arg_15_2.x)
+		var_0_1(arg_15_0.tabBar)
+
+		local var_15_1 = math.max(var_15_0, 0)
+
+		if arg_15_0.tabBar.tabDraggable then
+			var_15_1 = math.min(var_15_1, var_0_5(arg_15_0.tabBar, arg_15_0))
+		else
+			var_15_1 = math.min(var_15_1, var_0_4(arg_15_0.tabBar, arg_15_0))
+		end
+
+		arg_15_0:setMarginLeft(var_15_1)
+	end
+end
+
+local function var_0_15(arg_16_0, arg_16_1, arg_16_2)
+	if arg_16_2 then
+		arg_16_0:setOn(false)
+
+		arg_16_0.blinking = false
+
+		return false
+	end
+
+	local var_16_0 = arg_16_1 or 0
+
+	if not arg_16_0:setOn() then
+		arg_16_0:setColor("#f7f7f7")
+	end
+
+	removeEvent(arg_16_0.blinkEvent)
+
+	if var_16_0 < 1 then
+		arg_16_0.blinkEvent = scheduleEvent(function()
+			var_0_15(arg_16_0, var_16_0 + 1)
+		end, 1000)
+	else
+		arg_16_0:setOn(true)
+
+		arg_16_0.blinkEvent = nil
+	end
+end
+
 function UIMoveableTabBar.create()
-    local tabbar = UIMoveableTabBar.internalCreate()
-    tabbar:setFocusable(false)
-    tabbar.tabs = {}
-    tabbar.selected = nil -- dragged tab
-    tabbar.tabSpacing = 0
-    tabbar.tabsMoveable = false
-    tabbar.preTabs = {}
-    tabbar.postTabs = {}
-    tabbar.prevNavigation = nil
-    tabbar.nextNavigation = nil
-    tabbar.dropTarget = nil
-    tabbar.dropCallback = nil
-    tabbar.dropTargetHighlighted = false
-    tabbar.onGeometryChange = function()
-        hideTabs(tabbar, true, tabbar.postTabs, 0)
-        updateTabs(tabbar)
-    end
-    return tabbar
+	local var_18_0 = UIMoveableTabBar.internalCreate()
+
+	var_18_0:setFocusable(false)
+
+	var_18_0.tabs = {}
+	var_18_0.selected = nil
+	var_18_0.tabSpacing = 0
+	var_18_0.tabsMoveable = false
+	var_18_0.tabDraggable = false
+	var_18_0.tabToDrag = ""
+	var_18_0.preTabs = {}
+	var_18_0.postTabs = {}
+	var_18_0.prevNavigation = nil
+	var_18_0.nextNavigation = nil
+
+	var_18_0:insertLuaCall("onGeometryChange")
+	var_18_0:insertLuaCall("onDestroy")
+
+	function var_18_0.onGeometryChange()
+		var_0_7(var_18_0, true, var_18_0.postTabs, 0)
+		var_0_6(var_18_0)
+	end
+
+	return var_18_0
 end
 
-function UIMoveableTabBar:onDestroy()
-    if self.prevNavigation then
-        self.prevNavigation:disable()
-    end
+function UIMoveableTabBar.onDestroy(arg_20_0)
+	if arg_20_0.prevNavigation then
+		arg_20_0.prevNavigation:disable()
+	end
 
-    if self.nextNavigation then
-        self.nextNavigation:disable()
-    end
-    if self.dropTarget then
-        self.dropTarget.onDrop = nil
-    end
-    self.nextNavigation = nil
-    self.prevNavigation = nil
-    self.dropTarget = nil
-    self.dropCallback = nil
-    self.dropTargetHighlighted = false
+	if arg_20_0.nextNavigation then
+		arg_20_0.nextNavigation:disable()
+	end
+
+	arg_20_0.nextNavigation = nil
+	arg_20_0.prevNavigation = nil
 end
 
-function UIMoveableTabBar:setContentWidget(widget)
-    self.contentWidget = widget
-    if #self.tabs > 0 then
-        self.contentWidget:addChild(self.tabs[1].tabPanel)
-    end
+function UIMoveableTabBar.setContentWidget(arg_21_0, arg_21_1)
+	arg_21_0.contentWidget = arg_21_1
+
+	if #arg_21_0.tabs > 0 then
+		arg_21_0.contentWidget:addChild(arg_21_0.tabs[1].tabPanel)
+	end
 end
 
-function UIMoveableTabBar:setTabSpacing(tabSpacing)
-    self.tabSpacing = tabSpacing
-    updateMargins(self)
+function UIMoveableTabBar.setTabSpacing(arg_22_0, arg_22_1)
+	arg_22_0.tabSpacing = arg_22_1
+
+	var_0_1(arg_22_0)
 end
 
-function UIMoveableTabBar:addTab(text, panel, menuCallback)
-    if panel == nil then
-        panel = g_ui.createWidget(self:getStyleName() .. 'Panel')
-        panel:setId('tabPanel')
-    end
-
-    local tab = g_ui.createWidget(self:getStyleName() .. 'Button', self)
-    panel.isTab = true
-    tab.tabPanel = panel
-    tab.tabBar = self
-    tab:setId('tab')
-    tab:setDraggable(self.tabsMoveable)
-    tab:setText(text)
-    if text:len() > 13 then
-        tab:setWidth(tab:getTextSize().width + 10)
-    else
-        tab:setWidth(tab.tabWidth)
-    end
-    tab.menuCallback = menuCallback or nil
-    tab.onClick = onTabClick
-    tab.onMousePress = onTabMousePress
-    tab.onDragEnter = onTabDragEnter
-    tab.onDragLeave = onTabDragLeave
-    tab.onDragMove = onTabDragMove
-    tab.onDestroy = function()
-        if not tab.tabPanel:isDestroyed() then
-            tab.tabPanel:destroy()
-        end
-    end
-
-    if #self.tabs == 0 then
-        self:selectTab(tab)
-        tab:setMarginLeft(0)
-        table.insert(self.tabs, tab)
-    else
-        local newMargin = self.tabSpacing * #self.tabs
-        for i = 1, #self.tabs do
-            newMargin = newMargin + self.tabs[i]:getWidth()
-        end
-        tab:setMarginLeft(newMargin)
-
-        hideTabs(self, true, self.postTabs, tab:getWidth())
-        table.insert(self.tabs, tab)
-        if #self.tabs == 1 then
-            self:selectTab(tab)
-        end
-        updateMargins(self)
-    end
-
-    updateNavigation(self)
-    return tab
+function UIMoveableTabBar.updateNavigation(arg_23_0)
+	var_0_2(arg_23_0)
 end
 
--- Additional function to move the tab by lua
-function UIMoveableTabBar:moveTab(tab, units)
-    local index = table.find(self.tabs, tab)
-    if index == nil then
-        return
-    end
+function UIMoveableTabBar.addTab(arg_24_0, arg_24_1, arg_24_2, arg_24_3)
+	if arg_24_2 == nil then
+		arg_24_2 = g_ui.createWidget(arg_24_0:getStyleName() .. "Panel")
 
-    local focus = false
-    if self.currentTab == tab then
-        self:selectPrevTab()
-        focus = true
-    end
+		arg_24_2:setId("tabPanel")
+	end
 
-    table.remove(self.tabs, index)
+	local var_24_0 = g_ui.createWidget(arg_24_0:getStyleName() .. "Button", arg_24_0)
 
-    local newIndex = math.min(#self.tabs + 1, math.max(index + units, 1))
-    table.insert(self.tabs, newIndex, tab)
-    if focus then
-        self:selectTab(tab)
-    end
-    updateMargins(self)
-    return newIndex
+	arg_24_2.isTab = true
+	var_24_0.tabPanel = arg_24_2
+	var_24_0.tabBar = arg_24_0
+	var_24_0.name = arg_24_1
+
+	var_24_0:setId("tab")
+	var_24_0:setDraggable(arg_24_0.tabsMoveable)
+	var_24_0:setText(arg_24_1)
+
+	if arg_24_1:len() > 13 then
+		var_24_0:setWidth(var_24_0:getTextSize().width + 10)
+	else
+		var_24_0:setWidth(var_24_0.tabWidth)
+	end
+
+	var_24_0.menuCallback = arg_24_3 or nil
+	var_24_0.onClick = var_0_0
+	var_24_0.onMouseRelease = var_0_10
+	var_24_0.onDragEnter = var_0_11
+	var_24_0.onDragLeave = var_0_13
+	var_24_0.onDragMove = var_0_14
+
+	var_24_0:insertLuaCall("onDestroy")
+
+	function var_24_0.onDestroy()
+		var_24_0.tabPanel:destroy()
+	end
+
+	if #arg_24_0.tabs == 0 then
+		arg_24_0:selectTab(var_24_0)
+		var_24_0:setMarginLeft(0)
+		table.insert(arg_24_0.tabs, var_24_0)
+	else
+		local var_24_1 = arg_24_0.tabSpacing * #arg_24_0.tabs
+
+		for iter_24_0 = 1, #arg_24_0.tabs do
+			var_24_1 = var_24_1 + arg_24_0.tabs[iter_24_0]:getWidth()
+		end
+
+		var_24_0:setMarginLeft(var_24_1)
+		var_0_7(arg_24_0, true, arg_24_0.postTabs, var_24_0:getWidth())
+		table.insert(arg_24_0.tabs, var_24_0)
+
+		if #arg_24_0.tabs == 1 then
+			arg_24_0:selectTab(var_24_0)
+		end
+
+		var_0_1(arg_24_0)
+	end
+
+	var_0_2(arg_24_0)
+
+	return var_24_0
 end
 
-function UIMoveableTabBar:onStyleApply(styleName, styleNode)
-    if styleNode['movable'] then
-        self.tabsMoveable = styleNode['movable']
-    end
-    if styleNode['tab-spacing'] then
-        self:setTabSpacing(styleNode['tab-spacing'])
-    end
+function UIMoveableTabBar.moveTab(arg_26_0, arg_26_1, arg_26_2)
+	local var_26_0 = table.find(arg_26_0.tabs, arg_26_1)
+
+	if var_26_0 == nil then
+		return
+	end
+
+	local var_26_1 = false
+
+	if arg_26_0.currentTab == arg_26_1 then
+		arg_26_0:selectPrevTab()
+
+		var_26_1 = true
+	end
+
+	table.remove(arg_26_0.tabs, var_26_0)
+
+	local var_26_2 = math.min(#arg_26_0.tabs + 1, math.max(var_26_0 + arg_26_2, 1))
+
+	table.insert(arg_26_0.tabs, var_26_2, arg_26_1)
+
+	if var_26_1 then
+		arg_26_0:selectTab(arg_26_1)
+	end
+
+	var_0_1(arg_26_0)
+
+	return var_26_2
 end
 
-function UIMoveableTabBar:clearTabs()
-    while #self.tabs > 0 do
-        self:removeTab(self.tabs[#self.tabs])
-    end
+function UIMoveableTabBar.getAllTabs(arg_27_0)
+	local var_27_0 = {}
+
+	for iter_27_0 = 1, #arg_27_0.preTabs do
+		table.insert(var_27_0, arg_27_0.preTabs[iter_27_0])
+	end
+
+	for iter_27_1 = 1, #arg_27_0.tabs do
+		table.insert(var_27_0, arg_27_0.tabs[iter_27_1])
+	end
+
+	for iter_27_2 = 1, #arg_27_0.postTabs do
+		table.insert(var_27_0, arg_27_0.postTabs[iter_27_2])
+	end
+
+	return var_27_0
 end
 
-function UIMoveableTabBar:removeTab(tab)
-    local tabTables = {self.tabs, self.preTabs, self.postTabs}
-    local index = nil
-    local tabTable = nil
-    for i = 1, #tabTables do
-        index = table.find(tabTables[i], tab)
-        if index ~= nil then
-            tabTable = tabTables[i]
-            break
-        end
-    end
+function UIMoveableTabBar.reorderTabs(arg_28_0, arg_28_1)
+	if not arg_28_1 then
+		return
+	end
 
-    if tabTable == nil then
-        return
-    end
+	local var_28_0 = arg_28_0:getAllTabs()
+	local var_28_1 = {}
 
-    if self.currentTab == tab then
-        if #self.tabs == 1 then
-            self.currentTab = nil
-        elseif index == #self.tabs then
-            self:selectPrevTab()
-        else
-            self:selectNextTab()
-        end
-    end
-    table.remove(tabTable, index)
-    if tab.blinkEvent then
-        removeEvent(tab.blinkEvent)
-    end
-    tab:destroy()
-    updateTabs(self)
+	for iter_28_0 = 1, #var_28_0 do
+		var_28_1[var_28_0[iter_28_0]] = true
+	end
+
+	local var_28_2 = {}
+	local var_28_3 = {}
+
+	for iter_28_1 = 1, #arg_28_1 do
+		local var_28_4 = arg_28_1[iter_28_1]
+
+		if var_28_4 and var_28_1[var_28_4] and not var_28_2[var_28_4] then
+			table.insert(var_28_3, var_28_4)
+
+			var_28_2[var_28_4] = true
+		end
+	end
+
+	for iter_28_2 = 1, #var_28_0 do
+		local var_28_5 = var_28_0[iter_28_2]
+
+		if var_28_5 and not var_28_2[var_28_5] then
+			table.insert(var_28_3, var_28_5)
+
+			var_28_2[var_28_5] = true
+		end
+	end
+
+	arg_28_0.preTabs = {}
+	arg_28_0.tabs = var_28_3
+	arg_28_0.postTabs = {}
+
+	for iter_28_3 = 1, #arg_28_0.tabs do
+		arg_28_0.tabs[iter_28_3]:setVisible(true)
+	end
+
+	if arg_28_0.onGeometryChange then
+		arg_28_0:onGeometryChange()
+	else
+		var_0_2(arg_28_0)
+		var_0_1(arg_28_0)
+	end
 end
 
-function UIMoveableTabBar:getTab(text)
-    for k, tab in pairs(self.tabs) do
-        if tab:getText():lower() == text:lower() then
-            return tab
-        end
-    end
-    for k, tab in pairs(self.preTabs) do
-        if tab:getText():lower() == text:lower() then
-            return tab
-        end
-    end
-    for k, tab in pairs(self.postTabs) do
-        if tab:getText():lower() == text:lower() then
-            return tab
-        end
-    end
+function UIMoveableTabBar.onStyleApply(arg_29_0, arg_29_1, arg_29_2)
+	if arg_29_2.movable then
+		arg_29_0.tabsMoveable = arg_29_2.movable
+	end
+
+	if arg_29_2["tab-spacing"] then
+		arg_29_0:setTabSpacing(arg_29_2["tab-spacing"])
+	end
+
+	if arg_29_2["tab-draggable"] then
+		arg_29_0.tabDraggable = arg_29_2["tab-draggable"]
+	end
+
+	if arg_29_2["tab-todrag"] then
+		arg_29_0.tabToDrag = arg_29_2["tab-todrag"]
+	end
 end
 
-function UIMoveableTabBar:selectTab(tab)
-    if self.currentTab == tab then
-        return
-    end
-    if self.contentWidget then
-        local selectedWidget = self.contentWidget:getLastChild()
-        if selectedWidget and selectedWidget.isTab then
-            self.contentWidget:removeChild(selectedWidget)
-        end
-        self.contentWidget:addChild(tab.tabPanel)
-        tab.tabPanel:fill('parent')
-    end
-
-    if self.currentTab then
-        self.currentTab:setChecked(false)
-    end
-    signalcall(self.onTabChange, self, tab)
-    self.currentTab = tab
-    tab:setChecked(true)
-    tab:setOn(false)
-    tab.blinking = false
-
-    if tab.blinkEvent then
-        removeEvent(tab.blinkEvent)
-        tab.blinkEvent = nil
-    end
-
-    local parent = tab:getParent()
-    parent:focusChild(tab, MouseFocusReason)
-    updateNavigation(self)
+function UIMoveableTabBar.clearTabs(arg_30_0)
+	while #arg_30_0.tabs > 0 do
+		arg_30_0:removeTab(arg_30_0.tabs[#arg_30_0.tabs])
+	end
 end
 
-function UIMoveableTabBar:selectNextTab()
-    if self.currentTab == nil then
-        return
-    end
+function UIMoveableTabBar.removeTab(arg_31_0, arg_31_1)
+	local var_31_0 = {
+		arg_31_0.tabs,
+		arg_31_0.preTabs,
+		arg_31_0.postTabs
+	}
+	local var_31_1
+	local var_31_2
 
-    local index = table.find(self.tabs, self.currentTab)
-    if index == nil then
-        return
-    end
+	for iter_31_0 = 1, #var_31_0 do
+		var_31_1 = table.find(var_31_0[iter_31_0], arg_31_1)
 
-    local newIndex = index + 1
-    if newIndex > #self.tabs then
-        if #self.postTabs > 0 then
-            local widget = showPostTab(self)
-            self:selectTab(widget)
-        else
-            if #self.preTabs > 0 then
-                for i = 1, #self.preTabs do
-                    showPreTab(self)
-                end
-            end
+		if var_31_1 ~= nil then
+			var_31_2 = var_31_0[iter_31_0]
 
-            self:selectTab(self.tabs[1])
-        end
-        updateTabs(self)
-        return
-    end
+			break
+		end
+	end
 
-    local nextTab = self.tabs[newIndex]
-    if not nextTab then
-        return
-    end
+	if var_31_2 == nil then
+		return
+	end
 
-    self:selectTab(nextTab)
+	table.remove(var_31_2, var_31_1)
+
+	if arg_31_0.currentTab == arg_31_1 then
+		arg_31_0:selectPrevTab()
+
+		if #arg_31_0.tabs == 1 then
+			arg_31_0.currentTab = nil
+		end
+	end
+
+	if arg_31_1.blinkEvent then
+		removeEvent(arg_31_1.blinkEvent)
+	end
+
+	var_0_6(arg_31_0)
+	arg_31_1:destroy()
 end
 
-function UIMoveableTabBar:selectPrevTab()
-    if self.currentTab == nil then
-        return
-    end
+function UIMoveableTabBar.getTab(arg_32_0, arg_32_1)
+	for iter_32_0, iter_32_1 in pairs(arg_32_0.tabs) do
+		local var_32_0 = iter_32_1:getText()
 
-    local index = table.find(self.tabs, self.currentTab)
-    if index == nil then
-        return
-    end
+		if iter_32_1:getTooltip() then
+			var_32_0 = iter_32_1:getTooltip()
+		end
 
-    local newIndex = index - 1
-    if newIndex <= 0 then
-        if #self.preTabs > 0 then
-            local widget = showPreTab(self)
-            self:selectTab(widget)
-        else
-            if #self.postTabs > 0 then
-                for i = 1, #self.postTabs do
-                    showPostTab(self)
-                end
-            end
+		if var_32_0:lower() == arg_32_1:lower() then
+			return iter_32_1
+		end
+	end
 
-            self:selectTab(self.tabs[#self.tabs])
-        end
-        updateTabs(self)
-        return
-    end
+	for iter_32_2, iter_32_3 in pairs(arg_32_0.preTabs) do
+		local var_32_1 = iter_32_3:getText()
 
-    local prevTab = self.tabs[newIndex]
-    if not prevTab then
-        return
-    end
+		if iter_32_3:getTooltip() then
+			var_32_1 = iter_32_3:getTooltip()
+		end
 
-    self:selectTab(prevTab)
+		if var_32_1:lower() == arg_32_1:lower() then
+			return iter_32_3
+		end
+	end
+
+	for iter_32_4, iter_32_5 in pairs(arg_32_0.postTabs) do
+		local var_32_2 = iter_32_5:getText()
+
+		if iter_32_5:getTooltip() then
+			var_32_2 = iter_32_5:getTooltip()
+		end
+
+		if var_32_2:lower() == arg_32_1:lower() then
+			return iter_32_5
+		end
+	end
 end
 
-function UIMoveableTabBar:blinkTab(tab)
-    if tab:isChecked() then
-        return
-    end
-    tab.blinking = true
-    tabBlink(tab)
+function UIMoveableTabBar.getTabs(arg_33_0)
+	return arg_33_0.tabs
 end
 
--- Os tres metodos abaixo vem do uimovabletabbar do RubinOT (o game_console portado os
--- chama). A mecanica interna aqui ja e a mesma -- preTabs/tabs/postTabs --, entao sao so
--- os pontos de entrada publicos.
+function UIMoveableTabBar.selectTab(arg_34_0, arg_34_1)
+	if arg_34_0.currentTab == arg_34_1 then
+		return
+	end
 
-function UIMoveableTabBar:removeBlinkTab(tab)
-    if tab:isChecked() then
-        return
-    end
+	if not arg_34_1 then
+		return
+	end
 
-    if not tab.blinking then
-        return
-    end
+	if arg_34_0.contentWidget then
+		local var_34_0 = arg_34_0.contentWidget:getLastChild()
 
-    tab.blinking = false
+		if var_34_0 and var_34_0.isTab then
+			arg_34_0.contentWidget:removeChild(var_34_0)
+		end
 
-    if tab.blinkEvent then
-        removeEvent(tab.blinkEvent)
-        tab.blinkEvent = nil
-    end
+		if arg_34_1.tabPanel then
+			arg_34_0.contentWidget:addChild(arg_34_1.tabPanel)
+			arg_34_1.tabPanel:fill("parent")
+			arg_34_1.tabPanel:show()
+		end
+	end
 
-    tab:setColor('#7F7F7F')
+	if arg_34_0.currentTab and arg_34_0.currentTab.tabPanel then
+		arg_34_0.currentTab.tabPanel:hide()
+		arg_34_0.currentTab:setChecked(false)
+	end
+
+	signalcall(arg_34_0.onTabChange, arg_34_0, arg_34_1)
+
+	arg_34_0.currentTab = arg_34_1
+
+	arg_34_1:setChecked(true)
+	arg_34_1:setOn(false)
+
+	arg_34_1.blinking = false
+
+	if arg_34_1.blinkEvent then
+		removeEvent(arg_34_1.blinkEvent)
+
+		arg_34_1.blinkEvent = nil
+	end
+
+	local var_34_1 = arg_34_1:getParent()
+
+	if var_34_1 then
+		var_34_1:focusChild(arg_34_1, MouseFocusReason)
+	end
+
+	var_0_2(arg_34_0)
 end
 
-function UIMoveableTabBar:getAllTabs()
-    local all = {}
+function UIMoveableTabBar.forceFocusTab(arg_35_0, arg_35_1, arg_35_2)
+	local function var_35_0(arg_36_0)
+		return arg_36_0.channelId == arg_35_1 or arg_36_0.fullName == arg_35_2
+	end
 
-    for _, list in ipairs({ self.preTabs, self.tabs, self.postTabs }) do
-        for i = 1, #list do
-            table.insert(all, list[i])
-        end
-    end
+	for iter_35_0, iter_35_1 in ipairs(arg_35_0.tabs) do
+		if var_35_0(iter_35_1) then
+			arg_35_0:selectTab(iter_35_1)
 
-    return all
+			return true
+		end
+	end
+
+	for iter_35_2, iter_35_3 in ipairs(arg_35_0.preTabs) do
+		if var_35_0(iter_35_3) then
+			local var_35_1 = #arg_35_0.preTabs - iter_35_2 + 1
+
+			for iter_35_4 = 1, var_35_1 do
+				var_0_8(arg_35_0)
+			end
+
+			var_0_6(arg_35_0)
+
+			for iter_35_5, iter_35_6 in ipairs(arg_35_0.tabs) do
+				if var_35_0(iter_35_6) then
+					arg_35_0:selectTab(iter_35_6)
+
+					return true
+				end
+			end
+		end
+	end
+
+	for iter_35_7, iter_35_8 in ipairs(arg_35_0.postTabs) do
+		if var_35_0(iter_35_8) then
+			for iter_35_9 = 1, iter_35_7 do
+				var_0_9(arg_35_0)
+			end
+
+			var_0_6(arg_35_0)
+
+			for iter_35_10, iter_35_11 in ipairs(arg_35_0.tabs) do
+				if var_35_0(iter_35_11) then
+					arg_35_0:selectTab(iter_35_11)
+
+					return true
+				end
+			end
+		end
+	end
+
+	return false
 end
 
--- Reordena pela lista dada; o que sobrar entra no fim na ordem atual.
-function UIMoveableTabBar:reorderTabs(order)
-    if not order then
-        return
-    end
+function UIMoveableTabBar.selectNextTab(arg_37_0)
+	if arg_37_0.currentTab == nil then
+		return
+	end
 
-    local current = self:getAllTabs()
-    local known = {}
-    for i = 1, #current do
-        known[current[i]] = true
-    end
+	local var_37_0 = table.find(arg_37_0.tabs, arg_37_0.currentTab)
 
-    local placed = {}
-    local result = {}
+	if var_37_0 == nil then
+		return
+	end
 
-    for i = 1, #order do
-        local tab = order[i]
-        if tab and known[tab] and not placed[tab] then
-            table.insert(result, tab)
-            placed[tab] = true
-        end
-    end
+	local var_37_1 = var_37_0 + 1
 
-    for i = 1, #current do
-        local tab = current[i]
-        if tab and not placed[tab] then
-            table.insert(result, tab)
-            placed[tab] = true
-        end
-    end
+	if var_37_1 > #arg_37_0.tabs then
+		if #arg_37_0.postTabs > 0 then
+			local var_37_2 = var_0_9(arg_37_0)
 
-    self.preTabs = {}
-    self.tabs = result
-    self.postTabs = {}
+			arg_37_0:selectTab(var_37_2)
+		else
+			if #arg_37_0.preTabs > 0 then
+				for iter_37_0 = 1, #arg_37_0.preTabs do
+					var_0_8(arg_37_0)
+				end
+			end
 
-    for i = 1, #self.tabs do
-        self.tabs[i]:setVisible(true)
-    end
+			arg_37_0:selectTab(arg_37_0.tabs[1])
+		end
 
-    updateMargins(self)
-    updateNavigation(self)
+		var_0_6(arg_37_0)
+
+		return
+	end
+
+	local var_37_3 = arg_37_0.tabs[var_37_1]
+
+	if not var_37_3 then
+		return
+	end
+
+	arg_37_0:selectTab(var_37_3)
 end
 
--- Semantica do RubinOT: as setas de navegacao ficam **escondidas** enquanto todas as abas
--- couberem na barra; a nossa 'updateNavigation' local so liga/desliga. Sem isto o console
--- portado mostra as duas setas o tempo todo (uma a esquerda do 'Server Log', outra na
--- fileira de botoes). O unico consumidor de setNavigation e o game_console.
-function UIMoveableTabBar:updateNavigation()
-    local function hiddenCount(list)
-        local count = 0
+function UIMoveableTabBar.selectPrevTab(arg_38_0)
+	if arg_38_0.currentTab == nil then
+		return
+	end
 
-        for _, tab in pairs(list or {}) do
-            if not tab:isVisible() then
-                count = count + 1
-            end
-        end
+	local var_38_0 = table.find(arg_38_0.tabs, arg_38_0.currentTab)
 
-        return count
-    end
+	if var_38_0 == nil then
+		return
+	end
 
-    if self.prevNavigation then
-        self.prevNavigation:setVisible(hiddenCount(self.preTabs) > 0)
-    end
+	local var_38_1 = var_38_0 - 1
 
-    if self.nextNavigation then
-        self.nextNavigation:setVisible(hiddenCount(self.postTabs) > 0)
-    end
+	if var_38_1 <= 0 then
+		if #arg_38_0.preTabs > 0 then
+			local var_38_2 = var_0_8(arg_38_0)
+
+			arg_38_0:selectTab(var_38_2)
+		else
+			if #arg_38_0.postTabs > 0 then
+				for iter_38_0 = 1, #arg_38_0.postTabs do
+					var_0_9(arg_38_0)
+				end
+			end
+
+			arg_38_0:selectTab(arg_38_0.tabs[#arg_38_0.tabs])
+		end
+
+		var_0_6(arg_38_0)
+
+		return
+	end
+
+	local var_38_3 = arg_38_0.tabs[var_38_1]
+
+	if not var_38_3 then
+		return
+	end
+
+	arg_38_0:selectTab(var_38_3)
 end
 
-function UIMoveableTabBar:getTabPanel(tab)
-    return tab.tabPanel
+function UIMoveableTabBar.blinkTab(arg_39_0, arg_39_1, arg_39_2)
+	if arg_39_1:isChecked() then
+		return
+	end
+
+	if arg_39_1.blinking then
+		return
+	end
+
+	arg_39_1.blinking = true
+
+	var_0_15(arg_39_1, 0, arg_39_2)
 end
 
-function UIMoveableTabBar:getCurrentTabPanel()
-    if self.currentTab then
-        return self.currentTab.tabPanel
-    end
+function UIMoveableTabBar.removeBlinkTab(arg_40_0, arg_40_1)
+	if arg_40_1:isChecked() then
+		return
+	end
+
+	if not arg_40_1.blinking then
+		return
+	end
+
+	arg_40_1.blinking = false
+
+	if arg_40_1.blinkEvent then
+		removeEvent(arg_40_1.blinkEvent)
+
+		arg_40_1.blinkEvent = nil
+	end
+
+	if not arg_40_1:setOn() then
+		arg_40_1:setColor("#7F7F7F")
+	end
 end
 
-function UIMoveableTabBar:getCurrentTab()
-    return self.currentTab
+function UIMoveableTabBar.getTabPanel(arg_41_0, arg_41_1)
+	return arg_41_1.tabPanel
 end
 
-function UIMoveableTabBar:setNavigation(prevButton, nextButton)
-    self.prevNavigation = prevButton
-    self.nextNavigation = nextButton
-
-    if self.prevNavigation then
-        self.prevNavigation.onClick = function()
-            self:selectPrevTab()
-        end
-    end
-    if self.nextNavigation then
-        self.nextNavigation.onClick = function()
-            self:selectNextTab()
-        end
-    end
-    updateNavigation(self)
-    self:updateNavigation()
+function UIMoveableTabBar.getCurrentTabPanel(arg_42_0)
+	if arg_42_0.currentTab then
+		return arg_42_0.currentTab.tabPanel
+	end
 end
 
-function UIMoveableTabBar:setDropTarget(widget, callback)
-    if self.dropTarget and self.dropTarget ~= widget then
-        self.dropTarget.onDrop = nil
-        if self.dropTargetHighlighted then
-            self.dropTarget:setBorderColor('alpha')
-            self.dropTarget:setBorderWidth(0)
-            self.dropTargetHighlighted = false
-        end
-    end
-    self.dropTarget = widget
-    self.dropCallback = callback
-    if widget then
-        widget.onDrop = function(target, draggedWidget, mousePos)
-            if draggedWidget and draggedWidget.tabBar == self then
-                if callback then
-                    callback(self, draggedWidget)
-                end
-                signalcall(self.onTabDrop, self, draggedWidget)
-                widget:setBorderColor('alpha')
-                widget:setBorderWidth(0)
-                self.dropTargetHighlighted = false
-                return true
-            end
-        end
-    end
+function UIMoveableTabBar.getCurrentTab(arg_43_0)
+	return arg_43_0.currentTab
+end
+
+function UIMoveableTabBar.setNavigation(arg_44_0, arg_44_1, arg_44_2)
+	arg_44_0.prevNavigation = arg_44_1
+	arg_44_0.nextNavigation = arg_44_2
+
+	if arg_44_0.prevNavigation then
+		function arg_44_0.prevNavigation.onClick()
+			arg_44_0:selectPrevTab()
+		end
+	end
+
+	if arg_44_0.nextNavigation then
+		function arg_44_0.nextNavigation.onClick()
+			arg_44_0:selectNextTab()
+		end
+	end
+
+	var_0_2(arg_44_0)
 end

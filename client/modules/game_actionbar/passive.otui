@@ -1,7 +1,3 @@
-// Variaveis de estilo (locais ao documento: o parser OTML nao compartilha vars entre
-// arquivos). Valores do data/styles/0-vars.otui do RubinOT.
-&var-cip-font: Verdana Bold-11px
-
 PassivePreview < UICheckBox
   height: 34
   focusable: true
@@ -60,12 +56,6 @@ NewMainWindow
 
     TextList
       id: passiveList
-      // O TextList base do RubinOT traz 'image-source: /images/ui/scrollarea' +
-      // 'image-border: 1' e nenhum fundo/borda proprios; o nosso pinta #636363 e desenha
-      // borda #272727, e sem image-border a moldura de 1px estica em tarjas grossas.
-      image-source: /images/ui/scrollarea
-      image-border: 1
-      border-width: 0
       anchors.top: prev.bottom
       anchors.left: parent.left
       anchors.right: parent.right

@@ -1,38 +1,38 @@
--- @docclass math
-local U8 = 2 ^ 8
-local U16 = 2 ^ 16
-local U32 = 2 ^ 32
-local U64 = 2 ^ 64
+﻿local var_0_0 = 256
+local var_0_1 = 65536
+local var_0_2 = 4294967296
+local var_0_3 = 1.8446744073709552e+19
 
-function math.round(num, idp)
-    local mult = 10 ^ (idp or 0)
-    if num >= 0 then
-        return math.floor(num * mult + 0.5) / mult
-    else
-        return math.ceil(num * mult - 0.5) / mult
-    end
+function math.round(arg_1_0, arg_1_1)
+	local var_1_0 = 10^(arg_1_1 or 0)
+
+	if arg_1_0 >= 0 then
+		return math.floor(arg_1_0 * var_1_0 + 0.5) / var_1_0
+	else
+		return math.ceil(arg_1_0 * var_1_0 - 0.5) / var_1_0
+	end
 end
 
-function math.isu8(num)
-    return math.isinteger(num) and num >= 0 and num < U8
+function math.isu8(arg_2_0)
+	return math.isinteger(arg_2_0) and arg_2_0 >= 0 and arg_2_0 < var_0_0
 end
 
-function math.isu16(num)
-    return math.isinteger(num) and num >= U8 and num < U16
+function math.isu16(arg_3_0)
+	return math.isinteger(arg_3_0) and arg_3_0 >= var_0_0 and arg_3_0 < var_0_1
 end
 
-function math.isu32(num)
-    return math.isinteger(num) and num >= U16 and num < U32
+function math.isu32(arg_4_0)
+	return math.isinteger(arg_4_0) and arg_4_0 >= var_0_1 and arg_4_0 < var_0_2
 end
 
-function math.isu64(num)
-    return math.isinteger(num) and num >= U32 and num < U64
+function math.isu64(arg_5_0)
+	return math.isinteger(arg_5_0) and arg_5_0 >= var_0_2 and arg_5_0 < var_0_3
 end
 
-function math.isinteger(num)
-    return ((type(num) == 'number') and (num == math.floor(num)))
+function math.isinteger(arg_6_0)
+	return type(arg_6_0) == "number" and arg_6_0 == math.floor(arg_6_0)
 end
 
-function roundToTwoDecimalPlaces(value)
-    return math.floor(value * 100 + 0.5) / 100
+function roundToTwoDecimalPlaces(arg_7_0)
+	return math.floor(arg_7_0 * 100 + 0.5) / 100
 end

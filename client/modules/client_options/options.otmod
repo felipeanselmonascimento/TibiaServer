@@ -1,10 +1,10 @@
 Module
   name: client_options
-  description: Contrato das opcoes do client (a janela mora no client_settings)
-  author: Elysera
-  sandboxed: true
+  description: Client Configuration (cip style)
+  author: R1ck
+  autoload: true
   reloadable: false
-  dependencies: [ client_settings ]
-  scripts: [ contract ]
-  @onLoad: controller:init()
-  @onUnload: controller:terminate()
+  scripts: [ options ]
+  sandboxed: true
+  @onLoad: init()
+  @onUnload: terminate()
