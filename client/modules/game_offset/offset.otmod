@@ -1,0 +1,6 @@
+Module
+  name: game_offset
+  sandboxed: true
+  scripts: [ offset, offset_creature, offset_effect ]
+  @onLoad: init()
+  @onUnload: terminate()

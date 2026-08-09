@@ -1,0 +1,167 @@
+NewHeadlessWindow
+  id: carpetDirectionWindow
+  anchors.horizontalCenter: parent.horizontalCenter
+  size: 250 250
+  @onEscape: hide()
+  UIWidget
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
+
+  UIWidget
+    id: labelText
+    !text: tr("Select where to place your carpet")
+    font: $var-cip-font
+    color: #c0c0c0
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 28
+
+  TextList
+    size: 230 135
+    anchors.left: parent.left
+    anchors.top: labelText.bottom
+    margin-top: 17
+    margin-left: 10
+    image-source: /images/ui/1pixel-down-frame
+
+  UIWidget
+    size: 34 34
+    image-source: /images/ui/item
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  UIItem
+    id: carpetItem
+    size: 64 64
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    virtual: true
+    phantom: true
+
+  UIButton
+    id: northButton
+    size: 32 32
+    anchors.bottom: carpetItem.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 2
+    image-source: /images/arrows/icon-arrows
+    image-clip: 0 0 32 32
+    $checked:
+      image-clip: 0 32 32 32
+  UIButton
+    id: northEastButton
+    size: 32 32
+    anchors.bottom: carpetItem.top
+    anchors.left: carpetItem.right
+    margin-bottom: -16
+    margin-left: -15
+    image-source: /images/arrows/icon-arrows
+    image-clip: 128 0 32 32
+    $checked:
+      image-clip: 128 32 32 32 
+  UIButton
+    id: southButton
+    size: 32 32
+    anchors.top: carpetItem.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2
+    image-source: /images/arrows/icon-arrows
+    image-clip: 64 0 32 32
+    $checked:
+      image-clip: 64 32 32 32 
+  UIButton
+    id: southEastButton
+    size: 32 32
+    anchors.top: carpetItem.bottom
+    anchors.left: carpetItem.right
+    margin-top: -15
+    margin-left: -15
+    image-source: /images/arrows/icon-arrows
+    image-clip: 224 0 32 32
+    $checked:
+      image-clip: 224 32 32 32
+  UIButton
+    id: westButton
+    size: 32 32
+    anchors.right: carpetItem.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    image-source: /images/arrows/icon-arrows
+    image-clip: 96 0 32 32
+    $checked:
+      image-clip: 96 32 32 32
+  UIButton
+    id: northWestButton
+    size: 32 32
+    anchors.right: carpetItem.left
+    anchors.bottom: carpetItem.top
+    margin-right: -14
+    margin-bottom: -16
+    image-source: /images/arrows/icon-arrows
+    image-clip: 160 0 32 32
+    $checked:
+      image-clip: 160 32 32 32
+  UIButton
+    id: eastButton
+    size: 32 32
+    anchors.left: carpetItem.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    image-source: /images/arrows/icon-arrows
+    image-clip: 32 0 32 32
+    $checked:
+      image-clip: 32 32 32 32
+  UIButton
+    id: southWestButton
+    size: 32 32
+    anchors.left: carpetItem.left
+    anchors.top: carpetItem.bottom
+    margin-left: -17
+    margin-top: -15
+    image-source: /images/arrows/icon-arrows
+    image-clip: 192 0 32 32
+    $checked:
+      image-clip: 192 32 32 32
+
+  UIWidget
+    id: directionText
+    !text: tr("None")
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+    anchors.top: southButton.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 7
+
+  HorizontalSeparator
+    id: separator
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 33
+    margin-left: 10
+    margin-right: 10
+  Button
+    id: close
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 10
+    margin-bottom: 8
+    !text: tr('Close')
+    size: 43 20
+    enabled: true
+    @onClick: onHideWindow()
+  Button
+    id: applyButton
+    anchors.bottom: parent.bottom
+    anchors.right: prev.left
+    margin-right: 5
+    margin-bottom: 8
+    !text: tr('Apply')
+    enabled: false
+    size: 43 20
+    @onClick: onApplyCarpetDirection()

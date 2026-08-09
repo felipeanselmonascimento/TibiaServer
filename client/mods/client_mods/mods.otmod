@@ -1,0 +1,5 @@
+Module
+  name: client_mods
+  description: Mod loader (stub - no port do RubinOT os mods sao carregados pelo load-later do game_interface e do client)
+  author: TibiaServer
+  sandboxed: true

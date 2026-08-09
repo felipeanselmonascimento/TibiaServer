@@ -1,1173 +1,629 @@
-containerSettings = nil
+﻿local var_0_0 = {}
+local var_0_1 = {}
+local var_0_2 = {
+	moveNestedContainer = false,
+	sortNestedContainers = false,
+	sortContainerFirst = false,
+	moveManualSort = false
+}
 
 function init()
-    g_ui.importStyle('container')
-
-    -- Initialize container settings
-    containerSettings = g_settings.getNode('containers')
-    if not containerSettings then
-        containerSettings = {}
-        -- Set useManualSortMode as default
-        containerSettings['useManualSortMode'] = 1
-        -- Set default sorting mode to none
-        containerSettings['currentSortMode'] = 'none'
-        -- Initialize sorting options
-        containerSettings['sortContainersFirst'] = 0
-        containerSettings['sortNestedContainers'] = 0
-        g_settings.setNode('containers', containerSettings)
-    end
-
-    -- Ensure all required settings exist
-    if containerSettings['sortNestedContainers'] == nil then
-        containerSettings['sortNestedContainers'] = 0
-    end
-    if containerSettings['sortContainersFirst'] == nil then
-        containerSettings['sortContainersFirst'] = 0
-    end
-
-    connect(Container, {
-        onOpen = onContainerOpen,
-        onClose = onContainerClose,
-        onSizeChange = onContainerChangeSize,
-        onUpdateItem = onContainerUpdateItem
-    })
-    connect(Game, {
-        onGameEnd = clean()
-    })
-
-    reloadContainers()
+	connect(Container, {
+		onOpen = onContainerOpen,
+		onClose = onContainerClose,
+		onSizeChange = onContainerChangeSize,
+		onRemoveItem = onRemoveItem,
+		onUpdateItem = onContainerUpdateItem
+	})
+	connect(g_game, {
+		onGameEnd = clean
+	})
+	reloadContainers()
 end
 
 function terminate()
-    disconnect(Container, {
-        onOpen = onContainerOpen,
-        onClose = onContainerClose,
-        onSizeChange = onContainerChangeSize,
-        onUpdateItem = onContainerUpdateItem
-    })
-    disconnect(Game, {
-        onGameEnd = clean()
-    })
+	disconnect(Container, {
+		onOpen = onContainerOpen,
+		onClose = onContainerClose,
+		onSizeChange = onContainerChangeSize,
+		onRemoveItem = onRemoveItem,
+		onUpdateItem = onContainerUpdateItem
+	})
+	disconnect(g_game, {
+		onGameEnd = clean
+	})
 end
 
 function reloadContainers()
-    clean()
-    for _, container in pairs(g_game.getContainers()) do
-        onContainerOpen(container)
-    end
+	clean()
+
+	for iter_3_0, iter_3_1 in pairs(g_game.getContainers()) do
+		onContainerOpen(iter_3_1)
+	end
+end
+
+function updateContainerTitleColor(arg_4_0)
+	for iter_4_0, iter_4_1 in pairs(g_game.getContainers()) do
+		if iter_4_1.window then
+			iter_4_1.window:setColor(arg_4_0)
+		end
+	end
 end
 
 function clean()
-    for containerid, container in pairs(g_game.getContainers()) do
-        destroy(container)
-    end
+	for iter_5_0, iter_5_1 in pairs(g_game.getContainers()) do
+		destroy(iter_5_1)
+	end
 end
 
-function destroy(container)
-    if container.window then
-        container.window:destroy()
-        container.window = nil
-        container.itemsPanel = nil
-    end
+function destroy(arg_6_0)
+	if arg_6_0.window then
+		arg_6_0.window:destroy()
+
+		arg_6_0.window = nil
+		arg_6_0.itemsPanel = nil
+	end
 end
 
-function showContainersContextMenu(widget, mousePos, mouseButton)
-    local menu = g_ui.createWidget('ContainersSubMenu')
-    if not menu then
-        return false
-    end
-    menu:setGameMenu(true)
-    for _, choice in ipairs(menu:getChildren()) do
-        local choiceId = choice:getId()
-        if choiceId and choiceId ~= 'HorizontalSeparator' then
-            local widgetClass = choice:getClassName()
-            local isSortingAction = choiceId:find('sortAsc') or choiceId:find('sortDesc')
-            local isActionButton = isSortingAction or choiceId == 'moveToObtainContainers'
-            if isActionButton then
-                choice.onClick = function()
-                    onContainersMenuAction(choiceId)
-                    menu:destroy()
-                end
-                choice.onMouseRelease = function(widget, mousePos, mouseButton)
-                    if mouseButton == MouseLeftButton then
-                        onContainersMenuAction(choiceId)
-                        menu:destroy()
-                        return true
-                    end
-                    return false
-                end
-                if isSortingAction then
-                    local currentSortMode = containerSettings and containerSettings['currentSortMode'] or 'none'
-                    local isActive = (currentSortMode == choiceId)
-                    local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-                    if isManualSortEnabled then
-                        choice:setEnabled(false)
-                        choice:setColor('#808080')
-                    else
-                        choice:setEnabled(true)
-                        if isActive then
-                            choice:setColor('#ffff00')
-                        else
-                            choice:setColor('#ffffff')
-                        end
-                    end
-                else
-                    choice:setEnabled(true)
-                    choice:setColor('#ffffff')
-                end
-            else
-                local currentState = getContainerOptionState(choiceId)
-                choice:setChecked(currentState)
-                local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-                if isManualSortEnabled and (choiceId == 'sortContainersFirst' or choiceId == 'sortNestedContainers') then
-                    choice:setEnabled(false)
-                    choice:setColor('#808080')
-                else
-                    choice:setEnabled(true)
-                    choice:setColor('#ffffff')
-                end
-                choice.onCheckChange = function()
-                    onContainersMenuAction(choiceId)
-                    menu:destroy()
-                end
-            end
-        end
-    end
-    local buttonPos = widget:getPosition()
-    local buttonSize = widget:getSize()
-    local menuWidth = menu:getWidth()
-    local buttonCenterX = buttonPos.x + buttonSize.width / 2
-    local buttonCenterY = buttonPos.y + buttonSize.height / 2
-    local menuX = buttonCenterX - menuWidth
-    local menuY = buttonCenterY
-    menu:display({x = menuX, y = menuY})
-    return true
+function refreshContainerItems(arg_7_0)
+	if not arg_7_0.itemsPanel then
+		return
+	end
+
+	local var_7_0 = arg_7_0.itemsPanel:getLayout()
+
+	if var_7_0 then
+		var_7_0:disableUpdates()
+	end
+
+	for iter_7_0 = 0, arg_7_0:getCapacity() - 1 do
+		local var_7_1 = arg_7_0.itemsPanel:getChildById("item" .. iter_7_0)
+
+		if var_7_1 then
+			local var_7_2 = arg_7_0:getItem(iter_7_0)
+
+			var_7_1:setItem(var_7_2)
+			updateFlags(var_7_2, var_7_1)
+		end
+	end
+
+	if var_7_0 then
+		var_7_0:enableUpdates()
+		var_7_0:update()
+	end
+
+	if arg_7_0:hasPages() then
+		refreshContainerPages(arg_7_0)
+	end
 end
 
-function getContainerOptionState(optionId)
-    -- Return the current state of container options
-    -- These are stored in settings similar to skills module
-    if not containerSettings then
-        return false
-    end
-    
-    if optionId == 'sortContainersFirst' then
-        return containerSettings['sortContainersFirst'] == 1
-    elseif optionId == 'sortNestedContainers' then
-        return containerSettings['sortNestedContainers'] == 1
-    elseif optionId == 'useManualSortMode' then
-        return containerSettings['useManualSortMode'] == 1
-    elseif optionId == 'moveNestedContainers' then
-        return containerSettings['moveNestedContainers'] == 1
-    end
-    return false
+function toggleContainerPages(arg_8_0, arg_8_1)
+	if arg_8_1 == arg_8_0.pagePanel:isOn() then
+		return
+	end
+
+	arg_8_0.pagePanel:setOn(arg_8_1)
+
+	if arg_8_1 then
+		arg_8_0.miniwindowScrollBar:setMarginBottom(30)
+		arg_8_0.contentsPanel:setMarginBottom(30)
+	else
+		arg_8_0.miniwindowScrollBar:setMarginBottom(5)
+		arg_8_0.contentsPanel:setMarginBottom(5)
+	end
 end
 
-function sortContainerItems(container, sortMode)
-    if not container or not container.itemsPanel then
-        return
-    end
-    
-    -- Don't sort if manual sort mode is enabled
-    local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-    if isManualSortEnabled then
-        return
-    end
-    
-    -- Check if Sort Nested Containers is enabled when manual sort mode is disabled
-    local sortNestedContainers = containerSettings and containerSettings['sortNestedContainers'] == 1
-    if sortNestedContainers then
-    end
-    
-    -- Get all items with their slot information (only non-nil items)
-    local items = {}
-    local totalCapacity = container:getCapacity()
-    
-    for slot = 0, totalCapacity - 1 do
-        local item = container:getItem(slot)
-        if item and item:getId() > 0 then -- Check for valid item
-            table.insert(items, {
-                slot = slot,
-                item = item,
-                widget = container.itemsPanel:getChildById('item' .. slot)
-            })
-        end
-    end
-    
-    -- Only sort if we have items
-    if #items == 0 then
-        return
-    end
-    
-    -- Check if Sort Containers First and Sort Nested Containers are enabled
-    local sortContainersFirst = containerSettings and containerSettings['sortContainersFirst'] == 1
-    local sortNestedContainers = containerSettings and containerSettings['sortNestedContainers'] == 1
-    
-    -- Helper function to check if an item is a container
-    local function isContainer(item)
-        local success, result = pcall(function()
-            if item.isContainer and type(item.isContainer) == "function" then
-                return item:isContainer()
-            end
-            return false
-        end)
-        return success and result
-    end
-    
-    -- Helper function to check if a container has items inside (is nested)
-    local function isNestedContainer(item)
-        if not isContainer(item) then
-            return false
-        end
-        
-        local success, result = pcall(function()
-            -- Try to get the container's item count
-            if item.getItemsCount and type(item.getItemsCount) == "function" then
-                local itemCount = item:getItemsCount()
-                return itemCount and itemCount > 0
-            end
-            
-            -- Alternative: Check if container has capacity and items
-            if item.getCapacity and type(item.getCapacity) == "function" then
-                local capacity = item:getCapacity()
-                if capacity and capacity > 0 then
-                    -- Check if any slot has an item
-                    for slot = 0, capacity - 1 do
-                        if item.getItem and type(item.getItem) == "function" then
-                            local slotItem = item:getItem(slot)
-                            if slotItem and slotItem:getId() > 0 then
-                                return true
-                            end
-                        end
-                    end
-                end
-            end
-            
-            return false
-        end)
-        
-        if not success then
-            return false
-        end
-        
-        return result
-    end
-    
-    -- Helper function for container-first sorting with nested container support
-    local function sortWithContainersFirst(items, compareFn)
-        local sortContainersFirst = containerSettings and containerSettings['sortContainersFirst'] == 1
-        local sortNestedContainers = containerSettings and containerSettings['sortNestedContainers'] == 1
-        
-        -- Sort Nested Containers feature:
-        -- When enabled, containers that have items inside them are prioritized at the top,
-        -- followed by empty containers (if Sort Containers First is also enabled),
-        -- and finally non-container items.
-        -- 
-        -- Priority order when both options are enabled:
-        -- 1. Nested containers (containers with items inside) - HIGHEST PRIORITY
-        -- 2. Empty containers (only if Sort Containers First is enabled)
-        -- 3. Non-container items - LOWEST PRIORITY
-        -- 
-        -- This feature can work together with Sort Containers First but not with Manual Sort Mode.
-        
-        -- If neither option is enabled, just sort normally
-        if not sortContainersFirst and not sortNestedContainers then
-            table.sort(items, compareFn)
-            return
-        end
-        
-        -- Separate items into categories
-        local nestedContainers = {}      -- Containers with items inside
-        local emptyContainers = {}       -- Empty containers
-        local nonContainers = {}         -- Non-container items
-        
-        for _, itemData in ipairs(items) do
-            if isContainer(itemData.item) then
-                if sortNestedContainers and isNestedContainer(itemData.item) then
-                    table.insert(nestedContainers, itemData)
-                else
-                    table.insert(emptyContainers, itemData)
-                end
-            else
-                table.insert(nonContainers, itemData)
-            end
-        end
-        
-        -- Sort each group separately
-        table.sort(nestedContainers, compareFn)
-        table.sort(emptyContainers, compareFn)
-        table.sort(nonContainers, compareFn)
-        
-        -- Merge groups based on enabled options with proper priority order
-        local sortedItems = {}
-        
-        -- Priority 1: Nested containers (if Sort Nested Containers is enabled)
-        if sortNestedContainers then
-            for _, itemData in ipairs(nestedContainers) do
-                table.insert(sortedItems, itemData)
-            end
-        end
-        
-        -- Priority 2: Empty containers (if Sort Containers First is enabled)
-        -- Note: This comes after nested containers even if both options are enabled
-        if sortContainersFirst then
-            for _, itemData in ipairs(emptyContainers) do
-                table.insert(sortedItems, itemData)
-            end
-            
-            -- Add nested containers here only if sortNestedContainers is not enabled
-            if not sortNestedContainers then
-                for _, itemData in ipairs(nestedContainers) do
-                    table.insert(sortedItems, itemData)
-                end
-            end
-        else
-            -- If sortContainersFirst is disabled but sortNestedContainers is disabled too,
-            -- add all containers together after nested containers
-            if not sortNestedContainers then
-                for _, itemData in ipairs(nestedContainers) do
-                    table.insert(sortedItems, itemData)
-                end
-            end
-            
-            -- Add empty containers without priority
-            for _, itemData in ipairs(emptyContainers) do
-                table.insert(sortedItems, itemData)
-            end
-        end
-        
-        -- Priority 3 (Last): Non-container items
-        for _, itemData in ipairs(nonContainers) do
-            table.insert(sortedItems, itemData)
-        end
-        
-        -- Replace original items array
-        for i = 1, #items do
-            items[i] = sortedItems[i]
-        end
-    end
-    
-    -- Sort the items based on the sort mode
-    if sortMode == 'sortAscByName' then
-        sortWithContainersFirst(items, function(a, b) 
-            if not a or not a.item or not b or not b.item then 
-                return false 
-            end
-            
-            local nameA = ""
-            local nameB = ""
-            
-            -- Use pcall for extra safety and try getName from the item
-            local success, result = pcall(function()
-                if a.item.getName and type(a.item.getName) == "function" then
-                    return a.item:getName() or ""
-                end
-                -- Try getting name from the item type if direct getName fails
-                local itemType = g_things.getThingType(a.item:getId(), ThingCategoryItem)
-                if itemType and itemType.getName and type(itemType.getName) == "function" then
-                    return itemType:getName() or ""
-                end
-                return ""
-            end)
-            if success then nameA = result end
-            
-            success, result = pcall(function()
-                if b.item.getName and type(b.item.getName) == "function" then
-                    return b.item:getName() or ""
-                end
-                -- Try getting name from the item type if direct getName fails
-                local itemType = g_things.getThingType(b.item:getId(), ThingCategoryItem)
-                if itemType and itemType.getName and type(itemType.getName) == "function" then
-                    return itemType:getName() or ""
-                end
-                return ""
-            end)
-            if success then nameB = result end
-            
-            return nameA:lower() < nameB:lower() 
-        end)
-    elseif sortMode == 'sortDescByName' then
-        sortWithContainersFirst(items, function(a, b) 
-            if not a or not a.item or not b or not b.item then 
-                return false 
-            end
-            
-            local nameA = ""
-            local nameB = ""
-            
-            -- Use pcall for extra safety and try getName from the item
-            local success, result = pcall(function()
-                if a.item.getName and type(a.item.getName) == "function" then
-                    return a.item:getName() or ""
-                end
-                -- Try getting name from the item type if direct getName fails
-                local itemType = g_things.getThingType(a.item:getId(), ThingCategoryItem)
-                if itemType and itemType.getName and type(itemType.getName) == "function" then
-                    return itemType:getName() or ""
-                end
-                return ""
-            end)
-            if success then nameA = result end
-            
-            success, result = pcall(function()
-                if b.item.getName and type(b.item.getName) == "function" then
-                    return b.item:getName() or ""
-                end
-                -- Try getting name from the item type if direct getName fails
-                local itemType = g_things.getThingType(b.item:getId(), ThingCategoryItem)
-                if itemType and itemType.getName and type(itemType.getName) == "function" then
-                    return itemType:getName() or ""
-                end
-                return ""
-            end)
-            if success then nameB = result end
-            
-            return nameA:lower() > nameB:lower() 
-        end)
-    elseif sortMode == 'sortAscByWeight' then
-        -- TODO: Implement functionality to retrieve item weights and sort accordingly
-        return
-    elseif sortMode == 'sortDescByWeight' then
-        -- TODO: Implement weight-based sorting (descending)
-        return
-    elseif sortMode == 'sortAscByExpiry' then
-        sortWithContainersFirst(items, function(a, b) 
-            if not a or not a.item or not b or not b.item then return false end
-            
-            local aExpiry = 0
-            local bExpiry = 0
-            
-            -- Use getDurationTime() for expiry - this exists on Item objects
-            local success, result = pcall(function()
-                if a.item.getDurationTime and type(a.item.getDurationTime) == "function" then
-                    return a.item:getDurationTime() or 0
-                end
-                return 0
-            end)
-            if success then aExpiry = result end
-            
-            success, result = pcall(function()
-                if b.item.getDurationTime and type(b.item.getDurationTime) == "function" then
-                    return b.item:getDurationTime() or 0
-                end
-                return 0
-            end)
-            if success then bExpiry = result end
-            
-            return aExpiry < bExpiry
-        end)
-    elseif sortMode == 'sortDescByExpiry' then
-        sortWithContainersFirst(items, function(a, b) 
-            if not a or not a.item or not b or not b.item then return false end
-            
-            local aExpiry = 0
-            local bExpiry = 0
-            
-            -- Use getDurationTime() for expiry - this exists on Item objects
-            local success, result = pcall(function()
-                if a.item.getDurationTime and type(a.item.getDurationTime) == "function" then
-                    return a.item:getDurationTime() or 0
-                end
-                return 0
-            end)
-            if success then aExpiry = result end
-            
-            success, result = pcall(function()
-                if b.item.getDurationTime and type(b.item.getDurationTime) == "function" then
-                    return b.item:getDurationTime() or 0
-                end
-                return 0
-            end)
-            if success then bExpiry = result end
-            
-            return aExpiry > bExpiry
-        end)
-    elseif sortMode == 'sortAscByStackSize' then
-        sortWithContainersFirst(items, function(a, b) 
-            if not a or not a.item or not b or not b.item then return false end
-            
-            local countA = 1
-            local countB = 1
-            local chargesA = 0
-            local chargesB = 0
-            
-            -- Use getCount() - this exists on Item objects
-            local success, result = pcall(function()
-                if a.item.getCount and type(a.item.getCount) == "function" then
-                    return a.item:getCount() or 1
-                end
-                return 1
-            end)
-            if success then countA = result end
-            
-            success, result = pcall(function()
-                if b.item.getCount and type(b.item.getCount) == "function" then
-                    return b.item:getCount() or 1
-                end
-                return 1
-            end)
-            if success then countB = result end
-            
-            -- Get charges
-            success, result = pcall(function()
-                if a.item.getCharges and type(a.item.getCharges) == "function" then
-                    return a.item:getCharges() or 0
-                end
-                return 0
-            end)
-            if success then chargesA = result end
-            
-            success, result = pcall(function()
-                if b.item.getCharges and type(b.item.getCharges) == "function" then
-                    return b.item:getCharges() or 0
-                end
-                return 0
-            end)
-            if success then chargesB = result end
-            
-            -- Use charges if available, otherwise use count
-            local valueA = chargesA > 0 and chargesA or countA
-            local valueB = chargesB > 0 and chargesB or countB
-            
-            return valueA < valueB 
-        end)
-    elseif sortMode == 'sortDescByStackSize' then
-        sortWithContainersFirst(items, function(a, b) 
-            if not a or not a.item or not b or not b.item then return false end
-            
-            local countA = 1
-            local countB = 1
-            local chargesA = 0
-            local chargesB = 0
-            
-            -- Use getCount() - this exists on Item objects
-            local success, result = pcall(function()
-                if a.item.getCount and type(a.item.getCount) == "function" then
-                    return a.item:getCount() or 1
-                end
-                return 1
-            end)
-            if success then countA = result end
-            
-            success, result = pcall(function()
-                if b.item.getCount and type(b.item.getCount) == "function" then
-                    return b.item:getCount() or 1
-                end
-                return 1
-            end)
-            if success then countB = result end
-            
-            -- Get charges
-            success, result = pcall(function()
-                if a.item.getCharges and type(a.item.getCharges) == "function" then
-                    return a.item:getCharges() or 0
-                end
-                return 0
-            end)
-            if success then chargesA = result end
-            
-            success, result = pcall(function()
-                if b.item.getCharges and type(b.item.getCharges) == "function" then
-                    return b.item:getCharges() or 0
-                end
-                return 0
-            end)
-            if success then chargesB = result end
-            
-            -- Use charges if available, otherwise use count
-            local valueA = chargesA > 0 and chargesA or countA
-            local valueB = chargesB > 0 and chargesB or countB
-            
-            return valueA > valueB 
-        end)
-    else
-        -- No sorting or unknown mode
-        return
-    end
-    
-    -- Clear all item widgets first
-    for slot = 0, totalCapacity - 1 do
-        local itemWidget = container.itemsPanel:getChildById('item' .. slot)
-        if itemWidget then
-            itemWidget:setItem(nil)
-        end
-    end
-    
-    -- Place sorted items back into the container display starting from slot 0
-    for i, itemData in ipairs(items) do
-        local targetSlot = i - 1 -- Convert to 0-based index
-        
-        if targetSlot < totalCapacity then
-            local itemWidget = container.itemsPanel:getChildById('item' .. targetSlot)
-            if itemWidget then
-                -- Set the visual item (this doesn't change the actual container data)
-                itemWidget:setItem(itemData.item)
-                -- Preserve the original slot position for drag-and-drop operations
-                itemWidget.position = container:getSlotPosition(itemData.slot)
-                
-                ItemsDatabase.setRarityItem(itemWidget, itemData.item)
-                ItemsDatabase.setTier(itemWidget, itemData.item)
-                itemWidget:setShowDuration(g_game.getFeature(GameThingClock) and modules.client_options.getOption('showExpiryInContainers'))
-                itemWidget:setShowCharges(g_game.getFeature(GameThingCounter) and modules.client_options.getOption('showExpiryInContainers'))
+function refreshContainerPages(arg_9_0)
+	local var_9_0 = 1 + math.floor(arg_9_0:getFirstIndex() / arg_9_0:getCapacity())
+	local var_9_1 = 1 + math.floor(math.max(0, arg_9_0:getSize() - 1) / arg_9_0:getCapacity())
 
-                local itemName = "unnamed"
-                local success, result = pcall(function()
-                    if itemData.item.getName and type(itemData.item.getName) == "function" then
-                        return itemData.item:getName() or "unnamed"
-                    end
-                    -- Try getting name from the item type if direct getName fails
-                    local itemType = g_things.getThingType(itemData.item:getId(), ThingCategoryItem)
-                    if itemType and itemType.getName and type(itemType.getName) == "function" then
-                        return itemType:getName() or "unnamed"
-                    end
-                    return "unnamed"
-                end)
-                if success then itemName = result end
-            else
-            end
-        else
-        end
-    end
+	arg_9_0.window:recursiveGetChildById("pageLabel"):setText(string.format("Page %i of %i", var_9_0, var_9_1))
+
+	local var_9_2 = arg_9_0.window:recursiveGetChildById("prevPageButton")
+
+	if var_9_0 == 1 then
+		var_9_2:setVisible(false)
+	else
+		var_9_2:setVisible(true)
+
+		function var_9_2.onClick()
+			g_game.seekInContainer(arg_9_0:getId(), arg_9_0:getFirstIndex() - arg_9_0:getCapacity())
+		end
+	end
+
+	local var_9_3 = arg_9_0.window:recursiveGetChildById("nextPageButton")
+
+	if var_9_1 <= var_9_0 then
+		var_9_3:setVisible(false)
+	else
+		var_9_3:setVisible(true)
+
+		function var_9_3.onClick()
+			g_game.seekInContainer(arg_9_0:getId(), arg_9_0:getFirstIndex() + arg_9_0:getCapacity())
+		end
+	end
+
+	local var_9_4 = arg_9_0.window:recursiveGetChildById("pagePanel")
+
+	if var_9_4 then
+		function var_9_4.onMouseWheel(arg_12_0, arg_12_1, arg_12_2)
+			if var_9_1 == 1 then
+				return
+			end
+
+			if arg_12_2 == MouseWheelUp then
+				if not var_9_2.onClick then
+					return
+				end
+
+				return var_9_2.onClick()
+			else
+				if not var_9_3.onClick then
+					return
+				end
+
+				return var_9_3.onClick()
+			end
+		end
+	end
 end
 
--- Function to determine quick loot category for an item
+function onContainerOpen(arg_13_0, arg_13_1)
+	local var_13_0
 
-function onContainersMenuAction(actionId)
-    local isToggleOption = actionId == 'sortContainersFirst' or actionId == 'sortNestedContainers' or 
-                          actionId == 'useManualSortMode' or actionId == 'moveNestedContainers'
-    local isActionButton = actionId == 'moveToObtainContainers' or actionId:find('sortAsc') or actionId:find('sortDesc')
-    if isActionButton then
-        -- Handle action buttons (non-toggle actions)
-        if actionId == 'moveToObtainContainers' then
-            -- TODO: Need to create function to use quickloot sorting.
-            return
-        elseif actionId:find('sortAsc') or actionId:find('sortDesc') then
-            -- When a sorting action is selected, automatically disable manual sort mode
-            local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-            if isManualSortEnabled then
-                containerSettings['useManualSortMode'] = 0
-            end
-            
-            -- Sorting actions - these are mutually exclusive
-            containerSettings['currentSortMode'] = actionId
-            g_settings.setNode('containers', containerSettings)
-            
-            -- Apply sorting to all open containers
-            for _, container in pairs(g_game.getContainers()) do
-                if container.window and container.window:isVisible() then
-                    sortContainerItems(container, actionId)
-                end
-            end
-            return
-        end
-    end
-    
-    if isToggleOption then
-        -- Toggle options
-        local currentState = getContainerOptionState(actionId)
-        local newState = not currentState
-        
-        -- Special handling for useManualSortMode
-        if actionId == 'useManualSortMode' then
-            if newState then
-                -- When enabling manual sort mode, clear any active sorting mode and disable other sorting options
-                containerSettings['currentSortMode'] = 'none'
-                containerSettings['sortContainersFirst'] = 0
-                containerSettings['sortNestedContainers'] = 0
-            else
-                -- When disabling manual sort mode, sorting options become available again
-            end
-        elseif actionId == 'sortContainersFirst' then
-            -- Prevent enabling if manual sort mode is active
-            local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-            if newState and isManualSortEnabled then
-                return -- Don't change the setting
-            end
-            
-            -- When Sort Containers First is toggled, re-apply current sorting if active
-            local currentSortMode = containerSettings and containerSettings['currentSortMode']
-            if currentSortMode and currentSortMode ~= 'none' then
-                -- Apply sorting to all open containers after toggling
-                scheduleEvent(function()
-                    for _, container in pairs(g_game.getContainers()) do
-                        if container.window and container.window:isVisible() then
-                            sortContainerItems(container, currentSortMode)
-                        end
-                    end
-                end, 50) -- Small delay to ensure setting is saved first
-            end
-        elseif actionId == 'sortNestedContainers' then
-            -- Prevent enabling if manual sort mode is active
-            local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-            if newState and isManualSortEnabled then
-                return -- Don't change the setting
-            end
-            
-            -- When Sort Nested Containers is toggled, re-apply current sorting if active
-            local currentSortMode = containerSettings and containerSettings['currentSortMode']
-            if currentSortMode and currentSortMode ~= 'none' then
-                -- Apply sorting to all open containers after toggling
-                scheduleEvent(function()
-                    for _, container in pairs(g_game.getContainers()) do
-                        if container.window and container.window:isVisible() then
-                            sortContainerItems(container, currentSortMode)
-                        end
-                    end
-                end, 50) -- Small delay to ensure setting is saved first
-            end
-        elseif actionId == 'moveNestedContainers' then
-            -- TODO: Implement functionality to automatically move nested containers (containers with items inside)
-            -- to specific locations or positions within containers. This feature should work in conjunction
-            -- with container sorting and could help organize containers by moving filled containers to
-            -- preferred positions (e.g., top of container, specific slots, etc.).
-            -- Implementation should consider:
-            -- 1. Identify containers that have items inside (nested containers)
-            -- 2. Define target positions/rules for where to move them
-            -- 3. Handle conflicts with existing sorting modes
-            -- 4. Respect manual sort mode settings
-            -- 5. Provide user feedback on move operations
-            
-            -- For now, just toggle the setting - actual move functionality to be implemented
-        end
-        
-        -- Save the new state to settings
-        containerSettings[actionId] = newState and 1 or 0
-        g_settings.setNode('containers', containerSettings)
-    end
+	if arg_13_1 then
+		var_13_0 = arg_13_1.window
+		arg_13_1.window = nil
+		arg_13_1.itemsPanel = nil
+	else
+		var_13_0 = g_ui.createWidget("ContainerWindow", m_interface.getContainerPanel())
+
+		var_13_0:getParent():moveChildToIndex(var_13_0, #var_13_0:getParent():getChildren())
+		var_13_0:setBorderWidth(2)
+		var_13_0:setBorderColor("#FFFFFF")
+		scheduleEvent(function()
+			if var_13_0 then
+				var_13_0:setBorderWidth(0)
+			end
+		end, 300)
+		toggleContainerPages(var_13_0, arg_13_0:hasPages())
+
+		if not m_interface.addToPanels(var_13_0) then
+			return false
+		end
+	end
+
+	if not var_13_0 then
+		return
+	end
+
+	var_13_0.instance = arg_13_0:getId()
+	var_13_0.isOpen = true
+
+	var_13_0:setId("container" .. arg_13_0:getId())
+
+	var_13_0.container = arg_13_0
+
+	local var_13_1 = var_13_0:getChildById("contentsPanel")
+	local var_13_2 = var_13_0:getChildById("containerItemWidget")
+
+	function var_13_0.onClose()
+		g_game.doThing(false)
+		g_game.close(arg_13_0)
+		g_game.doThing(true)
+		var_13_0:close()
+	end
+
+	function var_13_0.onDrop(arg_16_0, arg_16_1, arg_16_2)
+		if var_13_1:getChildByPos(arg_16_2) then
+			return false
+		end
+
+		local var_16_0 = var_13_1:getNearestChild(arg_16_2)
+
+		if var_16_0 then
+			var_16_0:onDrop(arg_16_1, arg_16_2, true)
+		end
+	end
+
+	function var_13_0.onMousePress(arg_17_0, arg_17_1, arg_17_2)
+		xToleranceLeft = var_13_0:getX() + 5
+		xToleranceRight = var_13_0:getX() + var_13_0:getWidth() - 5
+		yToleranceTop = var_13_0:getY() + 2
+		yToleranceBottom = var_13_0:getY() + var_13_0:getHeight() - 2
+
+		if arg_17_1.x < xToleranceLeft or arg_17_1.x > xToleranceRight or arg_17_1.y > yToleranceBottom or arg_17_1.y < yToleranceTop then
+			var_13_0:setDraggable(false)
+
+			return false
+		end
+
+		if var_13_0:getChildByPos(arg_17_1) == var_13_1 then
+			var_13_0:setDraggable(false)
+		end
+	end
+
+	function var_13_0.onMouseRelease(arg_18_0, arg_18_1, arg_18_2)
+		var_13_0:setDraggable(true)
+
+		if arg_18_2 == MouseButton4 then
+			if arg_13_0:hasParent() then
+				return g_game.openParent(arg_13_0)
+			end
+		elseif arg_18_2 == MouseButton5 then
+			for iter_18_0, iter_18_1 in ipairs(arg_13_0:getItems()) do
+				if iter_18_1:isContainer() then
+					return g_game.open(iter_18_1, arg_13_0)
+				end
+			end
+		end
+	end
+
+	var_13_0:getChildById("miniwindowScrollBar"):mergeStyle({
+		["$!on"] = {}
+	})
+	var_13_0:getChildById("searchButton"):setVisible(arg_13_0:hasDepotSearch())
+
+	local var_13_3 = var_13_0:getChildById("upButton")
+
+	function var_13_3.onClick()
+		g_game.openParent(arg_13_0)
+	end
+
+	var_13_3:setVisible(arg_13_0:hasParent())
+
+	local var_13_4 = var_13_0:getChildById("filterContainer")
+
+	function var_13_4.onClick()
+		onExtraMenu(arg_13_0:getId())
+	end
+
+	if arg_13_0:hasParent() then
+		var_13_4:setMarginRight(15)
+	else
+		var_13_4:setMarginRight(5)
+	end
+
+	local var_13_5 = arg_13_0:getName():gsub("(%a)([%w_']*)", function(arg_21_0, arg_21_1)
+		return arg_21_0:upper() .. arg_21_1:lower()
+	end)
+
+	if var_13_5:len() > 12 and var_13_5 ~= "Your Store Inbox" then
+		var_13_5 = short_text(var_13_5, 12)
+	end
+
+	var_13_0:setText(var_13_5)
+
+	local var_13_6 = arg_13_0:getContainerItem()
+
+	var_13_2:setItemId(var_13_6:getId())
+
+	local var_13_7 = arg_13_0:getId()
+	local var_13_8 = arg_13_0:getCapacity()
+	local var_13_9 = var_13_1:getLayout()
+
+	if var_13_9 then
+		var_13_9:disableUpdates()
+	end
+
+	if not var_0_1[var_13_7] then
+		var_0_1[var_13_7] = {}
+	end
+
+	local var_13_10 = var_13_1:getChildren()
+
+	for iter_13_0, iter_13_1 in ipairs(var_13_10) do
+		table.insert(var_0_1[var_13_7], iter_13_1)
+		var_13_1:removeChild(iter_13_1)
+	end
+
+	local var_13_11 = 1
+	local var_13_12 = isCorpse(var_13_6:getId())
+	local var_13_13 = not arg_13_0:isUnlocked()
+	local var_13_14 = arg_13_0:getDefaultItem()
+
+	for iter_13_2 = 0, var_13_8 - 1 do
+		local var_13_15
+
+		if var_13_11 <= #var_0_1[var_13_7] then
+			var_13_15 = var_0_1[var_13_7][var_13_11]
+			var_13_11 = var_13_11 + 1
+
+			if var_13_15:getParent() then
+				var_13_15:getParent():removeChild(var_13_15)
+			end
+		else
+			var_13_15 = g_ui.createWidget("Item", var_13_1)
+		end
+
+		var_13_15:setId("item" .. iter_13_2)
+
+		local var_13_16 = arg_13_0:getItem(iter_13_2)
+
+		if var_13_15:getParent() ~= var_13_1 then
+			var_13_1:addChild(var_13_15)
+		end
+
+		var_13_15:setItem(var_13_16)
+		var_13_15:setMargin(0)
+
+		var_13_15.position = arg_13_0:getSlotPosition(iter_13_2)
+
+		if iter_13_2 == 0 and var_13_14 and not var_13_16 then
+			var_13_15:setItem(var_13_14)
+			var_13_15:setPhantom(true)
+			var_13_15:setItemShader("item_black")
+		else
+			var_13_15:setItem(var_13_16)
+			var_13_15:setPhantom(false)
+			var_13_15:setItemShader("")
+		end
+
+		updateFlags(var_13_16, var_13_15)
+
+		if var_13_16 and var_13_12 then
+			var_13_16:setInCorpse(true)
+		end
+
+		if var_13_13 then
+			var_13_15:setBorderColor("red")
+		else
+			var_13_15:setBorderColor("#00000000")
+		end
+	end
+
+	if #var_0_1[var_13_7] > var_13_8 * 2 then
+		for iter_13_3 = var_13_8 * 2 + 1, #var_0_1[var_13_7] do
+			var_0_1[var_13_7][iter_13_3] = nil
+		end
+	end
+
+	if var_13_9 then
+		var_13_9:enableUpdates()
+		var_13_9:update()
+	end
+
+	arg_13_0.window = var_13_0
+	arg_13_0.itemsPanel = var_13_1
+
+	toggleContainerPages(var_13_0, arg_13_0:hasPages())
+	refreshContainerPages(arg_13_0)
+
+	if not arg_13_1 then
+		addEvent(function()
+			local var_22_0 = var_13_1:getLayout()
+
+			if not var_22_0 then
+				return
+			end
+
+			local var_22_1 = var_22_0:getCellSize()
+
+			var_13_0:setContentMinimumHeight(var_22_1.height)
+			var_13_0:setContentMaximumHeight((var_22_1.height + 3) * var_22_0:getNumLines())
+
+			if arg_13_0:hasPages() then
+				local var_22_2 = var_13_0.miniwindowScrollBar:getMarginTop() + var_13_0.pagePanel:getHeight() + 17
+
+				if var_22_2 > var_13_0:getHeight() then
+					var_13_0:setHeight(var_22_2)
+				end
+			end
+
+			local var_22_3 = 30
+
+			if arg_13_0:hasPages() then
+				var_22_3 = var_13_0.miniwindowScrollBar:getMarginTop() + var_13_0.pagePanel:getHeight() + 17
+			end
+
+			local var_22_4 = var_13_0:getMinimumHeight()
+
+			if var_22_3 < var_22_4 then
+				var_22_3 = var_22_4
+			end
+
+			var_13_0:setHeight(var_22_3)
+
+			if not m_interface.addToPanels(var_13_0) then
+				return false
+			end
+
+			var_13_0:getParent():moveChildToIndex(var_13_0, #var_13_0:getParent():getChildren())
+
+			local var_22_5 = var_13_0:getParent()
+
+			if var_22_5 then
+				var_13_1:setPaddingLeft(var_22_5.horizontalPanel and 4 or 8)
+			end
+
+			local var_22_6 = math.max(math.ceil(arg_13_0:getItemsCount() / var_22_0:getNumColumns()), 1)
+
+			if var_22_6 < var_22_0:getNumLines() then
+				if arg_13_0:getItemsCount() ~= 0 then
+					var_13_0:setContentHeight(var_22_6 * (var_22_1.height + 6) + 3)
+				else
+					var_13_0:setContentHeight(var_22_6 * (var_22_1.height + 6) - 3)
+				end
+			else
+				var_13_0:setContentHeight(var_22_6 * (var_22_1.height + 6))
+			end
+
+			var_13_0:setup()
+			var_13_0:setColor(var_0_2.moveManualSort and "#C28400" or "#909090")
+		end)
+	else
+		addEvent(function()
+			local var_23_0 = var_13_1:getLayout()
+
+			if not var_23_0 or not var_13_0 then
+				return
+			end
+
+			local var_23_1 = var_23_0:getCellSize()
+
+			var_13_0:setContentMinimumHeight(var_23_1.height)
+			var_13_0:setContentMaximumHeight((var_23_1.height + 3) * var_23_0:getNumLines())
+
+			if arg_13_0:hasPages() and var_13_0:getContentHeight() < 83 then
+				var_13_0:setHeight(84)
+			end
+
+			var_13_0:setup()
+			var_13_0:setColor(var_0_2.moveManualSort and "#C28400" or "#909090")
+		end)
+	end
 end
 
-function refreshContainerItems(container)
-    -- Check if we should preserve sorting during refresh
-    local currentSortMode = containerSettings and containerSettings['currentSortMode']
-    local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-    local shouldSort = currentSortMode and currentSortMode ~= 'none' and not isManualSortEnabled
-    
-    for slot = 0, container:getCapacity() - 1 do
-        local itemWidget = container.itemsPanel:getChildById('item' .. slot)
-        itemWidget:setItem(container:getItem(slot))
-        ItemsDatabase.setRarityItem(itemWidget, container:getItem(slot))
-        ItemsDatabase.setTier(itemWidget, container:getItem(slot))
-        itemWidget:setShowDuration(g_game.getFeature(GameThingClock) and modules.client_options.getOption('showExpiryInContainers'))
-        itemWidget:setShowCharges(g_game.getFeature(GameThingCounter) and modules.client_options.getOption('showExpiryInContainers'))
-    end
+function onContainerClose(arg_24_0)
+	local var_24_0 = arg_24_0:getId()
 
-    if container:hasPages() then
-        refreshContainerPages(container)
-    end
-    
-    -- Apply current sorting if one is set and manual sort mode is disabled
-    if shouldSort then
-        sortContainerItems(container, currentSortMode)
-    end
+	if var_0_1[var_24_0] then
+		var_0_1[var_24_0] = nil
+	end
+
+	destroy(arg_24_0)
 end
 
-function toggleContainerPages(containerWindow, pages)
-    local scrollbar = containerWindow:getChildById('miniwindowScrollBar')
-    local pagePanel = containerWindow:getChildById('pagePanel')
-    local separator = containerWindow:getChildById('separator')
-    local contentsPanel = containerWindow:getChildById('contentsPanel')
-    local upButton = containerWindow:getChildById('upButton')
-    local contextMenuButton = containerWindow:recursiveGetChildById('contextMenuButton')
-    local lockButton = containerWindow:recursiveGetChildById('lockButton')
-    local minimizeButton = containerWindow:recursiveGetChildById('minimizeButton')
-    
-    if pages then
-        -- When pages are visible, anchor scrollbar to close button bottom and separator top
-        scrollbar:breakAnchors()
-        scrollbar:addAnchor(AnchorTop, 'closeButton', AnchorBottom)
-        scrollbar:addAnchor(AnchorRight, 'parent', AnchorRight)
-        scrollbar:addAnchor(AnchorBottom, 'separator', AnchorTop)
-        scrollbar:setMarginTop(2)  -- Small margin from close button
-        scrollbar:setMarginRight(3)
-        scrollbar:setMarginBottom(2)
-        
-        -- Content panel anchors to separator when pages are visible
-        contentsPanel:breakAnchors()
-        contentsPanel:addAnchor(AnchorTop, 'miniwindowTopBar', AnchorBottom)
-        contentsPanel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        contentsPanel:addAnchor(AnchorRight, 'miniwindowScrollBar', AnchorLeft)
-        contentsPanel:addAnchor(AnchorBottom, 'separator', AnchorTop)
-        contentsPanel:setMarginLeft(3)
-        contentsPanel:setMarginBottom(1)
-        contentsPanel:setMarginTop(-2)
-        contentsPanel:setMarginRight(1)
-        
-        -- When pages are active, move upButton to toggleFilterButton position if it's visible
-        if upButton and upButton:isVisible() and contextMenuButton and minimizeButton then
-            -- Position upButton where toggleFilterButton was
-            upButton:breakAnchors()
-            upButton:addAnchor(AnchorTop, minimizeButton:getId(), AnchorTop)
-            upButton:addAnchor(AnchorRight, minimizeButton:getId(), AnchorLeft)
-            upButton:setMarginRight(7)
-            upButton:setMarginTop(0)
-            
-            -- Move contextMenuButton to the left of upButton
-            contextMenuButton:breakAnchors()
-            contextMenuButton:addAnchor(AnchorTop, upButton:getId(), AnchorTop)
-            contextMenuButton:addAnchor(AnchorRight, upButton:getId(), AnchorLeft)
-            contextMenuButton:setMarginRight(2)
-            contextMenuButton:setMarginTop(0)
-            
-            -- Position lockButton to the left of contextMenu
-            if lockButton then
-                lockButton:breakAnchors()
-                lockButton:addAnchor(AnchorTop, contextMenuButton:getId(), AnchorTop)
-                lockButton:addAnchor(AnchorRight, contextMenuButton:getId(), AnchorLeft)
-                lockButton:setMarginRight(2)
-                lockButton:setMarginTop(0)
-            end
-        end
-    else
-        -- When pages are hidden, use normal bottom anchor
-        scrollbar:breakAnchors()
-        scrollbar:addAnchor(AnchorTop, 'parent', AnchorTop)
-        scrollbar:addAnchor(AnchorRight, 'parent', AnchorRight)
-        scrollbar:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-        scrollbar:setMarginTop(16)
-        scrollbar:setMarginRight(3)
-        scrollbar:setMarginBottom(3)
-        
-        -- Content panel extends to bottom when pages are hidden
-        contentsPanel:breakAnchors()
-        contentsPanel:addAnchor(AnchorTop, 'miniwindowTopBar', AnchorBottom)
-        contentsPanel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        contentsPanel:addAnchor(AnchorRight, 'miniwindowScrollBar', AnchorLeft)
-        contentsPanel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-        contentsPanel:setMarginLeft(3)
-        contentsPanel:setMarginBottom(3)
-        contentsPanel:setMarginTop(-2)
-        contentsPanel:setMarginRight(1)
-        
-        -- When pages are not active, reset button positions based on upButton visibility
-        if upButton and contextMenuButton and minimizeButton then
-            if upButton:isVisible() then
-                -- Reset upButton to original position
-                upButton:breakAnchors()
-                upButton:addAnchor(AnchorTop, minimizeButton:getId(), AnchorTop)
-                upButton:addAnchor(AnchorRight, minimizeButton:getId(), AnchorLeft)
-                upButton:setMarginRight(3)
-                upButton:setMarginTop(0)
-                
-                -- Position contextMenuButton to the left of upButton
-                contextMenuButton:breakAnchors()
-                contextMenuButton:addAnchor(AnchorTop, upButton:getId(), AnchorTop)
-                contextMenuButton:addAnchor(AnchorRight, upButton:getId(), AnchorLeft)
-                contextMenuButton:setMarginRight(2)
-                contextMenuButton:setMarginTop(0)
-            else
-                -- Position contextMenuButton where toggleFilterButton was
-                contextMenuButton:breakAnchors()
-                contextMenuButton:addAnchor(AnchorTop, minimizeButton:getId(), AnchorTop)
-                contextMenuButton:addAnchor(AnchorRight, minimizeButton:getId(), AnchorLeft)
-                contextMenuButton:setMarginRight(7)
-                contextMenuButton:setMarginTop(0)
-            end
-            
-            -- Position lockButton to the left of contextMenu
-            if lockButton then
-                lockButton:breakAnchors()
-                lockButton:addAnchor(AnchorTop, contextMenuButton:getId(), AnchorTop)
-                lockButton:addAnchor(AnchorRight, contextMenuButton:getId(), AnchorLeft)
-                lockButton:setMarginRight(2)
-                lockButton:setMarginTop(0)
-            end
-        end
-    end
-    
-    pagePanel:setVisible(pages)
-    separator:setVisible(pages)
+function onContainerChangeSize(arg_25_0, arg_25_1)
+	if not arg_25_0.window then
+		return
+	end
+
+	refreshContainerItems(arg_25_0)
 end
 
-function refreshContainerPages(container)
-    local currentPage = 1 + math.floor(container:getFirstIndex() / container:getCapacity())
-    local pages = 1 + math.floor(math.max(0, (container:getSize() - 1)) / container:getCapacity())
-    container.window:recursiveGetChildById('pageLabel'):setText(string.format('Page %i of %i', currentPage, pages))
+function onContainerUpdateItem(arg_26_0, arg_26_1, arg_26_2, arg_26_3)
+	if not arg_26_0.window then
+		return
+	end
 
-    local prevPageButton = container.window:recursiveGetChildById('prevPageButton')
-    local nextPageButton = container.window:recursiveGetChildById('nextPageButton')
-    
-    -- If there's only one page, hide both navigation buttons
-    if pages == 1 then
-        prevPageButton:setVisible(false)
-        nextPageButton:setVisible(false)
-    else
-        -- Multiple pages logic
-        if currentPage == 1 then
-            -- Hide the back button when on the first page of multiple pages
-            prevPageButton:setVisible(false)
-        else
-            prevPageButton:setVisible(true)
-            prevPageButton:setEnabled(true)
-            prevPageButton.onClick = function()
-                -- Store current height before page change
-                local currentHeight = container.window:getHeight()
-                container.window.preservedHeight = currentHeight
-                g_game.seekInContainer(container:getId(), container:getFirstIndex() - container:getCapacity())
-            end
-        end
+	local var_26_0 = arg_26_0.itemsPanel:getChildById("item" .. arg_26_1)
 
-        if currentPage >= pages then
-            nextPageButton:setVisible(false)
-        else
-            nextPageButton:setVisible(true)
-            nextPageButton:setEnabled(true)
-            nextPageButton.onClick = function()
-                -- Store current height before page change
-                local currentHeight = container.window:getHeight()
-                container.window.preservedHeight = currentHeight
-                g_game.seekInContainer(container:getId(), container:getFirstIndex() + container:getCapacity())
-            end
-        end
-    end
+	var_26_0:setItem(arg_26_2)
+
+	if var_26_0 then
+		updateFlags(arg_26_2, var_26_0)
+	end
 end
 
-function onContainerOpen(container, previousContainer)
-    local containerWindow
-    if previousContainer then
-        containerWindow = previousContainer.window
-        previousContainer.window = nil
-        previousContainer.itemsPanel = nil
-    else
-        containerWindow = g_ui.createWidget('ContainerWindow')
-    end
-    containerWindow:setId('container' .. container:getId())
-    local containerPanel = containerWindow:getChildById('contentsPanel')
-    local containerItemWidget = containerWindow:getChildById('containerItemWidget')
-    containerWindow.onClose = function()
-        g_game.close(container)
-        containerWindow:hide()
-    end
+local function var_0_3(arg_27_0, arg_27_1, arg_27_2)
+	if not arg_27_0.window then
+		return
+	end
 
-    -- this disables scrollbar auto hiding
-    local scrollbar = containerWindow:getChildById('miniwindowScrollBar')
-    scrollbar:mergeStyle({
-        ['$!on'] = {}
-    })
-    
-    -- Scrollbar positioning will be handled by toggleContainerPages function
+	local var_27_0 = arg_27_0.itemsPanel:getChildById("item" .. arg_27_1)
 
-    local upButton = containerWindow:getChildById('upButton')
-    upButton.onClick = function()
-        g_game.openParent(container)
-    end
-    upButton:setVisible(container:hasParent())
-
-    -- Add minimize/maximize event handlers to manage pagePanel visibility
-    containerWindow.onMinimize = function()
-        local pagePanel = containerWindow:getChildById('pagePanel')
-        if pagePanel and pagePanel:isVisible() then
-            pagePanel.wasVisibleBeforeMinimize = true
-            pagePanel:setVisible(false)
-        end
-    end
-    
-    containerWindow.onMaximize = function()
-        local pagePanel = containerWindow:getChildById('pagePanel')
-        if pagePanel and pagePanel.wasVisibleBeforeMinimize then
-            pagePanel:setVisible(true)
-            pagePanel.wasVisibleBeforeMinimize = nil
-        end
-    end
-
-    -- Hide toggleFilterButton and adjust button positioning
-    local toggleFilterButton = containerWindow:recursiveGetChildById('toggleFilterButton')
-    if toggleFilterButton then
-        toggleFilterButton:setVisible(false)
-        toggleFilterButton:setOn(false)
-    end
-    
-    -- Hide newWindowButton
-    local newWindowButton = containerWindow:recursiveGetChildById('newWindowButton')
-    if newWindowButton then
-        newWindowButton:setVisible(false)
-    end
-    
-    local contextMenuButton = containerWindow:recursiveGetChildById('contextMenuButton')
-    local lockButton = containerWindow:recursiveGetChildById('lockButton')
-    local minimizeButton = containerWindow:recursiveGetChildById('minimizeButton')
-    
-    -- Make sure contextMenuButton is visible
-    if contextMenuButton then
-        contextMenuButton:setVisible(true)
-    end
-    
-    if contextMenuButton and minimizeButton then
-        if container:hasParent() then
-            -- When upButton is visible, position contextMenuButton to its left
-            contextMenuButton:breakAnchors()
-            contextMenuButton:addAnchor(AnchorTop, upButton:getId(), AnchorTop)
-            contextMenuButton:addAnchor(AnchorRight, upButton:getId(), AnchorLeft)
-            contextMenuButton:setMarginRight(2)
-            contextMenuButton:setMarginTop(0)
-        else
-            -- When upButton is not visible, position contextMenuButton where toggleFilterButton was
-            contextMenuButton:breakAnchors()
-            contextMenuButton:addAnchor(AnchorTop, minimizeButton:getId(), AnchorTop)
-            contextMenuButton:addAnchor(AnchorRight, minimizeButton:getId(), AnchorLeft)
-            contextMenuButton:setMarginRight(7)
-            contextMenuButton:setMarginTop(0)
-        end
-        
-        -- Position lockButton to the left of contextMenu
-        if lockButton then
-            lockButton:breakAnchors()
-            lockButton:addAnchor(AnchorTop, contextMenuButton:getId(), AnchorTop)
-            lockButton:addAnchor(AnchorRight, contextMenuButton:getId(), AnchorLeft)
-            lockButton:setMarginRight(2)
-            lockButton:setMarginTop(0)
-        end
-        
-        -- Add onClick handler for context menu
-        contextMenuButton.onClick = function(widget, mousePos, mouseButton)
-            return showContainersContextMenu(widget, mousePos, mouseButton)
-        end
-    end
-
-    local name = container:getName()
-    name = name:sub(1, 1):upper() .. name:sub(2)
-
-    if name:len() > 14 then
-        name = name:sub(1, 14) .. "..."
-    end
-
-    -- Set the title in the new miniwindowTitle element
-    local titleWidget = containerWindow:getChildById('miniwindowTitle')
-    if titleWidget then
-        titleWidget:setText(name)
-    else
-        -- Fallback to old method if miniwindowTitle doesn't exist
-        containerWindow:setText(name)
-    end
-
-    containerItemWidget:setItem(container:getContainerItem())
-    containerItemWidget:setPhantom(true)
-
-    containerPanel:destroyChildren()
-    for slot = 0, container:getCapacity() - 1 do
-        local itemWidget = g_ui.createWidget('Item', containerPanel)
-        itemWidget:setId('item' .. slot)
-        itemWidget:setItem(container:getItem(slot))
-        ItemsDatabase.setRarityItem(itemWidget, container:getItem(slot))
-        ItemsDatabase.setTier(itemWidget, container:getItem(slot))
-        itemWidget:setShowDuration(g_game.getFeature(GameThingClock) and modules.client_options.getOption('showExpiryInContainers'))
-        itemWidget:setShowCharges(g_game.getFeature(GameThingCounter) and modules.client_options.getOption('showExpiryInContainers'))
-        itemWidget:setMargin(0)
-        itemWidget.position = container:getSlotPosition(slot)
-
-        if not container:isUnlocked() then
-            itemWidget:setBorderColor('red')
-        end
-    end
-
-    container.window = containerWindow
-    container.itemsPanel = containerPanel
-
-    toggleContainerPages(containerWindow, container:hasPages())
-    refreshContainerPages(container)
-
-    local layout = containerPanel:getLayout()
-    local cellSize = layout:getCellSize()
-    local step = cellSize.height + layout:getCellSpacing()
-    local numLines = math.max(layout:getNumLines(), 1)
-    local chromeHeight = container:hasPages() and 55 or 31
-    containerWindow:setContentMinimumHeight(cellSize.height)
-
-    local resizeBorder = containerWindow:getChildById('bottomResizeBorder')
-    if resizeBorder then
-        resizeBorder:setMinimum(step + chromeHeight)
-        resizeBorder:setMaximum(numLines * step + chromeHeight)
-    end
-    -- Enables dragging only when mouse press occurs within window bounds (with tolerance margins)
-    -- and not over the containerPanel child widget
-    -- On Drop: When an item is dropped, it is placed at the nearest valid parent location, such as in a grid.
-    local TOLERANCE_HORIZONTAL = 5
-    local TOLERANCE_VERTICAL = 2
-    containerWindow.onMousePress = function(widget, mousePos, mouseButton)
-        if mouseButton ~= MouseLeftButton then
-            return false
-        end
-        local winX, winY = containerWindow:getX(), containerWindow:getY()
-        local winW, winH = containerWindow:getWidth(), containerWindow:getHeight()
-        local inBounds = mousePos.x >= winX + TOLERANCE_HORIZONTAL and 
-                        mousePos.x <= winX + winW - TOLERANCE_HORIZONTAL and
-                        mousePos.y >= winY + TOLERANCE_VERTICAL and 
-                        mousePos.y <= winY + winH - TOLERANCE_VERTICAL
-        containerWindow:setDraggable(inBounds and containerWindow:getChildByPos(mousePos) ~= containerPanel)
-        return inBounds
-    end
-    containerWindow.onMouseRelease = function(widget, mousePos, mouseButton)
-        containerWindow:setDraggable(true)
-    end
-    containerWindow.onDrop = function(container, widget, mousePos)
-        if containerPanel:getChildByPos(mousePos) then
-            return false
-        end
-        local child = containerPanel:getNearestChild(mousePos)
-        if child then
-            child:onDrop(widget, mousePos, true)
-        end
-    end
-
-    if not previousContainer then
-        local panel = modules.game_interface.findContentPanelAvailable(containerWindow, cellSize.height)
-        panel:addChild(containerWindow)
-    end
-
-    if not previousContainer or previousContainer:getCapacity() >= container:getCapacity() then
-        -- Always set the content height based on the current container's content, with a minimum of one row
-        local minRows = 1
-        if modules.client_options.getOption('openMaximized') then
-            local numLines = math.max(layout:getNumLines(), minRows)
-            containerWindow:setContentHeight(numLines * step + chromeHeight)
-        else
-            local numColumns = math.max(layout:getNumColumns(), 1)
-            local filledLines = math.max(math.ceil(container:getItemsCount() / numColumns), minRows)
-            containerWindow:setContentHeight(filledLines * step + chromeHeight)
-        end
-    end
-
-    containerWindow:setup()
-    
-    -- Apply current sorting mode if one is active and manual sort mode is disabled
-    local currentSortMode = containerSettings and containerSettings['currentSortMode']
-    local isManualSortEnabled = containerSettings and containerSettings['useManualSortMode'] == 1
-    if currentSortMode and currentSortMode ~= 'none' and not isManualSortEnabled then
-        sortContainerItems(container, currentSortMode)
-    end
+	if var_27_0 then
+		var_27_0.quicklootflags:setVisible(false)
+		var_27_0:setItem(arg_27_0:getItem(arg_27_1))
+		updateFlags(arg_27_0:getItem(arg_27_1), var_27_0)
+	end
 end
 
-function onContainerClose(container)
-    destroy(container)
+function onRemoveItem(arg_28_0, arg_28_1, arg_28_2)
+	tryCatch(var_0_3, arg_28_0, arg_28_1, arg_28_2)
 end
 
-function onContainerChangeSize(container, size)
-    if not container.window then
-        return
-    end
-    
-    -- Store the current height if one was preserved from page navigation
-    local preservedHeight = container.window.preservedHeight
-    
-    refreshContainerItems(container)
-    
-    -- Restore the preserved height if it exists (from page switching)
-    if preservedHeight then
-        container.window:setHeight(preservedHeight)
-        container.window.preservedHeight = nil -- Clear the preserved height
-    end
+function move(arg_29_0, arg_29_1, arg_29_2, arg_29_3, arg_29_4, arg_29_5)
+	local var_29_0 = "container" .. arg_29_0
+	local var_29_1 = rootWidget:recursiveGetChildById(var_29_0)
+
+	if not var_29_1 then
+		return
+	end
+
+	var_29_1:setParent(arg_29_1)
+	var_29_1:open()
+
+	if arg_29_4 then
+		var_29_1:setHeight(arg_29_2)
+		var_29_1:minimize()
+	else
+		var_29_1:maximize()
+		var_29_1:setHeight(arg_29_2)
+	end
+
+	if arg_29_5 then
+		scheduleEvent(function()
+			if not var_29_1 then
+				return
+			end
+
+			var_29_1:lock(true)
+		end, 100)
+	end
+
+	var_29_1.contentsPanel:setPaddingLeft(arg_29_1.horizontalPanel and 4 or 8)
+
+	return var_29_1
 end
 
-function onContainerUpdateItem(container, slot, item, oldItem)
-    if not container.window then
-        return
-    end
-    local itemWidget = container.itemsPanel:getChildById('item' .. slot)
-    itemWidget:setItem(item)
-    ItemsDatabase.setRarityItem(itemWidget, item)
-    ItemsDatabase.setTier(itemWidget, item)
-    itemWidget:setShowDuration(g_game.getFeature(GameThingClock) and modules.client_options.getOption('showExpiryInContainers'))
-    itemWidget:setShowCharges(g_game.getFeature(GameThingCounter) and modules.client_options.getOption('showExpiryInContainers'))
-    
-    -- Note: Removed automatic re-sorting to prevent interference with manual item movement
-    -- Sorting should only happen when explicitly requested by the user
+function onExtraMenu(arg_31_0)
+	local var_31_0 = g_window.getMousePosition()
+
+	if cancelNextRelease then
+		cancelNextRelease = false
+
+		return false
+	end
+
+	local var_31_1 = g_ui.createWidget("PopupMenu")
+	local var_31_2 = m_settings.getOption("containerSortBackpacksFirst")
+	local var_31_3 = m_settings.getOption("containerSortRecursive")
+	local var_31_4 = m_settings.getOption("containerMoveToManagedContainerRecursive")
+
+	var_31_1:setGameMenu(true)
+	var_31_1:addOption("Sort Ascending by Name", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.ascendingName, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Descending by Name", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.descendingName, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Ascending by Weight", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.ascendingWeight, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Descending by Weight", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.descendingWeight, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Ascending by Expire", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.ascendingExpiry, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Descending by Expire", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.descendingExpiry, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Ascending by Stack Size", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.ascendingStackSize, var_31_2, var_31_3)
+	end)
+	var_31_1:addOption("Sort Descending by Stack Size", function()
+		g_game.sortContainer(arg_31_0, ContainerSortType.descendingStackSize, var_31_2, var_31_3)
+	end)
+	var_31_1:addSeparator()
+	var_31_1:addCheckBoxOption("Sort Containers First", function()
+		m_settings.setOption("containerSortBackpacksFirst", not var_31_2)
+	end, "", var_31_2)
+	var_31_1:addCheckBoxOption("Sort Nested Containers", function()
+		m_settings.setOption("containerSortRecursive", not var_31_3)
+	end, "", var_31_3)
+	var_31_1:addCheckBoxOption("Use Manual Sort Mode", function()
+		toggleManualSort()
+		updateContainerTitleColor(var_0_2.moveManualSort and "#C28400" or "#909090")
+	end, "", var_0_2.moveManualSort)
+	var_31_1:addSeparator()
+	var_31_1:addOption("Move Contents to 'Obtain' Containers", function()
+		g_game.obtainContainer(arg_31_0, var_31_4)
+	end)
+	var_31_1:addCheckBoxOption("Move Nested Containers", function()
+		m_settings.setOption("containerMoveToManagedContainerRecursive", not var_31_4)
+	end, "", var_31_4)
+	var_31_1:display(var_31_0)
+
+	return true
+end
+
+function useManualSort()
+	return var_0_2.moveManualSort
+end
+
+function toggleManualSort()
+	var_0_2.moveManualSort = not var_0_2.moveManualSort
 end

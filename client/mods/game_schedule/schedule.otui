@@ -1,0 +1,210 @@
+EventHoverLabel < UIWidget
+  height: 22
+  font: rajdhani-semibold-18
+  color: #b0b0b0
+  text-align: left
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.6
+  margin-left: 10
+  UIWidget
+    id: dot
+    size: 6 6
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+
+EventHoverTitle < Label
+  height: 24
+  font: rajdhani-semibold-18
+  text-auto-resize: true
+  text-align: left
+  margin-left: 8
+  margin-top: 4
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.5
+
+EventsScheduleLabel < UIWidget
+  id: event
+  !text: tr('Event')
+  font: rajdhani-semibold-12
+  color: #f6ede5
+  background-gradient-angle: 0
+  stroke-in: 1
+  stroke-in-color: #ffffff18
+  opacity: 0.95
+  visible: true
+  text-align: center
+  text-overflow: 15 ...
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+DayButton < UIWidget
+  size: 107 69
+  image-source: /images/ui/calendar/event
+  background-gradient-start: #1a1a2200
+  background-gradient-end: #0e0e1800
+  background-gradient-angle: 180
+  Label
+    id: day
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 2
+    margin-left: 4
+    !text: tr('-')
+    font: rajdhani-bold-14
+    color: #d4a828
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.5
+  Panel
+    id: event
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: day.bottom
+    anchors.bottom: parent.bottom
+    margin-left: 1
+    margin-right: 1
+    layout:
+      type: grid
+      align-top: true
+      num-columns: 1
+      cell-width: 105
+      cell-height: 14
+      cell-spacing: 1
+      num-lines: 3
+
+UIWidget
+  id: eventSchedule
+  size: 824 682
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  image-source: /images/ui/calendar/windowbg
+  focusable: true
+  phantom: false
+  visible: false
+  Label
+    id: title
+    !text: tr('EVENT SCHEDULE')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 45
+    font: rajdhani-semibold-24
+    color: #d4a828
+    text-auto-resize: true
+    text-align: center
+    shadow: true
+    text-shadow-color: #1a0f00
+    text-shadow-offset: 1 2
+    text-shadow-opacity: 0.9
+  UIWidget
+    id: titleSeparator
+    anchors.top: title.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/ui/entergame/arrow-mark
+    image-auto-resize: true
+    visible: false
+
+  UIButton
+    id: prevMonth
+    size: 35 35
+    anchors.top: titleSeparator.bottom
+    anchors.right: monthLabel.left
+    margin-top: 16
+    margin-right: 10
+    image-source: /images/ui/calendar/left
+    image-auto-resize: true
+    cursor: pointer
+    opacity: 0.7
+    $hover:
+      opacity: 1.0
+    @onClick: modules.game_schedule.backMonth()
+
+  Label
+    id: monthLabel
+    !text: tr('FEBRUARY 2026')
+    anchors.top: titleSeparator.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20
+    font: rajdhani-bold-18
+    color: #f6ede5
+    text-auto-resize: true
+    text-align: center
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.6
+
+  UIButton
+    id: nextMonth
+    size: 35 35
+    anchors.top: titleSeparator.bottom
+    anchors.left: monthLabel.right
+    margin-top: 16
+    margin-left: 10
+    image-source: /images/ui/calendar/right
+    image-auto-resize: true
+    cursor: pointer
+    opacity: 0.7
+    $hover:
+      opacity: 1.0
+    @onClick: modules.game_schedule.nextMonth()
+
+  Label
+    id: hourLabel
+    anchors.top: titleSeparator.bottom
+    anchors.right: parent.right
+    margin-top: 20
+    margin-right: 45
+    !text: tr('2026-02-12, 09:41 BRT')
+    font: rajdhani-semibold-14
+    color: #909090
+    text-auto-resize: true
+    text-align: right
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+  Panel
+    id: dayGrid
+    size: 758 424
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 182
+    margin-left: 2
+    layout:
+      type: grid
+      cell-size: 108 71
+      cell-spacing: 0
+      flow: true
+  Label
+    id: bottomTextLabel
+    anchors.top: dayGrid.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 12
+    !text: tr('* Event starts/ends at server save of this day.')
+    font: rajdhani-semibold-14
+    color: #909090
+    text-auto-resize: true
+    text-align: center
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+  EntergameButton
+    id: closeButton
+    !text: tr('CLOSE')
+    size: 147 49
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: -10
+    @onClick: modules.game_schedule.terminate()

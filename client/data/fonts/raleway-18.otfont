@@ -1,0 +1,9 @@
+Font
+  name: raleway-18
+  file: /fonts/ttf/Raleway-Regular.ttf
+  size: 18
+  antialias: true
+  outline: 0
+  outline-color: #00000000
+  y-offset: 0
+  top-margin: 0

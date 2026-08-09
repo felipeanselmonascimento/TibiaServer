@@ -1,0 +1,1257 @@
+// ============================================================================
+//  RubinOT UI Showcase — Demonstrates all R* components from 10-rubinot.otui
+// ============================================================================
+
+UIWidget
+  id: showcaseWindow
+  size: 780 600
+  anchors.centerIn: parent
+  focusable: true
+  phantom: false
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  border-radius: 6
+  background-gradient-start: #121212
+  background-gradient-end: #080808
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+  opacity: 0.90
+  @onEscape: modules.game_showcase.hide()
+
+  // ===================== TITLE BAR =====================
+  UIWidget
+    id: titleBar
+    height: 42
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    background-gradient-start: #181818
+    background-gradient-end: #0e0e0e
+    background-gradient-angle: 270
+    stroke-in: 1
+    stroke-in-color: #ffffff06
+    phantom: true
+
+    RLabelTitle
+      id: titleLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 18
+      text: RubinOT Design System
+      text-auto-resize: true
+
+    RLabelMuted
+      anchors.right: closeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 10
+      text: v1.0
+      text-auto-resize: true
+
+    RButtonIcon
+      id: closeBtn
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 10
+      size: 24 24
+      text: X
+      font: $var-cip-font
+      color: $var-r-text-muted
+      @onClick: modules.game_showcase.hide()
+
+  // ===================== CONTENT AREA =====================
+  RScrollablePanel
+    id: contentScroll
+    anchors.top: titleBar.bottom
+    anchors.left: parent.left
+    anchors.right: scrollBar.left
+    anchors.bottom: parent.bottom
+    margin: 6
+    padding: 8
+    vertical-scrollbar: scrollBar
+
+    // =================== 1. BUTTONS ===================
+    // Card padding=12, so inner content area = width - 24
+    // Row 1: 5 buttons (90w each) + 4 gaps (8) = 482. Fits in ~730 inner width
+    // Row 2: small(70) + gap(8) + large(140) + gap(8) + default(90) + gap(8) + icon(28) = 352
+    RCard
+      id: sectionButtons
+      height: 136
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: BUTTONS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: btnSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Row 1
+      RButton
+        id: btnDefault
+        anchors.top: btnSep.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        !text: tr('Default')
+
+      RButtonPrimary
+        id: btnPrimary
+        anchors.top: btnSep.bottom
+        anchors.left: btnDefault.right
+        margin-top: 12
+        margin-left: 8
+        !text: tr('Primary')
+
+      RButtonDanger
+        id: btnDanger
+        anchors.top: btnSep.bottom
+        anchors.left: btnPrimary.right
+        margin-top: 12
+        margin-left: 8
+        !text: tr('Danger')
+
+      RButtonSuccess
+        id: btnSuccess
+        anchors.top: btnSep.bottom
+        anchors.left: btnDanger.right
+        margin-top: 12
+        margin-left: 8
+        !text: tr('Success')
+
+      RButtonGhost
+        id: btnGhost
+        anchors.top: btnSep.bottom
+        anchors.left: btnSuccess.right
+        margin-top: 12
+        margin-left: 8
+        !text: tr('Ghost')
+
+      // Row 2
+      RButtonSmall
+        id: btnSmall
+        anchors.top: btnDefault.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        !text: tr('Small')
+
+      RButtonLarge
+        id: btnLarge
+        anchors.top: btnDefault.bottom
+        anchors.left: btnSmall.right
+        margin-top: 10
+        margin-left: 8
+        !text: tr('Large Button')
+
+      RButton
+        id: btnDisabled
+        anchors.top: btnDefault.bottom
+        anchors.left: btnLarge.right
+        margin-top: 10
+        margin-left: 8
+        !text: tr('Disabled')
+        enabled: false
+
+      RButtonIcon
+        id: btnIcon1
+        anchors.top: btnDefault.bottom
+        anchors.left: btnDisabled.right
+        margin-top: 10
+        margin-left: 8
+        text: +
+        font: $var-cip-font
+        color: $var-r-text-secondary
+
+    // =================== 2. CHECKBOXES ===================
+    // 3 columns: Small (left), Large (center), Circle (right)
+    // Each column has 2 rows. Tallest checkbox = 25h, + 8 gap + 25h = 58
+    // Header(14) + sep(1+8) + content(58+12) + padding(24) = ~117
+    RCard
+      id: sectionChecks
+      height: 110
+      anchors.top: sectionButtons.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: CHECKBOXES
+        text-auto-resize: true
+
+      RDividerAccent
+        id: chkSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Column 1: Small (15x15)
+      RCheckBox
+        id: chk1
+        anchors.top: chkSep.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        text: Standard checkbox
+        text-auto-resize: true
+
+      RCheckBox
+        id: chk2
+        anchors.top: chk1.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text: Pre-checked option
+        text-auto-resize: true
+        checked: true
+
+      // Column 2: Large (25x24)
+      RCheckBoxLarge
+        id: chk3
+        anchors.top: chkSep.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 10
+        text: Large checkbox
+        text-auto-resize: true
+
+      RCheckBoxLarge
+        id: chk3b
+        anchors.top: chk3.bottom
+        anchors.left: chk3.left
+        margin-top: 8
+        text: Large checked
+        text-auto-resize: true
+        checked: true
+
+      // Column 3: Circle (22x22)
+      RCheckBoxCircle
+        id: chkCircle1
+        anchors.top: chkSep.bottom
+        anchors.right: parent.right
+        margin-top: 10
+        text: Circle radio
+        text-auto-resize: true
+
+      RCheckBoxCircle
+        id: chkCircle2
+        anchors.top: chkCircle1.bottom
+        anchors.right: parent.right
+        margin-top: 8
+        text: Circle checked
+        text-auto-resize: true
+        checked: true
+
+    // =================== 3. TEXT INPUTS ===================
+    // Row 1: label + textedit + label + password = 28h
+    // Row 2: multiline = 40h
+    // Header(14) + sep(1+8) + row1(28+12) + row2(40+10) + padding(24) = ~137
+    RCard
+      id: sectionInputs
+      height: 142
+      anchors.top: sectionChecks.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: TEXT INPUTS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: inpSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RLabel
+        id: usernameLabel
+        anchors.top: inpSep.bottom
+        anchors.left: parent.left
+        margin-top: 14
+        text: Username:
+        text-auto-resize: true
+
+      RTextEdit
+        id: inputText
+        anchors.top: inpSep.bottom
+        anchors.left: usernameLabel.right
+        margin-top: 10
+        margin-left: 8
+        width: 200
+
+      RLabel
+        id: passwordLabel
+        anchors.top: inpSep.bottom
+        anchors.left: inputText.right
+        margin-top: 14
+        margin-left: 20
+        text: Password:
+        text-auto-resize: true
+
+      RPasswordEdit
+        id: inputPass
+        anchors.top: inpSep.bottom
+        anchors.left: passwordLabel.right
+        margin-top: 10
+        margin-left: 8
+        width: 180
+
+      RMultilineTextEdit
+        id: inputMulti
+        anchors.top: inputText.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10
+        height: 40
+        text: Multiline text edit area...
+
+    // =================== 4. COMBOBOX ===================
+    // Row: 2 combos + label = 28h
+    // Header(14) + sep(1+8) + row(28+12) + padding(24) = ~87
+    RCard
+      id: sectionCombo
+      height: 82
+      anchors.top: sectionInputs.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: COMBOBOX
+        text-auto-resize: true
+
+      RDividerAccent
+        id: cmbSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RComboBox
+        id: comboDemo
+        anchors.top: cmbSep.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        width: 180
+
+      RComboBox
+        id: comboDisabled
+        anchors.top: cmbSep.bottom
+        anchors.left: comboDemo.right
+        margin-top: 12
+        margin-left: 12
+        width: 180
+        enabled: false
+
+      RLabelMuted
+        anchors.top: cmbSep.bottom
+        anchors.left: comboDisabled.right
+        margin-top: 16
+        margin-left: 16
+        text: (disabled)
+        text-auto-resize: true
+
+    // =================== 5. PROGRESS BARS ===================
+    // 3 rows: health(18) + mana(18) + exp(10) + gaps = ~66
+    // Header(14) + sep(1+8) + content(66+12) + padding(24) = ~125
+    RCard
+      id: sectionProgress
+      height: 120
+      anchors.top: sectionCombo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: PROGRESS BARS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: prgSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RLabelSubtitle
+        id: healthLabel
+        anchors.top: prgSep.bottom
+        anchors.left: parent.left
+        margin-top: 14
+        text: Health
+        width: 50
+        text-auto-resize: true
+
+      RHealthBar
+        id: healthDemo
+        anchors.top: prgSep.bottom
+        anchors.left: healthLabel.right
+        anchors.right: parent.right
+        margin-top: 12
+        margin-left: 8
+        text: 85%
+        phantom: false
+
+      RLabelSubtitle
+        id: manaLabel
+        anchors.top: healthDemo.bottom
+        anchors.left: parent.left
+        margin-top: 8
+        text: Mana
+        width: 50
+        text-auto-resize: true
+
+      RManaBar
+        id: manaDemo
+        anchors.top: healthDemo.bottom
+        anchors.left: manaLabel.right
+        anchors.right: parent.right
+        margin-top: 6
+        margin-left: 8
+        text: 62%
+        phantom: false
+
+      RLabelSubtitle
+        id: expLabel
+        anchors.top: manaDemo.bottom
+        anchors.left: parent.left
+        margin-top: 8
+        text: EXP
+        width: 50
+        text-auto-resize: true
+
+      RExpBar
+        id: expDemo
+        anchors.top: manaDemo.bottom
+        anchors.left: expLabel.right
+        anchors.right: parent.right
+        margin-top: 10
+        margin-left: 8
+        phantom: false
+
+    // =================== 6. LABELS & TEXT ===================
+    // 4 labels left (~14 each + 4 gap) = ~68, right 2 labels
+    // Header(14) + sep(1+8) + content(68+10) + padding(24) = ~125
+    RCard
+      id: sectionLabels
+      height: 116
+      anchors.top: sectionProgress.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: LABELS & TEXT
+        text-auto-resize: true
+
+      RDividerAccent
+        id: lblSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RLabelTitle
+        id: lblTitle
+        anchors.top: lblSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text: Title Label (rajdhani-bold-18)
+        text-auto-resize: true
+
+      RLabel
+        id: lblPrimary
+        anchors.top: lblTitle.bottom
+        anchors.left: parent.left
+        margin-top: 6
+        text: Primary label - main content text
+        text-auto-resize: true
+
+      RLabelSubtitle
+        id: lblSubtitle
+        anchors.top: lblPrimary.bottom
+        anchors.left: parent.left
+        margin-top: 6
+        text: Subtitle - secondary information
+        text-auto-resize: true
+
+      RLabelMuted
+        id: lblMuted
+        anchors.top: lblSubtitle.bottom
+        anchors.left: parent.left
+        margin-top: 6
+        text: Muted - hints and descriptions
+        text-auto-resize: true
+
+      RLabelLink
+        anchors.top: lblSep.bottom
+        anchors.right: parent.right
+        margin-top: 10
+        text: Link Label
+        text-auto-resize: true
+
+      RLabelAccent
+        anchors.top: prev.bottom
+        anchors.right: parent.right
+        margin-top: 6
+        text: Accent Label
+        text-auto-resize: true
+
+    // =================== 7. BADGES ===================
+    // Single row of 6 badges (18h)
+    // Header(14) + sep(1+8) + row(18+10) + padding(24) = ~75
+    RCard
+      id: sectionBadges
+      height: 72
+      anchors.top: sectionLabels.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: BADGES
+        text-auto-resize: true
+
+      RDividerAccent
+        id: bdgSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RBadge
+        id: bdgDefault
+        anchors.top: bdgSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text: Default
+        width: 60
+
+      RBadgeSuccess
+        id: bdgSuccess
+        anchors.top: bdgSep.bottom
+        anchors.left: bdgDefault.right
+        margin-top: 10
+        margin-left: 8
+        text: Online
+        width: 55
+
+      RBadgeDanger
+        id: bdgDanger
+        anchors.top: bdgSep.bottom
+        anchors.left: bdgSuccess.right
+        margin-top: 10
+        margin-left: 8
+        text: Offline
+        width: 55
+
+      RBadgeInfo
+        id: bdgInfo
+        anchors.top: bdgSep.bottom
+        anchors.left: bdgDanger.right
+        margin-top: 10
+        margin-left: 8
+        text: Info
+        width: 45
+
+      RBadgeWarning
+        id: bdgWarning
+        anchors.top: bdgSep.bottom
+        anchors.left: bdgInfo.right
+        margin-top: 10
+        margin-left: 8
+        text: Warning
+        width: 60
+
+      RBadgeAccent
+        id: bdgAccent
+        anchors.top: bdgSep.bottom
+        anchors.left: bdgWarning.right
+        margin-top: 10
+        margin-left: 8
+        text: VIP
+        width: 40
+
+    // =================== 8. SEPARATORS ===================
+    // Header(14) + sep(1+8) + labels(14+6) + dividers(1+4) = ~48 + padding(24) = ~72
+    RCard
+      id: sectionSeps
+      height: 72
+      anchors.top: sectionBadges.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: SEPARATORS & DIVIDERS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: sepSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RLabelMuted
+        id: divLabel
+        anchors.top: sepSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text: Divider:
+        text-auto-resize: true
+
+      RDivider
+        anchors.top: divLabel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.horizontalCenter
+        margin-top: 6
+        margin-right: 12
+
+      RLabelMuted
+        id: accentDivLabel
+        anchors.top: sepSep.bottom
+        anchors.left: parent.horizontalCenter
+        margin-top: 10
+        text: Accent Divider:
+        text-auto-resize: true
+
+      RDividerAccent
+        anchors.top: accentDivLabel.bottom
+        anchors.left: parent.horizontalCenter
+        anchors.right: parent.right
+        margin-top: 6
+
+    // =================== 9. TABS ===================
+    // Header(14) + sep(1+8) + tabs(28+10) + padding(24) = ~85
+    RCard
+      id: sectionTabs
+      height: 78
+      anchors.top: sectionSeps.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: TABS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: tabSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RTabButton
+        id: tab1
+        anchors.top: tabSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text: General
+        width: 85
+
+      RTabButton
+        id: tab2
+        anchors.top: tabSep.bottom
+        anchors.left: tab1.right
+        margin-top: 10
+        margin-left: 6
+        text: Settings
+        width: 85
+
+      RTabButtonAccent
+        id: tab3
+        anchors.top: tabSep.bottom
+        anchors.left: tab2.right
+        margin-top: 10
+        margin-left: 6
+        text: Premium
+        width: 85
+
+      RTabButton
+        id: tab4
+        anchors.top: tabSep.bottom
+        anchors.left: tab3.right
+        margin-top: 10
+        margin-left: 6
+        text: Disabled
+        width: 85
+        enabled: false
+
+    // =================== 10. PANELS & CARDS ===================
+    // Header(14) + sep(1+8) + panels(50+10) + padding(24) = ~107
+    RCard
+      id: sectionPanels
+      height: 100
+      anchors.top: sectionTabs.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: PANELS & CARDS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: panSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RFlatPanel
+        id: flatPanelDemo
+        anchors.top: panSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        size: 210 42
+
+        RLabelSubtitle
+          anchors.centerIn: parent
+          text: RFlatPanel
+          text-auto-resize: true
+
+      RCard
+        id: nestedCardDemo
+        anchors.top: panSep.bottom
+        anchors.left: flatPanelDemo.right
+        margin-top: 10
+        margin-left: 10
+        size: 210 42
+
+        RLabelSubtitle
+          anchors.centerIn: parent
+          text: Nested RCard
+          text-auto-resize: true
+
+      RCardAccent
+        id: accentCardDemo
+        anchors.top: panSep.bottom
+        anchors.left: nestedCardDemo.right
+        margin-top: 10
+        margin-left: 10
+        size: 210 42
+
+        RLabelAccent
+          anchors.centerIn: parent
+          text: RCardAccent
+          text-auto-resize: true
+
+    // =================== 11. LIST ===================
+    // Header(14) + sep(1+8) + list(100+10) + padding(24) = ~157
+    RCard
+      id: sectionList
+      height: 152
+      anchors.top: sectionPanels.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: LIST ITEMS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: lstSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RTextList
+        id: demoList
+        anchors.top: lstSep.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10
+        height: 100
+
+    // =================== 12. ENTERGAME BUTTONS ===================
+    // EntergameButton (10-buttons.otui), EntergameButtonLarge, RLoginButton
+    RCard
+      id: sectionEntergameButtons
+      height: 178
+      anchors.top: sectionList.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: ENTERGAME BUTTONS (IMAGE)
+        text-auto-resize: true
+
+      RDividerAccent
+        id: egBtnSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Row 1
+      EntergameButton
+        id: egBtn1
+        anchors.top: egBtnSep.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        !text: tr('OK')
+
+      EntergameButtonLarge
+        id: egBtn2
+        anchors.top: egBtnSep.bottom
+        anchors.left: egBtn1.right
+        margin-top: 10
+        margin-left: 12
+        !text: tr('CANCEL')
+
+      EntergameButton
+        id: egBtn3
+        anchors.top: egBtnSep.bottom
+        anchors.left: egBtn2.right
+        margin-top: 12
+        margin-left: 12
+        !text: tr('ABORT')
+        enabled: false
+
+      // Row 2
+      RLoginButton
+        id: egLoginBtn
+        anchors.top: egBtn2.bottom
+        anchors.left: parent.left
+        margin-top: 10
+
+      RLabelMuted
+        id: egLoginLabel
+        anchors.top: egLoginBtn.top
+        anchors.left: egLoginBtn.right
+        margin-top: 20
+        margin-left: 12
+        text: RLoginButton (153x57)
+        text-auto-resize: true
+
+    // =================== 13. ENTERGAME INPUTS ===================
+    // RAccTextEdit, RPasswordTextEdit (10-textedits.otui), EntergameTextEdit, SmallCheckBox
+    RCard
+      id: sectionEntergameInputs
+      height: 164
+      anchors.top: sectionEntergameButtons.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: ENTERGAME INPUTS (IMAGE)
+        text-auto-resize: true
+
+      RDividerAccent
+        id: egInpSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Row 1
+      RAccTextEdit
+        id: egAccInput
+        size: 282 53
+        anchors.top: egInpSep.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        padding-left: 40
+        padding-right: 40
+
+      RPasswordTextEdit
+        id: egPassInput
+        size: 282 53
+        anchors.top: egInpSep.bottom
+        anchors.left: egAccInput.right
+        margin-top: 12
+        margin-left: 12
+        padding-left: 40
+        padding-right: 40
+
+      // Row 2
+      EntergameTextEdit
+        id: egTokenInput
+        size: 300 46
+        anchors.top: egAccInput.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text-align: center
+
+      SmallCheckBox
+        id: egRememberMe
+        anchors.top: egTokenInput.top
+        anchors.left: egTokenInput.right
+        margin-left: 16
+        margin-top: 12
+
+        RRememberMeLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 2
+          margin-left: 30
+          text: REMEMBER ME
+
+    // =================== 14. POPUP LABELS ===================
+    // Shows popup title, body, time, character labels, etc.
+    // Header(14) + sep(1+8) + content(120+10) + padding(24) = ~177
+    RCard
+      id: sectionPopupLabels
+      height: 174
+      anchors.top: sectionEntergameInputs.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: POPUP & CHARACTER LABELS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: popLblSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Left column — popup labels
+      RPopupTitle
+        id: popTitleDemo
+        anchors.top: popLblSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        text: PLEASE WAIT
+
+      RPopupText
+        id: popTextDemo
+        anchors.top: popTitleDemo.bottom
+        anchors.left: parent.left
+        margin-top: 4
+        text: Connecting to login server...
+
+      RPopupTimeLabel
+        id: popTimeDemo
+        anchors.top: popTextDemo.bottom
+        anchors.left: parent.left
+        margin-top: 4
+        text: Estimated time: 2 minutes
+
+      RLabelGold
+        id: goldLblDemo
+        anchors.top: popTimeDemo.bottom
+        anchors.left: parent.left
+        margin-top: 8
+        text: 127 PLAYERS ONLINE
+
+      // Right column — character labels
+      RCharacterName
+        id: charNameDemo
+        anchors.top: popLblSep.bottom
+        anchors.right: parent.right
+        margin-top: 10
+        text: Knight Rubinot
+
+      RCharacterWorld
+        id: charWorldDemo
+        anchors.top: charNameDemo.bottom
+        anchors.right: parent.right
+        margin-top: 4
+        text: Rubinera
+
+      RCharacterDetail
+        id: charLevelDemo
+        anchors.top: charWorldDemo.bottom
+        anchors.right: parent.right
+        margin-top: 4
+        text: Level 350
+
+      RCharacterVocation
+        id: charVocDemo
+        anchors.top: charLevelDemo.bottom
+        anchors.right: parent.right
+        margin-top: 4
+        text: Elite Knight
+
+      RCharacterPvpType
+        id: charPvpDemo
+        anchors.top: charVocDemo.bottom
+        anchors.right: parent.right
+        margin-top: 4
+        text: Open PvP
+
+      RAccountStatus
+        id: accStatusDemo
+        anchors.top: charPvpDemo.bottom
+        anchors.right: parent.right
+        margin-top: 6
+        text: FREE ACCOUNT
+
+    // =================== 15. IMAGE WINDOWS PREVIEW ===================
+    // Shows popup bg + entergame window bg as small previews
+    // Header(14) + sep(1+8) + content(80+10) + padding(24) = ~137
+    RCard
+      id: sectionWindowPreviews
+      height: 132
+      anchors.top: sectionPopupLabels.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: IMAGE WINDOWS (PREVIEW)
+        text-auto-resize: true
+
+      RDividerAccent
+        id: winPrvSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Popup bg preview
+      RPopupBgShort
+        id: popupBgPreview
+        anchors.top: winPrvSep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        size: 220 75
+
+        RPopupTitle
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: parent.top
+          margin-top: 16
+          text: POPUP BG
+
+        RPopupText
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: prev.bottom
+          margin-top: 4
+          text: RPopupBgShort
+          font: $var-cip-font
+
+      UIWidget
+        id: egWindowPreview
+        anchors.top: winPrvSep.bottom
+        anchors.left: popupBgPreview.right
+        margin-top: 10
+        margin-left: 12
+        size: 220 75
+        image-source: /images/ui/entergame/windowbg
+        image-border: 30
+        image-border-top: 50
+
+        RPopupTitle
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: parent.top
+          margin-top: 16
+          text: WINDOW BG
+
+        RPopupText
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: prev.bottom
+          margin-top: 4
+          text: EntergameWindow
+          font: $var-cip-font
+
+      // Classic window preview
+      UIWidget
+        id: classicWindowPreview
+        anchors.top: winPrvSep.bottom
+        anchors.left: egWindowPreview.right
+        margin-top: 10
+        margin-left: 12
+        size: 220 75
+        image-source: /images/ui/popupwindow
+        image-border: 4
+        image-border-top: 17
+
+        RLabelSubtitle
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.verticalCenter: parent.verticalCenter
+          text: NewWindow
+          text-auto-resize: true
+
+    // =================== 16. OPTIONS/SETTINGS COMPONENTS ===================
+    // Uses existing styles: GrayButton, OptionsImportButton, OptionsCheckBox,
+    // OptionsRadioBox, OptionsComboBox, OptionsInfoIcon, SettingsFlatPanel
+    // (all from mods/client_settings/styles/options_theme.otui)
+    RCard
+      id: sectionOptions
+      height: 185
+      anchors.top: sectionWindowPreviews.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+
+      RLabelAccent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: OPTIONS/SETTINGS COMPONENTS
+        text-auto-resize: true
+
+      RDividerAccent
+        id: optSep
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      // Row 1 — Buttons
+      GrayButton
+        id: optBtnOk
+        anchors.top: optSep.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        !text: tr('OK')
+
+      GrayButton
+        id: optBtnApply
+        anchors.top: optSep.bottom
+        anchors.left: optBtnOk.right
+        margin-top: 12
+        margin-left: 6
+        !text: tr('APPLY')
+
+      GrayButton
+        id: optBtnCancel
+        anchors.top: optSep.bottom
+        anchors.left: optBtnApply.right
+        margin-top: 12
+        margin-left: 6
+        !text: tr('CANCEL')
+
+      OptionsImportButton
+        id: optBtnImport
+        anchors.top: optSep.bottom
+        anchors.left: optBtnCancel.right
+        margin-top: 12
+        margin-left: 10
+        !text: tr('Import Config')
+
+      GrayButton
+        id: optBtnDisabled
+        anchors.top: optSep.bottom
+        anchors.left: optBtnImport.right
+        margin-top: 12
+        margin-left: 10
+        !text: tr('RESET')
+        enabled: false
+
+      // Row 2 — Checkbox, Radio, Combo, Info
+      OptionsCheckBox
+        id: optChk1
+        anchors.top: optBtnOk.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        !text: tr('Options Checkbox')
+        text-auto-resize: true
+
+      OptionsCheckBox
+        id: optChk2
+        anchors.top: optBtnOk.bottom
+        anchors.left: optChk1.right
+        margin-top: 10
+        margin-left: 12
+        !text: tr('Checked')
+        text-auto-resize: true
+        checked: true
+
+      OptionsRadioBox
+        id: optRadio1
+        anchors.top: optBtnOk.bottom
+        anchors.left: optChk2.right
+        margin-top: 11
+        margin-left: 14
+        !text: tr('Radio Option')
+        text-auto-resize: true
+
+      OptionsComboBox
+        id: optCombo1
+        anchors.top: optBtnOk.bottom
+        anchors.left: optRadio1.right
+        margin-top: 8
+        margin-left: 14
+
+      OptionsInfoIcon
+        id: optInfo1
+        anchors.top: optBtnOk.bottom
+        anchors.right: parent.right
+        margin-top: 14
+        !tooltip: tr('This is an info tooltip icon')
+
+      // Row 3 — Flat Panel preview
+      SettingsFlatPanel
+        id: optFlatPanel
+        anchors.top: optChk1.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        size: 320 44
+
+        OptionsCheckBox
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 8
+          !text: tr('Setting inside SettingsFlatPanel')
+          text-auto-resize: true
+
+        OptionsInfoIcon
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-right: 8
+          !tooltip: tr('Info icon inside flat panel')
+
+      SettingsFlatPanel
+        id: optTabPreview
+        anchors.top: optChk1.bottom
+        anchors.left: optFlatPanel.right
+        margin-top: 10
+        margin-left: 10
+        size: 150 44
+        padding: 4
+
+  // ===================== SCROLLBAR =====================
+  RVerticalScrollBar
+    id: scrollBar
+    anchors.top: titleBar.bottom
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+    margin-right: 4
+    margin-bottom: 6
+    step: 16

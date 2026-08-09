@@ -1,0 +1,6 @@
+Module
+  name:   game_r_exchange
+  sandboxed: true
+  scripts: [ r_exchange_card ]
+  @onLoad: init()
+  @onUnload: terminate()

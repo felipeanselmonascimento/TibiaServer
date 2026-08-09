@@ -1,0 +1,9 @@
+Font
+  name: verdanab-ttf-8
+  file: /fonts/ttf/verdanab.ttf
+  size: 8
+  antialias: true
+  outline: 0
+  outline-color: #00000000
+  y-offset: 0
+  top-margin: 0

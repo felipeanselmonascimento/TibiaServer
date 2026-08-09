@@ -60,6 +60,13 @@ bool OTMLDocument::save(const std::string_view fileName)
 void OTMLDocument::addGlobalAlias(const std::string& name, const std::string& value)
 {
     m_globalAliases[name] = value;
+    persistentAliases()[name] = value;
+}
+
+std::unordered_map<std::string, std::string>& OTMLDocument::persistentAliases()
+{
+    static std::unordered_map<std::string, std::string> aliases;
+    return aliases;
 }
 
 const std::unordered_map<std::string, std::string>& OTMLDocument::globalAliases() const

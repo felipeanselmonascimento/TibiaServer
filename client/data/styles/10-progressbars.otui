@@ -49,7 +49,6 @@ ProgressBarSDInv < UIProgressBarSDInverted
 
 InvManaBar < UIProgressBarSDInverted
   size: 10 30
-  image-border: 1
   
 InvVerticalBar < UIVerticalProgressBarSDInverted 
   size: 10 30

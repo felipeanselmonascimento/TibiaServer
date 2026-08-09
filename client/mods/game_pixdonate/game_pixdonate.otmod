@@ -1,0 +1,8 @@
+Module
+  name: game_pixdonate
+  description: PIX Donate Window
+  author: RubinOT
+  sandboxed: true
+  scripts: [ pixdonate ]
+  @onLoad: init()
+  @onUnload: terminate()

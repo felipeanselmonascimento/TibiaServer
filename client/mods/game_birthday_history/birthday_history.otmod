@@ -1,0 +1,7 @@
+Module
+  name: game_birthday_history
+  description: Birthday Ticket history module
+  sandboxed: true
+  scripts: [ birthday_history ]
+  @onLoad: init()
+  @onUnload: terminate()

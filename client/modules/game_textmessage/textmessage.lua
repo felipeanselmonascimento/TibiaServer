@@ -1,339 +1,122 @@
-MessageSettings = {
-    none = {},
-    consoleYellow = {
-        color = TextColors.yellow,
-        consoleTab = 'Local Chat'
-    },
-    consoleRed = {
-        color = TextColors.red,
-        consoleTab = 'Local Chat'
-    },
-    consoleOrange = {
-        color = TextColors.orange,
-        consoleTab = 'Local Chat'
-    },
-    consoleBlue = {
-        color = TextColors.blue,
-        consoleTab = 'Local Chat'
-    },
-    centerRed = {
-        color = TextColors.red,
-        consoleTab = 'Server Log',
-        screenTarget = 'lowCenterLabel'
-    },
-    centerGreen = {
-        color = TextColors.green,
-        consoleTab = 'Server Log',
-        screenTarget = 'highCenterLabel',
-        consoleOption = 'showInfoMessagesInConsole'
-    },
-    centerHKGreen = {
-        color = TextColors.green,
-        consoleTab = 'Server Log',
-        screenTarget = 'highCenterLabel',
-        consoleOption = 'showHotkeyMessagesInConsole'
-    },
-    centerWhite = {
-        color = TextColors.white,
-        consoleTab = 'Server Log',
-        screenTarget = 'middleCenterLabel',
-        consoleOption = 'showEventMessagesInConsole'
-    },
-    bottomWhite = {
-        color = TextColors.white,
-        consoleTab = 'Server Log',
-        screenTarget = 'statusLabel',
-        consoleOption = 'showEventMessagesInConsole'
-    },
-    status = {
-        color = TextColors.white,
-        consoleTab = 'Server Log',
-        screenTarget = 'statusLabel',
-        consoleOption = 'showStatusMessagesInConsole'
-    },
-    statusOwn = {
-        color = TextColors.white,
-        consoleTab = 'Server Log',
-        consoleOption = 'showStatusMessagesInConsole'
-    },
-    statusBoosted = {
-        color = TextColors.white,
-        consoleTab = 'Server Log',
-        screenTarget = 'statusLabel',
-        consoleOption = 'showBoostedMessagesInConsole'
-    },
-    othersStatus = {
-        color = TextColors.white,
-        consoleTab = 'Server Log',
-        consoleOption = 'showOthersStatusMessagesInConsole'
-    },
-    statusSmall = {
-        color = TextColors.white,
-        screenTarget = 'statusLabel'
-    },
-    private = {
-        color = TextColors.lightblue,
-        consoleTab = 'Local Chat',
-        screenTarget = 'privateLabel'
-    },
-    privateRed = {
-        color = TextColors.red,
-        consoleTab = 'Local Chat',
-        private = true
-    },
-    privatePlayerToPlayer = {
-        color = TextColors.blue,
-        consoleTab = 'Local Chat',
-        private = true
-    },
-    privatePlayerToNpc = {
-        color = TextColors.blue,
-        consoleTab = 'Local Chat',
-        private = true,
-        npcChat = true
-    },
-    privateNpcToPlayer = {
-        color = TextColors.lightblue,
-        consoleTab = 'Local Chat',
-        private = true,
-        npcChat = true
-    },
-    channelYellow = {
-        color = TextColors.yellow
-    },
-    channelWhite = {
-        color = TextColors.white
-    },
-    channelRed = {
-        color = TextColors.red
-    },
-    channelOrange = {
-        color = TextColors.orange
-    },
-    monsterSay = {
-        color = TextColors.orange,
-        hideInConsole = true
-    },
-    monsterYell = {
-        color = TextColors.orange,
-        hideInConsole = true
-    },
-    potion = {
-        color = TextColors.orange,
-        hideInConsole = true
-    },
-    loot = {
-        color = TextColors.white,
-        consoleTab = 'Loot',
-        screenTarget = 'highCenterLabel',
-        consoleOption = 'showInfoMessagesInConsole',
-        colored = true
-    },
-    valuableLoot = {
-        color = TextColors.white,
-        consoleTab = 'Loot',
-        screenTarget = 'statusLabel',
-        consoleOption = 'showInfoMessagesInConsole',
-        colored = true
-    }
-}
-
-MessageTypes = {
-    [MessageModes.Say] = MessageSettings.consoleYellow,
-    [MessageModes.Whisper] = MessageSettings.consoleYellow,
-    [MessageModes.Yell] = MessageSettings.consoleYellow,
-    [MessageModes.MonsterSay] = MessageSettings.monsterSay,
-    [MessageModes.MonsterYell] = MessageSettings.monsterYell,
-    [MessageModes.BarkLow] = MessageSettings.consoleOrange,
-    [MessageModes.BarkLoud] = MessageSettings.consoleOrange,
-    [MessageModes.Failure] = MessageSettings.statusSmall,
-    [MessageModes.Login] = MessageSettings.bottomWhite,
-    [MessageModes.Game] = MessageSettings.centerWhite,
-    [MessageModes.Status] = MessageSettings.status,
-    [MessageModes.Warning] = MessageSettings.centerRed,
-    [MessageModes.Look] = MessageSettings.centerGreen,
-    [MessageModes.Loot] = MessageSettings.loot,
-    [MessageModes.Red] = MessageSettings.consoleRed,
-    [MessageModes.Blue] = MessageSettings.consoleBlue,
-    [MessageModes.PrivateFrom] = MessageSettings.private,
-    [MessageModes.PrivateTo] = MessageSettings.privatePlayerToPlayer,
-    [MessageModes.GamemasterPrivateFrom] = MessageSettings.privateRed,
-    [MessageModes.NpcTo] = MessageSettings.privatePlayerToNpc,
-    [MessageModes.NpcFrom] = MessageSettings.privateNpcToPlayer,
-    [MessageModes.NpcFromStartBlock] = MessageSettings.privateNpcToPlayer,
-    [MessageModes.Channel] = MessageSettings.channelYellow,
-    [MessageModes.ChannelManagement] = MessageSettings.channelWhite,
-    [MessageModes.GamemasterChannel] = MessageSettings.channelRed,
-    [MessageModes.ChannelHighlight] = MessageSettings.channelOrange,
-    [MessageModes.Spell] = MessageSettings.consoleYellow,
-    [MessageModes.RVRChannel] = MessageSettings.channelWhite,
-    [MessageModes.RVRContinue] = MessageSettings.consoleYellow,
-
-    [MessageModes.GamemasterBroadcast] = MessageSettings.consoleRed,
-
-    [MessageModes.DamageDealed] = MessageSettings.statusOwn,
-    [MessageModes.DamageReceived] = MessageSettings.statusOwn,
-    [MessageModes.Heal] = MessageSettings.statusOwn,
-    [MessageModes.Exp] = MessageSettings.statusOwn,
-
-    [MessageModes.DamageOthers] = MessageSettings.statusOwn,
-    [MessageModes.HealOthers] = MessageSettings.statusOwn,
-    [MessageModes.ExpOthers] = MessageSettings.statusOwn,
-    [MessageModes.Potion] = MessageSettings.potion,
-
-    [MessageModes.TradeNpc] = MessageSettings.centerGreen,
-    [MessageModes.Guild] = MessageSettings.statusOwn,
-    [MessageModes.Party] = MessageSettings.statusOwn,
-    [MessageModes.PartyManagement] = MessageSettings.centerGreen,
-    [MessageModes.TutorialHint] = MessageSettings.statusSmall,
-    [MessageModes.BeyondLast] = MessageSettings.centerWhite,
-    [MessageModes.Report] = MessageSettings.centerWhite,
-    [MessageModes.GameHighlight] = MessageSettings.centerRed,
-    [MessageModes.HotkeyUse] = MessageSettings.centerGreen,
-    [MessageModes.Attention] = MessageSettings.bottomWhite,
-    [MessageModes.BoostedCreature] = MessageSettings.centerWhite,
-    [MessageModes.OfflineTrainning] = MessageSettings.centerWhite,
-    [MessageModes.Transaction] = MessageSettings.centerWhite,
-    [MessageModes.ValuableLoot] = MessageSettings.valuableLoot,
-
-    [254] = MessageSettings.private
-}
-
-messagesPanel = nil
+﻿messagesPanel = nil
+StatusLabel = nil
 
 function init()
-    for messageMode, _ in pairs(MessageTypes) do
-        registerMessageMode(messageMode, displayMessage)
-    end
+	for iter_1_0, iter_1_1 in pairs(MessageTypes) do
+		registerMessageMode(iter_1_0, displayMessage)
+	end
 
-    connect(g_game, 'onGameEnd', clearMessages)
-    messagesPanel = g_ui.loadUI('textmessage', modules.game_interface.getRootPanel())
+	connect(g_game, "onGameEnd", clearMessages)
+
+	messagesPanel = g_ui.loadUI("textmessage", m_interface.getRootPanel())
+	StatusLabel = m_interface.getRootPanel():recursiveGetChildById("statusLabel")
 end
 
 function terminate()
-    for messageMode, _ in pairs(MessageTypes) do
-        unregisterMessageMode(messageMode, displayMessage)
-    end
+	for iter_2_0, iter_2_1 in pairs(MessageTypes) do
+		unregisterMessageMode(iter_2_0, displayMessage)
+	end
 
-    disconnect(g_game, 'onGameEnd', clearMessages)
-    clearMessages()
-    messagesPanel:destroy()
-    messagesPanel = nil
+	disconnect(g_game, "onGameEnd", clearMessages)
+	clearMessages()
+	messagesPanel:destroy()
 end
 
-function calculateVisibleTime(text)
-    return math.max(#text * 50, 4000)
+function displayMessage(arg_3_0, arg_3_1)
+	if not g_game.isOnline() then
+		return
+	end
+
+	local var_3_0 = MessageTypes[arg_3_0]
+
+	if not var_3_0 or g_game.isInCinematicView() then
+		return
+	end
+
+	if var_3_0 == SpeakTypesSettings.none then
+		return
+	end
+
+	if arg_3_0 == MessageModes.Loot and not m_settings.getOption("showLootMessagesInConsole") then
+		return
+	end
+
+	if arg_3_0 == MessageModes.HotkeyUse and not m_settings.getOption("showHotkeyMessagesInConsole") then
+		return
+	end
+
+	if var_3_0.screenTarget and m_settings.getOption("showMessages") then
+		local var_3_1 = messagesPanel:recursiveGetChildById(var_3_0.screenTarget)
+
+		if var_3_0.screenTarget == "statusLabel" then
+			var_3_1 = StatusLabel
+		end
+
+		if arg_3_0 == MessageModes.Look or arg_3_0 == MessageModes.Game then
+			local var_3_2, var_3_3 = string.find(arg_3_1, "%[color=")
+			local var_3_4 = string.format("[color=%s]%s[/color]", var_3_0.color, var_3_2 == 1 and var_3_3 == 7 and " " .. arg_3_1 or arg_3_1)
+
+			var_3_1:setRichText(var_3_4)
+		elseif arg_3_0 == MessageModes.Raid or arg_3_0 == MessageModes.RaidHalloween then
+			local var_3_5 = arg_3_1
+
+			if string.starts(arg_3_1, "[color=") then
+				_, var_3_5 = string.match(arg_3_1, "^%[color=\"(.-)\"%](.*)%[/color%]$")
+			end
+
+			var_3_1:setText(var_3_5)
+			var_3_1:setColor(var_3_0.color)
+		elseif not var_3_0.colored then
+			var_3_1:setColor(var_3_0.color)
+			var_3_1:setText(arg_3_1)
+		else
+			local var_3_6 = arg_3_1:tocolored()
+
+			var_3_1:setColoredText(var_3_6)
+		end
+
+		var_3_1:setVisible(true)
+		removeEvent(var_3_1.hideEvent)
+
+		var_3_1.hideEvent = scheduleEvent(function()
+			var_3_1:setVisible(false)
+		end, var_3_0.visibleTime or 5000)
+	end
 end
 
-function displayMessage(mode, text)
-
-    if not g_game.isOnline() then
-        return
-    end
-    if g_game.getClientVersion() >= 1300 then
-        MessageTypes[MessageModes.Loot] = MessageSettings.loot
-        MessageTypes[MessageModes.ValuableLoot] = MessageSettings.valuableLoot
-        MessageTypes[MessageModes.Guild] = MessageSettings.statusOwn
-        MessageTypes[MessageModes.Party] = MessageSettings.statusOwn
-    else
-        MessageTypes[MessageModes.PrivateFrom] = MessageSettings.privateNpcToPlayer
-        MessageTypes[MessageModes.Loot] = MessageSettings.centerGreen
-        MessageTypes[MessageModes.ValuableLoot] = MessageSettings.centerGreen
-        MessageTypes[MessageModes.Guild] = MessageSettings.centerGreen
-        MessageTypes[MessageModes.Party] = MessageSettings.centerGreen
-        MessageTypes[MessageModes.MonsterSay] = MessageSettings.consoleOrange
-        MessageTypes[MessageModes.MonsterYell] = MessageSettings.consoleOrange
-    end
-    local msgtype = MessageTypes[mode]
-    if not msgtype then
-        return
-    end
-
-    if msgtype == MessageSettings.none then
-        return
-    end
-
-    if msgtype.consoleTab ~= nil and
-        (msgtype.consoleOption == nil or modules.client_options.getOption(msgtype.consoleOption)) then
-        if msgtype == MessageSettings.loot or msgtype == MessageSettings.valuableLoot then
-            local lootColoredText = ItemsDatabase.setColorLootMessage(text)
-            local lootTabName = tr(msgtype.consoleTab)
-            local targetTab = modules.game_console.getTab(lootTabName) and lootTabName or tr("Server Log")
-            modules.game_console.addText(lootColoredText, msgtype, targetTab)
-        else
-            modules.game_console.addText(text, msgtype, tr(msgtype.consoleTab))
-        end
-    end
-
-    if msgtype.screenTarget then
-        local label = messagesPanel:recursiveGetChildById(msgtype.screenTarget)
-        if msgtype == MessageSettings.loot and not modules.client_options.getOption('showLootMessagesOnScreen') then
-            return
-        elseif msgtype == MessageSettings.loot or msgtype == MessageSettings.valuableLoot then
-            local coloredText = ItemsDatabase.setColorLootMessage(text)
-            label:setColoredText(coloredText)
-        else
-            label:setText(text)
-            label:setColor(msgtype.color)
-        end
-
-        label:setVisible(true)
-        removeEvent(label.hideEvent)
-        label.hideEvent = scheduleEvent(function()
-            label:setVisible(false)
-        end, calculateVisibleTime(text))
-    end
+function displayPrivateMessage(arg_5_0)
+	displayMessage(254, arg_5_0)
 end
 
-function displayPrivateMessage(text)
-    if not g_game.isOnline() then
-        return
-    end
-    
-    local msgtype = MessageSettings.private
-    if not msgtype or not msgtype.screenTarget then
-        return
-    end
-    
-    local label = messagesPanel:recursiveGetChildById(msgtype.screenTarget)
-    if not label then
-        return
-    end
-    
-    label:setText(text)
-    label:setColor(msgtype.color)
-    label:setVisible(true)
-    removeEvent(label.hideEvent)
-    label.hideEvent = scheduleEvent(function()
-        label:setVisible(false)
-    end, calculateVisibleTime(text))
+function displayStatusMessage(arg_6_0)
+	displayMessage(MessageModes.Status, arg_6_0)
 end
 
-function displayStatusMessage(text)
-    displayMessage(MessageModes.Status, text)
+function displayFailureMessage(arg_7_0)
+	displayMessage(MessageModes.Failure, arg_7_0)
 end
 
-function displayFailureMessage(text)
-    displayMessage(MessageModes.Failure, text)
+function displayGameMessage(arg_8_0)
+	displayMessage(MessageModes.Game, arg_8_0)
 end
 
-function displayGameMessage(text)
-    displayMessage(MessageModes.Game, text)
-end
-
-function displayBroadcastMessage(text)
-    displayMessage(MessageModes.Warning, text)
+function displayBroadcastMessage(arg_9_0)
+	displayMessage(MessageModes.Warning, arg_9_0)
 end
 
 function clearMessages()
-    for _i, child in pairs(messagesPanel:recursiveGetChildren()) do
-        if child:getId():match('Label') then
-            child:hide()
-            removeEvent(child.hideEvent)
-        end
-    end
+	for iter_10_0, iter_10_1 in pairs(messagesPanel:recursiveGetChildren()) do
+		if iter_10_1:getId():match("Label") then
+			iter_10_1:hide()
+			removeEvent(iter_10_1.hideEvent)
+		end
+	end
 end
 
-function LocalPlayer:onAutoWalkFail(player)
-    modules.game_textmessage.displayFailureMessage(tr('There is no way.'))
+function LocalPlayer.onAutoWalkFail(arg_11_0, arg_11_1)
+	modules.game_textmessage.displayFailureMessage(tr("There is no way."))
+end
+
+function getStatusLabel()
+	return StatusLabel
 end

@@ -1,0 +1,206 @@
+creatures:
+  2557:
+    offset-point: 8 8
+  2516:
+    offset-point: 8 8
+  2517:
+    offset-point: 8 8
+  2518:
+    offset-point: 8 8
+  2519:
+    offset-point: 8 8
+  2520:
+    offset-point: 8 8
+  2521:
+    offset-point: 8 8
+  2522:
+    offset-point: 8 8
+  2523:
+    offset-point: 8 8
+  2524:
+    offset-point: 8 8
+  2525:
+    offset-point: 8 8
+  2526:
+    offset-point: 8 8
+  2527:
+    offset-point: 8 8	
+  2536:
+    offset-point: 8 8
+  2537:
+    offset-point: 8 8
+  2538:
+    offset-point: 8 8
+  2539:
+    offset-point: 8 8
+  2555:
+    offset-point: 8 8
+  2556:
+    offset-point: 8 8
+  2557:
+    offset-point: 8 8
+  2560:
+    offset-point: 8 8
+  2561:
+    offset-point: 8 8
+  2562:
+    offset-point: 8 8
+  2563:
+    offset-point: 8 8
+  2602:
+    offset-point: 8 8
+  2603:
+    offset-point: 8 8
+  2604:
+    offset-point: 8 8
+  2605:
+    offset-point: 8 8
+  2606:
+    offset-point: 8 8
+  2607:
+    offset-point: 8 8
+  2608:
+    offset-point: 8 8
+  2609:
+    offset-point: 8 8
+  2624-2637:
+    offset-point: 8 8
+  2638:
+    offset-point: 8 8
+  2639:
+    offset-point: 8 8
+  2665:
+    offset-point: 8 8
+  2666:
+    offset-point: 8 8
+  2641:
+    offset-point: 30 30
+  2643:
+    offset-point: 35 35
+  2670:
+    offset-point: 32 32
+  2601:
+  2660:
+  2661:
+    correct-point: 32 32
+  2662:
+    correct-point: -10 -10
+  2663:
+    correct-point: 30 30
+  2673-2674:
+    offset-point: 12 12
+    mount-point: 5 5
+  2675:
+    offset-point: 11 11
+    mount-point: 5 5
+  2676:
+    offset-point: 11 11
+    mount-point: 5 5
+  2677-2690:
+    mount-point: 8 8
+    offset-point: 9 8
+  2691-2704:
+    mount-point: 5 5
+    offset-point: 5 5
+  2705-2710:
+    correct-point: 9 9
+  2711:
+    correct-point: 32 32
+  2712:
+    offset-point: 0 0
+  2713:
+    offset-point: 1 1
+  2716-2717:
+    correct-point: 32 32
+  2718-2725:
+    offset-point: 10 10
+  2728:
+    offset-point: 32 32
+  2729-2730:
+    correct-point: 30 30
+  2735-2736:
+    correct-point: 30 30
+  2737:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2738:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2739:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2740:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2741:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2742:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2743:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2744:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2745:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2746:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2747:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2748:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7
+  2749:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2750:
+    correct-point: 14 14
+    outfit-mount-point: -7 -7  
+  2751:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2752:
+    correct-point: 11 11
+    outfit-mount-point: -7 -7  
+  2753:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2754:
+    correct-point: 11 11  
+    outfit-mount-point: -7 -7    
+  2755:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2756:
+    correct-point: 11 11  
+    outfit-mount-point: -7 -7    
+  2757:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2758:
+    correct-point: 11 11 
+    outfit-mount-point: -7 -7     
+  2759:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2760:
+    correct-point: 11 11  
+    outfit-mount-point: -7 -7    
+  2761:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2762:
+    correct-point: 11 11 
+    outfit-mount-point: -7 -7     
+  2763:
+    correct-point: 10 10
+    outfit-mount-point: -7 -7  
+  2764:
+    correct-point: 11 11  
+    outfit-mount-point: -7 -7  

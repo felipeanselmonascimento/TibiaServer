@@ -1,1879 +1,1533 @@
-local statesOutft = {
-    available = 0,
-    store = 1,
-    goldenOutfitTooltip = 2
-}
-
-local window = nil
-local appearanceGroup = nil
-local colorModeGroup = nil
-local colorBoxGroup = nil
-
-local floor = nil
-local movementCheck = nil
-local showFloorCheck = nil
-local showOutfitCheck = nil
-local showMountCheck = nil
-local showWingsCheck = nil
-local showAuraCheck = nil
-local showShaderCheck = nil
-local showBarsCheck = nil
-local showTitleCheck = nil
-local showEffectsCheck = nil
-local showFamiliarCheck = nil
-local colorBoxes = {}
-local currentColorBox = nil
-
-local previewCreature = nil
-local previewFamiliar = nil
+﻿local var_0_0
+local var_0_1
+local var_0_2
+local var_0_3
+local var_0_4
+local var_0_5
+local var_0_6
+local var_0_7
+local var_0_8
+local var_0_9
+local var_0_10
+local var_0_11
+local var_0_12
+local var_0_13
+local var_0_14
+local var_0_15
+local var_0_16
 
 ignoreNextOutfitWindow = 0
-local floorTiles = 7
-local settingsFile = "/settings/outfit.json"
-local settings = {}
 
-local tempOutfit = {}
-local ServerData = {
-    currentOutfit = {},
-    outfits = {},
-    mounts = {},
-    familiars = {},
-    wings = {},
-    auras = {},
-    shaders = {},
-    healthBars = {},
-    effects = {},
-    title = {}
+local var_0_17 = {}
+
+OutfitElementIcons = {
+	holy = "/images/game/states/dazzled",
+	fire = "/images/game/states/burning",
+	earth = "/images/game/states/poisoned",
+	energy = "/images/game/states/electrified",
+	death = "/images/game/states/cursed",
+	ice = "/images/game/states/freezing"
 }
 
-local lastSelectAura = "None"
-local lastSelectWings = "None"
-local lastSelectEffects = 0
-local lastSelectShader = "Outfit - Default"
-local lastSelectTitle = "None"
+function setOutfitElement(arg_1_0, arg_1_1)
+	if not arg_1_0 then
+		return
+	end
 
-local function checkPresetsValidity(presets)
-    for i, preset in ipairs(presets) do
-        if type(preset) == "number" and preset > 0 then
-            return true
-        end
-    end
-    return false
+	local var_1_0 = arg_1_0:getChildById("elementIcon")
+
+	if not var_1_0 then
+		return
+	end
+
+	local var_1_1 = arg_1_1 and OutfitElementIcons[string.lower(arg_1_1)] or nil
+
+	if var_1_1 then
+		var_1_0:setImageSource(var_1_1)
+		var_1_0:setVisible(true)
+	else
+		var_1_0:setVisible(false)
+	end
 end
 
-local function attachEffectIfValid(UICreature, value)
-    local creature = UICreature:getCreature()
-    if checkPresetsValidity({ value }) then
-        if creature then
-            creature:attachEffect(g_attachedEffects.getById(value))
-        end
-    end
-end
-
-local function attachOrDetachEffect(Id, attach)
-    local creature = previewCreature:getCreature()
-    if checkPresetsValidity({ Id }) then
-        if creature then
-            if attach then
-                if not creature:getAttachedEffectById(Id) then
-                    local effect = g_attachedEffects.getById(Id)
-                    if effect then
-                        creature:attachEffect(effect)
-                    end
-                end
-            else
-                creature:detachEffectById(Id)
-            end
-        end
-    end
-end
-
-local function showSelectionList(data, tempValue, tempField, onSelectCallback)
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
-
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
-
-    local focused = nil
-    do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId("0")
-
-        button.name:setText("None")
-        if tempValue == 0 then
-            focused = 0
-        end
-    end
-    if data and #data > 0 then
-        for _, itemData in ipairs(data) do
-            local button = g_ui.createWidget("SelectionButton", window.selectionList)
-            button:setId(tostring(itemData[1]))
-
-            local Category = modules.game_attachedeffects.getCategory(itemData[1])
-            if Category == 1 then
-                button.outfit:setOutfit({
-                    type = modules.game_attachedeffects.thingId(itemData[1])
-                })
-
-                button.outfit:setMarginBottom(15)
-                button.outfit:setCenter(true)
-            elseif Category == 2 then
-                button.outfit:setOutfit(previewCreature:getCreature():getOutfit())
-                button.outfit:getCreature():attachEffect(g_attachedEffects.getById(itemData[1]))
-            elseif Category == 5 then
-                button.outfit:setImageSource(modules.game_attachedeffects.getTexture(itemData[1]))
-            end
-
-            button.name:setText(modules.game_attachedeffects.getName(itemData[1]))
-            if tempValue == itemData[1] then
-                focused = (itemData[1])
-            end
-        end
-    end
-    if focused ~= nil then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
-
-    window.selectionList.onChildFocusChange = onSelectCallback
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
-end
-
-local AppearanceData = { "preset", "outfit", "mount", "familiar", "wings", "aura", "effects", "shader", "healthBar",
-    "title" }
+local var_0_18 = 0
+local var_0_19 = 1
+local var_0_20 = 2
+local var_0_21 = var_0_18
+local var_0_22 = {}
+local var_0_23 = {
+	type = 0
+}
+local var_0_24 = {
+	currentOutfit = {},
+	outfits = {},
+	mounts = {},
+	familiars = {},
+	auras = {}
+}
+local var_0_25 = {
+	"preset",
+	"outfit",
+	"mount",
+	"familiar",
+	"aura"
+}
 
 function init()
-    connect(g_game, {
-        onOpenOutfitWindow = create,
-        onGameEnd = destroy
-    })
+	connect(g_game, {
+		onOpenOutfitWindow = create,
+		onGameEnd = destroy
+	})
 end
 
 function terminate()
-    disconnect(g_game, {
-        onOpenOutfitWindow = create,
-        onGameEnd = destroy
-    })
-    destroy()
+	disconnect(g_game, {
+		onOpenOutfitWindow = create,
+		onGameEnd = destroy
+	})
+	destroy()
 end
 
-function onOutfitChange(creature, outfit, oldOutfit)
-    -- Dummy function to handle engine callbacks
-    -- This prevents the "luaCallLuaField(onOutfitChange) is being called outside the context of the lua call" warnings
+function onMovementChange(arg_4_0, arg_4_1)
+	var_0_10:setAnimate(arg_4_1)
+	var_0_10:setIdleAnimate(not arg_4_1)
+	var_0_10:setStaticWalking(arg_4_1)
 end
 
-function onMovementChange(checkBox, checked)
-    local walkingSpeed = checked and 1000 or 0
-
-    local mainCreature = previewCreature:getCreature()
-    if mainCreature then
-        mainCreature:setStaticWalking(walkingSpeed)
-    end
-
-    if g_game.getFeature(GamePlayerFamiliars) then
-        local familiarCreature = previewFamiliar:getCreature()
-        if familiarCreature then
-            familiarCreature:setStaticWalking(walkingSpeed)
-        end
-    end
-
-    settings.movement = checked
+function onShowFloorChange(arg_5_0, arg_5_1)
+	if arg_5_1 then
+		var_0_0.preview.previewoutfit:setImageSource("/images/game/outfit_ground")
+	else
+		var_0_0.preview.previewoutfit:setImageSource("/game_cyclopedia/images/ui/panel-background")
+	end
 end
 
-function onShowFloorChange(checkBox, checked)
-    if checked then
-        floor:show()
+function onShowFamiliarChange(arg_6_0, arg_6_1)
+	var_0_11:setVisible(arg_6_1)
+	updatePreview()
 
-        -- Magic!
-        local delay = 50
-        periodicalEvent(function()
-            if movementCheck:isChecked() then
-                local direction = previewCreature:getDirection()
-                if direction == Directions.North then
-                    local newMargin = floor:getMarginTop() + 8
-                    floor:setMarginTop(newMargin)
-                    if newMargin >= 96 then
-                        for i = 1, floorTiles do
-                            floor:moveChildToIndex(floor:getChildByIndex(floorTiles * floorTiles), 1)
-                        end
-                        floor:setMarginTop(32)
-                    end
-                elseif direction == Directions.South then
-                    local newMargin = floor:getMarginBottom() + 8
-                    floor:setMarginBottom(newMargin)
-                    if newMargin >= 64 then
-                        for i = 1, floorTiles do
-                            floor:moveChildToIndex(floor:getChildByIndex(1), floorTiles * floorTiles)
-                        end
-                        floor:setMarginBottom(0)
-                    end
-                elseif direction == Directions.East then
-                    local newMargin = floor:getMarginRight() + 8
-                    floor:setMarginRight(newMargin)
-                    if newMargin >= 64 then
-                        floor:setMarginRight(0)
-                    end
-                elseif direction == Directions.West then
-                    local newMargin = floor:getMarginLeft() + 8
-                    floor:setMarginLeft(newMargin)
-                    if newMargin >= 64 then
-                        floor:setMarginLeft(0)
-                    end
-                end
-            else
-                floor:setMargin(0)
-            end
-        end, function()
-            return window and floor and showFloorCheck:isChecked()
-        end, delay, delay)
-    else
-        floor:hide()
-    end
-
-    settings.showFloor = checked
+	if arg_6_1 then
+		var_0_10:setMarginRight(63)
+	else
+		var_0_10:setMarginRight(0)
+	end
 end
 
-function onShowMountChange(checkBox, checked)
-    settings.showMount = checked
-    updatePreview()
+function onShowAuraChange(arg_7_0, arg_7_1)
+	updatePreview()
 end
 
-function onShowFamiliarChange(checkBox, checked)
-    settings.showFamiliar = checked
-    updatePreview()
+function onOnlyMineThings()
+	if var_0_0.appearance.outfitCheck:isChecked() then
+		showOutfits()
+	elseif var_0_0.appearance.mountCheck:isChecked() then
+		showMounts()
+	end
 end
 
-function onShowOutfitChange(checkBox, checked)
-    settings.showOutfit = checked
-    showMountCheck:setEnabled(settings.showOutfit)
-    showFamiliarCheck:setEnabled(settings.showOutfit)
-    showWingsCheck:setEnabled(settings.showOutfit)
-    showAuraCheck:setEnabled(settings.showOutfit)
-    showShaderCheck:setEnabled(settings.showOutfit)
-    showBarsCheck:setEnabled(settings.showOutfit)
-    showEffectsCheck:setEnabled(settings.showEffects)
-    updatePreview()
+function onMountCheckChange(arg_9_0, arg_9_1)
+	var_0_6:setEnabled(arg_9_1)
+
+	if arg_9_1 then
+		var_0_8:setChecked(false)
+	end
+
+	updatePreview()
 end
 
-function onShowAuraChange(checkBox, checked)
-    settings.showAura = checked
-    updatePreview()
+function onShowOutfitCheckChange(arg_10_0, arg_10_1)
+	updatePreview(not arg_10_1)
 end
 
-function onShowWingsChange(checkBox, checked)
-    settings.showWings = checked
-    updatePreview()
-end
+function create(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_11_6, arg_11_7)
+	if g_app and g_app.isMobile and g_app:isMobile() then
+		return
+	end
 
-function onShowShaderChange(checkBox, checked)
-    settings.showShader = checked
-    updatePreview()
-end
+	if ignoreNextOutfitWindow and g_clock.millis() < ignoreNextOutfitWindow + 1000 then
+		return
+	end
 
-function onShowTitleChange(checkBox, checked)
-    settings.showTitle = checked
-    updatePreview()
-end
+	if var_0_0 then
+		destroy()
+	end
 
-function onShowBarsChange(checkBox, checked)
-    settings.showBars = checked
-    updatePreview()
-end
+	loadSettings()
 
-function onShowEffectsChange(checkBox, checked)
-    settings.showEffects = checked
-    updatePreview()
-end
+	for iter_11_0 = 1, #arg_11_7 do
+		local var_11_0 = arg_11_7[iter_11_0]
 
-local PreviewOptions = {
-    ["showFloor"] = onShowFloorChange,
-    ["showOutfit"] = onShowOutfitChange,
-    ["showMount"] = onShowMountChange,
-    ["showFamiliar"] = onShowFamiliarChange,
-    ["showWings"] = onShowWingsChange,
-    ["showAura"] = onShowAuraChange,
-    ["showShader"] = onShowShaderChange,
-    ["showBars"] = onShowBarsChange,
-    ["showTitle"] = onShowTitleChange,
-    ["showEffects"] = onShowEffectsChange
-}
+		if var_11_0[3] == arg_11_0.aura then
+			arg_11_0.auraId = var_11_0[1]
 
-function create(player, outfitList, creatureMount, mountList, familiarList, wingsList, auraList, effectsList, shaderList)
-    if ignoreNextOutfitWindow and g_clock.millis() < ignoreNextOutfitWindow + 1000 then
-        return
-    end
-    local currentOutfit = player:getOutfit()
-    if window then
-        destroy()
-    end
+			break
+		end
+	end
 
-    if currentOutfit.shader == "" then
-        currentOutfit.shader = "Outfit - Default"
-    end
+	var_0_24 = {
+		currentOutfit = arg_11_0,
+		outfits = arg_11_1,
+		mounts = arg_11_2,
+		familiars = arg_11_3,
+		auras = arg_11_7
+	}
+	var_0_0 = g_ui.displayUI("outfitwindow")
 
-    loadSettings()
-    ServerData = {
-        currentOutfit = currentOutfit,
-        outfits = outfitList,
-        mounts = mountList,
-        familiars = familiarList,
-        wings = wingsList,
-        auras = auraList,
-        effects = effectsList,
-        shaders = shaderList
-        --[[
-        healthBars = barsList,
-        title = titleList]]
+	g_client.setInputLockWidget(var_0_0)
 
-    }
+	for iter_11_1, iter_11_2 in ipairs(var_0_25) do
+		updateAppearanceText(iter_11_2, "None")
+	end
 
-    window = g_ui.displayUI("outfitwindow")
+	var_0_10 = var_0_0.preview.previewoutfit.creature
+	var_0_11 = var_0_0.preview.previewoutfit.familiar
 
-    floor = window.preview.panel.floor
-    for i = 1, floorTiles * floorTiles do
-        g_ui.createWidget("FloorTile", floor)
-    end
-    floor:hide()
+	var_0_11:setVisible(false)
 
-    for _, appKey in ipairs(AppearanceData) do
-        updateAppearanceText(appKey, "None")
-    end
+	if arg_11_0.familiar == 0 and not table.empty(arg_11_3) then
+		var_0_23 = {
+			type = arg_11_3[1][1]
+		}
+		arg_11_0.familiar = arg_11_3[1][1]
 
-    previewCreature = window.preview.panel.creature
-    previewCreature:setCreatureSize(128)
-    previewCreature:setCenter(true)
+		var_0_11:setOutfit(var_0_23)
+	else
+		var_0_23 = {
+			type = arg_11_0.familiar
+		}
 
-    previewFamiliar = window.preview.panel.UIfamiliar
-    previewFamiliar:setCreatureSize(128)
-    previewFamiliar:setCenter(true)
-    -- previewCreature:setBorderColor('red')
-    -- previewCreature:setBorderWidth(2)
+		var_0_11:setOutfit(var_0_23)
+	end
 
-    if settings.currentPreset == nil then
-        loadDefaultSettings()
-        print("game_outfit error funtion loadSettings()")
-    end
-    if settings.currentPreset > 0 then
-        local preset = settings.presets[settings.currentPreset]
-        tempOutfit = table.copy(preset.outfit)
+	var_0_22 = table.copy(arg_11_0)
 
-        updateAppearanceText("preset", preset.title)
-    else
-        tempOutfit = currentOutfit
-    end
+	if g_game.getFeature(GamePlayerMounts) then
+		local var_11_1 = g_game.getLocalPlayer():isMounted()
 
-    updatePreview()
+		if var_11_1 then
+			var_0_0.configure.mount.mountCheck:setEnabled(true)
+			var_0_0.configure.mount.mountCheck:setChecked(true)
+		else
+			var_0_0.configure.mount.mountCheck:setEnabled(#arg_11_2 > 0)
+			var_0_0.configure.mount.mountCheck:setChecked(var_11_1 and arg_11_0.mount > 0)
+		end
+	end
 
-    updateAppearanceTexts(currentOutfit)
+	if arg_11_0.addons == 3 then
+		var_0_0.configure.addon1.addon1Check:setChecked(true)
+		var_0_0.configure.addon2.addon2Check:setChecked(true)
+	elseif arg_11_0.addons == 2 then
+		var_0_0.configure.addon1.addon1Check:setChecked(false)
+		var_0_0.configure.addon2.addon2Check:setChecked(true)
+	elseif arg_11_0.addons == 1 then
+		var_0_0.configure.addon1.addon1Check:setChecked(true)
+		var_0_0.configure.addon2.addon2Check:setChecked(false)
+	end
 
-    if g_game.getFeature(GamePlayerMounts) then
-        local isMount = g_game.getLocalPlayer():isMounted()
-        if isMount then
-            window.configure.mount.check:setEnabled(true)
-            window.configure.mount.check:setChecked(true)
-        else
-            window.configure.mount.check:setEnabled(currentOutfit.mount > 0)
-            window.configure.mount.check:setChecked(isMount and currentOutfit.mount > 0)
-        end
-    end
+	var_0_0.configure.addon1.addon1Check.onCheckChange = onAddonChange
+	var_0_0.configure.addon2.addon2Check.onCheckChange = onAddonChange
 
-    if currentOutfit.addons == 3 then
-        window.configure.addon1.check:setChecked(true)
-        window.configure.addon2.check:setChecked(true)
-    elseif currentOutfit.addons == 2 then
-        window.configure.addon1.check:setChecked(false)
-        window.configure.addon2.check:setChecked(true)
-    elseif currentOutfit.addons == 1 then
-        window.configure.addon1.check:setChecked(true)
-        window.configure.addon2.check:setChecked(false)
-    end
-    window.configure.addon1.check.onCheckChange = onAddonChange
-    window.configure.addon2.check.onCheckChange = onAddonChange
+	var_0_0.configure.randommount.randomCheck:setChecked(arg_11_6)
 
-    configureAddons(currentOutfit.addons)
+	var_0_13 = arg_11_6
+	var_0_0.configure.randommount.randomCheck.onCheckChange = onRandomMountChange
 
-    movementCheck = window.preview.panel.movement
-    showFloorCheck = window.preview.options.showFloor.check
-    showOutfitCheck = window.preview.options.showOutfit.check
-    showMountCheck = window.preview.options.showMount.check
-    showFamiliarCheck = window.preview.options.showFamiliar.check
-    showWingsCheck = window.preview.options.showWings.check
-    showAuraCheck = window.preview.options.showAura.check
-    showShaderCheck = window.preview.options.showShader.check
-    showBarsCheck = window.preview.options.showBars.check
-    showEffectsCheck = window.preview.options.showEffects.check
-    showTitleCheck = window.preview.options.showTitle.check
+	configureAddons(arg_11_0.addons)
 
-    movementCheck.onCheckChange = onMovementChange
-    for _, option in ipairs(window.preview.options:getChildren()) do
-        option.check.onCheckChange = PreviewOptions[option:getId()]
-    end
+	var_0_4 = var_0_0.preview.movement.movementCheck
+	var_0_5 = var_0_0.preview.showfloor.showfloorCheck
+	var_0_6 = var_0_0.preview.showoutfit.showoutfitCheck
+	var_0_7 = var_0_0.configure.mount.mountCheck
+	var_0_16 = var_0_0.preview.showfamiliar.showfamiliarCheck
+	var_0_8 = var_0_0.preview.showAura.showAuraCheck
+	var_0_9 = var_0_0.configure.aura.auraCheck
+	var_0_6.onCheckChange = onShowOutfitCheckChange
+	var_0_7.onCheckChange = onMountCheckChange
+	var_0_4.onCheckChange = onMovementChange
+	var_0_5.onCheckChange = onShowFloorChange
+	var_0_16.onCheckChange = onShowFamiliarChange
+	var_0_8.onCheckChange = onShowAuraChange
 
-    movementCheck:setChecked(settings.movement)
-    showFloorCheck:setChecked(settings.showFloor)
+	var_0_4:setChecked(false)
+	var_0_5:setChecked(true)
+	var_0_16:setEnabled(not table.empty(arg_11_3))
 
-    if not settings.showOutfit then
-        showMountCheck:setEnabled(false)
-        showFamiliarCheck:setEnabled(false)
-        showWingsCheck:setEnabled(false)
-        showAuraCheck:setEnabled(false)
-        showShaderCheck:setEnabled(false)
-        showBarsCheck:setEnabled(false)
-        showTitleCheck:setEnabled(false)
-        showEffectsCheck:setEnabled(false)
-    end
+	if table.empty(arg_11_3) then
+		var_0_0.appearance.familiarCheck:setEnabled(false)
+	else
+		var_0_0.appearance.familiarCheck:setEnabled(true)
+	end
 
-    showOutfitCheck:setChecked(settings.showOutfit)
-    showMountCheck:setChecked(settings.showMount)
-    showFamiliarCheck:setChecked(settings.showFamiliar)
-    showWingsCheck:setChecked(settings.showWings)
-    showAuraCheck:setChecked(settings.showAura)
-    showShaderCheck:setChecked(settings.showShader)
-    showBarsCheck:setChecked(settings.showBars)
-    showEffectsCheck:setChecked(settings.showEffects)
-    showTitleCheck:setChecked(settings.showTitle)
+	var_0_8:setEnabled(not table.empty(arg_11_7))
+	var_0_9:setEnabled(not table.empty(arg_11_7))
 
-    colorBoxGroup = UIRadioGroup.create()
-    for j = 0, 6 do
-        for i = 0, 18 do
-            local colorBox = g_ui.createWidget("ColorBox", window.appearance.colorBoxPanel)
-            local outfitColor = getOutfitColor(j * 19 + i)
-            colorBox:setBackgroundColor(outfitColor)
-            colorBox:setId("colorBox" .. j * 19 + i)
-            colorBox.colorId = j * 19 + i
+	if table.empty(arg_11_7) then
+		var_0_0.appearance.auraCheck:setEnabled(false)
+	else
+		var_0_0.appearance.auraCheck:setEnabled(true)
+	end
 
-            if colorBox.colorId == currentOutfit.head then
-                currentColorBox = colorBox
-                colorBox:setChecked(true)
-            end
-            colorBoxGroup:addWidget(colorBox)
-        end
-    end
+	var_0_6:setChecked(true)
+	var_0_7:setChecked(arg_11_5)
+	var_0_16:setChecked(false)
+	var_0_8:setChecked(arg_11_0.aura > 0)
+	var_0_0.configure.aura.auraCheck:setChecked(arg_11_0.aura > 0)
 
-    colorBoxGroup.onSelectionChange = onColorCheckChange
+	var_0_3 = UIRadioGroup.create()
 
-    appearanceGroup = UIRadioGroup.create()
-    appearanceGroup:addWidget(window.appearance.settings.preset.check)
-    appearanceGroup:addWidget(window.appearance.settings.outfit.check)
-    appearanceGroup:addWidget(window.appearance.settings.mount.check)
-    appearanceGroup:addWidget(window.appearance.settings.familiar.check)
-    appearanceGroup:addWidget(window.appearance.settings.aura.check)
-    appearanceGroup:addWidget(window.appearance.settings.wings.check)
-    appearanceGroup:addWidget(window.appearance.settings.shader.check)
-    appearanceGroup:addWidget(window.appearance.settings.healthBar.check)
-    appearanceGroup:addWidget(window.appearance.settings.effects.check)
-    appearanceGroup:addWidget(window.appearance.settings.title.check)
-    appearanceGroup.onSelectionChange = onAppearanceChange
-    appearanceGroup:selectWidget(window.appearance.settings.preset.check)
+	for iter_11_3 = 0, 6 do
+		for iter_11_4 = 0, 18 do
+			local var_11_2 = g_ui.createWidget("ColorBox", var_0_0.appearance.panelcolor)
+			local var_11_3 = getOutfitColor(iter_11_3 * 19 + iter_11_4)
 
-    colorModeGroup = UIRadioGroup.create()
-    colorModeGroup:addWidget(window.appearance.colorMode.head)
-    colorModeGroup:addWidget(window.appearance.colorMode.primary)
-    colorModeGroup:addWidget(window.appearance.colorMode.secondary)
-    colorModeGroup:addWidget(window.appearance.colorMode.detail)
+			var_11_2:setBackgroundColor(var_11_3)
+			var_11_2:setId("colorBox" .. iter_11_3 * 19 + iter_11_4)
 
-    colorModeGroup.onSelectionChange = onColorModeChange
-    colorModeGroup:selectWidget(window.appearance.colorMode.head)
+			var_11_2.colorId = iter_11_3 * 19 + iter_11_4
 
-    window.preview.options.showMount:setVisible(g_game.getFeature(GamePlayerMounts))
-    window.configure.mount:setVisible(g_game.getFeature(GamePlayerMounts))
-    window.appearance.settings.mount:setVisible(g_game.getFeature(GamePlayerMounts))
+			if var_11_2.colorId == arg_11_0.head then
+				var_0_12 = var_11_2
 
-    window.preview.options.showFamiliar:setVisible(g_game.getFeature(GamePlayerFamiliars))
-    window.appearance.settings.familiar:setVisible(g_game.getFeature(GamePlayerFamiliars))
+				var_11_2:setChecked(true)
+				var_0_12:setBorderWidth(1)
+				var_0_12:setBorderColor("white")
+			end
 
-    local checks = {
-        { window.preview.options.showWings,     ServerData.wings },
-        { window.preview.options.showAura,      ServerData.auras },
-        { window.preview.options.showShader,    ServerData.shaders },
-        { window.preview.options.showBars,      ServerData.healthBars },
-        { window.preview.options.showEffects,   ServerData.effects },
-        { window.preview.options.showTitle,     ServerData.title },
-        { window.preview.options.showFamiliar,  ServerData.familiars },
-        { window.appearance.settings.familiar,  ServerData.familiars },
-        { window.appearance.settings.wings,     ServerData.wings },
-        { window.appearance.settings.aura,      ServerData.auras },
-        { window.appearance.settings.shader,    ServerData.shaders },
-        { window.appearance.settings.healthBar, ServerData.healthBars },
-        { window.appearance.settings.effects,   ServerData.effects },
-        { window.appearance.settings.title,     ServerData.title },
-    }
+			var_0_3:addWidget(var_11_2)
+		end
+	end
 
-    for _, check in ipairs(checks) do
-        local widget, data = check[1], check[2]
-        if not table.empty(data) then
-            widget:setVisible(true)
-        else
-            widget:setVisible(false)
-        end
-    end
-    previewCreature:getCreature():setDirection(2)
-    window.listSearch.search.onKeyPress = onFilterSearch
-    window.listSearch.onlyMine.onCheckChange = onFilterOnlyMine
+	var_0_6:setEnabled(arg_11_5)
+
+	var_0_3.onSelectionChange = onColorCheckChange
+	var_0_1 = UIRadioGroup.create()
+
+	var_0_1:addWidget(var_0_0.appearance.presetCheck)
+	var_0_1:addWidget(var_0_0.appearance.outfitCheck)
+	var_0_1:addWidget(var_0_0.appearance.mountCheck)
+	var_0_1:addWidget(var_0_0.appearance.familiarCheck)
+	var_0_1:addWidget(var_0_0.appearance.auraCheck)
+
+	local var_11_4 = getOutfitData(arg_11_0.type)
+
+	var_0_21 = var_0_18
+
+	local var_11_5 = "defaultCategories"
+
+	if var_11_4 then
+		var_0_21 = var_11_4[5] or var_0_18
+
+		if var_0_21 == var_0_18 then
+			var_11_5 = "defaultCategories"
+		elseif var_0_21 == var_0_19 then
+			var_11_5 = "customCategories"
+		elseif var_0_21 == var_0_20 then
+			var_11_5 = "battlepassCategories"
+		end
+	end
+
+	var_0_1.onSelectionChange = onAppearanceChange
+
+	var_0_1:selectWidget(var_0_0.appearance.outfitCheck)
+
+	var_0_2 = UIRadioGroup.create()
+
+	var_0_2:addWidget(var_0_0.appearance.panelbar.HeadButton)
+	var_0_2:addWidget(var_0_0.appearance.panelbar.PrimaryButton)
+	var_0_2:addWidget(var_0_0.appearance.panelbar.SecondaryButton)
+	var_0_2:addWidget(var_0_0.appearance.panelbar.DetailButton)
+
+	var_0_2.onSelectionChange = onColorModeChange
+
+	var_0_2:selectWidget(var_0_0.appearance.panelbar.HeadButton)
+	updatePreview()
+	updateAppearanceTexts(arg_11_0)
+	setMenuCheck(var_11_5)
+
+	if not table.empty(var_0_24.auras) and arg_11_0.auraId == 0 then
+		local var_11_6 = var_0_24.auras[1]
+
+		arg_11_0.aura = var_11_6[3]
+		arg_11_0.auraCategory = var_11_6[2]
+		arg_11_0.auraId = var_11_6[1]
+
+		updateAppearanceText("aura", var_11_6[4])
+	end
 end
 
 function destroy()
-    if window then
-        floor = nil
-        movementCheck = nil
-        showFloorCheck = nil
-        showOutfitCheck = nil
-        showMountCheck = nil
-        showFamiliarCheck = nil
-        showWingsCheck = nil
-        showAuraCheck = nil
-        showShaderCheck = nil
-        showBarsCheck = nil
-        showEffectsCheck = nil
-        showTitleCheck = nil
-        colorBoxes = {}
-        currentColorBox = nil
-        previewCreature:destroy()
-        previewCreature = nil
-        if previewFamiliar then
-            previewFamiliar:destroy()
-            previewFamiliar = nil
-        end
-        if appearanceGroup then
-            appearanceGroup:destroy()
-            appearanceGroup = nil
-        end
-        colorModeGroup:destroy()
-        colorModeGroup = nil
-        colorBoxGroup:destroy()
-        colorBoxGroup = nil
+	if var_0_0 then
+		g_client.setInputLockWidget()
+		var_0_0:destroy()
 
-        ServerData = {
-            currentOutfit = {},
-            outfits = {},
-            mounts = {},
-            familiars = {},
-            wings = {},
-            auras = {},
-            shaders = {},
-            healthBars = {},
-            effects = {},
-            title = {}
-        }
+		var_0_0 = nil
+		var_0_4 = nil
+		var_0_5 = nil
+		var_0_6 = nil
+		var_0_7 = nil
+		var_0_16 = nil
+		var_0_8 = nil
+		var_0_12 = nil
 
-        saveSettings()
-        settings = {}
-        window:destroy()
-        window = nil
-        lastSelectAura = "None"
-        lastSelectWings = "None"
-        lastSelectEffects = 0
-        lastSelectShader = "Outfit - Default"
-    end
+		var_0_1:destroy()
+
+		var_0_1 = nil
+
+		var_0_2:destroy()
+
+		var_0_2 = nil
+
+		var_0_3:destroy()
+
+		var_0_3 = nil
+		var_0_24 = {
+			currentOutfit = {},
+			outfits = {},
+			mounts = {},
+			auras = {}
+		}
+
+		saveSettings()
+
+		settings = {}
+	end
 end
 
-function configureAddons(addons)
-    local hasAddon1 = addons == 1 or addons == 3
-    local hasAddon2 = addons == 2 or addons == 3
-    window.configure.addon1.check:setEnabled(hasAddon1)
-    window.configure.addon2.check:setEnabled(hasAddon2)
+function configureAddons(arg_13_0)
+	local var_13_0 = arg_13_0 == 1 or arg_13_0 == 3
+	local var_13_1 = arg_13_0 == 2 or arg_13_0 == 3
 
-    window.configure.addon1.check.onCheckChange = nil
-    window.configure.addon2.check.onCheckChange = nil
-    window.configure.addon1.check:setChecked(false)
-    window.configure.addon2.check:setChecked(false)
-    if tempOutfit.addons == 3 then
-        window.configure.addon1.check:setChecked(true)
-        window.configure.addon2.check:setChecked(true)
-    elseif tempOutfit.addons == 2 then
-        window.configure.addon1.check:setChecked(false)
-        window.configure.addon2.check:setChecked(true)
-    elseif tempOutfit.addons == 1 then
-        window.configure.addon1.check:setChecked(true)
-        window.configure.addon2.check:setChecked(false)
-    end
-    window.configure.addon1.check.onCheckChange = onAddonChange
-    window.configure.addon2.check.onCheckChange = onAddonChange
+	var_0_0.configure.addon1.addon1Check:setEnabled(var_13_0)
+	var_0_0.configure.addon2.addon2Check:setEnabled(var_13_1)
+
+	var_0_0.configure.addon1.addon1Check.onCheckChange = nil
+	var_0_0.configure.addon2.addon2Check.onCheckChange = nil
+
+	var_0_0.configure.addon1.addon1Check:setChecked(false)
+	var_0_0.configure.addon2.addon2Check:setChecked(false)
+
+	if var_0_22.addons == 3 then
+		var_0_0.configure.addon1.addon1Check:setChecked(true)
+		var_0_0.configure.addon2.addon2Check:setChecked(true)
+	elseif var_0_22.addons == 2 then
+		var_0_0.configure.addon1.addon1Check:setChecked(false)
+		var_0_0.configure.addon2.addon2Check:setChecked(true)
+	elseif var_0_22.addons == 1 then
+		var_0_0.configure.addon1.addon1Check:setChecked(true)
+		var_0_0.configure.addon2.addon2Check:setChecked(false)
+	end
+
+	var_0_0.configure.addon1.addon1Check.onCheckChange = onAddonChange
+	var_0_0.configure.addon2.addon2Check.onCheckChange = onAddonChange
 end
 
 function newPreset()
-    if not settings.presets then
-        settings.presets = {}
-    end
+	local var_14_0 = var_0_17.customiseCharacterPresets
 
-    local presetWidget = g_ui.createWidget("PresetButton", window.presetsList)
-    local presetId = #settings.presets + 1
-    presetWidget:setId(presetId)
-    presetWidget.title:setText("New Preset")
-    local outfitCopy = table.copy(tempOutfit)
-    presetWidget.creature:setOutfit(outfitCopy)
-    --  presetWidget.creature:setCenter(true)
+	var_14_0[#var_14_0 + 1] = {
+		name = "Preset",
+		mount = {
+			color = {
+				detail = var_0_22.mountFeet,
+				head = var_0_22.mountHead,
+				legs = var_0_22.mountLegs,
+				torso = var_0_22.mountBody
+			},
+			id = var_0_0.configure.mount.mountCheck:isChecked() and var_0_22.mount or 0
+		},
+		outfit = {
+			color = {
+				detail = var_0_22.feet,
+				head = var_0_22.head,
+				legs = var_0_22.legs,
+				torso = var_0_22.body
+			},
+			id = var_0_22.type,
+			firstAddOn = var_0_0.configure.addon1.addon1Check:isChecked(),
+			secondAddOn = var_0_0.configure.addon2.addon2Check:isChecked()
+		},
+		summon = {
+			id = var_0_16:isChecked() and var_0_22.familiar or 0
+		}
+	}
 
-    settings.presets[presetId] = {
-        title = "New Preset",
-        outfit = outfitCopy,
-        aura = "None",
-        effects = 0,
-        wings = "None",
-        shader = "None",
-        mounted = window.configure.mount.check:isChecked(),
-        familiar = "None"
-    }
-
-    presetWidget:focus()
-    window.presetsList:ensureChildVisible(presetWidget, {
-        x = 0,
-        y = 196
-    })
-
-    lastSelectAura = "None"
-    lastSelectWings = "None"
-    lastSelectEffects = 0
-    lastSelectShader = "Outfit - Default"
-    lastSelectTitle = "None"
+	showPresets()
 end
 
 function deletePreset()
-    local presetId = settings.currentPreset
-    if presetId == 0 then
-        local focused = window.presetsList:getFocusedChild()
-        if focused then
-            presetId = tonumber(focused:getId())
-        end
-    end
+	if not var_0_14 then
+		return
+	end
 
-    if not presetId or presetId == 0 then
-        return
-    end
+	local var_15_0 = var_0_14:getActionId()
 
-    table.remove(settings.presets, presetId)
-    window.presetsList[presetId]:destroy()
-    settings.currentPreset = 0
-    local newId = 1
-    for _, child in ipairs(window.presetsList:getChildren()) do
-        child:setId(newId)
-        newId = newId + 1
-    end
+	table.remove(var_0_17.customiseCharacterPresets, var_15_0)
+	var_0_0.presetBar.renameButton:setEnabled(false)
+	var_0_0.presetBar.saveButton:setEnabled(false)
+	var_0_0.presetBar.deleteButton:setEnabled(false)
+	var_0_0.okButton:setEnabled(true)
+	var_0_14:setBorderColor("alpha")
+	var_0_14:setBorderWidth("0")
+	updateAppearanceText("preset", "None")
 
-    if previewCreature then
-        local creature = previewCreature:getCreature()
-        if creature then
-            creature:clearAttachedEffects()
-            creature:setShader("Outfit - Default")
-        end
-    end
-    updateAppearanceText("preset", "None")
-    updateAppearanceText("shader", "Outfit - Default")
-    updateAppearanceText("aura", "None")
-    updateAppearanceText("wings", "None")
-    updateAppearanceText("effects", "None")
-end
+	var_0_14 = nil
 
-function savePreset()
-    local presetId = settings.currentPreset
-    if presetId == 0 then
-        local focused = window.presetsList:getFocusedChild()
-        if focused then
-            presetId = tonumber(focused:getId())
-        end
-    end
-
-    if not presetId or presetId == 0 then
-        return
-    end
-
-    window.presetsList[presetId].creature:getCreature():clearAttachedEffects()
-    local outfitCopy = table.copy(tempOutfit)
-
-    window.presetsList[presetId].creature:setOutfit(outfitCopy)
-
-    settings.presets[presetId].outfit = outfitCopy
-    settings.presets[presetId].mounted = window.configure.mount.check:isChecked()
-    settings.presets[presetId].familiar = tempOutfit.familiar or 0
-    settings.presets[presetId].shader = "Outfit - Default"
-    settings.presets[presetId].auras = lastSelectAura or "None"
-    settings.presets[presetId].effects = lastSelectEffects or 0
-    settings.presets[presetId].wings = lastSelectWings or "None"
-    settings.presets[presetId].shaders = lastSelectShader or "None"
-
-    settings.currentPreset = presetId
-
-    attachEffectIfValid(window.presetsList[presetId].creature, lastSelectAura)
-    attachEffectIfValid(window.presetsList[presetId].creature, lastSelectEffects)
-    attachEffectIfValid(window.presetsList[presetId].creature, lastSelectWings)
-    local presets = { lastSelectAura, lastSelectEffects, lastSelectWings }
-    local hasValidAE = checkPresetsValidity(presets)
-    local thingType = g_things.getThingType(tempOutfit.type, ThingCategoryCreature)
-
-    if (hasValidAE and window.presetsList[presetId].creature:getCreatureSize() == 0) then
-        -- TODO: Try changing square clipping size from Mehah PR
-        window.presetsList[presetId].creature:setCreatureSize(thingType:getRealSize())
-        window.presetsList[presetId].creature:setCenter(true)
-    elseif not g_game.getFeature(GameWingsAurasEffectsShader) then
-        window.presetsList[presetId].creature:setCreatureSize(thingType:getRealSize() + 32)
-        window.presetsList[presetId].creature:setCenter(true)
-    else
-        window.presetsList[presetId].creature:setCreatureSize(thingType:getRealSize())
-        window.presetsList[presetId].creature:setCenter(true)
-    end
-
-
-
-    if lastSelectShader ~= "None" and lastSelectShader ~= nil then
-        if window.presetsList[presetId].creature then
-            local creature = window.presetsList[presetId].creature:getCreature()
-            if creature then
-                creature:setShader(lastSelectShader)
-            end
-        end
-    end
-
-    --[[     if lastSelectTitle ~= "None" then
-        window.presetsList[presetId].creature:getCreature():setTitle(lastSelectTitle, "verdana-11px-rounded", "#0000ff")
-    end ]]
-    -- @
+	showPresets()
 end
 
 function renamePreset()
-    local presetId = settings.currentPreset
-    if presetId == 0 then
-        local focused = window.presetsList:getFocusedChild()
-        if focused then
-            presetId = tonumber(focused:getId())
-        end
-    end
+	if not var_0_14 then
+		return
+	end
 
-    if not presetId or presetId == 0 then
-        return
-    end
+	var_0_0:hide()
 
-    local presetWidget = window.presetsList[presetId]
-    presetWidget.title:hide()
-    presetWidget.rename.input:setText("")
-    presetWidget.rename.save.onClick = function()
-        saveRename(presetId)
-    end
-    presetWidget.rename:show()
+	var_0_15 = g_ui.loadUI("renamePreset", g_ui.getRootWidget())
+
+	var_0_15:setText("Rename Preset")
+	var_0_15.contentPanel.text:setVisible(false)
+	var_0_15.contentPanel.target:setText(var_0_14.name:getText())
+
+	function var_0_15.contentPanel.okButton.onClick()
+		local var_17_0 = var_0_15.contentPanel.target:getText()
+
+		if #var_17_0 == 0 then
+			var_17_0 = "Preset"
+		end
+
+		updateAppearanceText("preset", var_17_0)
+		var_0_14.name:setText(var_17_0)
+
+		var_0_17.customiseCharacterPresets[var_0_14:getActionId()].name = var_17_0
+
+		var_0_15:destroy()
+		var_0_0:show()
+	end
+
+	function var_0_15.contentPanel.cancelButton.onClick()
+		var_0_15:destroy()
+		var_0_0:show()
+	end
 end
 
-function saveRename(presetId)
-    local presetWidget = window.presetsList[presetId]
-    if not presetWidget then
-        return
-    end
+function setMenuCheck(arg_19_0)
+	local var_19_0 = var_0_0.outfitOptionsTabBar
 
-    local newTitle = presetWidget.rename.input:getText():trim()
-    presetWidget.rename.input:setText("")
-    presetWidget.rename:hide()
-    presetWidget.title:setText(newTitle)
-    presetWidget.title:show()
-    settings.presets[presetId].title = newTitle
-
-    if presetId == settings.currentPreset then
-        updateAppearanceText("preset", newTitle)
-    end
+	var_19_0.defaultCategories:setChecked(arg_19_0 == "defaultCategories")
+	var_19_0.customCategories:setChecked(arg_19_0 == "customCategories")
+	var_19_0.battlepassCategories:setChecked(arg_19_0 == "battlepassCategories")
 end
 
-function onAppearanceChange(widget, selectedWidget)
-    local id = selectedWidget:getParent():getId()
-    if id == "preset" then
-        showPresets()
-    elseif id == "outfit" then
-        showOutfits()
-    elseif id == "mount" then
-        showMounts()
-    elseif id == "familiar" then
-        showFamiliars()
-    elseif id == "aura" then
-        showSelectionList(ServerData.auras, tempOutfit.auras, "aura", onAuraSelect)
-    elseif id == "wings" then
-        showSelectionList(ServerData.wings, tempOutfit.wings, "wings", onWingsSelect)
-    elseif id == "effects" then
-        showSelectionList(ServerData.effects, tempOutfit.effects, "effects", onEffectBarSelect)
-        -- strings
-    elseif id == "shader" then
-        showShaders()
-    elseif id == "healthBar" then
-        showHealthBars()
-    elseif id == "title" then
-        showTitle()
-    end
+function loadMenu(arg_20_0)
+	setMenuCheck(arg_20_0)
+
+	if arg_20_0 == "defaultCategories" then
+		var_0_21 = var_0_18
+	elseif arg_20_0 == "customCategories" then
+		var_0_21 = var_0_19
+	elseif arg_20_0 == "battlepassCategories" then
+		var_0_21 = var_0_20
+	end
+
+	if var_0_0.appearance.outfitCheck:isChecked() then
+		showOutfits()
+	elseif var_0_0.appearance.mountCheck:isChecked() then
+		showMounts()
+	end
+end
+
+function onAppearanceChange(arg_21_0, arg_21_1)
+	local var_21_0 = arg_21_1:getId()
+
+	var_0_0.filter_outfits.onlyCheck:setChecked(false)
+
+	if var_21_0 == "presetCheck" then
+		showPresets()
+	elseif var_21_0 == "outfitCheck" then
+		showOutfits()
+	elseif var_21_0 == "mountCheck" then
+		showMounts()
+	elseif var_21_0 == "familiarCheck" then
+		showFamiliars()
+	elseif var_21_0 == "auraCheck" then
+		showAuras()
+	end
+end
+
+function onHidePresetWindow()
+	var_0_0.presetBar.renameButton:setEnabled(false)
+	var_0_0.presetBar.saveButton:setEnabled(false)
+	var_0_0.presetBar.deleteButton:setEnabled(false)
+	var_0_0.appearance.grayHover:setVisible(false)
+	var_0_0.presetBar:setVisible(false)
+	var_0_0.presetList.selectionList:destroyChildren()
+	var_0_0.presetList:setVisible(false)
+	var_0_0.filter_outfits:setVisible(true)
+	var_0_0.ScrollBar:setVisible(true)
+	var_0_0.okButton:setEnabled(true)
+end
+
+function configurePresetAddons(arg_23_0)
+	local var_23_0
+
+	for iter_23_0, iter_23_1 in pairs(var_0_24.outfits) do
+		if iter_23_1[1] == arg_23_0.type then
+			var_23_0 = iter_23_1
+
+			break
+		end
+	end
+
+	if not var_23_0 then
+		var_0_0.configure.addon1.addon1Check:setEnabled(false)
+		var_0_0.configure.addon2.addon2Check:setEnabled(false)
+		var_0_0.configure.addon1.addon1Check:setChecked(false)
+		var_0_0.configure.addon2.addon2Check:setChecked(false)
+
+		return
+	end
+
+	local var_23_1 = var_23_0[3] == 1 or var_23_0[3] == 3
+	local var_23_2 = var_23_0[3] == 2 or var_23_0[3] == 3
+
+	var_0_0.configure.addon1.addon1Check:setEnabled(var_23_1)
+	var_0_0.configure.addon2.addon2Check:setEnabled(var_23_2)
+
+	if arg_23_0.addons == 3 then
+		var_0_0.configure.addon1.addon1Check:setChecked(true)
+		var_0_0.configure.addon2.addon2Check:setChecked(true)
+	elseif arg_23_0.addons == 2 then
+		var_0_0.configure.addon1.addon1Check:setChecked(false)
+		var_0_0.configure.addon2.addon2Check:setChecked(true)
+	elseif arg_23_0.addons == 1 then
+		var_0_0.configure.addon1.addon1Check:setChecked(true)
+		var_0_0.configure.addon2.addon2Check:setChecked(false)
+	end
 end
 
 function showPresets()
-    window.listSearch:hide()
-    window.selectionList:hide()
-    window.selectionScroll:hide()
+	var_0_0.ScrollBar.selectionList:destroyChildren()
+	var_0_0.ScrollBar:setVisible(false)
+	var_0_0.presetList.selectionList:destroyChildren()
+	var_0_0.presetList:setVisible(true)
+	var_0_0.filter_outfits:setVisible(false)
+	var_0_0.presetBar:setVisible(true)
 
-    local focused = nil
-    if window.presetsList:getChildCount() == 0 and settings.presets then
-        for presetId, preset in ipairs(settings.presets) do
-            local presetWidget = g_ui.createWidget("PresetButton", window.presetsList)
-            presetWidget:setId(presetId)
-            presetWidget.title:setText(preset.title)
-            presetWidget.creature:setOutfit(preset.outfit)
+	local var_24_0 = var_0_17.customiseCharacterPresets
 
-            attachEffectIfValid(presetWidget.creature, preset.auras)
-            attachEffectIfValid(presetWidget.creature, preset.effects)
-            attachEffectIfValid(presetWidget.creature, preset.wings)
+	for iter_24_0, iter_24_1 in pairs(var_24_0) do
+		local var_24_1 = g_ui.createWidget("PresetButton", var_0_0.presetList.selectionList)
 
-            local presets = { preset.auras, preset.effects, preset.wings }
-            local hasValidAE = checkPresetsValidity(presets)
-            local thingType = g_things.getThingType(tempOutfit.type, ThingCategoryCreature)
+		var_24_1:setActionId(iter_24_0)
+		var_24_1.outfit:setOutfit(getPresetOutfit(iter_24_1))
+		var_24_1.name:setText(iter_24_1.name)
 
-            if (hasValidAE and presetWidget.creature:getCreatureSize() == 0) then
-                -- TODO: Try changing square clipping size from Mehah PR
-                presetWidget.creature:setCenter(true)
-            elseif not g_game.getFeature(GameWingsAurasEffectsShader) then
-                presetWidget.creature:setCreatureSize(thingType:getRealSize() + 32)
-                presetWidget.creature:setCenter(true)
-            else
-                presetWidget.creature:setCenter(true)
-            end
+		if iter_24_1.summon.id > 0 then
+			var_24_1.outfit:setMarginRight(32)
+			var_24_1.familiar:setOutfit({
+				type = iter_24_1.summon.id
+			})
+			var_24_1.familiar:setVisible(true)
+		end
 
-            if preset.shaders ~= "None" then
-                presetWidget.creature:getCreature():setShader(preset.shaders)
-                lastSelectShader = preset.shaders
-            end
+		local var_24_2 = getStoreMount(var_24_1.outfit:getOutfit().mount)
+		local var_24_3 = getStoreOutfit(var_24_1.outfit:getOutfit().type)
 
-            if presetId == settings.currentPreset then
-                focused = presetId
-            end
-        end
-    end
+		if var_24_2 > 0 or var_24_3 > 0 then
+			var_24_1:setImageSource("/images/ui/big-dark-button")
+			var_24_1.info:setVisible(true)
+		end
 
-    if focused then
-        local w = window.presetsList[focused]
+		var_24_1.onClick = onPresetSelect
+	end
 
-        w:focus()
-        window.presetsList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-        onPresetSelect(nil, window.presetsList[focused])
-    end
-
-    window.presetsList.onChildFocusChange = onPresetSelect
-    window.presetsList:show()
-    window.presetsScroll:show()
-    window.presetButtons:show()
+	var_0_0.presetList.selectionList:focusChild(nil)
 end
 
-function showOutfits()
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
+function showOutfits(arg_25_0)
+	onHidePresetWindow()
 
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = nil
 
-    local focused = nil
-    for _, outfitData in ipairs(ServerData.outfits) do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId(outfitData[1])
+	var_0_0.ScrollBar.selectionList:destroyChildren()
+	var_0_0.filter_outfits.onlyCheck:setEnabled(true)
 
-        local outfit = table.copy(previewCreature:getCreature():getOutfit())
-        outfit.type = outfitData[1]
-        outfit.addons = outfitData[3]
-        outfit.mount = 0
-        outfit.familiar = 0
-        outfit.auras = 0
-        outfit.wings = 0
-        outfit.shader = "Outfit - Default"
-        outfit.healthBar = 0
-        outfit.effects = 0
-        button.outfit:setOutfit(outfit)
+	local var_25_0 = var_0_0.filter_outfits.onlyCheck:isChecked()
+	local var_25_1 = {}
+	local var_25_2 = {}
 
-        button.outfit:setCenter(true)
+	for iter_25_0, iter_25_1 in pairs(var_0_24.outfits) do
+		if (iter_25_1[5] or var_0_18) ~= var_0_21 then
+			-- block empty
+		elseif iter_25_1[4] == 0 then
+			table.insert(var_25_1, iter_25_1)
+		else
+			table.insert(var_25_2, iter_25_1)
+		end
+	end
 
-        local state = outfitData[4]
-        if state then
-            button.state = state
-            if state ~= statesOutft.available then
-                button:setImageSource("/images/ui/button-blue-qt")
-            end
-        end
+	if not var_25_0 then
+		for iter_25_2, iter_25_3 in ipairs(var_25_2) do
+			table.insert(var_25_1, iter_25_3)
+		end
+	end
 
-        button.name:setText(outfitData[2])
-        if tempOutfit.type == outfitData[1] then
-            focused = outfitData[1]
-            configureAddons(outfitData[3])
-        end
-    end
+	local var_25_3
 
-    if focused then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
+	for iter_25_4, iter_25_5 in ipairs(var_25_1) do
+		if arg_25_0 and not matchText(arg_25_0, iter_25_5[2]) then
+			-- block empty
+		else
+			local var_25_4 = g_ui.createWidget("OutfitSelectionButton", var_0_0.ScrollBar.selectionList)
 
-    window.selectionList.onChildFocusChange = onOutfitSelect
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
+			var_25_4:setId(iter_25_5[1])
+
+			local var_25_5 = table.copy(var_0_10:getOutfit())
+
+			var_25_5.type = iter_25_5[1]
+			var_25_5.addons = iter_25_5[3]
+			var_25_5.mount = 0
+
+			var_25_4.outfit:setOutfit(var_25_5)
+			var_25_4.outfit:setForceCenter(true)
+			var_25_4.name:setText(iter_25_5[2])
+
+			if iter_25_5[6] ~= 0 then
+				local var_25_6 = {
+					"fire",
+					"earth",
+					"energy",
+					"ice",
+					"holy",
+					"death"
+				}
+
+				setOutfitElement(var_25_4, var_25_6[iter_25_5[6]])
+			end
+
+			local var_25_7 = iter_25_5[4]
+
+			if var_25_7 > 0 then
+				var_25_4:setImageSource("/images/ui/large_blue_button")
+				var_25_4:setActionId(var_25_7)
+			end
+
+			if var_0_22.type == iter_25_5[1] then
+				var_25_3 = iter_25_5[1]
+
+				configureAddons(iter_25_5[3])
+			end
+		end
+	end
+
+	if var_25_3 then
+		local var_25_8 = var_0_0.ScrollBar.selectionList[var_25_3]
+
+		var_25_8:focus()
+		var_0_0.ScrollBar.selectionList:ensureChildVisible(var_25_8, {
+			y = 196,
+			x = 0
+		})
+	end
+
+	var_0_0.appearance.grayHover:setVisible(false)
+
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = onOutfitSelect
+
+	var_0_0.ScrollBar.selectionList:show()
 end
 
-function showMounts()
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
+function showMounts(arg_26_0)
+	onHidePresetWindow()
 
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = nil
 
-    local focused = nil
+	var_0_0.ScrollBar.selectionList:destroyChildren()
+	var_0_0.filter_outfits.onlyCheck:setEnabled(true)
 
-    local button = g_ui.createWidget("SelectionButton", window.selectionList)
-    button:setId(0)
-    button.name:setText("None")
-    button.state = 0
-    focused = 0
+	local var_26_0 = var_0_0.filter_outfits.onlyCheck:isChecked()
+	local var_26_1 = {}
+	local var_26_2 = {}
 
-    for _, mountData in ipairs(ServerData.mounts) do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId(mountData[1])
+	for iter_26_0, iter_26_1 in pairs(var_0_24.mounts) do
+		if (iter_26_1[4] or var_0_18) ~= var_0_21 then
+			-- block empty
+		elseif iter_26_1[3] == 0 then
+			table.insert(var_26_1, iter_26_1)
+		else
+			table.insert(var_26_2, iter_26_1)
+		end
+	end
 
-        button.outfit:setOutfit({
-            type = mountData[1]
-        })
+	if not var_26_0 then
+		for iter_26_2, iter_26_3 in ipairs(var_26_2) do
+			table.insert(var_26_1, iter_26_3)
+		end
+	end
 
-        button.outfit:setCenter(true)
+	local var_26_3
 
-        button.name:setText(mountData[2])
-        if tempOutfit.mount == mountData[1] then
-            focused = mountData[1]
-        end
+	for iter_26_4, iter_26_5 in ipairs(var_26_1) do
+		if arg_26_0 and not matchText(arg_26_0, iter_26_5[2]) then
+			-- block empty
+		else
+			local var_26_4 = g_ui.createWidget("OutfitSelectionButton", var_0_0.ScrollBar.selectionList)
 
-        local state = mountData[3]
-        if state then
-            button.state = state
-            if state ~= statesOutft.available then
-                button:setImageSource("/images/ui/button-blue-qt")
-            end
-        end
-    end
+			var_26_4:setId(iter_26_5[1])
 
-    if #ServerData.mounts == 1 then
-        window.selectionList:focusChild(nil)
-    end
+			local var_26_5 = g_things.getThingType(iter_26_5[1], ThingCategoryCreature)
+			local var_26_6 = true
 
-    window.configure.mount.check:setEnabled(focused)
-    window.configure.mount.check:setChecked(g_game.getLocalPlayer():isMounted() and focused)
+			if var_26_5 and var_26_5:getWidth() > 2 then
+				var_26_6 = false
+			end
 
-    if focused ~= nil then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
+			var_26_4.outfit:setOutfit({
+				type = iter_26_5[1]
+			})
+			var_26_4.outfit:setForceCenter(var_26_6)
+			var_26_4.name:setText(iter_26_5[2])
 
-    window.selectionList.onChildFocusChange = onMountSelect
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
+			if var_26_4.name:isTextWraped() then
+				var_26_4.outfit:setMarginBottom(18)
+			end
+
+			local var_26_7 = iter_26_5[3]
+
+			if var_26_7 > 0 then
+				var_26_4:setImageSource("/images/ui/large_blue_button")
+				var_26_4:setActionId(var_26_7)
+			end
+
+			if var_0_22.mount == iter_26_5[1] then
+				var_26_3 = iter_26_5[1]
+
+				if not var_26_4.outfit:isColoredMount() then
+					var_0_0.appearance.grayHover:setVisible(true)
+				end
+			end
+		end
+	end
+
+	if #var_0_24.mounts == 1 then
+		var_0_0.ScrollBar.selectionList:focusChild(nil)
+	end
+
+	if var_26_3 ~= nil then
+		local var_26_8 = var_0_0.ScrollBar.selectionList[var_26_3]
+
+		var_26_8:focus()
+		var_0_0.ScrollBar.selectionList:ensureChildVisible(var_26_8, {
+			y = 196,
+			x = 0
+		})
+	end
+
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = onMountSelect
+
+	var_0_0.ScrollBar.selectionList:show()
 end
 
 function showFamiliars()
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
+	onHidePresetWindow()
 
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = nil
 
-    local focused = nil
+	var_0_0.ScrollBar.selectionList:destroyChildren()
+	var_0_0.filter_outfits.onlyCheck:setEnabled(false)
 
-    local button = g_ui.createWidget("SelectionButton", window.selectionList)
-    button:setId(0)
-    button.name:setText("None")
-    focused = 0
-    for _, familiarData in ipairs(ServerData.familiars) do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId(familiarData[1])
+	local var_27_0
 
-        button.outfit:setOutfit({
-            type = familiarData[1]
-        })
+	for iter_27_0, iter_27_1 in ipairs(var_0_24.familiars) do
+		local var_27_1 = g_ui.createWidget("OutfitSelectionButton", var_0_0.ScrollBar.selectionList)
 
-        button.name:setText(familiarData[2])
+		var_27_1:setId(iter_27_1[1])
+		var_27_1.outfit:setOutfit({
+			type = iter_27_1[1]
+		})
+		var_27_1.name:setText(iter_27_1[2])
 
-        button.outfit:setCenter(true)
+		if var_0_22.familiar == iter_27_1[1] then
+			var_27_0 = iter_27_1[1]
+		end
+	end
 
-        if tempOutfit.familiar == familiarData[1] then
-            focused = familiarData[1]
-        end
-    end
+	if #var_0_24.familiars == 1 then
+		var_0_0.ScrollBar.selectionList:focusChild(nil)
+	end
 
-    if #ServerData.familiars == 1 then
-        window.selectionList:focusChild(nil)
-    end
+	if var_27_0 ~= nil then
+		local var_27_2 = var_0_0.ScrollBar.selectionList[var_27_0]
 
-    if focused then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
+		var_27_2:focus()
+		var_0_0.ScrollBar.selectionList:ensureChildVisible(var_27_2, {
+			y = 196,
+			x = 0
+		})
+	end
 
-    window.selectionList.onChildFocusChange = onFamiliarSelect
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
+	var_0_0.appearance.grayHover:setVisible(true)
+
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = onFamiliarSelect
+
+	var_0_0.ScrollBar.selectionList:show()
 end
 
-function showShaders()
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
+function showAuras()
+	onHidePresetWindow()
 
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = nil
 
-    local focused = nil
-    do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId("Outfit - Default")
+	var_0_0.ScrollBar.selectionList:destroyChildren()
+	var_0_0.filter_outfits.onlyCheck:setEnabled(false)
 
-        button.outfit:setOutfit({
-            type = tempOutfit.type,
-            addons = tempOutfit.addons
-        })
+	local var_28_0
 
-        button.outfit:setCenter(true)
+	for iter_28_0, iter_28_1 in ipairs(var_0_24.auras) do
+		local var_28_1 = g_ui.createWidget("OutfitSelectionButton", var_0_0.ScrollBar.selectionList)
 
-        button.outfit:getCreature():setShader("Outfit - Default")
-        button.name:setText("Outfit - Default")
-        if tempOutfit.shaders == "Outfit - Default" then
-            focused = "Outfit - Default"
-        end
-    end
+		var_28_1:setId(iter_28_1[1])
 
-    if ServerData.shaders and #ServerData.shaders > 0 then
-        for _, shaderData in ipairs(ServerData.shaders) do
-            local button = g_ui.createWidget("SelectionButton", window.selectionList)
-            button:setId(shaderData[2])
+		var_28_1.aura = iter_28_1[3]
+		var_28_1.auraCategory = iter_28_1[2]
 
-            button.outfit:setOutfit({
-                type = tempOutfit.type,
-                addons = tempOutfit.addons
+		local var_28_2 = table.copy(var_0_10:getOutfit())
 
-            })
+		var_28_2.aura = iter_28_1[3]
+		var_28_2.auraCategory = iter_28_1[2]
 
-            button.outfit:setCenter(true)
+		var_28_1.outfit:setOutfit(var_28_2)
+		var_28_1.outfit:setAnimate(true)
+		var_28_1.name:setText(iter_28_1[4])
 
-            button.outfit:getCreature():setShader(shaderData[2])
+		if var_0_22.aura == iter_28_1[3] then
+			var_28_0 = iter_28_1[1]
+		end
+	end
 
-            button.name:setText(shaderData[2])
+	if #var_0_24.auras == 1 then
+		var_0_0.ScrollBar.selectionList:focusChild(nil)
+	end
 
-            if tempOutfit.shaders == shaderData[2] then
-                focused = shaderData[2]
-            end
-        end
-    end
-    if focused ~= nil then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
+	var_0_0.appearance.grayHover:setVisible(true)
 
-    window.selectionList.onChildFocusChange = onShaderSelect
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
+	var_0_0.ScrollBar.selectionList.onChildFocusChange = onAuraSelect
+
+	var_0_0.ScrollBar.selectionList:show()
+
+	if var_28_0 ~= nil then
+		local var_28_3 = var_0_0.ScrollBar.selectionList[var_28_0]
+
+		var_28_3:focus()
+		var_0_0.ScrollBar.selectionList:ensureChildVisible(var_28_3, {
+			y = 196,
+			x = 0
+		})
+	elseif not table.empty(var_0_24.auras) and var_0_22.aura == 0 then
+		updateAppearanceText("aura", var_0_24.auras[1][4])
+		var_0_0.ScrollBar.selectionList:focusChild(var_0_0.ScrollBar.selectionList:getFirstChild())
+	end
 end
 
-function showHealthBars()
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
+function onPresetSelect(arg_29_0)
+	if not arg_29_0 then
+		return true
+	end
 
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
+	if arg_29_0 == var_0_14 then
+		return true
+	end
 
-    local focused = nil
-    do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId("0")
+	if var_0_14 then
+		var_0_14:setBorderColor("alpha")
+		var_0_14:setBorderWidth("0")
+	end
 
-        button.outfit:hide()
-        button.name:setText("None")
-        if tempOutfit.healthBar == 0 then
-            focused = 0
-        end
-    end
-    if ServerData.healthBars and #ServerData.healthBars > 0 then
-        for _, barData in ipairs(ServerData.healthBars) do
-            local button = g_ui.createWidget("SelectionButton", window.selectionList)
-            button:setId(barData)
+	var_0_14 = arg_29_0
 
-            local Category = modules.game_attachedeffects.getCategory(barData)
-            if Category == 5 then
-                button.outfit:setImageSource(modules.game_attachedeffects.getTexture(barData))
-                button.outfit:setWidth(64)
-                button.outfit:setHeight(32)
-            else
-                button.outfit:setOutfit(previewCreature:getCreature():getOutfit())
-                button.outfit:getCreature():attachEffect(g_attachedEffects.getById(barData))
-            end
+	var_0_14:setBorderColor("white")
+	var_0_14:setBorderWidth("1")
 
-            button.bar:show()
+	var_0_22 = table.copy(arg_29_0.outfit:getOutfit())
 
-            button.name:setText(barData)
-            if tempOutfit.healthBar == barData then
-                focused = barData
-            end
-        end
-    end
-    if focused ~= nil then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
+	if var_0_22.mount > 0 then
+		var_0_7:setChecked(true)
+	else
+		var_0_7:setChecked(false)
+	end
 
-    window.selectionList.onChildFocusChange = onHealthBarSelect
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
+	if var_0_22.familiar > 0 then
+		var_0_16:setChecked(true)
+		var_0_11:setOutfit({
+			type = var_0_22.familiar
+		})
+	else
+		var_0_16:setChecked(false)
+	end
+
+	if var_0_22.aura > 0 then
+		var_0_8:setChecked(true)
+		var_0_11:setOutfit({
+			type = var_0_22.aura
+		})
+	else
+		var_0_8:setChecked(false)
+	end
+
+	configurePresetAddons(var_0_22)
+
+	local var_29_0 = getStoreMount(var_0_22.mount)
+
+	if var_29_0 > 0 then
+		var_0_0.appearance.mount:setImageSource("/images/ui/hlarge-blue-button")
+		var_0_0.appearance.mount.purse:setVisible(true)
+
+		function var_0_0.appearance.mount.onClick()
+			var_0_0:hide()
+			g_game.openStore()
+			g_game.requestStoreOffers(4, "", var_29_0)
+		end
+	else
+		var_0_0.appearance.mount:setImageSource("/images/ui/pressed-large-button")
+		var_0_0.appearance.mount.purse:setVisible(false)
+
+		var_0_0.appearance.mount.onClick = nil
+	end
+
+	local var_29_1 = getStoreOutfit(var_0_22.type)
+
+	if var_29_1 > 0 then
+		var_0_0.appearance.outfit:setImageSource("/images/ui/hlarge-blue-button")
+		var_0_0.appearance.outfit.purse:setVisible(true)
+
+		function var_0_0.appearance.outfit.onClick()
+			var_0_0:hide()
+			g_game.openStore()
+			g_game.requestStoreOffers(4, "", var_29_1)
+		end
+	else
+		var_0_0.appearance.outfit:setImageSource("/images/ui/pressed-large-button")
+		var_0_0.appearance.outfit.purse:setVisible(false)
+
+		var_0_0.appearance.outfit.onClick = nil
+	end
+
+	var_0_0.okButton:setEnabled(true)
+
+	if var_29_0 > 0 or var_29_1 > 0 then
+		var_0_0.okButton:setEnabled(false)
+	end
+
+	var_0_0.presetBar.renameButton:setEnabled(true)
+	var_0_0.presetBar.saveButton:setEnabled(true)
+	var_0_0.presetBar.deleteButton:setEnabled(true)
+	var_0_0.appearance.grayHover:setVisible(true)
+	updatePreview()
+	updateAppearanceTexts(var_0_22)
+	updateAppearanceText("preset", arg_29_0.name:getText())
 end
 
-function showTitle()
-    window.presetsList:hide()
-    window.presetsScroll:hide()
-    window.presetButtons:hide()
+function onOutfitSelect(arg_32_0, arg_32_1, arg_32_2, arg_32_3)
+	if arg_32_1 then
+		local var_32_0 = tonumber(arg_32_1:getId())
+		local var_32_1 = arg_32_1.outfit:getOutfit()
 
-    window.selectionList.onChildFocusChange = nil
-    window.selectionList:destroyChildren()
+		var_0_22.type = var_32_1.type
+		var_0_22.addons = var_32_1.addons
 
-    local focused = nil
-    do
-        local button = g_ui.createWidget("SelectionButton", window.selectionList)
-        button:setId("0")
+		var_0_6:setChecked(true)
+		configureAddons(var_32_1.addons)
+		updatePreview()
+		updateAppearanceText("outfit", arg_32_1.name:getText())
+		var_0_0.ScrollBar.selectionList:ensureChildVisible(arg_32_1, {
+			y = 2,
+			x = 0
+		})
 
+		if arg_32_1:getActionId() > 0 then
+			var_0_0.appearance.outfit:setImageSource("/images/ui/hlarge-blue-button")
+			var_0_0.appearance.outfit.purse:setVisible(true)
 
-        button.name:setText("None")
-        if tempOutfit.tile == 0 then
-            focused = 0
-        end
-    end
-    if ServerData.title and #ServerData.title > 0 then
-        for _, titleData in ipairs(ServerData.title) do
-            local button = g_ui.createWidget("SelectionButton", window.selectionList)
-            button:setId(tostring(titleData))
+			function var_0_0.appearance.outfit.onClick()
+				var_0_0:hide()
+				g_game.openStore()
+				g_game.requestStoreOffers(4, "", arg_32_1:getActionId())
+			end
 
-            button.outfit:setOutfit(previewCreature:getCreature():getOutfit())
-            button.outfit:getCreature():getCreature():setTitle(titleData, "verdana-11px-rounded", "#0000ff")
+			var_0_0.okButton:setEnabled(false)
+		else
+			var_0_0.appearance.outfit:setImageSource("/images/ui/pressed-large-button")
+			var_0_0.appearance.outfit.purse:setVisible(false)
 
-            button.name:setText(tostring(titleData))
-            if tempOutfit.tile == titleData then
-                focused = tostring(titleData)
-            end
-        end
-    end
-    if focused ~= nil then
-        local w = window.selectionList[focused]
-        w:focus()
-        window.selectionList:ensureChildVisible(w, {
-            x = 0,
-            y = 196
-        })
-    end
+			var_0_0.appearance.outfit.onClick = nil
 
-    window.selectionList.onChildFocusChange = onTitleSelect
-    window.selectionList:show()
-    window.selectionScroll:show()
-    window.listSearch:show()
+			var_0_0.okButton:setEnabled(true)
+		end
+	end
+
+	var_0_0.appearance.grayHover:setVisible(false)
 end
 
-function onPresetSelect(list, focusedChild, unfocusedChild, reason)
-    if focusedChild then
-        local presetId = tonumber(focusedChild:getId())
-        local preset = settings.presets[presetId]
-        tempOutfit = table.copy(preset.outfit)
+function onMountSelect(arg_34_0, arg_34_1, arg_34_2, arg_34_3)
+	if arg_34_1 then
+		local var_34_0 = tonumber(arg_34_1:getId())
 
-        for _, outfitData in ipairs(ServerData.outfits) do
-            if tempOutfit.type == outfitData[1] then
-                configureAddons(outfitData[3])
-                break
-            end
-        end
+		var_0_22.mount = var_34_0
 
-        if g_game.getFeature(GamePlayerMounts) then
-            window.configure.mount.check:setChecked(preset.mounted and tempOutfit.mount > 0)
-        end
+		var_0_6:setChecked(true)
+		var_0_7:setEnabled(true)
 
-        settings.currentPreset = presetId
+		if var_0_7:isChecked() then
+			updatePreview()
+		end
 
-        updatePreview()
+		updateAppearanceText("mount", arg_34_1.name:getText())
+		var_0_0.ScrollBar.selectionList:ensureChildVisible(arg_34_1, {
+			y = 2,
+			x = 0
+		})
 
-        updateAppearanceTexts(tempOutfit)
+		if arg_34_1:getActionId() > 0 then
+			var_0_0.appearance.mount:setImageSource("/images/ui/hlarge-blue-button")
+			var_0_0.appearance.mount.purse:setVisible(true)
 
-        updateAppearanceText("preset", preset.title)
-        if g_game.getFeature(GameWingsAurasEffectsShader) then
-            updateAppearanceText("aura", modules.game_attachedeffects.getName(preset.auras))
-            updateAppearanceText("wings", modules.game_attachedeffects.getName(preset.wings))
-            updateAppearanceText("shader", preset.shaders or "Outfit - Default")
-            updateAppearanceText("effects", modules.game_attachedeffects.getName(preset.effects))
-        end
+			function var_0_0.appearance.mount.onClick()
+				var_0_0:hide()
+				g_game.openStore()
+				g_game.requestStoreOffers(4, "", arg_34_1:getActionId())
+			end
 
-        previewCreature:getCreature():clearAttachedEffects()
+			var_0_0.okButton:setEnabled(false)
+		else
+			var_0_0.appearance.mount:setImageSource("/images/ui/pressed-large-button")
+			var_0_0.appearance.mount.purse:setVisible(false)
 
-        if settings.showEffects and preset.effects then
-            attachEffectIfValid(previewCreature, preset.effects)
-        end
+			var_0_0.appearance.mount.onClick = nil
 
-        if settings.showWings and preset.wings then
-            attachEffectIfValid(previewCreature, preset.wings)
-        end
+			var_0_0.okButton:setEnabled(true)
+		end
 
-        if settings.showAura and preset.auras then
-            attachEffectIfValid(previewCreature, preset.auras)
-        end
+		var_0_0.appearance.grayHover:setVisible(false)
 
-        if not settings.showShader or preset.shaders == "None" then
-            if previewCreature then
-                local creature = previewCreature:getCreature()
-                if creature then
-                    creature:setShader("Outfit - Default")
-                end
-            end
-        else
-            if previewCreature then
-                local creature = previewCreature:getCreature()
-                if creature then
-                    creature:setShader(preset.shaders)
-                end
-            end
-        end
-
-        tempOutfit.wings = preset.wings
-        tempOutfit.auras = preset.auras
-        tempOutfit.shaders = preset.shaders
-        tempOutfit.effects = preset.effects
-        lastSelectAura = preset.auras
-        lastSelectWings = preset.wings
-        lastSelectEffects = preset.effects
-        lastSelectShader = preset.shaders
-    end
+		if not arg_34_1.outfit:isColoredMount() then
+			var_0_0.appearance.grayHover:setVisible(true)
+		end
+	end
 end
 
-function onOutfitSelect(list, focusedChild, unfocusedChild, reason)
-    if focusedChild then
-        local outfitType = tonumber(focusedChild:getId())
-        local outfit = focusedChild.outfit:getCreature():getOutfit()
-        tempOutfit.type = outfit.type
-        tempOutfit.addons = outfit.addons
+function onFamiliarSelect(arg_36_0, arg_36_1, arg_36_2, arg_36_3)
+	if arg_36_1 then
+		local var_36_0 = tonumber(arg_36_1:getId())
 
-        deselectPreset()
+		var_0_22.familiar = var_36_0
+		var_0_23.type = var_36_0
 
-        configureAddons(outfit.addons)
+		if var_0_16:isChecked() then
+			updatePreview()
+		end
 
-        if showOutfitCheck:isChecked() then
-            updatePreview()
-        end
-        updateAppearanceText("outfit", focusedChild.name:getText())
-    end
+		updateAppearanceText("familiar", arg_36_1.name:getText())
+	end
 end
 
-function onMountSelect(list, focusedChild, unfocusedChild, reason)
-    if focusedChild then
-        local mountType = tonumber(focusedChild:getId())
-        tempOutfit.mount = mountType
+function onAuraSelect(arg_37_0, arg_37_1, arg_37_2, arg_37_3)
+	if arg_37_1 then
+		var_0_22.aura = arg_37_1.aura
+		var_0_22.auraCategory = arg_37_1.auraCategory
+		var_0_22.auraId = tonumber(arg_37_1:getId())
 
-        deselectPreset()
+		if var_0_8:isChecked() then
+			updatePreview()
+		end
 
-        if showMountCheck:isChecked() then
-            updatePreview()
-        end
-
-        window.configure.mount.check:setEnabled(tempOutfit.mount > 0)
-        window.configure.mount.check:setChecked(g_game.getLocalPlayer():isMounted() and tempOutfit.mount > 0)
-
-        updateAppearanceText("mount", focusedChild.name:getText())
-    end
+		updateAppearanceText("aura", arg_37_1.name:getText())
+	end
 end
 
-function onFamiliarSelect(list, focusedChild, unfocusedChild, reason)
-    if focusedChild then
-        local familiarType = tonumber(focusedChild:getId())
+function updateAppearanceText(arg_38_0, arg_38_1)
+	if arg_38_0 == "preset" and arg_38_1 == "None" or type(arg_38_1) == number then
+		arg_38_1 = "No Preset"
+	end
 
-        tempOutfit.familiar = familiarType
-
-        deselectPreset()
-
-        -- Only set outfit if familiarType is valid (not 0/None)
-        if familiarType and familiarType > 0 then
-            previewFamiliar:setOutfit({
-                type = familiarType
-            })
-        else
-            -- Hide/clear the familiar when "None" is selected
-            previewFamiliar:setVisible(false)
-        end
-
-        updatePreview()
-
-        if settings.showFamiliar and g_game.getFeature(GamePlayerFamiliars) and familiarType ~= nil and familiarType > 0 then
-            previewCreature:setMarginRight(50)
-            previewFamiliar:setCreatureSize(124)
-            previewFamiliar:setCenter(true)
-            previewFamiliar:setMarginLeft(70)
-        else
-            previewCreature:setMarginRight(0)
-            previewFamiliar:setMarginLeft(0)
-            window.preview.panel.bars:setMarginRight(20)
-        end
-
-        updateAppearanceText("familiar", focusedChild.name:getText())
-    end
+	;(var_0_0.appearance:recursiveGetChildById(arg_38_0).name or var_0_0.appearance:recursiveGetChildById(arg_38_0)):setText(arg_38_1)
 end
 
-function onAuraSelect(list, focusedChild, unfocusedChild, reason)
-    local auraName = window.appearance.settings["aura"].name:getText()
-    if auraName ~= "None" then
-        local auraId = tonumber(lastSelectAura)
-        if auraId then
-            previewCreature:getCreature():detachEffectById(auraId)
-        end
-    end
-    if focusedChild then
-        local auraType = tonumber(focusedChild:getId())
+function updateAppearanceTexts(arg_39_0)
+	for iter_39_0, iter_39_1 in pairs(arg_39_0) do
+		local var_39_0 = iter_39_0
+		local var_39_1 = iter_39_0
+		local var_39_2
 
-        if checkPresetsValidity({ auraType }) then
-            previewCreature:getCreature():attachEffect(g_attachedEffects.getById(auraType))
-            lastSelectAura = auraType
-            tempOutfit.auras = auraType
-            updatePreview()
-            deselectPreset()
-            updateAppearanceText("aura", modules.game_attachedeffects.getName(auraType))
-        else
-            lastSelectAura = "None"
-            tempOutfit.auras = 0
-            updateAppearanceText("aura", "None")
-        end
-    end
+		if iter_39_0 == "type" then
+			var_39_0 = "outfits"
+			var_39_2 = "outfit"
+		else
+			var_39_0 = iter_39_0 .. "s"
+			var_39_2 = iter_39_0
+		end
+
+		local var_39_3 = var_0_24[var_39_0]
+
+		if var_39_3 then
+			for iter_39_2, iter_39_3 in ipairs(var_39_3) do
+				if arg_39_0[iter_39_0] == iter_39_3[1] or arg_39_0[iter_39_0] == iter_39_3[2] then
+					updateAppearanceText(var_39_2, iter_39_3[2])
+				elseif iter_39_3[4] and not tonumber(iter_39_3[4]) then
+					updateAppearanceText(var_39_2, iter_39_3[4])
+				elseif var_39_2 == "aura" and arg_39_0[iter_39_0] ~= 0 then
+					updateAppearanceText(var_39_2, iter_39_3[4])
+				end
+			end
+		end
+	end
 end
 
-function onWingsSelect(list, focusedChild, unfocusedChild, reason)
-    local wingsName = window.appearance.settings["wings"].name:getText()
-    if wingsName ~= "None" then
-        local wingsId = tonumber(lastSelectWings)
-        if wingsId then
-            previewCreature:getCreature():detachEffectById(wingsId)
-        end
-    end
+function onAddonChange(arg_40_0, arg_40_1)
+	local var_40_0 = arg_40_0:getParent():getId()
+	local var_40_1 = var_0_22.addons
 
-    if focusedChild then
-        local wingsType = tonumber(focusedChild:getId())
+	if var_40_0 == "addon1" then
+		var_40_1 = arg_40_1 and var_40_1 + 1 or var_40_1 - 1
+	elseif var_40_0 == "addon2" then
+		var_40_1 = arg_40_1 and var_40_1 + 2 or var_40_1 - 2
+	end
 
-        if checkPresetsValidity({ wingsType }) then
-            previewCreature:getCreature():attachEffect(g_attachedEffects.getById(wingsType))
-            lastSelectWings = wingsType
-            tempOutfit.wings = wingsType
-            updatePreview()
-            deselectPreset()
-            updateAppearanceText("wings", modules.game_attachedeffects.getName(wingsType))
-        else
-            lastSelectWings = "None"
-            tempOutfit.wings = 0
-            updateAppearanceText("wings", "None")
-        end
-    end
+	var_0_22.addons = var_40_1
+
+	updatePreview()
 end
 
-function onShaderSelect(list, focusedChild, unfocusedChild, reason)
-    if focusedChild then
-        local shaderType = focusedChild:getId()
-        if previewCreature then
-            local creature = previewCreature:getCreature()
-            if creature then
-                if shaderType ~= "None" then
-                    -- Enable shader display when selecting a shader
-                    settings.showShader = true
-                    -- Update checkbox without triggering event
-                    if showShaderCheck then
-                        showShaderCheck.onCheckChange = nil
-                        showShaderCheck:setChecked(true)
-                        showShaderCheck.onCheckChange = onShowShaderChange
-                    end
-
-                    lastSelectShader = shaderType
-                    tempOutfit.shaders = shaderType
-                    creature:setShader(shaderType)
-                else
-                    lastSelectShader = "Outfit - Default"
-                    tempOutfit.shaders = "Outfit - Default"
-                    creature:setShader("Outfit - Default")
-                end
-            end
-        end
-
-        deselectPreset()
-
-        updateAppearanceText("shader", focusedChild.name:getText())
-    end
+function onRandomMountChange(arg_41_0, arg_41_1)
+	var_0_13 = arg_41_1
 end
 
-function onHealthBarSelect(list, focusedChild, unfocusedChild, reason)
-    if window.appearance.settings["healthBar"].name:getText() ~= "None" then
-        previewCreature:getCreature():detachEffectById(tonumber(window.appearance.settings["healthBar"].name:getText()))
-    end
-    if focusedChild then
-        local barType = tonumber(focusedChild:getId())
-        tempOutfit.healthBar = barType
-        updatePreview()
-        if barType > 0 then
-            previewCreature:getCreature():attachEffect(g_attachedEffects.getById(barType))
-        end
+function onColorModeChange(arg_42_0, arg_42_1)
+	local var_42_0 = arg_42_1:getId()
 
-        deselectPreset()
+	if var_42_0 == "HeadButton" then
+		arg_42_1:getParent():setImageClip("0 0 253 18")
 
-        updateAppearanceText("healthBar", focusedChild.name:getText())
-    end
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.mountHead])
+		else
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.head])
+		end
+	elseif var_42_0 == "PrimaryButton" then
+		arg_42_1:getParent():setImageClip("0 18 253 18")
+
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.mountBody])
+		else
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.body])
+		end
+	elseif var_42_0 == "SecondaryButton" then
+		arg_42_1:getParent():setImageClip("0 36 253 18")
+
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.mountLegs])
+		else
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.legs])
+		end
+	elseif var_42_0 == "DetailButton" then
+		arg_42_1:getParent():setImageClip("0 54 253 18")
+
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.mountFeet])
+		else
+			var_0_3:selectWidget(var_0_0.appearance.panelcolor["colorBox" .. var_0_22.feet])
+		end
+	end
 end
 
-function onEffectBarSelect(list, focusedChild, unfocusedChild, reason)
-    local effectName = window.appearance.settings["effects"].name:getText()
-    if effectName ~= "None" then
-        local effectId = tonumber(lastSelectEffects)
-        if effectId then
-            previewCreature:getCreature():detachEffectById(effectId)
-        end
-    end
+function onColorCheckChange(arg_43_0, arg_43_1)
+	local var_43_0 = arg_43_1.colorId
 
-    if focusedChild then
-        local effect_id = tonumber(focusedChild:getId())
+	if var_0_12 then
+		var_0_12:setBorderWidth(0)
+		var_0_12:setBorderColor("alpha")
+		var_0_12:setChecked(false)
+	end
 
-        if checkPresetsValidity({ effect_id }) then
-            previewCreature:getCreature():attachEffect(g_attachedEffects.getById(effect_id))
-            lastSelectEffects = effect_id
-            tempOutfit.effects = effect_id
-            updatePreview()
-            deselectPreset()
-            updateAppearanceText("effects", modules.game_attachedeffects.getName(effect_id))
-        else
-            lastSelectEffects = 0
-            tempOutfit.effects = 0
-            updateAppearanceText("effects", "None")
-        end
-    end
+	arg_43_1:setBorderWidth(1)
+	arg_43_1:setBorderColor("white")
+
+	var_0_12 = arg_43_1
+
+	local var_43_1 = var_0_2:getSelectedWidget():getId()
+
+	if var_43_1 == "HeadButton" then
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_22.mountHead = var_43_0
+		else
+			var_0_22.head = var_43_0
+		end
+	elseif var_43_1 == "PrimaryButton" then
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_22.mountBody = var_43_0
+		else
+			var_0_22.body = var_43_0
+		end
+	elseif var_43_1 == "SecondaryButton" then
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_22.mountLegs = var_43_0
+		else
+			var_0_22.legs = var_43_0
+		end
+	elseif var_43_1 == "DetailButton" then
+		if var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+			var_0_22.mountFeet = var_43_0
+		else
+			var_0_22.feet = var_43_0
+		end
+	end
+
+	updatePreview()
+
+	if var_0_1:getSelectedWidget() == var_0_0.appearance.outfitCheck then
+		showOutfits()
+	elseif var_0_1:getSelectedWidget() == var_0_0.appearance.mountCheck then
+		showMounts()
+	end
 end
 
-function onTitleSelect(list, focusedChild, unfocusedChild, reason)
-    if window.appearance.settings["title"].name:getText() ~= "None" then
-        previewCreature:getCreature():clearTitle()
-    end
+function updatePreview(arg_44_0)
+	local var_44_0 = var_0_10 and var_0_10:getDirection() or 0
+	local var_44_1 = var_0_22 and table.copy(var_0_22) or {}
+	local var_44_2 = var_0_23 and table.copy(var_0_23) or {}
 
-    if focusedChild then
-        local titleType = tostring(focusedChild:getId())
+	if var_0_10 then
+		var_0_10:show()
+	end
 
-        if titleType ~= "None" then
-            previewCreature:getCreature():setTitle(titleType, "verdana-11px-rounded", "#0000ff")
-            lastSelectTitle = titleType
-        else
-            lastSelectTitle = "None"
-            previewCreature:getCreature():clearTitle()
-        end
+	if var_0_9 then
+		var_0_9:setEnabled(not table.empty(var_0_24.auras))
+	end
 
-        updatePreview()
-        deselectPreset()
-        updateAppearanceText("title", focusedChild.name:getText())
-    end
+	if var_0_7 and not var_0_7:isChecked() then
+		var_44_1.mount = 0
+	elseif var_0_7 and var_0_7:isChecked() and var_0_9 then
+		var_0_9:setEnabled(false)
+	end
+
+	if var_0_16 and var_0_16:isChecked() == false then
+		var_44_2.type = 0
+		var_44_2.familiar = 0
+	elseif var_0_22 then
+		local var_44_3 = {
+			type = var_0_22.familiar
+		}
+
+		if var_0_11 then
+			var_0_11:setOutfit(var_44_3)
+		end
+	end
+
+	if var_0_8 and var_0_8:isChecked() then
+		var_44_1.aura = var_0_22.aura
+		var_44_1.auraCategory = var_0_22.auraCategory
+		var_44_1.auraId = var_0_22.auraId
+
+		if var_0_10 then
+			var_0_10:setIdleAnimate(true)
+			var_0_10:setAnimate(false)
+		end
+
+		if var_0_7 and var_0_7:isChecked() then
+			var_0_7:setChecked(false)
+		end
+	else
+		var_44_1.aura = 0
+		var_44_1.auraCategory = 0
+		var_44_1.auraId = 0
+	end
+
+	if arg_44_0 and var_0_10 then
+		local var_44_4 = table.copy(var_44_1)
+
+		var_44_4.type = var_44_4.mount
+		var_44_4.mount = 0
+
+		var_0_10:setOutfit(var_44_4)
+	elseif var_0_10 then
+		var_0_10:setOutfit(var_44_1)
+	end
+
+	if var_0_10 then
+		var_0_10:setDirection(var_44_0)
+	end
+
+	if var_0_4 and var_0_10 then
+		var_0_10:setAnimate(var_0_4:isChecked())
+		var_0_10:setIdleAnimate(not var_0_4:isChecked())
+		var_0_10:setStaticWalking(var_0_4:isChecked())
+	end
+
+	if var_0_8 and var_0_8:isChecked() and var_0_10 then
+		var_0_10:setAnimate(true)
+	end
 end
 
-function updateAppearanceText(widget, text)
-    if window.appearance.settings[widget] then
-        window.appearance.settings[widget].name:setText(text)
-    end
+function rotate(arg_45_0)
+	local var_45_0 = var_0_10:getDirection() + arg_45_0
+
+	if var_45_0 < Directions.North then
+		var_45_0 = Directions.West
+	elseif var_45_0 > Directions.West then
+		var_45_0 = Directions.North
+	end
+
+	var_0_10:setDirection(var_45_0)
+
+	if var_0_11:isVisible() then
+		var_0_11:setDirection(var_45_0)
+	end
 end
 
-function updateAppearanceTexts(outfit)
-    for _, appKey in ipairs(AppearanceData) do
-        updateAppearanceText(appKey, "None")
-    end
-
-    for key, value in pairs(outfit) do
-        local newKey = key
-        local appKey = key
-        if key == "type" then
-            newKey = "outfits"
-            appKey = "outfit"
-        end
-        local dataTable = ServerData[newKey]
-        if dataTable then
-            for _, data in ipairs(dataTable) do
-                if outfit[key] == data[1] or outfit[key] == data[2] then
-                    if appKey and data[2] then
-                        updateAppearanceText(appKey, data[2])
-                    end
-                end
-            end
-        end
-    end
+function onFilterSearch(arg_46_0)
+	if var_0_0.appearance.outfitCheck:isChecked() then
+		showOutfits(arg_46_0:getText())
+	elseif var_0_0.appearance.mountCheck:isChecked() then
+		showMounts(arg_46_0:getText())
+	end
 end
 
-function deselectPreset()
-    settings.currentPreset = 0
-end
+function onClearFilterSearch(arg_47_0)
+	var_0_0.filter_outfits.searchfilter:clearText()
 
-function onAddonChange(widget, checked)
-    local addonId = widget:getParent():getId()
-
-    local addons = tempOutfit.addons
-    if addonId == "addon1" then
-        addons = checked and addons + 1 or addons - 1
-    elseif addonId == "addon2" then
-        addons = checked and addons + 2 or addons - 2
-    end
-
-    settings.currentPreset = 0
-
-    tempOutfit.addons = addons
-    updatePreview()
-    if appearanceGroup:getSelectedWidget() == window.appearance.settings.outfit.check then
-        showOutfits()
-    end
-end
-
-function onColorModeChange(widget, selectedWidget)
-    local colorMode = selectedWidget:getId()
-    if colorMode == "head" then
-        colorBoxGroup:selectWidget(window.appearance.colorBoxPanel["colorBox" .. tempOutfit.head])
-    elseif colorMode == "primary" then
-        colorBoxGroup:selectWidget(window.appearance.colorBoxPanel["colorBox" .. tempOutfit.body])
-    elseif colorMode == "secondary" then
-        colorBoxGroup:selectWidget(window.appearance.colorBoxPanel["colorBox" .. tempOutfit.legs])
-    elseif colorMode == "detail" then
-        colorBoxGroup:selectWidget(window.appearance.colorBoxPanel["colorBox" .. tempOutfit.feet])
-    end
-end
-
-function onColorCheckChange(widget, selectedWidget)
-    local colorId = selectedWidget.colorId
-    local colorMode = colorModeGroup:getSelectedWidget():getId()
-    if colorMode == "head" then
-        tempOutfit.head = colorId
-    elseif colorMode == "primary" then
-        tempOutfit.body = colorId
-    elseif colorMode == "secondary" then
-        tempOutfit.legs = colorId
-    elseif colorMode == "detail" then
-        tempOutfit.feet = colorId
-    end
-
-    updatePreview()
-
-    if appearanceGroup:getSelectedWidget() == window.appearance.settings.outfit.check then
-        showOutfits()
-    end
-end
-
-function updatePreview()
-    local direction = previewCreature:getDirection()
-    local previewOutfit = table.copy(tempOutfit)
-
-    if not settings.showOutfit then
-        previewCreature:hide()
-    else
-        previewCreature:show()
-    end
-
-    if not settings.showMount then
-        previewOutfit.mount = 0
-    end
-
-    if not settings.showFamiliar or previewOutfit.familiar == 0 then
-        previewOutfit.familiar = 0
-        previewCreature:setMarginRight(0)
-        previewFamiliar:setMarginLeft(0)
-        window.preview.panel.bars:setMarginRight(20)
-        previewFamiliar:setVisible(false)
-    else
-        if previewOutfit.familiar and previewOutfit.familiar > 0 then
-            previewFamiliar:setVisible(true)
-            previewCreature:setMarginRight(50)
-            window.preview.panel.bars:setMarginRight(40)
-            previewFamiliar:setCreatureSize(124)
-            previewFamiliar:setCenter(true)
-            previewFamiliar:setMarginLeft(70)
-        end
-    end
-
-    if settings.showAura then
-        attachOrDetachEffect(lastSelectAura, true)
-    else
-        attachOrDetachEffect(lastSelectAura, false)
-    end
-
-    if settings.showWings then
-        attachOrDetachEffect(lastSelectWings, true)
-    else
-        attachOrDetachEffect(lastSelectWings, false)
-    end
-
-    if settings.showEffects then
-        attachOrDetachEffect(lastSelectEffects, true)
-    else
-        attachOrDetachEffect(lastSelectEffects, false)
-    end
-
-    if not settings.showShader then
-        if previewCreature then
-            local creature = previewCreature:getCreature()
-            if creature then
-                creature:setShader("Outfit - Default")
-            end
-        end
-    else
-        if previewCreature and lastSelectShader then
-            local creature = previewCreature:getCreature()
-            if creature then
-                creature:setShader(lastSelectShader)
-            end
-        end
-    end
-
-    if not settings.showBars then
-        previewOutfit.healthBar = 0
-        window.preview.panel.bars:hide()
-    else
-        if g_game.getFeature(GamePlayerMounts) and settings.showMount and previewOutfit.mount > 0 then
-            window.preview.panel.bars:setMarginTop(-10)
-            window.preview.panel.bars:setMarginLeft(60)
-        else
-            window.preview.panel.bars:setMarginTop(-10)
-            window.preview.panel.bars:setMarginLeft(50)
-        end
-        local name = g_game.getCharacterName()
-        window.preview.panel.bars.name:setText(name)
-        if name:find("g") or name:find("j") or name:find("p") or name:find("q") or name:find("y") then
-            window.preview.panel.bars.name:setHeight(14)
-        else
-            window.preview.panel.bars.name:setHeight(11)
-        end
-        window.preview.panel.bars.name:setMarginLeft(-43)
-
-        local healthBar = window.preview.panel.bars.healthBar
-        local manaBar = window.preview.panel.bars.manaBar
-        manaBar:setMarginTop(0)
-        healthBar:setMarginTop(1)
-        healthBar.image:setMargin(0)
-        healthBar.image:hide()
-        manaBar.image:setMargin(0)
-        manaBar.image:hide(0)
-
-        window.preview.panel.bars:show()
-    end
-
-    previewCreature:setOutfit(previewOutfit)
-    previewCreature:getCreature():setDirection(direction)
-
-    for _, paperdoll in ipairs(g_game.getLocalPlayer():getPaperdolls()) do
-        if paperdoll:canDrawOnUI() then
-            local clone = paperdoll:clone()
-            previewCreature:getCreature():attachPaperdoll(clone)
-        end
-    end
-end
-
-function rotate(value)
-    if not previewCreature then
-        return
-    end
-
-    local creature = previewCreature:getCreature()
-    if not creature then
-        return
-    end
-
-    local direction = previewCreature:getDirection()
-
-    direction = direction + value
-
-    if direction > Directions.West then
-        direction = Directions.North
-    elseif direction < Directions.North then
-        direction = Directions.West
-    end
-
-    creature:setDirection(direction)
-    if g_game.getFeature(GamePlayerFamiliars) and previewFamiliar then
-        local familiarCreature = previewFamiliar:getCreature()
-        if familiarCreature then
-            familiarCreature:setDirection(direction)
-        end
-    end
-    if floor then
-        floor:setMargin(0)
-    end
-end
-
-function onFilterOnlyMine(self, checked)
-    addEvent(function()
-        local children = window.selectionList:getChildren()
-        for _, child in ipairs(children) do
-            if checked and (not child.state or child.state ~= 0) then
-                window.selectionList:focusChild(nil)
-                child:hide()
-            else
-                child:show()
-            end
-        end
-    end)
-end
-
-function onFilterSearch()
-    addEvent(function()
-        if not window then return end
-        local searchText = window.listSearch.search:getText():lower():trim()
-        local children = window.selectionList:getChildren()
-        if searchText:len() >= 1 then
-            for _, child in ipairs(children) do
-                local text = child.name:getText():lower()
-                if text:find(searchText) then
-                    child:show()
-                else
-                    child:hide()
-                end
-            end
-        else
-            for _, child in ipairs(children) do
-                child:show()
-            end
-        end
-    end)
+	if var_0_0.appearance.outfitCheck:isChecked() then
+		showOutfits()
+	elseif var_0_0.appearance.mountCheck:isChecked() then
+		showMounts()
+	end
 end
 
 function saveSettings()
-    if not g_resources.fileExists(settingsFile) then
-        g_resources.makeDir("/settings")
-        -- Safely attempt to write initial file
-        local writeStatus, writeError = pcall(function()
-            return g_resources.writeFileContents(settingsFile, "[]")
-        end)
+	local var_48_0 = g_game.getLocalPlayer()
+	local var_48_1 = "/characterdata/" .. var_48_0:getId() .. "/outfitdialog.json"
+	local var_48_2, var_48_3 = pcall(function()
+		return json.encode(var_0_17, 2)
+	end)
 
-        if not writeStatus then
-            g_logger.debug("Could not create outfit settings file during logout: " .. tostring(writeError))
-            return
-        end
-    end
+	if not var_48_2 then
+		return onError("Error while saving outfits profile settings. Data won't be saved. Details: " .. var_48_3)
+	end
 
-    local fullSettings = {}
-    do
-        local json_status, json_data = pcall(function()
-            return json.decode(g_resources.readFileContents(settingsFile))
-        end)
+	if var_48_3:len() > 104857600 then
+		return onError("Something went wrong, file is above 100MB, won't be saved")
+	end
 
-        if not json_status then
-            g_logger.error("[saveSettings] Couldn't load JSON: " .. json_data)
-            return
-        end
-        fullSettings = json_data
-    end
-
-    fullSettings[g_game.getCharacterName()] = settings
-
-    local json_status, json_data = pcall(function()
-        return json.encode(fullSettings)
-    end)
-
-    if not json_status then
-        g_logger.error("[saveSettings] Couldn't save JSON: " .. json_data)
-        return
-    end
-
-    -- Safely attempt to write the settings file
-    local writeStatus, writeError = pcall(function()
-        return g_resources.writeFileContents(settingsFile, json.encode(fullSettings))
-    end)
-
-    if not writeStatus then
-        g_logger.debug("Could not save outfit settings during logout: " .. tostring(writeError))
-    end
+	g_resources.writeFileContents(var_48_1, var_48_3)
 end
 
 function loadSettings()
-    if not g_resources.fileExists(settingsFile) then
-        g_resources.makeDir("/settings")
-    end
+	local var_50_0 = g_game.getLocalPlayer()
+	local var_50_1 = "/characterdata/" .. var_50_0:getId() .. "/outfitdialog.json"
 
-    if g_resources.fileExists(settingsFile) then
-        local json_status, json_data = pcall(function()
-            return json.decode(g_resources.readFileContents(settingsFile))
-        end)
+	if g_resources.fileExists(var_50_1) then
+		local var_50_2, var_50_3 = pcall(function()
+			return json.decode(g_resources.readFileContents(var_50_1))
+		end)
 
-        if not json_status then
-            g_logger.error("[loadSettings] Couldn't load JSON: " .. json_data)
-            return
-        end
+		if not var_50_2 then
+			return false
+		end
 
-        settings = json_data[g_game.getCharacterName()]
-        if not settings then
-            loadDefaultSettings()
-        end
-    else
-        loadDefaultSettings()
-    end
+		var_0_17 = var_50_3
+
+		return true
+	else
+		loadDefaultSettings()
+	end
 end
 
 function loadDefaultSettings()
-    settings = {
-        movement = true,
-        showFloor = true,
-        showOutfit = true,
-        showMount = true,
-        showFamiliar = true,
-        showWings = true,
-        showAura = true,
-        showShader = true,
-        showBars = true,
-        showTitle = true,
-        showEffects = true,
-        presets = {},
-        currentPreset = 0
-    }
-    settings.currentPreset = 0
+	var_0_17 = {
+		configureShowOffSocketPresets = {},
+		customiseCharacterPresets = {}
+	}
+end
+
+function getPresetOutfit(arg_53_0)
+	local var_53_0 = arg_53_0.outfit.firstAddOn
+	local var_53_1 = arg_53_0.outfit.secondAddOn
+	local var_53_2 = 0
+
+	if var_53_0 and var_53_1 then
+		var_53_2 = 3
+	elseif var_53_0 and not var_53_1 then
+		var_53_2 = 1
+	elseif not var_53_0 and var_53_1 then
+		var_53_2 = 2
+	end
+
+	return {
+		type = arg_53_0.outfit.id,
+		head = arg_53_0.outfit.color.head,
+		body = arg_53_0.outfit.color.torso,
+		legs = arg_53_0.outfit.color.legs,
+		feet = arg_53_0.outfit.color.detail,
+		addons = var_53_2,
+		mount = arg_53_0.mount.id,
+		mountBody = arg_53_0.mount.color.torso,
+		mountHead = arg_53_0.mount.color.head,
+		mountLegs = arg_53_0.mount.color.legs,
+		mountFeet = arg_53_0.mount.color.detail,
+		familiar = arg_53_0.summon.id
+	}
+end
+
+function getStoreMount(arg_54_0)
+	for iter_54_0, iter_54_1 in pairs(var_0_24.mounts) do
+		if iter_54_1[3] ~= 0 and iter_54_1[1] == arg_54_0 then
+			return iter_54_1[3]
+		end
+	end
+
+	return 0
+end
+
+function getStoreOutfit(arg_55_0)
+	for iter_55_0, iter_55_1 in pairs(var_0_24.outfits) do
+		if iter_55_1[4] ~= 0 and iter_55_1[1] == arg_55_0 then
+			return iter_55_1[4]
+		end
+	end
+
+	return 0
+end
+
+function getOutfitData(arg_56_0)
+	for iter_56_0, iter_56_1 in pairs(var_0_24.outfits) do
+		if iter_56_1[1] == arg_56_0 then
+			return iter_56_1
+		end
+	end
+
+	return nil
 end
 
 function accept()
-    if g_game.getFeature(GamePlayerMounts) then
-        local player = g_game.getLocalPlayer()
-        local isMountedChecked = window.configure.mount.check:isChecked()
-        if not player:isMounted() and isMountedChecked then
-            player:mount()
-        elseif player:isMounted() and not isMountedChecked then
-            player:dismount()
-        end
-        if settings.currentPreset > 0 then
-            settings.presets[settings.currentPreset].mounted = isMountedChecked
-        end
-    end
-    if g_game.getFeature(GamePlayerFamiliars) then
-        if settings.currentPreset > 0 then
-            -- Check if familiar configuration exists before accessing it
-            if window.configure.familiar and window.configure.familiar.check then
-                settings.presets[settings.currentPreset].familiar = window.configure.familiar.check:isChecked()
-            else
-                -- Default to false if the familiar check doesn't exist
-                settings.presets[settings.currentPreset].familiar = false
-            end
-        end
-    end
-    g_game.changeOutfit(tempOutfit)
-    destroy()
+	if g_game.getFeature(GamePlayerMounts) then
+		if not var_0_0.configure.mount.mountCheck:isChecked() then
+			var_0_22.mount = 0
+		end
+
+		if var_0_22.mount ~= 0 then
+			var_0_22.aura = var_0_24.currentOutfit.aura
+			var_0_22.auraCategory = var_0_24.currentOutfit.auraCategory
+			var_0_22.auraId = var_0_24.currentOutfit.auraId
+		end
+
+		if not var_0_0.configure.aura.auraCheck:isChecked() then
+			var_0_22.auraId = 0
+		elseif var_0_22.auraId == 0 then
+			var_0_22.aura = var_0_24.currentOutfit.aura
+			var_0_22.auraCategory = var_0_24.currentOutfit.auraCategory
+			var_0_22.auraId = var_0_24.currentOutfit.auraId
+		end
+	end
+
+	g_game.changeOutfit(var_0_22, var_0_13)
+	g_client.setInputLockWidget()
+	destroy()
 end

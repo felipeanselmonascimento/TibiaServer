@@ -1,0 +1,10 @@
+Module
+  name: game_carpets
+  author: R1ck
+  sandboxed: true
+  call-name: carpets
+  website: https://rubinot.com.br/
+  scripts: [ carpets ]
+  @onLoad: init()
+  @onUnload: terminate()
+

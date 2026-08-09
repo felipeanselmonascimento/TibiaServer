@@ -1,0 +1,399 @@
+OffsetCreatureTab < Panel
+
+  // Left: list panel
+  RFlatPanel
+    id: creatureListPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 130
+    padding: 4
+
+    RTextEdit
+      id: creatureSearchBox
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 24
+      placeholder: Search ID...
+      @onTextChange: modules.game_offset.onCreatureSearch(self:getText())
+
+    TextList
+      id: creatureList
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: creatureListScrollBar.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      background-color: #0a0a0a
+      padding: 2
+      vertical-scrollbar: creatureListScrollBar
+
+    RVerticalScrollBar
+      id: creatureListScrollBar
+      anchors.top: creatureSearchBox.bottom
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      step: 22
+
+  // Right: editor area
+  Panel
+    anchors.top: parent.top
+    anchors.left: creatureListPanel.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+
+    // Top bar: ID + buttons
+    Panel
+      id: topBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 30
+
+      RTextEdit
+        id: creatureTypeId
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 70
+        height: 24
+        placeholder: ID
+
+      RButton
+        id: btnUseCurrent
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 58
+        text: Current
+        @onClick: modules.game_offset.useCurrentOutfit()
+
+      RButtonSuccess
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 38
+        text: Add
+        @onClick: modules.game_offset.addCreatureOffset()
+
+      RButtonDanger
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 58
+        text: Remove
+        @onClick: modules.game_offset.removeCreatureOffset()
+
+    // Preview + status + actions
+    Panel
+      id: previewPanel
+      anchors.top: topBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      height: 110
+
+      // Creature preview area with clipping
+      RFlatPanel
+        id: previewBox
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        width: 110
+        padding: 0
+        clipping: true
+
+        UICreature
+          id: creaturePreview
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.verticalCenter: parent.verticalCenter
+          size: 128 128
+          idle-animate: true
+          phantom: true
+
+      // Right side: status + buttons
+      Panel
+        anchors.top: parent.top
+        anchors.left: previewBox.right
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-left: 10
+
+        RLabel
+          id: creatureStatus
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 4
+          text: No outfit selected
+          color: $var-r-text-accent
+
+        RButtonSmall
+          anchors.left: parent.left
+          anchors.bottom: parent.bottom
+          margin-bottom: 4
+          width: 48
+          text: Copy
+          @onClick: modules.game_offset.copyCreatureOffset()
+
+        RButtonSmall
+          anchors.left: prev.right
+          anchors.bottom: parent.bottom
+          margin-left: 4
+          margin-bottom: 4
+          width: 48
+          text: Paste
+          @onClick: modules.game_offset.pasteCreatureOffset()
+
+        RButtonSmall
+          anchors.left: prev.right
+          anchors.bottom: parent.bottom
+          margin-left: 4
+          margin-bottom: 4
+          width: 48
+          text: Reset
+          @onClick: modules.game_offset.resetCreatureOffset()
+
+    // Fields panel
+    RFlatPanel
+      id: fieldsPanel
+      anchors.top: previewPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: hintsLabel.top
+      margin-top: 8
+      margin-bottom: 6
+      padding: 10
+      layout:
+        type: verticalBox
+        spacing: 6
+
+      // Draw offset
+      Panel
+        height: 26
+
+        RLabelSubtitle
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Draw
+          width: 95
+
+        RLabel
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          text: X
+          color: $var-r-text-muted
+          width: 14
+
+        SpinBox
+          id: creatureDrawX
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: -512
+          maximum: 512
+          @onValueChange: modules.game_offset.onCreatureDrawXChange(self:getValue())
+
+        RLabel
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 10
+          text: Y
+          color: $var-r-text-muted
+          width: 14
+
+        SpinBox
+          id: creatureDrawY
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: -512
+          maximum: 512
+          @onValueChange: modules.game_offset.onCreatureDrawYChange(self:getValue())
+
+      // Animated offset
+      Panel
+        height: 26
+
+        RLabelSubtitle
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Animated
+          width: 95
+
+        RLabel
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          text: X
+          color: $var-r-text-muted
+          width: 14
+
+        SpinBox
+          id: creatureAnimX
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: -512
+          maximum: 512
+          @onValueChange: modules.game_offset.onCreatureAnimXChange(self:getValue())
+
+        RLabel
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 10
+          text: Y
+          color: $var-r-text-muted
+          width: 14
+
+        SpinBox
+          id: creatureAnimY
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: -512
+          maximum: 512
+          @onValueChange: modules.game_offset.onCreatureAnimYChange(self:getValue())
+
+      // Collision
+      Panel
+        height: 26
+
+        RLabelSubtitle
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Collision
+          width: 95
+
+        SpinBox
+          id: creatureCollision
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: 0
+          maximum: 64
+          @onValueChange: modules.game_offset.onCreatureCollisionChange(self:getValue())
+
+      // Target Custom
+      Panel
+        height: 26
+
+        RLabelSubtitle
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Target Frame
+          width: 95
+
+        RTextEdit
+          id: creatureTargetCustom
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.right: parent.right
+          height: 22
+          @onTextChange: modules.game_offset.onCreatureTargetCustomChange(self:getText())
+
+      // Target Scale
+      Panel
+        height: 26
+
+        RLabelSubtitle
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Target Scale
+          width: 95
+
+        RTextEdit
+          id: creatureTargetScale
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          @onTextChange: modules.game_offset.onCreatureTargetScaleChange(self:getText())
+
+      // Target Offset
+      Panel
+        height: 26
+
+        RLabelSubtitle
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Target Offset
+          width: 95
+
+        RLabel
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          text: X
+          color: $var-r-text-muted
+          width: 14
+
+        SpinBox
+          id: creatureTargetOffX
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: -512
+          maximum: 512
+          @onValueChange: modules.game_offset.onCreatureTargetOffXChange(self:getValue())
+
+        RLabel
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 10
+          text: Y
+          color: $var-r-text-muted
+          width: 14
+
+        SpinBox
+          id: creatureTargetOffY
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 75
+          height: 22
+          minimum: -512
+          maximum: 512
+          @onValueChange: modules.game_offset.onCreatureTargetOffYChange(self:getValue())
+
+      // Checkboxes
+      Panel
+        height: 26
+        margin-top: 2
+
+        RCheckBox
+          id: creatureMarkTarget
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Mark Target
+          width: 105
+          @onCheckChange: modules.game_offset.onCreatureMarkTargetChange(self:isChecked())
+
+        RCheckBox
+          id: creatureCircleTarget
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 8
+          text: Circle Target
+          width: 110
+          @onCheckChange: modules.game_offset.onCreatureCircleTargetChange(self:isChecked())
+
+        RCheckBox
+          id: creatureDrawFade
+          anchors.left: prev.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 8
+          text: Draw Fade
+          width: 95
+          @onCheckChange: modules.game_offset.onCreatureDrawFadeChange(self:isChecked())
+
+    RLabelMuted
+      id: hintsLabel
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      height: 14
+      text: Arrows: adjust draw | Shift+Up/Down: cycle outfit

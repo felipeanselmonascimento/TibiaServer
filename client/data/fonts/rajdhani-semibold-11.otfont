@@ -1,0 +1,9 @@
+Font
+  name: rajdhani-semibold-11
+  file: /fonts/ttf/Rajdhani SemiBold.ttf
+  size: 11
+  antialias: true
+  outline: 0
+  outline-color: #00000000
+  y-offset: 0
+  top-margin: 0

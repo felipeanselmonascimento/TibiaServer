@@ -1,23 +1,40 @@
+MuteCheckBox < CheckBox
+  text-align: left
+  color: #dfdfdf
+  image-color: #dfdfdfff
+  image-rect: 0 0 12 12
+  image-source: /mods/game_cyclopedia/images/ui/checkboxcircle
+  change-cursor-image: false
+  text-auto-resize: true
+
+  $!checked:
+    image-clip: 0 0 12 12
+
+  $checked:
+    image-clip: 0 12 12 12
+
+  $hover checked:
+    image-clip: 0 12 12 12
+
+  $disabled:
+    image-color: #dfdfdf88
+    color: #dfdfdf88
+    opacity: 0.8
+
 Window < UIWindow
   font: verdana-11px-antialised
   size: 200 200
-  opacity: 1
-  color: #dfdfdf
-  text-offset: 0 6
+  color: #8f8f8f
+  text-offset: 0 2
   text-align: top
-  image-source: /images/ui/window
+  image-source: /images/ui/popupwindow
   image-border: 6
   image-border-top: 27
-  padding-top: 36
+  padding-top: 35
   padding-left: 16
   padding-right: 16
-  padding-bottom: 16
-
-  $disabled:
-    color: #dfdfdf88
-
-  $dragging:
-    opacity: 0.8
+  padding-bottom: 10
+  display-sound: 2785
 
 HeadlessWindow < UIWindow
   image-source: /images/ui/window_headless
@@ -26,9 +43,9 @@ HeadlessWindow < UIWindow
 
 MainWindow < Window
   anchors.centerIn: parent
-  
+
 StaticWindow < Window
-  draggable: false
+  &static: true
 
 StaticMainWindow < StaticWindow
   anchors.centerIn: parent
@@ -42,7 +59,7 @@ UpdaterMainWindow < StaticWindow
   padding-bottom: 3
 
 NewWindow < UIWindow
-  font: Verdana Bold-11px
+  font: $var-cip-font
   size: 200 200
   color: #909090
   text-offset: -2 1
@@ -63,6 +80,18 @@ NewHeadlessWindow < UIWindow
 NewMainWindow < NewWindow
   anchors.centerIn: parent
 
+TVocationWindow < NewHeadlessWindow
+  &static: true
+
+REventBonusWindow < NewHeadlessWindow
+  &static: true
+
+REventDifficultyWindow < NewHeadlessWindow
+  &static: true
+
+BonusDiscountWindow < NewHeadlessWindow
+  &static: true
+
 NewStaticWindow < NewWindow
   &static: true
 
@@ -70,7 +99,7 @@ NewStaticMainWindow < NewStaticWindow
   anchors.centerIn: parent
 
 WindowCyclopedia < UIWindow
-  font: Verdana Bold-11px
+  font: $var-cip-font
   size: 200 200
   color: #909090
   text-offset: -2 1
@@ -83,7 +112,7 @@ WindowCyclopedia < UIWindow
   padding-bottom: 4
 
 WindowPodium < UIWindow
-  font: Verdana Bold-11px
+  font: $var-cip-font
   size: 200 200
   color: #909090
   text-offset: -2 1
@@ -94,7 +123,7 @@ WindowPodium < UIWindow
 ActionAssignWindow < MainWindow
   id: assignWindow
   size: 400 215
-  font: Verdana Bold-11px
+  font: $var-cip-font
   color: #909090
 
   Label
@@ -105,8 +134,8 @@ ActionAssignWindow < MainWindow
     margin-top: -7
     text-auto-resize: true
     text: Mode: "Chat On"
-    font: Verdana Bold-11px
-    color: #c0c0c0
+    font: $var-cip-font
+    color: $var-text-cip-color
 
   FlatLabel
     id: display
@@ -116,8 +145,8 @@ ActionAssignWindow < MainWindow
     height: 33
     margin-top: 10
     text-align: center
-    font: Verdana Bold-11px
-    color: #c0c0c0
+    font: $var-cip-font
+    color: $var-text-cip-color
 
   Label
     id: desc
@@ -129,8 +158,8 @@ ActionAssignWindow < MainWindow
     text-auto-resize: true 
     text-wrap: true
     text: Click "Ok" to assign the hotkey. Click "Clear" to remove the hotkey from "
-    font: Verdana Bold-11px
-    color: #c0c0c0
+    font: $var-cip-font
+    color: $var-text-cip-color
 
   Label
     id: warning
@@ -142,7 +171,7 @@ ActionAssignWindow < MainWindow
     text-auto-resize: true
     text: This hotkey is already in use and will be overwritten.
     color: #f75f5f
-    font: Verdana Bold-11px
+    font: $var-cip-font
     visible: false
 
   HorizontalSeparator
@@ -194,20 +223,20 @@ TransparentWindow < UIWindow
   text-offset: 0 2
   text-align: top
 
-RulesWindow < NewHeadlessWindow
+GamesRulesWindow < NewHeadlessWindow
   anchors.centerIn: parent
-  size: 450 345
+  size: 490 385
   UIWidget
-    size: 145 56
+    size: 192 109
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: -33
-    image-source: /images/game/tutorial/backdrop_crest
+    margin-top: -90
+    image-source: /images/ui/r-default
     phantom: true
   Panel
     id: contentPanel
     anchors.fill: parent
-    margin: 15 13 17 13
+    margin: 15 13 0 13
     TextList
       id: rules
       anchors.top: parent.top
@@ -216,22 +245,29 @@ RulesWindow < NewHeadlessWindow
       anchors.bottom: separator.top
       margin-top: 10
       margin-bottom: 10
-      text-align: center
-      padding: 1
+      padding-top: 10
+      padding: 5
       focusable: false
-      background-color: #484848
+      Label
+        !text: tr("Important:\n\nThis feature is exclusive to players who are 18 years of age or older.\n\nBy proceeding, you declare and confirm that:\n\n- You are 18 years of age or older;\n- You are aware that the game contains content intended exclusively for an adult audience;\n- The date of birth provided at the time of registration is true, correct, and your sole responsibility;\n- You have read, understood, and fully agree with the RubinOT Terms.\n\nIf you do not meet any of these requirements, you must not proceed.\n\nTo continue, it is mandatory to check both options below, confirming your age and your agreement with the RubinOT Terms and Conditions.")
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-align: leftCenter
+        text-auto-resize: true
+        text-wrap: true
     
     HorizontalSeparator
       id: separator
       anchors.bottom: next.top
       anchors.left: parent.left
       anchors.right: parent.right
-      margin-bottom: 10
+      margin-bottom: 20
     Button
       id: next
       anchors.bottom: parent.bottom
       anchors.right: parent.right
       !text: tr('Next')
+      margin-bottom: 16
       size: 43 20
       enabled: false
     Button
@@ -239,17 +275,195 @@ RulesWindow < NewHeadlessWindow
       anchors.bottom: parent.bottom
       anchors.right: prev.left
       margin-right: 5
+      margin-bottom: 16
       !text: tr('Close')
       size: 43 20
     CheckBox
-      id: termCondition
+      id: termCondition1
       width: 100
       anchors.bottom: parent.bottom
       anchors.left: parent.left
       text-offset: 16 -2
-      !text: tr('I agree with the Terms and Conditions.')
-      !tooltip: tr('I have read and I agree to the Extended Terms and Conditions.')
-      margin-bottom: 5
-      font: Verdana Bold-11px
-      color: #c0c0c0
+      !text: tr('I confirm that I am at least 18 years old.')
+      !tooltip: tr('I confirm that I am at least 18 years old and that this game contains content intended for adults only.\nI declare that the date of birth provided during my registration is true and accurate.')
+      margin-bottom: 35
+      font: $var-cip-font
+      color: $var-text-cip-color
       text-auto-resize: true
+    CheckBox
+      id: termCondition2
+      width: 100
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      text-offset: 16 -2
+      !text: tr('I agree with RubinOT Terms and Conditions.')
+      !tooltip: tr('I confirm that I have read and agree to the Extended RubinOT Service Agreement and the RubinOT Privacy Policy.')
+      margin-top: 5
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+
+MuteWindow < NewHeadlessWindow
+  size: 413 365
+  @onEscape:
+  focus-child: muteReason 
+  UIWidget
+    size: 145 56
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -33
+    image-source: /images/game/tutorial/backdrop_crestr
+    phantom: true
+
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 15 13 0 13
+    Label
+      id: nameLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 18
+      !text: tr('Selecione o motivo abaixo.')
+      text-align: center
+      font: $var-cip-font
+      color: $var-text-cip-color
+
+    HorizontalSeparator
+      id: separator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+
+    MuteCheckBox
+      id: reason_1
+      anchors.top: nameLabel.bottom
+      anchors.left: parent.left
+      margin-top: 20
+      !text: tr('1. Anúncio indevido de compra ou venda')
+
+    MuteCheckBox
+      id: reason_2
+      anchors.top: reason_1.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('2. Recrutamento de guild em canal indevido')
+
+    MuteCheckBox
+      id: reason_3
+      anchors.top: reason_2.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('3. Anúncio de live em canal indevido')
+
+    MuteCheckBox
+      id: reason_4
+      anchors.top: reason_3.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('4. Discurso de ódio/ofensas ao jogador')
+
+    MuteCheckBox
+      id: reason_5
+      anchors.top: reason_4.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('5. Spam em canais públicos')
+
+    MuteCheckBox
+      id: reason_6
+      anchors.top: reason_5.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('6. Anúncio de links externos em canais públicos')
+    
+    MuteCheckBox
+      id: reason_7
+      anchors.top: reason_6.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('7. Ofensas ao servidor')
+
+    MuteCheckBox
+      id: reason_8
+      anchors.top: reason_7.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('8. Ofensas à staff')
+
+    MuteCheckBox
+      id: reason_9
+      anchors.top: reason_8.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('9. Mensagem de conotação sexual em canais públicos')
+
+    MuteCheckBox
+      id: reason_10
+      anchors.top: reason_9.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('10. Divulgação de informações falsas')
+
+    MuteCheckBox
+      id: reason_11
+      anchors.top: reason_10.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('11. Uso indevido do Support')
+
+    MuteCheckBox
+      id: reason_12
+      anchors.top: reason_11.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('12. Anúncio de live offline ou de outro servidor/jogo')
+
+    MuteCheckBox
+      id: reason_13
+      anchors.top: reason_12.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr('13. Anúncio de personagem sem link do Bazaar')
+    
+    MuteCheckBox
+      id: reason_14
+      anchors.top: reason_13.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr("14. Anúncios de vendas envolvendo dinheiro real (RMT)")
+
+    MuteCheckBox
+      id: reason_15
+      anchors.top: reason_14.bottom
+      anchors.left: parent.left
+      margin-top: 5
+      !text: tr("15. Outros")
+
+    HorizontalSeparator
+      id: separator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+
+    Button
+      id: cancel
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-bottom: 8
+      !text: tr('Back')
+      size: 43 20
+      @onClick:
+
+    Button
+      id: mute
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-bottom: 8
+      !text: tr('Ok')
+      size: 43 20
+      margin-right: 10
+      @onClick:

@@ -1,105 +1,182 @@
-local deathTexts = {
-    regular = {
-        text = 'Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back\ninto this world in exchange for a small sacrifice\n\nSimply click on Ok to resume your journeys!',
-        height = 140,
-        width = 0
-    },
-    unfair = {
-        text = 'Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back\ninto this world in exchange for a small sacrifice\n\nThis death penalty has been reduced by %i%%\nbecause it was an unfair fight.\n\nSimply click on Ok to resume your journeys!',
-        height = 185,
-        width = 0
-    },
-    blessed = {
-        text = 'Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back into this world\n\nThis death penalty has been reduced by 100%\nbecause you are blessed with the Adventurer\'s Blessing\n\nSimply click on Ok to resume your journeys!',
-        height = 170,
-        width = 90
-    }
+﻿deathWindow = nil
+RequestOpenStore = false
+
+local var_0_0 = {
+	regular = {
+		text = "Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back\ninto this world in exchange for a small sacrifice\n\nSimply click on Ok to resume your journeys!",
+		width = 0,
+		height = 140
+	},
+	unfair = {
+		text = "Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back\ninto this world in exchange for a small sacrifice\n\nThis death penalty has been reduced by %i%%\nbecause it was an unfair fight.\n\nSimply click on Ok to resume your journeys!",
+		width = 0,
+		height = 185
+	},
+	blessed = {
+		text = "Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back into this world\n\nThis death penalty has been reduced by 100%\nbecause you are blessed with the Adventurer's Blessing\n\nSimply click on Ok to resume your journeys!",
+		width = 90,
+		height = 170
+	}
 }
 
-deathController = Controller:new()
-function deathController:onInit()
-    deathController:registerEvents(g_game, {
-        onDeath = display,
-    })
+function init()
+	g_ui.importStyle("deathwindow")
+	connect(g_game, {
+		onDeath = display,
+		onGameEnd = reset,
+		onEnterGame = onEnterGame
+	})
 end
 
-function deathController:onTerminate()
-   deathController.ui = destroyWindows()
+function terminate()
+	disconnect(g_game, {
+		onDeath = display,
+		onGameEnd = reset,
+		onEnterGame = onEnterGame
+	})
+	reset()
 end
 
-function deathController:onGameEnd()
-    deathController.ui = destroyWindows()
+function onEnterGame()
+	if not RequestOpenStore then
+		return
+	end
+
+	RequestOpenStore = false
+
+	g_game.doThing(false)
+	g_game.openStore()
+	g_game.doThing(true)
+	g_game.doThing(false)
+	modules.game_store.Store:openHome()
+	g_game.doThing(true)
 end
 
-function destroyWindows()
-    if deathController.ui and not deathController.ui:isDestroyed() then
-        deathController.ui:destroy()
-    end
-    return nil
+function reset()
+	if deathWindow then
+		g_client.setInputLockWidget(nil)
+		deathWindow:destroy()
+
+		deathWindow = nil
+	end
 end
 
-function display(deathType, penalty)
-    displayDeadMessage()
-    openWindow(deathType, penalty)
-    scheduleReconnect()
+function display(arg_5_0, arg_5_1)
+	displayDeadMessage()
+	openWindow(arg_5_0, arg_5_1)
 end
 
 function displayDeadMessage()
-    local advanceLabel = modules.game_interface.getRootPanel():recursiveGetChildById('middleCenterLabel')
-    if advanceLabel:isVisible() then
-        return
-    end
+	if m_interface.getRootPanel():recursiveGetChildById("middleCenterLabel"):isVisible() then
+		return
+	end
 
-    modules.game_textmessage.displayGameMessage(tr('You are dead.'))
+	modules.game_textmessage.displayGameMessage(tr("You are dead."))
 end
 
-function openWindow(deathType, penalty)
-    deathController.ui = destroyWindows()
-    deathController.ui = g_ui.displayUI('deathwindow', rootWidget)
+function openWindow(arg_7_0, arg_7_1)
+	if g_app:isMobile() then
+		return
+	end
 
-    local textLabel = deathController.ui:getChildById('labelText')
-    if deathType == DeathType.Regular then
-        if penalty == 100 then
-            textLabel:setText(deathTexts.regular.text)
-            deathController.ui:setHeight(deathController.ui.baseHeight + deathTexts.regular.height)
-            deathController.ui:setWidth(deathController.ui.baseWidth + deathTexts.regular.width)
-        else
-            textLabel:setText(string.format(deathTexts.unfair.text, 100 - penalty))
-            deathController.ui:setHeight(deathController.ui.baseHeight + deathTexts.unfair.height)
-            deathController.ui:setWidth(deathController.ui.baseWidth + deathTexts.unfair.width)
-        end
-    elseif deathType == DeathType.Blessed then
-        textLabel:setText(deathTexts.blessed.text)
-        deathController.ui:setHeight(deathController.ui.baseHeight + deathTexts.blessed.height)
-        deathController.ui:setWidth(deathController.ui.baseWidth + deathTexts.blessed.width)
-    end
+	if deathWindow then
+		deathWindow:destroy()
 
-    local okButton = deathController.ui:getChildById('buttonOk')
-    local cancelButton = deathController.ui:getChildById('buttonCancel')
+		return
+	end
 
-    local okFunc = function()
-        CharacterList.doLogin()
-        deathController.ui = destroyWindows()
-    end
-    local cancelFunc = function()
-        g_game.safeLogout()
-        deathController.ui = destroyWindows()
-    end
+	deathWindow = g_ui.createWidget("DeathWindow", rootWidget)
 
-    deathController.ui.onEnter = okFunc
-    deathController.ui.onEscape = cancelFunc
+	deathWindow:focus()
+	g_client.setInputLockWidget(deathWindow)
 
-    okButton.onClick = okFunc
-    cancelButton.onClick = cancelFunc
-end
+	local var_7_0 = modules.game_helper
 
-function scheduleReconnect()
-    if not g_settings.getBoolean('autoReconnect') then
-        return
-    end
-    deathController:scheduleEvent(function()
-        deathController.ui = destroyWindows()
-        g_game.cancelLogin()
-        CharacterList.doLogin()
-    end, 2000, 'scheduleAutoReconnect')
+	if var_7_0.isMagicShooterActive() then
+		var_7_0.toggleMagicShooter()
+	end
+
+	if var_7_0.isAutoTargetActive() then
+		var_7_0.toggleAutoTarget()
+	end
+
+	local var_7_1 = {}
+	local var_7_2 = deathWindow:getChildById("labelText")
+
+	if arg_7_0 == DeathType.Regular then
+		if arg_7_1 == 100 then
+			setStringColor(var_7_1, "Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back\ninto the world in exchange for a small sacrifice\n\nSimply click on ", "#c0c0c0")
+			setStringColor(var_7_1, "Ok ", "#ffffff")
+			setStringColor(var_7_1, "to resume your journeys in game\nor on ", "#c0c0c0")
+			setStringColor(var_7_1, "Cancel ", "#ffffff")
+			setStringColor(var_7_1, "to get to your character list!\n\nClick on ", "#c0c0c0")
+			setStringColor(var_7_1, "Store ", "#ffffff")
+			setStringColor(var_7_1, "to resume your journeys and to shop\nblessings to ease the pain if you are unfortunate\nenough to lose another fight!", "#c0c0c0")
+			var_7_2:setColoredText(var_7_1)
+			deathWindow:setHeight(deathWindow.baseHeight + 15)
+			deathWindow:setWidth(deathWindow.baseWidth)
+		else
+			setStringColor(var_7_1, "Alas! Brave adventurer, you have met a sad fate.\nBut do not despair, for the gods will bring you back\ninto the world in exchange for a small sacrifice\n\n", "#c0c0c0")
+			setStringColor(var_7_1, "This death penalty has been reduced by " .. tostring(arg_7_1) .. "%\nbecause it was a unfair fight.\n\nSimply click on ", "#c0c0c0")
+			setStringColor(var_7_1, "Ok ", "#ffffff")
+			setStringColor(var_7_1, "to resume your journeys in game\nor on ", "#c0c0c0")
+			setStringColor(var_7_1, "Cancel ", "#ffffff")
+			setStringColor(var_7_1, "to get to your character list!\n\nClick on ", "#c0c0c0")
+			setStringColor(var_7_1, "Store ", "#ffffff")
+			setStringColor(var_7_1, "to resume your journeys and to shop\nblessings to ease the pain if you are unfortunate\nenough to lose another fight!", "#c0c0c0")
+			var_7_2:setColoredText(var_7_1)
+			deathWindow:setHeight(deathWindow.baseHeight + 46)
+			deathWindow:setWidth(deathWindow.baseWidth)
+		end
+	end
+
+	local var_7_3 = deathWindow:getChildById("buttonOk")
+	local var_7_4 = deathWindow:getChildById("buttonCancel")
+	local var_7_5 = deathWindow:getChildById("buttonStore")
+
+	local function var_7_6()
+		g_client.setInputLockWidget(nil)
+
+		if g_game.isOnline() then
+			g_game.processPendingGame()
+			g_game.setDead(false)
+
+			RequestOpenStore = true
+		end
+
+		deathWindow:destroy()
+
+		deathWindow = nil
+	end
+
+	local function var_7_7()
+		g_client.setInputLockWidget(nil)
+
+		if g_game.isOnline() then
+			g_game.processPendingGame()
+			g_game.setDead(false)
+		end
+
+		var_7_3:getParent():destroy()
+
+		deathWindow = nil
+	end
+
+	local function var_7_8()
+		g_client.setInputLockWidget(nil)
+
+		if g_game.isOnline() then
+			g_game.safeLogout()
+		end
+
+		var_7_4:getParent():destroy()
+
+		deathWindow = nil
+	end
+
+	deathWindow.onEnter = var_7_7
+	deathWindow.onEscape = var_7_8
+	var_7_3.onClick = var_7_7
+	var_7_4.onClick = var_7_8
+	var_7_5.onClick = var_7_6
 end

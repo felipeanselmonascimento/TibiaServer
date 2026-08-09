@@ -1,0 +1,7 @@
+Module
+  name: game_anniversary_daily
+  sandboxed: true
+  author: Christianlb && R!ck && ZLukSrT#8740
+  scripts: [ anniversary_daily ]
+  @onLoad: init()
+  @onUnload: terminate()

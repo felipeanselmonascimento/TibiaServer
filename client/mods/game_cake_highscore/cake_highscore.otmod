@@ -1,0 +1,7 @@
+Module
+  name: game_cake_highscore
+  description: Cake Catastrophe highscore module
+  sandboxed: true
+  scripts: [ cake_highscore ]
+  @onLoad: init()
+  @onUnload: terminate()

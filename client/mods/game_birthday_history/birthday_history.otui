@@ -1,0 +1,220 @@
+BirthdayHistoryWidget < UIWidget
+  height: 16
+  $first:
+    margin-top: 16
+  UIWidget
+    id: date
+    width: 160
+    anchors.top: parent.top
+    anchors.left: parent.left
+    text-align: left
+    text: 2026-03-30
+    font: $var-cip-font
+    color: $var-text-cip-color
+    margin-left: 1
+  UIWidget
+    id: ticketIcon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 204
+    margin-top: 1
+    image-source: /images/game/anniversary-daily/birthday-ticket
+    !tooltip: tr('Birthday Ticket')
+    phantom: true
+  UIWidget
+    id: amount
+    anchors.top: parent.top
+    anchors.right: prev.left
+    margin-right: 3
+    text-align: right
+    text-auto-resize: true
+    text: +1
+    font: $var-cip-font
+    color: $var-text-cip-color-green
+  UIWidget
+    id: description
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: left
+    text: Event Description
+    font: $var-cip-font
+    color: $var-text-cip-color
+    margin-left: 228
+    margin-right: 5
+
+NewHeadlessWindow
+  anchors.centerIn: parent
+  size: 640 392
+  @onEscape: hide()
+  UIWidget
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 15 13 17 13
+    TextList
+      id: historyList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: separator.top
+      margin-top: 15
+      margin-bottom: 10
+      padding: 1
+      focusable: false
+
+    UIWidget
+      size: 613 17
+      anchors.top: historyList.top
+      anchors.left: historyList.left
+      margin-left: 1
+      border-width-bottom: 1
+      border-color-bottom: #757575
+    UIWidget
+      id: dateButton
+      size: 160 15
+      text: Date
+      color: $var-text-cip-color
+      font: $var-cip-font
+      text-offset: 1 -1
+      text-align: leftCenter
+      anchors.top: historyList.top
+      anchors.left: historyList.left
+      margin-top: 1
+      margin-left: 1
+      border-width-bottom: 1
+      border-color-bottom: #292a29
+      background-color: #363636
+      opacity: 1.0
+    UIWidget
+      height: 304
+      anchors.left: prev.right
+      anchors.top: historyList.top
+      image-source: /images/ui/separator_vertical
+      margin-top: 1
+      image-border: 2
+    UIWidget
+      id: amountButton
+      size: 60 15
+      text: Amount
+      color: $var-text-cip-color
+      font: $var-cip-font
+      text-offset: 2 -1
+      anchors.top: historyList.top
+      anchors.left: prev.right
+      margin-top: 1
+      margin-left: 1
+      border-width-bottom: 1
+      border-color-bottom: #292a29
+      background-color: #363636
+      opacity: 1.0
+    UIWidget
+      height: 304
+      anchors.left: prev.right
+      anchors.top: historyList.top
+      image-source: /images/ui/separator_vertical
+      margin-top: 1
+      image-border: 2
+    UIWidget
+      id: descButton
+      text: Description
+      color: $var-text-cip-color
+      font: $var-cip-font
+      text-offset: 2 -1
+      text-align: leftCenter
+      height: 15
+      anchors.top: historyList.top
+      anchors.left: prev.right
+      anchors.right: historyList.right
+      margin-top: 1
+      margin-left: 1
+      margin-right: 1
+      border-width-bottom: 1
+      border-color-bottom: #292a29
+      background-color: #363636
+      opacity: 1.0
+
+    HorizontalSeparator
+      id: separator
+      anchors.bottom: next.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 10
+
+    UIWidget
+      id: page
+      size: 40 20
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 4
+      font: $var-cip-font
+      color: $var-text-cip-color
+      text-auto-resize: true
+      text-align: center
+      text: 1 / 1
+    Button
+      id: prevButton
+      size: 20 20
+      anchors.verticalCenter: page.verticalCenter
+      anchors.right: page.left
+      margin-right: 27
+      image-source: /images/game/highscore/arrow
+      image-clip: 0 20 20 20
+      $pressed:
+        image-clip: 40 20 20 20
+      $hover !pressed:
+        image-clip: 0 20 20 20
+      @onClick: modules.game_birthday_history.managePages(self)
+    Button
+      id: first
+      size: 20 20
+      anchors.verticalCenter: page.verticalCenter
+      anchors.right: prevButton.left
+      margin-right: 5
+      image-source: /images/game/highscore/arrow
+      image-clip: 0 0 20 20
+      $pressed:
+        image-clip: 40 0 20 20
+      $hover !pressed:
+        image-clip: 0 0 20 20
+      @onClick: modules.game_birthday_history.managePages(self)
+    Button
+      id: nextButton
+      size: 20 20
+      anchors.verticalCenter: page.verticalCenter
+      anchors.left: page.right
+      margin-left: 26
+      image-source: /images/game/highscore/arrow
+      image-clip: 20 20 20 20
+      $pressed:
+        image-clip: 60 20 20 20
+      $hover !pressed:
+        image-clip: 20 20 20 20
+      @onClick: modules.game_birthday_history.managePages(self)
+    Button
+      id: last
+      size: 20 20
+      anchors.verticalCenter: page.verticalCenter
+      anchors.left: nextButton.right
+      margin-left: 5
+      image-source: /images/game/highscore/arrow
+      image-clip: 20 0 20 20
+      $pressed:
+        image-clip: 60 0 20 20
+      $hover !pressed:
+        image-clip: 20 0 20 20
+      @onClick: modules.game_birthday_history.managePages(self)
+
+    Button
+      id: close
+      size: 43 20
+      !text: tr('Close')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      @onClick: modules.game_birthday_history.hide()

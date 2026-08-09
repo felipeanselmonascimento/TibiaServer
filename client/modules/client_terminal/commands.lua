@@ -1,90 +1,95 @@
-function pcolored(text, color)
-    color = color or 'white'
-    modules.client_terminal.addLine(tostring(text), color)
+﻿function pcolored(arg_1_0, arg_1_1)
+	arg_1_1 = arg_1_1 or "white"
+
+	modules.client_terminal.addLine(tostring(arg_1_0), arg_1_1)
 end
 
 function draw_debug_boxes()
-    g_ui.setDebugBoxesDrawing(not g_ui.isDrawingDebugBoxes())
+	g_ui.setDebugBoxesDrawing(not g_ui.isDrawingDebugBoxes())
 end
 
 function hide_map()
-    modules.game_interface.getMapPanel():hide()
+	m_interface.getMapPanel():hide()
 end
 
 function show_map()
-    modules.game_interface.getMapPanel():show()
+	m_interface.getMapPanel():show()
 end
 
-function live_textures_reload()
-    g_textures.liveReload()
+local var_0_0 = false
+
+local function var_0_1(arg_5_0)
+	if arg_5_0 < 300 then
+		color = "green"
+	elseif arg_5_0 < 600 then
+		color = "yellow"
+	else
+		color = "red"
+	end
+
+	pcolored(g_game.getWorldName() .. " => " .. arg_5_0 .. " ms", color)
 end
 
-local pinging = false
-local function pingBack(ping)
-    if ping < 300 then
-        color = 'green'
-    elseif ping < 600 then
-        color = 'yellow'
-    else
-        color = 'red'
-    end
-    pcolored(g_game.getWorldName() .. ' => ' .. ping .. ' ms', color)
-end
 function ping()
-    if pinging then
-        pcolored('Ping stopped.')
-        g_game.setPingDelay(1000)
-        disconnect(g_game, 'onPingBack', pingBack)
-    else
-        if not (g_game.getFeature(GameClientPing) or g_game.getFeature(GameExtendedClientPing)) then
-            pcolored('this server does not support ping', 'red')
-            return
-        elseif not g_game.isOnline() then
-            pcolored('ping command is only allowed when online', 'red')
-            return
-        end
+	if var_0_0 then
+		pcolored("Ping stopped.")
+		g_game.setPingDelay(1000)
+		disconnect(g_game, "onPingBack", var_0_1)
+	else
+		if not g_game.getFeature(GameClientPing) and not g_game.getFeature(GameExtendedClientPing) then
+			pcolored("this server does not support ping", "red")
 
-        pcolored('Starting ping...')
-        g_game.setPingDelay(0)
-        connect(g_game, 'onPingBack', pingBack)
-    end
-    pinging = not pinging
+			return
+		elseif not g_game.isOnline() then
+			pcolored("ping command is only allowed when online", "red")
+
+			return
+		end
+
+		pcolored("Starting ping...")
+		g_game.setPingDelay(0)
+		connect(g_game, "onPingBack", var_0_1)
+	end
+
+	var_0_0 = not var_0_0
 end
 
 function clear()
-    modules.client_terminal.clear()
+	modules.client_terminal.clear()
 end
 
-function ls(path)
-    path = path or '/'
-    local files = g_resources.listDirectoryFiles(path)
-    for k, v in pairs(files) do
-        if g_resources.directoryExists(path .. v) then
-            pcolored(path .. v, 'blue')
-        else
-            pcolored(path .. v)
-        end
-    end
+function ls(arg_8_0)
+	arg_8_0 = arg_8_0 or "/"
+
+	local var_8_0 = g_resources.listDirectoryFiles(arg_8_0)
+
+	for iter_8_0, iter_8_1 in pairs(var_8_0) do
+		if g_resources.directoryExists(arg_8_0 .. iter_8_1) then
+			pcolored(arg_8_0 .. iter_8_1, "blue")
+		else
+			pcolored(arg_8_0 .. iter_8_1)
+		end
+	end
 end
 
 function about_version()
-    pcolored(g_app.getName() .. ' ' .. g_app.getVersion() .. '\n' .. 'Rev  ' .. g_app.getBuildRevision() .. ' (' ..
-                 g_app.getBuildCommit() .. ')\n' .. 'Built on ' .. g_app.getBuildDate())
+	pcolored(g_app.getName() .. " " .. g_app.getVersion() .. "\n" .. g_app.getAuthor())
 end
 
 function about_graphics()
-    pcolored('Vendor ' .. g_graphics.getVendor())
-    pcolored('Renderer' .. g_graphics.getRenderer())
-    pcolored('Version' .. g_graphics.getVersion())
+	pcolored("Vendor " .. g_graphics.getVendor())
+	pcolored("Renderer" .. g_graphics.getRenderer())
+	pcolored("Version" .. g_graphics.getVersion())
 end
 
 function about_modules()
-    for k, m in pairs(g_modules.getModules()) do
-        local loadedtext
-        if m:isLoaded() then
-            pcolored(m:getName() .. ' => loaded', 'green')
-        else
-            pcolored(m:getName() .. ' => not loaded', 'red')
-        end
-    end
+	for iter_11_0, iter_11_1 in pairs(g_modules.getModules()) do
+		local var_11_0
+
+		if iter_11_1:isLoaded() then
+			pcolored(iter_11_1:getName() .. " => loaded", "green")
+		else
+			pcolored(iter_11_1:getName() .. " => not loaded", "red")
+		end
+	end
 end

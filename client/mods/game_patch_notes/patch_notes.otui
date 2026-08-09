@@ -1,0 +1,147 @@
+// ===== Patch Notes Button Style =====
+PatchNotesButton < UIButton
+  font: rajdhani-bold-18
+  color: #f6ede5
+  text-offset: 0 0
+  image-source: /images/ui/entergame/pnotes/BTN
+  image-border: 10
+  padding: 5
+  cursor: pointer
+  shadow: true
+  text-shadow-color: #1a0f00
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.8
+  $hover !disabled:
+    image-source: /images/ui/entergame/pnotes/BTN-hover
+  $pressed:
+    image-source: /images/ui/entergame/pnotes/BTN-press
+  $disabled:
+    color: #1a1a1a88
+    opacity: 0.6
+
+// ===== Section Title inside list =====
+PatchSectionTitle < UIWidget
+  height: 36
+  phantom: true
+  margin-top: 4
+  Label
+    id: sectionTitle
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 4
+    font: rajdhani-semibold-18
+    color: #d4a828
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.7
+  Label
+    id: sectionInfo
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 6
+    margin-right: 10
+    font: rajdhani-semibold-12
+    color: #b0a090
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.5
+  // Underline
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 1
+    background-color: #d4a82844
+
+// ===== Note Entry =====
+PatchNote < UIWidget
+  height: 24
+  UIWidget
+    id: noteIcon
+    size: 12 9
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 14
+  Label
+    id: noteText
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-left: 8
+    margin-right: 12
+    font: rajdhani-semibold-14
+    color: #c8c0b8
+    text-auto-resize: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+// ===== Main Window =====
+UIWidget
+  id: patchNotesWindow
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  size: 824 682
+  focusable: true
+  phantom: false
+  @onEscape: modules.game_patch_notes.close()
+  image-source: /images/ui/entergame/pnotes/window
+  image-border: 30
+  UIWidget
+    id: logo
+    size: 215 99
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20
+    image-source: /images/ui/entergame/pnotes/logo-bright
+    image-auto-resize: true
+    phantom: true
+
+  Panel
+    id: listContainer
+    anchors.top: logo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-top: 5
+    margin-left: 25
+    margin-right: 25
+    margin-bottom: 15
+    image-source: /images/ui/entergame/ntextedit
+    image-border: 6
+    ScrollablePanel
+      id: patchList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: patchScrollBar.left
+      anchors.bottom: parent.bottom
+      margin: 6 2 6 6
+      vertical-scrollbar: patchScrollBar
+      layout:
+        type: verticalBox
+
+    GradientVerticalScrollBar
+      id: patchScrollBar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      margin-right: 4
+      margin-bottom: 6
+      step: 24
+      pixels-scroll: true
+
+  EntergameButton
+    id: closeButton
+    !text: tr('CLOSE')
+    size: 138 42
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: -5
+    enabled: false
+    @onClick: close()

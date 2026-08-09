@@ -1,279 +1,226 @@
-BattleIcon < UIButton
+BattleIcon < UICheckBox
   size: 20 20
-  image-source: /images/options/button_empty
-  image-clip: 0 0 20 20
-  image-border: 3
-  checkable: true
-
-  $pressed:
-    image-clip: 20 0 20 20
-
-  $on:
-    image-clip: 20 0 20 20
-
-  $checked:
-    image-clip: 20 0 20 20
-
-  $active:
-    image-clip: 20 0 20 20
+  image-color: white
+  image-rect: 0 0 20 20
+  tooltip-delayed: true
 
   $hover !disabled:
-    image-color: #ffffffcc
+    color: #cccccc
+
+  $!checked:
+    image-clip: 0 0 20 20
+
+  $hover !checked:
+    image-clip: 0 40 20 20
+
+  $checked:
+    image-clip: 0 20 20 20
+
+  $hover checked:
+    image-clip: 0 60 20 20
 
   $disabled:
     image-color: #ffffff88
 
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-
 BattlePlayers < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-players
-
-BattleNPCs < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-npc
-
-BattleMonsters < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-monster
-
-BattleSkulls < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-skull
-
-BattleParty < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-party
-
-BattleKnights < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-knight
-
-BattlePaladins < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-paladin
+  image-source: /images/game/battle/battlelist_players
 
 BattleDruids < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-druid
+  image-source: /images/game/battle/battlelist_druid
+
+BattleKnights < BattleIcon
+  image-source: /images/game/battle/battlelist_knight
 
 BattleSorcerers < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-sorcerer
+  image-source: /images/game/battle/battlelist_sorcerer
+
+BattlePaladins < BattleIcon
+  image-source: /images/game/battle/battlelist_paladin
 
 BattleMonks < BattleIcon
-  @onSetup: |
-    if g_game.getFeature(GameVocationMonk) then
-      self:setVisible(true)
-    else
-      self:setVisible(false)
-    end
-  
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-monk
+  image-source: /images/game/battle/battlelist_monk
 
 BattleSummons < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-summon
+  image-source: /images/game/battle/battlelist_summon
 
-BattleMembersOwnGuild < BattleIcon
-  UIWidget
-    id: iconWidget
-    anchors.centerIn: parent
-    image-color: white
-    focusable: false
-    phantom: true
-    image-source: /images/game/battle/icon-battlelist-own-guild
+BattleOwnGuilds < BattleIcon
+  image-source: /images/game/battle/battlelist_own_guild
 
-MiniWindow
+BattleNPCs < BattleIcon
+  image-source: /images/game/battle/battlelist_npcs
+
+BattleMonsters < BattleIcon
+  image-source: /images/game/battle/battlelist_monsters
+
+BattleSkulls < BattleIcon
+  image-source: /images/game/battle/battlelist_skull
+
+BattleParty < BattleIcon
+  image-source: /images/game/battle/battlelist_party
+
+BattleWindow < MiniWindow
   id: battleWindow
+  !text: tr('Battle List')
+  &type: 'battleList'
   height: 166
-  image-smooth: false
-  @onOpen: onOpen()
-  @onClose: onClose()
+  icon: /images/icons/icon-battlelist
+  @onClose: modules.game_battle.onMiniWindowClose(self)
   &save: true
-   
-  UIWidget
-    id: miniwindowIcon
-    anchors.top: miniwindowHeader.top
-    anchors.left: miniwindowHeader.left
-    margin-top: 2
-    margin-left: 4
-    image-source: /images/game/battle/icon-battlelist
-    image-rect: 0 0 12 12
-    image-smooth: false
-
-  Label
-    id: miniwindowTitle
-    anchors.top: miniwindowHeader.top
-    anchors.left: miniwindowHeader.left
-    anchors.right: miniwindowHeader.right
-    margin-top: 2
-    margin-left: 20
-    margin-right: 50
-    font: verdana-11px-monochrome
-    height: 13
-    color: #ffffffe7
-    !text: tr('Battle List')
+  &autoOpen: false
+  &multiOpen: true
+  @onFilter: modules.game_battle.toggleFilterPanel(self)
+  @onBattleExtra: modules.game_battle.filterPopUp(self)
+  @onBattleRedirect: modules.game_battle:addBattleWindow()
 
   Panel
     id: filterPanel
     margin-top: 20
     anchors.top: parent.top
-    anchors.horizontalCenter: parent.horizontalCenter
-    height: 46
-    width: 130
-    layout:
-      type: grid
-      flow: true
-      cell-spacing: 2
-      num-columns: 6
-      cell-size: 20 20
-      fit-children: false
+    anchors.left: parent.left
+    anchors.right: miniwindowScrollBar.left
+    &originalHeight: 50
+    height: 50
 
-    BattlePlayers
-      id: hidePlayers
-      !tooltip: tr('Hide players')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+    Panel
+      id: buttons
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      height: 50
+      width: 140
+      margin-left: 4
+      layout:
+        type: grid
+        flow: true
+        cell-spacing: 6
+        num-columns: 7
 
-    BattleKnights
-      id: hideKnights
-      !tooltip: tr('Hide knights')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattlePlayers
+        id: showPlayers
+        !tooltip: tr('Hide Players')
+        checked: true
+        @onSetup: if g_app.isMobile() then self:setChecked(true) end
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattlePaladins
-      id: hidePaladins
-      !tooltip: tr('Hide paladins')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleKnights
+        id: showKnights
+        checked: true
+        !tooltip: tr('Hide Knights')
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleDruids
-      id: hideDruids
-      !tooltip: tr('Hide druids')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattlePaladins
+        id: showPaladins
+        !tooltip: tr('Hide Paladins')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleSorcerers
-      id: hideSorcerers
-      !tooltip: tr('Hide sorcerers')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleDruids
+        id: showDruids
+        !tooltip: tr('Hide Druids')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleMonks
-      id: hideMonks
-      !tooltip: tr('Hide monks')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleSorcerers
+        id: showSorcerers
+        !tooltip: tr('Hide Sorcerers')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleSummons
-      id: hideSummons
-      !tooltip: tr('Hide summons')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleMonks
+        id: showMonks
+        !tooltip: tr('Hide Monks')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleNPCs
-      id: hideNPCs
-      !tooltip: tr('Hide Npcs')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleSummons
+        id: showSummons
+        !tooltip: tr('Hide Summons')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleMonsters
-      id: hideMonsters
-      !tooltip: tr('Hide monsters')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleNPCs
+        id: showNPCs
+        checked: true
+        !tooltip: tr('Hide NPCs')
+        @onSetup: if g_app.isMobile() then self:setChecked(true) end
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleSkulls
-      id: hideSkulls
-      !tooltip: tr('Hide non-skull players')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleMonsters
+        id: showMonsters
+        !tooltip: tr('Hide Monsters')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleParty
-      id: hideParty
-      !tooltip: tr('Hide party members')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleSkulls
+        id: showNonSkulled
+        !tooltip: tr('Hide Non-Skulled Players')
+        checked: true
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
 
-    BattleMembersOwnGuild
-      id: hideMembersOwnGuild
-      !tooltip: tr('Hide own guild members')
-      @onClick: modules.game_battle.onFilterButtonClick(self)
+      BattleParty
+        id: showParty
+        !tooltip: tr('Hide Party Members')
+        checked: true
+        @onSetup: if g_app.isMobile() then self:setChecked(true) end
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
+
+      BattleOwnGuilds
+        id: showOwnGuilds
+        checked: true
+        !tooltip: tr('Hide Members of Own Guild')
+        @onSetup: if g_app.isMobile() then self:setChecked(true) end
+        @onCheckChange: modules.game_battle.updateBattleIconCreatures(self, self:isChecked());
+
+    Panel
+      id: sortPanel
+      visible: false
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 20
+      margin-top: 6
+
+      ComboBox
+        id: sortTypeBox
+        width: 75
+        anchors.top: parent.top
+        anchors.left: prev.right
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-left: -31
+
+      ComboBox
+        id: sortOrderBox
+        width: 60
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 4
 
   Panel
     height: 18
-    anchors.top: filterPanel.bottom
+    anchors.top: prev.bottom
     anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 0
+    anchors.right: miniwindowScrollBar.left
+    margin-top: 4
+
+    UIWidget
+      id: toggleFilterButton
+      anchors.top: prev.top
+      width: 21
+      anchors.horizontalCenter: parent.horizontalCenter
 
   HorizontalSeparator
-    id: HorizontalSeparator
-    anchors.top: prev.bottom
+    id: separator
+    anchors.top: prev.top
     anchors.left: parent.left
-    anchors.right: parent.right
-    margin-right: 3
-    margin-top: 0
-    height: 2
-    color: #cccccc
+    anchors.right: miniwindowScrollBar.left
+    margin-right: 1
+    margin-left: 4
+    margin-top: -4
 
   MiniWindowContents
-    id: contentsPanel
     anchors.top: prev.bottom
-    margin-top: 6
+    margin-top: -1
 
-    Panel
+    UICreatureButtonList
       id: battlePanel
       anchors.left: parent.left
       anchors.right: parent.right
@@ -282,99 +229,21 @@ MiniWindow
       padding-right: 5
       layout:
         type: verticalBox
-        fit-children: true
 
-    UIWidget
-      id: resizeIndicator
-      anchors.bottom: parent.bottom
-      anchors.left: parent.left
-      margin-bottom: 0
-      margin-left: 0
-      image-source: /images/ui/miniborder
-      image-smooth: false
-      focusable: false
-      margin-bottom: 0
-      margin-left: 0
-      image-source: /images/ui/miniborder
-      image-smooth: false
-      focusable: false
-    margin-bottom: 3
-    pixels-scroll: true
-    $!on:
-      width: 0
-
-BattleListMenuOption < ThickCheckBox
-  text-offset: 18 1
-  text-align: left
-  color: white
-  background-color: alpha
-  font: verdana-11px-rounded
-  padding: 3 6
-
-  $hover:
-    background-color: #ffffff1a
-
-  $disabled:
-    color: #c0c0c0ff
-
-BattleListMenuButton < UIButton
-  text-align: left
-  color: white
-  background-color: alpha
-  font: verdana-11px-rounded
-  padding: 3 6
-  margin-left: 5
-
-  $hover:
-    background-color: #ffffff1a
-
-  $disabled:
-    color: #c0c0c0ff
-
-BattleListSubMenu < PopupMenu
-  id: battleListSubMenu
-  width: 285
-
-  BattleListMenuButton
-    id: editBattleListName
-    !text: tr('Edit Name')
-
-  BattleListMenuButton
-    id: openNewBattleList
-    !text: tr('Open secondary battle list')
-
-  HorizontalSeparator
-    margin-top: 2
-    margin-bottom: 3
-
-  BattleListMenuOption
-    id: sortAscByDisplayTime
-    !text: tr('Sort Ascending by Display Time')
-
-  BattleListMenuOption
-    id: sortDescByDisplayTime
-    !text: tr('Sort Descending by Display Time')
-
-  BattleListMenuOption
-    id: sortAscByDistance
-    !text: tr('Sort Ascending by Distance')
-
-  BattleListMenuOption
-    id: sortDescByDistance
-    !text: tr('Sort Descending by Distance')
-
-  BattleListMenuOption
-    id: sortAscByHitPoints
-    !text: tr('Sort Ascending by %% Hit Points')
-
-  BattleListMenuOption
-    id: sortDescByHitPoints
-    !text: tr('Sort Descending by %% Hit Points')
-
-  BattleListMenuOption
-    id: sortAscByName
-    !text: tr('Sort Ascending by Name')
-
-  BattleListMenuOption
-    id: sortDescByName
-    !text: tr('Sort Descending by Name')
+  UIWidget
+    id: miniborder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/miniborder
+    size: 14 14
+    margin-left: 2
+    margin-bottom: 2
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 3
+    minimum: 104
+    margin-left: 3
+    margin-right: 3

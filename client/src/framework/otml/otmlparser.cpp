@@ -60,9 +60,17 @@ namespace {
         return !tag.empty() && tag.front() == '&';
     }
 
+    // Na RAIZ do documento, `$nome: valor` tambem define variavel -- e' a sintaxe dos
+    // styles do RubinOT (0-vars.otui). So' na raiz: aninhado, tag com '$' e' seletor
+    // de estado ($hover, $pressed, $disabled) e nao pode virar alias.
+    bool isRootAliasTag(const std::string_view tag)
+    {
+        return !tag.empty() && (tag.front() == '&' || tag.front() == '$');
+    }
+
     std::string normalizeAliasName(std::string alias)
     {
-        if (!alias.empty() && alias.front() == '&') {
+        if (!alias.empty() && (alias.front() == '&' || alias.front() == '$')) {
             alias.erase(alias.begin());
         }
         stdext::trim(alias);
@@ -152,7 +160,7 @@ namespace {
         aliasNodes.reserve(node->children().size());
 
         for (const auto& child : node->children()) {
-            if (isAliasTag(child->tag())) {
+            if (doc ? isRootAliasTag(child->tag()) : isAliasTag(child->tag())) {
                 aliasNodes.emplace_back(child);
             }
         }
@@ -251,7 +259,9 @@ void OTMLParser::parse()
     while (!in.eof())
         parseLine(getNextLine());
 
-    resolveVariablesRecursive(doc->asOTMLNode(), {}, doc.get());
+    // semeia com as variaveis globais persistidas por parses anteriores (0-vars.otui
+    // define a paleta; os demais styles e os .otui dos modulos referenciam com $)
+    resolveVariablesRecursive(doc->asOTMLNode(), OTMLDocument::persistentAliases(), doc.get());
 }
 
 std::string OTMLParser::getNextLine()

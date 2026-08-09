@@ -1,52 +1,71 @@
-local resourceLoaders = {
-    ["otui"] = g_ui.importStyle,
-    ["otfont"] = g_fonts.importFont,
-    ["ttf"] = g_fonts.importFont,
-    ["otf"] = g_fonts.importFont,
-    ["otps"] = g_particles.importParticle,
-}
+﻿function init()
+	local var_1_0
+	local var_1_1 = {}
+	local var_1_2 = g_resources:getLayout()
+	local var_1_3 = {}
 
-function init()
-    local device = g_platform.getDevice()
-    importResources("styles", "otui", device)
-    importResources("fonts/otfont", "otfont", device)
-    importResources("fonts//ttf", "ttf", device)
-    importResources("fonts/ttf", "otf", device)
-    importResources("particles", "otps", device)
+	if var_1_2:len() > 0 then
+		var_1_1 = {}
 
-    g_mouse.loadCursors('/cursors/cursors')
-    g_gameConfig.loadFonts()
+		local var_1_4 = g_resources.listDirectoryFiles("/layouts/" .. var_1_2 .. "/styles")
+
+		for iter_1_0, iter_1_1 in pairs(var_1_4) do
+			if g_resources.isFileType(iter_1_1, "otui") then
+				table.insert(var_1_3, iter_1_1)
+
+				var_1_1[iter_1_1] = true
+			end
+		end
+	end
+
+	local var_1_5 = g_resources.listDirectoryFiles("/data/styles")
+
+	for iter_1_2, iter_1_3 in pairs(var_1_5) do
+		if g_resources.isFileType(iter_1_3, "otui") and not var_1_1[iter_1_3] then
+			table.insert(var_1_3, iter_1_3)
+		end
+	end
+
+	-- COMPAT: no client deles o 40-console.otui e' montado em C++ e injetado aqui; no
+	-- nosso port esses estilos vivem dentro do proprio game_console (console.otui)
+	-- table.insert(var_1_3, "40-console.otui")
+	table.sort(var_1_3)
+
+	for iter_1_4, iter_1_5 in pairs(var_1_3) do
+		if g_resources.isFileType(iter_1_5, "otui") then
+			g_ui.importStyle("/styles/" .. iter_1_5)
+		end
+	end
+
+	if var_1_2:len() > 0 then
+		local var_1_6 = g_resources.listDirectoryFiles("/layouts/" .. var_1_2 .. "/fonts")
+
+		var_1_1 = {}
+
+		for iter_1_6, iter_1_7 in pairs(var_1_6) do
+			if g_resources.isFileType(iter_1_7, "otfont") then
+				g_fonts.importFont("/layouts/" .. var_1_2 .. "/fonts/" .. iter_1_7)
+
+				var_1_1[iter_1_7] = true
+			end
+		end
+	end
+
+	local var_1_7 = g_resources.listDirectoryFiles("/data/fonts")
+
+	for iter_1_8, iter_1_9 in pairs(var_1_7) do
+		if g_resources.isFileType(iter_1_9, "otfont") and not var_1_1[iter_1_9] then
+			g_fonts.importFont("/data/fonts/" .. iter_1_9)
+		end
+	end
+
+	g_mouse.loadCursors("/data/cursors/cursors")
+
+	if var_1_2:len() > 0 and g_resources.directoryExists("/layouts/" .. var_1_2 .. "/cursors/cursors") then
+		g_mouse.loadCursors("/layouts/" .. var_1_2 .. "/cursors/cursors")
+	end
 end
 
 function terminate()
-end
-
-function importResources(dir, type, device)
-    local path = '/' .. dir .. '/'
-    local files = g_resources.listDirectoryFiles(path, true, false, true)
-    for _, file in pairs(files) do
-        if g_resources.isFileType(file, type) then
-            resourceLoaders[type](file)
-        end
-    end
-
-    -- try load device specific resources
-    if device then
-        local devicePath = g_platform.getDeviceShortName(device.type)
-        if devicePath ~= "" then
-            table.insertall(files, importResources(dir .. '/' .. devicePath, type))
-        end
-        local osPath = g_platform.getOsShortName(device.os)
-        if osPath ~= "" then
-            table.insertall(files, importResources(dir .. '/' .. osPath, type))
-        end
-        return
-    end
-    return files
-end
-
-function reloadParticles()
-    g_particles.terminate()
-    local device = g_platform.getDevice()
-    importResources("particles", "otps", device)
+	return
 end

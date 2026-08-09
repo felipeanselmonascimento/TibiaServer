@@ -1,0 +1,707 @@
+// ============================================================
+//  Performance Monitor — RubinOT RTC
+// ============================================================
+
+MetricCard < Panel
+  height: 52
+  background-color: #141414
+  border-color: #2a2a2a
+  padding: 5 6 5 8
+
+  Label
+    id: cardTitle
+    font: rajdhani-semibold-11
+    color: #585858
+    text-auto-resize: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  Label
+    id: cardValue
+    font: rajdhani-bold-18
+    color: #e0e0e0
+    text-auto-resize: true
+    anchors.top: cardTitle.bottom
+    anchors.left: parent.left
+    margin-top: -2
+
+  Label
+    id: cardUnit
+    font: rajdhani-semibold-11
+    color: #404040
+    text-auto-resize: true
+    anchors.bottom: cardValue.bottom
+    anchors.left: cardValue.right
+    margin-left: 2
+    margin-bottom: 2
+
+  UIGraph
+    id: cardGraph
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    width: 75
+    margin: 2
+    background-color: #0a0a0a
+    line-width: 1
+    capacity: 60
+    show-labels: false
+
+PerfTabBtn < UIButton
+  height: 24
+  font: rajdhani-semibold-11
+  color: #585858
+  text-align: center
+  background-color: alpha
+  padding: 0 8 0 8
+  text-auto-resize: true
+  $hover !checked:
+    color: #a0a0a0
+  $checked:
+    color: #d4a828
+  $checked hover:
+    color: #d4a828
+
+SectionLabel < Label
+  font: rajdhani-semibold-11
+  color: #d4a828
+  text-auto-resize: true
+  margin-top: 8
+  margin-left: 2
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.4
+
+DataText < Label
+  font: rajdhani-medium-11
+  color: #a0a0a0
+  text-wrap: false
+  text-auto-resize: true
+  margin-top: 1
+  margin-left: 4
+
+// Table header for stats tables
+StatsTableHeader < Panel
+  height: 16
+  margin-top: 2
+  background-color: #ffffff08
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Function
+    text-align: left
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 240
+    margin-left: 4
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Calls
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 190
+    width: 50
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Time(ms)
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 120
+    width: 60
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Time%
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 60
+    width: 50
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: CPU%
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 4
+    width: 50
+
+SlowTableHeader < Panel
+  height: 16
+  margin-top: 2
+  background-color: #ffffff08
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Function
+    text-align: left
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 280
+    margin-left: 4
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Time(ms)
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 160
+    width: 60
+
+  Label
+    font: rajdhani-semibold-11
+    color: #585858
+    text: Detail
+    text-align: left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 150
+    margin-right: 4
+
+// Dynamic data row (created by Lua) — uses rajdhani TTF for clean alignment
+StatsRow < Panel
+  height: 16
+
+  Label
+    id: c1
+    font: rajdhani-medium-11
+    color: #c8c0b8
+    text-align: left
+    text-wrap: false
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 240
+    margin-left: 6
+
+  Label
+    id: c2
+    font: rajdhani-semibold-11
+    color: #3fbbca
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 190
+    width: 50
+
+  Label
+    id: c3
+    font: rajdhani-semibold-11
+    color: #e0e0e0
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 120
+    width: 60
+
+  Label
+    id: c4
+    font: rajdhani-medium-11
+    color: #909090
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 60
+    width: 50
+
+  Label
+    id: c5
+    font: rajdhani-medium-11
+    color: #707070
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 4
+    width: 50
+
+SlowRow < Panel
+  height: 16
+
+  Label
+    id: c1
+    font: rajdhani-medium-11
+    color: #c8c0b8
+    text-align: left
+    text-wrap: false
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 280
+    margin-left: 6
+
+  Label
+    id: c2
+    font: rajdhani-bold-11
+    color: #f75f5f
+    text-align: right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 160
+    width: 60
+
+  Label
+    id: c3
+    font: rajdhani-medium-11
+    color: #585858
+    text-align: left
+    text-wrap: false
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 150
+    margin-right: 4
+
+// ── Main Window ──
+
+UIWindow
+  id: debugWindow
+  background-color: #0d0d0d
+  opacity: 0.94
+  clipping: true
+  size: 660 700
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  focusable: true
+  @onEscape: modules.client_stats.toggle()
+
+  // Title bar
+  Panel
+    id: titleBar
+    height: 28
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    background-color: #141414
+
+    Label
+      font: rajdhani-semibold-14
+      color: #d4a828
+      !text: tr('PERFORMANCE MONITOR')
+      text-align: left
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+      text-shadow-color: #000000
+      text-shadow-offset: 1 1
+      text-shadow-opacity: 0.5
+
+    Label
+      id: fpsLabel
+      font: rajdhani-bold-14
+      color: #44ad25
+      text: -- FPS
+      text-align: right
+      text-auto-resize: true
+      anchors.right: closeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 12
+
+    UIButton
+      id: closeBtn
+      size: 18 18
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      font: rajdhani-bold-14
+      color: #585858
+      text: X
+      text-align: center
+      background-color: alpha
+      @onClick: modules.client_stats.toggle()
+      $hover:
+        color: #f75f5f
+
+    UIWidget
+      height: 1
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      background-gradient-start: #d4a82860
+      background-gradient-end: #d4a82800
+      background-gradient-angle: 0
+
+  // Cards area
+  Panel
+    id: cardsArea
+    height: 112
+    anchors.top: titleBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 6 6 0 6
+
+    MetricCard
+      id: cardFps
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 210
+      height: 52
+
+    MetricCard
+      id: cardPing
+      anchors.top: parent.top
+      anchors.left: cardFps.right
+      margin-left: 4
+      width: 210
+      height: 52
+
+    MetricCard
+      id: cardPackets
+      anchors.top: parent.top
+      anchors.left: cardPing.right
+      anchors.right: parent.right
+      margin-left: 4
+      height: 52
+
+    MetricCard
+      id: cardLuaMem
+      anchors.top: cardFps.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      width: 210
+      height: 52
+
+    MetricCard
+      id: cardAdaptive
+      anchors.top: cardFps.bottom
+      anchors.left: cardLuaMem.right
+      margin-top: 4
+      margin-left: 4
+      width: 210
+      height: 52
+
+    MetricCard
+      id: cardAtlas
+      anchors.top: cardFps.bottom
+      anchors.left: cardAdaptive.right
+      anchors.right: parent.right
+      margin-top: 4
+      margin-left: 4
+      height: 52
+
+  // Tab bar
+  Panel
+    id: tabBar
+    height: 26
+    anchors.top: cardsArea.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4 6 0 6
+    background-color: #141414
+    layout:
+      type: horizontalBox
+
+    PerfTabBtn
+      id: tabOverview
+      !text: tr('Proxies')
+      checked: true
+      @onClick: modules.client_stats.switchTab('overview')
+
+    PerfTabBtn
+      id: tabMain
+      !text: tr('Main')
+      @onClick: modules.client_stats.switchTab('main')
+
+    PerfTabBtn
+      id: tabRender
+      !text: tr('Render')
+      @onClick: modules.client_stats.switchTab('render')
+
+    PerfTabBtn
+      id: tabDispatcher
+      !text: tr('Dispatcher')
+      @onClick: modules.client_stats.switchTab('dispatcher')
+
+    PerfTabBtn
+      id: tabLua
+      !text: tr('Lua')
+      @onClick: modules.client_stats.switchTab('lua')
+
+    PerfTabBtn
+      id: tabSlow
+      !text: tr('Slow')
+      @onClick: modules.client_stats.switchTab('slow')
+
+    PerfTabBtn
+      id: tabWidgets
+      !text: tr('Widgets')
+      @onClick: modules.client_stats.switchTab('widgets')
+
+  UIWidget
+    id: tabLine
+    height: 1
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-left: 6
+    margin-right: 6
+    background-color: #2a2a2a
+
+  // Content area
+  Panel
+    id: contentArea
+    anchors.top: tabLine.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 4 6 6 6
+
+    // == OVERVIEW ==
+    ScrollablePanel
+      id: panelOverview
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollOverview
+      layout:
+        type: verticalBox
+
+      DataText
+        id: proxies
+        text: No proxy data
+
+    GradientVerticalScrollBar
+      id: scrollOverview
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+
+    // == MAIN ==
+    ScrollablePanel
+      id: panelMain
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollMain
+      visible: false
+      layout:
+        type: verticalBox
+
+      StatsTableHeader
+
+      Panel
+        id: mainDataPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+    GradientVerticalScrollBar
+      id: scrollMain
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+    // == RENDER ==
+    ScrollablePanel
+      id: panelRender
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollRender
+      visible: false
+      layout:
+        type: verticalBox
+
+      DataText
+        id: adaptiveInfo
+        text: -
+
+      StatsTableHeader
+
+      Panel
+        id: renderDataPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+    GradientVerticalScrollBar
+      id: scrollRender
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+    // == DISPATCHER ==
+    ScrollablePanel
+      id: panelDispatcher
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollDispatcher
+      visible: false
+      layout:
+        type: verticalBox
+
+      StatsTableHeader
+
+      Panel
+        id: dispatcherDataPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+    GradientVerticalScrollBar
+      id: scrollDispatcher
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+    // == LUA ==
+    ScrollablePanel
+      id: panelLua
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollLua
+      visible: false
+      layout:
+        type: verticalBox
+
+      SectionLabel
+        text: Lua Engine
+
+      StatsTableHeader
+
+      Panel
+        id: luaDataPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+      SectionLabel
+        text: Lua Callbacks
+
+      StatsTableHeader
+
+      Panel
+        id: luaCbDataPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+    GradientVerticalScrollBar
+      id: scrollLua
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+    // == SLOW ==
+    ScrollablePanel
+      id: panelSlow
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollSlow
+      visible: false
+      layout:
+        type: verticalBox
+
+      SectionLabel
+        text: Slow Main / Dispatcher
+        color: #f75f5f
+
+      SlowTableHeader
+
+      Panel
+        id: slowMainPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+      SectionLabel
+        text: Slow Render
+        color: #f75f5f
+
+      SlowTableHeader
+
+      Panel
+        id: slowRenderPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+      SectionLabel
+        text: Slow Packets
+        color: #f75f5f
+
+      SlowTableHeader
+
+      Panel
+        id: slowPacketsPanel
+        height: 10
+        layout:
+          type: verticalBox
+
+    GradientVerticalScrollBar
+      id: scrollSlow
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+    // == WIDGETS ==
+    ScrollablePanel
+      id: panelWidgets
+      anchors.fill: parent
+      margin-right: 14
+      vertical-scrollbar: scrollWidgets
+      visible: false
+      layout:
+        type: verticalBox
+
+      DataText
+        id: widgetsInfo
+        text: Collecting...
+
+    GradientVerticalScrollBar
+      id: scrollWidgets
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+  ResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  ResizeBorder
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom

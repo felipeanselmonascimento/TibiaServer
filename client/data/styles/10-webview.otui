@@ -1,0 +1,5 @@
+WebView < UIWebView
+  focusable: true
+  clipping: true
+  phantom: false
+  webview-transparent: true

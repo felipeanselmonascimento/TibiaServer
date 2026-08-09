@@ -1,2123 +1,3282 @@
+﻿interfaceSaved = false
 gameRootPanel = nil
+cleanBackground = nil
 gameMapPanel = nil
-gameMainRightPanel = nil
-gameRightPanel = nil
-gameRightExtraPanel = nil
-gameLeftPanel = nil
-gameLeftExtraPanel = nil
-gameSelectedPanel = nil
-panelsList = {}
-panelsRadioGroup = nil
-gameTopPanel = nil
-gameBottomStatsBarPanel = nil
+gameRightPanels = nil
+gameLeftPanels = nil
 gameBottomPanel = nil
-showTopMenuButton = nil
+horizontalRightPanel = nil
+horizontalLeftPanel = nil
+gameBottomActionPanel = nil
+gameBottomCooldownPanel = nil
+gameLeftActionPanel = nil
+gameRightActionPanel = nil
+gameLeftActions = nil
+gameTopBar = nil
 logoutButton = nil
-logOutMainButton = nil
 mouseGrabberWidget = nil
 countWindow = nil
 logoutWindow = nil
 exitWindow = nil
 bottomSplitter = nil
--- timestamp of the last manual keyboard walk, refreshed by game_walk and read
--- by consumers (e.g. game_bot) to pause automation while the player walks;
--- defined here so it is always present whenever this module is loaded
-lastManualWalk = 0
-limitedZoom = false
-currentViewMode = 0
-leftIncreaseSidePanels = nil
-leftDecreaseSidePanels = nil
-rightIncreaseSidePanels = nil
-rightDecreaseSidePanels = nil
-
-gameBottomActionPanel = nil
-gameLeftActionPanel = nil
-gameRightActionPanel = nil
 gameBottomLockPanel = nil
 gameRightLockPanel = nil
 gameLeftLockPanel = nil
-
-hookedMenuOptions = {}
+backgroundPanel = nil
+countdownPanel = nil
+paintWarHUD = nil
+scoreboardEntries = nil
+paintWarTimeLeft = nil
+cakeCatastropheHUD = nil
+lastSliceHUD = nil
+birthdayCurrencyPanel = nil
+musicChannel = nil
+mazeTimerEvent = nil
+mazeEventPanel = nil
+ebbFlowPanel = nil
+ebbFlowEvent = nil
+limitedZoom = false
+ebbFlowPanelClosed = false
+arcDistance = 1
+arcLifeDistance = 0
 focusReason = {}
-local lastStopAction = 0
-local mobileConfig = {
-    mobileWidthJoystick = 0,
-    mobileWidthShortcuts = 0,
-    mobileHeightJoystick = 0,
-    mobileHeightShortcuts = 0
-}
-local isExtendedViewActive = false
+hookedMenuOptions = {}
+lastDirTime = g_clock.millis()
 
-local function updateSidePanelButtons()
-    leftIncreaseSidePanels:setEnabled(not modules.client_options.getOption('showLeftExtraPanel'))
-    if g_platform.isMobile() then
-        leftDecreaseSidePanels:setEnabled(false)
-    else
-        leftDecreaseSidePanels:setEnabled(
-            modules.client_options.getOption('showLeftPanel') or
-            modules.client_options.getOption('showLeftExtraPanel'))
-    end
-    rightIncreaseSidePanels:setEnabled(not modules.client_options.getOption('showRightExtraPanel'))
-    rightDecreaseSidePanels:setEnabled(modules.client_options.getOption('showRightExtraPanel'))
-end
-
-local function applyMobileMargins()
-    if g_platform.isMobile() then
-        gameRightPanel:setMarginBottom(mobileConfig.mobileHeightShortcuts)
-        gameLeftPanel:setMarginBottom(mobileConfig.mobileHeightJoystick)
-    end
-end
+local var_0_0 = KeyBind:getKeyBind("Movement", "Stop All Actions")
+local var_0_1 = KeyBind:getKeyBind("Misc.", "Logout")
+local var_0_2 = KeyBind:getKeyBind("Misc.", "Clear oldest message from Game Window")
+local var_0_3
+local var_0_4 = 0
 
 function init()
-    g_ui.importStyle('styles/countwindow')
-    g_ui.importStyle('styles/countStashWindow')
+	g_ui.importStyle("styles/countwindow")
+	connect(g_game, {
+		onGameStart = onGameStart,
+		onGameEnd = onGameEnd,
+		onLoginAdvice = onLoginAdvice,
+		onCinematicView = onCinematicView,
+		onManageMazeTimer = onManageMazeTimer,
+		onManageEbbFlowTimer = onManageEbbFlowTimer,
+		onOpenUrl = onOpenUrl,
+		onUpdateConfettiInterface = onUpdateConfettiInterface,
+		onUpdateEventSpells = onUpdateEventSpells,
+		onUpdateCakeCatastropheInterface = onUpdateCakeCatastropheInterface,
+		onUpdateLastSliceStandingInterface = onUpdateLastSliceStandingInterface,
+		onLastSliceAnnouncement = onLastSliceAnnouncement,
+		onDisplayCountdown = onDisplayCountdown,
+		onResourceBalance = onResourceBalance
+	}, true)
+	connect(g_app, {
+		onRun = load,
+		onExit = save
+	})
+	connect(Creature, {
+		onHealthPercentChange = creatureHealthPercentChange
+	})
 
-    connect(g_game, {
-        onGameStart = onGameStart,
-        onGameEnd = onGameEnd,
-        onLoginAdvice = onLoginAdvice
-    }, true)
+	gameRootPanel = g_ui.displayUI("gameinterface")
 
-    -- Call load AFTER game window has been created and
-    -- resized to a stable state, otherwise the saved
-    -- settings can get overridden by false onGeometryChange
-    -- events
-    if g_app.hasUpdater() then
-        connect(g_app, {
-            onUpdateFinished = load,
-        })
-    else
-        connect(g_app, {
-            onRun = load,
-        })
-    end
+	gameRootPanel:hide()
+	gameRootPanel:lower()
+	gameRootPanel:insertLuaCall("onGeometryChange")
 
-    connect(g_app, {
-        onExit = save
-    })
+	gameRootPanel.onGeometryChange = updateStretchShrink
+	cleanBackground = g_ui.createWidget("CleanBackground", rootWidget)
 
-    gameRootPanel = g_ui.displayUI('gameinterface')
-    gameRootPanel:hide()
-    gameRootPanel:lower()
-    gameRootPanel.onGeometryChange = updateStretchShrink
+	cleanBackground:setId("cleanBg")
+	cleanBackground:hide()
+	cleanBackground:lower()
+	rootWidget:moveChildToIndex(cleanBackground, 2)
 
-    mouseGrabberWidget = gameRootPanel:getChildById('mouseGrabber')
-    mouseGrabberWidget.onMouseRelease = onMouseGrabberRelease
+	mouseGrabberWidget = gameRootPanel:getChildById("mouseGrabber")
+	mouseGrabberWidget.onMouseRelease = onMouseGrabberRelease
+	mouseGrabberWidget.onTouchRelease = mouseGrabberWidget.onMouseRelease
+	bottomSplitter = gameRootPanel:getChildById("bottomSplitter")
+	gameMapPanel = gameRootPanel:getChildById("gameMapPanel")
+	gameRightPanels = gameRootPanel:getChildById("gameRightPanels")
+	gameLeftPanels = gameRootPanel:getChildById("gameLeftPanels")
+	gameBottomPanel = gameRootPanel:getChildById("gameBottomPanel")
+	gameBottomActionPanel = gameRootPanel:getChildById("gameBottomActionPanel")
+	gameBottomCooldownPanel = gameRootPanel:getChildById("gameBottomCooldownPanel")
+	gameRightActionPanel = gameRootPanel:getChildById("gameRightActionPanel")
+	gameLeftActionPanel = gameRootPanel:getChildById("gameLeftActionPanel")
+	gameBottomLockPanel = gameRootPanel:recursiveGetChildById("bottomLock")
+	gameRightLockPanel = gameRootPanel:recursiveGetChildById("rightLock")
+	gameLeftLockPanel = gameRootPanel:recursiveGetChildById("leftLock")
+	gameTopBar = gameRootPanel:getChildById("gameTopBar")
+	gameLeftBar = gameRootPanel:getChildById("gameLeftTopBar")
+	gameRightBar = gameRootPanel:getChildById("gameRightTopBar")
+	gameLeftActions = gameRootPanel:getChildById("gameLeftActions")
+	horizontalRightPanel = gameRootPanel:getChildById("horizontalRightPanel")
+	horizontalLeftPanel = gameRootPanel:getChildById("horizontalLeftPanel")
+	horizontalRightPanel.horizontalPanel = true
+	horizontalLeftPanel.horizontalPanel = true
 
-    bottomSplitter = gameRootPanel:getChildById('bottomSplitter')
-    gameMapPanel = gameRootPanel:getChildById('gameMapPanel')
-    gameMainRightPanel = gameRootPanel:getChildById('gameMainRightPanel')
-    gameRightPanel = gameRootPanel:getChildById('gameRightPanel')
-    gameRightExtraPanel = gameRootPanel:getChildById('gameRightExtraPanel')
-    gameLeftExtraPanel = gameRootPanel:getChildById('gameLeftExtraPanel')
-    gameLeftPanel = gameRootPanel:getChildById('gameLeftPanel')
-    gameBottomPanel = gameRootPanel:getChildById('gameBottomPanel')
-    gameTopPanel = gameRootPanel:getChildById('gameTopPanel')
-    gameBottomStatsBarPanel = gameRootPanel:getChildById('gameBottomStatsBarPanel')
+	connect(gameLeftPanel, {
+		onVisibilityChange = onLeftPanelVisibilityChange
+	})
 
-    leftIncreaseSidePanels = gameRootPanel:getChildById('leftIncreaseSidePanels')
-    leftDecreaseSidePanels = gameRootPanel:getChildById('leftDecreaseSidePanels')
-    rightIncreaseSidePanels = gameRootPanel:getChildById('rightIncreaseSidePanels')
-    rightDecreaseSidePanels = gameRootPanel:getChildById('rightDecreaseSidePanels')
+	logoutButton = modules.client_topmenu.addLeftButton("logoutButton", tr("Exit"), "/images/topbuttons/logout", tryLogout, true)
+	mazeEventPanel = gameRootPanel:recursiveGetChildById("mazeEventTimer")
+	ebbFlowPanel = gameRootPanel:recursiveGetChildById("ebbFlowTimer")
+	paintWarHUD = gameRootPanel:recursiveGetChildById("paintWarHUD")
+	scoreboardEntries = gameRootPanel:recursiveGetChildById("scoreboardEntries")
+	paintWarTimeLeft = gameRootPanel:recursiveGetChildById("paintWarTimeLeft")
+	cakeCatastropheHUD = gameRootPanel:recursiveGetChildById("cakeCatastropheHUD")
+	countdownPanel = gameRootPanel:recursiveGetChildById("prestigeCountdownPanel")
+	lastSliceHUD = gameRootPanel:recursiveGetChildById("lastSliceHUD")
+	birthdayCurrencyPanel = gameRootPanel:recursiveGetChildById("birthdayCurrencyPanel")
+	musicChannel = g_sounds and g_sounds.getChannel(SoundChannels.Music)
 
-    gameBottomActionPanel = gameRootPanel:getChildById('gameBottomActionPanel')
-    gameRightActionPanel = gameRootPanel:getChildById('gameRightActionPanel')
-    gameLeftActionPanel = gameRootPanel:getChildById('gameLeftActionPanel')
-    gameBottomLockPanel = gameRootPanel:recursiveGetChildById('bottomLock')
-    gameRightLockPanel = gameRootPanel:recursiveGetChildById('rightLock')
-    gameLeftLockPanel = gameRootPanel:recursiveGetChildById('leftLock')
+	local var_1_0 = g_ui.createWidget("GameSidePanel")
 
-    updateSidePanelButtons()
-    applyMobileMargins()
+	var_1_0:setId("panel1")
+	gameRightPanels:addChild(var_1_0)
 
-    panelsList = { {
-        panel = gameRightPanel,
-        checkbox = gameRootPanel:getChildById('gameSelectRightColumn')
-    }, {
-        panel = gameRightExtraPanel,
-        checkbox = gameRootPanel:getChildById('gameSelectRightExtraColumn')
-    }, {
-        panel = gameLeftPanel,
-        checkbox = gameRootPanel:getChildById('gameSelectLeftColumn')
-    }, {
-        panel = gameLeftExtraPanel,
-        checkbox = gameRootPanel:getChildById('gameSelectLeftExtraColumn')
-    } }
+	gameMapPanel.onClick = toggleInternalFocus
+	gameRightPanels.onClick = toggleInternalFocus
+	gameLeftPanels.onClick = toggleInternalFocus
+	gameBottomPanel.onClick = toggleInternalFocus
 
-    panelsRadioGroup = UIRadioGroup.create()
-    for k, v in pairs(panelsList) do
-        panelsRadioGroup:addWidget(v.checkbox)
-        connect(v.checkbox, {
-            onCheckChange = onSelectPanel
-        })
-    end
-    panelsRadioGroup:selectWidget(panelsList[1].checkbox)
+	gameMapPanel:insertLuaCall("onGeometryChange")
+	setupLeftActions()
+	refreshViewMode()
 
-    logoutButton = modules.client_topmenu.addTopRightToggleButton('logoutButton', tr('Exit'), '/images/topbuttons/logout',
-        tryLogout, true)
+	var_0_4 = 0
 
-    gameMapPanel.onClick = toggleInternalFocus
-    gameRightPanel.onClick = toggleInternalFocus
-    gameRightExtraPanel.onClick = toggleInternalFocus
-    gameLeftExtraPanel.onClick = toggleInternalFocus
-    gameLeftPanel.onClick = toggleInternalFocus
-    gameBottomPanel.onClick = toggleInternalFocus
+	bindKeys()
+	connect(gameMapPanel, {
+		onGeometryChange = updateSize,
+		onVisibleDimensionChange = updateSize
+	})
+	connect(g_game, {
+		onMapChangeAwareRange = updateSize
+	})
+	connect(LocalPlayer, {
+		onPositionChange = onPositionChange
+	})
 
-    showTopMenuButton = gameMapPanel:getChildById('showTopMenuButton')
-    showTopMenuButton.onClick = function()
-        modules.client_topmenu.toggle()
-    end
+	if g_game.isOnline() then
+		show()
+	end
+end
 
-    bindKeys()
+function cancelAll()
+	if not gameMapPanel:isEnabled() then
+		return
+	end
 
-    if g_game.isOnline() then
-        show()
-    end
+	if var_0_4 + 50 > g_clock.millis() then
+		return
+	end
 
-    StatsBar.init()
+	var_0_4 = g_clock.millis()
+	modules.game_helper.helperConfig.currentLockedTargetId = 0
+
+	g_game.cancelAttackAndFollow()
 end
 
 function bindKeys()
-    gameRootPanel:setAutoRepeatDelay(50)
-
-    g_keyboard.bindKeyPress('Ctrl+=', function()
-        gameMapPanel:zoomIn()
-    end, gameRootPanel)
-    g_keyboard.bindKeyPress('Ctrl+-', function()
-        gameMapPanel:zoomOut()
-    end, gameRootPanel)
-
-    Keybind.new("Movement", "Stop All Actions", "Escape", "", true)
-    Keybind.bind("Movement", "Stop All Actions", {
-        {
-            type = KEY_PRESS,
-            callback = function()
-                if lastStopAction + 50 > g_clock.millis() then return end
-                lastStopAction = g_clock.millis()
-                g_game.cancelAttackAndFollow()
-            end,
-        }
-    }, gameRootPanel)
-
-    Keybind.new("Misc", "Logout", "Ctrl+L", "Ctrl+Q")
-    Keybind.bind("Misc", "Logout", {
-        {
-            type = KEY_PRESS,
-            callback = function() tryLogout(false) end,
-        }
-    }, gameRootPanel)
-
-    Keybind.new("UI", "Clear All Texts", "Ctrl+W", "")
-    Keybind.bind("UI", "Clear All Texts", {
-        {
-            type = KEY_DOWN,
-            callback = function()
-                g_map.cleanTexts()
-                modules.game_textmessage.clearMessages()
-            end,
-        }
-    }, gameRootPanel)
-
-    g_keyboard.bindKeyDown('Ctrl+.', nextViewMode, gameRootPanel)
+	var_0_0:active(gameRootPanel)
+	var_0_1:active(gameRootPanel)
+	var_0_2:active(gameRootPanel)
+	g_keyboard.bindKeyDown("Ctrl+W", function()
+		g_map.cleanTexts()
+		modules.game_textmessage.clearMessages()
+	end, gameRootPanel)
 end
 
 function terminate()
-    StatsBar.terminate()
+	hookedMenuOptions = {}
+	markThing = nil
 
-    hide()
-    if g_app.hasUpdater() then
-        disconnect(g_app, {
-            onUpdateFinished = load,
-        })
-    else
-        disconnect(g_app, {
-            onRun = load,
-        })
-    end
-    disconnect(g_app, {
-        onExit = save,
-    })
+	disconnect(g_game, {
+		onGameStart = onGameStart,
+		onGameEnd = onGameEnd,
+		onLoginAdvice = onLoginAdvice,
+		onCinematicView = onCinematicView,
+		onManageMazeTimer = onManageMazeTimer,
+		onManageEbbFlowTimer = onManageEbbFlowTimer,
+		onOpenUrl = onOpenUrl
+	})
+	disconnect(Creature, {
+		onHealthPercentChange = creatureHealthPercentChange
+	})
+	disconnect(gameMapPanel, {
+		onGeometryChange = updateSize
+	})
+	disconnect(gameMapPanel, {
+		onGeometryChange = updateSize,
+		onVisibleDimensionChange = updateSize
+	})
+	disconnect(LocalPlayer, {
+		onPositionChange = onPositionChange
+	})
+	logoutButton:destroy()
+	gameRootPanel:destroy()
+end
 
-    hookedMenuOptions = {}
+function onMouseRelease(arg_6_0, arg_6_1, arg_6_2)
+	if not var_0_3 then
+		var_0_3 = g_ui.createWidget("Item", rootWidget)
 
-    disconnect(g_game, {
-        onGameStart = onGameStart,
-        onGameEnd = onGameEnd,
-        onLoginAdvice = onLoginAdvice
-    })
+		var_0_3:setItemId(3031)
+		var_0_3:setImageSource("")
+		var_0_3:setVirtual(true)
+		var_0_3:setPhantom(true)
+		var_0_3:setFocusable(false)
+	end
 
-    for k, v in pairs(panelsList) do
-        disconnect(v.checkbox, {
-            onCheckChange = onSelectPanel
-        })
-    end
+	var_0_3:setPosition(g_window.getMousePosition())
+end
 
-    logoutButton:destroy()
-    gameRootPanel:destroy()
-    Keybind.delete("Movement", "Stop All Actions")
-    Keybind.delete("Misc", "Logout")
-    Keybind.delete("UI", "Clear All Texts")
+function onDisplayCountdown()
+	if not countdownPanel then
+		return
+	end
+
+	countdownPanel.prestigeCountdown:setImageSource("/images/game/ranked-queue/countdown", false)
+	countdownPanel:setVisible(true)
+	scheduleEvent(function()
+		countdownPanel:setVisible(false)
+		countdownPanel.prestigeCountdown:setImageSource("")
+	end, 6000)
 end
 
 function onGameStart()
-    show()
-    updateSidePanelButtons()
-    applyMobileMargins()
+	refreshViewMode()
+	show()
+	onCinematicView(false)
+
+	if not g_game.isOfficialTibia() then
+		g_game.enableFeature(GameForceFirstAutoWalkStep)
+	else
+		g_game.disableFeature(GameForceFirstAutoWalkStep)
+	end
+
+	interfaceSaved = false
+
+	ebbFlowPanel:hide()
+
+	if ebbFlowEvent then
+		removeEvent(ebbFlowEvent)
+
+		ebbFlowEvent = nil
+
+		setEbbPanelClosed(false)
+		g_effects.cancelFade(ebbFlowPanel)
+		g_game.updateAnnounceMargin()
+
+		ebbFlowPanel.timeLeftTimer.fontChanged = false
+	end
 end
 
 function onGameEnd()
-    hide()
+	g_game.disableFeature(GameExevoVisHur)
+	g_game.disableFeature(GameGroupInMessage)
+	hide()
+	modules.client_topmenu.getTopMenu():setImageColor("white")
+	onPlayerUnload()
+
+	interfaceSaved = true
+
+	removeEvent(mazeTimerEvent)
+	mazeEventPanel.timeLeftTimer:setText("00 : 00 . 00")
+	mazeEventPanel:hide()
+	onHideConfettiClash()
+	onHideLastSliceStanding()
+	onHideLastSliceStandingTimer()
+	cakeCatastropheHUD:hide()
+	countdownPanel:hide()
+	birthdayCurrencyPanel:hide()
+	musicChannel:stop()
 end
 
 function show()
-    connect(g_app, {
-        onClose = tryExit
-    })
-    modules.client_background.hide()
-    gameRootPanel:show()
-    gameRootPanel:focus()
-    gameMapPanel:followCreature(g_game.getLocalPlayer())
-
-    updateStretchShrink()
-    logoutButton:setTooltip(tr('Logout'))
-
-    if g_platform.isMobile() then
-        mobileConfig.mobileWidthJoystick = modules.game_joystick.getPanel():getWidth()
-        mobileConfig.mobileWidthShortcuts = modules.game_shortcuts.getPanel():getWidth()
-        mobileConfig.mobileHeightJoystick = modules.game_joystick.getPanel():getHeight()
-        mobileConfig.mobileHeightShortcuts = modules.game_shortcuts.getPanel():getHeight()
-    end
-
-    setupViewMode(0)
-    if g_platform.isMobile() or g_gameConfig.isExtendedViewUI() then
-        setupViewMode(1)
-        setupViewMode(2)
-    end
-
-    addEvent(function()
-        if not limitedZoom or g_game.isGM() then
-            gameMapPanel:setMaxZoomOut(513)
-            gameMapPanel:setLimitVisibleRange(false)
-        else
-            gameMapPanel:setMaxZoomOut(11)
-            gameMapPanel:setLimitVisibleRange(true)
-        end
-    end)
+	connect(g_app, {
+		onClose = tryExit
+	})
+	modules.client_login.hide()
+	gameRootPanel:show()
+	gameRootPanel:focus()
+	gameMapPanel:followCreature(g_game.getLocalPlayer())
+	updateStretchShrink()
+	logoutButton:setTooltip(tr("Logout"))
+	addEvent(function()
+		if not limitedZoom or g_game.isGM() then
+			gameMapPanel:setMaxZoomOut(513)
+			gameMapPanel:setLimitVisibleRange(false)
+		else
+			gameMapPanel:setMaxZoomOut(15)
+			gameMapPanel:setLimitVisibleRange(true)
+		end
+	end)
 end
 
 function hide()
-    setupViewMode(0)
+	disconnect(g_app, {
+		onClose = tryExit
+	})
+	logoutButton:setTooltip(tr("Exit"))
 
-    disconnect(g_app, {
-        onClose = tryExit
-    })
-    logoutButton:setTooltip(tr('Exit'))
+	if logoutWindow then
+		logoutWindow:destroy()
 
-    if logoutWindow then
-        logoutWindow:destroy()
-        logoutWindow = nil
-    end
-    if exitWindow then
-        exitWindow:destroy()
-        exitWindow = nil
-    end
-    if countWindow then
-        countWindow:destroy()
-        countWindow = nil
-    end
-    gameRootPanel:hide()
-    modules.client_background.show()
+		logoutWindow = nil
+	end
+
+	if exitWindow then
+		exitWindow:destroy()
+
+		exitWindow = nil
+	end
+
+	if countWindow then
+		countWindow.contentPanel:destroy()
+
+		countWindow = nil
+	end
+
+	gameRootPanel:hide()
+	gameMapPanel:setShader("")
+	modules.client_login.show()
 end
 
 function save()
-    local settings = {}
-    settings.splitterMarginBottom = bottomSplitter:getMarginBottom()
-    g_settings.setNode('game_interface', settings)
+	local var_14_0 = {
+		splitterMarginBottom = bottomSplitter:getMarginBottom()
+	}
+
+	g_settings.setNode("game_interface", var_14_0)
+	onPlayerUnload()
 end
 
 function load()
-    local settings = g_settings.getNode('game_interface')
-    if settings then
-        if settings.splitterMarginBottom then
-            bottomSplitter:setMarginBottom(settings.splitterMarginBottom)
-        end
-    end
+	local var_15_0 = g_settings.getNode("game_interface")
+
+	if var_15_0 and var_15_0.splitterMarginBottom then
+		bottomSplitter:setMarginBottom(var_15_0.splitterMarginBottom)
+	end
 end
 
-function onLoginAdvice(message)
-    displayInfoBox(tr('For Your Information'), message)
+function onLoginAdvice(arg_16_0)
+	displayInfoBox(tr("For Your Information"), arg_16_0)
 end
 
 function forceExit()
-    g_game.cancelLogin()
-    scheduleEvent(exit, 10)
-    return true
+	g_game.cancelLogin()
+	scheduleEvent(exit, 10)
+
+	return true
 end
 
 function tryExit()
-    if exitWindow then
-        return true
-    end
+	if exitWindow then
+		return true
+	end
 
-    local exitFunc = function()
-        g_game.safeLogout()
-        forceExit()
-    end
-    local logoutFunc = function()
-        g_game.safeLogout()
-        exitWindow:destroy()
-        exitWindow = nil
-    end
-    local cancelFunc = function()
-        exitWindow:destroy()
-        exitWindow = nil
-    end
+	local function var_18_0()
+		g_client.setInputLockWidget(nil)
+		scheduleEvent(onProcessExit, 10)
+	end
 
-    exitWindow = displayGeneralBox(tr('Exit'), tr(
-            'If you shut down the program, your character might stay in the game.\nClick on \'Logout\' to ensure that you character leaves the game properly.\nClick on \'Exit\' if you want to exit the program without logging out your character.'),
-        {
-            {
-                text = tr('Cancel'),
-                callback = cancelFunc
-            },
-            {
-                text = tr('Logout'),
-                callback = logoutFunc
-            },
-            {
-                text = tr('Force Exit'),
-                callback = exitFunc
-            },
-            anchor = AnchorHorizontalCenter
-        }, logoutFunc, cancelFunc)
+	local function var_18_1()
+		g_client.setInputLockWidget(nil)
+		g_game.safeLogout()
+		exitWindow:destroy()
 
-    return true
+		exitWindow = nil
+	end
+
+	local function var_18_2()
+		g_client.setInputLockWidget(nil)
+		exitWindow:destroy()
+
+		exitWindow = nil
+	end
+
+	exitWindow = displayGeneralBox(tr("Exit"), tr("If you shut down the program, your character might stay in the game.\nClick on 'Logout' to ensure that you character leaves the game properly.\nClick on 'Exit' if you want to exit the program without logging out your character."), {
+		{
+			text = tr("Exit"),
+			callback = var_18_0
+		},
+		{
+			text = tr("Logout"),
+			callback = var_18_1
+		},
+		{
+			text = tr("Cancel"),
+			callback = var_18_2
+		}
+	}, var_18_1, var_18_2)
+
+	g_client.setInputLockWidget(exitWindow)
+	g_keyboard.bindKeyPress("E", var_18_0, exitWindow)
+	g_keyboard.bindKeyPress("C", var_18_2, exitWindow)
+	g_keyboard.bindKeyPress("L", var_18_1, exitWindow)
+
+	return true
 end
 
-function tryLogout(prompt)
-    if type(prompt) ~= 'boolean' then
-        prompt = true
-    end
-    if not g_game.isOnline() then
-        exit()
-        return
-    end
+function onProcessExit()
+	if g_game.isOnline() then
+		g_game.invokeOnLogout()
+	end
 
-    if logoutWindow then
-        return
-    end
+	g_game.doThing(false)
+	g_game.invokeOnGameEnd()
+	g_game.doThing(true)
+	exit()
+end
 
-    local msg, yesCallback
-    if not g_game.isConnectionOk() then
-        msg =
-        'Your connection is failing, if you logout now your character will be still online, do you want to force logout?'
+function tryLogout(arg_23_0)
+	local var_23_0 = m_interface.getCleanBackground()
 
-        yesCallback = function()
-            g_game.forceLogout()
-            if logoutWindow then
-                logoutWindow:destroy()
-                logoutWindow = nil
-            end
-        end
-    else
-        msg = 'Are you sure you want to logout?'
+	if var_23_0:isVisible() and var_23_0:getOpacity() > 0 then
+		return
+	end
 
-        yesCallback = function()
-            g_game.safeLogout()
-            if logoutWindow then
-                logoutWindow:destroy()
-                logoutWindow = nil
-            end
-        end
-    end
+	if type(arg_23_0) ~= "boolean" then
+		arg_23_0 = true
+	end
 
-    local noCallback = function()
-        logoutWindow:destroy()
-        logoutWindow = nil
-    end
+	if logoutWindow then
+		return
+	end
 
-    if prompt then
-        logoutWindow = displayGeneralBox(tr('Logout'), tr(msg), {
-            {
-                text = tr('No'),
-                callback = noCallback
-            },
-            {
-                text = tr('Yes'),
-                callback = yesCallback
-            },
-            anchor = AnchorHorizontalCenter
-        }, yesCallback, noCallback)
-    else
-        yesCallback()
-    end
+	local var_23_1
+	local var_23_2
+
+	if not g_game.isConnectionOk() then
+		var_23_1 = "Your connection is failing, if you logout now your character will be still online, do you want to force logout?"
+
+		function var_23_2()
+			g_game.forceLogout()
+
+			if logoutWindow then
+				logoutWindow:destroy()
+
+				logoutWindow = nil
+			end
+		end
+	else
+		var_23_1 = "Are you sure you want to leave RubinOT?"
+
+		function var_23_2()
+			g_game.safeLogout()
+
+			if logoutWindow then
+				logoutWindow:destroy()
+
+				logoutWindow = nil
+			end
+		end
+	end
+
+	local function var_23_3()
+		logoutWindow:destroy()
+
+		logoutWindow = nil
+	end
+
+	if arg_23_0 then
+		logoutWindow = displayGeneralBox(tr("Warning"), tr(var_23_1), {
+			{
+				text = tr("Yes"),
+				callback = var_23_2
+			},
+			{
+				text = tr("No"),
+				callback = var_23_3
+			}
+		}, var_23_2, var_23_3)
+
+		g_keyboard.bindKeyPress("Y", var_23_2, logoutWindow)
+		g_keyboard.bindKeyPress("N", var_23_3, logoutWindow)
+	else
+		var_23_2()
+	end
 end
 
 function updateStretchShrink()
-    if modules.client_options.getOption('dontStretchShrink') and not alternativeView then
-        gameMapPanel:setVisibleDimension({
-            width = 15,
-            height = 11
-        })
-
-        -- Set gameMapPanel size to height = 11 * 32 + 2
-        bottomSplitter:setMarginBottom(bottomSplitter:getMarginBottom() + (gameMapPanel:getHeight() - 32 * 11) - 10)
-    end
-    -- Update action bar layout when window geometry changes
-    if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-        addEvent(function()
-            modules.game_actionbar.updateVisibleWidgetsExternal()
-        end)
-    end
+	if m_settings.getOption("dontStretchShrink") and not alternativeView then
+		gameMapPanel:setVisibleDimension({
+			width = 15,
+			height = 11
+		})
+		bottomSplitter:setMarginBottom(bottomSplitter:getMarginBottom() + (gameMapPanel:getHeight() - 352) - 10)
+	end
 end
 
-function onMouseGrabberRelease(self, mousePosition, mouseButton)
-    if selectedThing == nil then
-        return false
-    end
-    if mouseButton == MouseLeftButton then
-        local clickedWidget = gameRootPanel:recursiveGetChildByPos(mousePosition, false)
-        if clickedWidget then
-            if selectedType == 'use' then
-                onUseWith(clickedWidget, mousePosition)
-            elseif selectedType == 'trade' then
-                onTradeWith(clickedWidget, mousePosition)
-            end
-        end
-    end
+function configureWidgetOnPanel(arg_28_0, arg_28_1)
+	local var_28_0 = 0
 
-    selectedThing = nil
-    -- Restore cursor
-    if modules.client_options and modules.client_options.getOption('nativeCursor') then
-        g_window.restoreMouseCursor()
-    else
-        g_mouse.popCursor('target')
-    end
-    self:ungrabMouse()
-    return true
+	for iter_28_0, iter_28_1 in pairs(arg_28_1:getChildren()) do
+		if iter_28_1:isVisible() and arg_28_0:getId() ~= iter_28_1:getId() then
+			var_28_0 = iter_28_1:getHeight() + var_28_0
+		end
+	end
+
+	local var_28_1 = arg_28_1:getHeight() - var_28_0
+
+	if var_28_1 - arg_28_0:getHeight() >= 0 then
+		arg_28_0:setParent(arg_28_1)
+
+		function arg_28_0.onClose()
+			local var_29_0 = arg_28_0:getParent()
+
+			if var_29_0 then
+				var_29_0:removeChild(arg_28_0)
+			end
+		end
+
+		return true
+	end
+
+	local var_28_2 = arg_28_0:getMinimumHeight()
+
+	if arg_28_0:getId():find("BattleWindow") then
+		var_28_2 = 104
+	elseif arg_28_0:getId():find("minimapWindow") then
+		var_28_2 = 200
+	end
+
+	if var_28_1 - var_28_2 >= 0 then
+		arg_28_0:setParent(arg_28_1)
+
+		function arg_28_0.onClose()
+			local var_30_0 = arg_28_0:getParent()
+
+			if var_30_0 then
+				var_30_0:removeChild(arg_28_0)
+			end
+		end
+
+		return true
+	end
+
+	return false
 end
 
-function onUseWith(clickedWidget, mousePosition)
-    if clickedWidget:getClassName() == 'UIGameMap' then
-        local tile = clickedWidget:getTile(mousePosition)
-        if tile then
-            if selectedThing:isFluidContainer() or selectedThing:isMultiUse() then
-                g_game.useWith(selectedThing, tile:getTopMultiUseThing())
-            else
-                g_game.useWith(selectedThing, tile:getTopUseThing())
-            end
-        end
-    elseif clickedWidget:getClassName() == 'UIItem' and not clickedWidget:isVirtual() then
-        g_game.useWith(selectedThing, clickedWidget:getItem())
-    elseif clickedWidget:getClassName() == 'UICreatureButton' then
-        local creature = clickedWidget:getCreature()
-        if creature then
-            g_game.useWith(selectedThing, creature)
-        end
-    end
+function recalculateWidgetOnPanel(arg_31_0, arg_31_1)
+	local var_31_0 = 0
+	local var_31_1 = {}
+	local var_31_2 = {
+		"skillWindow",
+		"analyserMiniWindow"
+	}
+
+	for iter_31_0, iter_31_1 in pairs(arg_31_1:getChildren()) do
+		if iter_31_1:isVisible() and arg_31_0:getId() ~= iter_31_1:getId() then
+			var_31_0 = iter_31_1:getHeight() + var_31_0
+
+			if iter_31_1:getId():find("container") or table.find(var_31_2, iter_31_1:getId()) then
+				var_31_1[#var_31_1 + 1] = iter_31_1
+			end
+		end
+	end
+
+	local var_31_3 = #var_31_1
+
+	if var_31_3 == 0 then
+		return false
+	end
+
+	local var_31_4 = arg_31_1:getHeight() - var_31_0
+	local var_31_5 = {}
+	local var_31_6 = 0
+
+	for iter_31_2, iter_31_3 in pairs(var_31_1) do
+		local var_31_7 = iter_31_3:getHeight()
+
+		if var_31_7 + var_31_4 >= arg_31_0:getHeight() then
+			iter_31_3:close()
+			arg_31_0:setParent(arg_31_1)
+
+			function arg_31_0.onClose()
+				local var_32_0 = arg_31_0:getParent()
+
+				if var_32_0 then
+					var_32_0:removeChild(arg_31_0)
+				end
+			end
+
+			return true
+		end
+
+		if var_31_3 > 1 then
+			var_31_5[#var_31_5 + 1] = iter_31_3
+			var_31_6 = var_31_6 + var_31_7
+		end
+
+		if var_31_6 + var_31_4 >= arg_31_0:getHeight() then
+			break
+		end
+	end
+
+	if var_31_6 > 0 then
+		for iter_31_4, iter_31_5 in pairs(var_31_5) do
+			iter_31_5:close()
+		end
+
+		arg_31_0:setParent(arg_31_1)
+
+		function arg_31_0.onClose()
+			local var_33_0 = arg_31_0:getParent()
+
+			if var_33_0 then
+				var_33_0:removeChild(arg_31_0)
+			end
+		end
+
+		return true
+	end
+
+	return false
 end
 
-function onTradeWith(clickedWidget, mousePosition)
-    if clickedWidget:getClassName() == 'UIGameMap' then
-        local tile = clickedWidget:getTile(mousePosition)
-        if tile then
-            g_game.requestTrade(selectedThing, tile:getTopCreature())
-        end
-    elseif clickedWidget:getClassName() == 'UICreatureButton' then
-        local creature = clickedWidget:getCreature()
-        if creature then
-            g_game.requestTrade(selectedThing, creature)
-        end
-    end
+function addToPanels(arg_34_0)
+	local var_34_0 = getRightPanel()
+	local var_34_1 = getLeftPanel()
+
+	function arg_34_0.onRemoveFromContainer(arg_35_0)
+		if var_34_1:isOn() then
+			if arg_35_0:getParent():getId() == "gameRightPanel" then
+				if var_34_1:getEmptySpaceHeight() - arg_35_0:getHeight() >= 0 then
+					arg_35_0:setParent(var_34_1)
+				end
+			elseif arg_35_0:getParent():getId() == "gameLeftPanel" and var_34_0:getEmptySpaceHeight() - arg_35_0:getHeight() >= 0 then
+				arg_35_0:setParent(var_34_0)
+			end
+		end
+	end
+
+	local var_34_2 = arg_34_0:getId()
+
+	if string.find(var_34_2, "widget") then
+		arg_34_0:setHeight(arg_34_0:getMinimumHeight())
+	end
+
+	local var_34_3 = gameRightPanels:getChildCount()
+	local var_34_4 = {}
+
+	for iter_34_0 = var_34_3, 1, -1 do
+		local var_34_5 = gameRightPanels:getChildByIndex(iter_34_0)
+
+		var_34_4[#var_34_4 + 1] = var_34_5
+	end
+
+	local var_34_6 = gameLeftPanels:getChildCount()
+
+	for iter_34_1 = 1, var_34_6 do
+		local var_34_7 = gameLeftPanels:getChildByIndex(iter_34_1)
+
+		var_34_4[#var_34_4 + 1] = var_34_7
+	end
+
+	for iter_34_2, iter_34_3 in ipairs(var_34_4) do
+		if configureWidgetOnPanel(arg_34_0, iter_34_3) then
+			return true
+		end
+	end
+
+	local var_34_8 = {
+		"tradeWindow"
+	}
+
+	if table.find(var_34_8, arg_34_0:getId()) then
+		arg_34_0:setHeight(arg_34_0:getMinimumHeight())
+
+		for iter_34_4, iter_34_5 in ipairs(var_34_4) do
+			if recalculateWidgetOnPanel(arg_34_0, iter_34_5) then
+				return true
+			end
+		end
+	end
+
+	arg_34_0:close()
+	modules.game_textmessage.displayFailureMessage(tr("There is no available space."))
+
+	return false
 end
 
--- moedas sao 'multiuse' no appearances do 15.25 (o Canary exige use-with nelas), mas o
--- use so converte a propria pilha (change_gold.lua do servidor ignora o alvo) — entrar
--- em modo mira nao faz sentido: usa direto na pilha, sem crosshair
-local coinIds = { [3031] = true, [3035] = true, [3043] = true }
-local function isCoin(thing)
-    return thing and thing:isItem() and coinIds[thing:getId()] == true
+function addToPanelsWithPriority(arg_36_0, arg_36_1)
+	arg_36_1 = arg_36_1 or false
+
+	local var_36_0 = {
+		"inventoryWindow",
+		"mainButtons",
+		"tradeWindow"
+	}
+
+	local function var_36_1(arg_37_0)
+		local var_37_0 = arg_37_0:getId() or ""
+
+		for iter_37_0, iter_37_1 in pairs(var_36_0) do
+			if string.find(var_37_0, iter_37_1) then
+				return true
+			end
+		end
+
+		return false
+	end
+
+	local var_36_2 = var_36_1(arg_36_0) or arg_36_1
+	local var_36_3 = getRightPanel()
+	local var_36_4 = getLeftPanel()
+
+	function arg_36_0.onRemoveFromContainer(arg_38_0)
+		if var_36_4:isOn() then
+			if arg_38_0:getParent():getId() == "gameRightPanel" then
+				if var_36_4:getEmptySpaceHeight() - arg_38_0:getHeight() >= 0 then
+					arg_38_0:setParent(var_36_4)
+				end
+			elseif arg_38_0:getParent():getId() == "gameLeftPanel" and var_36_3:getEmptySpaceHeight() - arg_38_0:getHeight() >= 0 then
+				arg_38_0:setParent(var_36_3)
+			end
+		end
+	end
+
+	local var_36_5 = arg_36_0:getId()
+
+	if string.find(var_36_5, "widget") then
+		arg_36_0:setHeight(arg_36_0:getMinimumHeight())
+	end
+
+	local var_36_6 = gameRightPanels:getChildCount()
+	local var_36_7 = {}
+
+	for iter_36_0 = var_36_6, 1, -1 do
+		local var_36_8 = gameRightPanels:getChildByIndex(iter_36_0)
+
+		var_36_7[#var_36_7 + 1] = {
+			side = "right",
+			panel = var_36_8,
+			name = "right panel " .. var_36_6 - iter_36_0 + 1,
+			index = iter_36_0
+		}
+	end
+
+	local var_36_9 = gameLeftPanels:getChildCount()
+
+	for iter_36_1 = 1, var_36_9 do
+		local var_36_10 = gameLeftPanels:getChildByIndex(iter_36_1)
+
+		var_36_7[#var_36_7 + 1] = {
+			side = "left",
+			panel = var_36_10,
+			name = "left panel " .. iter_36_1,
+			index = iter_36_1
+		}
+	end
+
+	local function var_36_11(arg_39_0, arg_39_1)
+		local var_39_0 = arg_39_0:getEmptySpaceHeight() or 0
+
+		if arg_39_1 <= var_39_0 then
+			return true
+		end
+
+		local var_39_1 = arg_39_1 - var_39_0
+		local var_39_2 = arg_39_0:getChildren()
+		local var_39_3 = {}
+		local var_39_4 = {}
+
+		for iter_39_0 = #var_39_2, 1, -1 do
+			local var_39_5 = var_39_2[iter_39_0]
+
+			if not var_36_1(var_39_5) then
+				local var_39_6 = var_39_5:getHeight()
+
+				table.insert(var_39_4, var_39_5)
+				table.insert(var_39_3, var_39_5:getId() or "unknown")
+
+				var_39_1 = var_39_1 - var_39_6
+
+				if var_39_1 <= 0 then
+					break
+				end
+			end
+		end
+
+		for iter_39_1, iter_39_2 in ipairs(var_39_4) do
+			iter_39_2:close()
+		end
+
+		if arg_39_1 <= (arg_39_0:getEmptySpaceHeight() or 0) then
+			return true
+		else
+			return false
+		end
+	end
+
+	for iter_36_2, iter_36_3 in ipairs(var_36_7) do
+		local var_36_12 = iter_36_3.panel
+
+		if var_36_2 then
+			local var_36_13 = var_36_12:getEmptySpaceHeight() or 0
+			local var_36_14 = arg_36_0:getHeight()
+
+			if var_36_13 < var_36_14 then
+				if var_36_11(var_36_12, var_36_14) then
+					if configureWidgetOnPanel(arg_36_0, var_36_12) then
+						return true
+					else
+						if type(arg_36_0.moveTo) == "function" then
+							arg_36_0:moveTo(var_36_12)
+						end
+
+						return true
+					end
+				end
+			elseif configureWidgetOnPanel(arg_36_0, var_36_12) then
+				return true
+			end
+		elseif configureWidgetOnPanel(arg_36_0, var_36_12) then
+			return true
+		end
+	end
+
+	local var_36_15 = {
+		"tradeWindow"
+	}
+
+	if table.find(var_36_15, arg_36_0:getId()) then
+		arg_36_0:setHeight(arg_36_0:getMinimumHeight())
+
+		for iter_36_4, iter_36_5 in ipairs(var_36_7) do
+			if recalculateWidgetOnPanel(arg_36_0, iter_36_5.panel) then
+				return true
+			end
+		end
+	end
+
+	if var_36_2 then
+		if #var_36_7 > 0 and type(arg_36_0.moveTo) == "function" then
+			local var_36_16 = var_36_7[1].panel
+
+			arg_36_0:moveTo(var_36_16)
+
+			return true
+		end
+	else
+		arg_36_0:close()
+		modules.game_textmessage.displayFailureMessage(tr("There is no available space."))
+	end
+
+	return false
 end
 
-function startUseWith(thing)
-    if not thing then
-        return
-    end
-    if isCoin(thing) then
-        g_game.useWith(thing, thing)
-        return
-    end
-    if g_ui.isMouseGrabbed() then
-        if selectedThing then
-            selectedThing = thing
-            selectedType = 'use'
-        end
-        return
-    end
-    selectedType = 'use'
-    selectedThing = thing
-    mouseGrabberWidget:grabMouse()
-    -- Use native cursor when enabled, otherwise use custom cursor
-    if modules.client_options and modules.client_options.getOption('nativeCursor') then
-        g_window.setSystemCursor('cross')
-    else
-        g_mouse.pushCursor('target')
-    end
+function removePanel(arg_40_0)
+	if arg_40_0 ~= "left" and arg_40_0 ~= "right" then
+		return
+	end
+
+	if arg_40_0 == "left" then
+		setLeftHorizontalWidth()
+	else
+		setRightHorizontalWidth()
+	end
+
+	local var_40_0 = arg_40_0 == "left" and gameLeftPanels or gameRightPanels
+	local var_40_1 = arg_40_0 == "left" and gameRightPanels or gameLeftPanels
+	local var_40_2
+	local var_40_3
+
+	if arg_40_0 == "left" then
+		if var_40_0:getChildCount() == 0 then
+			return
+		end
+
+		var_40_2 = var_40_0:getChildByIndex(-1)
+
+		if var_40_0:getChildCount() >= 2 then
+			var_40_3 = var_40_0:getChildByIndex(-2)
+		elseif var_40_1:getChildCount() > 0 then
+			var_40_3 = var_40_1:getChildByIndex(1)
+		end
+	else
+		if var_40_0:getChildCount() <= 1 then
+			return
+		end
+
+		var_40_2 = var_40_0:getChildByIndex(1)
+		var_40_3 = var_40_0:getChildByIndex(2)
+	end
+
+	local var_40_4 = {}
+	local var_40_5 = {
+		"inventoryWindow",
+		"mainButtons"
+	}
+
+	local function var_40_6(arg_41_0)
+		local var_41_0 = arg_41_0:getId() or ""
+
+		for iter_41_0, iter_41_1 in pairs(var_40_5) do
+			if string.find(var_41_0, iter_41_1) then
+				return true
+			end
+		end
+
+		return false
+	end
+
+	for iter_40_0, iter_40_1 in pairs(var_40_2:getChildren()) do
+		table.insert(var_40_4, iter_40_1)
+	end
+
+	local var_40_7 = {}
+	local var_40_8 = {}
+
+	for iter_40_2, iter_40_3 in pairs(var_40_4) do
+		if var_40_6(iter_40_3) then
+			table.insert(var_40_7, iter_40_3)
+		else
+			table.insert(var_40_8, iter_40_3)
+		end
+	end
+
+	if var_40_3 then
+		var_40_2:moveTo(var_40_3)
+	end
+
+	var_40_0:removeChild(var_40_2)
+
+	for iter_40_4, iter_40_5 in pairs(var_40_7) do
+		addToPanelsWithPriority(iter_40_5, true)
+	end
+
+	for iter_40_6, iter_40_7 in pairs(var_40_8) do
+		addToPanelsWithPriority(iter_40_7, false)
+	end
+
+	if arg_40_0 == "left" then
+		setLeftHorizontalWidth()
+		g_settings.set("leftPanels", gameLeftPanels:getChildCount())
+	else
+		setRightHorizontalWidth()
+		g_settings.set("rightPanels", gameRightPanels:getChildCount())
+	end
+
+	scheduleEvent(function()
+		modules.game_actionbar.updateVisibleWidgets()
+	end, 10)
 end
 
-function startTradeWith(thing)
-    if not thing then
-        return
-    end
-    if g_ui.isMouseGrabbed() then
-        if selectedThing then
-            selectedThing = thing
-            selectedType = 'trade'
-        end
-        return
-    end
-    selectedType = 'trade'
-    selectedThing = thing
-    mouseGrabberWidget:grabMouse()
-    -- Use native cursor when enabled, otherwise use custom cursor
-    if modules.client_options and modules.client_options.getOption('nativeCursor') then
-        g_window.setSystemCursor('cross')
-    else
-        g_mouse.pushCursor('target')
-    end
+function onMouseGrabberRelease(arg_43_0, arg_43_1, arg_43_2)
+	if arg_43_2 == MouseTouch then
+		return
+	end
+
+	if selectedThing == nil then
+		return false
+	end
+
+	if arg_43_2 == MouseLeftButton then
+		local var_43_0 = gameRootPanel:recursiveGetChildByPos(arg_43_1, false)
+
+		if var_43_0 then
+			if selectedType == "use" then
+				onUseWith(var_43_0, arg_43_1)
+			elseif selectedType == "trade" then
+				onTradeWith(var_43_0, arg_43_1)
+			end
+		end
+	end
+
+	selectedThing = nil
+
+	g_mouse.updateGrabber(arg_43_0, "target")
+	g_mouse.popCursor("target")
+	arg_43_0:ungrabMouse()
+	gameMapPanel:blockNextMouseRelease(true)
+
+	return true
 end
 
-function isMenuHookCategoryEmpty(category)
-    if category then
-        for _, opt in pairs(category) do
-            if opt then
-                return false
-            end
-        end
-    end
-    return true
+function onUseWith(arg_44_0, arg_44_1)
+	if arg_44_0 and arg_44_0:getId() == "ebbFlowTimer" then
+		arg_44_0 = m_interface.getMapPanel()
+	end
+
+	if arg_44_0:getClassName() == "UIGameMap" then
+		local var_44_0 = arg_44_0:getTile(arg_44_1)
+
+		if var_44_0 then
+			if selectedThing:isFluidContainer() or selectedThing:isMultiUse() then
+				if selectedThing:getId() == 3180 or selectedThing:getId() == 3156 then
+					g_game.useWith(selectedThing, var_44_0:getTopUseThing(), selectedSubtype)
+				else
+					local var_44_1 = var_44_0:getTopMultiUseThingEx(arg_44_0:getPositionOffset(arg_44_1))
+
+					if var_44_0:getCollisionCreatureId() > 0 then
+						var_44_1 = g_map.getCreatureById(var_44_0:getCollisionCreatureId())
+					end
+
+					g_game.useWith(selectedThing, var_44_1, selectedSubtype)
+				end
+			else
+				g_game.useWith(selectedThing, var_44_0:getTopUseThing(), selectedSubtype)
+			end
+		end
+	elseif arg_44_0:getClassName() == "UIItem" and not arg_44_0:isVirtual() then
+		g_game.useWith(selectedThing, arg_44_0:getItem(), selectedSubtype)
+	elseif arg_44_0:getClassName() == "UICreatureButton" or arg_44_0:getClassName() == "UIRealCreatureButton" then
+		local var_44_2 = arg_44_0:getCreature()
+
+		if var_44_2 then
+			g_game.useWith(selectedThing, var_44_2, selectedSubtype)
+		end
+	end
 end
 
-function addMenuHook(category, name, callback, condition, shortcut)
-    if not hookedMenuOptions[category] then
-        hookedMenuOptions[category] = {}
-    end
-    hookedMenuOptions[category][name] = {
-        callback = callback,
-        condition = condition,
-        shortcut = shortcut
-    }
+function onTradeWith(arg_45_0, arg_45_1)
+	if arg_45_0:getClassName() == "UIGameMap" then
+		local var_45_0 = arg_45_0:getTile(arg_45_1)
+
+		if var_45_0 then
+			g_game.requestTrade(selectedThing, var_45_0:getTopCreatureEx(arg_45_0:getPositionOffset(arg_45_1)))
+		end
+	elseif arg_45_0:getClassName() == "UICreatureButton" then
+		local var_45_1 = arg_45_0:getCreature()
+
+		if var_45_1 then
+			g_game.requestTrade(selectedThing, var_45_1)
+		end
+	end
 end
 
-function removeMenuHook(category, name)
-    if not name then
-        hookedMenuOptions[category] = {}
-    else
-        hookedMenuOptions[category][name] = nil
-    end
+function startUseWith(arg_46_0, arg_46_1)
+	gameMapPanel:blockNextMouseRelease()
+
+	if not arg_46_0 then
+		return
+	end
+
+	if g_ui.isMouseGrabbed() then
+		if selectedThing then
+			selectedThing = arg_46_0
+			selectedType = "use"
+		end
+
+		return
+	end
+
+	selectedType = "use"
+	selectedThing = arg_46_0
+	selectedSubtype = arg_46_1 or 0
+
+	g_mouse.updateGrabber(mouseGrabberWidget, "target")
+	mouseGrabberWidget:grabMouse()
+	g_mouse.pushCursor("target")
 end
 
-function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-    if not g_game.isOnline() then
-        return
-    end
+function startTradeWith(arg_47_0)
+	if not arg_47_0 then
+		return
+	end
 
-    local menu = g_ui.createWidget('PopupMenu')
-    menu:setGameMenu(true)
+	if g_ui.isMouseGrabbed() then
+		if selectedThing then
+			selectedThing = arg_47_0
+			selectedType = "trade"
+		end
 
-    local classic = modules.client_options.getOption('classicControl')
-    local smartLeftClick = modules.client_options.getOption('smartLeftClick')
-    local mobile = g_platform.isMobile()
-    local shortcut = nil
+		return
+	end
 
-    if not classic and not mobile and not smartLeftClick then
-        shortcut = '(Shift)'
-    else
-        shortcut = nil
-    end
-    if lookThing then
-        menu:addOption(tr('Look'), function()
-            g_game.look(lookThing)
-        end, shortcut)
-        local clientVersion = g_game.getClientVersion()
-        local canInspect = lookThing:isItem() and not lookThing:isNotMoveable() and lookThing:isPickupable()
-        if clientVersion >= 1281 and modules.game_inspect and (lookThing:isCreature() or canInspect) then
-            menu:addOption(tr('Inspect'), function()
-                if lookThing:isCreature() then
-                    g_game.inspectCharacter(lookThing:getId(), InspectCreaturesTypes.INSPECT_CREATURE)
-                elseif canInspect then
-                    local pos = lookThing:getPosition()
-                    if pos and pos:isValid() then
-                        g_game.inspectionNormalObject(pos)
-                    else
-                        g_game.inspectionObject(InspectObjectTypes.INSPECT_CYCLOPEDIA, lookThing:getId())
-                    end
-                end
-            end, shortcut)
-        end
-        if clientVersion >= 1310 and canInspect and modules.game_cyclopedia and lookThing:getCyclopediaType() > 0 then
-            menu:addOption(tr('Cyclopedia'), function()
-                modules.game_cyclopedia.Cyclopedia.openItem(lookThing:getId())
-            end, shortcut)
-        end
-        if clientVersion >= 1511 and modules.game_proficiency and lookThing:getProficiencyId() > 0 then
-            menu:addOption(tr("Weapon Proficiency"), function()
-                modules.game_proficiency.requestOpenWindow(lookThing)
-            end, shortcut)
-        end
-    end
+	selectedType = "trade"
+	selectedThing = arg_47_0
 
-    if not classic and not mobile then
-        shortcut = '(Ctrl)'
-    else
-        shortcut = nil
-    end
-    if useThing then
-        if useThing:isContainer() then
-            if useThing:getParentContainer() then
-                menu:addOption(tr('Open'), function()
-                    g_game.open(useThing, useThing:getParentContainer())
-                end, shortcut)
-                menu:addOption(tr('Open in new window'), function()
-                    g_game.open(useThing)
-                end)
-            else
-                menu:addOption(tr('Open'), function()
-                    g_game.open(useThing)
-                end, shortcut)
-            end
-        else
-            if useThing:isMultiUse() then
-                -- moeda converte direto (sem mira) — o rotulo "com ..." mentiria
-                menu:addOption(tr(isCoin(useThing) and 'Use' or 'Use with ...'), function()
-                    startUseWith(useThing)
-                end, shortcut)
-            else
-                menu:addOption(tr('Use'), function()
-                    g_game.use(useThing)
-                end, shortcut)
-            end
-        end
-
-        if useThing:isRotateable() then
-            menu:addOption(tr('Rotate'), function()
-                g_game.rotate(useThing)
-            end)
-        end
-
-        local onWrapItem = function()
-            g_game.wrap(useThing)
-        end
-        if useThing:isWrapable() then
-            menu:addOption(tr('Wrap'), onWrapItem)
-        end
-        if useThing:isUnwrapable() then
-            menu:addOption(tr('Unwrap'), onWrapItem)
-        end
-
-        if g_game.getFeature(GameBrowseField) and useThing and useThing:getPosition() and useThing:getPosition().x ~= 0xffff then
-            menu:addOption(tr('Browse Field'), function()
-                g_game.browseField(useThing:getPosition())
-            end)
-        end
-        if useThing:isLyingCorpse() and g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot and useThing:getPosition().x ~= 0xffff then
-            menu.addOption(menu, tr("Loot corpse"), function()
-                g_game.sendQuickLoot(1, useThing)
-            end)
-        end
-    end
-
-    if lookThing and not lookThing:isCreature() and not lookThing:isNotMoveable() and lookThing:isPickupable() then
-        menu:addSeparator()
-        menu:addOption(tr('Trade with ...'), function()
-            startTradeWith(lookThing)
-        end)
-    end
-
-    if lookThing then
-        local parentContainer = lookThing:getParentContainer()
-        if parentContainer and parentContainer:hasParent() then
-            menu:addOption(tr('Move up'), function()
-                g_game.moveToParentContainer(lookThing, lookThing:getCount())
-            end)
-        end
-    end
-
-    if creatureThing then
-        local localPlayer = g_game.getLocalPlayer()
-        menu:addSeparator()
-
-        if creatureThing:isLocalPlayer() then
-            menu:addOption(tr(g_game.getClientVersion() >= 1000 and "Customise Character" or "Set Outfit"), function()
-                g_game.requestOutfit()
-            end)
-
-            if g_game.getFeature(GamePrey) then
-                menu:addOption(tr('Prey Dialog'), function()
-                    modules.game_prey.show()
-                end)
-            end
-
-            if g_game.getFeature(GamePlayerMounts) then
-                if not localPlayer:isMounted() then
-                    menu:addOption(tr('Mount'), function()
-                        localPlayer:mount()
-                    end)
-                else
-                    menu:addOption(tr('Dismount'), function()
-                        localPlayer:dismount()
-                    end)
-                end
-            end
-
-            if creatureThing:isPartyMember() then
-                if creatureThing:isPartyLeader() then
-                    if creatureThing:isPartySharedExperienceActive() then
-                        menu:addOption(tr('Disable Shared Experience'), function()
-                            g_game.partyShareExperience(false)
-                        end)
-                    else
-                        menu:addOption(tr('Enable Shared Experience'), function()
-                            g_game.partyShareExperience(true)
-                        end)
-                    end
-                end
-                menu:addOption(tr('Leave Party'), function()
-                    g_game.partyLeave()
-                end)
-            end
-        else
-            local localPosition = localPlayer:getPosition()
-            if not classic and not mobile then
-                shortcut = '(Alt)'
-            else
-                shortcut = nil
-            end
-            if creatureThing:getPosition().z == localPosition.z then
-                if creatureThing:isNpc() then
-                    menu:addOption(tr('Talk'), function()
-                        g_game.talk("hi")
-                    end)
-                end
-
-                if g_game.getAttackingCreature() ~= creatureThing then
-                    menu:addOption(tr('Attack'), function()
-                        g_game.attack(creatureThing)
-                    end, shortcut)
-                else
-                    menu:addOption(tr('Stop Attack'), function()
-                        g_game.cancelAttack()
-                    end, shortcut)
-                end
-
-                if g_game.getFollowingCreature() ~= creatureThing then
-                    menu:addOption(tr('Follow'), function()
-                        g_game.follow(creatureThing)
-                    end)
-                else
-                    menu:addOption(tr('Stop Follow'), function()
-                        g_game.cancelFollow()
-                    end)
-                end
-            end
-
-            if creatureThing:isPlayer() then
-                menu:addSeparator()
-                local creatureName = creatureThing:getName()
-                menu:addOption(tr('Message to %s', creatureName), function()
-                    g_game.openPrivateChannel(creatureName)
-                end)
-                if modules.game_console.getOwnPrivateTab() then
-                    menu:addOption(tr('Invite to private chat'), function()
-                        g_game.inviteToOwnChannel(creatureName)
-                    end)
-                    menu:addOption(tr('Exclude from private chat'), function()
-                        g_game.excludeFromOwnChannel(creatureName)
-                    end) -- [TODO] must be removed after message's popup labels been implemented
-                end
-                if not localPlayer:hasVip(creatureName) then
-                    menu:addOption(tr('Add to VIP list'), function()
-                        g_game.addVip(creatureName)
-                    end)
-                end
-
-                if modules.game_console.isIgnored(creatureName) then
-                    menu:addOption(tr('Unignore') .. ' ' .. creatureName, function()
-                        modules.game_console.removeIgnoredPlayer(creatureName)
-                    end)
-                else
-                    menu:addOption(tr('Ignore') .. ' ' .. creatureName, function()
-                        modules.game_console.addIgnoredPlayer(creatureName)
-                    end)
-                end
-
-                local localPlayerShield = localPlayer:getShield()
-                local creatureShield = creatureThing:getShield()
-
-                if localPlayerShield == ShieldNone or localPlayerShield == ShieldWhiteBlue then
-                    if creatureShield == ShieldWhiteYellow then
-                        menu:addOption(tr('Join %s\'s Party', creatureThing:getName()), function()
-                            g_game.partyJoin(creatureThing:getId())
-                        end)
-                    else
-                        menu:addOption(tr('Invite to Party'), function()
-                            g_game.partyInvite(creatureThing:getId())
-                        end)
-                    end
-                elseif localPlayerShield == ShieldWhiteYellow then
-                    if creatureShield == ShieldWhiteBlue then
-                        menu:addOption(tr('Revoke %s\'s Invitation', creatureThing:getName()), function()
-                            g_game.partyRevokeInvitation(creatureThing:getId())
-                        end)
-                    end
-                elseif localPlayerShield == ShieldYellow or localPlayerShield == ShieldYellowSharedExp or
-                    localPlayerShield == ShieldYellowNoSharedExpBlink or localPlayerShield == ShieldYellowNoSharedExp then
-                    if creatureShield == ShieldWhiteBlue then
-                        menu:addOption(tr('Revoke %s\'s Invitation', creatureThing:getName()), function()
-                            g_game.partyRevokeInvitation(creatureThing:getId())
-                        end)
-                    elseif creatureShield == ShieldBlue or creatureShield == ShieldBlueSharedExp or creatureShield ==
-                        ShieldBlueNoSharedExpBlink or creatureShield == ShieldBlueNoSharedExp then
-                        menu:addOption(tr('Pass Leadership to %s', creatureThing:getName()), function()
-                            g_game.partyPassLeadership(creatureThing:getId())
-                        end)
-                    else
-                        menu:addOption(tr('Invite to Party'), function()
-                            g_game.partyInvite(creatureThing:getId())
-                        end)
-                    end
-                end
-            end
-        end
-
-        if modules.game_ruleviolation.hasWindowAccess() and creatureThing:isPlayer() then
-            menu:addSeparator()
-            menu:addOption(tr('Rule Violation'), function()
-                modules.game_ruleviolation.show(creatureThing:getName())
-            end)
-        end
-
-        menu:addSeparator()
-        menu:addOption(tr('Copy Name'), function()
-            g_window.setClipboardText(creatureThing:getName())
-        end)
-    end
-
-    -- hooked menu options
-    for _, category in pairs(hookedMenuOptions) do
-        if not isMenuHookCategoryEmpty(category) then
-            menu:addSeparator()
-            for name, opt in pairs(category) do
-                if opt and opt.condition(menuPosition, lookThing, useThing, creatureThing) then
-                    menu:addOption(name, function()
-                        opt.callback(menuPosition, lookThing, useThing, creatureThing)
-                    end, opt.shortcut)
-                end
-            end
-        end
-    end
-
-    if modules.game_bot and useThing and useThing:isItem() then
-        menu:addSeparator()
-        local useThingId = useThing:getId()
-        menu:addOption("ID: " .. useThingId, function() g_window.setClipboardText(useThingId) end)
-    end
-
-    if g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot and lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
-        local quickLoot = modules.game_quickloot.QuickLoot
-        menu.addSeparator(menu)
-
-        if lookThing:isContainer() then
-            menu.addOption(menu, tr("Manage Loot Containers"), function()
-                quickLoot.toggle()
-            end)
-        end
-
-        local lootExists = quickLoot.lootExists(lookThing:getId())
-        local optionText = lootExists and "Remove from" or "Add to"
-        local actionFunction = lootExists and quickLoot.removeLootList or quickLoot.addLootList
-
-        menu.addOption(menu, tr(optionText .. " loot list"), function()
-            actionFunction(lookThing:getId())
-        end)
-    end
-
-    if g_game.getClientVersion() >= 1410 then
-        if lookThing and not lookThing:isCreature() and not lookThing:isNotMoveable() and lookThing:isPickupable() then
-            local player = g_game.getLocalPlayer()
-            if player and player:isSupplyStashAvailable() then
-                local itemTier = lookThing:getTier() or 0
-                if itemTier <= 0 then
-                    menu:addSeparator()
-                    menu:addOption(tr("Stow"), function()
-                        stashItem(lookThing)
-                    end)
-                    menu:addOption(tr("Stow all items of this type"), function()
-                        g_game.stashStowItem(lookThing:getPosition(), lookThing:getId(), 0,
-                            lookThing:getStackPos(), 2)
-                    end)
-
-                    local isContainer = lookThing:isContainer()
-                    if isContainer then
-                        menu:addOption(tr('Stow container\'s content'), function()
-                            g_game.stashStowItem(lookThing:getPosition(), lookThing:getId(), 0,
-                                lookThing:getStackPos(), 1)
-                        end)
-                    end
-                end
-            end
-        end
-    end
-
-    menu:display(menuPosition)
+	g_mouse.updateGrabber(mouseGrabberWidget, "target")
+	mouseGrabberWidget:grabMouse()
+	g_mouse.pushCursor("target")
 end
 
-function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, useThing, creatureThing, attackCreature)
-    local keyboardModifiers = g_keyboard.getModifiers()
+function isMenuHookCategoryEmpty(arg_48_0)
+	if arg_48_0 then
+		for iter_48_0, iter_48_1 in pairs(arg_48_0) do
+			if iter_48_1 then
+				return false
+			end
+		end
+	end
 
-    local smartLeftClick = modules.client_options.getOption('smartLeftClick')
-    local classicControls = modules.client_options.getOption('classicControl')
-
-    -- Classic controls: right-click on NPC says "hi"
-    if creatureThing and creatureThing:isNpc() and mouseButton == MouseRightButton and 
-    keyboardModifiers == KeyboardNoModifier then
-        -- In classic controls, always allow NPC interaction
-        -- In non-classic controls, check the talkOnRightClick option
-        if classicControls or modules.client_options.getOption('talkOnRightClick') then
-            local player = g_game.getLocalPlayer()
-            if player then
-                local playerPos = player:getPosition()
-                local npcPos = creatureThing:getPosition()
-                if playerPos.z == npcPos.z then
-                    local dist = math.max(math.abs(playerPos.x - npcPos.x), math.abs(playerPos.y - npcPos.y))
-                    if dist <= 3 then
-                        g_game.talk("hi")
-                        return true
-                    end
-                end
-            end
-        end
-    end
-
-    if g_platform.isMobile() then
-        if mouseButton == MouseRightButton then
-            createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-            return true
-        end
-        local shortcut = modules.game_shortcuts.getShortcut()
-        if shortcut == "look" then
-            if lookThing then
-                modules.game_shortcuts.resetShortcuts()
-                g_game.look(lookThing)
-                return true
-            end
-            return true
-        elseif shortcut == "use" then
-            if useThing then
-                modules.game_shortcuts.resetShortcuts()
-                if useThing:isContainer() then
-                    if useThing:getParentContainer() then
-                        g_game.open(useThing, useThing:getParentContainer())
-                    else
-                        g_game.open(useThing)
-                    end
-                    return true
-                elseif useThing:isMultiUse() then
-                    startUseWith(useThing)
-                    return true
-                else
-                    g_game.use(useThing)
-                    return true
-                end
-            end
-            return true
-        elseif shortcut == "attack" then
-            if attackCreature and attackCreature ~= player then
-                modules.game_shortcuts.resetShortcuts()
-                g_game.attack(attackCreature)
-                return true
-            elseif creatureThing and creatureThing ~= player and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-                modules.game_shortcuts.resetShortcuts()
-                g_game.attack(creatureThing)
-                return true
-            end
-            return true
-        elseif shortcut == "follow" then
-            if attackCreature and attackCreature ~= player then
-                modules.game_shortcuts.resetShortcuts()
-                g_game.follow(attackCreature)
-                return true
-            elseif creatureThing and creatureThing ~= player and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-                modules.game_shortcuts.resetShortcuts()
-                g_game.follow(creatureThing)
-                return true
-            end
-            return true
-        elseif not autoWalkPos and useThing then
-            createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-            return true
-        end
-    elseif not modules.client_options.getOption('classicControl') then
-        local smartLeftClick = modules.client_options.getOption('smartLeftClick')
-
-        if smartLeftClick and mouseButton == MouseLeftButton and keyboardModifiers == KeyboardNoModifier then
-            local player = g_game.getLocalPlayer()
-
-            -- Handle NPCs first - they should not be attacked
-            if creatureThing and creatureThing:isNpc() then
-                local playerPos = player:getPosition()
-                local npcPos = creatureThing:getPosition()
-                if playerPos.z == npcPos.z then
-                    local dist = math.max(math.abs(playerPos.x - npcPos.x), math.abs(playerPos.y - npcPos.y))
-                    if dist <= 3 then
-                        g_game.talk("hi")
-                        return true
-                    end
-                end
-            end
-
-            -- Handle creature attacks (but not NPCs)
-            if attackCreature and attackCreature ~= player and not attackCreature:isNpc() then
-                g_game.attack(attackCreature)
-                return true
-            elseif creatureThing and creatureThing ~= player and not creatureThing:isNpc() and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-                g_game.attack(creatureThing)
-                return true
-            elseif useThing then
-                -- Handle interactive items first, without looking at them
-                if useThing:isUsable() then
-                    -- Only use the item, don't look at it
-                    if useThing:isContainer() then
-                        if useThing:getParentContainer() then
-                            g_game.open(useThing, useThing:getParentContainer())
-                        else
-                            g_game.open(useThing)
-                        end
-                        return true
-                    elseif useThing:isMultiUse() then
-                        startUseWith(useThing)
-                        return true
-                    else
-                        g_game.use(useThing)
-                        return true
-                    end
-                end
-
-                -- Corpo ou container: o esquerdo sozinho ABRE. Neste preset o esquerdo e'
-                -- o "use target" do tooltip, e o quick loot e' o Alt+esquerdo (ramo la' no
-                -- fim da cadeia) -- antes o esquerdo lootava e o Alt nao existia, o que
-                -- deixava as duas linhas do tooltip erradas de uma vez so'.
-                if useThing:isContainer() or useThing:isLyingCorpse() then
-                    -- Prioritize containers/corpses even if there are creatures on the same tile
-                    if useThing:getParentContainer() then
-                        g_game.open(useThing, useThing:getParentContainer())
-                    else
-                        g_game.open(useThing)
-                    end
-                    return true
-                elseif useThing:isMultiUse() then
-                    startUseWith(useThing)
-                    return true
-                else
-                    local useResult = g_game.use(useThing)
-
-                    if useResult ~= nil then
-                        return true
-                    end
-                end
-
-                -- If we couldn't use the item through any of the above methods,
-                -- but it's pickupable, try to pick it up (like in Classic Control mode)
-                if useThing:isPickupable() then
-                    g_game.move(useThing, useThing:getPosition(), 1)
-                    return true
-                end
-
-                -- If we couldn't use or pick up the item, try to walk to its position if possible
-                local position = useThing:getPosition()
-                if position and position.x ~= 0 and autoWalkPos then
-                    local player = g_game.getLocalPlayer()
-                    player:autoWalk(autoWalkPos)
-                    return true
-                end
-
-                return true
-            end
-
-            -- Only look at things if no usable item was found
-            if lookThing and lookThing ~= useThing then
-                local lookPosition = lookThing:getPosition()
-                local lookTile = nil
-
-                if lookPosition and lookPosition.x ~= 0 then
-                    lookTile = g_map.getTile(lookPosition)
-                end
-
-                -- For walkable tiles, we want to walk
-                if lookTile and lookTile:isWalkable() and autoWalkPos then
-                    local player = g_game.getLocalPlayer()
-                    player:autoWalk(autoWalkPos)
-                    return true
-                else
-                    -- Only look at the thing if we haven't used it already
-                    g_game.look(lookThing)
-                    return true
-                end
-            end
-
-            if autoWalkPos then
-                local player = g_game.getLocalPlayer()
-                player:autoWalk(autoWalkPos)
-                return true
-            end
-        end
-
-        if keyboardModifiers == KeyboardNoModifier and mouseButton == MouseRightButton then
-            createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-            return true
-        -- Regular Controls: "quick looting: Shift + right-click on corpse". Vem antes do
-        -- Shift do olhar, que e' o mesmo modificador -- so' que o do loot pede o botao
-        -- direito e um corpo/container no chao. Sem quickloot no servidor a condicao
-        -- inteira falha e o clique cai no olhar de sempre.
-        elseif not smartLeftClick and mouseButton == MouseRightButton and
-            keyboardModifiers == KeyboardShiftModifier and
-            useThing and (useThing:isContainer() or useThing:isLyingCorpse()) and
-            not useThing:getParentContainer() and
-            g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
-            g_game.sendQuickLoot(1, useThing)
-            return true
-        elseif lookThing and keyboardModifiers == KeyboardShiftModifier and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.look(lookThing)
-            return true
-        -- Regular Controls: Ctrl+clique e' "use/attack target" -- criatura sob o cursor
-        -- ataca, e so' o que sobra vai pro use do ramo abaixo. Sem este ramo o Ctrl caia
-        -- sempre no use e, como getTopUseThing pula criaturas, o que ia' pro servidor era
-        -- o chao do tile: clicar no monstro nao fazia nada.
-        elseif not smartLeftClick and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) and
-            attackCreature and attackCreature ~= g_game.getLocalPlayer() and not attackCreature:isNpc() then
-            g_game.attack(attackCreature)
-            return true
-        elseif not smartLeftClick and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) and
-            creatureThing and creatureThing ~= g_game.getLocalPlayer() and not creatureThing:isNpc() and
-            autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-            g_game.attack(creatureThing)
-            return true
-        elseif useThing and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            local smartLeftClick = modules.client_options.getOption('smartLeftClick')
-
-            if smartLeftClick then
-                local player = g_game.getLocalPlayer()
-                -- For containers in the world, Ctrl+Left Click opens them even if there's a creature
-                if (useThing:isContainer() or useThing:isLyingCorpse()) and not useThing:getParentContainer() then
-                    g_game.open(useThing)
-                    return true
-                else
-                    createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-                    return true
-                end
-            else
-                if useThing:isContainer() then
-                    if useThing:getParentContainer() then
-                        g_game.open(useThing, useThing:getParentContainer())
-                    else
-                        g_game.open(useThing)
-                    end
-                    return true
-                elseif useThing:isMultiUse() then
-                    startUseWith(useThing)
-                    return true
-                else
-                    g_game.use(useThing)
-                    return true
-                end
-            end
-            return true
-        elseif useThing and useThing:isContainer() and g_keyboard.isPrimaryShiftModifierOnly(keyboardModifiers) and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.open(useThing)
-            return true
-        elseif attackCreature and not attackCreature:isNpc() and g_keyboard.isAltPressed() and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.attack(attackCreature)
-            return true
-        elseif creatureThing and not creatureThing:isNpc() and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.attack(creatureThing)
-            return true
-        -- Left Smart-Click: "quick looting: Alt + left-click on corpse". Fica depois dos
-        -- ramos de ataque do Alt de proposito: com um monstro em cima do corpo, atacar
-        -- ganha do loot.
-        elseif smartLeftClick and mouseButton == MouseLeftButton and g_keyboard.isAltPressed() and
-            useThing and (useThing:isContainer() or useThing:isLyingCorpse()) and
-            not useThing:getParentContainer() and
-            g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
-            g_game.sendQuickLoot(1, useThing)
-            return true
-        end
-
-        -- classic control
-    else
-        local lootControlMode = modules.client_options.getOption('lootControlMode')
-        local player = g_game.getLocalPlayer()
-
-        -- ###############################
-        -- ### MODE 0: LOOT RIGHT CLICK ##
-        -- ###############################
-        if lootControlMode == 0 then
-            -- Right click with no modifiers: main loot functionality
-            if mouseButton == MouseRightButton and keyboardModifiers == KeyboardNoModifier then
-                -- Handle NPCs first - they should not be attacked
-                if creatureThing and creatureThing:isNpc() then
-                    local playerPos = player:getPosition()
-                    local npcPos = creatureThing:getPosition()
-                    if playerPos.z == npcPos.z then
-                        local dist = math.max(math.abs(playerPos.x - npcPos.x), math.abs(playerPos.y - npcPos.y))
-                        if dist <= 3 then
-                            g_game.talk("hi")
-                            return true
-                        end
-                    end
-                end
-                
-                -- Handle creature attacks (match Smart Left-Click behavior)
-                if attackCreature and attackCreature ~= player then
-                    g_game.attack(attackCreature)
-                    return true
-                elseif creatureThing and creatureThing ~= player and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-                    g_game.attack(creatureThing)
-                    return true
-                elseif useThing then
-                    -- For containers/corpses
-                    if useThing:isContainer() or useThing:isLyingCorpse() then
-                        -- For containers inside other containers, we want to open them
-                        if useThing:getParentContainer() then
-                            g_game.open(useThing, useThing:getParentContainer())
-                            return true
-                        elseif useThing:isPickupable() then
-                            -- For pickupable containers like quivers, backpacks, etc., open them instead of quicklooting
-                            g_game.open(useThing)
-                            return true
-                        elseif table.find({ 3497, 3498, 3499, 3500, 3502, 12902 }, useThing:getId()) then
-                            -- For depot chests, lockers, depot boxes, inbox, etc., always open them
-                            g_game.open(useThing)
-                            return true
-                        elseif g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
-                            -- For containers in the world, quickloot
-                            g_game.sendQuickLoot(1, useThing)
-                            return true
-                        else
-                            g_game.open(useThing)
-                            return true
-                        end
-                    elseif useThing:isMultiUse() then
-                        startUseWith(useThing)
-                        return true
-                    else
-                        g_game.use(useThing)
-                        return true
-                    end
-                end
-
-                -- Handle pickupable items if no container/corpse was handled
-                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
-                    g_game.move(lookThing, lookThing:getPosition(), 1)
-                    return true
-                end
-            end
-
-            -- SHIFT+Right click: opens containers without quicklooting
-            if mouseButton == MouseRightButton and keyboardModifiers == KeyboardShiftModifier then
-                if useThing then
-                    if useThing:isContainer() or useThing:isLyingCorpse() then
-                        if useThing:getParentContainer() then
-                            g_game.open(useThing, useThing:getParentContainer())
-                        else
-                            g_game.open(useThing)
-                        end
-                        return true
-                    elseif useThing:isMultiUse() then
-                        startUseWith(useThing)
-                        return true
-                    else
-                        g_game.use(useThing)
-                        return true
-                    end
-                end
-            end
-
-            -- #################################
-            -- ### MODE 1: LOOT SHIFT+RIGHT  ###
-            -- #################################
-        elseif lootControlMode == 1 then
-            -- Right click with no modifiers: use or open containers
-            if mouseButton == MouseRightButton and keyboardModifiers == KeyboardNoModifier then
-                -- Handle NPCs first - they should not be attacked
-                if creatureThing and creatureThing:isNpc() then
-                    local playerPos = player:getPosition()
-                    local npcPos = creatureThing:getPosition()
-                    if playerPos.z == npcPos.z then
-                        local dist = math.max(math.abs(playerPos.x - npcPos.x), math.abs(playerPos.y - npcPos.y))
-                        if dist <= 3 then
-                            g_game.talk("hi")
-                            return true
-                        end
-                    end
-                end
-                
-                -- Handle creature attacks
-                if attackCreature and attackCreature ~= player then
-                    g_game.attack(attackCreature)
-                    return true
-                elseif creatureThing and creatureThing ~= player and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-                    g_game.attack(creatureThing)
-                    return true
-                elseif useThing then
-                    -- For containers
-                    if useThing:isContainer() or useThing:isLyingCorpse() then
-                        if useThing:getParentContainer() then
-                            g_game.open(useThing, useThing:getParentContainer())
-                        else
-                            g_game.open(useThing)
-                        end
-                        return true
-                    elseif useThing:isMultiUse() then
-                        startUseWith(useThing)
-                        return true
-                    else
-                        g_game.use(useThing)
-                        return true
-                    end
-                end
-            end
-
-            -- SHIFT+Right click: quickloot on containers
-            if mouseButton == MouseRightButton and keyboardModifiers == KeyboardShiftModifier then
-                if useThing and (useThing:isContainer() or useThing:isLyingCorpse()) then
-                    if g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
-                        g_game.sendQuickLoot(1, useThing)
-                        return true
-                    end
-                end
-
-                -- Handle pickupable items
-                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
-                    g_game.move(lookThing, lookThing:getPosition(), 1)
-                    return true
-                end
-            end
-
-            -- #############################
-            -- ### MODE 2: LOOT LEFT     ###
-            -- #############################
-        elseif lootControlMode == 2 then
-            -- Left click with no modifiers: ONLY for loot functionality
-            if mouseButton == MouseLeftButton and keyboardModifiers == KeyboardNoModifier then
-                -- ONLY for quicklooting and picking up items, NOT for attacking
-                if useThing then
-                    -- ONLY quickloot containers/corpses in the game world
-                    if (useThing:isContainer() or useThing:isLyingCorpse()) and not useThing:getParentContainer() then
-                        -- Only handle containers that are in the game world (not in inventory)
-                        if table.find({ 3497, 3498, 3499, 3500, 3502, 12902 }, useThing:getId()) then
-                            -- For depot chests, lockers, depot boxes, inbox, etc., always open them
-                            g_game.open(useThing)
-                            return true
-                        elseif g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
-                            g_game.sendQuickLoot(1, useThing)
-                            return true
-                        else
-                            g_game.open(useThing)
-                            return true
-                        end
-                    end
-                end
-
-                -- Handle pickupable items in the game world
-                if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
-                    g_game.move(lookThing, lookThing:getPosition(), 1)
-                    return true
-                end
-            end
-
-            -- Right click for Loot: Left mode - use items instead of showing context menu
-            if mouseButton == MouseRightButton and keyboardModifiers == KeyboardNoModifier then
-                -- Handle NPCs first - they should not be attacked
-                if creatureThing and creatureThing:isNpc() then
-                    local playerPos = player:getPosition()
-                    local npcPos = creatureThing:getPosition()
-                    if playerPos.z == npcPos.z then
-                        local dist = math.max(math.abs(playerPos.x - npcPos.x), math.abs(playerPos.y - npcPos.y))
-                        if dist <= 3 then
-                            g_game.talk("hi")
-                            return true
-                        end
-                    end
-                end
-                
-                -- Handle creature attacks
-                if attackCreature and attackCreature ~= player then
-                    g_game.attack(attackCreature)
-                    return true
-                elseif creatureThing and creatureThing ~= player and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z then
-                    g_game.attack(creatureThing)
-                    return true
-                    -- Use the item if it's a container in inventory or use other items
-                elseif useThing then
-                    if useThing:isContainer() or useThing:isLyingCorpse() then
-                        if useThing:getParentContainer() then
-                            g_game.open(useThing, useThing:getParentContainer())
-                            return true
-                        else
-                            g_game.open(useThing)
-                            return true
-                        end
-                    elseif useThing:isMultiUse() then
-                        startUseWith(useThing)
-                        return true
-                    else
-                        g_game.use(useThing)
-                        return true
-                    end
-                end
-
-                -- Only show context menu when no usable item is present
-                if not useThing then
-                    createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-                    return true
-                end
-            end
-        end
-
-        -- Common key combinations for all Classic Control modes
-        if useThing and useThing:isContainer() and g_keyboard.isPrimaryShiftModifierOnly(keyboardModifiers) and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.open(useThing)
-            return true
-        elseif lookThing and keyboardModifiers == KeyboardShiftModifier and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.look(lookThing)
-            return true
-        elseif lookThing and ((g_mouse.isPressed(MouseLeftButton) and mouseButton == MouseRightButton) or
-                (g_mouse.isPressed(MouseRightButton) and mouseButton == MouseLeftButton)) then
-            g_game.look(lookThing)
-            return true
-        elseif useThing and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            createThingMenu(menuPosition, lookThing, useThing, creatureThing)
-            return true
-        elseif attackCreature and not attackCreature:isNpc() and g_keyboard.isAltPressed() and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.attack(attackCreature)
-            return true
-        elseif creatureThing and not creatureThing:isNpc() and autoWalkPos and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
-            (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
-            g_game.attack(creatureThing)
-            return true
-        end
-    end
-
-    local player = g_game.getLocalPlayer()
-    player:stopAutoWalk()
-
-    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then
-        -- In Classic Control with Loot: Left option, we want to avoid walking when trying to loot
-        local classicControl = modules.client_options.getOption('classicControl')
-        local lootControlMode = modules.client_options.getOption('lootControlMode')
-
-        if classicControl and lootControlMode == 2 then
-            -- Check if there's a corpse or item we should be looting instead of walking
-            -- If not, proceed with autowalk
-            local isCorpseOrContainer = useThing and (useThing:isContainer() or useThing:isLyingCorpse())
-
-            if not isCorpseOrContainer and
-                not (lookThing and not lookThing:isCreature() and lookThing:isPickupable()) then
-                player:autoWalk(autoWalkPos)
-                if g_game.isAttacking() and g_game.getChaseMode() == ChaseOpponent then
-                    g_game.setChaseMode(DontChase)
-                end
-            end
-        else
-            player:autoWalk(autoWalkPos)
-            if g_game.isAttacking() and g_game.getChaseMode() == ChaseOpponent then
-                g_game.setChaseMode(DontChase)
-            end
-        end
-        return true
-    end
-
-    return false
+	return true
 end
 
-local function handleItemInteraction(item, widget, callback)
-    local count = item:getCount()
-    widget.hotkeyBlock = modules.game_hotkeys.createHotkeyBlock("stackable_item_dialog")
-    local itembox = widget:getChildById('item')
-    local scrollbar = widget:getChildById('countScrollBar')
-    itembox:setItemId(item:getId())
-    itembox:setItemCount(count)
-    scrollbar:setMaximum(count)
-    scrollbar:setMinimum(1)
-    scrollbar:setValue(count)
+function addMenuHook(arg_49_0, arg_49_1, arg_49_2, arg_49_3, arg_49_4)
+	if not hookedMenuOptions[arg_49_0] then
+		hookedMenuOptions[arg_49_0] = {}
+	end
 
-    local spinbox = widget:getChildById('spinBox')
-    spinbox:setMaximum(count)
-    spinbox:setMinimum(0)
-    spinbox:setValue(0)
-    spinbox:hideButtons()
-    spinbox:focus()
-    spinbox.firstEdit = true
-
-    local spinBoxValueChange = function(self, value)
-        spinbox.firstEdit = false
-        scrollbar:setValue(value)
-    end
-    spinbox.onValueChange = spinBoxValueChange
-
-    local check = function()
-        if spinbox.firstEdit then
-            spinbox:setValue(spinbox:getMaximum())
-            spinbox.firstEdit = false
-        end
-    end
-    g_keyboard.bindKeyPress('Up', function()
-        check()
-        spinbox:upSpin()
-    end, spinbox)
-    g_keyboard.bindKeyPress('Down', function()
-        check()
-        spinbox:downSpin()
-    end, spinbox)
-    g_keyboard.bindKeyPress('Right', function()
-        check()
-        spinbox:upSpin()
-    end, spinbox)
-    g_keyboard.bindKeyPress('Left', function()
-        check()
-        spinbox:downSpin()
-    end, spinbox)
-    g_keyboard.bindKeyPress('PageUp', function()
-        check()
-        spinbox:setValue(spinbox:getValue() + 10)
-    end, spinbox)
-    g_keyboard.bindKeyPress('PageDown', function()
-        check()
-        spinbox:setValue(spinbox:getValue() - 10)
-    end, spinbox)
-
-    scrollbar.onValueChange = function(self, value)
-        itembox:setItemCount(value)
-        spinbox.onValueChange = nil
-        spinbox:setValue(value)
-        spinbox.onValueChange = spinBoxValueChange
-    end
-
-    local okButton = widget:getChildById('buttonOk')
-    local moveFunc = function()
-        callback(itembox:getItemCount())
-        okButton:getParent():destroy()
-        widget = nil
-    end
-    local cancelButton = widget:getChildById('buttonCancel')
-    local cancelFunc = function()
-        cancelButton:getParent():destroy()
-        countWindow = nil
-        widget = nil
-    end
-
-    widget.onEnter = moveFunc
-    widget.onEscape = cancelFunc
-
-    okButton.onClick = moveFunc
-    cancelButton.onClick = cancelFunc
+	hookedMenuOptions[arg_49_0][arg_49_1] = {
+		callback = arg_49_2,
+		condition = arg_49_3,
+		shortcut = arg_49_4
+	}
 end
 
-function stashItem(item)
-    local count = item:getCount()
-    if count == 1 then
-        g_game.stashStowItem(item:getPosition(), item:getId(), count,
-            item:getStackPos(), 0)
-        return
-    end
-    if countWindow then
-        if countWindow:isDestroyed() then
-            countWindow = nil
-        else
-            return
-        end
-    end
-    countWindow = g_ui.createWidget('CountStashWindow', rootWidget)
-
-    handleItemInteraction(item, countWindow, function(amount)
-        g_game.stashStowItem(item:getPosition(), item:getId(), amount,
-            item:getStackPos(), 0)
-        countWindow = nil
-    end)
+function removeMenuHook(arg_50_0, arg_50_1)
+	if not arg_50_1 then
+		hookedMenuOptions[arg_50_0] = {}
+	else
+		hookedMenuOptions[arg_50_0][arg_50_1] = nil
+	end
 end
 
-function moveStackableItem(item, toPos)
-    if countWindow then
-        if countWindow:isDestroyed() then
-            countWindow = nil
-        else
-            return
-        end
-    end
-    if g_keyboard.isShiftPressed() then
-        g_game.move(item, toPos, 1)
-        return
-    end
+function createThingMenu(arg_51_0, arg_51_1, arg_51_2, arg_51_3, arg_51_4)
+	if not g_game.isOnline() then
+		return
+	end
 
-    -- 'Move stacks directly' (chave antiga, sem controle na janela nova) move a pilha
-    -- toda sem perguntar nada. Fora dela quem decide e' a caixinha 'Press CTRL to Drag
-    -- Complete Stacks': ligada, Ctrl+arrastar leva a pilha inteira; desligada, o Ctrl
-    -- nao muda nada e o "quantas?" aparece sempre.
-    local moveWholeStack = modules.client_options.getOption('moveStack') or
-        (g_keyboard.isCtrlPressed() and modules.client_options.getOption('ctrlDragCompleteStacks'))
+	local var_51_0 = g_ui.createWidget("PopupMenu")
 
-    if moveWholeStack then
-        g_game.move(item, toPos, item:getCount())
-        return
-    end
+	var_51_0:setGameMenu(true)
 
-    countWindow = g_ui.createWidget('CountWindow', rootWidget)
-    handleItemInteraction(item, countWindow, function(count)
-        g_game.move(item, toPos, count)
-        countWindow = nil
-    end)
+	local var_51_1
+	local var_51_2 = not g_app.isMobile() and "(Shift)" or nil
+
+	if arg_51_2 then
+		var_51_0:addOption(tr("Look"), function()
+			g_game.look(arg_51_2)
+		end, var_51_2)
+	end
+
+	if arg_51_2 and not arg_51_2:isCreature() and not arg_51_2:isNotMoveable() and arg_51_2:isPickupable() then
+		var_51_0:addOption(tr("Inspect"), function()
+			g_game.sendInspectionNormalObject(arg_51_2:getPosition())
+		end)
+		var_51_0:addOption(tr("Cyclopedia"), function()
+			modules.game_cyclopedia.CyclopediaItems.onRedirect(arg_51_2:getId())
+		end)
+
+		if arg_51_2:getProficiencyId() > 0 then
+			var_51_0:addOption(tr("Weapon Proficiency"), function()
+				modules.game_proficiency.requestOpenWindow(arg_51_2)
+			end)
+		end
+	end
+
+	local var_51_3
+
+	var_51_3 = not g_app.isMobile() and "(Alt)" or nil
+
+	local var_51_4 = g_game.getLocalPlayer()
+	local var_51_5 = var_51_4 and var_51_4:getGroupType() or 1
+
+	if arg_51_3 and not arg_51_3:isStatic() then
+		if arg_51_3:isContainer() then
+			if arg_51_3:getParentContainer() then
+				var_51_0:addOption(tr("Open"), function()
+					g_game.open(arg_51_3, arg_51_3:getParentContainer())
+				end)
+				var_51_0:addOption(tr("Open in new window"), function()
+					g_game.openContainer(arg_51_3)
+				end)
+			else
+				var_51_0:addOption(tr("Open in new window"), function()
+					g_game.openContainer(arg_51_3)
+				end)
+			end
+		elseif arg_51_3:isMultiUse() then
+			var_51_0:addOption(tr("Use with ..."), function()
+				startUseWith(arg_51_3)
+			end)
+		elseif arg_51_4 and arg_51_4:isNpc() then
+			var_51_0:addOption(tr("Use"), function()
+				g_game.use(arg_51_4)
+			end)
+		else
+			var_51_0:addOption(tr("Use"), function()
+				g_game.use(arg_51_3)
+			end)
+		end
+
+		if arg_51_3:isCorpse() and not arg_51_3:isPlayerCorpse() then
+			var_51_0:addOption(tr("Loot Corpse"), function()
+				g_game.quickLoot(arg_51_3:getPosition(), arg_51_3:getId(), arg_51_3:getStackPos(), true)
+			end)
+		elseif arg_51_3:inCorpse() then
+			var_51_0:addOption(tr("Loot"), function()
+				g_game.quickLoot(arg_51_3:getPosition(), arg_51_3:getId(), arg_51_3:getStackPos(), false)
+			end)
+		end
+
+		if arg_51_3:isWrapable() then
+			var_51_0:addOption(tr("Wrap"), function()
+				g_game.wrap(arg_51_3)
+			end)
+		elseif arg_51_0 and arg_51_0:getTopWrapableThing() then
+			var_51_0:addOption(tr("Wrap"), function()
+				g_game.wrap(arg_51_0:getTopWrapableThing())
+			end)
+		end
+
+		if table.contains(carpetIds, arg_51_3:getId()) and Position.distance(arg_51_3:getPosition(), var_51_4:getPosition()) < 2 then
+			var_51_0:addOption(string.format("[color='#f5af48']Select Position[/color]"), function()
+				g_game.sendRequestMoveCarpet(0, arg_51_3)
+			end)
+		elseif arg_51_0 and arg_51_0:getTopWrapableThing() then
+			local var_51_6 = arg_51_0:getTopWrapableThing()
+
+			if table.contains(carpetIds, var_51_6:getId()) and Position.distance(var_51_6:getPosition(), var_51_4:getPosition()) < 2 then
+				var_51_0:addOption(string.format("[color='#f5af48']Select Position[/color]"), function()
+					g_game.sendRequestMoveCarpet(0, var_51_6)
+				end)
+			end
+		end
+
+		if arg_51_3:isUnwrapable() then
+			var_51_0:addOption(tr("Unwrap"), function()
+				g_game.wrap(arg_51_3)
+			end)
+		end
+
+		if arg_51_3:isRotateable() or arg_51_3:isPodium() then
+			var_51_0:addOption(tr("Rotate"), function()
+				g_game.rotate(arg_51_3)
+			end)
+		end
+
+		if arg_51_3:isPodium() then
+			var_51_0:addOption(tr("Customise Podium"), function()
+				if arg_51_3:getId() == VIGOUR_PODIUM or arg_51_3:getId() == TENACITY_PODIUM then
+					modules.game_monster_podium.requestMonsterData(arg_51_3)
+				elseif arg_51_3:getId() == RENOWN_PODIUM then
+					modules.game_player_podium.requestPodiumOutfitData(arg_51_3)
+				end
+			end)
+		end
+
+		local var_51_7 = {
+			REWARD_CHEST,
+			63567,
+			62034,
+			62035,
+			62036,
+			62037,
+			62038,
+			62039,
+			62040,
+			62041,
+			63560,
+			64781,
+			64782,
+			65611,
+			65612
+		}
+
+		if table.contains(var_51_7, arg_51_3:getId()) then
+			var_51_0:addOption(tr("Collect all"), function()
+				g_game.requestCollectAll(arg_51_3:getPosition(), arg_51_3:getId(), arg_51_3:getStackPos())
+			end)
+		end
+
+		if g_game.getFeature(GameBrowseField) and arg_51_3 and arg_51_3:getPosition() and arg_51_3:getPosition().x ~= 65535 then
+			var_51_0:addOption(tr("Browse Field"), function()
+				g_game.browseField(arg_51_3:getPosition())
+			end)
+
+			if var_51_5 < GroupTypes.GroupGameMaster then
+				var_51_0:addSeparator()
+				var_51_0:addOption(tr("Report Coordinate"), function()
+					modules.game_bugreport.show(arg_51_3:getPosition(), 0)
+				end)
+			end
+		end
+	end
+
+	if arg_51_2 and not arg_51_2:isCreature() and not arg_51_2:isNotMoveable() and arg_51_2:isPickupable() and not arg_51_3:isStatic() then
+		var_51_0:addSeparator()
+
+		local var_51_8 = arg_51_2:getParentContainer()
+
+		if var_51_8 and var_51_8:hasParent() then
+			var_51_0:addOption(tr("Move up"), function()
+				g_game.moveToParentContainer(arg_51_2, arg_51_2:getCount())
+			end)
+		end
+
+		var_51_0:addOption(tr("Trade with ..."), function()
+			startTradeWith(arg_51_2)
+		end)
+
+		if arg_51_2:isMarketable() and var_51_4:isInMarket() then
+			var_51_0:addOption(tr("Show in Market"), function()
+				modules.game_tibia_market.onRedirect(arg_51_2)
+			end)
+		end
+	elseif arg_51_3 and not arg_51_3:isCreature() and not arg_51_3:isNotMoveable() and arg_51_3:isPickupable() and not arg_51_3:isStatic() then
+		var_51_0:addSeparator()
+		var_51_0:addOption(tr("Trade with ..."), function()
+			startTradeWith(arg_51_3)
+		end)
+
+		if arg_51_3:isMarketable() and var_51_4:isInMarket() then
+			var_51_0:addOption(tr("Show in Market"), function()
+				modules.game_tibia_market.onRedirect(arg_51_3)
+			end)
+		end
+	end
+
+	if arg_51_3 and not arg_51_3:isCreature() and arg_51_3:isLootPouch() and arg_51_3:getLootPouchState() ~= 255 then
+		var_51_0:addSeparator()
+
+		local var_51_9 = arg_51_3:getLootPouchState() == 1
+
+		var_51_0:addOption(string.format("[img src='/images/store/icon-%s.png' offset='0 4' width='12' height='9'] ", var_51_9 and "no" or "yes") .. tr("%s auto loot", var_51_9 and "Disable" or "Enable"), function()
+			g_game.updateLootContainer(6, var_51_9 and 0 or 1, arg_51_3:getPosition())
+		end)
+	end
+
+	if arg_51_3 and arg_51_3:isContainer() and (arg_51_3:getParentContainer() or arg_51_3:getPosition().x == 65535) then
+		var_51_0:addSeparator()
+		var_51_0:addOption(tr("Manage Loot containers"), function()
+			modules.game_quickloot.showQuickLoot()
+		end)
+	end
+
+	if arg_51_2 and not arg_51_2:isCreature() and not arg_51_2:isNotMoveable() and arg_51_2:isPickupable() and not arg_51_3:isStatic() then
+		if not arg_51_3:isContainer() then
+			var_51_0:addSeparator()
+		end
+
+		if not modules.game_quickloot.inWhiteList(arg_51_2:getId()) then
+			var_51_0:addOption(tr("Add to Loot List"), function()
+				modules.game_quickloot.addToQuickLoot(arg_51_2:getId())
+			end)
+		else
+			var_51_0:addOption(tr("Remove from Loot List"), function()
+				modules.game_quickloot.removeItemInList(arg_51_2:getId())
+			end)
+		end
+
+		if not modules.game_npctrade.inWhiteList(arg_51_2:getId()) then
+			var_51_0:addOption(tr("Add to Quick Sell BlackList"), function()
+				g_game.addToBlacklist(arg_51_2:getId())
+			end)
+		else
+			var_51_0:addOption(tr("Remove from Quick Sell BlackList"), function()
+				g_game.removeFromBlacklist(arg_51_2:getId())
+			end)
+		end
+	end
+
+	local var_51_10 = {
+		[23375] = true,
+		[239] = true,
+		[53162] = true,
+		[23373] = true,
+		[238] = true,
+		[23374] = true,
+		[285] = true,
+		[268] = true,
+		[236] = true,
+		[266] = true,
+		[237] = true,
+		[7643] = true,
+		[53163] = true,
+		[53164] = true,
+		[7642] = true
+	}
+
+	if arg_51_3 and arg_51_3:getMarketData() and var_51_10[arg_51_3:getId()] and (arg_51_3:getParentContainer() or arg_51_3:getPosition().x == 65535) then
+		var_51_0:addSeparator()
+		var_51_0:addOption(string.format("[img src='/images/store/icon-%s.png' offset='0 4' width='12' height='9'] ", g_game.isFlaskRemoveEnabled() and "yes" or "no") .. tr("%s flask creation", not g_game.isFlaskRemoveEnabled() and "Disabled" or "Enabled"), function()
+			g_game.toggleFlaskInfo()
+		end)
+	end
+
+	if arg_51_3 and arg_51_3:isContainer() and (arg_51_3:getParentContainer() or arg_51_3:getPosition().x == 65535) and arg_51_3:getId() ~= 28750 and var_51_4:isInStash() then
+		var_51_0:addSeparator()
+		var_51_0:addOption(tr("Stow container's content"), function()
+			if m_settings.getOption("stowContainer") then
+				modules.game_stash.stowContainerContent(arg_51_3, nil, false)
+			else
+				g_game.stowItemContainerStack(SUPPLY_STASH_ACTION_STOW_CONTAINER, arg_51_3:getPosition(), arg_51_3:getId(), arg_51_3:getStackPos())
+			end
+		end)
+	end
+
+	if arg_51_3 and arg_51_3:isStowable() and (arg_51_3:getParentContainer() or arg_51_3:getPosition().x == 65535) and var_51_4:isInStash() and not isGoldCoin(arg_51_3:getId()) and arg_51_3:isMarketable() then
+		var_51_0:addSeparator()
+		var_51_0:addOption(tr("Stow"), function()
+			g_game.stowItem(arg_51_3:getPosition(), arg_51_3:getId(), arg_51_3:getStackPos(), arg_51_3:getCount())
+		end)
+		var_51_0:addOption(tr("Stow all items of this type"), function()
+			g_game.stowItemContainerStack(SUPPLY_STASH_ACTION_STOW_STACK, arg_51_3:getPosition(), arg_51_3:getId(), arg_51_3:getStackPos())
+		end)
+	end
+
+	if arg_51_4 then
+		var_51_0:addSeparator()
+		var_51_0:configureCreatureOption(var_51_4, arg_51_4)
+	end
+
+	for iter_51_0, iter_51_1 in pairs(hookedMenuOptions) do
+		if not isMenuHookCategoryEmpty(iter_51_1) then
+			var_51_0:addSeparator()
+
+			for iter_51_2, iter_51_3 in pairs(iter_51_1) do
+				if iter_51_3 and iter_51_3.condition(arg_51_1, arg_51_2, arg_51_3, arg_51_4) then
+					var_51_0:addOption(iter_51_2, function()
+						iter_51_3.callback(arg_51_1, arg_51_2, arg_51_3, arg_51_4)
+					end, iter_51_3.shortcut)
+				end
+			end
+		end
+	end
+
+	var_51_0:display(arg_51_1)
 end
 
-function onSelectPanel(self, checked)
-    if checked then
-        for k, v in pairs(panelsList) do
-            if v.checkbox == self then
-                gameSelectedPanel = v.panel
-                break
-            end
-        end
-    end
+function processClassicControl(arg_90_0, arg_90_1, arg_90_2, arg_90_3, arg_90_4, arg_90_5, arg_90_6, arg_90_7, arg_90_8)
+	local var_90_0 = g_keyboard.getModifiers()
+	local var_90_1 = m_settings.getOption("lootControl")
+	local var_90_2 = var_90_1 == 1 and arg_90_2 == MouseRightButton and not g_keyboard.isShiftPressed() and not g_keyboard.isCtrlPressed() or var_90_1 == 2 and arg_90_2 == MouseRightButton and g_keyboard.isShiftPressed() or var_90_1 == 3 and arg_90_2 == MouseLeftButton and not g_keyboard.isShiftPressed() and not g_keyboard.isCtrlPressed()
+
+	if not arg_90_5 or not var_90_2 or arg_90_6 and not arg_90_6:isPlayer() then
+		-- block empty
+	elseif arg_90_5:isCorpse() and not arg_90_5:isPlayerCorpse() or arg_90_2 == MouseLeftButton and arg_90_5:inCorpse() then
+		g_game.quickLoot(arg_90_5:getPosition(), arg_90_5:getId(), arg_90_5:getStackPos(true), true)
+
+		return
+	end
+
+	if arg_90_5 and arg_90_2 == MouseRightButton and g_keyboard.isShiftPressed() then
+		if arg_90_5 and arg_90_5:isContainer() then
+			g_game.open(arg_90_5)
+
+			return true
+		end
+
+		local var_90_3 = g_things.getThingType(arg_90_5:getId())
+
+		if arg_90_6 and not var_90_3:hasAttribute(ThingAttrForceUse) and not arg_90_6:getTile():hasDoor() then
+			g_game.follow(arg_90_6)
+		elseif arg_90_5 then
+			g_game.use(arg_90_5)
+		end
+	end
+
+	if arg_90_5 and var_90_0 == KeyboardNoModifier and arg_90_2 == MouseRightButton and not g_mouse.isPressed(MouseLeftButton) then
+		local var_90_4 = g_things.getThingType(arg_90_5:getId())
+
+		if not arg_90_6 and var_90_4:hasAttribute(ThingAttrForceUse) then
+			g_game.use(arg_90_5)
+
+			return true
+		end
+
+		local var_90_5 = g_game.getLocalPlayer()
+		local var_90_6 = var_90_5 and var_90_5:getGroupType() or 1
+
+		if var_90_6 == nil then
+			var_90_6 = 1
+		end
+
+		if arg_90_7 and arg_90_7 ~= var_90_5 then
+			if arg_90_7:isNpc() then
+				g_game.sendNPCTalk(arg_90_7:getId())
+			elseif var_90_6 < GroupTypes.GroupGameMaster then
+				g_game.attack(arg_90_7)
+			else
+				g_window.setClipboardText(arg_90_6:getName())
+				m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_90_6:getName()))
+			end
+
+			return true
+		elseif arg_90_6 and arg_90_6 ~= var_90_5 and arg_90_6:getPosition().z == arg_90_3.z then
+			if arg_90_6:isNpc() then
+				g_game.sendNPCTalk(arg_90_6:getId())
+			elseif var_90_6 < GroupTypes.GroupGameMaster then
+				g_game.attack(arg_90_6)
+			else
+				g_window.setClipboardText(arg_90_6:getName())
+				m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_90_6:getName()))
+			end
+
+			return true
+		elseif arg_90_5:isContainer() then
+			if arg_90_5:getParentContainer() then
+				g_game.open(arg_90_5, arg_90_5:getParentContainer())
+
+				return true
+			else
+				g_game.openContainer(arg_90_5)
+
+				return true
+			end
+		elseif arg_90_5:isMultiUse() then
+			startUseWith(arg_90_5)
+
+			return true
+		else
+			g_game.use(arg_90_5)
+
+			return true
+		end
+
+		return true
+	elseif arg_90_4 and var_90_0 == KeyboardShiftModifier and arg_90_2 == MouseLeftButton then
+		g_game.look(arg_90_4)
+
+		return true
+	elseif arg_90_4 and (g_mouse.isPressed(MouseLeftButton) and arg_90_2 == MouseRightButton or g_mouse.isPressed(MouseRightButton) and arg_90_2 == MouseLeftButton) then
+		g_game.look(arg_90_4)
+
+		return true
+	elseif arg_90_5 and var_90_0 == KeyboardCtrlModifier and (arg_90_2 == MouseLeftButton or arg_90_2 == MouseRightButton) then
+		createThingMenu(arg_90_0, arg_90_1, arg_90_4, arg_90_5, arg_90_6)
+
+		return true
+	elseif arg_90_7 and g_keyboard.isAltPressed() and (arg_90_2 == MouseLeftButton or arg_90_2 == MouseRightButton) then
+		if arg_90_7:isNpc() then
+			g_game.sendNPCTalk(arg_90_7:getId())
+		elseif groupType < GroupTypes.GroupGameMaster then
+			g_game.attack(arg_90_7)
+		else
+			g_window.setClipboardText(arg_90_6:getName())
+			m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_90_6:getName()))
+		end
+
+		return true
+	elseif arg_90_6 and arg_90_3 and arg_90_6:getPosition().z == arg_90_3.z and g_keyboard.isAltPressed() and (arg_90_2 == MouseLeftButton or arg_90_2 == MouseRightButton) then
+		if arg_90_6:isNpc() then
+			g_game.sendNPCTalk(arg_90_6:getId())
+		elseif groupType < GroupTypes.GroupGameMaster then
+			g_game.attack(arg_90_6)
+		else
+			g_window.setClipboardText(arg_90_6:getName())
+			m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_90_6:getName()))
+		end
+
+		return true
+	end
+
+	if arg_90_3 and var_90_0 == KeyboardNoModifier and (arg_90_2 == MouseLeftButton or arg_90_2 == MouseTouch2 or arg_90_2 == MouseTouch3) then
+		local var_90_7 = g_map.getTile(arg_90_3)
+
+		if var_90_7 and not var_90_7:isWalkable(false) then
+			modules.game_textmessage.displayFailureMessage(tr("Sorry, not possible."))
+
+			return false
+		end
+
+		local var_90_8 = g_game.getLocalPlayer()
+
+		if var_90_8 and not var_90_8:isWalkLocked() then
+			var_90_8:autoWalk(arg_90_3)
+		end
+
+		return true
+	end
+
+	return false
+end
+
+function processRegularControl(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91_4, arg_91_5, arg_91_6, arg_91_7, arg_91_8)
+	local var_91_0 = g_keyboard.getModifiers()
+
+	if not arg_91_5 or not g_keyboard.isShiftPressed() or arg_91_2 ~= MouseRightButton or arg_91_6 and not arg_91_6:isPlayer() then
+		-- block empty
+	elseif arg_91_5:isCorpse() and not arg_91_5:isPlayerCorpse() then
+		g_game.quickLoot(arg_91_5:getPosition(), arg_91_5:getId(), arg_91_5:getStackPos(true), true)
+
+		return true
+	end
+
+	local var_91_1 = g_game.getLocalPlayer()
+	local var_91_2 = var_91_1 and var_91_1:getGroupType() or 1
+
+	if var_91_0 == KeyboardNoModifier and arg_91_2 == MouseRightButton then
+		createThingMenu(arg_91_0, arg_91_1, arg_91_4, arg_91_5, arg_91_6)
+
+		return true
+	elseif arg_91_4 and var_91_0 == KeyboardShiftModifier and arg_91_2 == MouseLeftButton then
+		g_game.look(arg_91_4)
+
+		return true
+	elseif arg_91_5 and var_91_0 == KeyboardCtrlModifier and (arg_91_2 == MouseLeftButton or arg_91_2 == MouseRightButton) then
+		if arg_91_5:isContainer() then
+			if arg_91_5:getParentContainer() then
+				g_game.open(arg_91_5, arg_91_5:getParentContainer())
+			else
+				g_game.openContainer(arg_91_5)
+			end
+
+			return true
+		elseif arg_91_5:isMultiUse() then
+			startUseWith(arg_91_5)
+
+			return true
+		else
+			g_game.use(arg_91_5)
+
+			return true
+		end
+
+		return true
+	elseif arg_91_7 and g_keyboard.isAltPressed() and arg_91_2 == MouseLeftButton then
+		if arg_91_7:isNpc() then
+			g_game.sendNPCTalk(arg_91_7:getId())
+		elseif var_91_2 < GroupTypes.GroupGameMaster then
+			g_game.attack(arg_91_7)
+		else
+			g_window.setClipboardText(arg_91_6:getName())
+			m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_91_6:getName()))
+		end
+
+		return true
+	elseif arg_91_6 and arg_91_6:getPosition().z == arg_91_3.z and g_keyboard.isAltPressed() and arg_91_2 == MouseLeftButton then
+		if arg_91_6:isNpc() then
+			g_game.sendNPCTalk(arg_91_6:getId())
+		elseif var_91_2 < GroupTypes.GroupGameMaster then
+			g_game.attack(arg_91_6)
+		else
+			g_window.setClipboardText(arg_91_6:getName())
+			m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_91_6:getName()))
+		end
+
+		return true
+	end
+
+	if arg_91_3 and var_91_0 == KeyboardNoModifier and arg_91_2 == MouseLeftButton then
+		local var_91_3 = g_map.getTile(arg_91_3)
+
+		if var_91_3 and not var_91_3:isWalkable(false) then
+			modules.game_textmessage.displayFailureMessage(tr("Sorry, not possible."))
+
+			return false
+		end
+
+		local var_91_4 = g_game.getLocalPlayer()
+
+		if var_91_4 and not var_91_4:isWalkLocked() then
+			var_91_4:autoWalk(arg_91_3)
+		end
+
+		return true
+	end
+
+	return false
+end
+
+function processSmartControl(arg_92_0, arg_92_1, arg_92_2, arg_92_3, arg_92_4, arg_92_5, arg_92_6, arg_92_7, arg_92_8)
+	local var_92_0 = g_keyboard.getModifiers()
+	local var_92_1 = g_game.getLocalPlayer()
+
+	if not var_92_1 then
+		return false
+	end
+
+	if not arg_92_5 or not g_keyboard.isAltPressed() or arg_92_2 ~= MouseLeftButton or arg_92_6 and not arg_92_6:isPlayer() then
+		-- block empty
+	elseif arg_92_5:isCorpse() and not arg_92_5:isPlayerCorpse() then
+		g_game.quickLoot(arg_92_5:getPosition(), arg_92_5:getId(), arg_92_5:getStackPos(true), true)
+
+		return true
+	end
+
+	local var_92_2 = var_92_1:getGroupType()
+
+	if var_92_0 == KeyboardNoModifier then
+		if arg_92_6 and arg_92_2 == MouseLeftButton then
+			if arg_92_6:isNpc() then
+				if math.max(math.abs(var_92_1:getPosition().x - arg_92_6:getPosition().x), math.abs(var_92_1:getPosition().y - arg_92_6:getPosition().y)) <= 3 then
+					g_game.sendNPCTalk(arg_92_6:getId())
+				end
+			elseif var_92_2 < GroupTypes.GroupGameMaster then
+				g_game.attack(arg_92_6)
+			else
+				g_window.setClipboardText(arg_92_6:getName())
+				m_textmessage.displayFailureMessage(tr("You have copied %s's name to clipboard.", arg_92_6:getName()))
+			end
+
+			return true
+		elseif arg_92_5 and arg_92_2 == MouseLeftButton then
+			if arg_92_5:isContainer() then
+				if arg_92_5:getParentContainer() then
+					g_game.open(arg_92_5, arg_92_5:getParentContainer())
+				else
+					g_game.openContainer(arg_92_5)
+				end
+			elseif arg_92_5:isMultiUse() then
+				startUseWith(arg_92_5)
+			elseif arg_92_5:isUsable() or arg_92_5:isForceUse() or arg_92_5:isPickupable() then
+				g_game.use(arg_92_5)
+			elseif (arg_92_5:isGround() or arg_92_5:isGroundBorder() or arg_92_5:isFullGround() or arg_92_5:isIgnoreLook() or arg_92_5:isNotPathable()) and arg_92_3 then
+				local var_92_3 = g_game.getLocalPlayer()
+
+				if var_92_3 and not var_92_3:isWalkLocked() then
+					var_92_3:autoWalk(arg_92_3)
+				end
+			elseif arg_92_4 then
+				g_game.look(arg_92_4)
+			end
+
+			return true
+		elseif arg_92_2 == MouseRightButton then
+			createThingMenu(arg_92_0, arg_92_1, arg_92_4, arg_92_5, arg_92_6)
+
+			return true
+		end
+	elseif var_92_0 == KeyboardCtrlModifier and arg_92_5:isContainer() then
+		if arg_92_5:getParentContainer() then
+			g_game.open(arg_92_5, arg_92_5:getParentContainer())
+		else
+			g_game.openContainer(arg_92_5)
+		end
+	end
+
+	if arg_92_4 and g_keyboard.isShiftPressed() and arg_92_2 == MouseLeftButton then
+		g_game.look(arg_92_4)
+
+		return true
+	end
+
+	return false
+end
+
+function processMobileMapClick(arg_93_0, arg_93_1, arg_93_2, arg_93_3, arg_93_4, arg_93_5, arg_93_6, arg_93_7, arg_93_8)
+	if arg_93_2 == MouseRightButton then
+		createThingMenu(arg_93_0, arg_93_1, arg_93_4, arg_93_5, arg_93_6)
+
+		return true
+	end
+
+	local var_93_0 = g_game.getLocalPlayer()
+
+	if not var_93_0 then
+		return false
+	end
+
+	if g_androidIsUseMode and g_androidIsUseMode() then
+		g_androidSetUseMode(false)
+	end
+
+	local var_93_1 = arg_93_6 or arg_93_7
+
+	if var_93_1 and var_93_1 ~= var_93_0 then
+		if var_93_1:isPlayer() then
+			g_game.follow(var_93_1)
+
+			return true
+		elseif var_93_1:isNpc() then
+			g_game.sendNPCTalk(var_93_1:getId())
+
+			return true
+		elseif var_93_1:isMonster() then
+			if arg_93_4 then
+				g_game.look(arg_93_4)
+			end
+
+			return true
+		end
+	end
+
+	if arg_93_5 then
+		if arg_93_5:isContainer() then
+			if arg_93_5:getParentContainer() then
+				g_game.open(arg_93_5, arg_93_5:getParentContainer())
+			else
+				g_game.openContainer(arg_93_5)
+			end
+
+			return true
+		elseif arg_93_5:isMultiUse() then
+			startUseWith(arg_93_5)
+
+			return true
+		elseif arg_93_5:isUsable() or arg_93_5:isForceUse() or arg_93_5:isPickupable() then
+			g_game.use(arg_93_5)
+
+			return true
+		end
+	end
+
+	return false
+end
+
+function processMouseAction(arg_94_0, arg_94_1, arg_94_2, arg_94_3, arg_94_4, arg_94_5, arg_94_6, arg_94_7, arg_94_8)
+	if g_app:isMobile() then
+		return processMobileMapClick(arg_94_0, arg_94_1, arg_94_2, arg_94_3, arg_94_4, arg_94_5, arg_94_6, arg_94_7, arg_94_8)
+	end
+
+	local var_94_0 = m_settings.getOption("classicControl")
+
+	if var_94_0 == 1 then
+		return processClassicControl(arg_94_0, arg_94_1, arg_94_2, arg_94_3, arg_94_4, arg_94_5, arg_94_6, arg_94_7, arg_94_8)
+	elseif var_94_0 == 2 then
+		return processRegularControl(arg_94_0, arg_94_1, arg_94_2, arg_94_3, arg_94_4, arg_94_5, arg_94_6, arg_94_7, arg_94_8)
+	elseif var_94_0 == 3 then
+		return processSmartControl(arg_94_0, arg_94_1, arg_94_2, arg_94_3, arg_94_4, arg_94_5, arg_94_6, arg_94_7, arg_94_8)
+	else
+		g_logger.error("[ProcessMouseAction]: gameControl " .. var_94_0 .. " does not exist.")
+	end
+
+	return false
+end
+
+function moveStackableItem(arg_95_0, arg_95_1)
+	if countWindow then
+		return
+	end
+
+	local var_95_0 = modules.game_containers.useManualSort()
+	local var_95_1 = m_settings.getOption("ctrlDragCheckBox")
+
+	if var_95_1 and g_keyboard.isCtrlPressed() or arg_95_0:getCount() == 1 then
+		g_game.move(arg_95_0, arg_95_1, arg_95_0:getCount(), var_95_0)
+
+		return
+	elseif g_keyboard.isShiftPressed() then
+		g_game.move(arg_95_0, arg_95_1, 1, var_95_0)
+
+		return
+	elseif not g_keyboard.isCtrlPressed() and not var_95_1 or g_keyboard.isKeyPressed("Enter") then
+		g_game.move(arg_95_0, arg_95_1, arg_95_0:getCount(), var_95_0)
+
+		return
+	end
+
+	local var_95_2 = arg_95_0:getCount()
+
+	countWindow = g_ui.createWidget("CountWindow", rootWidget)
+
+	local var_95_3 = countWindow.contentPanel:getChildById("item")
+	local var_95_4 = countWindow.contentPanel:getChildById("countScrollBar")
+
+	g_client.setInputLockWidget(countWindow)
+	var_95_3:setItemId(arg_95_0:getId())
+	var_95_3:setItemCount(var_95_2)
+	var_95_4:setMaximum(var_95_2)
+	var_95_4:setMinimum(1)
+	var_95_4:setValue(var_95_2)
+
+	local var_95_5 = countWindow.contentPanel:getChildById("spinBox")
+
+	var_95_5:setMaximum(var_95_2)
+	var_95_5:setMinimum(0)
+	var_95_5:setValue(0)
+	var_95_5:hideButtons()
+	var_95_5:focus()
+
+	var_95_5.firstEdit = true
+
+	local function var_95_6(arg_96_0, arg_96_1)
+		var_95_5.firstEdit = false
+
+		var_95_4:setValue(arg_96_1)
+	end
+
+	var_95_5.onValueChange = var_95_6
+
+	local function var_95_7()
+		if var_95_5.firstEdit then
+			var_95_5:setValue(var_95_5:getMaximum())
+
+			var_95_5.firstEdit = false
+		end
+	end
+
+	local var_95_8 = countWindow.contentPanel:getChildById("buttonOk")
+
+	local function var_95_9()
+		g_keyboard.unbindKeyDown("Enter", nil, countWindow)
+		g_keyboard.unbindKeyDown("Escape", nil, countWindow)
+		g_keyboard.unbindKeyDown("Num+Enter", nil, countWindow)
+		g_game.move(arg_95_0, arg_95_1, var_95_3:getItemCount())
+		g_client.setInputLockWidget(nil)
+		countWindow:destroy()
+
+		countWindow = nil
+	end
+
+	local var_95_10 = countWindow.contentPanel:getChildById("buttonCancel")
+
+	local function var_95_11()
+		g_keyboard.unbindKeyDown("Enter", nil, countWindow)
+		g_keyboard.unbindKeyDown("Escape", nil, countWindow)
+		g_keyboard.unbindKeyDown("Num+Enter", nil, countWindow)
+		g_client.setInputLockWidget(nil)
+		countWindow:destroy()
+
+		countWindow = nil
+	end
+
+	g_keyboard.bindKeyDown("Enter", var_95_9, countWindow)
+	g_keyboard.bindKeyDown("Num+Enter", var_95_9, countWindow)
+	g_keyboard.bindKeyDown("Escape", var_95_11, countWindow)
+	g_keyboard.bindKeyPress("Up", function()
+		var_95_7()
+		var_95_5:up()
+	end, var_95_5)
+	g_keyboard.bindKeyPress("Down", function()
+		var_95_7()
+		var_95_5:down()
+	end, var_95_5)
+	g_keyboard.bindKeyPress("Right", function()
+		var_95_7()
+		var_95_5:up()
+	end, var_95_5)
+	g_keyboard.bindKeyPress("Left", function()
+		var_95_7()
+		var_95_5:down()
+	end, var_95_5)
+	g_keyboard.bindKeyPress("PageUp", function()
+		var_95_7()
+		var_95_5:setValue(var_95_5:getValue() + 10)
+	end, var_95_5)
+	g_keyboard.bindKeyPress("PageDown", function()
+		var_95_7()
+		var_95_5:setValue(var_95_5:getValue() - 10)
+	end, var_95_5)
+	g_keyboard.bindKeyPress("Enter", function()
+		var_95_9()
+	end, var_95_5)
+	g_keyboard.bindKeyPress("Num+Enter", function()
+		var_95_9()
+	end, var_95_5)
+
+	function var_95_4.onValueChange(arg_108_0, arg_108_1)
+		var_95_3:setItemCount(arg_108_1)
+
+		var_95_5.onValueChange = nil
+
+		var_95_5:setValue(arg_108_1)
+
+		var_95_5.onValueChange = var_95_6
+	end
+
+	function var_95_4.onClick()
+		local var_109_0 = g_window.getMousePosition()
+
+		var_95_7()
+
+		local var_109_1 = var_95_4:getChildById("sliderButton")
+
+		var_95_4:setSliderClick(var_109_1, var_109_1:getPosition())
+		var_95_4:setSliderPos(var_109_1, var_109_1:getPosition(), {
+			y = 0,
+			x = var_109_0.x - var_109_1:getPosition().x
+		})
+	end
+
+	onEnter = var_95_9
+	onEscape = var_95_11
+	var_95_8.onClick = var_95_9
+	var_95_10.onClick = var_95_11
 end
 
 function getRootPanel()
-    return gameRootPanel
+	return gameRootPanel
+end
+
+function getCleanBackground()
+	return cleanBackground
 end
 
 function getMapPanel()
-    return gameMapPanel
+	return gameMapPanel
 end
 
 function getRightPanel()
-    return gameRightPanel
-end
+	if gameRightPanels:getChildCount() == 0 then
+		addRightPanel()
+	end
 
-function getMainRightPanel()
-    return gameMainRightPanel
+	return gameRightPanels:getChildByIndex(-1)
 end
 
 function getLeftPanel()
-    return gameLeftPanel
+	if gameLeftPanels:getChildCount() >= 1 then
+		return gameLeftPanels:getChildByIndex(-1)
+	end
+
+	return getRightPanel()
 end
 
-function getRightExtraPanel()
-    return gameRightExtraPanel
+function getContainerPanel()
+	local var_115_0 = g_settings.getNumber("containerPanel")
+
+	if var_115_0 >= 5 then
+		var_115_0 = var_115_0 - 4
+
+		return gameRightPanels:getChildByIndex(math.min(var_115_0, gameRightPanels:getChildCount()))
+	end
+
+	if gameLeftPanels:getChildCount() == 0 then
+		return getRightPanel()
+	end
+
+	return gameLeftPanels:getChildByIndex(math.min(var_115_0, gameLeftPanels:getChildCount()))
 end
 
-function getLeftExtraPanel()
-    return gameLeftExtraPanel
+function addRightPanel()
+	setRightHorizontalWidth()
+
+	if gameRightPanels:getChildCount() >= 4 then
+		return
+	end
+
+	local var_116_0 = g_ui.createWidget("GameSidePanel")
+
+	var_116_0:setId("rightPanel" .. gameRightPanels:getChildCount() + 1)
+
+	var_116_0.onClick = toggleInternalFocus
+
+	gameRightPanels:insertChild(1, var_116_0)
+	setRightHorizontalWidth()
+	g_settings.set("rightPanels", gameRightPanels:getChildCount())
+	scheduleEvent(function()
+		modules.game_actionbar.updateVisibleWidgets()
+	end, 10)
 end
 
-function getSelectedPanel()
-    return gameSelectedPanel
+function addLeftPanel()
+	setLeftHorizontalWidth()
+
+	if gameLeftPanels:getChildCount() >= 4 then
+		return
+	end
+
+	local var_118_0 = g_ui.createWidget("GameSidePanel")
+
+	var_118_0:setId("leftPanel" .. gameLeftPanels:getChildCount() + 1)
+
+	var_118_0.onClick = toggleInternalFocus
+
+	gameLeftPanels:addChild(var_118_0)
+	setLeftHorizontalWidth()
+	g_settings.set("leftPanels", gameLeftPanels:getChildCount() + 1)
+	scheduleEvent(function()
+		modules.game_actionbar.updateVisibleWidgets()
+	end, 10)
 end
 
-function getBottomPanel()
-    return gameBottomPanel
+function removeRightPanel()
+	removePanel("right")
 end
 
-function getShowTopMenuButton()
-    return showTopMenuButton
-end
-
-function getGameTopStatsBar()
-    return gameTopPanel
-end
-
-function getGameBottomStatsBar()
-    return gameBottomStatsBarPanel
-end
-
-function getGameMapPanel()
-    return gameMapPanel
-end
-
-function getBottomActionPanel()
-    return gameBottomActionPanel
-end
-
-function getLeftActionPanel()
-    return gameLeftActionPanel
-end
-
-function getRightActionPanel()
-    return gameRightActionPanel
-end
-
-function getBottomLockPanel()
-    return gameBottomLockPanel
-end
-
-function getRightLockPanel()
-    return gameRightLockPanel
-end
-
-function getLeftLockPanel()
-    return gameLeftLockPanel
-end
-
-function getBottomSplitter()
-    return bottomSplitter
-end
-
-function findContentPanelAvailable(child, minContentHeight)
-    if gameSelectedPanel and gameSelectedPanel:isVisible() and gameSelectedPanel:fits(child, minContentHeight, 0) >= 0 then
-        return gameSelectedPanel
-    end
-
-    for k, v in pairs(panelsList) do
-        if v.panel ~= gameSelectedPanel and v.panel:isVisible() and v.panel:fits(child, minContentHeight, 0) >= 0 then
-            return v.panel
-        end
-    end
-
-    return gameSelectedPanel
-end
-
-function nextViewMode()
-    setupViewMode((currentViewMode + 1) % 3)
-end
-
-function setupViewMode(mode)
-    if mode == currentViewMode then
-        return
-    end
-
-    updateSidePanelButtons()
-
-    if currentViewMode == 2 then
-        gameMapPanel:addAnchor(AnchorLeft, 'gameLeftPanel', AnchorRight)
-        gameMapPanel:addAnchor(AnchorRight, 'gameRightPanel', AnchorLeft)
-        gameMapPanel:addAnchor(AnchorBottom, 'bottomSplitter', AnchorTop)
-        gameMapPanel:addAnchor(AnchorTop, 'gameTopPanel', AnchorBottom)
-        gameRootPanel:addAnchor(AnchorTop, 'parent', AnchorTop)
-        gameLeftPanel:setOn(modules.client_options.getOption('showLeftPanel'))
-        gameRightExtraPanel:setOn(modules.client_options.getOption('showRightExtraPanel'))
-        gameLeftExtraPanel:setOn(modules.client_options.getOption('showLeftExtraPanel'))
-        gameLeftPanel:setImageColor('white')
-        gameRightPanel:setImageColor('white')
-        gameRightExtraPanel:setImageColor('white')
-        gameLeftExtraPanel:setImageColor('white')
-        gameLeftPanel:setMarginTop(0)
-        gameRightPanel:setMarginTop(0)
-        gameRightExtraPanel:setMarginTop(0)
-        gameLeftExtraPanel:setMarginTop(0)
-        gameBottomPanel:setImageColor('white')
-    end
-
-    if mode == 0 then
-        gameMapPanel:setKeepAspectRatio(true)
-        gameMapPanel:setLimitVisibleRange(false)
-        gameMapPanel:setZoom(11)
-        gameMapPanel:setVisibleDimension({
-            width = 15,
-            height = 11
-        })
-    elseif mode == 1 then
-        gameMapPanel:setKeepAspectRatio(false)
-        gameMapPanel:setLimitVisibleRange(true)
-        gameMapPanel:setZoom(11)
-        gameMapPanel:setVisibleDimension({
-            width = 15,
-            height = 11
-        })
-    elseif mode == 2 then
-        local limit = limitedZoom and not g_game.isGM()
-        gameMapPanel:setLimitVisibleRange(limit)
-        gameMapPanel:setZoom(11)
-        gameMapPanel:setVisibleDimension({
-            width = 15,
-            height = 11
-        })
-        gameMapPanel:fill('parent')
-        gameRootPanel:fill('parent')
-        gameLeftPanel:setImageColor('alpha')
-        gameRightPanel:setImageColor('alpha')
-        gameRightExtraPanel:setImageColor('alpha')
-        gameLeftExtraPanel:setImageColor('alpha')
-        gameLeftPanel:setOn(true)
-        gameLeftPanel:setVisible(true)
-        gameRightPanel:setOn(true)
-        gameRightExtraPanel:setOn(false)
-        gameRightExtraPanel:setVisible(false)
-        gameLeftExtraPanel:setOn(false)
-        gameLeftExtraPanel:setVisible(false)
-        gameMapPanel:setOn(true)
-        gameBottomPanel:setImageColor('#ffffff88')
-    end
-
-    applyMobileMargins()
-    currentViewMode = mode
-    applyExtendedViewLayout(mode == 2)
-end
-
-function limitZoom()
-    limitedZoom = true
-end
-
-function updateStatsBar(dimension, placement)
-    StatsBar.updateCurrentStats(dimension, placement)
-    StatsBar.updateStatsBarOption()
-end
-
-function onIncreaseLeftPanels()
-    leftDecreaseSidePanels:setEnabled(true)
-    if not modules.client_options.getOption('showLeftPanel') then
-        modules.client_options.setOption('showLeftPanel', true)
-        -- Update action bars when left panel is shown
-        if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-            addEvent(function()
-                modules.game_actionbar.updateVisibleWidgetsExternal()
-            end)
-        end
-        return
-    end
-
-    if not modules.client_options.getOption('showLeftExtraPanel') then
-        modules.client_options.setOption('showLeftExtraPanel', true)
-        leftIncreaseSidePanels:setEnabled(false)
-        -- Update action bars when left extra panel is shown
-        if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-            addEvent(function()
-                modules.game_actionbar.updateVisibleWidgetsExternal()
-            end)
-        end
-        return
-    end
-end
-
-local function movePanel(mainpanel)
-    for _, widget in pairs(mainpanel:getChildren()) do
-        if widget then
-            local panel = modules.game_interface.findContentPanelAvailable(widget, widget:getMinimumHeight())
-            if panel then
-                if not panel:hasChild(widget) then
-                    widget:close()
-                    panel:addChild(widget)
-                else
-                    print("Error: Attempt to add a widget that already exists in the target panel")
-                end
-            else
-                print("Warning: No suitable panel found for widget, unable to move")
-            end
-        end
-    end
-end
-
-function onDecreaseLeftPanels()
-    leftIncreaseSidePanels:setEnabled(true)
-    if modules.client_options.getOption('showLeftExtraPanel') then
-        modules.client_options.setOption('showLeftExtraPanel', false)
-        movePanel(gameLeftExtraPanel)
-        if g_platform.isMobile() then
-            leftDecreaseSidePanels:setEnabled(false)
-        end
-        -- Update action bars when left extra panel is hidden
-        if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-            addEvent(function()
-                modules.game_actionbar.updateVisibleWidgetsExternal()
-            end)
-        end
-        return
-    end
-
-    if not g_platform.isMobile() then
-        if modules.client_options.getOption('showLeftPanel') then
-            modules.client_options.setOption('showLeftPanel', false)
-            movePanel(gameLeftPanel)
-            leftDecreaseSidePanels:setEnabled(false)
-            -- Update action bars when left panel is hidden
-            if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-                addEvent(function()
-                    modules.game_actionbar.updateVisibleWidgetsExternal()
-                end)
-            end
-            return
-        end
-    end
-end
-
-function onIncreaseRightPanels()
-    rightIncreaseSidePanels:setEnabled(false)
-    rightDecreaseSidePanels:setEnabled(true)
-    modules.client_options.setOption('showRightExtraPanel', true)
-    -- Update action bars when right extra panel is shown
-    if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-        addEvent(function()
-            modules.game_actionbar.updateVisibleWidgetsExternal()
-        end)
-    end
-end
-
-function onDecreaseRightPanels()
-    rightIncreaseSidePanels:setEnabled(true)
-    rightDecreaseSidePanels:setEnabled(false)
-    movePanel(gameRightExtraPanel)
-    modules.client_options.setOption('showRightExtraPanel', false)
-    -- Update action bars when right extra panel is hidden
-    if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
-        addEvent(function()
-            modules.game_actionbar.updateVisibleWidgetsExternal()
-        end)
-    end
-end
-
-function setupOptionsMainButton()
-    if logOutMainButton then
-        return
-    end
-
-    logOutMainButton = modules.game_mainpanel.addSpecialToggleButton('logoutButton', tr('Exit'),
-        '/images/options/button_logout',
-        tryLogout)
-end
-
-function checkAndOpenLeftPanel()
-    leftDecreaseSidePanels:setEnabled(true)
-    if not modules.client_options.getOption('showLeftPanel') then
-        modules.client_options.setOption('showLeftPanel', true)
-        return
-    end
-end
-
-function applyExtendedViewLayout(extendedView)
-    if extendedView == isExtendedViewActive then return end
-    isExtendedViewActive = extendedView
-
-    local buttons = { leftIncreaseSidePanels, rightIncreaseSidePanels,
-        rightDecreaseSidePanels, leftDecreaseSidePanels }
-
-    if extendedView then
-        for _, btn in ipairs(buttons) do
-            btn:hide()
-        end
-
-        if not g_platform.isMobile() then
-            gameBottomPanel:breakAnchors()
-            gameBottomPanel:bindRectToParent()
-            gameBottomPanel:setDraggable(true)
-        else
-            gameBottomPanel:setWidth(g_window.getWidth() - mobileConfig.mobileWidthJoystick -
-                mobileConfig.mobileWidthShortcuts)
-            gameBottomPanel:setPosition({
-                x = mobileConfig.mobileWidthJoystick,
-                y = gameBottomPanel:getY()
-            })
-        end
-        gameBottomPanel:getChildById('rightResizeBorder'):setMaximum(gameBottomPanel:getWidth())
-        gameBottomPanel:getChildById('bottomResizeBorder'):enable()
-        gameBottomPanel:getChildById('rightResizeBorder'):enable()
-        gameMainRightPanel:setHeight(0)
-        gameMainRightPanel:setImageColor('alpha')
-        gameBottomPanel:addAnchor(AnchorTop, 'gameBottomActionPanel', AnchorBottom)
-        gameBottomPanel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-        gameLeftActionPanel:setImageSource(nil)
-        gameRightActionPanel:setImageSource(nil)
-        gameLeftActionPanel:setBorderWidthRight(0)
-        gameRightActionPanel:setBorderWidthLeft(0)
-    else
-        -- Reset to normal view
-        gameMainRightPanel:setHeight(200)
-        gameMainRightPanel:setMarginTop(0)
-        gameMainRightPanel:setImageColor('white')
-        gameLeftActionPanel:setImageSource('/images/ui/actionbar/actionbar_background-light')
-        gameRightActionPanel:setImageSource('/images/ui/actionbar/actionbar_background-light')
-        gameLeftActionPanel:setBorderWidthRight(1)
-        gameRightActionPanel:setBorderWidthLeft(1)
-        for _, btn in ipairs(buttons) do
-            btn:setMarginTop(0)
-            btn:show()
-        end
-
-        -- Reset bottom panel
-        gameBottomPanel:setDraggable(false)
-
-        -- Set anchors
-        if not g_platform.isMobile() then
-            gameBottomPanel:breakAnchors()
-            gameBottomPanel:addAnchor(AnchorLeft, 'gameLeftExtraPanel', AnchorRight)
-            gameBottomPanel:addAnchor(AnchorRight, 'gameRightExtraPanel', AnchorLeft)
-            gameBottomPanel:addAnchor(AnchorTop, 'gameBottomCooldownPanel', AnchorBottom)
-            gameBottomPanel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-        end
-        gameBottomPanel:getChildById('bottomResizeBorder'):disable()
-        gameBottomPanel:getChildById('rightResizeBorder'):disable()
-
-        -- Move children back to gameMainRightPanel
-        local children = gameRightPanel:getChildren()
-        for _, child in ipairs(children) do
-            if child.moveOnlyToMain then
-                child:setParent(gameMainRightPanel)
-            end
-        end
-    end
-
-    addEvent(function()
-        modules.game_console.setExtendedView(extendedView)
-        modules.game_minimap.extendedView(extendedView)
-        modules.game_healthinfo.extendedView(extendedView)
-        modules.game_inventory.extendedView(extendedView)
-        modules.client_topmenu.extendedView(extendedView)
-        modules.game_mainpanel.toggleExtendedViewButtons(extendedView)
-    end)
+function removeLeftPanel()
+	removePanel("left")
 end
 
 function toggleInternalFocus()
-    for reason, _ in pairs(focusReason) do
-        if reason == 'bosscooldown' then
-            modules.game_analyser.toggleBossCDFocus(false)
-        end
-    end
+	for iter_122_0, iter_122_1 in pairs(focusReason) do
+		if iter_122_0 == "bosscooldown" then
+			modules.game_analyser.toggleBossCDFocus(false)
+		elseif iter_122_0 == "npctrade" then
+			modules.game_npctrade.toggleNPCFocus(false)
+		elseif iter_122_0 == "searchlocker" then
+			modules.game_search_locker.toggleSearchFocus(false)
+		end
+	end
 end
 
 function isInternalLocked()
-    if not focusReason or table.empty(focusReason) then
-        return false
-    end
-    return true
+	if not focusReason or table.empty(focusReason) then
+		return false
+	end
+
+	return true
 end
 
-function toggleFocus(value, reason)
-    if not reason then
-        reason = ''
-    end
-    if not value then
-        getBottomPanel():focus()
-        if not reason then
-            reason = ''
-        end
+function focusMap()
+	getRootPanel():recursiveFocus(2)
+	m_console.getConsole():focus()
+end
 
-        focusReason[reason] = nil
-    else
-        focusReason[reason] = true
-    end
+function toggleFocus(arg_125_0, arg_125_1)
+	arg_125_1 = arg_125_1 or ""
 
-    if not value and #focusReason ~= 0 then
-        return
-    end
+	if not arg_125_0 then
+		getBottomPanel():focus()
 
-    gameRightPanel:setFocusable(value)
-    gameLeftPanel:setFocusable(value)
-    gameRightExtraPanel:setFocusable(value)
-    gameLeftExtraPanel:setFocusable(value)
+		arg_125_1 = arg_125_1 or ""
+		focusReason[arg_125_1] = nil
+	else
+		focusReason[arg_125_1] = true
+	end
+
+	if not arg_125_0 and #focusReason ~= 0 then
+		return
+	end
+
+	gameRightPanels:setFocusable(arg_125_0)
+	gameLeftPanels:setFocusable(arg_125_0)
+end
+
+function isPanelFocused()
+	return gameRightPanels:isFocused() or gameLeftPanels:isFocused()
+end
+
+function getBottomPanel()
+	return gameBottomPanel
+end
+
+function getBottomActionPanel()
+	return gameBottomActionPanel
+end
+
+function getBottomCooldownPanel()
+	return gameBottomCooldownPanel
+end
+
+function getLeftActionPanel()
+	return gameLeftActionPanel
+end
+
+function getRightActionPanel()
+	return gameRightActionPanel
+end
+
+function getBottomLockPanel()
+	return gameBottomLockPanel
+end
+
+function getRightLockPanel()
+	return gameRightLockPanel
+end
+
+function getLeftLockPanel()
+	return gameLeftLockPanel
+end
+
+function getTopBar()
+	return gameTopBar
+end
+
+function getLeftBar()
+	return gameLeftBar
+end
+
+function getRightBar()
+	return gameRightBar
+end
+
+function updateTopBar(arg_138_0)
+	if arg_138_0 == "bottom" then
+		gameTopBar:setParent(gameBottomActionPanel)
+		gameMapPanel:addAnchor(AnchorLeft, "gameLeftActionPanel", AnchorRight)
+		gameMapPanel:addAnchor(AnchorRight, "gameRightActionPanel", AnchorLeft)
+		gameMapPanel:addAnchor(AnchorBottom, "bottomSplitter", AnchorTop)
+		gameMapPanel:addAnchor(AnchorTop, "parent", AnchorTop)
+		gameLeftActionPanel:addAnchor(AnchorTop, "parent", AnchorTop)
+		gameRightActionPanel:addAnchor(AnchorTop, "parent", AnchorTop)
+		gameLeftActionPanel:setPaddingTop(54)
+		gameRightActionPanel:setPaddingTop(54)
+	elseif arg_138_0 == "top" then
+		gameTopBar:setParent(gameRootPanel)
+		gameTopBar:addAnchor(AnchorTop, "parent", AnchorTop)
+		gameTopBar:addAnchor(AnchorLeft, "gameBottomActionPanel", AnchorLeft)
+		gameTopBar:addAnchor(AnchorRight, "gameBottomActionPanel", AnchorRight)
+		gameRootPanel:moveChildToIndex(gameTopBar, 1)
+		gameMapPanel:addAnchor(AnchorLeft, "gameLeftActionPanel", AnchorRight)
+		gameMapPanel:addAnchor(AnchorRight, "gameRightActionPanel", AnchorLeft)
+		gameMapPanel:addAnchor(AnchorBottom, "bottomSplitter", AnchorTop)
+		gameMapPanel:addAnchor(AnchorTop, "gameTopBar", AnchorBottom)
+		gameLeftActionPanel:setPaddingTop(1)
+		gameRightActionPanel:setPaddingTop(1)
+		gameLeftActionPanel:addAnchor(AnchorTop, "gameTopBar", AnchorBottom)
+		gameRightActionPanel:addAnchor(AnchorTop, "gameTopBar", AnchorBottom)
+	elseif arg_138_0 == "left" or arg_138_0 == "right" then
+		gameLeftActionPanel:addAnchor(AnchorTop, "parent", AnchorTop)
+		gameRightActionPanel:addAnchor(AnchorTop, "parent", AnchorTop)
+		gameLeftActionPanel:setPaddingTop(54)
+		gameRightActionPanel:setPaddingTop(54)
+		gameMapPanel:addAnchor(AnchorBottom, "bottomSplitter", AnchorTop)
+	end
+
+	gameMapPanel:setMarginBottom(0)
+end
+
+function refreshViewMode()
+	local var_139_0 = g_settings.getBoolean("classicView") and not g_app.isMobile()
+	local var_139_1 = g_settings.getNumber("rightPanels") - gameRightPanels:getChildCount()
+	local var_139_2 = g_settings.getNumber("leftPanels") - gameLeftPanels:getChildCount()
+
+	while var_139_1 ~= 0 do
+		if var_139_1 > 0 then
+			addRightPanel()
+
+			var_139_1 = var_139_1 - 1
+		else
+			removeRightPanel()
+
+			var_139_1 = var_139_1 + 1
+		end
+	end
+
+	while var_139_2 ~= 0 do
+		if var_139_2 > 0 then
+			addLeftPanel()
+
+			var_139_2 = var_139_2 - 1
+		else
+			removeLeftPanel()
+
+			var_139_2 = var_139_2 + 1
+		end
+	end
+
+	if not g_game.isOnline() then
+		return
+	end
+
+	if not g_app.isMobile() then
+		local var_139_3 = (g_settings.getNumber("rightPanels") + g_settings.getNumber("leftPanels") - 1) * 200 + 200
+		local var_139_4 = math.max(var_139_3, 800)
+
+		g_window.setMinimumSize({
+			height = 600,
+			width = var_139_4
+		})
+
+		if var_139_4 > g_window.getWidth() then
+			local var_139_5 = g_window.getPosition()
+			local var_139_6 = {
+				width = var_139_4,
+				height = g_window.getHeight()
+			}
+
+			g_window.resize(var_139_6)
+			g_window.move(var_139_5)
+		end
+	end
+
+	for iter_139_0 = 1, gameRightPanels:getChildCount() + gameLeftPanels:getChildCount() do
+		local var_139_7
+
+		if iter_139_0 > gameRightPanels:getChildCount() then
+			var_139_7 = gameLeftPanels:getChildByIndex(iter_139_0 - gameRightPanels:getChildCount())
+		else
+			var_139_7 = gameRightPanels:getChildByIndex(iter_139_0)
+		end
+
+		if var_139_0 then
+			var_139_7:setImageColor("white")
+		else
+			var_139_7:setImageColor("alpha")
+		end
+	end
+
+	panel = gameRightPanels:getChildByIndex(gameRightPanels:getChildCount())
+
+	if panel then
+		panel:setMarginRight(0)
+	end
+
+	if var_139_0 then
+		gameRightPanels:setMarginTop(0)
+		gameLeftPanels:setMarginTop(0)
+		gameMapPanel:setMarginLeft(0)
+		gameMapPanel:setMarginRight(0)
+		gameMapPanel:setMarginTop(0)
+	end
+
+	gameMapPanel:setVisibleDimension({
+		width = 15,
+		height = 11
+	})
+
+	if var_139_0 then
+		g_game.changeMapAwareRange(19, 15)
+		gameMapPanel:addAnchor(AnchorLeft, "gameLeftActionPanel", AnchorRight)
+		gameMapPanel:addAnchor(AnchorRight, "gameRightActionPanel", AnchorLeft)
+		gameMapPanel:addAnchor(AnchorBottom, "gameBottomActionPanel", AnchorTop)
+		gameMapPanel:addAnchor(AnchorBottom, "gameBottomCooldownPanel", AnchorTop)
+		gameMapPanel:addAnchor(AnchorTop, "gameTopBar", AnchorBottom)
+		gameMapPanel:setKeepAspectRatio(true)
+		gameMapPanel:setLimitVisibleRange(false)
+		gameMapPanel:setZoom(11)
+		gameMapPanel:setOn(false)
+		modules.client_topmenu.getTopMenu():setImageColor("white")
+
+		if modules.game_console then
+			modules.game_console.switchMode(false)
+		end
+	else
+		g_game.changeMapAwareRange(31, 21)
+		gameMapPanel:fill("parent")
+		gameMapPanel:setKeepAspectRatio(false)
+		gameMapPanel:setLimitVisibleRange(false)
+		gameMapPanel:setOn(true)
+
+		if g_app.isMobile() then
+			gameMapPanel:setZoom(9)
+			g_game.changeMapAwareRange(22, 18)
+		else
+			gameMapPanel:setZoom(15)
+		end
+
+		modules.client_topmenu.getTopMenu():setImageColor("#ffffff66")
+
+		if g_app.isMobile() then
+			gameMapPanel:setMarginTop(-32)
+		end
+
+		if modules.game_console then
+			modules.game_console.switchMode(true)
+		end
+	end
+
+	if g_settings.getBoolean("cacheMap") then
+		g_game.enableFeature(GameBiggerMapCache)
+	end
+
+	updateSize()
+end
+
+function limitZoom()
+	limitedZoom = true
+end
+
+function updateSize()
+	if g_app.isMobile() then
+		return
+	end
+
+	local var_141_0 = g_settings.getBoolean("classicView")
+	local var_141_1 = gameMapPanel:getHeight()
+	local var_141_2 = gameMapPanel:getWidth()
+
+	if not var_141_0 then
+		local var_141_3 = gameRootPanel:getHeight()
+		local var_141_4 = gameRootPanel:getWidth()
+		local var_141_5 = gameMapPanel:getVisibleDimension()
+		local var_141_6 = gameMapPanel:getZoom()
+		local var_141_7 = g_map.getAwareRange()
+		local var_141_8 = var_141_5.height
+		local var_141_9 = var_141_5.width
+		local var_141_10 = var_141_3 / var_141_8
+		local var_141_11 = var_141_10 * (var_141_7.width + 1)
+
+		if g_game.getFeature(GameChangeMapAwareRange) and g_game.getFeature(GameNewWalking) then
+			var_141_11 = var_141_10 * (var_141_7.width - 1)
+		end
+
+		gameMapPanel:setMarginTop(-var_141_10)
+
+		if modules.game_stats then
+			modules.game_stats.ui:setMarginTop(var_141_10)
+		end
+
+		if g_settings.getBoolean("cacheMap") then
+			gameMapPanel:setMarginLeft(0)
+			gameMapPanel:setMarginRight(0)
+		else
+			local var_141_12 = math.max(0, math.floor((var_141_4 - var_141_11) / 2))
+
+			gameMapPanel:setMarginLeft(var_141_12)
+			gameMapPanel:setMarginRight(var_141_12)
+		end
+	elseif modules.game_stats then
+		modules.game_stats.ui:setMarginTop(0)
+	end
+
+	gameMapPanel:setWidth(var_141_2)
+	gameMapPanel:setHeight(var_141_1)
+	gameMapPanel:setMarginBottom(0)
+end
+
+function setupLeftActions()
+	if not g_app.isMobile() then
+		return
+	end
+
+	for iter_142_0, iter_142_1 in ipairs(gameLeftActions:getChildren()) do
+		iter_142_1.image:setChecked(false)
+
+		iter_142_1.lastClicked = 0
+
+		function iter_142_1.onClick()
+			if iter_142_1.image:isChecked() then
+				iter_142_1.image:setChecked(false)
+
+				if iter_142_1.doubleClickAction and iter_142_1.lastClicked + 200 > g_clock.millis() then
+					iter_142_1.doubleClickAction()
+				end
+
+				return
+			end
+
+			resetLeftActions()
+			iter_142_1.image:setChecked(true)
+
+			iter_142_1.lastClicked = g_clock.millis()
+		end
+	end
+
+	if gameLeftActions.use then
+		function gameLeftActions.use.doubleClickAction()
+			local var_144_0 = g_game.getLocalPlayer()
+			local var_144_1 = var_144_0:getDirection()
+			local var_144_2 = var_144_0:getPrewalkingPosition(true)
+
+			if var_144_1 == North then
+				var_144_2.y = var_144_2.y - 1
+			elseif var_144_1 == East then
+				var_144_2.x = var_144_2.x + 1
+			elseif var_144_1 == South then
+				var_144_2.y = var_144_2.y + 1
+			elseif var_144_1 == West then
+				var_144_2.x = var_144_2.x - 1
+			end
+
+			local var_144_3 = g_map.getTile(var_144_2)
+
+			if not var_144_3 then
+				return
+			end
+
+			local var_144_4 = var_144_3:getTopUseThing()
+
+			if var_144_4 then
+				g_game.use(var_144_4)
+			end
+		end
+	end
+
+	if gameLeftActions.attack then
+		function gameLeftActions.attack.doubleClickAction()
+			local var_145_0 = modules.game_battle.battlePanel
+			local var_145_1 = g_game.getAttackingCreature()
+			local var_145_2 = var_145_0:getFirstChild()
+
+			if var_145_2 and (not var_145_2.creature or not var_145_2:isOn()) then
+				var_145_2 = nil
+			end
+
+			if var_145_2 then
+				g_game.attack(var_145_2.creature)
+
+				modules.game_helper.helperConfig.currentLockedTargetId = var_145_2.creature:getId()
+			else
+				modules.game_helper.helperConfig.currentLockedTargetId = 0
+
+				g_game.attack(nil)
+			end
+		end
+	end
+
+	if gameLeftActions.follow then
+		function gameLeftActions.follow.doubleClickAction()
+			local var_146_0 = modules.game_battle.battlePanel
+			local var_146_1 = g_game.getAttackingCreature()
+			local var_146_2 = var_146_0:getFirstChild()
+
+			if var_146_2 and (not var_146_2.creature or not var_146_2:isOn()) then
+				var_146_2 = nil
+			end
+
+			if var_146_2 then
+				g_game.follow(var_146_2.creature)
+			else
+				g_game.follow(nil)
+			end
+		end
+	end
+
+	if gameLeftActions.look then
+		function gameLeftActions.look.doubleClickAction()
+			local var_147_0 = modules.game_battle.battlePanel
+			local var_147_1 = g_game.getAttackingCreature()
+			local var_147_2 = var_147_0:getFirstChild()
+
+			if var_147_2 and (not var_147_2.creature or var_147_2:isHidden()) then
+				var_147_2 = nil
+			end
+
+			if var_147_2 then
+				g_game.look(var_147_2.creature)
+			end
+		end
+	end
+
+	if not gameLeftActions.chat then
+		return
+	end
+
+	function gameLeftActions.chat.onClick()
+		if gameBottomPanel:getHeight() <= 5 then
+			gameBottomPanel:setHeight(90)
+		else
+			gameBottomPanel:setHeight(0)
+		end
+	end
+end
+
+function resetLeftActions()
+	for iter_149_0, iter_149_1 in ipairs(gameLeftActions:getChildren()) do
+		iter_149_1.image:setChecked(false)
+
+		iter_149_1.lastClicked = 0
+	end
+end
+
+function getLeftAction()
+	for iter_150_0, iter_150_1 in ipairs(gameLeftActions:getChildren()) do
+		if iter_150_1.image:isChecked() then
+			return iter_150_1:getId()
+		end
+	end
+
+	return ""
+end
+
+function isChatVisible()
+	return gameBottomPanel:getHeight() >= 5
+end
+
+function creatureHealthPercentChange(arg_152_0, arg_152_1)
+	if arg_152_1 > 94 then
+		arg_152_0:setInformationColor("#00C000FF")
+	elseif arg_152_1 > 59 then
+		arg_152_0:setInformationColor("#60c060FF")
+	elseif arg_152_1 > 29 then
+		arg_152_0:setInformationColor("#c0c000FF")
+	elseif arg_152_1 > 9 then
+		arg_152_0:setInformationColor("#c03030FF")
+	elseif arg_152_1 > 3 then
+		arg_152_0:setInformationColor("#c00000FF")
+	else
+		arg_152_0:setInformationColor("#600000FF")
+	end
+end
+
+function canUpdateWindowMargin(arg_153_0, arg_153_1)
+	return math.max(math.min(arg_153_1, arg_153_0:getParent():getHeight() - 150), 155)
+end
+
+function showRightHorizontalPanel(arg_154_0)
+	horizontalRightPanel:setHeight(arg_154_0 and 200 or 0)
+	setRightHorizontalWidth()
+
+	if not arg_154_0 then
+		local var_154_0 = horizontalRightPanel:getChildren()
+
+		for iter_154_0, iter_154_1 in pairs(var_154_0) do
+			moveToOtherPanel(iter_154_1)
+		end
+	end
+end
+
+function showLeftHorizontalPanel(arg_155_0)
+	if gameLeftPanels:getChildCount() < 1 and arg_155_0 then
+		g_settings.set("leftPanels", 1)
+		refreshViewMode()
+	end
+
+	horizontalLeftPanel:setHeight(arg_155_0 and 200 or 0)
+
+	if not arg_155_0 then
+		local var_155_0 = horizontalLeftPanel:getChildren()
+
+		for iter_155_0, iter_155_1 in pairs(var_155_0) do
+			moveToOtherPanel(iter_155_1)
+		end
+	end
+end
+
+function moveToOtherPanel(arg_156_0)
+	local var_156_0 = g_window.getMousePosition()
+
+	if m_interface.getLeftPanel():isVisible() then
+		if m_interface.getRootPanel():getWidth() / 2 < var_156_0.x then
+			addEvent(function()
+				arg_156_0:setParent(m_interface.getRightPanel())
+			end)
+		else
+			addEvent(function()
+				arg_156_0:setParent(m_interface.getLeftPanel())
+			end)
+		end
+	else
+		addEvent(function()
+			arg_156_0:setParent(m_interface.getRightPanel())
+		end)
+	end
+end
+
+function setLeftHorizontalWidth()
+	horizontalLeftPanel:setWidth(gameLeftPanels:getChildCount() * 178)
+
+	if horizontalLeftPanel:getWidth() == 0 then
+		local var_160_0 = horizontalLeftPanel:getChildren()
+
+		for iter_160_0, iter_160_1 in pairs(var_160_0) do
+			moveToOtherPanel(iter_160_1)
+		end
+	end
+end
+
+function setRightHorizontalWidth()
+	horizontalRightPanel:setWidth(gameRightPanels:getChildCount() * 178)
+
+	if horizontalRightPanel:getWidth() == 0 then
+		local var_161_0 = horizontalRightPanel:getChildren()
+
+		for iter_161_0, iter_161_1 in pairs(var_161_0) do
+			moveToOtherPanel(iter_161_1)
+		end
+	end
+end
+
+function checkHorizontalPanel(arg_162_0)
+	local var_162_0 = 0
+	local var_162_1 = arg_162_0:getHeight() + 10
+	local var_162_2 = {}
+	local var_162_3 = arg_162_0:getChildren()
+
+	for iter_162_0, iter_162_1 in pairs(var_162_3) do
+		var_162_0 = var_162_0 + iter_162_1:getHeight()
+
+		if var_162_1 < var_162_0 then
+			table.insert(var_162_2, iter_162_1)
+		end
+	end
+
+	for iter_162_2, iter_162_3 in pairs(var_162_2) do
+		moveToOtherPanel(iter_162_3)
+	end
+end
+
+function onLoadHorizontalPanels(arg_163_0, arg_163_1)
+	if arg_163_0 and arg_163_0.contentHeight then
+		horizontalLeftPanel:setHeight(arg_163_0.contentHeight)
+	end
+
+	if arg_163_1 and arg_163_1.contentHeight then
+		horizontalRightPanel:setHeight(arg_163_1.contentHeight)
+	end
+end
+
+function onPlayerLoad(arg_164_0)
+	if not arg_164_0.leftSidebarCount then
+		for iter_164_0 = 1, gameLeftPanels:getChildCount() do
+			removeLeftPanel()
+		end
+
+		arg_164_0.leftSidebarCount = 0
+	end
+
+	if not arg_164_0.openWidgetsOrderPerSidebar then
+		return
+	end
+
+	local var_164_0 = arg_164_0.leftSidebarCount
+	local var_164_1 = #arg_164_0.openWidgetsOrderPerSidebar - var_164_0
+	local var_164_2 = {
+		"container",
+		"inventoryWindow",
+		"mainButtons",
+		"healthInfo"
+	}
+
+	if var_164_0 <= gameLeftPanels:getChildCount() then
+		for iter_164_1 = 1, gameLeftPanels:getChildCount() do
+			removeLeftPanel()
+		end
+	end
+
+	g_settings.set("rightPanels", var_164_1)
+	g_settings.set("leftPanels", var_164_0)
+	refreshViewMode()
+	addEvent(function()
+		for iter_165_0 = 1, var_164_1 do
+			local var_165_0 = gameRightPanels:getChildByIndex(iter_165_0)
+
+			if var_165_0 then
+				for iter_165_1, iter_165_2 in pairs(var_165_0:getChildren()) do
+					if iter_165_2:isVisible() and not string.containsTable(iter_165_2:getId(), var_164_2) then
+						iter_165_2:close()
+					end
+				end
+
+				for iter_165_3, iter_165_4 in ipairs(arg_164_0.openWidgetsOrderPerSidebar[iter_165_0]) do
+					_moveChildren(var_165_0, iter_165_4, iter_165_3)
+				end
+			end
+		end
+
+		for iter_165_5 = 1, var_164_0 do
+			local var_165_1 = gameLeftPanels:getChildByIndex(iter_165_5)
+
+			if var_165_1 then
+				for iter_165_6, iter_165_7 in pairs(var_165_1:getChildren()) do
+					if iter_165_7:isVisible() and not string.containsTable(iter_165_7:getId(), var_164_2) then
+						iter_165_7:close()
+					end
+				end
+
+				for iter_165_8, iter_165_9 in ipairs(arg_164_0.openWidgetsOrderPerSidebar[iter_165_5 + var_164_1]) do
+					_moveChildren(var_165_1, iter_165_9, iter_165_8)
+				end
+			end
+		end
+
+		if arg_164_0.openWidgetsHorizontalRight then
+			for iter_165_10, iter_165_11 in pairs(horizontalRightPanel:getChildren()) do
+				if iter_165_11:isVisible() and not string.containsTable(iter_165_11:getId(), var_164_2) then
+					iter_165_11:close()
+				end
+			end
+
+			for iter_165_12, iter_165_13 in ipairs(arg_164_0.openWidgetsHorizontalRight) do
+				if iter_165_13.type == "container" then
+					modules.game_containers.move(iter_165_13.instance, horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "analyticsSelector" then
+					modules.game_analyser.moveAnalyser(horizontalRightPanel, iter_165_13.height)
+				elseif table.contains({
+					"bossCooldowns",
+					"damageInputAnalyser",
+					"lootTracker",
+					"huntingSessionAnalyser",
+					"impactAnalyser",
+					"lootAnalyser",
+					"partyHuntAnalyser",
+					"wasteAnalyser",
+					"xpAnalyser",
+					"miscAnalyzer"
+				}, iter_165_13.type) then
+					modules.game_analyser.moveChildAnalyser(iter_165_13.type, horizontalRightPanel, iter_165_13.height)
+				elseif table.contains({
+					"bestiaryTracker",
+					"bosstiaryTracker",
+					"imbuementTracker",
+					"battlepassTracker"
+				}, iter_165_13.type) then
+					modules.game_trackers.moveTracker(iter_165_13.type, horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "battleList" then
+					modules.game_battle.moveBattle(iter_165_13.instance, horizontalRightPanel, iter_165_13.height, iter_165_13.minimized)
+				elseif iter_165_13.type == "prey" then
+					modules.game_prey.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "questTracker" then
+					modules.game_questlog.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "skills" then
+					modules.game_skills.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "unjustifiedPoints" then
+					modules.game_unjustifiedpoints.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "vip" then
+					modules.game_viplist.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "miniMap" then
+					modules.game_minimap.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				elseif iter_165_13.type == "healthInfo" then
+					modules.game_healthinfo.move(horizontalRightPanel, iter_165_12)
+				elseif iter_165_13.type == "inventoryWindow" then
+					modules.game_inventory.move(horizontalRightPanel, iter_165_12)
+				elseif iter_165_13.type == "mainButtons" then
+					modules.game_sidebuttons.move(horizontalRightPanel, iter_165_12)
+				elseif iter_165_13.type == "partyList" then
+					modules.game_party_list.move(horizontalRightPanel, iter_165_13.height, iter_165_13.minimized)
+				elseif iter_165_13.type == "spellList" then
+					modules.game_spells.move(horizontalRightPanel, iter_165_13.height)
+				elseif iter_165_13.type == "helper" then
+					modules.game_helper.move(horizontalRightPanel, iter_165_13.height, iter_165_12)
+				end
+			end
+		end
+
+		if arg_164_0.openWidgetsHorizontalLeft then
+			for iter_165_14, iter_165_15 in pairs(horizontalLeftPanel:getChildren()) do
+				if iter_165_15:isVisible() and not string.containsTable(iter_165_15:getId(), var_164_2) then
+					iter_165_15:close()
+				end
+			end
+
+			for iter_165_16, iter_165_17 in ipairs(arg_164_0.openWidgetsHorizontalLeft) do
+				if iter_165_17.type == "container" then
+					modules.game_containers.move(iter_165_17.instance, horizontalLeftPanel, iter_165_17.heigh, iter_165_16)
+				elseif iter_165_17.type == "analyticsSelector" then
+					modules.game_analyser.moveAnalyser(horizontalLeftPanel, iter_165_17.height)
+				elseif table.contains({
+					"bossCooldowns",
+					"damageInputAnalyser",
+					"lootTracker",
+					"huntingSessionAnalyser",
+					"impactAnalyser",
+					"lootAnalyser",
+					"partyHuntAnalyser",
+					"wasteAnalyser",
+					"xpAnalyser"
+				}, iter_165_17.type) then
+					modules.game_analyser.moveChildAnalyser(iter_165_17.type, horizontalLeftPanel, iter_165_17.height)
+				elseif table.contains({
+					"bestiaryTracker",
+					"bosstiaryTracker",
+					"imbuementTracker",
+					"battlepassTracker"
+				}, iter_165_17.type) then
+					modules.game_trackers.moveTracker(iter_165_17.type, horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "battleList" then
+					modules.game_battle.moveBattle(iter_165_17.instance, horizontalLeftPanel, iter_165_17.height, iter_165_17.minimized)
+				elseif iter_165_17.type == "prey" then
+					modules.game_prey.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "questTracker" then
+					modules.game_questlog.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "skills" then
+					modules.game_skills.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "unjustifiedPoints" then
+					modules.game_unjustifiedpoints.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "vip" then
+					modules.game_viplist.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "miniMap" then
+					modules.game_minimap.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				elseif iter_165_17.type == "healthInfo" then
+					modules.game_healthinfo.move(horizontalLeftPanel, iter_165_16)
+				elseif iter_165_17.type == "inventoryWindow" then
+					modules.game_inventory.move(horizontalLeftPanel, iter_165_16)
+				elseif iter_165_17.type == "mainButtons" then
+					modules.game_sidebuttons.move(horizontalLeftPanel, iter_165_16)
+				elseif iter_165_17.type == "partyList" then
+					modules.game_party_list.move(horizontalLeftPanel, iter_165_17.height, iter_165_17.minimized)
+				elseif iter_165_17.type == "spellList" then
+					modules.game_spells.move(horizontalLeftPanel, iter_165_17.height)
+				elseif iter_165_17.type == "helper" then
+					modules.game_helper.move(horizontalLeftPanel, iter_165_17.height, iter_165_16)
+				end
+			end
+		end
+	end)
+end
+
+function onPlayerUnload()
+	if interfaceSaved then
+		return
+	end
+
+	g_logger.info("Saving opened widgets...")
+
+	local var_166_0 = {
+		leftSidebarCount = gameLeftPanels:getChildCount(),
+		openWidgetsOrderPerSidebar = {},
+		openWidgetsHorizontalRight = {},
+		openWidgetsHorizontalLeft = {}
+	}
+	local var_166_1 = gameRightPanels:getChildCount()
+
+	for iter_166_0 = 1, var_166_1 do
+		var_166_0.openWidgetsOrderPerSidebar[#var_166_0.openWidgetsOrderPerSidebar + 1] = {}
+
+		for iter_166_1, iter_166_2 in pairs(gameRightPanels:getChildByIndex(iter_166_0):getChildren()) do
+			if iter_166_2:getType() and (iter_166_2:isOpened() or iter_166_2:getType() == "miniMap") then
+				local var_166_2 = {
+					type = iter_166_2:getType()
+				}
+
+				if iter_166_2.instance then
+					var_166_2.instance = iter_166_2.instance
+				end
+
+				var_166_2.minimized = iter_166_2.minimized
+
+				if iter_166_2:getType() == "inventoryWindow" or iter_166_2:getType() == "mainButtonsWindow" then
+					var_166_2.minimized = iter_166_2.minimized or false
+				end
+
+				if iter_166_2.minimized then
+					var_166_2.height = iter_166_2.maximizedHeight
+				else
+					var_166_2.height = iter_166_2:getHeight()
+				end
+
+				if iter_166_2:isLocked() then
+					var_166_2.locked = iter_166_2:isLocked()
+				end
+
+				table.insert(var_166_0.openWidgetsOrderPerSidebar[#var_166_0.openWidgetsOrderPerSidebar], var_166_2)
+			end
+		end
+	end
+
+	for iter_166_3 = 1, var_166_0.leftSidebarCount do
+		var_166_0.openWidgetsOrderPerSidebar[#var_166_0.openWidgetsOrderPerSidebar + 1] = {}
+
+		for iter_166_4, iter_166_5 in pairs(gameLeftPanels:getChildByIndex(iter_166_3):getChildren()) do
+			if iter_166_5:getType() and (iter_166_5:isOpened() or iter_166_5:getType() == "miniMap") then
+				local var_166_3 = {
+					type = iter_166_5:getType()
+				}
+
+				if iter_166_5.instance then
+					var_166_3.instance = iter_166_5.instance
+				end
+
+				var_166_3.minimized = iter_166_5.minimized
+
+				if iter_166_5:getType() == "inventoryWindow" or iter_166_5:getType() == "mainButtonsWindow" then
+					var_166_3.minimized = iter_166_5.minimized or false
+				end
+
+				if iter_166_5.minimized then
+					var_166_3.height = iter_166_5.maximizedHeight
+				else
+					var_166_3.height = iter_166_5:getHeight()
+				end
+
+				if iter_166_5:isLocked() then
+					var_166_3.locked = iter_166_5:isLocked()
+				end
+
+				table.insert(var_166_0.openWidgetsOrderPerSidebar[#var_166_0.openWidgetsOrderPerSidebar], var_166_3)
+			end
+		end
+	end
+
+	for iter_166_6, iter_166_7 in pairs(horizontalRightPanel:getChildren()) do
+		if iter_166_7:getType() and iter_166_7.isOpen then
+			local var_166_4 = {
+				type = iter_166_7:getType()
+			}
+
+			if iter_166_7.instance then
+				var_166_4.instance = iter_166_7.instance
+			end
+
+			var_166_4.minimized = iter_166_7.minimized
+
+			if iter_166_7:getType() == "inventoryWindow" or iter_166_7:getType() == "mainButtonsWindow" then
+				var_166_4.minimized = iter_166_7.minimized or false
+			end
+
+			if iter_166_7.minimized then
+				var_166_4.height = iter_166_7.maximizedHeight
+			else
+				var_166_4.height = iter_166_7:getHeight()
+			end
+
+			if iter_166_7:isLocked() then
+				var_166_4.locked = iter_166_7:isLocked()
+			end
+
+			table.insert(var_166_0.openWidgetsHorizontalRight, var_166_4)
+		end
+	end
+
+	for iter_166_8, iter_166_9 in pairs(horizontalLeftPanel:getChildren()) do
+		if iter_166_9:getType() and iter_166_9.isOpen then
+			local var_166_5 = {
+				type = iter_166_9:getType()
+			}
+
+			if iter_166_9.instance then
+				var_166_5.instance = iter_166_9.instance
+			end
+
+			var_166_5.minimized = iter_166_9.minimized
+
+			if iter_166_9:getType() == "inventoryWindow" or iter_166_9:getType() == "mainButtonsWindow" then
+				var_166_5.minimized = iter_166_9.minimized or false
+			end
+
+			if iter_166_9.minimized then
+				var_166_5.height = iter_166_9.maximizedHeight
+			else
+				var_166_5.height = iter_166_9:getHeight()
+			end
+
+			if iter_166_9:isLocked() then
+				var_166_5.locked = iter_166_9:isLocked()
+			end
+
+			table.insert(var_166_0.openWidgetsHorizontalLeft, var_166_5)
+		end
+	end
+
+	modules.game_sidebars.resetConfigs()
+	modules.game_sidebars.registerHorizontalPanels(horizontalLeftPanel:getHeight(), horizontalRightPanel:getHeight())
+	modules.game_sidebars.registerSideBarWidgetsManager(var_166_0)
+	modules.game_sidebars.saveConfigJson()
+end
+
+local var_0_5 = {
+	"miniMap",
+	"healthInfo",
+	"mainButtons"
+}
+
+function _moveChildren(arg_167_0, arg_167_1, arg_167_2)
+	if not arg_167_1.height then
+		arg_167_1.height = 120
+	end
+
+	if not arg_167_1.minimized and not table.contains(var_0_5, arg_167_1.type) then
+		arg_167_1.minimized = false
+	end
+
+	local var_167_0
+
+	if arg_167_1.type == "container" then
+		var_167_0 = modules.game_containers.move(arg_167_1.instance, arg_167_0, arg_167_1.height, arg_167_2, arg_167_1.minimized, arg_167_1.locked)
+	elseif arg_167_1.type == "analyticsSelector" then
+		var_167_0 = modules.game_analyser.moveAnalyser(arg_167_0, arg_167_1.height, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("analyticsSelectorWidget", true)
+	elseif table.contains({
+		"bossCooldowns",
+		"damageInputAnalyser",
+		"lootTracker",
+		"huntingSessionAnalyser",
+		"impactAnalyser",
+		"lootAnalyser",
+		"partyHuntAnalyser",
+		"wasteAnalyser",
+		"xpAnalyser",
+		"miscAnalyzer"
+	}, arg_167_1.type) then
+		var_167_0 = modules.game_analyser.moveChildAnalyser(arg_167_1.type, arg_167_0, arg_167_1.height, arg_167_1.minimized)
+	elseif table.contains({
+		"bestiaryTracker",
+		"bosstiaryTracker",
+		"imbuementTracker",
+		"battlepassTracker"
+	}, arg_167_1.type) then
+		var_167_0 = modules.game_trackers.moveTracker(arg_167_1.type, arg_167_0, arg_167_1.height, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible(arg_167_1.type .. "Widget", true)
+	elseif arg_167_1.type == "battleList" then
+		var_167_0 = modules.game_battle.moveBattle(arg_167_1.instance, arg_167_0, arg_167_1.height, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("battleListWidget", true)
+	elseif arg_167_1.type == "prey" then
+		var_167_0 = modules.game_prey.move(arg_167_0, arg_167_1.height, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("preyWidget", true)
+	elseif arg_167_1.type == "questTracker" then
+		var_167_0 = modules.game_questlog.move(arg_167_0, arg_167_1.height, arg_167_2, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("questTrackerWidget", true)
+	elseif arg_167_1.type == "skills" then
+		var_167_0 = modules.game_skills.move(arg_167_0, arg_167_1.height, arg_167_2, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("skillsWidget", true)
+	elseif arg_167_1.type == "unjustifiedPoints" then
+		var_167_0 = modules.game_unjustifiedpoints.move(arg_167_0, arg_167_1.height, arg_167_2, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("unjustifiedPoinsWidget", true)
+	elseif arg_167_1.type == "vip" then
+		var_167_0 = modules.game_viplist.move(arg_167_0, arg_167_1.height, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("vipWidget", true)
+	elseif arg_167_1.type == "miniMap" then
+		var_167_0 = modules.game_minimap.move(arg_167_0, arg_167_1.height, arg_167_2)
+	elseif arg_167_1.type == "healthInfo" then
+		var_167_0 = modules.game_healthinfo.move(arg_167_0, arg_167_2)
+	elseif arg_167_1.type == "inventoryWindow" then
+		var_167_0 = modules.game_inventory.move(arg_167_0, arg_167_2, arg_167_1.minimized)
+	elseif arg_167_1.type == "mainButtons" then
+		var_167_0 = modules.game_sidebuttons.move(arg_167_0, arg_167_2, arg_167_1.minimized)
+	elseif arg_167_1.type == "partyList" then
+		var_167_0 = modules.game_party_list.move(arg_167_0, arg_167_1.height, arg_167_1.minimized)
+
+		modules.game_sidebuttons.setButtonVisible("partyWidget", true)
+	elseif arg_167_1.type == "spellList" then
+		var_167_0 = modules.game_spells.move(arg_167_0, arg_167_1.height, arg_167_1.minimized)
+	elseif arg_167_1.type == "helper" then
+		var_167_0 = modules.game_helper.move(arg_167_0, arg_167_1.height, arg_167_2, arg_167_1.minimized, arg_167_1.locked)
+	end
+
+	if not var_167_0 then
+		return
+	end
+
+	if not arg_167_0:hasChild(var_167_0) then
+		return
+	end
+
+	arg_167_0:moveChildToIndex(var_167_0, math.min(arg_167_2, arg_167_0:getChildCount()))
+end
+
+function getSidePanelsCount()
+	return gameRightPanels:getChildCount() + gameLeftPanels:getChildCount()
+end
+
+function createDarkBackgroundPanel()
+	if not backgroundPanel then
+		backgroundPanel = g_ui.createWidget("Panel", rootWidget)
+
+		backgroundPanel:setId("blackBackground")
+		backgroundPanel:setBackgroundColor("#000000")
+		backgroundPanel:setOpacity(0.9)
+		backgroundPanel:fill("parent")
+	end
+end
+
+function removeDarkBackgroundPanel()
+	if backgroundPanel then
+		backgroundPanel:destroy()
+	end
+end
+
+function onCinematicView(arg_171_0)
+	gameMapPanel:setCinematicView(arg_171_0)
+
+	local var_171_0 = g_app.isMobile() and 9 or 11
+
+	gameMapPanel:setZoom(arg_171_0 and 11.8 or var_171_0)
+
+	if arg_171_0 then
+		modules.game_textmessage.clearMessages()
+	end
+end
+
+function setZoom(arg_172_0)
+	gameMapPanel:setZoom(arg_172_0)
+end
+
+function onManageMazeTimer(arg_173_0)
+	if not arg_173_0 then
+		mazeEventPanel:hide()
+		removeEvent(mazeTimerEvent)
+
+		mazeTimerEvent = nil
+
+		return
+	end
+
+	if mazeTimerEvent then
+		removeEvent(mazeTimerEvent)
+	end
+
+	mazeEventPanel.timeLeftTimer:setText("00 : 00 . 00")
+	mazeEventPanel:show()
+
+	local var_173_0 = g_clock.millis()
+
+	mazeTimerEvent = cycleEvent(function()
+		updateMazeTimer(var_173_0)
+	end, 100)
+end
+
+function updateMazeTimer(arg_175_0)
+	local var_175_0 = g_clock.millis() - arg_175_0
+	local var_175_1 = math.floor(var_175_0 / 60000)
+	local var_175_2 = math.floor(var_175_0 % 60000 / 1000)
+	local var_175_3 = math.floor(var_175_0 % 1000 / 10)
+
+	mazeEventPanel.timeLeftTimer:setText(string.format("%02d : %02d . %02d", var_175_1, var_175_2, var_175_3))
+end
+
+function doShakeScreen(arg_176_0, arg_176_1, arg_176_2)
+	gameMapPanel:shakeScreen(arg_176_0, arg_176_1, arg_176_2)
+end
+
+function doTimedShakeScreen(arg_177_0, arg_177_1)
+	local var_177_0 = arg_177_0
+	local var_177_1 = 1
+	local var_177_2 = 100
+	local var_177_3 = arg_177_1 / var_177_2
+
+	for iter_177_0 = 0, var_177_3 do
+		local var_177_4 = iter_177_0 * var_177_2
+		local var_177_5 = var_177_4 / arg_177_1
+		local var_177_6 = var_177_0 + (var_177_1 - var_177_0) * var_177_5
+		local var_177_7 = math.max(var_177_6, var_177_1)
+
+		scheduleEvent(function()
+			m_interface.doShakeScreen(var_177_7, var_177_7, var_177_2)
+		end, var_177_4)
+	end
+end
+
+function scheduleFrostReaperSound()
+	if g_sounds == nil then
+		return
+	end
+
+	local var_179_0 = g_sounds.getChannel(SoundChannels.Earthquake)
+	local var_179_1 = g_sounds.getChannel(SoundChannels.Roar)
+
+	if not var_179_0 or not var_179_1 then
+		return
+	end
+
+	var_179_0:setEnabled(true)
+	var_179_1:setEnabled(true)
+	var_179_0:enqueue("/data/sounds/earthquake", 1)
+	scheduleEvent(function()
+		var_179_1:enqueue("/data/sounds/frostreaper_roar", 0)
+	end, 6950)
+	scheduleEvent(function()
+		var_179_0:stop()
+		var_179_1:stop(1)
+	end, 8000)
+	scheduleEvent(function()
+		var_179_1:stop(1)
+	end, 8300)
+end
+
+function onManageEbbFlowTimer(arg_183_0, arg_183_1)
+	if not arg_183_0 then
+		ebbFlowPanel:hide()
+		removeEvent(ebbFlowEvent)
+
+		ebbFlowEvent = nil
+
+		setEbbPanelClosed(false)
+		g_effects.cancelFade(ebbFlowPanel)
+		g_game.updateAnnounceMargin()
+
+		ebbFlowPanel.timeLeftTimer.fontChanged = false
+
+		return
+	end
+
+	if ebbFlowEvent then
+		removeEvent(ebbFlowEvent)
+	end
+
+	ebbFlowPanel.timeLeftTimer:setFont("textmessageblue-13px_cp1252")
+	ebbFlowPanel.timeLeftTimer:setText("00 : 00 . 00")
+
+	ebbFlowEvent = cycleEvent(function()
+		arg_183_1 = arg_183_1 - 100
+
+		updateEbbTimer(arg_183_1)
+	end, 100)
+end
+
+function updateEbbTimer(arg_185_0)
+	if arg_185_0 <= 0 then
+		ebbFlowPanel.timeLeftTimer:setText("00 : 00 . 00")
+		removeEvent(ebbFlowEvent)
+
+		ebbFlowEvent = nil
+
+		setEbbPanelClosed(false)
+
+		ebbFlowPanel.timeLeftTimer.fontChanged = false
+
+		return
+	end
+
+	local var_185_0 = math.floor(arg_185_0 / 60000)
+	local var_185_1 = math.floor(arg_185_0 % 60000 / 1000)
+	local var_185_2 = math.floor(arg_185_0 % 1000 / 10)
+
+	ebbFlowPanel.timeLeftTimer:setText(string.format("%02d : %02d . %02d", var_185_0, var_185_1, var_185_2))
+
+	if var_185_0 == 0 and var_185_1 <= 30 and not ebbFlowPanel.timeLeftTimer.fontChanged then
+		ebbFlowPanel.timeLeftTimer:setFont("textmessagered-13px_cp1252")
+
+		ebbFlowPanel.timeLeftTimer.fontChanged = true
+	end
+
+	if not ebbFlowPanelClosed and not ebbFlowPanel:isVisible() then
+		g_effects.fadeIn(ebbFlowPanel, 1000)
+		g_game.updateAnnounceMargin()
+	end
+end
+
+function setEbbPanelClosed(arg_186_0)
+	ebbFlowPanelClosed = arg_186_0
+end
+
+function onOpenUrl(arg_187_0)
+	g_platform.openUrl(arg_187_0)
 end

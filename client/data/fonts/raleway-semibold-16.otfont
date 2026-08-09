@@ -1,0 +1,9 @@
+Font
+  name: raleway-semibold-16
+  file: /fonts/ttf/Raleway-SemiBold.ttf
+  size: 16
+  antialias: true
+  outline: 0
+  outline-color: #00000000
+  y-offset: 0
+  top-margin: 0

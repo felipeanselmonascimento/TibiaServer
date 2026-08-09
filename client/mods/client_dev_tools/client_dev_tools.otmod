@@ -1,0 +1,8 @@
+Module
+  name: client_dev_tools
+  author: Christianlb
+  reloadable: false
+  sandboxed: true
+  scripts: [ client_dev_tools ]
+  @onLoad: init()
+  @onUnload: terminate()

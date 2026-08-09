@@ -110,6 +110,13 @@ if not g_resources.addSearchPath(g_resources.getWorkDir() .. 'data', true) then
     g_logger.fatal('Unable to add data directory to the search path.')
 end
 
+-- o client do RubinOT monta os assets em / E em /data (os modulos deles usam os dois
+-- prefixos: listDirectoryFiles('/data/styles') + importStyle('/styles/...')). Montar a
+-- raiz de trabalho como search path faz /data/<x> resolver igual /<x>
+if not g_resources.addSearchPath(g_resources.getWorkDir(), true) then
+    g_logger.fatal('Unable to add work directory to the search path.')
+end
+
 -- add modules directory to the search path
 if not g_resources.addSearchPath(g_resources.getWorkDir() .. 'modules', true) then
     g_logger.fatal('Unable to add modules directory to the search path.')
@@ -133,8 +140,10 @@ g_configs.loadSettings('/config.otml')
 g_modules.discoverModules()
 
 -- libraries modules 0-99
-g_modules.autoLoadModules(99)
+-- corelib antes do lote: o client_styles do RubinOT tem autoload-priority 9 e usa
+-- g_resources.getLayout, que sai do rubinot_compat do corelib
 g_modules.ensureModuleLoaded('corelib')
+g_modules.autoLoadModules(99)
 g_modules.ensureModuleLoaded('gamelib')
 g_modules.ensureModuleLoaded('modulelib')
 g_modules.ensureModuleLoaded("startup")

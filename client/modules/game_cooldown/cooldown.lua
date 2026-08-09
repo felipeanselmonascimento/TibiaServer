@@ -1,328 +1,250 @@
-local ProgressCallback = {
-    update = 1,
-    finish = 2
+﻿local var_0_0 = {
+	finish = 2,
+	update = 1
 }
 
+spellBar = nil
 cooldownWindow = nil
-
+cooldownButton = nil
 contentsPanel = nil
 cooldownPanel = nil
-lastPlayer = nil
-
 cooldown = {}
+cooldowns = {}
 groupCooldown = {}
-tierUpgradeFeatureEnabled = false
 
 function init()
-    connect(g_game, {
-        onGameEnd = offline,
-        onGameStart = online,
-        onSpellGroupCooldown = onSpellGroupCooldown,
-        onSpellCooldown = onSpellCooldown
-    })
+	local var_1_0 = m_interface.getBottomCooldownPanel()
 
-    if modules.client_options.getOption('showSpellGroupCooldowns') then
-        modules.client_options.setOption('showSpellGroupCooldowns', true)
-    else
-        modules.client_options.setOption('showSpellGroupCooldowns', false)
-    end
+	spellBar = g_ui.loadUI("cooldown", var_1_0)
 
-    cooldownWindow = g_ui.loadUI('cooldown', modules.game_interface.getBottomPanel())
-    contentsPanel = cooldownWindow:getChildById('contentsPanel2')
-    cooldownPanel = contentsPanel:getChildById('cooldownPanel')
+	var_1_0:moveChildToIndex(spellBar, 1)
+	connect(g_game, {
+		onGameStart = online,
+		onGameEnd = offline,
+		onSpellGroupCooldown = onSpellGroupCooldown,
+		onSpellCooldown = onSpellCooldown
+	})
 
-    -- preload cooldown images
-    for k, v in pairs(SpelllistSettings) do
-        g_textures.preload(v.iconFile)
-        g_textures.preload(v.iconsForGameCooldown)
-    end
+	local var_1_1 = g_resources.listDirectoryFiles(SpelllistSettings.Default.iconsFolder)
 
-    if g_game.isOnline() then
-        online()
-    end
+	for iter_1_0, iter_1_1 in pairs(var_1_1) do
+		if g_resources.isFileType(iter_1_1, "png") then
+			g_textures.preload(SpelllistSettings.Default.iconsFolder .. iter_1_1)
+		end
+	end
+
+	local var_1_2 = g_resources.listDirectoryFiles(SpelllistSettings.Default.smallIconsFolder)
+
+	for iter_1_2, iter_1_3 in pairs(var_1_2) do
+		if g_resources.isFileType(iter_1_3, "png") then
+			g_textures.preload(SpelllistSettings.Default.smallIconsFolder .. iter_1_3)
+		end
+	end
+
+	cooldownPanel = spellBar.cooldownPanel
+
+	if g_game.isOnline() then
+		online()
+	end
 end
 
 function terminate()
-    disconnect(g_game, {
-        onGameEnd = offline,
-        onGameStart = online,
-        onSpellGroupCooldown = onSpellGroupCooldown,
-        onSpellCooldown = onSpellCooldown
-    })
+	if spellBar then
+		spellBar:destroy()
+	end
 
-    cooldownWindow:destroy()
+	spellBar = nil
+
+	disconnect(g_game, {
+		onGameStart = online,
+		onGameEnd = offline,
+		onSpellGroupCooldown = onSpellGroupCooldown,
+		onSpellCooldown = onSpellCooldown
+	})
+
+	for iter_2_0, iter_2_1 in pairs(cooldowns) do
+		removeCooldown(iter_2_0)
+	end
+
+	cooldowns = {}
+	cooldownPanel = nil
 end
 
-function loadIcon(iconId)
-    local spell, profile, spellName = Spells.getSpellByIcon(iconId)
-    if not spellName then
-        print('[WARNING] loadIcon: empty spellName for server spell id: ' .. iconId)
-        return nil, nil
-    end
-    if not profile then
-        print('[WARNING] loadIcon: empty profile for server spell id: ' .. iconId)
-        return nil, nil
-    end
+function loadIcon(arg_3_0)
+	local var_3_0, var_3_1, var_3_2 = Spells.getSpellByIcon(arg_3_0)
 
-    local icon = cooldownPanel:getChildById(iconId)
-    if not icon then
-        icon = g_ui.createWidget('SpellIcon')
-        icon:setId(iconId)
-    end
+	if not var_3_2 then
+		return
+	end
 
-    local spellSettings = SpelllistSettings[profile]
-    if spellSettings then
-        icon:setImageSource(spellSettings.iconsForGameCooldown)
-        icon:setImageClip(Spells.getImageClipCooldown(spell.clientId, profile))
-        icon.spellName = spellName
-        local progressRect = icon:getChildById(iconId)
-        local isNewProgressRect = false
-        if not progressRect then
-            progressRect = g_ui.createWidget('SpellProgressRect', icon)
-            progressRect:setId(iconId)
-            progressRect:fill('parent')
-            isNewProgressRect = true
-        end
-        progressRect.icon = icon
-        progressRect:setTooltip(spellName .. " (" .. (spell.exhaustion / 1000) .. " sec. cooldown)")
-        if isNewProgressRect then
-            progressRect:setPercent(0)
-        end
-    else
-        print('[WARNING] loadIcon: empty spell icon for server spell id: ' .. iconId)
-        icon = nil
-    end
-    return icon, spellName
-end
+	if not var_3_1 then
+		return
+	end
 
--- O console antigo expunha 'consolePanel' no sandbox dele; o portado do RubinOT guarda o
--- painel num local de arquivo, entao ali so da para achar pelo id. Sem isto o reanchor
--- abaixo nao acontece e a fileira de icones de cooldown fica desenhada por cima das abas
--- de chat (as duas ocupam o topo do gameBottomPanel).
-local function getConsolePanel()
-    local console = modules.game_console
-    if not console then
-        return nil
-    end
+	local var_3_3 = cooldownPanel:getChildById(arg_3_0)
 
-    return console.consolePanel or rootWidget:recursiveGetChildById('consolePanel')
-end
+	if not var_3_3 then
+		var_3_3 = g_ui.createWidget("BarSpellIcon")
 
-function online()
-    tierUpgradeFeatureEnabled = g_game.getFeature(GameForgeSkillStats) or g_game.getFeature(GameCharacterSkillStats)
+		var_3_3:setId(arg_3_0)
+	end
 
-    local console = getConsolePanel()
-    if console then
-        console:addAnchor(AnchorTop, cooldownWindow:getId(), AnchorBottom)
-    end
-    if not g_game.getFeature(GameSpellList) then
-        modules.client_options.setOption('showSpellGroupCooldowns', false)
-        return
-    end
-    local children = contentsPanel:getChildren()
-    local oldProtocol = g_game.getClientVersion() > 1100
-    local monkFeature = g_game.getFeature(GameVocationMonk)
-    for i = 9, #children - 2 do -- hide group icons old protocol
-        local widget = children[i]
-        if widget then
-            local id = widget:getId()
-            local visible = oldProtocol
-            if id and string.find(id, 'Virtue') then
-                visible = monkFeature
-            end
-            widget:setVisible(visible)
-            widget:setWidth(visible and 22 or 0)
-        end
-    end
+	local var_3_4 = SpellIcons[var_3_0.icon][1]
+	local var_3_5 = SpelllistSettings.Default.smallIconsFolder
 
-    if not lastPlayer or lastPlayer ~= g_game.getCharacterName() then
-        refresh()
-        lastPlayer = g_game.getCharacterName()
-    end
+	var_3_3:setImageSource(var_3_5)
+	var_3_3:setImageClip(Spells.getImageClipSmall(var_3_4, "Default"))
+	var_3_3:setTooltip(var_3_2 .. " (" .. numtostr(var_3_0.exhaustion / 1000) .. " sec. cooldown)")
+
+	return var_3_3
 end
 
 function offline()
-    tierUpgradeFeatureEnabled = false
-
-    local console = getConsolePanel()
-    if console then
-        console:removeAnchor(AnchorTop)
-        console:fill('parent')
-    end
-    if g_game.getFeature(GameSpellList) then
-        --cooldownWindow:setParent(nil, true)
-    end
+	cooldownPanel:destroyChildren()
 end
 
-function refresh()
-    if cooldownPanel then
-        cooldownPanel:destroyChildren()
-    end
+function removeCooldown(arg_5_0)
+	removeEvent(arg_5_0.event)
+
+	if arg_5_0.icon then
+		arg_5_0.icon:destroy()
+
+		arg_5_0.icon = nil
+	end
+
+	cooldowns[arg_5_0] = nil
+	arg_5_0 = nil
 end
 
-function removeCooldown(progressRect)
-    removeEvent(progressRect.event)
-    if progressRect.icon then
-        progressRect.icon:destroy()
-        progressRect.icon = nil
-    end
-    progressRect = nil
+function turnOffCooldown(arg_6_0)
+	removeEvent(arg_6_0.event)
+
+	if arg_6_0.icon then
+		arg_6_0.icon:setOn(false)
+
+		arg_6_0.icon = nil
+	end
+
+	cooldowns[arg_6_0] = nil
+	arg_6_0 = nil
 end
 
-function turnOffCooldown(progressRect)
-    removeEvent(progressRect.event)
-    progressRect.event = nil
-    progressRect.callback = nil
-    if progressRect.icon then
-        progressRect.icon:setOn(false)
-        progressRect.icon = nil
-    end
+function initCooldown(arg_7_0, arg_7_1, arg_7_2)
+	arg_7_0:setPercent(100)
 
-    -- create particles
-    --[[local particle = g_ui.createWidget('GroupCooldownParticles', progressRect)
-  particle:fill('parent')
-  scheduleEvent(function() particle:destroy() end, 1000) -- hack until onEffectEnd]]
+	arg_7_0.callback = {}
+	arg_7_0.callback[var_0_0.update] = arg_7_1
+	arg_7_0.callback[var_0_0.finish] = arg_7_2
 
-    progressRect = nil
+	arg_7_1()
 end
 
-function initCooldown(progressRect, updateCallback, finishCallback)
-    progressRect:setPercent(0)
+function updateCooldown(arg_8_0, arg_8_1)
+	arg_8_0:setPercent(arg_8_0:getPercent() - 10000 / arg_8_1)
 
-    progressRect.callback = {}
-    progressRect.callback[ProgressCallback.update] = updateCallback
-    progressRect.callback[ProgressCallback.finish] = finishCallback
+	if arg_8_0:getPercent() > 0 then
+		removeEvent(arg_8_0.event)
 
-    updateCallback()
+		arg_8_0.event = scheduleEvent(function()
+			if not arg_8_0.callback then
+				return
+			end
+
+			arg_8_0.callback[var_0_0.update]()
+		end, 100)
+	else
+		arg_8_0.callback[var_0_0.finish]()
+	end
 end
 
-function hasTierUpgradeFeature()
-    return tierUpgradeFeatureEnabled
+function isGroupCooldownIconActive(arg_10_0)
+	return groupCooldown[arg_10_0]
 end
 
-function updateCooldown(progressRect, duration)
-    if not progressRect or progressRect:isDestroyed() then
-        return
-    end
-
-    local callbacks = progressRect.callback
-    if not callbacks then
-        return
-    end
-    progressRect:setPercent(progressRect:getPercent() + 10000 / duration)
-
-    if progressRect:getPercent() < 100 then
-        removeEvent(progressRect.event)
-        local updateCallback = callbacks[ProgressCallback.update]
-        if not updateCallback then
-            return
-        end
-        progressRect.event = scheduleEvent(function()
-            if progressRect and not progressRect:isDestroyed() and progressRect.callback then
-                updateCallback()
-            end
-        end, 100)
-    else
-        local finishCallback = callbacks[ProgressCallback.finish]
-        if finishCallback then
-            finishCallback()
-        end
-    end
+function isCooldownIconActive(arg_11_0)
+	return cooldown[arg_11_0]
 end
 
-function isGroupCooldownIconActive(groupId)
-    if hasTierUpgradeFeature() then
-        local current = groupCooldown[groupId]
-        return type(current) == 'number' and g_clock.millis() < current
-    else
-        return groupCooldown[groupId] == true
-    end
+function onSpellCooldown(arg_12_0, arg_12_1)
+	local var_12_0 = loadIcon(arg_12_0)
+
+	if not var_12_0 then
+		return
+	end
+
+	var_12_0:setParent(cooldownPanel)
+
+	local var_12_1 = var_12_0:getChildById(arg_12_0)
+
+	if not var_12_1 then
+		var_12_1 = g_ui.createWidget("BarSpellProgressRect", var_12_0)
+
+		var_12_1:setId(arg_12_0)
+
+		var_12_1.icon = var_12_0
+
+		var_12_1:addAnchor(AnchorBottom, "parent", AnchorBottom)
+		var_12_1:addAnchor(AnchorLeft, "parent", AnchorLeft)
+		var_12_1:setMarginBottom(-1)
+		var_12_1:setMarginLeft(1)
+	else
+		var_12_1:setPercent(0)
+	end
+
+	local var_12_2, var_12_3, var_12_4 = Spells.getSpellByIcon(arg_12_0)
+
+	var_12_1:setTooltip(var_12_4)
+
+	local function var_12_5()
+		updateCooldown(var_12_1, arg_12_1)
+	end
+
+	local function var_12_6()
+		removeCooldown(var_12_1)
+
+		cooldown[arg_12_0] = false
+	end
+
+	initCooldown(var_12_1, var_12_5, var_12_6)
+
+	cooldown[arg_12_0] = true
+	cooldowns[var_12_1] = true
 end
 
-function isCooldownIconActive(iconId)
-    if hasTierUpgradeFeature() then
-        local current = cooldown[iconId]
-        return type(current) == 'number' and g_clock.millis() < current
-    else
-        return cooldown[iconId] == true
-    end
+function onSpellGroupCooldown(arg_15_0, arg_15_1)
+	if not SpellGroups[arg_15_0] then
+		return
+	end
+
+	local var_15_0 = spellBar:getChildById("groupIcon" .. SpellGroups[arg_15_0])
+	local var_15_1 = spellBar:getChildById("progressRect" .. SpellGroups[arg_15_0])
+
+	if var_15_0 then
+		var_15_0:setOn(true)
+		removeEvent(var_15_0.event)
+	end
+
+	if var_15_1 then
+		var_15_1.icon = var_15_0
+
+		removeEvent(var_15_1.event)
+
+		local function var_15_2()
+			updateCooldown(var_15_1, arg_15_1)
+		end
+
+		local function var_15_3()
+			turnOffCooldown(var_15_1)
+
+			groupCooldown[arg_15_0] = false
+		end
+
+		initCooldown(var_15_1, var_15_2, var_15_3)
+
+		groupCooldown[arg_15_0] = true
+	end
 end
 
-function onSpellCooldown(iconId, duration)
-    if not cooldownWindow:isVisible() then
-        return
-    end
-    local icon, spellName = loadIcon(iconId)
-    if not icon then
-        print('[WARNING] Can not load cooldown icon on spell with id: ' .. iconId)
-        return
-    end
-    icon:setParent(cooldownPanel)
-
-    local progressRect = icon:getChildById(iconId)
-    if not progressRect then
-        progressRect = g_ui.createWidget('SpellProgressRect', icon)
-        progressRect:setId(iconId)
-        progressRect:fill('parent')
-    end
-    progressRect.icon = icon
-    progressRect:setPercent(0)
-
-    local updateFunc = function()
-        updateCooldown(progressRect, duration)
-    end
-    local finishFunc = function()
-        removeCooldown(progressRect)
-        cooldown[iconId] = nil
-    end
-    initCooldown(progressRect, updateFunc, finishFunc)
-    if hasTierUpgradeFeature() then
-        cooldown[iconId] = g_clock.millis() + duration
-    else
-        cooldown[iconId] = true
-    end
-end
-
-function onSpellGroupCooldown(groupId, duration)
-    if not cooldownWindow:isVisible() then
-        return
-    end
-    if not SpellGroups[groupId] then
-        return
-    end
-
-    local icon = contentsPanel:getChildById('groupIcon' .. SpellGroups[groupId])
-    local progressRect = contentsPanel:getChildById('progressRect' .. SpellGroups[groupId])
-    if icon then
-        icon:setOn(true)
-        removeEvent(icon.event)
-    end
-
-    if progressRect then
-        progressRect.icon = icon
-        removeEvent(progressRect.event)
-        local updateFunc = function()
-            updateCooldown(progressRect, duration)
-        end
-        local finishFunc = function()
-            turnOffCooldown(progressRect)
-            groupCooldown[groupId] = nil
-        end
-        initCooldown(progressRect, updateFunc, finishFunc)
-        if hasTierUpgradeFeature() then
-            groupCooldown[groupId] = g_clock.millis() + duration
-        else
-            groupCooldown[groupId] = true
-        end
-    end
-end
-
-function setSpellGroupCooldownsVisible(visible)
-    if visible then
-        cooldownWindow:setHeight(30)
-        cooldownWindow:show()
-    else
-        cooldownWindow:hide()
-        cooldownWindow:setHeight(10)
-    end
+function toggleVisible(arg_18_0)
+	spellBar:setVisible(arg_18_0)
 end

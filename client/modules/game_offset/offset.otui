@@ -1,0 +1,100 @@
+OffsetListLabel < UIWidget
+  height: 22
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  text-align: left
+  text-offset: 6 0
+  background-color: alpha
+  focusable: true
+
+  $focus:
+    color: $var-r-text-accent
+    background-color: #d4a82822
+
+  $hover !focus:
+    background-color: #ffffff08
+    color: $var-r-text-primary
+
+OffsetWindow < RMainWindow
+  size: 680 640
+  text: Offset Editor
+  padding-top: 36
+  padding-left: 16
+  padding-right: 16
+  padding-bottom: 14
+
+  @onEscape: modules.game_offset.hide()
+
+  RLabelTitle
+    id: windowTitle
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+    text: Offset Editor
+    phantom: true
+
+  RLabel
+    id: dirtyIndicator
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 10
+    margin-right: 8
+    color: $var-r-warning
+    text:
+    phantom: true
+
+  TabBar
+    id: tabBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 28
+    height: 23
+
+  Panel
+    id: tabContent
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-top: 6
+
+  RFlatPanel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 38
+    padding: 5
+
+    RLabel
+      id: focusState
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: Offset: OFF
+
+    RButton
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 60
+      text: Close
+      @onClick: modules.game_offset.hide()
+
+    RButtonPrimary
+      id: saveBtn
+      anchors.right: prev.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      width: 60
+      text: Save
+      @onClick: modules.game_offset.save()
+
+    RLabelMuted
+      anchors.right: saveBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 10
+      text: Shift+Enter: toggle | Ctrl+Enter: save
+      text-auto-resize: true
+
+OffsetWindow

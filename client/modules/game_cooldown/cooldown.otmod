@@ -1,7 +1,7 @@
 Module
   name: game_cooldown
-  description: Spellcooldowns
-  author: OTClient team
+  description:
+  author: baxnie, ZLukSrT#8740
   website: https://github.com/edubart/otclient
   sandboxed: true
   scripts: [ cooldown ]

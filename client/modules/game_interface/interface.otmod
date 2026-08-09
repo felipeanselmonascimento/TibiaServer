@@ -4,60 +4,79 @@ Module
   author: OTClient team
   website: https://github.com/edubart/otclient
   sandboxed: true
-  scripts: [ widgets/uigamemap, widgets/uiitem, widgets/statsbar, gameinterface ]
+  call-name: interface
+  scripts: [ widgets/uigamemap, gameinterface, widgets/specialevents ]
   load-later:
-    - game_walk
-    - game_joystick
-    - game_shortcuts
+    - client_settings
+    - client_stats
+    - client_camviewer
+    - client_textedit
+    - game_sidebars
     - game_minimap
-    - game_healthinfo
-    - game_inventory
-    - game_mainpanel
-    - game_prey
-    - game_imbuing
-    - game_imbuementtracker
-    - game_hotkeys
-    - game_questlog
     - game_textmessage
     - game_console
-    - game_actionbar
     - game_outfit
-    - game_skills
+    - game_healthinfo
+    - game_inventory
     - game_containers
-    - game_viplist
-    - game_battle
-    - game_npctrade
     - game_textwindow
     - game_playertrade
     - game_bugreport
     - game_playerdeath
     - game_playermount
     - game_ruleviolation
-    - game_market
-    - game_spelllist
     - game_cooldown
     - game_modaldialog
-    - game_unjustifiedpoints
+    - game_walking
+    - game_itemselector
+    - game_actionbar
+    - game_prey
+    - game_imbuing
+    - game_stats
     - game_shaders
-    - game_attachedeffects
-    - game_paperdolls
-    - game_stash
-    - game_healthcircle
-    - game_shop
-    - game_notifications
-    - game_highscore
-    - game_blessing
-    - game_store
-    - game_quickloot
-    - game_cyclopedia
-    - game_creatureinformation
-    - game_rewardwall
     - game_forge
-    - game_tutorial
-    - game_inspect
-    - game_taskboard
+    - game_quickloot
+    - game_stash
+    - game_store
+    - game_blessing
+    - game_sidebuttons
+    - game_unjustifiedpoints
+    - game_skills
+    - game_viplist
+    - game_npctrade
+    - game_dailyreward
+    - game_memorial
+    - game_trackers
     - game_wheel
+    - game_monster_podium
+    - game_player_podium
+    - game_helper
+    - game_tibia_market
+    - game_castle
+    - game_gamemaster
+    - game_inspect
+    - game_transfer
+    - game_party_list
+    - game_report
+    - game_search_locker
+    - game_spells
+    - game_hireling_outfit
+    - game_lootsplitter
+    - game_exiva_options
+    - game_patch_notes
+    - game_boss_health
+    - game_attachedeffects
+    - game_huntfinder
+    - game_roulette_progress
     - game_proficiency
+    - game_pvp_queue
+    - game_maze_highscore
+    - game_cake_highscore
+    - game_r_exchange
+    - game_anniversary_daily
+    - game_birthday_history
+    - game_offset
+    - game_carpets
 
   @onLoad: init()
   @onUnload: terminate()

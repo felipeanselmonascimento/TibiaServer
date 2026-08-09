@@ -71,8 +71,25 @@ bool FontManager::importFont(const std::string& file, int fontSize)
             }
         }
 
-        const auto& font(std::make_shared<BitmapFont>(name));
-        font->load(fontNode);
+        BitmapFontPtr font;
+
+        // variante do RubinOT: .otfont sem textura bitmap, apontando um TTF por
+        // 'file:' (com tamanho e contorno no proprio arquivo)
+        if (const auto& ttfFile = fontNode->valueAt("file", std::string()); !ttfFile.empty()) {
+            const int size = fontNode->valueAt<int>("size", fontSize);
+            const int outline = fontNode->valueAt<int>("outline", 0);
+            const auto outlineColor = fontNode->valueAt<Color>("outline-color", Color::black);
+            font = TTFLoader::load(ttfFile, size, outline, outlineColor);
+            if (!font) {
+                g_logger.error("Unable to load TTF referenced by font file '{}'", path);
+                return false;
+            }
+            font->setName(name);
+        } else {
+            font = std::make_shared<BitmapFont>(name);
+            font->load(fontNode);
+        }
+
         m_fonts.emplace_back(font);
 
         if (!m_defaultFont || fontNode->valueAt<bool>("default", false))

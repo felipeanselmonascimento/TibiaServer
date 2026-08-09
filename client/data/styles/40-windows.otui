@@ -1,0 +1,352 @@
+BanCheckBoxContainer < UIWidget
+  size: 184 30
+  border: 1 #242422
+  background-color: #0b0b0b
+
+BanCheckBoxContainerSmall < UIWidget
+  size: 89 30
+  border: 1 #242422
+  background-color: #0b0b0b
+
+RCloseButton < UIButton
+  size: 75 76
+  image-source: /images/ui/close
+  image-rect: 0 0 75 76
+  image-clip: 0 0 75 76
+  change-cursor-image: true
+  cursor: pointer
+  $hover:
+    image-source: /images/ui/close-hover
+  $pressed:
+    image-source: /images/ui/close-press
+
+BanWindow < UIWindow
+  size: 560 530
+  image-source: /images/ui/gm-bg
+  image-auto-resize: true
+  anchors.centerIn: parent
+  @onEscape: modules.game_gamemaster:hide()
+  RCloseButton
+    id: cancel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 33
+    margin-right: -15
+    @onClick: modules.game_gamemaster:hide()
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 144 66 30 72
+    BanCheckBoxContainer
+      id: reasonContainer1
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 1
+      GoldCheckBox
+        id: reason_1
+        !text: tr("Regra 2B")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: reasonContainer2
+      anchors.top: reasonContainer1.bottom
+      anchors.left: parent.left
+      margin-top: 20
+      GoldCheckBox
+        id: reason_2
+        !text: tr("Regra 2C")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: reasonContainer3
+      anchors.top: reasonContainer2.bottom
+      anchors.left: parent.left
+      margin-top: 16
+      GoldCheckBox
+        id: reason_3
+        !text: tr("Regra 2H")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: reasonContainer4
+      anchors.top: reasonContainer3.bottom
+      anchors.left: parent.left
+      margin-top: 18
+      GoldCheckBox
+        id: reason_4
+        !text: tr("Regra 3A")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainerSmall
+      id: reasonContainer5
+      anchors.top: reasonContainer4.bottom
+      anchors.left: parent.left
+      margin-top: 19
+      GoldCheckBox
+        id: reason_5
+        !text: tr("Outra")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+        focusable: true
+
+    RTextEdit
+      id: customReason
+      size: 89 30
+      anchors.top: prev.top
+      anchors.left: reasonContainer5.right
+      margin-left: 7
+      enabled: false
+      focusable: true
+      !placeholder: tr('Digite aqui')
+      placeholder-align: left
+      text-align: left
+      padding-left: 9
+      @onTextChange: modules.game_gamemaster:checkCustomReason()
+
+
+    BanCheckBoxContainer
+      id: timeContainer1
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 1
+      margin-right: 1
+      GoldCheckBox
+        id: lifetimeCheckbox
+        !text: tr("Lifetime")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainerSmall
+      id: timeContainer2
+      anchors.top: timeContainer1.bottom
+      anchors.left: timeContainer1.left
+      margin-top: 20
+      GoldCheckBox
+        id: settimeHidden
+        !text: tr("Tempo")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    RTextEdit
+      id: timeDay
+      size: 89 30
+      anchors.top: prev.top
+      anchors.left: timeContainer2.right
+      margin-left: 7
+      only-number: true
+      enabled: false
+      !placeholder: tr('Digite aqui')
+      placeholder-align: left
+      text-align: left
+      padding-left: 9
+      @onTextChange: modules.game_gamemaster:checkTimeDay()
+
+    BanCheckBoxContainer
+      id: broadcastContainer1
+      anchors.top: reasonContainer4.bottom
+      anchors.left: timeContainer1.left
+      margin-top: 19
+      GoldCheckBox
+        id: yes
+        !text: tr("SIM")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: broadcastContainer2
+      anchors.top: broadcastContainer1.bottom
+      anchors.left: timeContainer1.left
+      margin-top: 19
+      GoldCheckBox
+        id: no
+        !text: tr("NAO")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    GrayButton
+      id: banbutton
+      size: 95 30
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      !text: tr('OK')
+      color: #ffffff
+      text-shadow-color: #000000
+      text-shadow-offset: 1 -1
+      text-shadow-opacity: 0.7
+      enabled: false
+      @onClick:
+
+
+WarningWindow < UIWindow
+  size: 560 530
+  image-source: /images/ui/gm-bg
+  image-auto-resize: true
+  anchors.centerIn: parent
+  @onEscape: modules.game_gamemaster:hide()
+  RCloseButton
+    id: cancel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 33
+    margin-right: -15
+    @onClick: modules.game_gamemaster:hide()
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 144 66 30 72
+    BanCheckBoxContainer
+      id: reasonContainer1
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 1
+      GoldCheckBox
+        id: reason_1
+        !text: tr("Regra 2B")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: reasonContainer2
+      anchors.top: reasonContainer1.bottom
+      anchors.left: parent.left
+      margin-top: 20
+      GoldCheckBox
+        id: reason_2
+        !text: tr("Regra 2C")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: reasonContainer3
+      anchors.top: reasonContainer2.bottom
+      anchors.left: parent.left
+      margin-top: 16
+      GoldCheckBox
+        id: reason_3
+        !text: tr("Regra 2H")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: reasonContainer4
+      anchors.top: reasonContainer3.bottom
+      anchors.left: parent.left
+      margin-top: 18
+      GoldCheckBox
+        id: reason_4
+        !text: tr("Regra 3A")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainerSmall
+      id: reasonContainer5
+      anchors.top: reasonContainer4.bottom
+      anchors.left: parent.left
+      margin-top: 19
+      GoldCheckBox
+        id: reason_5
+        !text: tr("Outra")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+        focusable: true
+
+    RTextEdit
+      id: customReason
+      size: 89 30
+      anchors.top: prev.top
+      anchors.left: reasonContainer5.right
+      margin-left: 7
+      enabled: false
+      focusable: true
+      !placeholder: tr('Digite aqui')
+      placeholder-align: left
+      text-align: left
+      padding-left: 9
+      @onTextChange: modules.game_gamemaster:checkCustomReason()
+
+    BanCheckBoxContainer
+      id: broadcastContainer1
+      anchors.top: reasonContainer4.bottom
+      anchors.right: parent.right
+      margin-top: 19
+      GoldCheckBox
+        id: yes
+        !text: tr("SIM")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    BanCheckBoxContainer
+      id: broadcastContainer2
+      anchors.top: broadcastContainer1.bottom
+      anchors.right: parent.right
+      margin-top: 19
+      GoldCheckBox
+        id: no
+        !text: tr("NAO")
+        text-auto-resize: true
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 3
+        margin-left: 5
+
+    GrayButton
+      id: banbutton
+      size: 95 30
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      !text: tr('OK')
+      color: #ffffff
+      text-shadow-color: #000000
+      text-shadow-offset: 1 -1
+      text-shadow-opacity: 0.7
+      enabled: false
+      @onClick:

@@ -1,0 +1,347 @@
+OffsetEffectTab < Panel
+
+  // Left: list panel
+  RFlatPanel
+    id: effectListPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 130
+    padding: 4
+
+    RTextEdit
+      id: effectSearchBox
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 24
+      placeholder: Search ID...
+      @onTextChange: modules.game_offset.onEffectSearch(self:getText())
+
+    TextList
+      id: effectList
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: effectListScrollBar.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      background-color: #0a0a0a
+      padding: 2
+      vertical-scrollbar: effectListScrollBar
+
+    RVerticalScrollBar
+      id: effectListScrollBar
+      anchors.top: effectSearchBox.bottom
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      step: 22
+
+  // Right: editor
+  Panel
+    anchors.top: parent.top
+    anchors.left: effectListPanel.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+
+    // Top bar
+    Panel
+      id: effectTopBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 30
+
+      RTextEdit
+        id: effectTypeId
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 80
+        height: 24
+        placeholder: Effect ID
+
+      RButtonSuccess
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 40
+        text: Add
+        @onClick: modules.game_offset.addEffectOffset()
+
+      RButtonDanger
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 58
+        text: Remove
+        @onClick: modules.game_offset.removeEffectOffset()
+
+      RButtonSmall
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 48
+        text: Reset
+        @onClick: modules.game_offset.resetEffectOffset()
+
+    RLabel
+      id: effectStatus
+      anchors.top: effectTopBar.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      height: 16
+      text: No effect selected
+      color: $var-r-text-accent
+
+    // Draw offset
+    RFlatPanel
+      id: effectDrawPanel
+      anchors.top: effectStatus.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      height: 40
+      padding: 8
+
+      RLabelSubtitle
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        text: Draw
+        width: 50
+
+      RLabel
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: X
+        color: $var-r-text-muted
+        width: 14
+
+      SpinBox
+        id: effectDrawX
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 75
+        height: 22
+        minimum: -512
+        maximum: 512
+        @onValueChange: modules.game_offset.onEffectDrawXChange(self:getValue())
+
+      RLabel
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 12
+        text: Y
+        color: $var-r-text-muted
+        width: 14
+
+      SpinBox
+        id: effectDrawY
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 75
+        height: 22
+        minimum: -512
+        maximum: 512
+        @onValueChange: modules.game_offset.onEffectDrawYChange(self:getValue())
+
+    // Preview interval
+    RFlatPanel
+      id: effectIntervalPanel
+      anchors.top: effectDrawPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      height: 52
+      padding: 8
+
+      RLabelSubtitle
+        id: effectIntervalLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: Preview interval (ms):
+
+      RTextEdit
+        id: effectIntervalEdit
+        anchors.top: parent.top
+        anchors.right: parent.right
+        width: 80
+        height: 22
+        text: 200
+        @onTextChange: modules.game_offset.onEffectIntervalTextChange(self:getText())
+
+      RHorizontalScrollBar
+        id: effectInterval
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        minimum: 1
+        maximum: 10000
+        step: 50
+        value: 200
+        @onValueChange: modules.game_offset.onEffectIntervalChange(self:getValue())
+
+    RLabelMuted
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      height: 14
+      text: Arrows: adjust draw | Shift+Up/Down: cycle
+
+OffsetItemTab < Panel
+
+  // No list - items are too many in dat
+  // User types an ID directly
+
+  Panel
+    anchors.fill: parent
+    padding: 8
+
+    // Top bar: ID input
+    Panel
+      id: itemTopBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 30
+
+      RLabelSubtitle
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        text: Item ID:
+        width: 55
+
+      SpinBox
+        id: itemTypeId
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 100
+        height: 24
+        minimum: 1
+        maximum: 99999
+        @onValueChange: modules.game_offset.onItemTypeIdChange(self:getValue())
+
+      RButtonSuccess
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 8
+        width: 40
+        text: Add
+        @onClick: modules.game_offset.addItemOffset()
+
+      RButtonDanger
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 58
+        text: Remove
+        @onClick: modules.game_offset.removeItemOffset()
+
+      RButtonSmall
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 4
+        width: 48
+        text: Reset
+        @onClick: modules.game_offset.resetItemOffset()
+
+    RLabel
+      id: itemStatus
+      anchors.top: itemTopBar.bottom
+      anchors.left: parent.left
+      margin-top: 10
+      height: 16
+      text: No item selected
+      color: $var-r-text-accent
+
+    // Draw offset
+    RFlatPanel
+      id: itemDrawPanel
+      anchors.top: itemStatus.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      height: 40
+      padding: 8
+
+      RLabelSubtitle
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        text: Draw
+        width: 50
+
+      RLabel
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: X
+        color: $var-r-text-muted
+        width: 14
+
+      SpinBox
+        id: itemDrawX
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 75
+        height: 22
+        minimum: -512
+        maximum: 512
+        @onValueChange: modules.game_offset.onItemDrawXChange(self:getValue())
+
+      RLabel
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 12
+        text: Y
+        color: $var-r-text-muted
+        width: 14
+
+      SpinBox
+        id: itemDrawY
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 75
+        height: 22
+        minimum: -512
+        maximum: 512
+        @onValueChange: modules.game_offset.onItemDrawYChange(self:getValue())
+
+    // Configured items list
+    RFlatPanel
+      id: itemConfiguredPanel
+      anchors.top: itemDrawPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: itemHints.top
+      margin-top: 8
+      margin-bottom: 6
+      padding: 6
+
+      RLabelSubtitle
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: Configured items:
+
+      RVerticalScrollBar
+        id: itemListScrollBar
+        anchors.top: prev.bottom
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 4
+
+      TextList
+        id: itemList
+        anchors.top: itemListScrollBar.top
+        anchors.left: parent.left
+        anchors.right: itemListScrollBar.left
+        anchors.bottom: parent.bottom
+        background-color: #0a0a0a
+        padding: 2
+        vertical-scrollbar: itemListScrollBar
+        step: 22
+
+    RLabelMuted
+      id: itemHints
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      height: 14
+      text: Spin the ID to navigate | Only configured items are listed

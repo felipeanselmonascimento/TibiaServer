@@ -1,0 +1,1264 @@
+$var-r-bg-dark: #050505
+$var-r-bg-medium: #0b0b0b
+$var-r-bg-light: #141414
+$var-r-bg-surface: #1a1a1a
+$var-r-bg-elevated: #222222
+
+// --- Accent / Brand (gold) ---
+$var-r-accent: #d4a828
+$var-r-accent-light: #e8c44a
+$var-r-accent-dark: #a88420
+$var-r-accent-glow: #d4a82844
+
+// --- Text ---
+$var-r-text-primary: #e0dcd4
+$var-r-text-secondary: #b0b0b0
+$var-r-text-muted: #606060
+$var-r-text-accent: #d4a828
+$var-r-text-link: #ff9854
+
+// --- Semantic Colors ---
+$var-r-success: #44ad25
+$var-r-success-dark: #2c6e18
+$var-r-danger: #d33c3c
+$var-r-danger-dark: #a82e2e
+$var-r-warning: #e8a832
+$var-r-warning-dark: #b8862a
+$var-r-info: #3fbbca
+$var-r-info-dark: #2a8a96
+
+// --- Borders ---
+$var-r-border: #242422
+$var-r-border-light: #333330
+$var-r-border-focus: #d4a82866
+$var-r-border-subtle: #1a1a18
+
+// --- Overlay ---
+$var-r-overlay: #000000cc
+
+RButton < UIButton
+  font: $var-cip-font
+  color: $var-r-text-primary
+  size: 90 28
+  text-offset: 0 0
+  text-align: center
+  border-radius: 3
+  background-gradient-start: #1e1e1e
+  background-gradient-end: #141414
+  background-gradient-angle: 270
+  stroke-in: 1
+  stroke-in-color: #ffffff0c
+  border: 1 $var-r-border
+  padding: 6
+  change-cursor-image: true
+  cursor: pointer
+  click-sound: 2774
+
+  $hover !disabled:
+    background-gradient-start: #282828
+    background-gradient-end: #1e1e1e
+    stroke-in-color: #ffffff18
+    border-color: $var-r-border-light
+
+  $pressed:
+    background-gradient-start: #0e0e0e
+    background-gradient-end: #0a0a0a
+    text-offset: 0 1
+    stroke-in-color: #ffffff06
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.4
+    change-cursor-image: false
+
+RButtonPrimary < RButton
+  color: #1a1200
+  background-gradient-start: $var-r-accent-light
+  background-gradient-end: $var-r-accent
+  border-color: $var-r-accent-dark
+  stroke-in-color: #ffffff22
+  text-shadow-color: #00000044
+  text-shadow-offset: 0 1
+  text-shadow-opacity: 0.5
+
+  $hover !disabled:
+    background-gradient-start: #f0d060
+    background-gradient-end: $var-r-accent-light
+    stroke-in-color: #ffffff33
+
+  $pressed:
+    background-gradient-start: $var-r-accent-dark
+    background-gradient-end: #8a6a18
+    text-offset: 0 1
+
+  $disabled:
+    color: #1a120066
+    opacity: 0.4
+    change-cursor-image: false
+
+RButtonDanger < RButton
+  color: $var-r-text-primary
+  background-gradient-start: $var-r-danger
+  background-gradient-end: $var-r-danger-dark
+  border-color: #8a2222
+  stroke-in-color: #ff444418
+
+  $hover !disabled:
+    background-gradient-start: #e55555
+    background-gradient-end: $var-r-danger
+    stroke-in-color: #ff444428
+
+  $pressed:
+    background-gradient-start: #aa3030
+    background-gradient-end: #882828
+    text-offset: 0 1
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.4
+    change-cursor-image: false
+
+RButtonSuccess < RButton
+  color: $var-r-text-primary
+  background-gradient-start: $var-r-success
+  background-gradient-end: $var-r-success-dark
+  border-color: #1e5a10
+  stroke-in-color: #44ff4418
+
+  $hover !disabled:
+    background-gradient-start: #4dcc33
+    background-gradient-end: $var-r-success
+    stroke-in-color: #44ff4428
+
+  $pressed:
+    background-gradient-start: #228833
+    background-gradient-end: #1a6628
+    text-offset: 0 1
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.4
+    change-cursor-image: false
+
+RButtonGhost < UIButton
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  size: 90 28
+  text-offset: 0 0
+  text-align: center
+  border-radius: 3
+  background-color: alpha
+  border: 1 $var-r-border
+  padding: 6
+  change-cursor-image: true
+  cursor: pointer
+  click-sound: 2774
+
+  $hover !disabled:
+    color: $var-r-text-primary
+    background-color: #ffffff08
+    border-color: $var-r-border-light
+
+  $pressed:
+    color: $var-r-text-primary
+    background-color: #ffffff04
+    text-offset: 0 1
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.4
+    change-cursor-image: false
+
+RButtonIcon < UIButton
+  size: 28 28
+  border-radius: 3
+  background-color: alpha
+  image-color: $var-r-text-secondary
+  change-cursor-image: true
+  cursor: pointer
+  click-sound: 2774
+
+  $hover !disabled:
+    background-color: #ffffff0a
+    image-color: $var-r-text-primary
+
+  $pressed:
+    background-color: #ffffff04
+    image-color: $var-r-text-accent
+
+  $disabled:
+    image-color: $var-r-text-muted
+    opacity: 0.4
+    change-cursor-image: false
+
+RButtonSmall < RButton
+  size: 70 22
+  font: $var-cip-font-small
+  padding: 4
+
+RButtonLarge < RButton
+  size: 140 34
+  font: rajdhani-bold-18
+  border-radius: 4
+  padding: 8
+
+// Opacity-hover icon button (like bottom bar menu icons)
+RIconButton < UIButton
+  change-cursor-image: true
+  cursor: pointer
+  opacity: 0.6
+
+  $hover !disabled:
+    opacity: 1.0
+
+  $pressed:
+    opacity: 0.8
+
+  $disabled:
+    opacity: 0.25
+    change-cursor-image: false
+
+RWindow < UIWindow
+  font: $var-cip-font
+  size: 300 200
+  color: $var-r-text-secondary
+  text-offset: 0 10
+  text-align: top
+  border-radius: 6
+  background-gradient-start: #141414
+  background-gradient-end: #0a0a0a
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+  padding-top: 32
+  padding-left: 12
+  padding-right: 12
+  padding-bottom: 12
+
+RMainWindow < RWindow
+  anchors.centerIn: parent
+
+RStaticWindow < RWindow
+  &static: true
+
+RStaticMainWindow < RStaticWindow
+  anchors.centerIn: parent
+
+RDialogWindow < RWindow
+  anchors.centerIn: parent
+  size: 360 180
+  padding-top: 36
+  padding-left: 16
+  padding-right: 16
+  padding-bottom: 16
+
+RTooltipWindow < UIWidget
+  font: $var-cip-font
+  color: $var-r-text-primary
+  border-radius: 4
+  background-gradient-start: #161616
+  background-gradient-end: $var-r-bg-medium
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+  padding: 8
+  text-align: center
+
+// Popup window (like entergame popups — loading, error, 2fa)
+RPopupWindow < UIWidget
+  anchors.centerIn: parent
+  focusable: true
+  phantom: false
+  border-radius: 6
+  background-gradient-start: #141414
+  background-gradient-end: #0a0a0a
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+
+// Modal window (centered overlay dialog)
+RModalWindow < UIWidget
+  anchors.centerIn: parent
+  focusable: true
+  phantom: false
+  border-radius: 6
+  background-gradient-start: #161616
+  background-gradient-end: #0c0c0c
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff0a
+  padding: 16
+
+RPanel < UIWidget
+  phantom: true
+  auto-focus: first
+
+RFlatPanel < RPanel
+  border-radius: 4
+  background-color: #0d0d0d
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff04
+  padding: 10
+
+RScrollablePanel < UIScrollArea
+  phantom: true
+  auto-focus: first
+
+RScrollableFlatPanel < RScrollablePanel
+  border-radius: 4
+  background-color: $var-r-bg-medium
+  border: 1 $var-r-border
+  padding: 10
+
+RCard < UIWidget
+  border-radius: 4
+  background-gradient-start: #111111
+  background-gradient-end: #0a0a0a
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff06
+  padding: 12
+
+RCardAccent < RCard
+  border-color: #d4a82833
+  stroke-in-color: #d4a82812
+
+// Title bar panel (gradient header strip)
+RTitleBar < UIWidget
+  background-gradient-start: #181818
+  background-gradient-end: #0e0e0e
+  background-gradient-angle: 270
+  stroke-in: 1
+  stroke-in-color: #ffffff06
+  phantom: true
+
+// Row container (like BanCheckBoxContainer)
+RRowContainer < UIWidget
+  height: 30
+  border: 1 $var-r-border
+  background-color: $var-r-bg-medium
+
+RRowContainerSmall < RRowContainer
+  width: 89
+
+// Content separator line (like characterlist eventsSeparator)
+RContentSeparator < UIWidget
+  height: 1
+  background-color: #5b5450
+  phantom: true
+  focusable: false
+
+RLabel < UILabel
+  font: $var-cip-font
+  color: $var-r-text-primary
+
+  $disabled:
+    color: $var-r-text-muted
+
+RLabelTitle < UILabel
+  font: rajdhani-bold-18
+  color: $var-r-text-accent
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+  $disabled:
+    color: $var-r-text-muted
+
+// Large header (like popup titles — rajdhani-semibold-24)
+RLabelHeader < UILabel
+  font: rajdhani-semibold-24
+  color: $var-r-text-accent
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+  $disabled:
+    color: $var-r-text-muted
+
+RLabelSubtitle < UILabel
+  font: $var-cip-font
+  color: $var-r-text-secondary
+
+  $disabled:
+    color: $var-r-text-muted
+
+RLabelMuted < UILabel
+  font: $var-cip-font
+  color: $var-r-text-muted
+
+RLabelAccent < UILabel
+  font: $var-cip-font
+  color: $var-r-text-accent
+
+  $disabled:
+    color: #d4a82855
+
+RLabelLink < UILabel
+  font: $var-cip-font
+  color: $var-r-text-link
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover:
+    color: #ffb070
+
+// Shadow label (like characterlist name labels)
+RLabelShadow < UILabel
+  font: $var-cip-font
+  color: $var-r-text-primary
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+// Gold count label (like online player count)
+RLabelGold < UILabel
+  font: rajdhani-semibold-18
+  color: #f8c100
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+RCheckBox < UICheckBox
+  size: 15 15
+  text-align: left
+  text-offset: 20 0
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  image-color: #dfdfdfff
+  image-rect: 0 0 15 15
+  image-source: /images/ui/entergame/checkbox_small
+  change-cursor-image: true
+  cursor: pointer
+
+  $!checked:
+    image-clip: 0 0 15 15
+
+  $hover !checked:
+    image-clip: 0 15 15 15
+    color: $var-r-text-primary
+
+  $checked:
+    image-clip: 0 30 15 15
+    color: $var-r-text-primary
+
+  $hover checked:
+    image-clip: 0 45 15 15
+
+  $disabled:
+    image-color: #dfdfdf88
+    color: $var-r-text-muted
+    opacity: 0.8
+    change-cursor-image: false
+
+RCheckBoxLarge < UICheckBox
+  size: 25 24
+  text-align: left
+  text-offset: 30 2
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  image-color: #dfdfdfff
+  image-rect: 0 0 25 24
+  image-source: /images/ui/options/checkbox2
+  change-cursor-image: true
+  cursor: pointer
+
+  $!checked:
+    image-source: /images/ui/options/checkbox2
+    image-clip: 0 0 25 24
+
+  $hover !checked:
+    image-source: /images/ui/options/checkbox2
+    image-clip: 0 0 25 24
+    color: $var-r-text-primary
+
+  $checked:
+    image-source: /images/ui/options/checkbox
+    image-clip: 0 0 25 24
+    color: $var-r-text-primary
+
+  $hover checked:
+    image-source: /images/ui/options/checkbox
+    image-clip: 0 0 25 24
+
+  $disabled:
+    image-color: #dfdfdf88
+    color: $var-r-text-muted
+    change-cursor-image: false
+    opacity: 0.6
+
+RCheckBoxCircle < UICheckBox
+  size: 22 22
+  text-align: left
+  text-offset: 28 2
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  image-color: #dfdfdfff
+  image-rect: 0 0 22 22
+  image-source: /images/ui/options/circlebox2
+  change-cursor-image: true
+  cursor: pointer
+
+  $!checked:
+    image-source: /images/ui/options/circlebox2
+    image-clip: 0 0 22 22
+
+  $hover !checked:
+    image-source: /images/ui/options/circlebox2
+    image-clip: 0 0 22 22
+    color: $var-r-text-primary
+
+  $checked:
+    image-source: /images/ui/options/circlebox
+    image-clip: 0 0 22 22
+    color: $var-r-text-primary
+
+  $hover checked:
+    image-source: /images/ui/options/circlebox
+    image-clip: 0 0 22 22
+
+  $disabled:
+    image-color: #dfdfdf88
+    color: $var-r-text-muted
+    change-cursor-image: false
+    opacity: 0.6
+
+RTextEdit < UITextEdit
+  font: $var-cip-font
+  color: $var-r-text-primary
+  height: 28
+  padding-left: 8
+  padding-right: 8
+  padding-top: 5
+  border-radius: 3
+  background-color: #080808
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff04
+  selection-background-color: $var-r-accent-glow
+  cursor: none
+  blink-speed: 600
+
+  $focused:
+    border-color: $var-r-border-focus
+    stroke-in-color: #ffffff0c
+    background-color: #0a0a0a
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.5
+
+RPasswordEdit < RTextEdit
+  text-hidden: true
+
+RMultilineTextEdit < RTextEdit
+  multiline: true
+  height: 80
+  padding: 8
+
+RSearchTextEdit < RTextEdit
+  padding-left: 24
+  text-align: left
+
+// Centered text edit (like entergame text fields)
+RTextEditCentered < RTextEdit
+  text-align: center
+  padding-left: 20
+  padding-right: 20
+
+// Gradient slider (matches GradientSlider from 10-scrollbars.otui)
+RScrollBarSlider < UIButton
+  id: sliderButton
+  anchors.centerIn: parent
+  size: 12 12
+  minimum: 12
+  border-radius: 6
+  background-gradient-start: #9e958f
+  background-gradient-end: #847a74
+  background-gradient-angle: 270
+  stroke-in: 1
+  stroke-in-color: #ffffff18
+
+  $hover:
+    background-gradient-start: #b0a89e
+    background-gradient-end: #9e958f
+
+  $pressed:
+    background-gradient-start: #d4a828
+    background-gradient-end: #a88420
+
+  $disabled:
+    opacity: 0
+
+RVerticalScrollBar < UIScrollBar
+  orientation: vertical
+  width: 12
+  height: 39
+  background-gradient-start: #000000
+  background-gradient-end: #000000
+  background-gradient-angle: 180
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+  border-radius: 6
+  pixels-scroll: true
+
+  UIButton
+    id: decrementButton
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 0 0
+    phantom: true
+
+  UIButton
+    id: incrementButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 0 0
+    phantom: true
+
+  RScrollBarSlider
+
+  ScrollBarValueLabel
+
+RHorizontalScrollBar < UIScrollBar
+  orientation: horizontal
+  height: 12
+  width: 39
+  background-gradient-start: #000000
+  background-gradient-end: #000000
+  background-gradient-angle: 270
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+  border-radius: 6
+  pixels-scroll: true
+
+  UIButton
+    id: decrementButton
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 0 0
+    phantom: true
+
+  UIButton
+    id: incrementButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 0 0
+    phantom: true
+
+  RScrollBarSlider
+    size: 12 12
+    minimum: 12
+
+  ScrollBarValueLabel
+
+RComboBoxPopupMenuButton < UIButton
+  height: 24
+  font: $var-cip-font
+  text-align: left
+  text-offset: 8 0
+  color: $var-r-text-secondary
+  background-color: alpha
+
+  $hover !disabled:
+    color: $var-r-text-primary
+    background-color: #ffffff0c
+
+  $disabled:
+    color: $var-r-text-muted
+
+RComboBoxPopupScrollMenu < UIPopupScrollMenu
+  border-radius: 3
+  background-color: #0c0c0c
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff06
+
+RComboBoxPopupMenu < UIPopupMenu
+  border-radius: 3
+  background-color: #0c0c0c
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff06
+
+RComboBox < UIComboBox
+  font: $var-cip-font
+  color: $var-r-text-primary
+  text-offset: -12 0
+  size: 120 28
+  border-radius: 3
+  background-gradient-start: #181818
+  background-gradient-end: #101010
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff06
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !disabled:
+    background-gradient-start: #222222
+    background-gradient-end: #181818
+    stroke-in-color: #ffffff10
+    border-color: $var-r-border-light
+
+  $on:
+    stroke-in-color: #ffffff14
+    border-color: $var-r-border-light
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.4
+
+// ============================================================================
+//  SECTION 10: PROGRESS BARS
+// ============================================================================
+
+RProgressBar < UIProgressBar
+  height: 18
+  border-radius: 3
+  background-color: #080808
+  border: 1 $var-r-border-subtle
+  font: $var-cip-font-small
+  color: $var-r-text-primary
+  text-offset: 0 0
+
+  $!on:
+    visible: false
+    margin-top: 0
+    margin-bottom: 0
+    height: 0
+
+RHealthBar < RProgressBar
+  background-color: $var-r-success-dark
+
+RManaBar < RProgressBar
+  background-color: $var-r-info-dark
+
+RExpBar < RProgressBar
+  height: 10
+  border-radius: 5
+  background-color: #4a2a8a
+
+// Accent progress bar (gold gradient, like queue waiting bar)
+RProgressBarAccent < UIWidget
+  height: 8
+  border-radius: 4
+  background-gradient-start: $var-r-accent
+  background-gradient-end: #e8a020
+  background-gradient-angle: 0
+
+// Track behind accent progress bar
+RProgressBarTrack < UIWidget
+  height: 8
+  border-radius: 4
+  background-color: #1a150a
+  border: 1 #3a2a10
+
+RHorizontalSeparator < UIWidget
+  height: 1
+  phantom: true
+  focusable: false
+  background-color: $var-r-border
+
+RVerticalSeparator < UIWidget
+  width: 1
+  phantom: true
+  focusable: false
+  background-color: $var-r-border
+
+RDivider < UIWidget
+  height: 1
+  phantom: true
+  focusable: false
+  background-color: #1a1a18
+
+RDividerAccent < UIWidget
+  height: 1
+  phantom: true
+  focusable: false
+  background-gradient-start: $var-r-accent-glow
+  background-gradient-end: #d4a82800
+  background-gradient-angle: 0
+
+// ============================================================================
+//  SECTION 12: LISTS
+// ============================================================================
+
+RTextList < UIScrollArea
+  layout: verticalBox
+  padding: 4
+  border-radius: 3
+  background-color: #060606
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff04
+
+RVerticalList < UIScrollArea
+  layout: verticalBox
+  border-radius: 3
+  background-color: #080808
+  border: 1 $var-r-border
+
+RHorizontalList < UIScrollArea
+  layout: horizontalBox
+  border-radius: 3
+  background-color: #080808
+  border: 1 $var-r-border
+
+// ============================================================================
+//  SECTION 13: LIST ITEMS
+// ============================================================================
+
+RListItem < UIWidget
+  height: 28
+  font: $var-cip-font
+  color: $var-r-text-secondary
+  text-align: left
+  text-offset: 8 0
+  background-color: alpha
+  focusable: true
+
+  $hover !disabled:
+    color: $var-r-text-primary
+    background-color: #ffffff08
+
+  $focused:
+    color: $var-r-text-primary
+    background-color: #ffffff0c
+
+RListItemSelectable < RListItem
+  change-cursor-image: true
+  cursor: pointer
+
+  $checked:
+    color: $var-r-text-accent
+    background-color: #d4a82818
+
+  $hover checked:
+    background-color: #d4a82828
+
+// Alternating list item (like modal dialog choice rows)
+RListItemAlt < RListItem
+  background-color: #ffffff03
+
+// ============================================================================
+//  SECTION 14: TABS
+// ============================================================================
+
+RTabButton < UIButton
+  size: 80 28
+  font: $var-cip-font
+  color: $var-r-text-muted
+  text-align: center
+  border-radius: 3
+  background-color: alpha
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !on !disabled:
+    color: $var-r-text-secondary
+    background-color: #ffffff08
+
+  $on:
+    color: $var-r-text-primary
+    background-gradient-start: #1c1c1c
+    background-gradient-end: #121212
+    background-gradient-angle: 270
+    border: 1 $var-r-border
+    stroke-in: 1
+    stroke-in-color: #ffffff08
+
+  $disabled:
+    color: $var-r-text-muted
+    opacity: 0.4
+    change-cursor-image: false
+
+RTabButtonAccent < RTabButton
+  $on:
+    color: $var-r-text-accent
+    background-gradient-start: #1a1810
+    background-gradient-end: #141208
+    border-color: #d4a82833
+    stroke-in-color: #d4a82818
+
+// ============================================================================
+//  SECTION 15: BADGES
+// ============================================================================
+
+RBadge < UIWidget
+  font: $var-cip-font-small
+  color: $var-r-text-primary
+  height: 18
+  text-align: center
+  text-offset: 0 0
+  padding-left: 6
+  padding-right: 6
+  border-radius: 9
+  background-color: #1a1a1a
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff06
+
+RBadgeSuccess < RBadge
+  background-color: $var-r-success-dark
+  border-color: #1e5a10
+  stroke-in-color: #44ff4412
+
+RBadgeDanger < RBadge
+  background-color: $var-r-danger-dark
+  border-color: #8a2222
+  stroke-in-color: #ff444412
+
+RBadgeInfo < RBadge
+  background-color: $var-r-info-dark
+  border-color: #1e6670
+  stroke-in-color: #44ddff12
+
+RBadgeWarning < RBadge
+  background-color: $var-r-warning-dark
+  border-color: #8a6a1e
+  stroke-in-color: #ffaa4412
+
+RBadgeAccent < RBadge
+  color: #1a1200
+  background-gradient-start: $var-r-accent-light
+  background-gradient-end: $var-r-accent
+  background-gradient-angle: 270
+  border-color: $var-r-accent-dark
+  stroke-in-color: #ffffff18
+
+// ============================================================================
+//  SECTION 16: UTILITY WIDGETS
+// ============================================================================
+
+ROverlay < UIWidget
+  anchors.fill: parent
+  background-color: $var-r-overlay
+  phantom: false
+  focusable: false
+
+RSpacerH < UIWidget
+  height: 8
+  phantom: true
+  focusable: false
+
+RSpacerV < UIWidget
+  width: 8
+  phantom: true
+  focusable: false
+
+// Info icon (like OptionsInfoIcon)
+RInfoIcon < UIWidget
+  size: 30 30
+  image-source: /images/ui/options/infor
+  image-rect: 0 0 30 30
+
+// Close button (diamond X — 75x76)
+RCloseButton < UIButton
+  size: 75 76
+  image-source: /images/ui/payment/close
+  image-rect: 0 0 75 76
+  image-clip: 0 0 75 76
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover:
+    image-source: /images/ui/payment/close-hover
+    image-clip: 0 0 75 76
+
+  $pressed:
+    image-source: /images/ui/payment/close-press
+    image-clip: 0 0 75 76
+
+// Ban close button (same images as BanCloseButton — 75x76)
+RBanCloseButton < UIButton
+  size: 75 76
+  image-source: /images/ui/close
+  image-rect: 0 0 75 76
+  image-clip: 0 0 75 76
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover:
+    image-source: /images/ui/close-hover
+
+  $pressed:
+    image-source: /images/ui/close-press
+
+// Gradient background widget (for window/panel backgrounds)
+RGradientBg < UIWidget
+  phantom: true
+  focusable: false
+  background-gradient-start: #141414
+  background-gradient-end: #0a0a0a
+  background-gradient-angle: 270
+  border: 1 $var-r-border
+  stroke-in: 1
+  stroke-in-color: #ffffff08
+  border-radius: 6
+
+// ============================================================================
+//  SECTION 17: ENTERGAME BUTTONS (UNIQUE)
+//  Existing: EntergameButton (10-buttons.otui)
+//  New variants only — no duplicates
+// ============================================================================
+
+// Large entergame button (178x56 — used in popups)
+EntergameButtonLarge < EntergameButton
+  size: 178 56
+
+// Login button (image-only, no text)
+RLoginButton < UIButton
+  size: 153 57
+  cursor: pointer
+  image-source: /images/ui/entergame/login-button
+
+  $hover !pressed:
+    image-source: /images/ui/entergame/login-button-hover
+
+  $pressed:
+    image-source: /images/ui/entergame/login-button-pressed
+
+// Patch notes button
+RPatchNotesButton < UIButton
+  font: rajdhani-bold-18
+  color: #f6ede5
+  cursor: pointer
+  image-source: /images/ui/entergame/pnotes/BTN
+  image-auto-resize: true
+  shadow: true
+  text-shadow-color: #1a0f00
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.8
+
+  $hover !disabled:
+    image-source: /images/ui/entergame/pnotes/BTN-hover
+
+  $pressed:
+    image-source: /images/ui/entergame/pnotes/BTN-press
+
+// Opacity-hover image button (saved accounts, forgot password, create account)
+ROpacityButton < UIButton
+  image-auto-resize: true
+  opacity: 0.7
+  cursor: pointer
+
+  $hover !pressed:
+    opacity: 1.0
+
+  $pressed:
+    opacity: 0.9
+
+// Toggle visibility button (eye icon — enable/disable)
+RToggleVisibility < UIButton
+  size: 19 13
+  image-source: /images/ui/entergame/disable
+  image-auto-resize: true
+  opacity: 0.5
+  cursor: pointer
+
+  $on:
+    image-source: /images/ui/entergame/enable
+
+  $hover !pressed:
+    opacity: 1.0
+
+// Social/OAuth buttons (small icon buttons 32x29)
+RSocialButton < UIButton
+  size: 32 29
+  cursor: pointer
+
+  $pressed:
+    image-clip: -1 -1 32 29
+
+// Patch notes window (large 824x682)
+RPatchNotesWindow < UIWidget
+  anchors.centerIn: parent
+  focusable: true
+  phantom: false
+  size: 824 682
+  image-source: /images/ui/entergame/pnotes/window
+  image-border: 30
+
+// Character row item (image-based card with multi-label layout)
+RCharacterWidget < UIWidget
+  height: 77
+  image-source: /images/ui/entergame/character-button
+  image-border: 10
+  focusable: true
+
+// Character list left panel (image-based container)
+RCharacterListPanel < Panel
+  image-source: /images/ui/entergame/c-list-bg
+  image-border-top: 90
+  image-border-bottom: 60
+  phantom: false
+
+// Events/news side panel (ntextedit background)
+REventsPanel < Panel
+  image-source: /images/ui/entergame/ntextedit
+  image-border: 1
+  padding: 4
+
+// Dropdown panel (ntextedit background — saved accounts, etc.)
+RDropdownPanel < Panel
+  image-source: /images/ui/entergame/ntextedit
+  image-border: 6
+  padding: 6
+  phantom: false
+  focusable: true
+  layout:
+    type: verticalBox
+
+// Bottom bar (image-based strip)
+RBottomBar < Panel
+  image-source: /images/ui/entergame/bottom-bar
+  image-border: 4
+
+// Arrow mark decoration
+RArrowMark < UIWidget
+  image-source: /images/ui/entergame/arrow-mark
+  phantom: true
+
+// Popup title (gold, centered, shadow)
+RPopupTitle < UILabel
+  font: rajdhani-semibold-24
+  color: #d4a828
+  text-align: center
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+// Popup body text (cream white, centered, shadow)
+RPopupText < UILabel
+  font: rajdhani-semibold-18
+  color: #f6ede5
+  text-align: center
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.6
+
+// Popup body text with wrapping
+RPopupTextWrap < RPopupText
+  text-wrap: true
+
+// Popup time/status label (muted, centered)
+RPopupTimeLabel < UILabel
+  font: rajdhani-semibold-16
+  color: #b0b0b0
+  text-auto-resize: true
+  text-align: center
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.5
+
+// Remember me label (small, muted, shadow)
+RRememberMeLabel < UILabel
+  font: rajdhani-semibold-14
+  color: #b0b0b0
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.6
+  phantom: true
+
+// Character name label
+RCharacterName < UILabel
+  font: rajdhani-semibold-18
+  color: #b2aca6
+  background-color: alpha
+  text-align: left
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 -1
+  text-shadow-opacity: 0.7
+
+// Character world label
+RCharacterWorld < UILabel
+  font: rajdhani-bold-14
+  color: #b2aca6
+  background-color: alpha
+  text-align: right
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 -1
+  text-shadow-opacity: 0.5
+
+// Character detail label (level, vocation)
+RCharacterDetail < UILabel
+  font: rajdhani-semibold-14
+  color: #808080
+  background-color: alpha
+  text-align: left
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.5
+
+// Character vocation label (darker)
+RCharacterVocation < RCharacterDetail
+  color: #4e4c48
+
+// Character PvP type label (orange)
+RCharacterPvpType < UILabel
+  font: rajdhani-semibold-12
+  color: #d28524
+  background-color: alpha
+  text-align: right
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.5
+
+// Account status label (red — FREE ACCOUNT)
+RAccountStatus < UILabel
+  font: rajdhani-bold-18
+  color: #f04040
+  text-auto-resize: true
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+  phantom: true
+
+// Events header label (gold, centered)
+REventsHeader < UILabel
+  font: rajdhani-semibold-18
+  color: #d4a828
+  text-align: center
+  shadow: true
+  text-shadow-color: #000000
+  text-shadow-offset: 1 1
+  text-shadow-opacity: 0.7
+
+// Popup background image (child widget of popup containers)
+RPopupBg < UIWidget
+  phantom: true
+  image-source: /images/ui/entergame/windowbg
+  image-border-top: 100
+  image-border-bottom: 20
+
+// Popup background (shorter variant for error/loading)
+RPopupBgShort < RPopupBg
+  height: 190
+
+// Popup background (taller variant for 2FA/waiting)
+RPopupBgTall < RPopupBg
+  height: 245

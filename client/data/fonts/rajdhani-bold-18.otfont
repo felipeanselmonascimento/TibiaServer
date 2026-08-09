@@ -1,0 +1,9 @@
+Font
+  name: rajdhani-bold-18
+  file: /fonts/ttf/Rajdhani Bold.ttf
+  size: 18
+  antialias: true
+  outline: 0
+  outline-color: #00000000
+  y-offset: 0
+  top-margin: 0

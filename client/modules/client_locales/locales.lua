@@ -1,236 +1,231 @@
-dofile 'neededtranslations'
+﻿dofile("neededtranslations")
 
--- Elysera: o jogo e so em ingles. As traducoes que vem do upstream sao
--- incompletas e produziam menus meio em ingles meio em portugues; travar num
--- idioma evita isso. installLocale() so instala o que estiver nesta lista,
--- entao qualquer 'locale' antigo salvo no config cai no padrao.
-_G.allowedLocales = { en = true }
-
--- private variables
-local defaultLocaleName = 'en'
-local installedLocales
-local currentLocale
-
-function sendLocale(localeName)
-    local protocolGame = g_game.getProtocolGame()
-    if protocolGame then
-        protocolGame:sendExtendedOpcode(ExtendedIds.Locale, localeName)
-        return true
-    end
-    return false
-end
+local var_0_0 = "en"
+local var_0_1
+local var_0_2
+local var_0_3 = {}
 
 function createWindow()
-    localesWindow = g_ui.displayUI('locales')
-    local localesPanel = localesWindow:getChildById('localesPanel')
-    local layout = localesPanel:getLayout()
-    local spacing = layout:getCellSpacing()
-    local size = layout:getCellSize()
+	localesWindow = g_ui.displayUI("locales")
 
-    local count = 0
-    for name, locale in pairs(installedLocales) do
-        local widget = g_ui.createWidget('LocalesButton', localesPanel)
-        widget:setImageSource('/images/flags/' .. name .. '')
-        widget:setText(locale.languageName)
-        widget.onClick = function()
-            selectFirstLocale(name)
-        end
-        count = count + 1
-    end
+	local var_1_0 = localesWindow:getChildById("localesPanel")
+	local var_1_1 = var_1_0:getLayout()
+	local var_1_2 = var_1_1:getCellSpacing()
+	local var_1_3 = var_1_1:getCellSize()
+	local var_1_4 = 0
 
-    count = math.max(1, math.min(count, 3))
-    localesPanel:setWidth(size.width * count + spacing * (count - 1))
+	for iter_1_0, iter_1_1 in pairs(var_0_1) do
+		local var_1_5 = g_ui.createWidget("LocalesButton", var_1_0)
 
-    addEvent(function()
-        addEvent(function()
-            localesWindow:raise()
-            localesWindow:focus()
-        end)
-    end)
+		var_1_5:setImageSource("/images/flags/" .. iter_1_0 .. "")
+		var_1_5:setText(iter_1_1.languageName)
+
+		function var_1_5.onClick()
+			selectFirstLocale(iter_1_0)
+		end
+
+		var_1_4 = var_1_4 + 1
+	end
+
+	local var_1_6 = math.max(1, math.min(var_1_4, 3))
+
+	var_1_0:setWidth(var_1_3.width * var_1_6 + var_1_2 * (var_1_6 - 1))
+	addEvent(function()
+		addEvent(function()
+			localesWindow:raise()
+			localesWindow:focus()
+		end)
+	end)
 end
 
-function selectFirstLocale(name)
-    if localesWindow then
-        localesWindow:destroy()
-        localesWindow = nil
-    end
-    if setLocale(name) then
-        g_modules.reloadModules()
-    end
+function selectFirstLocale(arg_5_0)
+	if localesWindow then
+		localesWindow:destroy()
+
+		localesWindow = nil
+	end
+
+	if setLocale(arg_5_0) then
+		g_modules.reloadModules()
+	end
+
+	g_settings.save()
 end
 
--- hooked functions
-function onGameStart()
-    sendLocale(currentLocale.name)
-end
-
-function onExtendedLocales(protocol, opcode, buffer)
-    local locale = installedLocales[buffer]
-    if locale and setLocale(locale.name) then
-        g_modules.reloadModules()
-    end
-end
-
--- public functions
 function init()
-    installedLocales = {}
+	var_0_1 = {}
 
-    installLocales('/locales')
+	installLocales("/locales")
 
-    local userLocaleName = g_settings.get('locale', 'false')
-    if userLocaleName ~= 'false' and setLocale(userLocaleName) then
-        pdebug('Using configured locale: ' .. userLocaleName)
-    else
-        -- Elysera: ingles e o padrao e nao perguntamos na primeira vez; quem
-        -- quiser outro idioma troca em Options (a janela de escolha so
-        -- atrapalhava a entrada pelo launcher).
-        setLocale(defaultLocaleName)
-        g_settings.set('locale', defaultLocaleName)
-    end
+	local var_6_0 = g_settings.get("locale", "false")
 
-    ProtocolGame.registerExtendedOpcode(ExtendedIds.Locale, onExtendedLocales)
-    connect(g_game, {
-        onGameStart = onGameStart
-    })
+	if var_6_0 ~= "false" and setLocale(var_6_0) then
+		pdebug("Using configured locale: " .. var_6_0)
+	else
+		setLocale(var_0_0)
+	end
 end
 
 function terminate()
-    installedLocales = nil
-    currentLocale = nil
-
-    ProtocolGame.unregisterExtendedOpcode(ExtendedIds.Locale)
-    if g_app.hasUpdater() then
-        disconnect(g_app, {
-            onUpdateFinished = createWindow,
-        })
-    else
-        disconnect(g_app, {
-            onRun = createWindow,
-        })
-    end
-    disconnect(g_game, {
-        onGameStart = onGameStart
-    })
+	var_0_1 = nil
+	var_0_2 = nil
 end
 
-function generateNewTranslationTable(localename)
-    local locale = installedLocales[localename]
-    for _i, k in pairs(neededTranslations) do
-        local trans = locale.translation[k]
-        k = k:gsub('\n', '\\n')
-        k = k:gsub('\t', '\\t')
-        k = k:gsub('\"', '\\\"')
-        if trans then
-            trans = trans:gsub('\n', '\\n')
-            trans = trans:gsub('\t', '\\t')
-            trans = trans:gsub('\"', '\\\"')
-        end
-        if not trans then
-            print('    ["' .. k .. '"]' .. ' = false,')
-        else
-            print('    ["' .. k .. '"]' .. ' = "' .. trans .. '",')
-        end
-    end
+function generateNewTranslationTable(arg_8_0)
+	local var_8_0 = var_0_1[arg_8_0]
+
+	for iter_8_0, iter_8_1 in pairs(neededTranslations) do
+		local var_8_1 = var_8_0.translation[iter_8_1]
+
+		iter_8_1 = iter_8_1:gsub("\n", "\\n")
+		iter_8_1 = iter_8_1:gsub("\t", "\\t")
+		iter_8_1 = iter_8_1:gsub("\"", "\\\"")
+
+		if var_8_1 then
+			var_8_1 = var_8_1:gsub("\n", "\\n")
+			var_8_1 = var_8_1:gsub("\t", "\\t")
+			var_8_1 = var_8_1:gsub("\"", "\\\"")
+		end
+
+		if not var_8_1 then
+			print("    [\"" .. iter_8_1 .. "\"]" .. " = false,")
+		else
+			print("    [\"" .. iter_8_1 .. "\"]" .. " = \"" .. var_8_1 .. "\",")
+		end
+	end
 end
 
-function installLocale(locale)
-    if not locale or not locale.name then
-        error('Unable to install locale.')
-    end
+function installLocale(arg_9_0)
+	if not arg_9_0 or not arg_9_0.name then
+		error("Unable to install locale.")
+	end
 
-    if _G.allowedLocales and not _G.allowedLocales[locale.name] then
-        return
-    end
+	if _G.allowedLocales and not _G.allowedLocales[arg_9_0.name] then
+		return
+	end
 
-    if locale.name ~= defaultLocaleName then
-        local updatesNamesMissing = {}
-        for _, k in pairs(neededTranslations) do
-            if locale.translation[k] == nil then
-                updatesNamesMissing[#updatesNamesMissing + 1] = k
-            end
-        end
+	if arg_9_0.name ~= var_0_0 then
+		local var_9_0 = {}
 
-        if #updatesNamesMissing > 0 then
-            pdebug('Locale \'' .. locale.name .. '\' is missing ' .. #updatesNamesMissing .. ' translations.')
-            for _, name in pairs(updatesNamesMissing) do
-                pdebug('["' .. name .. '"] = \"\",')
-            end
-        end
-    end
+		for iter_9_0, iter_9_1 in pairs(neededTranslations) do
+			if arg_9_0.translation[iter_9_1] == nil then
+				var_9_0[#var_9_0 + 1] = iter_9_1
+			end
+		end
 
-    local installedLocale = installedLocales[locale.name]
-    if installedLocale then
-        for word, translation in pairs(locale.translation) do
-            installedLocale.translation[word] = translation
-        end
-    else
-        installedLocales[locale.name] = locale
-    end
+		if #var_9_0 > 0 then
+			pdebug("Locale '" .. arg_9_0.name .. "' is missing " .. #var_9_0 .. " translations.")
+
+			for iter_9_2, iter_9_3 in pairs(var_9_0) do
+				pdebug("[\"" .. iter_9_3 .. "\"] = \"\",")
+			end
+		end
+	end
+
+	local var_9_1 = var_0_1[arg_9_0.name]
+
+	if var_9_1 then
+		for iter_9_4, iter_9_5 in pairs(arg_9_0.translation) do
+			var_9_1.translation[iter_9_4] = iter_9_5
+		end
+	else
+		var_0_1[arg_9_0.name] = arg_9_0
+	end
 end
 
-function installLocales(directory)
-    dofiles(directory)
+function installLocales(arg_10_0)
+	dofiles(arg_10_0)
 end
 
-function setLocale(name)
-    local locale = installedLocales[name]
-    if locale == currentLocale then
-        g_settings.set('locale', name)
-        return
-    end
-    if not locale then
-        pwarning('Locale ' .. name .. ' does not exist.')
-        return false
-    end
-    if currentLocale then
-        sendLocale(locale.name)
-    end
-    currentLocale = locale
-    g_settings.set('locale', name)
-    if onLocaleChanged then
-        onLocaleChanged(name)
-    end
-    return true
+function setLocale(arg_11_0)
+	local var_11_0 = var_0_1[arg_11_0]
+
+	if var_11_0 == var_0_2 then
+		return
+	end
+
+	if not var_11_0 then
+		pwarning("Locale " .. arg_11_0 .. " does not exist.")
+
+		return false
+	end
+
+	var_0_2 = var_11_0
+
+	g_settings.set("locale", arg_11_0)
+
+	if onLocaleChanged then
+		onLocaleChanged(arg_11_0)
+	end
+
+	return true
 end
 
 function getInstalledLocales()
-    return installedLocales
+	return var_0_1
 end
 
 function getCurrentLocale()
-    return currentLocale
+	return var_0_2
 end
 
--- global function used to translate texts
-function _G.tr(text, ...)
-    if currentLocale then
-        if tonumber(text) and currentLocale.formatNumbers then
-            local number = tostring(text):split('.')
-            local out = ''
-            local reverseNumber = number[1]:reverse()
-            for i = 1, #reverseNumber do
-                out = out .. reverseNumber:sub(i, i)
-                if i % 3 == 0 and i ~= #number then
-                    out = out .. currentLocale.thousandsSeperator
-                end
-            end
+function _G.tr(arg_14_0, ...)
+	if not var_0_2 then
+		return arg_14_0
+	end
 
-            if number[2] then
-                out = number[2] .. currentLocale.decimalSeperator .. out
-            end
-            return out:reverse()
-        elseif tostring(text) then
-            local translation = currentLocale.translation[text]
-            if not translation then
-                if translation == nil then
-                    if currentLocale.name ~= defaultLocaleName then
-                        pdebug('Unable to translate: \"' .. text .. '\"')
-                    end
-                end
-                translation = text
-            end
-            return string.format(translation, ...)
-        end
-    end
-    return text
+	if tonumber(arg_14_0) and var_0_2.formatNumbers then
+		local var_14_0 = tostring(arg_14_0):split(".")
+		local var_14_1 = ""
+		local var_14_2 = var_14_0[1]:reverse()
+
+		for iter_14_0 = 1, #var_14_2 do
+			var_14_1 = var_14_1 .. var_14_2:sub(iter_14_0, iter_14_0)
+
+			if iter_14_0 % 3 == 0 and iter_14_0 ~= #var_14_2 then
+				var_14_1 = var_14_1 .. var_0_2.thousandsSeperator
+			end
+		end
+
+		if var_14_0[2] then
+			var_14_1 = var_14_0[2] .. var_0_2.decimalSeperator .. var_14_1
+		end
+
+		return var_14_1:reverse()
+	end
+
+	arg_14_0 = tostring(arg_14_0)
+
+	local var_14_3 = var_0_2.translation
+	local var_14_4 = var_14_3[arg_14_0]
+
+	if var_14_4 then
+		return string.format(var_14_4, ...)
+	end
+
+	for iter_14_1, iter_14_2 in pairs(var_14_3) do
+		if type(iter_14_1) == "string" and iter_14_1:find("%(") then
+			local var_14_5 = {
+				arg_14_0:match(iter_14_1)
+			}
+
+			if #var_14_5 > 0 then
+				for iter_14_3, iter_14_4 in ipairs(var_14_5) do
+					var_14_5[iter_14_3] = tr(iter_14_4)
+				end
+
+				return iter_14_2:gsub("%%(%d)", function(arg_15_0)
+					return var_14_5[tonumber(arg_15_0)] or ""
+				end)
+			end
+		end
+	end
+
+	if var_0_2.name ~= var_0_0 and not var_0_3[arg_14_0] then
+		pdebug("Unable to translate: \"" .. arg_14_0 .. "\"")
+
+		var_0_3[arg_14_0] = true
+	end
+
+	return string.format(arg_14_0, ...)
 end

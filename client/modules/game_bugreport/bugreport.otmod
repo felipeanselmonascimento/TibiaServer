@@ -5,5 +5,6 @@ Module
   website: https://github.com/edubart/otclient
   scripts: [ bugreport ]
   sandboxed: true
+  call-name: bugreport
   @onLoad: init()
   @onUnload: terminate()

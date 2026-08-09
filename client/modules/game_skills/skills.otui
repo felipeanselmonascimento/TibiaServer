@@ -2,151 +2,222 @@ SkillFirstWidget < UIWidget
 
 SkillButton < UIButton
   height: 21
-  margin-bottom: 2
-  &onClick: onSkillButtonClick
+  margin-bottom: 1
 
 SmallSkillButton < SkillButton
   height: 14
 
 SkillNameLabel < GameLabel
-  font: verdana-11px-monochrome
+  id: nameLabel
+  font: $var-cip-font
+  color: $var-text-cip-color
+  margin-right: 3
   anchors.left: parent.left
   anchors.top: parent.top
   anchors.bottom: parent.bottom
-  color: #C0C0C0
 
 SkillValueLabel < GameLabel
   id: value
-  font: verdana-11px-monochrome
+  font: $var-cip-font
+  color: $var-text-cip-color
+  margin-top: 1
   text-align: topright
+  text-auto-resize: true
   anchors.right: parent.right
   anchors.top: parent.top
   anchors.bottom: parent.bottom
   anchors.left: prev.left
-  color: #C0C0C0
 
-ImageSkill < UIWidget
-  id: icon
-  size: 9 9
-  width: 9
-  margin-top: 13
-  anchors.left: parent.left
-  anchors.top: parent.top
-  phantom: false
-
-ImageAbsorb < UIWidget
-  id: icon
-  size: 9 9
-  width: 9
-  margin-top: 2
-  anchors.right: parent.right
-  anchors.top: parent.top
-  phantom: false
-
-RedPercentPanel < ProgressBar
-  id: percent
-  background-color: red
-  height: 5
+SkillImage < Label
+  id: skillIcon
   margin-top: 15
+  size: 9 9
   anchors.left: parent.left
+  anchors.top: parent.top
+CombatImage < UIWidget
+  id: combatIcon
+  size: 9 9
   anchors.right: parent.right
   anchors.top: parent.top
-  phantom: false
+  margin-top: 3
 
 SkillPercentPanel < ProgressBar
   id: percent
-  background-color: green
+  background-color: #00c000
   height: 5
-  margin-top: 15
-  margin-left: 15
+  margin-top: 17
   anchors.left: parent.left
   anchors.right: parent.right
   anchors.top: parent.top
   phantom: false
 
-XpBoostButton < UIWidget
-  height: 30
-  HorizontalSeparator
-    id: leftSeparator
-    anchors.top: parent.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: -23
-    margin-left: 5
-  UIWidget
-    id: xpBoostButton
-    image-source: /images/ui/button-storexp
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: prev.bottom
-    margin-top : -7
-    @onClick: |
-      modules.game_store.toggle()
-      g_game.sendRequestStorePremiumBoost()
-    $pressed:
-      image-source: /images/ui/button-storexp-pressed
+BoostButton < UIButton
+  size: 78 14
+  image-size: 78 14
+  image-source: /images/game/skills/xp_boost
+  image-clip: 0 0 78 14
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+  !tooltip: tr('Increase your experience gain with a temporary XP Boost!')
+  tooltip-delayed: true
+  @onClick: modules.game_skills.onBoostClick()
+  $on:
+    image-source: /images/game/skills/xp_boost
+    image-clip: 0 0 78 14
+  $pressed:
+    image-source: /images/game/skills/xp_boost
+    image-clip: 0 14 78 14
 
 MiniWindow
   id: skillWindow
+  &type: 'skills'
+  !text: tr('Skills')
   height: 150
-  @onOpen: modules.game_skills.onMiniWindowOpen()
+  icon: /images/icons/icon-skills-widget
   @onClose: modules.game_skills.onMiniWindowClose()
-  &save: true
-
-  UIWidget
-    id: miniwindowIcon
-    anchors.top: miniwindowHeader.top
-    anchors.left: miniwindowHeader.left
-    margin-top: 2
-    margin-left: 4
-    image-source: /images/topbuttons/skills
-    image-rect: 0 0 12 12
-    image-smooth: false
-
-  Label
-    id: miniwindowTitle
-    anchors.top: miniwindowHeader.top
-    anchors.left: miniwindowHeader.left
-    anchors.right: miniwindowHeader.right
-    margin-top: 2
-    margin-left: 20
-    margin-right: 50
-    font: verdana-11px-monochrome
-    height: 13
-    !text: tr('Skills')
-    color: #9d9d9dff
 
   MiniWindowContents
     padding-left: 5
     padding-right: 5
+    padding-bottom: 1
     layout: verticalBox
 
     SkillButton
-      margin-top: 5
       id: level
       SkillNameLabel
         !text: tr('Level')
       SkillValueLabel
-      RedPercentPanel
+      SkillPercentPanel
+        background-color: #c00000
 
     SkillButton
+      margin-top: 1
       id: experience
       height: 15
       SkillNameLabel
+        id: expLabel
         !text: tr('Experience')
       SkillValueLabel
 
     SkillButton
+      margin-top: -3
       id: xpGainRate
       height: 15
       SkillNameLabel
+        id: gainLabel
         !text: tr('XP Gain Rate')
       SkillValueLabel
 
-    XpBoostButton
-      id: xpBoos
+    HorizontalSeparator
+      id: separator
+      margin: 5 0 5 0
 
     SkillButton
-      margin-top: -12
+      id: birth
+      margin-top: 2
+      height: 15
+      visible: false
+      SkillNameLabel
+        id: birthBoostLabel
+        !text: tr('Birthday')
+      SkillValueLabel
+        id: birthBoostValue
+        margin-top: 0
+        margin-right: 15
+      CombatImage
+        id: boostIcon
+        size: 13 13
+        image-source: /images/icons/xp_boost
+        margin-top: 0
+        tooltip-delayed: true
+
+    SkillButton
+      id: storeBoost
+      margin-top: 2
+      height: 15
+      tooltip-delayed: true
+      SkillNameLabel
+        id: storeBoostLabel
+        !text: tr('Store Boost')
+      SkillValueLabel
+        id: storeBoostValue
+        margin-top: 0
+        margin-right: 15
+      CombatImage
+        id: boostIcon
+        size: 13 13
+        image-source: /images/icons/xp_boost
+        margin-top: 0
+        tooltip-delayed: true
+
+    SkillButton
+      id: temporaryBonus
+      margin-top: 2
+      height: 15
+      tooltip-delayed: true
+      visible: false
+      SkillNameLabel
+        id: temporaryBonusLabel
+        !text: tr('Temporary')
+      SkillValueLabel
+        id: temporaryBonusValue
+        margin-top: 0
+        margin-right: 15
+        !text: tr('00:00')
+        color: #44ad25
+      CombatImage
+        id: temporaryIcon
+        size: 10 13
+        image-source: /images/icons/icon-cooldown-finished-small
+        margin-top: 0
+        tooltip-delayed: true
+
+    SkillButton
+      id: battlePass
+      margin-top: 2
+      height: 15
+      visible: false
+      SkillNameLabel
+        id: battlePassBoostLabel
+        !text: tr('Battle Pass')
+      SkillValueLabel
+        id: battlePassBoostValue
+        margin-top: 0
+        margin-right: 15
+      CombatImage
+        id: boostIcon
+        size: 13 13
+        image-source: /images/icons/xp_boost
+        margin-top: 0
+        tooltip-delayed: true  
+
+    SkillButton
+      id: eventBonus
+      margin-top: 2
+      height: 15
+      visible: true
+      SkillNameLabel
+        id: eventBonusLabel
+        !text: tr('Anniversary')
+        color: $var-text-cip-color-blue
+      CombatImage
+        id: boostIcon
+        size: 13 13
+        image-source: /images/game/anniversary-daily/cake-point
+        margin-top: 1
+        tooltip-delayed: true  
+    HorizontalSeparator
+      id: separator
+      margin: 8 0 5 0
+
+    UIWidget
+      size: 78 14
+      margin-top: -13
+      BoostButton
+        id: boostButton
+
+    SkillButton
+      margin-top: 2
       id: health
       height: 15
       SkillNameLabel
@@ -154,6 +225,7 @@ MiniWindow
       SkillValueLabel
 
     SkillButton
+      margin-top: -3
       id: mana
       height: 15
       SkillNameLabel
@@ -161,6 +233,7 @@ MiniWindow
       SkillValueLabel
 
     SkillButton
+      margin-top: -3
       id: soul
       height: 15
       SkillNameLabel
@@ -168,6 +241,7 @@ MiniWindow
       SkillValueLabel
 
     SkillButton
+      margin-top: -3
       id: capacity
       height: 15
       SkillNameLabel
@@ -175,6 +249,7 @@ MiniWindow
       SkillValueLabel
 
     SkillButton
+      margin-top: -3
       id: speed
       height: 15
       SkillNameLabel
@@ -182,424 +257,613 @@ MiniWindow
       SkillValueLabel
 
     SkillButton
+      margin-top: -3
       id: regenerationTime
-      height: 15
       SkillNameLabel
-        !text: tr('Regeneration Time')
+        !text: tr('Food')
       SkillValueLabel
 
     SkillButton
+      margin-top: -9
       id: stamina
       SkillNameLabel
         !text: tr('Stamina')
       SkillValueLabel
-      RedPercentPanel
+      SkillPercentPanel
+        margin-top: 15
 
     SkillButton
+      margin-top: -1
       id: offlineTraining
       SkillNameLabel
         !text: tr('Offline Training')
       SkillValueLabel
-      RedPercentPanel
+      SkillPercentPanel
+        margin-top: 15
 
     HorizontalSeparator
-      margin-top: 5
-      margin-bottom: 5
+      id: separator
+      margin: 5 0 5 0
 
     SkillButton
       id: magiclevel
+      tooltip-delayed: true
       SkillNameLabel
-        !text: tr('Magic Level')
+        !text: tr('Magic')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_magic
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_magic
+        margin-left: 2
       SkillPercentPanel
-        background-color: red
+        anchors.left: skillIcon.right
+        margin-left: 5
+        background-color: #00c000
 
     SkillButton
       id: skillId0
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
-        !text: tr('Fist Fighting')
+        !text: tr('Fist')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_fist
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_0
+        margin-left: 2
       SkillPercentPanel
+        anchors.left: skillIcon.right
+        margin-left: 5
 
     SkillButton
       id: skillId1
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
-        !text: tr('Club Fighting')
+        !text: tr('Club')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_club
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_1
+        margin-left: 2
       SkillPercentPanel
+        anchors.left: skillIcon.right
+        margin-left: 5
 
     SkillButton
       id: skillId2
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
-        !text: tr('Sword Fighting')
+        !text: tr('Sword')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_sword
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_2
+        margin-left: 2
       SkillPercentPanel
+        anchors.left: skillIcon.right
+        margin-left: 5
 
     SkillButton
       id: skillId3
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
-        !text: tr('Axe Fighting')
+        !text: tr('Axe')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_axe
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_3
+        margin-left: 2
       SkillPercentPanel
+        anchors.left: skillIcon.right
+        margin-left: 5
 
     SkillButton
       id: skillId4
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
-        !text: tr('Distance Fighting')
+        !text: tr('Distance')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_distance
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_4
+        margin-left: 2
       SkillPercentPanel
+        anchors.left: skillIcon.right
+        margin-left: 5
 
     SkillButton
       id: skillId5
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
         !text: tr('Shielding')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_shielding
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_5
+        margin-left: 2
       SkillPercentPanel
+        anchors.left: skillIcon.right
+        margin-left: 5
 
     SkillButton
       id: skillId6
+      margin-top: 5
+      tooltip-delayed: true
       SkillNameLabel
         !text: tr('Fishing')
       SkillValueLabel
-      ImageSkill
-        image-source: /images/icons/icon_fishing
-        image-size: 9 9
+      SkillImage
+        id: skillIcon
+        image-source: /images/game/skills/skill_6
+        margin-left: 2
       SkillPercentPanel
-      margin-bottom: 5
-        
+        anchors.left: skillIcon.right
+        margin-left: 5
+
     HorizontalSeparator
-      id: separadorOnOffenceInfoChange
-      margin-bottom: 5
+      id: attackSeparator
+      margin: 8 0 6 0
 
-    SmallSkillButton
-      id: skillId7
-      SkillNameLabel
-        !text: tr('Critical Hit Chance')
-      SkillValueLabel
+    Panel
+      id: attackPanel
+      height: 14
+      layout:
+        type: verticalBox
+        fit-children: true
 
-    SmallSkillButton
-      id: skillId8
-      SkillNameLabel
-        !text: tr('Critical Hit Damage')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId9
-      SkillNameLabel
-        !text: tr('Life Leech Chance')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId10
-      SkillNameLabel
-        !text: tr('Life Leech Amount')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId11
-      SkillNameLabel
-        !text: tr('Mana Leech Chance')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId12
-      SkillNameLabel
-        !text: tr('Mana Leech Amount')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId13
-      SkillNameLabel
-        !text: tr('Fatal')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId14
-      SkillNameLabel
-        !text: tr('Dodge')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId15
-      SkillNameLabel
-        !text: tr('Momentum')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: skillId16
-      SkillNameLabel
-        !text: tr('Transcendence')
-      SkillValueLabel
-
-    // 14.12
-    SmallSkillButton
-      id: damageHealing
-      visible: false
-      SkillNameLabel
-        !text: tr('Damage/Healing')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: attackValue
-      visible: false
-      SkillNameLabel
-        !text: tr('Attack Value')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-
-    SmallSkillButton
-      visible: false
-      id: convertedDamage
-      SkillNameLabel
-        !text: tr('Converted Damage')
-        text-overflow-length: 15
-      SkillValueLabel
-    SmallSkillButton
-      visible: false
-      id: convertedElement
-      SkillNameLabel
-        !text: tr('Converted Element')
-        text-overflow-length: 16
-      SkillValueLabel
+      // Attack Area //
+      SmallSkillButton
+        id: damageHealing
+        tooltip-delayed: true
+        !tooltip: tr('The main source of your character\'s power is this flat bonus,\nwhich is added to the majority of all damage and healing values you cause.')
+        SkillNameLabel
+          !text: tr('Damage/Healing')
+        SkillValueLabel
+          id: damageHealingLabel
+          !text: tr('0')
+          margin-top: 0
+          margin-right: 9
       
-    SmallSkillButton
-      id: lifeLeech
-      visible: false
-      SkillNameLabel
-        !text: tr('Life Leech')
-      SkillValueLabel
-    SmallSkillButton
-      id: manaLeech
-      visible: false
-      SkillNameLabel
-        !text: tr('Mana Leech')
-      SkillValueLabel
-    SmallSkillButton
-      visible: false
-      id: criticalHit
-      SkillNameLabel
-        !text: tr('Critical Hit:')
-    SmallSkillButton
-      id: criticalChance
-      visible: false
-      SkillNameLabel
-        margin-left: 15
-        !text: tr('Chance')
-      SkillValueLabel
-    SmallSkillButton
-      id: criticalExtraDamage
-      visible: false
-      SkillNameLabel
-        margin-left: 15
-        !text: tr('Extra Damage')
-      SkillValueLabel
-
-    SmallSkillButton
-      id: onslaught
-      visible: false
-      SkillNameLabel
-        !text: tr('Onslaught')
-      SkillValueLabel
+      SmallSkillButton
+        id: attackValue
+        margin-top: -1
+        tooltip-delayed: true
+        !tooltip: tr('This is your character\'s basic attack power whenever you enter a\nfight with a weapon or your fists. It does not apply to any spells\nyou cast. The attack value is calculated from the weapon\'s attack\nvalue, the corresponding weapon skill, combat tactics, the bonus\nreceived from the Revelation Perks and the player\'s level. The\nvalue represents the average damage you would inflict on a\ncreature which had no kind of defence or protection.')
+        SkillNameLabel
+          !text: tr('Attack Value')
+        SkillValueLabel
+          !text: 0
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_0
       
+      SmallSkillButton
+        id: convertedDamage
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Converted ...')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_0
+
+      SmallSkillButton
+        id: lifeLeech
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Life Leech')
+        SkillValueLabel
+          margin-top: 0
+          margin-right: 9
+          !text: tr("+0%s", "%")
+
+      SmallSkillButton
+        id: manaLeech
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Mana Leech')
+        SkillValueLabel
+          margin-top: 0
+          margin-right: 9
+          !text: tr("+0%s", "%")
+
+      SmallSkillButton
+        id: skillIdHitSeparator
+        margin-top: -1
+        visible: false
+        tooltip-delayed: true
+        !tooltip: tr('Critical Hits deal more damage than normal attacks. They have a chance to be triggered\nduring combat, inflicting additional damage beyond the standard amount.')
+        SkillNameLabel
+          !text: tr('Critical Hit:')
+
+      SmallSkillButton
+        id: criticalChance
+        tooltip-delayed: true
+        margin-top: -1
+        visible: false
+        SkillNameLabel
+          !text: tr('   Chance')
+        SkillValueLabel
+          margin-top: 0
+          margin-right: 9
+          !text: tr("+0%s", "%")
+
+      SmallSkillButton
+        id: criticalDamage
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('   Extra Dam...')
+        SkillValueLabel
+          margin-top: 0
+          margin-right: 9
+          !text: tr("+0%s", "%")
+
+      SmallSkillButton
+        id: onslaught
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Onslaught')
+        SkillValueLabel
+          margin-top: 0
+          margin-right: 9
+          !text: tr("+0%s", "%")
+
     HorizontalSeparator
-      id: separadorOnDefenseInfoChange
-      margin-top: 5      
-      visible: false
-      margin-bottom: 5
+      id: defenceSeparator
+      margin: 5 0 6 0
 
-    SmallSkillButton
-      id: physicalResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Physical')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-physical-resist
-    SmallSkillButton
-      id: fireResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Fire')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-fire-resist
+    Panel
+      id: defencePanel
+      height: 14
+      layout:
+        type: verticalBox
+        fit-children: true
 
-    SmallSkillButton
-      id: earthResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Earth')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-earth-resist
-    SmallSkillButton
-      id: energyResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Energy')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-energy-resist
-    SmallSkillButton
-      id: IceResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Ice')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-ice-resist
-    SmallSkillButton
-      id: HolyResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Holy')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-holy-resist
+      // Defense Area //
+      SmallSkillButton
+        id: elementalDefense_0
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Physical')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_0
+          tooltip-delayed: true
+          tooltip: Physical
+    
+      SmallSkillButton
+        id: elementalDefense_1
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Fire')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_1
+          tooltip-delayed: true
+          tooltip: Fire
 
-    SmallSkillButton
-      id: deathResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Death')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-death-resist
-    SmallSkillButton
-      id: HealingResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Healing')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-healing-resist
-    SmallSkillButton
-      id: drowResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Drown')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-drowning-resist
-    SmallSkillButton
-      id: lifedrainResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Lifedrain')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-lifedrain-resist
-    SmallSkillButton
-      id: manadRainResist
-      visible: false
-      SkillNameLabel
-        !text: tr('Manadrain')
-      SkillValueLabel
-        margin-right: 12
-      ImageAbsorb
-        image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-manadrain-resist
-    SmallSkillButton
-      id: defenceValue
-      visible: false
-      SkillNameLabel
-        !text: tr('Defence Value')
-      SkillValueLabel
+      SmallSkillButton
+        id: elementalDefense_2
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Earth')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_2
+          tooltip-delayed: true
+          tooltip: Earth
+
+      SmallSkillButton
+        id: elementalDefense_3
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Energy')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_3
+          tooltip-delayed: true
+          tooltip: Energy
+
+      SmallSkillButton
+        id: elementalDefense_4
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Ice')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_4
+          tooltip-delayed: true
+          tooltip: Ice
+
+      SmallSkillButton
+        id: elementalDefense_5
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Holy')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_5
+          tooltip-delayed: true
+          tooltip: Holy
+
+      SmallSkillButton
+        id: elementalDefense_6
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Death')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_6
+          tooltip-delayed: true
+          tooltip: Death
+
+      SmallSkillButton
+        id: elementalDefense_7
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Healing')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_7
+          tooltip-delayed: true
+          tooltip: Healing
+
+      SmallSkillButton
+        id: elementalDefense_8
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Drowning')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_8
+          tooltip-delayed: true
+          tooltip: Drowning
+
+      SmallSkillButton
+        id: elementalDefense_9
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Life Drain')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_9
+          tooltip-delayed: true
+          tooltip: Life Drain
+
+      SmallSkillButton
+        id: elementalDefense_10
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Mana Drain')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_10
+          tooltip-delayed: true
+          tooltip: Mana Drain
+
+      SmallSkillButton
+        id: elementalDefense_11
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Agony')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-right: 17
+          margin-top: 0
+        CombatImage
+          id: combatIcon
+          image-source: /game_cyclopedia/images/icons/stats/element_11
+          tooltip-delayed: true
+          tooltip: Agony
+
+      SmallSkillButton
+        id: defenseValue
+        margin-top: -1
+        tooltip-delayed: true
+        !tooltip: tr('This is your protection against all physical attacks in close combat\nas well as all distance physical attacks. The higher the defence\nvalue, the less damage you will take from melee physical hits. The\ndefence value is calculated from your shield and/or weapon\ndefence and the corresponding skill. Careful! Your defence value\nprotects you only from hits of two creatures in a single round.')
+        SkillNameLabel
+          !text: tr('Defence Value')
+        SkillValueLabel
+          !text: tr("0")
+          margin-top: 0
+          margin-right: 9
+    
+      SmallSkillButton
+        id: armorValue
+        margin-top: -1
+        tooltip-delayed: true
+        !tooltip: tr('This shows how well your armor protects you from all physical\nattacks.')
+        SkillNameLabel
+          !text: tr('Armor Value')
+        SkillValueLabel
+          !text: tr("0")
+          margin-top: 0
+          margin-right: 9
       
-    SmallSkillButton
-      id: armorValue
-      visible: false
-      SkillNameLabel
-        !text: tr('Armor Value')
-      SkillValueLabel
+      SmallSkillButton
+        id: mantraValue
+        margin-top: -1
+        tooltip-delayed: true
+        !tooltip: tr('This shows how well your mantra protects you from all elemental\nattacks.')
+        SkillNameLabel
+          !text: tr('Mantra Value')
+        SkillValueLabel
+          !text: tr("0")
+          margin-top: 0
+          margin-right: 9
 
-    SmallSkillButton
-      id: mantraValue
-      visible: false
-      SkillNameLabel
-        !text: tr('Mantra Value')
-      SkillValueLabel
+      SmallSkillButton
+        id: mitigationValue
+        margin-top: -1
+        tooltip-delayed: true
+        !tooltip: tr('Mitigation reduces most of the damage you take and varies based\non your shielding skill, equipped weapon, chosen combat tactics\nand any mitigation multipliers acquired in your Wheel of Destiny.')
+        SkillNameLabel
+          !text: tr('Mitigation')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-top: 0
+          margin-right: 9
 
-    SmallSkillButton
-      id: mitigation
-      visible: false
-      SkillNameLabel
-        !text: tr('Mitigation')
-      SkillValueLabel
-    SmallSkillButton
-      id: dodge
-      visible: false
-      SkillNameLabel
-        !text: tr('Dodge')
-      SkillValueLabel    
-    SmallSkillButton
-      id: damageReflection
-      visible: false
-      SkillNameLabel
-        !text: tr('Damage Reflection')
-      SkillValueLabel  
+      SmallSkillButton
+        id: ruseValue
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Dodge')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-top: 0
+          margin-right: 9
+
+      SmallSkillButton
+        id: reflectionValue
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Damage Reflecti...')
+        SkillValueLabel
+          !text: 0
+          margin-top: 0
+          margin-right: 9
 
     HorizontalSeparator
-      id: separadorOnForgeBonusesChange
-      visible: false
-      margin-top: 5
-      margin-bottom: 5
+      id: miscSeparator
+      margin: 5 0 6 0
 
-    SmallSkillButton
-      id: momentum
-      visible: false
-      SkillNameLabel
-        !text: tr('Momentum')
-      SkillValueLabel  
-    SmallSkillButton
-      id: transcendence
-      visible: false
-      SkillNameLabel
-        !text: tr('Transcendence')
-      SkillValueLabel  
-    SmallSkillButton
-      id: amplification
-      visible: false
-      SkillNameLabel
-        !text: tr('Amplification')
-      SkillValueLabel  
-  
-    HorizontalSeparator
-      id: HorizontalSeparator
-      margin-top: 5
-      margin-bottom: 15
-      visible: false
+    Panel
+      id: miscPanel
+      height: 14
+      margin-bottom: 8
+      layout:
+        type: verticalBox
+        fit-children: true
+
+      // Misc Stats //
+      SmallSkillButton
+        id: momentumValue
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Momentum')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-top: 0
+          margin-right: 9
+
+      SmallSkillButton
+        id: transcendenceValue
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Transcend...')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-top: 0
+          margin-right: 9
+
+      SmallSkillButton
+        id: amplificationValue
+        margin-top: -1
+        tooltip-delayed: true
+        visible: false
+        SkillNameLabel
+          !text: tr('Amplification')
+        SkillValueLabel
+          !text: tr("+0%s", "%")
+          margin-top: 0
+          margin-right: 9
 
   UIWidget
     id: miniborder
@@ -609,113 +873,3 @@ MiniWindow
     size: 14 14
     margin-left: 2
     margin-bottom: 2
-
-SkillsSubMenuOption < ThickCheckBox
-  text-offset: 18 1
-  text-align: left
-  color: white
-  background-color: alpha
-  font: verdana-11px-rounded
-  padding: 3 6
-
-  $hover:
-    background-color: #ffffff1a
-
-  $disabled:
-    color: #c0c0c0ff
-
-SkillsListOption < UIButton
-  text-align: left
-  color: white
-  background-color: alpha
-  font: verdana-11px-rounded
-  padding: 3 6
-  margin-left: 5
-
-  $hover:
-    background-color: #ffffff1a
-
-  $disabled:
-    color: #c0c0c0ff
-
-SkillsListSubMenu < PopupMenu
-  id: skillsListSubMenu
-  width: 285
-
-  SkillsListOption
-    id: resetExperienceCounter
-    !text: tr('Reset Experience Counter')
-
-  HorizontalSeparator
-    margin-top: 2
-    margin-bottom: 3
-
-  SkillsSubMenuOption
-    id: showLevel
-    !text: tr('Level')
-
-  SkillsSubMenuOption
-    id: showStamina
-    !text: tr('Stamina')
-
-  SkillsSubMenuOption
-    id: showOfflineTraining
-    !text: tr('Offline Training')
-
-  SkillsSubMenuOption
-    id: showMagic
-    !text: tr('Magic')
-
-  SkillsSubMenuOption
-    id: showFist
-    !text: tr('Fist')
-
-  SkillsSubMenuOption
-    id: showClub
-    !text: tr('Club')
-
-  SkillsSubMenuOption
-    id: showSword
-    !text: tr('Sword')
-
-  SkillsSubMenuOption
-    id: showAxe
-    !text: tr('Axe')
-
-  SkillsSubMenuOption
-    id: showDistance
-    !text: tr('Distance')
-  
-  SkillsSubMenuOption
-    id: showShielding
-    !text: tr('Shielding')
-
-  SkillsSubMenuOption
-    id: showFishing
-    !text: tr('Fishing')
-
-  HorizontalSeparator
-    id: HorizontalSeparator
-    margin-top: 2
-    margin-bottom: 3
-
-  SkillsSubMenuOption
-    id: showOffenceStats
-    !text: tr('Offence Stats')
-
-  SkillsSubMenuOption
-    id: showDefenceStats
-    !text: tr('Defence Stats')
-
-  SkillsSubMenuOption
-    id: showMiscStats
-    !text: tr('Misc. Stats')
-  
-  HorizontalSeparator
-    id: HorizontalSeparator
-    margin-top: 2
-    margin-bottom: 3
-  
-  SkillsSubMenuOption
-    id: showAllSkillBars
-    !text: tr('Show all Skill Bars')

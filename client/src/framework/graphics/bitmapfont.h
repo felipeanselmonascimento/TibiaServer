@@ -74,6 +74,9 @@ public:
     std::string wrapText(std::string_view text, int maxWidth, const WrapOptions& options = WrapOptions{}, std::vector<std::pair<int, Color>>* colors = nullptr);
 
     const std::string& getName() const noexcept { return m_name; }
+    // os .otfont do RubinOT que embrulham TTF registram a fonte pelo 'name:' do
+    // arquivo, nao pelo nome derivado do caminho que o TTFLoader inventa
+    void setName(const std::string_view name) { m_name = name; }
     int getGlyphHeight() const noexcept { return m_glyphHeight; }
     const Rect* getGlyphsTextureCoords() const noexcept { return m_glyphsTextureCoords; }
     const Size* getGlyphsSize() const noexcept { return m_glyphsSize; }

@@ -1,0 +1,9 @@
+Font
+  name: raleway-bolditalic-24
+  file: /fonts/ttf/Raleway-BoldItalic.ttf
+  size: 24
+  antialias: true
+  outline: 0
+  outline-color: #00000000
+  y-offset: 0
+  top-margin: 0

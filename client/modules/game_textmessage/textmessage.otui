@@ -1,9 +1,12 @@
-TextMessageLabel < UILabel
+ColoredBuffer < UITextEdit
+  size: 100 100
   font: verdana-11px-rounded
   text-align: center
   text-wrap: true
   text-auto-resize: true
   margin-bottom: 2
+  focusable: false
+  phantom: true
   visible: false
 
 Panel
@@ -23,6 +26,8 @@ Panel
     TextMessageLabel
       id: middleCenterLabel
     TextMessageLabel
+      id: middleCenterLabel2
+    TextMessageLabel
       id: lowCenterLabel
 
   TextMessageLabel
@@ -32,10 +37,3 @@ Panel
     anchors.horizontalCenter: parent.horizontalCenter
     text-auto-resize: false
     width: 290
-
-  TextMessageLabel
-    id: statusLabel
-    anchors.bottom: parent.bottom
-    anchors.horizontalCenter: parent.horizontalCenter
-    margin-bottom: 7
-    width: 300

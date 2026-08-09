@@ -1,0 +1,457 @@
+PixPackageCard < UIWidget
+  size: 148 164
+  image-border: 0
+  change-cursor-image: true
+  cursor: pointer
+  $disabled:
+    opacity: 0.5
+    change-cursor-image: false
+  UIWidget
+    id: selectedIcon
+    size: 16 12
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 8
+    margin-top: 8
+    image-source: /images/store/icon-yes
+    phantom: true
+    visible: false
+  UIWidget
+    id: selectedBorder
+    anchors.fill: parent
+    image-source: /images/ui/store/rectangle-highlight
+    image-border: 2
+    visible: false
+    phantom: true
+
+PixDonateWindow < UIWidget
+  id: pixDonateWindow
+  anchors.fill: parent
+  visible: false
+
+  // Dark overlay behind window
+  UIWidget
+    id: pixOverlay
+    anchors.fill: parent
+    background-color: #000000cc
+    focusable: false
+
+  // Main window
+  UIWindow
+    id: mainWindow
+    size: 1140 582
+    anchors.centerIn: parent
+    image-source: /images/ui/payment/window
+    image-border: 50
+    &static: true
+    @onEscape: modules.game_pixdonate.hide()
+
+    // Title
+    Label
+      id: titleLabel
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: -25
+      text: BUY RUBINI COINS
+      font: rajdhani-bold-18
+      color: #d4a828
+      text-auto-resize: true
+      phantom: true
+      text-shadow: true
+      text-shadow-color: #000000
+      text-shadow-offset: 1 1
+      text-shadow-opacity: 0.7
+
+    // Close button
+    RCloseButton
+      id: closeButton
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: -15
+      margin-right: -15
+      @onClick: modules.game_pixdonate.hide()
+
+    // Main content area
+    Panel
+      id: mainPanel
+      anchors.fill: parent
+      margin-top: 50
+      margin-left: 40
+      margin-right: 40
+      margin-bottom: 30
+
+      // ============ LEFT PANEL ============
+      Panel
+        id: leftPanel
+        width: 355
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+
+        // === FORM FIELDS PANEL (initial state) ===
+        Panel
+          id: formFieldsPanel
+          anchors.fill: parent
+
+          // Art background panel
+          UIWidget
+            id: artBgPanel
+            height: 140
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-left: 5
+            margin-right: 5
+            image-source: /images/ui/options/panel
+            image-border: 3
+
+          // Rubini art image
+          UIWidget
+            id: rubiniArt
+            size: 113 131
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 5
+            margin-left: 15
+            image-source: /images/ui/payment/rubini-art
+            phantom: true
+
+          // "Select Offer" label
+          Label
+            id: selectOfferLabel
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 45
+            margin-left: 145
+            text: Select Offer
+            font: rajdhani-bold-18
+            color: #d4a828
+            text-auto-resize: true
+            phantom: true
+            text-shadow: true
+            text-shadow-color: #000000
+            text-shadow-offset: 1 1
+            text-shadow-opacity: 0.7
+
+          // Fields background panel
+          UIWidget
+            id: fieldsBgPanel
+            height: 140
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 145
+            margin-left: 5
+            margin-right: 5
+            image-source: /images/ui/options/panel
+            image-border: 3
+
+          // NAME label image
+          UIWidget
+            id: nameLabel
+            size: 44 12
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 150
+            image-source: /images/ui/payment/name-label
+            phantom: true
+
+          // Diamond separator for NAME
+          UIWidget
+            size: 8 8
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 166
+            image-source: /images/ui/r-default
+            image-clip: 92 0 8 8
+            phantom: true
+
+          // Name text input
+          RTextEditCentered
+            id: characterNameInput
+            height: 30
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 179
+            margin-left: 25
+            margin-right: 25
+            focusable: true
+            @onTextChange: modules.game_pixdonate.onFormFieldChange()
+
+          // CPF label image
+          UIWidget
+            id: cpfLabel
+            size: 29 12
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 218
+            image-source: /images/ui/payment/cpf-label
+            phantom: true
+
+          // Diamond separator for CPF
+          UIWidget
+            size: 8 8
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 234
+            image-source: /images/ui/r-default
+            image-clip: 92 0 8 8
+            phantom: true
+
+          // CPF text input
+          RTextEditCentered
+            id: cpfInput
+            height: 30
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 247
+            margin-left: 25
+            margin-right: 25
+            focusable: true
+            !placeholder: tr('000.000.000-00')
+            placeholder-color: #707070
+            @onTextChange: modules.game_pixdonate.onCpfChange()
+
+          // Terms checkbox
+          SmallCheckBox
+            id: termsCheckbox
+            size: 25 24
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 296
+            margin-left: 25
+            enabled: false
+            @onCheckChange: modules.game_pixdonate.onFormFieldChange()
+
+          // "I agree to the"
+          Label
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 300
+            margin-left: 52
+            text: I agree to the
+            font: rajdhani-semibold-14
+            color: #c0c0c0
+            text-auto-resize: true
+            phantom: true
+
+          // "Terms of Service" (clickable)
+          Label
+            id: termsLink
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 300
+            margin-left: 145
+            text: Terms of Service
+            font: rajdhani-semibold-14
+            color: #ff9854
+            text-auto-resize: true
+            change-cursor-image: true
+            cursor: pointer
+            @onClick: modules.game_pixdonate.openTermsURL()
+
+          // "and"
+          Label
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 316
+            margin-left: 52
+            text: and
+            font: rajdhani-semibold-14
+            color: #c0c0c0
+            text-auto-resize: true
+            phantom: true
+
+          // "Privacy Policy" (clickable)
+          Label
+            id: privacyLink
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 316
+            margin-left: 72
+            text: Privacy Policy
+            font: rajdhani-semibold-14
+            color: #ff9854
+            text-auto-resize: true
+            change-cursor-image: true
+            cursor: pointer
+            @onClick: modules.game_pixdonate.openPrivacyURL()
+
+          // "of RubinOT."
+          Label
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 316
+            margin-left: 158
+            text: of RubinOT.
+            font: rajdhani-semibold-14
+            color: #c0c0c0
+            text-auto-resize: true
+            phantom: true
+
+          // Generate QR Code button
+          GrayButton
+            id: generateButton
+            size: 210 30
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 345
+            text: GENERATE QR CODE
+            enabled: false
+            @onClick: modules.game_pixdonate.generateQRCode()
+
+        // === SELECTED INFO PANEL (overlays art area when package selected) ===
+        Panel
+          id: selectedInfoPanel
+          height: 140
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-left: 5
+          margin-right: 5
+          image-source: /images/ui/options/panel
+          image-border: 3
+          visible: false
+
+          UIWidget
+            id: selectedPreviewImage
+            size: 91 116
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 10
+            margin-left: 10
+            phantom: true
+
+          Label
+            id: selectedCoins
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 35
+            margin-left: 115
+            font: rajdhani-semibold-14
+            color: #c0c0c0
+            text-auto-resize: true
+            phantom: true
+
+          Label
+            id: selectedDiscount
+            anchors.top: parent.top
+            anchors.left: parent.left
+            margin-top: 60
+            margin-left: 115
+            font: rajdhani-semibold-14
+            color: #c0c0c0
+            text-auto-resize: true
+            visible: false
+            phantom: true
+
+        // === QR RESULT PANEL (replaces form after QR generated) ===
+        Panel
+          id: qrResultPanel
+          anchors.fill: parent
+          visible: false
+
+          // White QR container
+          UIWidget
+            id: qrContainer
+            size: 220 220
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 10
+            background-color: #ffffff
+
+            UIWidget
+              id: qrCodeImage
+              anchors.fill: parent
+              margin: 8 8 8 8
+
+          // "Scan the QR Code" label
+          Label
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 240
+            text: Scan the QR Code
+            font: rajdhani-bold-18
+            color: #44ad25
+            text-auto-resize: true
+            phantom: true
+
+          // Diamond separator
+          UIWidget
+            size: 8 8
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 264
+            image-source: /images/ui/r-default
+            image-clip: 92 0 8 8
+            phantom: true
+
+          // PIX key container
+          UIWidget
+            id: pixKeyContainer
+            height: 32
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 280
+            margin-left: 25
+            margin-right: 25
+            image-source: /images/ui/textedit
+            image-border: 1
+
+            TextEdit
+              id: pixKeyText
+              anchors.fill: parent
+              margin-right: 28
+              text-align: center
+              font: rajdhani-semibold-14
+              color: #c0c0c0
+              padding-left: 5
+              padding-top: 6
+              focusable: true
+
+            UIButton
+              id: copyButton
+              size: 17 20
+              anchors.top: parent.top
+              anchors.right: parent.right
+              margin-top: 6
+              margin-right: 6
+              image-source: /images/ui/payment/copy-icon
+              @onClick: modules.game_pixdonate.copyPixCode()
+
+          // Progress bar
+          UIWidget
+            id: progressBar
+            size: 272 11
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 322
+            image-source: /images/ui/payment/progressbar
+
+          // Countdown label
+          Label
+            id: countdownLabel
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-top: 340
+            text: PAGUE EM 15:00 MINUTOS
+            font: rajdhani-bold-14
+            color: #c0c0c0
+            text-auto-resize: true
+            phantom: true
+
+      // ============ RIGHT PANEL (packages grid) ============
+      Panel
+        id: rightPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-left: 365
+
+        Panel
+          id: packagesContainer
+          anchors.fill: parent

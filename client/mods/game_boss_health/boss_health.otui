@@ -1,0 +1,717 @@
+BossDamageElementIcon < UIWidget
+  size: 18 18
+  image-source: /images/arcs/conditions/player-state-flags-15
+
+BloodHealthBar < Panel
+  size: 400 105
+  UIWidget
+    size: 388 65
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/backgroundf5
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 23
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/animated-natal
+    margin-top: 24
+    opacity: 0.5
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 388 65
+    id: light
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/light2
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 6
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 9
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+  UICreature
+    id: outfit
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -25
+    margin-left: 20
+    idle-animate: true
+    outfit-id: 418
+    phantom: true
+    visible: false
+  UIWidget
+    id: timeLabel
+    anchors.top: nameLabel.top
+    anchors.right: parent.right
+    margin-right: 55
+    !text: tr('00:00')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-auto-resize: true
+    visible: true
+  UIWidget
+    id: solzarithTry
+    height: 30
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-left: 125
+    visible: false
+    layout:
+      type: grid
+      cell-spacing: 30
+      cell-size: 30 27
+      num-columns: 3
+    
+    UIWidget
+      size: 30 27
+      id: solzarithTry1
+      image-source: /images/bars/solzarith-try
+      image-clip: 0 0 30 27
+      !tooltip: tr('Next try in: xx hours and xx minutes.')
+    UIWidget
+      size: 30 27
+      id: solzarithTry2
+      image-source: /images/bars/solzarith-try
+      image-clip: 30 0 30 27
+      !tooltip: tr('Activate')
+    UIWidget
+      size: 30 27
+      id: solzarithTry3
+      image-source: /images/bars/solzarith-try
+      image-clip: 30 0 30 27
+      !tooltip: tr('Activate')
+
+OrshabaalHealthBar < Panel
+  size: 405 74
+  UIWidget
+    size: 405 74
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-boss-bg-anim
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 22
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-boss-bar
+    margin-top: 34
+    opacity: 0.8
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 344 23
+    id: light
+    anchors.top: prev.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-light
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 15
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+
+GhazbaranHealthBar < Panel
+  size: 405 74
+  UIWidget
+    size: 405 74
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-boss-bg-anim
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 22
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-boss-bar
+    margin-top: 34
+    opacity: 0.8
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 344 23
+    id: light
+    anchors.top: prev.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-light
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 15
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+
+ZuralurkHealthBar < Panel
+  size: 405 74
+  UIWidget
+    size: 405 74
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-boss-bg-anim
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 22
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-boss-bar
+    margin-top: 34
+    opacity: 0.8
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 344 23
+    id: light
+    anchors.top: prev.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/red-light
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 15
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+
+NecroluneHealthBar < Panel
+  size: 400 105
+  UIWidget
+    size: 388 65
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/necrolune
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 23
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/animated-purple
+    margin-top: 24
+    opacity: 0.5
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 388 65
+    id: light
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/light3
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 6
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 9
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+  UICreature
+    id: outfit
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -25
+    margin-left: 20
+    idle-animate: true
+    outfit-id: 418
+    phantom: true
+    visible: false
+  UIWidget
+    id: timeLabel
+    anchors.top: nameLabel.top
+    anchors.right: parent.right
+    margin-right: 55
+    !text: tr('00:00')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-auto-resize: true
+    visible: true
+  Panel
+    id: damageElements
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 68
+    height: 18
+    layout:
+      type: horizontalBox
+      spacing: 3
+      fit-children: true
+
+NocturniaHealthBar < Panel
+  size: 400 105
+  UIWidget
+    size: 388 65
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/nocturnia2
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 23
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/animated-purple
+    margin-top: 24
+    opacity: 0.5
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 388 65
+    id: light
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/light3
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 6
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 9
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+  UICreature
+    id: outfit
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -25
+    margin-left: 20
+    idle-animate: true
+    outfit-id: 418
+    phantom: true
+    visible: false
+  UIWidget
+    id: timeLabel
+    anchors.top: nameLabel.top
+    anchors.right: parent.right
+    margin-right: 55
+    !text: tr('00:00')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-auto-resize: true
+    visible: true
+  Panel
+    id: damageElements
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 68
+    height: 18
+    layout:
+      type: horizontalBox
+      spacing: 3
+      fit-children: true
+
+SereneNocturniaHealthBar < Panel
+  size: 400 105
+  UIWidget
+    size: 388 65
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/serene
+    phantom: true
+  ProgressBarSD
+    id: monsterLife
+    size: 348 23
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/animated-pink
+    margin-top: 24
+    opacity: 0.5
+    phantom: true
+    percent: 100
+  UIWidget
+    size: 388 65
+    id: light
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/light-pink
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 6
+    margin-left: 8
+    phantom: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 9
+    margin-left: 8
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+  UICreature
+    id: outfit
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -25
+    margin-left: 20
+    idle-animate: true
+    outfit-id: 418
+    phantom: true
+    visible: false
+  UIWidget
+    id: timeLabel
+    anchors.top: nameLabel.top
+    anchors.right: parent.right
+    margin-right: 55
+    !text: tr('00:00')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-auto-resize: true
+    visible: true
+  Panel
+    id: damageElements
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 68
+    height: 18
+    layout:
+      type: horizontalBox
+      spacing: 3
+      fit-children: true
+
+BossWidgetCenter < Panel
+  size: 400 60
+  ProgressBarSD
+    id: monsterLife
+    size: 255 17
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/life
+    margin-top: 19
+    margin-left: 23
+    phantom: true
+  UIWidget
+    size: 313 50
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/background
+    margin-top: 2
+    phantom: true
+  UICreature
+    id: outfit
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -25
+    margin-left: 20
+    idle-animate: true
+    outfit-id: 418
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+    margin-top: 4
+    margin-left: 20
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    margin-left: 10
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+  UIWidget
+    id: timeLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    margin-left: 10
+    !text: tr('00:00')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+
+BossWidgetLeft < Panel
+  size: 400 60
+  ProgressBarSD
+    id: monsterLife
+    size: 255 17
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/life
+    margin-top: 19
+    margin-left: 30
+    phantom: true
+  UIWidget
+    size: 331 50
+    id: background
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/bars/background2
+    margin-top: 2
+    phantom: true
+  UICreature
+    id: outfit
+    size: 64 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: -25
+    margin-left: 28
+    idle-animate: true
+    outfit-id: 418
+    phantom: true
+  UIWidget
+    id: nameLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    margin-left: 10
+    !text: tr('Boss Name')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-align: center
+    text-auto-resize: true
+  Panel
+    id: healthLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    margin-left: 10
+    font: verdana-11px-rounded
+    text-align: center
+    text-offset: 0 1
+    text: 100%
+    text-auto-resize: true
+    phantom: true
+  UIWidget
+    id: timeLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    !text: tr('00:00')
+    font: $var-cip-font-rounded
+    color: $var-text-cip-color-highlight
+    text-auto-resize: true
+    margin-top: 3
+    margin-left: 110
+
+
+UIWindow
+  size: 350 105
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 90
+  margin-left: -120
+  // tem que criar um keybind
+  @onEscape: modules.game_boss_health.hide()
+  focusable: false
+
+  BloodHealthBar
+    id: bloodHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: true
+
+  BossWidgetCenter
+    id: center
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  BossWidgetLeft
+    id: left
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  OrshabaalHealthBar
+    id: orshabaalHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  GhazbaranHealthBar
+    id: ghazbaranHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  ZuralurkHealthBar
+    id: zuralurkHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  NecroluneHealthBar
+    id: necroluneHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  NocturniaHealthBar
+    id: nocturniaHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false
+
+  SereneNocturniaHealthBar
+    id: sereneNocturniaHealthBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    visible: false

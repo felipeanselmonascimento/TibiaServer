@@ -1,0 +1,9 @@
+Font
+  name: verdana-ttf
+  file: /fonts/ttf/verdana.ttf
+  size: 11
+  antialias: false
+  outline: 0
+  outline-color: #81830fff
+  y-offset: 0
+  top-margin: 0

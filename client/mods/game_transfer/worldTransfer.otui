@@ -1,0 +1,329 @@
+StepOne < Panel
+  id: contentPanel
+  anchors.fill: parent
+  margin: 13 12 12 12
+
+  Label
+    id: characterLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 1
+    margin-top: 5
+    !text: tr('Character:')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  Label
+    id: characterName
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 5
+    margin-top: 5
+    !text: tr('Jogador')
+    font: $var-cip-font
+    color: #ffffff
+    text-auto-resize: true
+
+  Label
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-left: 1
+    margin-top: 15
+    !text: tr('The following conditions must be met before you can purchase\na Character World Transfer.')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  UIWidget
+    id: checkRed
+    size: 12 9
+    image-source: /images/store/icon-yes
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 80
+
+  Label
+    id: checkRedLabel
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-top: 76
+    margin-left: 4
+    !text: tr('Your character has no red skull.')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  UIWidget
+    id: checkBlack
+    size: 12 9
+    image-source: /images/store/icon-yes
+    anchors.top: checkRed.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+  Label
+    id: checkBlackLabel
+    anchors.top: checkRedLabel.bottom
+    anchors.left: prev.right
+    margin-top: 4
+    margin-left: 4
+    !text: tr('Your character has no black skull.')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  UIWidget
+    id: checkGuildLeader
+    size: 12 9
+    image-source: /images/store/icon-yes
+    anchors.top: checkBlack.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+  Label
+    id: checkGuildLeaderLabel
+    anchors.top: checkBlackLabel.bottom
+    anchors.left: prev.right
+    margin-top: 4
+    margin-left: 4
+    !text: tr('Your character is not a guild leader.')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  UIWidget
+    id: checkHouse
+    size: 12 9
+    image-source: /images/store/icon-yes
+    anchors.top: checkGuildLeader.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+  Label   
+    id: checkHouseLabel
+    anchors.top: checkGuildLeaderLabel.bottom
+    anchors.left: prev.right
+    margin-top: 4
+    margin-left: 4
+    !text: tr('Your character does not own a house.')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  UIWidget
+    id: checkTC
+    size: 12 9
+    image-source: /images/store/icon-yes
+    anchors.top: checkHouse.bottom
+    anchors.left: parent.left
+    margin-top: 10
+
+  Label   
+    id: checkTCLabel
+    anchors.top: checkHouseLabel.bottom
+    anchors.left: prev.right
+    margin-top: 4
+    margin-left: 4
+    !text: tr('You do not have any Rubini Coin auctions in the market.')
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  HorizontalSeparator
+    id: middleSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: checkTC.bottom
+    margin-top: 15
+
+  Label   
+    id: destination
+    anchors.top: middleSeparator.bottom
+    anchors.left: parent.left
+    margin-top: 5
+    !text: 'Target world:'
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  Label   
+    id: destinationLabel
+    anchors.top: middleSeparator.bottom
+    anchors.left: destination.right
+    margin-top: 5
+    !text: ''
+    font: $var-cip-font
+    color: #ffffff
+    text-auto-resize: true
+
+  Label   
+    id: cooldownLabel
+    anchors.top: destinationLabel.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    !text: 'This transfer has a [color=#ffffff]%s days[/color] of cooldown period.'
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+  Label   
+    id: priceLabel
+    anchors.top: cooldownLabel.bottom
+    anchors.left: parent.left
+    margin-top: 4
+    !text: 'This transfer will debit %s Rubini Coins of your balance.'
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  Label   
+    id: goldPriceLabel
+    anchors.top: priceLabel.bottom
+    anchors.left: parent.left
+    margin-top: 4
+    !text: 'This transfer will debit %s Gold Coins of your bank balance.'
+    font: $var-cip-font
+    color: #c0c0c0
+    text-auto-resize: true
+
+  HorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 11
+
+  Button
+    size: 64 20
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_transfer.closeTranfer()
+
+  Button
+    size: 64 20
+    id: buttonNext
+    !text: tr('Next')
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+
+  Button
+    size: 88 20
+    id: buttonWiki
+    !text: tr('World Transfer Wiki')
+    image-source: /images/ui/buttons-blue
+    image-border: 2
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_transfer.openWiki()
+
+StepTwo < Panel
+  id: contentPanel
+  anchors.fill: parent
+  margin: 13 12 12 12
+
+  UIWidget
+    id: label
+    size: 417 311
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 1
+    image-source: /images/game/transfer/stepTwoLabel
+
+  Label
+    id: characterName
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 72
+    margin-top: -2
+    !text: tr('Character Name')
+    font: $var-cip-font
+    color: #ffffff
+    text-auto-resize: true
+
+  Label
+    id: worldName
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 91
+    margin-top: 21
+    !text: tr('World (World Type)')
+    font: $var-cip-font
+    text-auto-resize: true
+    color: #ffffff
+    text-auto-resize: true
+
+  CheckBox
+    id: termsToTransfer
+    size: 12 12
+    !text: tr('I understand and wish to proceed')
+    font: $var-cip-font
+    text-auto-resize: true
+    color: $var-text-cip-color
+    text-offset: 14 -2
+    anchors.left: parent.left
+    anchors.bottom: next.top
+    margin-bottom: 10
+    image-source: /images/ui/checkbox
+    image-clip: 0 0 12 12
+    @onCheckChange: modules.game_transfer.setUpdateTerms(self:isChecked())
+
+
+  HorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 11
+
+  Button
+    size: 64 20
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_transfer.closeTranfer()
+
+  Button
+    size: 64 20
+    id: buttonNext
+    !text: tr('Next')
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    enabled: false
+
+  Button
+    size: 64 20
+    id: backNext
+    !text: tr('Back')
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+
+  Button
+    size: 88 20
+    id: buttonWiki
+    !text: tr('World Transfer Wiki')
+    image-source: /images/ui/buttons-blue
+    image-border: 2
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_transfer.openWiki()
+
+NewMainWindow
+  id: mainWindow
+  !text: tr('Set Up a Character World Transfer - Step 1 of 2')
+  size: 450 340
+  //StepTwo Window Size 450 430
+  @onEscape: modules.game_transfer.closeTranfer()
+
+  StepOne
+    id: stepOne
+    visible: true
+
+  StepTwo
+    id: stepTwo
+    visible: false

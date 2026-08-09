@@ -1,0 +1,277 @@
+{
+    "EffectOffset": [
+        {
+            "data": {
+                "draw": {
+                    "x": 64,
+                    "y": 64
+                },
+                "type": 553
+            }
+        },
+        {
+            "data": {
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "type": 554
+            }
+        },
+        {
+            "data": {
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "type": 555
+            }
+        },
+        {
+            "data": {
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "type": 556
+            }
+        },
+        {
+            "data": {
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "type": 557
+            }
+        }
+    ],
+    "ItemsOffset": [
+        {
+            "data": {
+                "draw": {
+                    "x": 16,
+                    "y": 16
+                },
+                "type": 65501
+            }
+        }
+    ],
+    "OutfitOffset": [
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": -10,
+                    "y": -7
+                },
+                "marktarget": false,
+                "type": 2594
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": -10,
+                    "y": -7
+                },
+                "marktarget": false,
+                "type": 2595
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": 12,
+                    "y": 12
+                },
+                "drawfade": true,
+                "marktarget": false,
+                "targetcustom": "target",
+                "targetoffset": {
+                    "x": -95,
+                    "y": -95
+                },
+                "targetscale": 2,
+                "type": 2596
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": 12,
+                    "y": 12
+                },
+                "drawfade": true,
+                "marktarget": false,
+                "targetcustom": "target",
+                "targetoffset": {
+                    "x": -95,
+                    "y": -95
+                },
+                "targetscale": 2,
+                "type": 2597
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": 12,
+                    "y": 12
+                },
+                "drawfade": true,
+                "marktarget": false,
+                "targetcustom": "target",
+                "targetoffset": {
+                    "x": -95,
+                    "y": -95
+                },
+                "targetscale": 2,
+                "type": 2598
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": -10,
+                    "y": -7
+                },
+                "marktarget": false,
+                "type": 2641
+            }
+        },
+        {
+            "data": {
+                "circletarget": true,
+                "marktarget": false,
+                "targetcustom": "target",
+                "targetoffset": {
+                    "x": -1,
+                    "y": -4
+                },
+                "targetscale": 0.6,
+                "type": 2660
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -48,
+                    "y": -48
+                },
+                "circletarget": true,
+                "collision": 9,
+                "marktarget": false,
+                "targetcustom": "target-128",
+                "targetoffset": {
+                    "x": -92,
+                    "y": -90
+                },
+                "targetscale": 1.6,
+                "type": 2662
+            }
+        },
+        {
+            "data": {
+                "circletarget": true,
+                "marktarget": false,
+                "targetcustom": "target-96",
+                "targetoffset": {
+                    "x": -18,
+                    "y": -14
+                },
+                "type": 2663
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -32,
+                    "y": -32
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "marktarget": false,
+                "targetoffset": {
+                    "x": -24,
+                    "y": -24
+                },
+                "targetscale": 0.8,
+                "type": 2714
+            }
+        },
+        {
+            "data": {
+                "animated": {
+                    "x": -32,
+                    "y": -32
+                },
+                "circletarget": true,
+                "collision": 4,
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "marktarget": false,
+                "targetoffset": {
+                    "x": -24,
+                    "y": -24
+                },
+                "targetscale": 0.8,
+                "type": 2715
+            }
+        },
+        {
+            "data": {
+                "circletarget": true,
+                "draw": {
+                    "x": 32,
+                    "y": 32
+                },
+                "marktarget": false,
+                "targetcustom": "target",
+                "targetscale": 1,
+                "type": 2726
+            }
+        }
+    ]
+}

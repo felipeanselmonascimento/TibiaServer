@@ -1,443 +1,479 @@
--- configs
-local LogColors = {
-    [LogDebug] = 'pink',
-    [LogInfo] = 'white',
-    [LogWarning] = 'yellow',
-    [LogError] = 'red'
+﻿local var_0_0 = {
+	[LogDebug] = "pink",
+	[LogInfo] = "white",
+	[LogWarning] = "yellow",
+	[LogError] = "red"
 }
-local MaxLogLines = 128
-local MaxHistory = 1000
+local var_0_1 = 128
+local var_0_2 = 1000
+local var_0_3 = getfenv(0)
 
-local oldenv = getfenv(0)
 setfenv(0, _G)
-_G.commandEnv = runinsandbox('commands')
-setfenv(0, oldenv)
 
--- private variables
-local terminalWindow
-local terminalButton
-local logLocked = false
-local commandTextEdit
-local terminalBuffer
-local commandHistory = {}
-local currentHistoryIndex = 0
-local poped = false
-local oldPos
-local oldSize
-local firstShown = false
-local flushEvent
-local cachedLines = {}
-local disabled = false
-local allLines = {}
+_G.commandEnv = runinsandbox("commands")
 
--- private functions
-local function navigateCommand(step)
-    if commandTextEdit:isMultiline() then
-        return
-    end
+setfenv(0, var_0_3)
 
-    local numCommands = #commandHistory
-    if numCommands > 0 then
-        currentHistoryIndex = math.min(math.max(currentHistoryIndex + step, 0), numCommands)
-        if currentHistoryIndex > 0 then
-            local command = commandHistory[numCommands - currentHistoryIndex + 1]
-            commandTextEdit:setText(command)
-            commandTextEdit:setCursorPos(-1)
-        else
-            commandTextEdit:clearText()
-        end
-    end
+local var_0_4
+local var_0_5
+local var_0_6 = false
+local var_0_7
+local var_0_8
+local var_0_9 = {}
+local var_0_10 = 0
+local var_0_11 = false
+local var_0_12
+local var_0_13
+local var_0_14 = false
+local var_0_15
+local var_0_16 = {}
+local var_0_17 = false
+local var_0_18 = {}
+
+local function var_0_19(arg_1_0)
+	if var_0_7:isMultiline() then
+		return
+	end
+
+	local var_1_0 = #var_0_9
+
+	if var_1_0 > 0 then
+		var_0_10 = math.min(math.max(var_0_10 + arg_1_0, 0), var_1_0)
+
+		if var_0_10 > 0 then
+			local var_1_1 = var_0_9[var_1_0 - var_0_10 + 1]
+
+			var_0_7:setText(var_1_1)
+			var_0_7:setCursorPos(-1)
+		else
+			var_0_7:clearText()
+		end
+	end
 end
 
-local function completeCommand()
-    local cursorPos = commandTextEdit:getCursorPos()
-    if cursorPos == 0 then
-        return
-    end
+local function var_0_20()
+	local var_2_0 = var_0_7:getCursorPos()
 
-    local commandBegin = commandTextEdit:getText():sub(1, cursorPos)
-    local possibleCommands = {}
+	if var_2_0 == 0 then
+		return
+	end
 
-    -- create a list containing all globals
-    local allVars = table.copy(_G)
-    table.merge(allVars, commandEnv)
+	local var_2_1 = var_0_7:getText():sub(1, var_2_0)
+	local var_2_2 = {}
+	local var_2_3 = table.copy(_G)
 
-    -- match commands
-    for k, v in pairs(allVars) do
-        if k:sub(1, cursorPos) == commandBegin then
-            table.insert(possibleCommands, k)
-        end
-    end
+	table.merge(var_2_3, commandEnv)
 
-    -- complete command with one match
-    if #possibleCommands == 1 then
-        commandTextEdit:setText(possibleCommands[1])
-        commandTextEdit:setCursorPos(-1)
-        -- show command matches
-    elseif #possibleCommands > 0 then
-        print('>> ' .. commandBegin)
+	for iter_2_0, iter_2_1 in pairs(var_2_3) do
+		if iter_2_0:sub(1, var_2_0) == var_2_1 then
+			table.insert(var_2_2, iter_2_0)
+		end
+	end
 
-        -- expand command
-        local expandedComplete = commandBegin
-        local done = false
-        while not done do
-            cursorPos = #commandBegin + 1
-            if #possibleCommands[1] < cursorPos then
-                break
-            end
-            expandedComplete = commandBegin .. possibleCommands[1]:sub(cursorPos, cursorPos)
-            for i, v in ipairs(possibleCommands) do
-                if v:sub(1, #expandedComplete) ~= expandedComplete then
-                    done = true
-                end
-            end
-            if not done then
-                commandBegin = expandedComplete
-            end
-        end
-        commandTextEdit:setText(commandBegin)
-        commandTextEdit:setCursorPos(-1)
+	if #var_2_2 == 1 then
+		var_0_7:setText(var_2_2[1])
+		var_0_7:setCursorPos(-1)
+	elseif #var_2_2 > 0 then
+		print(">> " .. var_2_1)
 
-        for i, v in ipairs(possibleCommands) do
-            print(v)
-        end
-    end
+		local var_2_4 = var_2_1
+		local var_2_5 = false
+
+		while not var_2_5 do
+			local var_2_6 = #var_2_1 + 1
+
+			if var_2_6 > #var_2_2[1] then
+				break
+			end
+
+			local var_2_7 = var_2_1 .. var_2_2[1]:sub(var_2_6, var_2_6)
+
+			for iter_2_2, iter_2_3 in ipairs(var_2_2) do
+				if iter_2_3:sub(1, #var_2_7) ~= var_2_7 then
+					var_2_5 = true
+				end
+			end
+
+			if not var_2_5 then
+				var_2_1 = var_2_7
+			end
+		end
+
+		var_0_7:setText(var_2_1)
+		var_0_7:setCursorPos(-1)
+
+		for iter_2_4, iter_2_5 in ipairs(var_2_2) do
+			print(iter_2_5)
+		end
+	end
 end
 
-local function doCommand(textWidget)
-    local currentCommand = textWidget:getText()
-    executeCommand(currentCommand)
-    textWidget:clearText()
-    return true
+local function var_0_21(arg_3_0)
+	local var_3_0 = arg_3_0:getText()
+
+	executeCommand(var_3_0)
+	arg_3_0:clearText()
+
+	return true
 end
 
-local function addNewline(textWidget)
-    if not textWidget:isOn() then
-        textWidget:setOn(true)
-    end
-    textWidget:appendText('\n')
+local function var_0_22(arg_4_0)
+	if not arg_4_0:isOn() then
+		arg_4_0:setOn(true)
+	end
+
+	arg_4_0:appendText("\n")
 end
 
-local function onCommandChange(textWidget, newText, oldText)
-    local _, newLineCount = string.gsub(newText, '\n', '\n')
-    textWidget:setHeight((newLineCount + 1) * textWidget.baseHeight)
+local function var_0_23(arg_5_0, arg_5_1, arg_5_2)
+	local var_5_0, var_5_1 = string.gsub(arg_5_1, "\n", "\n")
 
-    if newLineCount == 0 and textWidget:isOn() then
-        textWidget:setOn(false)
-    end
+	arg_5_0:setHeight((var_5_1 + 1) * arg_5_0.baseHeight)
+
+	if var_5_1 == 0 and arg_5_0:isOn() then
+		arg_5_0:setOn(false)
+	end
 end
 
-local function onLog(level, message, time)
-    if disabled then
-        return
-    end
-    -- avoid logging while reporting logs (would cause a infinite loop)
-    if logLocked then
-        return
-    end
+local function var_0_24(arg_6_0, arg_6_1, arg_6_2)
+	if var_0_17 then
+		return
+	end
 
-    logLocked = true
-    addLine(message, LogColors[level])
-    logLocked = false
+	if var_0_6 then
+		return
+	end
+
+	var_0_6 = true
+
+	addLine(arg_6_1, var_0_0[arg_6_0])
+
+	var_0_6 = false
 end
 
--- public functions
 function init()
-    terminalWindow = g_ui.displayUI('terminal')
-    terminalWindow:setVisible(false)
+	if not DEVELOPERMODE then
+		return
+	end
 
-    terminalWindow.onDoubleClick = popWindow
+	var_0_4 = g_ui.displayUI("terminal")
 
-    terminalButton = modules.client_topmenu.addTopRightToggleButton('terminalButton', tr('Terminal') .. ' (Ctrl + T)',
-                                                          '/images/topbuttons/terminal', toggle)
-    Keybind.new("Misc.", "Toggle Terminal", "Ctrl+T", "")
-    Keybind.bind("Misc.", "Toggle Terminal", {{
-        type = KEY_DOWN,
-        callback = toggle
-    }})
+	var_0_4:setVisible(false)
 
+	var_0_4.onDoubleClick = popWindow
+	var_0_5 = modules.client_topmenu.addLeftButton("terminalButton", tr("Terminal") .. " (Ctrl + T)", "/images/topbuttons/terminal", toggle)
 
-    commandHistory = g_settings.getList('terminal-history')
+	var_0_5:setOn(false)
+	g_keyboard.bindKeyDown("Ctrl+Shift+T", toggle)
 
-    commandTextEdit = terminalWindow:getChildById('commandTextEdit')
-    commandTextEdit:setHeight(commandTextEdit.baseHeight)
-    connect(commandTextEdit, {
-        onTextChange = onCommandChange
-    })
-    g_keyboard.bindKeyPress('Up', function()
-        navigateCommand(1)
-    end, commandTextEdit)
-    g_keyboard.bindKeyPress('Down', function()
-        navigateCommand(-1)
-    end, commandTextEdit)
-    g_keyboard.bindKeyPress('Ctrl+C', function()
-        if commandTextEdit:hasSelection() or not terminalSelectText:hasSelection() then
-            return false
-        end
-        g_window.setClipboardText(terminalSelectText:getSelection())
-        return true
-    end, commandTextEdit)
-    g_keyboard.bindKeyDown('Tab', completeCommand, commandTextEdit)
-    g_keyboard.bindKeyPress('Shift+Enter', addNewline, commandTextEdit)
-    g_keyboard.bindKeyDown('Enter', doCommand, commandTextEdit)
-    g_keyboard.bindKeyDown('Escape', hide, terminalWindow)
+	var_0_9 = g_settings.getList("terminal-history")
+	var_0_7 = var_0_4:getChildById("commandTextEdit")
 
-    terminalBuffer = terminalWindow:getChildById('terminalBuffer')
-    terminalSelectText = terminalWindow:getChildById('terminalSelectText')
-    terminalSelectText.onDoubleClick = popWindow
-    terminalSelectText.onMouseWheel = function(a, b, c)
-        terminalBuffer:onMouseWheel(b, c)
-    end
-    terminalBuffer.onScrollChange = function(self, value)
-        terminalSelectText:setTextVirtualOffset(value)
-    end
+	var_0_7:setHeight(var_0_7.baseHeight)
+	connect(var_0_7, {
+		onTextChange = var_0_23
+	})
+	g_keyboard.bindKeyPress("Up", function()
+		var_0_19(1)
+	end, var_0_7)
+	g_keyboard.bindKeyPress("Down", function()
+		var_0_19(-1)
+	end, var_0_7)
+	g_keyboard.bindKeyPress("Ctrl+C", function()
+		if var_0_7:hasSelection() or not terminalSelectText:hasSelection() then
+			return false
+		end
 
-    g_logger.setOnLog(onLog)
+		g_window.setClipboardText(terminalSelectText:getSelection())
 
-    if not g_app.isRunning() then
-        g_logger.fireOldMessages()
-    elseif _G.terminalLines then
-        for _, line in pairs(_G.terminalLines) do
-            addLine(line.text, line.color)
-        end
-    end
+		return true
+	end, var_0_7)
+	g_keyboard.bindKeyDown("Tab", var_0_20, var_0_7)
+	g_keyboard.bindKeyPress("Shift+Enter", var_0_22, var_0_7)
+	g_keyboard.bindKeyDown("Enter", var_0_21, var_0_7)
+	g_keyboard.bindKeyDown("Escape", hide, var_0_4)
+
+	var_0_8 = var_0_4:getChildById("terminalBuffer")
+	terminalSelectText = var_0_4:getChildById("terminalSelectText")
+	terminalSelectText.onDoubleClick = popWindow
+
+	function terminalSelectText.onMouseWheel(arg_11_0, arg_11_1, arg_11_2)
+		var_0_8:onMouseWheel(arg_11_1, arg_11_2)
+	end
+
+	function var_0_8.onScrollChange(arg_12_0, arg_12_1)
+		terminalSelectText:setTextVirtualOffset(arg_12_1)
+	end
+
+	g_logger.setOnLog(var_0_24)
+
+	if not g_app.isRunning() then
+		g_logger.fireOldMessages()
+	elseif _G.terminalLines then
+		for iter_7_0, iter_7_1 in pairs(_G.terminalLines) do
+			addLine(iter_7_1.text, iter_7_1.color)
+		end
+	end
 end
 
 function terminate()
-    g_settings.setList('terminal-history', commandHistory)
+	if not DEVELOPERMODE then
+		return
+	end
 
-    removeEvent(flushEvent)
+	g_settings.setList("terminal-history", var_0_9)
+	removeEvent(var_0_15)
 
-    if poped then
-        oldPos = terminalWindow:getPosition()
-        oldSize = terminalWindow:getSize()
-    end
-    local settings = {
-        size = oldSize,
-        pos = oldPos,
-        poped = poped
-    }
-    g_settings.setNode('terminal-window', settings)
+	if var_0_11 then
+		var_0_12 = var_0_4:getPosition()
+		var_0_13 = var_0_4:getSize()
+	end
 
-    Keybind.delete("Misc.", "Toggle Terminal")
-    g_logger.setOnLog(nil)
-    terminalWindow:destroy()
-    terminalButton:destroy()
-    commandEnv = nil
-    terminalWindow = nil
-    terminalButton = nil
+	local var_13_0 = {
+		size = var_0_13,
+		pos = var_0_12,
+		poped = var_0_11
+	}
 
-    _G.terminalLines = allLines
+	g_settings.setNode("terminal-window", var_13_0)
+	g_keyboard.unbindKeyDown("Ctrl+Shift+T")
+	g_logger.setOnLog(nil)
+	var_0_4:destroy()
+	var_0_5:destroy()
+
+	commandEnv = nil
+	_G.terminalLines = var_0_18
 end
 
 function hideButton()
-    terminalButton:hide()
+	return
 end
 
 function popWindow()
-    if poped then
-        oldPos = terminalWindow:getPosition()
-        oldSize = terminalWindow:getSize()
-        terminalWindow:fill('parent')
-        terminalWindow:setOn(false)
-        terminalWindow:getChildById('bottomResizeBorder'):disable()
-        terminalWindow:getChildById('rightResizeBorder'):disable()
-        terminalWindow:getChildById('titleBar'):hide()
-        terminalWindow:getChildById('terminalScroll'):setMarginTop(0)
-        terminalWindow:getChildById('terminalScroll'):setMarginBottom(0)
-        terminalWindow:getChildById('terminalScroll'):setMarginRight(0)
-        poped = false
-    else
-        terminalWindow:breakAnchors()
-        terminalWindow:setOn(true)
-        local size = oldSize or {
-            width = g_window.getWidth() / 2.5,
-            height = g_window.getHeight() / 4
-        }
-        terminalWindow:setSize(size)
-        local pos = oldPos or {
-            x = 0,
-            y = g_window.getHeight()
-        }
-        terminalWindow:setPosition(pos)
-        terminalWindow:getChildById('bottomResizeBorder'):enable()
-        terminalWindow:getChildById('rightResizeBorder'):enable()
-        terminalWindow:getChildById('titleBar'):show()
-        terminalWindow:getChildById('terminalScroll'):setMarginTop(18)
-        terminalWindow:getChildById('terminalScroll'):setMarginBottom(1)
-        terminalWindow:getChildById('terminalScroll'):setMarginRight(1)
-        terminalWindow:bindRectToParent()
-        poped = true
-    end
+	if var_0_11 then
+		var_0_12 = var_0_4:getPosition()
+		var_0_13 = var_0_4:getSize()
+
+		var_0_4:fill("parent")
+		var_0_4:setOn(false)
+		var_0_4:getChildById("bottomResizeBorder"):disable()
+		var_0_4:getChildById("rightResizeBorder"):disable()
+		var_0_4:getChildById("titleBar"):hide()
+		var_0_4:getChildById("terminalScroll"):setMarginTop(0)
+		var_0_4:getChildById("terminalScroll"):setMarginBottom(0)
+		var_0_4:getChildById("terminalScroll"):setMarginRight(0)
+
+		var_0_11 = false
+	else
+		var_0_4:breakAnchors()
+		var_0_4:setOn(true)
+
+		local var_15_0 = var_0_13 or {
+			width = g_window.getWidth() / 2.5,
+			height = g_window.getHeight() / 4
+		}
+
+		var_0_4:setSize(var_15_0)
+
+		local var_15_1 = var_0_12 or {
+			x = 0,
+			y = g_window.getHeight()
+		}
+
+		var_0_4:setPosition(var_15_1)
+		var_0_4:getChildById("bottomResizeBorder"):enable()
+		var_0_4:getChildById("rightResizeBorder"):enable()
+		var_0_4:getChildById("titleBar"):show()
+		var_0_4:getChildById("terminalScroll"):setMarginTop(18)
+		var_0_4:getChildById("terminalScroll"):setMarginBottom(1)
+		var_0_4:getChildById("terminalScroll"):setMarginRight(1)
+		var_0_4:bindRectToParent()
+
+		var_0_11 = true
+	end
 end
 
 function toggle()
-    if terminalWindow:isVisible() then
-        hide()
-    else
-        if not firstShown then
-            local settings = g_settings.getNode('terminal-window')
-            if settings then
-                if settings.size then
-                    oldSize = settings.size
-                end
-                if settings.pos then
-                    oldPos = settings.pos
-                end
-                if settings.poped then
-                    popWindow()
-                end
-            end
-            firstShown = true
-        end
-        show()
-    end
+	if var_0_4:isVisible() then
+		hide()
+	else
+		if not var_0_14 then
+			local var_16_0 = g_settings.getNode("terminal-window")
+
+			if var_16_0 then
+				if var_16_0.size then
+					var_0_13 = var_16_0.size
+				end
+
+				if var_16_0.pos then
+					var_0_12 = var_16_0.pos
+				end
+
+				if var_16_0.poped then
+					popWindow()
+				end
+			end
+
+			var_0_14 = true
+		end
+
+		show()
+	end
 end
 
 function show()
-    terminalWindow:show()
-    terminalWindow:raise()
-    terminalWindow:focus()
-    if terminalButton then
-        terminalButton:setOn(true)
-    end
-    flushLines()
+	var_0_4:show()
+	var_0_4:raise()
+	var_0_4:focus()
 end
 
 function hide()
-    terminalWindow:hide()
-    if terminalButton then
-        terminalButton:setOn(false)
-    end
+	var_0_4:hide()
 end
 
 function disable()
-    terminalButton:hide()
-    disabled = true
+	g_keyboard.unbindKeyDown("Ctrl+T")
+
+	var_0_17 = true
 end
 
 function flushLines()
-    local fulltext = terminalSelectText:getText()
+	local var_20_0 = var_0_8:getChildCount() + #var_0_16
+	local var_20_1 = terminalSelectText:getText()
 
-    local start = #cachedLines + 1 - MaxLogLines
-    if start < 0 then
-        start = 1
-    end
+	for iter_20_0, iter_20_1 in pairs(var_0_16) do
+		if var_20_0 > var_0_1 then
+			local var_20_2 = var_0_8:getChildByIndex(1)
 
-    for i = start, #cachedLines do
-        line = cachedLines[i]
-        -- delete old lines if needed
-        if terminalBuffer:getChildCount() >= MaxLogLines then
-            local firstChild = terminalBuffer:getChildByIndex(1)
-            if firstChild then
-                local len = #firstChild:getText()
-                firstChild:destroy()
-                table.remove(allLines, 1)
-                fulltext = string.sub(fulltext, len)
-            end
-        end
+			if var_20_2 then
+				local var_20_3 = #var_20_2:getText()
 
-        local label = g_ui.createWidget('TerminalLabel', terminalBuffer)
-        label:setId('terminalLabel' .. i)
-        label:setText(line.text)
-        label:setColor(line.color)
+				var_20_2:destroy()
+				table.remove(var_0_18, 1)
 
-        table.insert(allLines, {
-            text = line.text,
-            color = line.color
-        })
+				var_20_1 = string.sub(var_20_1, var_20_3)
+			end
+		end
 
-        fulltext = fulltext .. '\n' .. line.text
-    end
+		local var_20_4 = g_ui.createWidget("TerminalLabel", var_0_8)
 
-    terminalSelectText:setText(fulltext)
+		var_20_4:setId("terminalLabel" .. var_20_0)
+		var_20_4:setText(iter_20_1.text)
+		var_20_4:setColor(iter_20_1.color)
+		table.insert(var_0_18, {
+			text = iter_20_1.text,
+			color = iter_20_1.color
+		})
 
-    cachedLines = {}
-    removeEvent(flushEvent)
-    flushEvent = nil
+		var_20_1 = var_20_1 .. "\n" .. iter_20_1.text
+	end
+
+	terminalSelectText:setText(var_20_1)
+
+	var_0_16 = {}
+
+	removeEvent(var_0_15)
+
+	var_0_15 = nil
 end
 
-function addLine(text, color)
-    text = string.gsub(text, '\t', '    ')
-    table.insert(cachedLines, {
-        text = text,
-        color = color
-    })
+function addLine(arg_21_0, arg_21_1)
+	if not var_0_15 then
+		var_0_15 = scheduleEvent(flushLines, 10)
+	end
 
-    if terminalWindow:isVisible() and not flushEvent then
-        flushEvent = scheduleEvent(flushLines, 10)
-    end
+	arg_21_0 = string.gsub(arg_21_0, "\t", "    ")
+
+	table.insert(var_0_16, {
+		text = arg_21_0,
+		color = arg_21_1
+	})
 end
 
-function executeCommand(command)
-    if command == nil or #string.gsub(command, '\n', '') == 0 then
-        return
-    end
+function terminalPrint(arg_22_0)
+	if type(arg_22_0) == "table" then
+		return print(json.encode(arg_22_0, 2))
+	end
 
-    -- add command line
-    addLine('> ' .. command, '#ffffff')
+	print(tostring(arg_22_0))
+end
 
-    -- reset current history index
-    currentHistoryIndex = 0
+function executeCommand(arg_23_0)
+	if arg_23_0 == nil or #string.gsub(arg_23_0, "\n", "") == 0 then
+		return
+	end
 
-    -- add new command to history
-    if #commandHistory == 0 or commandHistory[#commandHistory] ~= command then
-        table.insert(commandHistory, command)
-        if #commandHistory > MaxHistory then
-            table.remove(commandHistory, 1)
-        end
-    end
+	addLine("> " .. arg_23_0, "#ffffff")
 
-    -- detect and convert commands with simple syntax
-    local realCommand
-    if string.sub(command, 1, 1) == '=' then
-        realCommand = 'print(' .. string.sub(command, 2) .. ')'
-    else
-        realCommand = command
-    end
+	if g_game.getFeature(GameNoDebug) then
+		addLine("Terminal is disabled on this server", "#ff8888")
 
-    local func, err = loadstring(realCommand, '@')
+		return
+	end
 
-    -- detect terminal commands
-    if not func then
-        local command_name = command:match('^([%w_]+)[%s]*.*')
-        if command_name then
-            local args = string.split(command:match('^[%w_]+[%s]*(.*)'), ' ')
-            if commandEnv[command_name] and type(commandEnv[command_name]) == 'function' then
-                func = function()
-                    modules.client_terminal.commandEnv[command_name](unpack(args))
-                end
-            elseif command_name == command then
-                addLine('ERROR: command not found', 'red')
-                return
-            end
-        end
-    end
+	var_0_10 = 0
 
-    -- check for syntax errors
-    if not func then
-        addLine('ERROR: incorrect lua syntax: ' .. err:sub(5), 'red')
-        return
-    end
+	if #var_0_9 == 0 or var_0_9[#var_0_9] ~= arg_23_0 then
+		table.insert(var_0_9, arg_23_0)
 
-    -- setup func env to commandEnv
-    setfenv(func, commandEnv)
+		while #var_0_9 > var_0_2 do
+			table.remove(var_0_9, 1)
+		end
+	end
 
-    -- execute the command
-    local ok, ret = pcall(func)
-    if ok then
-        -- if the command returned a value, print it
-        if ret then
-            addLine(ret, 'white')
-        end
-    else
-        addLine('ERROR: command failed: ' .. ret, 'red')
-    end
+	local var_23_0
+
+	if string.sub(arg_23_0, 1, 1) == "=" then
+		var_23_0 = "modules.client_terminal.terminalPrint(" .. string.sub(arg_23_0, 2) .. ")"
+	else
+		var_23_0 = arg_23_0
+	end
+
+	local var_23_1, var_23_2 = loadstring(var_23_0, "@")
+
+	if not var_23_1 then
+		local var_23_3 = arg_23_0:match("^([%w_]+)[%s]*.*")
+
+		if var_23_3 then
+			local var_23_4 = string.split(arg_23_0:match("^[%w_]+[%s]*(.*)"), " ")
+
+			if commandEnv[var_23_3] and type(commandEnv[var_23_3]) == "function" then
+				function var_23_1()
+					modules.client_terminal.commandEnv[var_23_3](unpack(var_23_4))
+				end
+			elseif var_23_3 == arg_23_0 then
+				addLine("ERROR: command not found", "red")
+
+				return
+			end
+		end
+	end
+
+	if not var_23_1 then
+		addLine("ERROR: incorrect lua syntax: " .. var_23_2:sub(5), "red")
+
+		return
+	end
+
+	commandEnv.player = g_game.getLocalPlayer()
+
+	setfenv(var_23_1, commandEnv)
+
+	local var_23_5, var_23_6 = pcall(var_23_1)
+
+	if var_23_5 then
+		if var_23_6 then
+			addLine(var_23_6, "white")
+		end
+	else
+		addLine("ERROR: command failed: " .. var_23_6, "red")
+	end
 end
 
 function clear()
-    terminalBuffer:destroyChildren()
-    terminalSelectText:setText('')
-    cachedLines = {}
-    allLines = {}
+	var_0_8:destroyChildren()
+	terminalSelectText:setText("")
+
+	var_0_16 = {}
+	var_0_18 = {}
 end

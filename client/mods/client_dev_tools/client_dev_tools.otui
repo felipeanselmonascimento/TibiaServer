@@ -1,0 +1,246 @@
+DevToolsToolbarBtn < UIWidget
+  size: 72 30
+  focusable: false
+  background-gradient-start: #2a2a2af0
+  background-gradient-end: #141414f0
+  background-gradient-angle: 180
+  stroke-in: 1
+  stroke-in-color: #ffffff0c
+
+  $hover:
+    background-gradient-start: #3a3a3af0
+    background-gradient-end: #1e1e1ef0
+
+  UILabel
+    id: label
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    font: rajdhani-bold-14
+    color: #808898
+    text-auto-resize: true
+    phantom: true
+
+  UIWidget
+    id: indicator
+    size: 6 6
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4
+    margin-right: 4
+    background-color: #40445060
+    phantom: true
+
+DevToolsInfoPanel < Panel
+  id: devToolsInfoPanel
+  width: 400
+  focusable: false
+  phantom: true
+  visible: false
+  background-gradient-start: #0c0b17f0
+  background-gradient-end: #080711e0
+  background-gradient-angle: 90
+  stroke-in: 1
+  stroke-in-color: #ffffff10
+  stroke-out: 1
+  stroke-out-color: #06050c
+
+  UILabel
+    id: headerLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    margin-left: 10
+    margin-right: 10
+    font: rajdhani-bold-18
+    color: #00ff88
+    text-auto-resize: true
+    text-wrap: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.7
+
+  UILabel
+    id: styleLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    margin-left: 10
+    margin-right: 10
+    font: rajdhani-semibold-14
+    color: #d0d8e8
+    text-auto-resize: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+  UILabel
+    id: geometryLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    margin-left: 10
+    margin-right: 10
+    font: rajdhani-medium-14
+    color: #c0c8d8
+    text-auto-resize: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+  UILabel
+    id: colorsLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    margin-left: 10
+    margin-right: 10
+    font: rajdhani-medium-14
+    color: #c0c8d8
+    text-auto-resize: true
+    text-wrap: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+  UILabel
+    id: fontLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    margin-left: 10
+    margin-right: 10
+    font: rajdhani-medium-14
+    color: #c0c8d8
+    text-auto-resize: true
+    text-wrap: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+  UIWidget
+    id: separatorLine
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 1
+    margin-top: 6
+    margin-left: 10
+    margin-right: 10
+    background-gradient-start: #ffffff10
+    background-gradient-end: #ffffff02
+    background-gradient-angle: 0
+    phantom: true
+
+  UILabel
+    id: sourceLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    margin-left: 10
+    margin-right: 10
+    font: rajdhani-semibold-11
+    color: #d4a828
+    text-auto-resize: true
+    text-wrap: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.5
+
+  UILabel
+    id: breadcrumbLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    margin-left: 10
+    margin-right: 10
+    margin-bottom: 8
+    font: rajdhani-semibold-11
+    color: #9098b0
+    text-auto-resize: true
+    text-wrap: true
+    phantom: true
+    shadow: true
+    text-shadow-color: #000000
+    text-shadow-offset: 1 1
+    text-shadow-opacity: 0.4
+
+UIWidget
+  id: clientDevTools
+  size: 192 34
+  anchors.bottom: parent.bottom
+  anchors.right: parent.right
+  margin-bottom: 10
+  margin-right: 6
+  focusable: false
+  draggable: true
+
+  UIWidget
+    id: arrowTab
+    size: 28 28
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    background-gradient-start: #2a2a2af0
+    background-gradient-end: #141414f0
+    background-gradient-angle: 180
+    stroke-in: 1
+    stroke-in-color: #ffffff0c
+    stroke-out: 1
+    stroke-out-color: #000000
+    phantom: false
+    cursor: pointer
+    UILabel
+      id: arrowLabel
+      !text: tr('«')
+      anchors.fill: parent
+      font: rajdhani-bold-14
+      color: #606878
+      text-align: center
+      phantom: true
+
+  Panel
+    id: toolbarPanel
+    size: 156 34
+    anchors.right: arrowTab.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    visible: false
+    background-gradient-start: #2a2a2af0
+    background-gradient-end: #141414f0
+    background-gradient-angle: 180
+    stroke-in: 1
+    stroke-in-color: #ffffff0c
+    stroke-out: 1
+    stroke-out-color: #000000
+
+    DevToolsToolbarBtn
+      id: inspectorBtn
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2
+      @onClick: toggleInspector()
+
+    DevToolsToolbarBtn
+      id: drawBtn
+      anchors.left: prev.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2
+      @onClick: toggleDraw()

@@ -1,105 +1,64 @@
 VipGroupBox < CheckBox
   !text: tr('Empty')
-  color: #f4ecec
+  font: $var-cip-font
+  color: $var-text-cip-color
+  change-cursor-image: false
   text-offset: 15 -1
   $hover !disabled:
-    color: #9a9999
-  
-IconButton < CheckBox
-  size: 20 20
-  image-source: /images/game/viplist/vipcheckbox
-  image-size: 20 20
-  image-border: 3
-  margin: 2
+    color: $var-text-cip-color
+
+IconButton < Button
+  size: 16 16
   icon-source: /images/game/viplist/icons
   icon-size: 12 12
   icon-rect: 0 0 12 12
   icon-clip: 0 0 12 12
-  icon-offset: 4 6
+  icon-offset: 2 2
+  margin-left: 5
 
   $first:
     margin-left: 0
 
-  $!checked:
-    image-clip: 26 0 26 26
-
-  $hover !checked:
-    image-clip: 78 0 26 26
-
-  $checked:
-    image-clip: 0 0 26 26
-
-  $hover checked:
-    image-clip: 52 0 26 26
-
 MainWindow
-  size: 272 170
+  size: 285 344
   !text: tr('Edit VIP')
+  font: $var-cip-font
+  text-offset: 0 1
 
   Label
     id: nameLabel
     text: Name
     anchors.top: parent.top
     anchors.left: parent.left
-    color: green
-    width: 180
+    margin-top: -7
+    margin-left: -1
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
+
   HorizontalSeparator
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: prev.bottom
-    margin-bottom: -5
-  Label
-    !text: tr('Description') .. ':'
     anchors.top: prev.bottom
     anchors.left: parent.left
-    text-offset: 0 3
-    height: 20
-    margin-top: 5
-    @onSetup: |
-      if g_game.getFeature(GameVipGroups) then
-        self:hide()
-        self:setHeight(0)
-      end
-  TextEdit
-    id: descriptionText
-    anchors.top: prev.top
-    anchors.left: prev.right
     anchors.right: parent.right
-    margin: 0 5
-    @onSetup: |
-      if g_game.getFeature(GameVipGroups) then
-        self:hide()
-        self:setHeight(0)
-      end
+    margin-top: 5
+
   Label
-    !text: tr('Notify-Login') .. ':'
+    text: Select a type:
     anchors.top: prev.bottom
     anchors.left: parent.left
-    text-offset: 0 3
-    height: 20
-    margin-top: 5
-    @onSetup: |
-      if g_game.getFeature(GameVipGroups) then
-        self:hide()
-        self:setHeight(0)
-      end
-  CheckBox
-    id: checkBoxNotify
-    anchors.top: prev.top
-    anchors.left: prev.right
-    margin: 2 6
-    @onSetup: |
-      if g_game.getFeature(GameVipGroups) then
-        self:hide()
-        self:setHeight(0)
-      end
+    margin-top: 10
+    margin-left: -1
+    font: $var-cip-font
+    color: $var-text-cip-color
+    text-auto-resize: true
 
   UIWidget
     layout: horizontalBox
     anchors.top: prev.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    height: 24
+    margin-top: 5
+    height: 16
 
     IconButton
       id: icon0
@@ -143,18 +102,17 @@ MainWindow
     IconButton
       id: icon10
       icon-clip: 120 0 12 12
-  
+
   Label
     text: Enter a short description:
     anchors.top: prev.bottom
     anchors.left: parent.left
     margin-left: -1
     margin-top: 10
+    font: $var-cip-font
+    color: $var-text-cip-color
     text-auto-resize: true
-    @onSetup: |
-      if not g_game.getFeature(GameVipGroups) then
-        self:hide()
-      end
+
 
   TextEdit
     id: descriptionText
@@ -166,38 +124,36 @@ MainWindow
     margin-left: 1
     multiline: true
     text-wrap: true
-    @onSetup: |
-      if not g_game.getFeature(GameVipGroups) then
-        self:hide()
-      end
-  SmallReversedQtPanel
+
+  FlatPanel
     size: 244 22
     anchors.top: prev.bottom
     anchors.left: prev.left
     anchors.right: parent.right
     margin-top: 11
-    @onSetup: |
-      if not g_game.getFeature(GameVipGroups) then
-        self:hide()
-      end
-    OptionCheckBox
+
+    CheckBox
       id: checkBoxNotify
-      !text: tr('Notify on login')
+      !text: tr('Notify at login')
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
+      font: $var-cip-font
+      color: $var-text-cip-color
       text-auto-resize: true
-
+      margin-top: 1
+      margin-left: 5
+      text-offset: 15 -2
+      change-cursor-image: false
+      $hover !disabled:
+        color: $var-text-cip-color
 
   HorizontalSeparator
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: prev.bottom
     margin-top: 11
-    @onSetup: |
-      if not g_game.getFeature(GameVipGroups) then
-        self:hide()
-      end
+
   Label
     !text: tr('Member of the following groups:')
     anchors.left: parent.left
@@ -205,25 +161,20 @@ MainWindow
     anchors.top: prev.bottom
     margin-top: 10
     margin-left: -1
+    font: $var-cip-font
+    color: $var-text-cip-color
     text-auto-resize: true
-    @onSetup: |
-      if not g_game.getFeature(GameVipGroups) then
-        self:hide()
-      end
+
   Panel
     id: groups
     width: 253
-
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: prev.bottom
     anchors.bottom: next.top
     margin-top: 6
     margin-bottom: 11
-    @onSetup: |
-      if not g_game.getFeature(GameVipGroups) then
-        self:hide()
-      end
+
     layout:
       type: grid
       cell-spacing: 3
@@ -234,12 +185,11 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: next.top
-    margin-bottom: 5
+    margin-bottom: 17
 
   Button
     id: buttonOK
     !text: tr('Ok')
-    width: 64
     anchors.right: next.left
     anchors.bottom: parent.bottom
     margin-right: 10
@@ -247,6 +197,5 @@ MainWindow
   Button
     id: buttonCancel
     !text: tr('Cancel')
-    width: 64
     anchors.right: parent.right
     anchors.bottom: parent.bottom

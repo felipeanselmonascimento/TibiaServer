@@ -46,6 +46,12 @@ public:
     void addGlobalAlias(const std::string& name, const std::string& value);
     const std::unordered_map<std::string, std::string>& globalAliases() const;
 
+    // Variaveis OTML que sobrevivem entre parses (semantica do client do RubinOT):
+    // um `$var: valor` na raiz de QUALQUER arquivo vale para todos os arquivos
+    // parseados depois. E' assim que o data/styles/0-vars.otui define a paleta que
+    // os outros styles e os .otui dos modulos consomem.
+    static std::unordered_map<std::string, std::string>& persistentAliases();
+
 private:
     OTMLDocument() = default;
     std::unordered_map<std::string, std::string> m_globalAliases;

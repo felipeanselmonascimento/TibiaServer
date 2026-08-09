@@ -1,0 +1,1465 @@
+﻿// Classes de estilo da NOSSA arvore que a copia dos styles do RubinOT sobrescreveu.
+// Extraidas automaticamente do HEAD; consumidas pela espinha (topmenu, entergame,
+// options) que continua nossa. Nao editar na mao sem atualizar o script no scratchpad.
+
+// de client/data/styles/10-buttons.otui
+PreviousConsoleQtButton < UIButton
+  size: 18 16
+  image-source: /images/ui/console_direction_button
+  image-clip: 36 0 18 16
+
+  $pressed:
+    image-clip: 18 0 18 16
+
+  $pressed disabled:
+    image-clip: 0 0 18 16
+
+  $disabled:
+    image-clip: 54 0 18 16
+
+
+// de client/data/styles/10-buttons.otui
+PreviousConsoleRedQtButton < UIButton
+  size: 18 16
+  image-source: /images/ui/console_direction_button
+  image-clip: 90 0 18 16
+
+  $pressed:
+    image-clip: 72 0 18 16
+
+  $pressed disabled:
+    image-clip: 0 0 18 16
+
+  $disabled:
+    image-clip: 54 0 18 16
+
+
+// de client/data/styles/10-buttons.otui
+NextConsoleQtButton < UIButton
+  size: 18 16
+  image-source: /images/ui/console_direction_button
+  image-clip: 36 16 18 16
+
+  $pressed:
+    image-clip: 18 16 18 16
+
+  $pressed disabled:
+    image-clip: 0 16 18 16
+
+  $disabled:
+    image-clip: 54 16 18 16
+
+
+// de client/data/styles/10-buttons.otui
+NextConsoleRedQtButton < UIButton
+  size: 18 16
+  image-source: /images/ui/console_direction_button
+  image-clip: 90 16 18 16
+
+  $pressed:
+    image-clip: 72 16 18 16
+
+  $pressed disabled:
+    image-clip: 0 16 18 16
+
+  $disabled:
+    image-clip: 54 16 18 16
+
+
+// de client/data/styles/10-buttons.otui
+PreviousQtButton < UIButton
+  size: 16 16
+  image-source: /images/ui/regular_direction_button
+  image-clip: 32 0 16 16
+
+  $pressed:
+    image-clip: 16 0 16 16
+
+  $pressed disabled:
+    image-clip: 0 0 16 16
+
+  $disabled:
+    image-clip: 48 0 16 16
+
+
+// de client/data/styles/10-buttons.otui
+NextQtButton < UIButton
+  size: 16 16
+  image-source: /images/ui/regular_direction_button
+  image-clip: 32 16 16 16
+
+  $pressed:
+    image-clip: 16 16 16 16
+
+  $pressed disabled:
+    image-clip: 0 16 16 16
+
+  $disabled:
+    image-clip: 48 16 16 16
+
+
+// de client/data/styles/10-buttons.otui
+QtButton < UIButton
+  font: cipsoftFont
+  size: 106 23
+  text-offset: 0 0
+  image-source: /images/ui/button
+  image-clip: 0 0 22 23
+  image-border: 3
+  padding: 5 10 5 10
+  opacity: 1.0
+  color: #b9b9b9ff
+
+  $pressed:
+    image-clip: 0 46 22 23
+    text-offset: 1 1
+
+  $disabled:
+    color: #dfdfdf88
+    opacity: 0.8
+
+
+// de client/data/styles/10-buttons.otui
+BigPremiumButton < UIButton
+  size: 128 37
+  image-source: /images/ui/getpremium
+  image-clip: 0 0 128 37
+  image-border: 3
+  $pressed:
+    image-clip: 0 37 128 37
+  $!on:
+    image-clip: 0 74 128 37
+  $disabled:
+    color: #dfdfdf88
+    opacity: 0.8
+
+
+// de client/data/styles/10-buttons.otui
+MiniPremiumButton < UIButton
+  size: 26 22
+  image-source: /images/ui/miniStoreIcon
+  image-clip: 0 0 26 22
+  $pressed:
+    image-clip: 0 22 26 22
+
+
+
+// de client/data/styles/10-checkboxes.otui
+ThickCheckBox < UICheckBox
+  size: 18 18
+  text-align: left
+  text-offset: 18 0
+  color: #dfdfdf
+  image-color: #dfdfdfff
+  image-rect: 0 0 12 12
+  image-offset: 3 3
+  image-source: /images/ui/checkbox-unchecked
+
+  $hover !disabled:
+    color: #ffffff
+
+  $checked:
+    image-source: /images/ui/checkbox-checked
+
+  $hover checked:
+    image-source: /images/ui/checkbox-checked
+
+  $disabled:
+    image-color: #dfdfdf88
+    color: #dfdfdf88
+    opacity: 0.8
+
+
+// de client/data/styles/10-checkboxes.otui
+QtCheckBox < UICheckBox
+  size: 14 14
+  text-align: left
+  text-offset: 18 1
+  color: #dfdfdfff
+  image-color: #dfdfdfff
+  image-rect: 0 0 14 14
+  image-source: /images/ui/newcheckbox
+
+  $!checked:
+    image-clip: 0 0 14 14
+
+  $checked !disabled:
+    image-clip: 0 13 14 14
+
+  $checked disabled:
+    image-clip: 0 26 14 14
+
+
+// de client/data/styles/10-checkboxes.otui
+fakeCheckBox < UICheckBox
+  font: cipsoftFont
+  size: 106 23
+  image-source: /images/ui/button
+  image-clip: 0 0 22 23
+  image-border: 3
+  padding: 5 10 5 10
+  opacity: 1.0
+  color: #b9b9b9ff
+
+  $hover !disabled:
+    color: #ffffff
+
+  $!checked:
+    image-clip: 0 0 22 23
+
+  $hover !checked:
+    image-clip: 0 0 22 23
+
+  $checked:
+    image-clip: 0 46 22 23
+
+  $hover checked:
+    image-clip: 0 46 22 23
+
+  $disabled:
+    image-color: #dfdfdf88
+    color: #dfdfdf88
+    opacity: 0.8
+
+
+// de client/data/styles/10-checkboxes.otui
+CheckBoxButton < UICheckBox
+  size: 106 23
+  image-source: /images/ui/button-9grid-idle
+  image-border: 3
+  text-align: center
+  padding: 5 10 5 10
+  change-cursor-image: true
+  cursor: pointer
+  color: #BDBDBD
+  $checked:
+    image-source: /images/ui/button-9grid-pressed
+    text-offset: 1 1
+  $!checked:
+    text-offset: 0 0
+  $disabled:
+    color: #dfdfdf88
+    opacity: 0.8
+    change-cursor-image: false
+
+
+// de client/data/styles/10-comboboxes.otui
+QtComboBoxPopupScrollMenuButton < UIButton
+  height: 23
+  font: verdana-11px-antialised
+  text-align: left
+  text-offset: 4 0
+  color: #dfdfdf
+  background-color: alpha
+  margin: 1
+
+  $hover !disabled:
+    color: #dfdfdf
+    background-color: #355d89
+
+  $disabled:
+    color: #dfdfdf88
+
+
+// de client/data/styles/10-comboboxes.otui
+QtComboBoxPopupScrollMenu < UIPopupScrollMenu
+  image-source: /images/ui/combobox_square
+  image-clip: 0 69 91 23
+  image-border: 1
+
+
+// de client/data/styles/10-comboboxes.otui
+QtComboBoxPopupMenuButton < UIButton
+  height: 20
+  text-align: left
+  text-offset: 5 0
+  color: #c0c0c0ff
+  background-color: #ffffff00
+
+  $hover !disabled:
+    color: #f4f4f4ff
+    background-color: #ffffff1b
+
+  $!hover !disabled:
+    color: #c0c0c0ff
+    background-color: #ffffff00
+
+  $disabled:
+    color: #888888ff
+    background-color: #ffffff00
+
+
+// de client/data/styles/10-comboboxes.otui
+QtComboBoxPopupMenu < UIPopupMenu
+  image-source: /images/ui/combobox_new
+  image-clip: 0 60 91 20
+  image-border: 2
+
+
+// de client/data/styles/10-comboboxes.otui
+QtComboBox < UIComboBox
+  color: #c0c0c0ff
+  size: 91 20
+  text-offset: -11 0
+  text-align: center
+  image-source: /images/ui/combobox_new
+  image-border: 2
+  image-border-right: 22
+  image-clip: 0 0 91 20
+
+  $pressed !disabled:
+    image-clip: 0 20 91 20
+    text-offset: -10 1
+
+  $on:
+    image-clip: 0 20 91 20
+    text-offset: -10 1
+
+  $disabled:
+    image-clip: 0 40 91 20
+
+
+// de client/data/styles/10-items.otui
+MainInventoryItem < UIWidget
+  image-source: /images/inventory/containerslot
+  image-border: 3
+  phantom: false
+  size: 34 34
+  $on:
+    image-source: /images/inventory/containerslot_goldenborder
+
+  UIWidget
+    id: backpack
+    image-source: /images/inventory/inventory_back
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: boots
+    image-source: /images/inventory/inventory_feet
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: ring
+    image-source: /images/inventory/inventory_finger
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: helmet
+    image-source: /images/inventory/inventory_head
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: tools
+    image-source: /images/inventory/inventory_hip
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: sword
+    image-source: /images/inventory/inventory_left_hand
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: legs
+    image-source: /images/inventory/inventory_legs
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: amulet
+    image-source: /images/inventory/inventory_neck
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: shield
+    image-source: /images/inventory/inventory_right_hand
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: armor
+    image-source: /images/inventory/inventory_torso
+    anchors.centerIn: parent
+    phantom: true
+    enabled: false
+    size: 32 32
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIWidget
+    id: golden
+    image-source: /images/inventory/containerslot_goldenborder
+    image-border: 3
+    anchors.fill: parent
+    phantom: true
+    enabled: false
+
+    $disabled:
+      opacity: 0
+
+    $!disabled:
+      opacity: 1
+
+  UIItem
+    id: item
+    anchors.centerIn: parent
+    size: 34 34
+    padding: 1
+    font: verdana-11px-rounded
+    border-color: white
+    color: white
+	
+    Label
+      id: duration
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      phantom: true
+    Label
+      id: charges
+      anchors.top: parent.top
+      anchors.left: parent.left
+      phantom: true
+      text-auto-resize: true
+      font: "verdana-11px-rounded"
+
+    UIWidget
+      id: tier
+      size: 10 9
+      image-source: /images/inventory/tiers-strip
+      image-clip: 0 0 10 9
+      image-size: 10 9
+      anchors.top: parent.top
+      anchors.right: parent.right
+      phantom: true
+      focusable: false
+      visible: false
+      image-smooth: true
+
+
+// de client/data/styles/10-items.otui
+UIDragIcon < UIItem
+  size: 34 34
+  border-color: alpha
+  virtual: true
+  focusable: false
+  phantom: true
+
+
+// de client/data/styles/10-panels.otui
+QtPanel < UIWidget
+  padding: 10
+  auto-focus: first
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 2 0 96 2
+    margin-left: -10
+    margin-right: -10
+    margin-top: -10
+    height: 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 0 2 2 96
+    margin-left: -10
+    margin-top: -10
+    margin-bottom: -10
+    width: 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 2 98 96 2
+    margin-left: -10
+    margin-right: -10
+    margin-bottom: -10
+    height: 2
+
+  UIWidget
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 98 2 2 96
+    margin-top: -10
+    margin-right: -10
+    margin-bottom: -10
+    width: 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 0 0 2 2
+    margin-top: -10
+    margin-left: -10
+    size: 2 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 98 0 2 2
+    margin-top: -10
+    margin-right: -10
+    size: 2 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 0 98 2 2
+    margin-bottom: -10
+    margin-left: -10
+    size: 2 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.right: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 98 98 2 2
+    margin-bottom: -10
+    margin-right: -10
+    size: 2 2
+
+
+// de client/data/styles/10-panels.otui
+SmallReversedQtPanel < UIWidget
+  padding: 4
+  auto-focus: first
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 2 0 96 2
+    margin-left: -4
+    margin-right: -4
+    margin-top: -4
+    height: 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 0 2 2 96
+    margin-left: -4
+    margin-top: -4
+    margin-bottom: -4
+    width: 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 2 98 96 2
+    margin-left: -4
+    margin-right: -4
+    margin-bottom: -4
+    height: 2
+
+  UIWidget
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 98 2 2 96
+    margin-top: -4
+    margin-right: -4
+    margin-bottom: -4
+    width: 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 0 0 2 2
+    margin-top: -4
+    margin-left: -4
+    size: 2 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 98 0 2 2
+    margin-top: -4
+    margin-right: -4
+    size: 2 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 0 98 2 2
+    margin-bottom: -4
+    margin-left: -4
+    size: 2 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.right: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark_reversed
+    image-clip: 98 98 2 2
+    margin-bottom: -4
+    margin-right: -4
+    size: 2 2
+
+
+// de client/data/styles/10-scrollbars.otui
+VerticalScrollBarQtSlider < UIButton
+  id: sliderButton
+  anchors.centerIn: parent
+  size: 12 44
+  image-source: /images/ui/scrollbar_new_vertical
+  image-clip: 22 0 12 44
+  image-border-top: 7
+  image-border-bottom: 7
+
+
+// de client/data/styles/10-scrollbars.otui
+VerticalQtScrollBar < UIScrollBar
+  orientation: vertical
+  size: 10 78
+  image-source: /images/ui/scrollbar_new_vertical
+  image-clip: 0 0 10 78
+  image-border: 2
+  pixels-scroll: true
+  parent-scroll: true
+
+  UIButton
+    id: decrementButton
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    image-source: /images/ui/scrollbar_new_vertical
+    image-clip: 10 0 12 12
+    size: 12 12
+    $pressed:
+      image-clip: 10 12 12 12
+
+  UIButton
+    id: incrementButton
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    size: 12 12
+    image-source: /images/ui/scrollbar_new_vertical
+    image-clip: 10 24 12 12
+    $pressed:
+      image-clip: 10 36 12 12
+
+  VerticalScrollBarQtSlider
+
+
+// de client/data/styles/10-scrollbars.otui
+HorizontalScrollBarQtSlider < UIButton
+  id: sliderButton
+  anchors.centerIn: parent
+  size: 44 12
+  image-source: /images/ui/scrollbar_new_horizontal
+  image-clip: 34 22 44 12
+  image-border-left: 7
+  image-border-right: 7
+
+
+// de client/data/styles/10-scrollbars.otui
+HorizontalQtScrollBar < UIScrollBar
+  orientation: horizontal
+  size: 78 10
+  image-source: /images/ui/scrollbar_new_horizontal
+  image-clip: 0 0 78 10
+  image-border: 2
+  pixels-scroll: true
+  parent-scroll: true
+
+  UIButton
+    id: decrementButton
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-source: /images/ui/scrollbar_new_horizontal
+    image-clip: 42 10 12 12
+    size: 12 12
+    $pressed:
+      image-clip: 30 10 12 12
+
+  UIButton
+    id: incrementButton
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    size: 12 12
+    image-source: /images/ui/scrollbar_new_horizontal
+    image-clip: 66 10 12 12
+    $pressed:
+      image-clip: 54 10 12 12
+
+  HorizontalScrollBarQtSlider
+
+
+// de client/data/styles/10-scrollbars.otui
+SmallButton < UIButton
+  size: 106 20
+  font: cipsoftFont
+  text-offset: 0 2
+  image-source: /images/ui/button
+  image-clip: 0 0 22 23
+  image-border: 3
+  padding: 5 10 5 10
+  change-cursor-image: true
+  cursor: pointer
+  color: #ffffff
+  $hover !disabled:
+    image-clip: 0 23 22 23
+  $pressed:
+    image-clip: 0 46 22 23
+    text-offset: 1 2
+  $disabled:
+    color: #ffffff88
+    change-cursor-image: false
+
+
+// de client/data/styles/10-textedits.otui
+TextQtEdit < UITextEdit
+  font: verdana-11px-antialised
+  color: #c0c0c0ff
+  size: 86 22
+  text-offset: 0 4
+  opacity: 1
+  padding: 4
+  background-color: #363636ff
+  selection-color: #ffffffff
+  selection-background-color: #808080ff
+  change-cursor-image: false
+
+  UIWidget
+    image-source: /images/ui/vertical_line_dark
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: -4
+    margin-bottom: -4
+    margin-left: -4
+    phantom: true
+    width: 1
+
+  UIWidget
+    image-source: /images/ui/horizontal_line_dark
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -4
+    margin-left: -4
+    margin-right: -4
+    phantom: true
+    height: 1
+
+  UIWidget
+    image-source: /images/ui/vertical_line_bright
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: -4
+    margin-bottom: -4
+    margin-right: -4
+    phantom: true
+    width: 1
+
+  UIWidget
+    image-source: /images/ui/horizontal_line_bright
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: -4
+    margin-left: -4
+    margin-right: -4
+    phantom: true
+    height: 1
+
+
+// de client/data/styles/10-textedits.otui
+HiddenTextQtEdit < TextQtEdit
+  text-hidden: true
+
+
+// de client/data/styles/10-textedits.otui
+HiddenTextQtToggleEdit < TextQtEdit
+  text-hidden: true
+
+  UICheckBox
+    size: 19 20
+    anchors.right: parent.right
+    margin-right: -2
+    anchors.verticalCenter: parent.verticalCenter
+    image-rect: 0 0 19 20
+    image-source: /images/ui/hide_eye
+    @onCheckChange: |
+      self:getParent():setTextHidden(not self:isChecked())
+      self:getParent():setTextWrap(false)
+
+    $!checked:
+      image-clip: 0 0 19 20
+
+    $checked:
+      image-clip: 0 20 19 20
+      
+
+// de client/data/styles/10-windows.otui
+RulesWindow < NewHeadlessWindow
+  anchors.centerIn: parent
+  size: 450 345
+  UIWidget
+    size: 145 56
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -33
+    image-source: /images/game/tutorial/backdrop_crest
+    phantom: true
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 15 13 17 13
+    TextList
+      id: rules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: separator.top
+      margin-top: 10
+      margin-bottom: 10
+      text-align: center
+      padding: 1
+      focusable: false
+      background-color: #484848
+    
+    HorizontalSeparator
+      id: separator
+      anchors.bottom: next.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 10
+    Button
+      id: next
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Next')
+      size: 43 20
+      enabled: false
+    Button
+      id: close
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 5
+      !text: tr('Close')
+      size: 43 20
+    CheckBox
+      id: termCondition
+      width: 100
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      text-offset: 16 -2
+      !text: tr('I agree with the Terms and Conditions.')
+      !tooltip: tr('I have read and I agree to the Extended Terms and Conditions.')
+      margin-bottom: 5
+      font: Verdana Bold-11px
+      color: #c0c0c0
+      text-auto-resize: true
+
+
+// de client/data/styles/20-tabbars.otui
+TabBarQtVerticalPanel < Panel
+
+// de client/data/styles/20-tabbars.otui
+TabBarQtVerticalButton < UIButton
+  font: cipsoftFont
+  size: 114 21
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-left: 7
+  margin-right: 7
+  icon-align: left
+  icon-offset: 6 0
+  text-align: center
+  text-offset: 0 2
+  color: #b9b9b9ff
+  image-source: /images/ui/tabbutton_new_shadowed
+  image-clip: 0 0 114 21
+  $first:
+    anchors.top: parent.top
+    margin-top: 7
+  $!first:
+    anchors.top: prev.bottom
+    margin-top: 10
+  $checked:
+    image-clip: 0 21 114 21
+    text-offset: 1 3
+    icon-offset: 7 1
+  $!checked:
+    image-clip: 0 0 114 21
+    text-offset: 0 2
+    icon-offset: 6 0
+
+
+// de client/data/styles/20-tabbars.otui
+TabBarQtVertical < UITabBar
+  size: 128 442
+
+  UIWidget
+    anchors.fill: parent
+    image-source: /images/ui/background_dark
+    image-repeated: true
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 2 0 96 2
+    height: 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 0 2 2 96
+    width: 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 2 98 96 2
+    height: 2
+
+  UIWidget
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 98 2 2 96
+    width: 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 0 0 2 2
+    size: 2 2
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.right: parent.right
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 98 0 2 2
+    size: 2 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 0 98 2 2
+    size: 2 2
+
+  UIWidget
+    anchors.bottom: parent.bottom
+    anchors.right: parent.left
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    image-clip: 98 98 2 2
+    size: 2 2
+
+  ScrollablePanel
+    id: buttonsPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: scrollBar.left
+    anchors.bottom: parent.bottom
+    vertical-scrollbar: scrollBar
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 16
+    pixels-scroll: true
+    $!on:
+      width: 0
+
+
+// de client/data/styles/20-topmenu.otui
+largeToggleButton < UIButton
+  size: 108 20
+  image-source: /images/options/store_large
+  image-clip: 0 0 108 20
+  image-border: 3
+
+  $pressed:
+    image-clip: 0 20 108 20
+
+  $on:
+    image-clip: 0 20 108 20
+	
+
+// de client/data/styles/20-topmenu.otui
+MainToggleButton < UIButton
+  size: 20 20
+  image-source: /images/options/button_empty
+  image-clip: 0 0 20 20
+  image-border: 3
+
+  $pressed:
+    image-clip: 20 0 20 20
+
+  $on:
+    image-clip: 20 0 20 20
+
+  UIWidget
+    id: brightButton
+    size: 20 20
+    anchors.top: prev.top
+    anchors.left: prev.left
+    phantom: true
+    visible: false
+    image-source: /images/ui/bright-x20
+
+  UIWidget
+    id: highlight
+    size: 22 22
+    visible: false
+    margin-top: -1
+    phantom: true
+    image-source: /images/ui/highlight
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+
+
+// de client/data/styles/30-messageboxes.otui
+MessageBoxWindow < UIMessageBox
+  icon-rect: 4 4 16 16
+  size: 246 116
+  image-source: /images/ui/window
+  image-border: 4
+  image-border-top: 16
+  image-border-bottom: 4
+  &minimizedHeight: 17
+  anchors.centerIn: parent
+  draggable: false
+
+  $on:
+    image-border-bottom: 2
+
+  UIWidget
+    id: miniwindowTopBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-right: 3
+    margin-left: 3
+    margin-top: 2
+    height: 18
+    phantom: true
+
+  Label
+    id: title
+    font: verdana-11px-antialised
+    text-offset: 0 2
+    text-align: top
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    opacity: 0.5
+    margin-top: 3
+
+  Label
+    id: content
+    anchors.left: parent.left
+    anchors.top: parent.top
+    text-wrap: true
+    text-auto-resize: true
+    overflow-wrap: anywhere
+    color: #c0c0c0ff
+    margin-left: 15
+    margin-top: 32
+
+  HorizontalSeparator
+    id: messageBoxSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: content.bottom
+    margin-top: 10
+    margin-right: 15
+    margin-left: 15
+
+  UIWidget
+    id: holder
+    anchors.right: prev.right
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    anchors.bottom: parent.bottom
+    margin-top: 12
+
+
+// de client/data/styles/30-messageboxes.otui
+MessageBoxShopWindow < UIMessageBox
+  icon-rect: 4 4 16 16
+  size: 246 116
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 16
+  image-border-bottom: 4
+  &minimizedHeight: 17
+  anchors.centerIn: parent
+  draggable: false
+
+  $on:
+    image-border-bottom: 2
+
+  UIWidget
+    id: miniwindowTopBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-right: 3
+    margin-left: 3
+    margin-top: 2
+    height: 18
+    phantom: true
+
+  Label
+    id: title
+    font: verdana-11px-antialised
+    text-offset: 0 2
+    text-align: top
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-vertical-auto-resize: true
+    opacity: 0.5
+    margin-right: 10
+  Label
+    id: content
+    anchors.left: parent.left
+    anchors.top: parent.top
+    text-wrap: true
+    text-auto-resize: true
+    overflow-wrap: anywhere
+    color: #c0c0c0ff
+    margin-left: 15
+    margin-top: 32
+
+  UIWidget
+
+    id: Box
+    size: 96 96
+    anchors.left: parent.left
+    anchors.top: content.bottom
+    margin-top: 10
+    margin-left: 10
+    image-source:  /game_store/images/panel_flat
+    image-border: 1
+  Label
+    id: additionalLabel
+    size: 260 96
+    anchors.left: Box.left
+    anchors.right: parent.right
+    anchors.top: content.bottom
+    margin-top: 10
+    margin-left: 100
+    image-source:  /game_store/images/panel_flat
+    image-border: 1
+    text-wrap: true
+    margin-right: 10
+  HorizontalSeparator
+    anchors.left: Box.left
+    anchors.right: parent.right
+    anchors.top: additionalLabel.bottom
+    margin-top: 10
+    margin-right: 10
+
+  UIWidget
+    id: holder
+    anchors.right: parent.right
+    margin-right: 5
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    anchors.bottom: parent.bottom
+    margin-top: 12
+    margin-right: 10
+
+
+// de client/data/styles/30-miniwindow.otui
+BorderlessGameWindow < UIWindow
+  focusable: false
+  margin: 2
+
+
+// de client/data/styles/30-miniwindow.otui
+MiniQtScrollableWindow < UIMiniWindow
+  icon-rect: 4 4 16 16
+  width: 192
+  height: 200
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 16
+  image-border-bottom: 4
+  focusable: false
+  &minimizedHeight: 17
+
+  $on:
+    image-border-bottom: 2
+
+  UIWidget
+    id: miniwindowTopBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-right: 3
+    margin-left: 3
+    margin-top: 2
+    size: 258 18
+    phantom: true
+
+  VerticalQtScrollBar
+    id: miniwindowScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 14
+    margin-top: 16
+    margin-right: 3
+    margin-bottom: 3
+    pixels-scroll: true
+
+  ScrollablePanel
+    id: contentsPanel
+    anchors.fill: parent
+    anchors.right: miniwindowScrollBar.left
+    margin-top: 25
+    margin-left: 10
+    margin-bottom: 5
+    margin-right: 10
+    vertical-scrollbar: miniwindowScrollBar
+
+
+// de client/data/styles/30-miniwindow.otui
+MiniQtWindow < UIMiniWindow
+  icon-rect: 4 4 16 16
+  width: 192
+  height: 200
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 16
+  image-border-bottom: 4
+  &minimizedHeight: 17
+  draggable: true
+
+  $on:
+    image-border-bottom: 2
+
+  UIWidget
+    id: miniwindowTopBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-right: 3
+    margin-left: 3
+    margin-top: 2
+    size: 258 18
+    phantom: true
+
+
+// de client/data/styles/30-miniwindow.otui
+PhantomMiniWindow < UIMiniWindow
+  draggable: true
+  phantom: false
+  focusable: false
+  &moveOnlyToMain: true
+
+  UIWidget
+    image-source: /images/ui/background
+    image-repeated: true
+    anchors.fill: parent
+    margin-left: 3
+    margin-right: 3
+    phantom: true
+    opacity: 0.6
+
+  UIWidget
+    id: miniwindowTopBar
+    phantom: true
+
+  UIButton
+    id: closeButton
+    phantom: true
+
+
+// de client/data/styles/30-miniwindow.otui
+FloatingInputWindow < UIWindow
+  anchors.centerIn: parent
+  font: verdana-11px-antialised
+  size: 200 200
+  opacity: 1
+  color: #dfdfdf
+  text-offset: 0 6
+  text-align: top
+  image-source:   /images/ui/window_new
+  image-border: 6
+  image-border-top: 27
+  padding-top: 36
+  padding-left: 16
+  padding-right: 16
+  padding-bottom: 16
+  visible: false
+
+  $disabled:
+    color: #dfdfdf88
+
+  $dragging:
+    opacity: 0.8
+
+
+// de client/data/styles/40-outfitwindow.otui
+CombatBox < UICheckBox
+  size: 20 20
+  image-clip: 0 0 20 20
+  margin: 2 4
+
+  $checked:
+    image-clip: 0 20 20 20
+
+
+// de client/data/styles/40-outfitwindow.otui
+ChaseModeBox < CombatBox
+  image-source: /images/game/combatmodes/chasemode
+
+// de client/data/styles/40-outfitwindow.otui
+SelectionButton < Panel
+  image-source:  /images/ui/button-grey-qt
+  image-clip: 0 0 98 40
+  image-border: 3
+  border: 1 alpha
+  focusable: true
+  phantom: false
+  $focus:
+    border: 1 white
+
+  
+  UICreature
+    id: outfit
+    anchors.centerIn: parent
+    size: 64 64
+    margin-bottom: 10
+    phantom: true
+  
+  Panel
+    id: bar
+    anchors.centerIn: parent
+    visible: false
+  
+  Label
+    id: name
+    anchors.top: outfit.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-left: 5
+    margin-right: 5
+    margin-bottom: 5
+    text-align: bottom
+    text-wrap: true
+
+

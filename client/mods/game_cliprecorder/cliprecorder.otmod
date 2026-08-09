@@ -1,0 +1,8 @@
+Module
+  name: game_cliprecorder
+  description: Record gameplay clips using FFmpeg
+  author: Suggestion Name
+  sandboxed: true
+  scripts: [ cliprecorder ]
+  @onLoad: init()
+  @onUnload: terminate()

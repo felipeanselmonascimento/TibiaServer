@@ -5,18 +5,24 @@ Module
   website: https://github.com/edubart/otclient
   reloadable: false
   sandboxed: true
+  call-name: client
+  autoload-priority: 10
   scripts: [ client ]
   @onLoad: init()
   @onUnload: terminate()
 
   load-later:
     - client_styles
+    - client_init
     - client_locales
     - client_topmenu
-    - client_bottommenu
-    - client_background
-    - client_options
     - client_entergame
+    - client_textedit
+    - client_options
     - client_terminal
-    - client_debug_info
-    - client_serverlist
+    - client_autoreloadmodule
+    - game_schedule
+    - client_dev_tools
+    - client_stats
+    - client_videoplayer
+    - game_cliprecorder

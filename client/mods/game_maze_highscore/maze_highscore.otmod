@@ -1,0 +1,7 @@
+Module
+  name: game_maze_highscore
+  description: Maze highscore module
+  sandboxed: true
+  scripts: [ maze_highscore ]
+  @onLoad: init()
+  @onUnload: terminate()
