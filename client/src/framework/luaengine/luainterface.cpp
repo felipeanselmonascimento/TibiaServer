@@ -928,9 +928,40 @@ int LuaInterface::weakRef()
     return id;
 }
 
-void LuaInterface::unref(const int ref) const
+void LuaInterface::unref(const int ref)
 {
-    if (ref >= 0 && L != nullptr)
+    if (ref < 0 || L == nullptr)
+        return;
+
+    // O unico chamador e' ~LuaObject, e destrutor roda onde a ultima referencia morre —
+    // inclusive nas threads de render do g_asyncDispatcher, que soltam shared_ptr de
+    // widget/thing. luaL_unref de la' escreve no registro e na lista do GC ao mesmo tempo
+    // que a thread de lua aloca, e o dano so' estoura depois (crash em gc_sweep,
+    // lua_newuserdata, lua_pushcclosure — sempre longe da causa). Adiar para a thread certa.
+    if (g_luaThreadId > -1 && g_luaThreadId != stdext::getThreadId()) {
+        std::scoped_lock lock(m_pendingUnrefMutex);
+        m_pendingUnrefs.emplace_back(ref);
+        return;
+    }
+
+    luaL_unref(L, LUA_REGISTRYINDEX, ref);
+}
+
+void LuaInterface::flushPendingUnrefs()
+{
+    if (L == nullptr)
+        return;
+
+    std::vector<int> refs;
+    {
+        std::scoped_lock lock(m_pendingUnrefMutex);
+        if (m_pendingUnrefs.empty())
+            return;
+
+        refs.swap(m_pendingUnrefs);
+    }
+
+    for (const int ref : refs)
         luaL_unref(L, LUA_REGISTRYINDEX, ref);
 }
 

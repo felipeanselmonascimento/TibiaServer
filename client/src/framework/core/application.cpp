@@ -164,6 +164,10 @@ void Application::poll()
 {
     g_clock.update();
 
+    // devolve ao lua as refs que morreram em outra thread (ver LuaInterface::unref);
+    // aqui estamos na thread de lua, que e' a unica que pode mexer no registro
+    g_lua.flushPendingUnrefs();
+
 #ifdef FRAMEWORK_NET
 #ifdef __EMSCRIPTEN__
     WebConnection::poll();

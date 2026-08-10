@@ -279,7 +279,8 @@ public:
 
     int ref() const;
     int weakRef();
-    void unref(int ref) const;
+    void unref(int ref);
+    void flushPendingUnrefs();
     void useValue() { pushValue(); ref(); }
 
     const char* typeName(int index = -1);
@@ -416,6 +417,13 @@ private:
         lua_State* m_previousState{ nullptr };
         bool m_active{ true };
     };
+
+    // Refs cuja liberacao caiu fora da thread de lua. luaL_unref mexe no registro e na
+    // lista do GC, entao chamar de outra thread corrompe o estado — e o estouro so'
+    // aparece depois, num gc_sweep ou num lua_newuserdata qualquer. Ficam aqui ate' o
+    // collectGarbage (que roda na thread certa) devolver.
+    std::mutex m_pendingUnrefMutex;
+    std::vector<int> m_pendingUnrefs;
 
     lua_State* L{ nullptr };
     int m_weakTableRef{ 0 };
