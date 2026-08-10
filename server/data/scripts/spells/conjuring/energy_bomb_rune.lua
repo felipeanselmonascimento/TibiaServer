@@ -6,6 +6,7 @@ end
 
 spell:name("Energy Bomb Rune")
 spell:words("adevo mas vis")
+spell:id(55)
 spell:group("support")
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

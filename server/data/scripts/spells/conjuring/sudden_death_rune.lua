@@ -6,6 +6,7 @@ end
 
 spell:name("Sudden Death Rune")
 spell:words("adori gran mort")
+spell:id(21)
 spell:group("support")
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

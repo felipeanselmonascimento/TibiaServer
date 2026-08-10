@@ -6,6 +6,7 @@ end
 
 spell:name("Light Magic Missile Rune")
 spell:words("adori min vis")
+spell:id(7)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true", "sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

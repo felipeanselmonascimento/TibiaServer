@@ -6,6 +6,7 @@ end
 
 spell:name("Ultimate Healing Rune")
 spell:words("adura vita")
+spell:id(5)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

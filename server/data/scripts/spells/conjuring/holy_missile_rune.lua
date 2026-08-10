@@ -6,6 +6,7 @@ end
 
 spell:name("Holy Missile Rune")
 spell:words("adori san")
+spell:id(130)
 spell:group("support")
 spell:vocation("paladin;true", "royal paladin;true")
 spell:cooldown(2 * 1000)

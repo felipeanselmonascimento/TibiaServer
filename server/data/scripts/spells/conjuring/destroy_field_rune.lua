@@ -6,6 +6,7 @@ end
 
 spell:name("Destroy Field Rune")
 spell:words("adito grav")
+spell:id(30)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true", "paladin;true", "royal paladin;true", "sorcerer;true", "master sorcerer;true", "monk;true", "exalted monk;true")
 spell:cooldown(2 * 1000)

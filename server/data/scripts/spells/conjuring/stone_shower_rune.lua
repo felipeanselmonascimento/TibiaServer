@@ -6,6 +6,7 @@ end
 
 spell:name("Stone Shower Rune")
 spell:words("adori mas tera")
+spell:id(116)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

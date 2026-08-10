@@ -6,6 +6,7 @@ end
 
 spell:name("Poison Wall Rune")
 spell:words("adevo mas grav pox")
+spell:id(32)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true", "sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

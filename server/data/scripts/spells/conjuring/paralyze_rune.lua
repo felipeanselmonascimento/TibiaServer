@@ -6,6 +6,7 @@ end
 
 spell:name("Paralyze Rune")
 spell:words("adana ani")
+spell:id(54)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

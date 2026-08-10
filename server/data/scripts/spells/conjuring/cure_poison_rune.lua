@@ -6,6 +6,7 @@ end
 
 spell:name("Cure Poison Rune")
 spell:words("adana pox")
+spell:id(31)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

@@ -6,6 +6,7 @@ end
 
 spell:name("Fireball Rune")
 spell:words("adori flam")
+spell:id(15)
 spell:group("support")
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

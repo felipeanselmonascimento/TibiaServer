@@ -6,6 +6,7 @@ end
 
 spell:name("Avalanche Rune")
 spell:words("adori mas frigo")
+spell:id(115)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

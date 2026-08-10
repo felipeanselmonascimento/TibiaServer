@@ -6,6 +6,7 @@ end
 
 spell:name("Thunderstorm Rune")
 spell:words("adori mas vis")
+spell:id(117)
 spell:group("support")
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

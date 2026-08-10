@@ -6,6 +6,7 @@ end
 
 spell:name("Wild Growth Rune")
 spell:words("adevo grav vita")
+spell:id(94)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

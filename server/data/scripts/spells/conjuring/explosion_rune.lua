@@ -6,6 +6,7 @@ end
 
 spell:name("Explosion Rune")
 spell:words("adevo mas hur")
+spell:id(18)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true", "sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

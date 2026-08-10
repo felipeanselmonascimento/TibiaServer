@@ -6,6 +6,7 @@ end
 
 spell:name("Intense Healing Rune")
 spell:words("adura gran")
+spell:id(4)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true")
 spell:cooldown(2 * 1000)

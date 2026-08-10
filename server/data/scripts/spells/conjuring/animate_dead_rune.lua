@@ -6,6 +6,7 @@ end
 
 spell:name("Animate Dead Rune")
 spell:words("adana mort")
+spell:id(83)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true", "sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)

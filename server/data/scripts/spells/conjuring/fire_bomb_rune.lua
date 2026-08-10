@@ -6,6 +6,7 @@ end
 
 spell:name("Fire Bomb Rune")
 spell:words("adevo mas flam")
+spell:id(17)
 spell:group("support")
 spell:vocation("druid;true", "elder druid;true", "sorcerer;true", "master sorcerer;true")
 spell:cooldown(2 * 1000)
