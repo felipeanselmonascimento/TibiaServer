@@ -123,6 +123,24 @@ end
 -- (g_logger.debug) e nao faz nada -- a lista real de pendencia sai do log.
 
 if g_game and not g_game.doThing then
+    -- ATENCAO: o auto-stub la' embaixo engole em SILENCIO tudo que nao estiver
+    -- listado aqui (log so' em debug, que nao vai para o arquivo). Toda funcao
+    -- que MANDA pacote precisa de shim explicito -- senao o recurso simplesmente
+    -- nao acontece e nao ha' erro para investigar. Foi o caso do chat inteiro.
+
+    -- Falar: o `sendTalkChannel` deles leva um 4o campo (`statement`, id da linha
+    -- a que se responde) que o Canary nao tem. Sem este shim o ENTER do chat caia
+    -- no no-op e nada era enviado -- nem balao sobre a cabeca, nem Nearby Chat.
+    function g_game.sendTalkChannel(mode, channelId, message)
+        g_game.talkChannel(mode, channelId, message)
+    end
+
+    -- Magia de hotkey/action bar: la' o texto vai junto da posicao alvo; aqui
+    -- feitico e' fala comum e o servidor resolve o alvo.
+    function g_game.talkOnPosition(message)
+        g_game.talk(message)
+    end
+
     -- curadas: chamadores usam o retorno
     function g_game.getClientProtocolVersion(version)
         return version

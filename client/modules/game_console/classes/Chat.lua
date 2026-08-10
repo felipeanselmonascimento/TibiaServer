@@ -912,7 +912,11 @@ function Chat.sendMapText(arg_65_0, arg_65_1, arg_65_2, arg_65_3, arg_65_4)
 			var_65_0:addMessage(arg_65_3, arg_65_1, var_65_1)
 		end
 
-		g_map.addThing(var_65_0, arg_65_2, -1)
+		-- COMPAT: no engine deles o `addThing` reconhece StaticText e desvia sozinho;
+		-- o nosso `Map::addThing` nao tem esse ramo, entao o texto ia parar na pilha
+		-- do TILE e nunca entrava em `m_staticTexts` -- que e' de onde o
+		-- `MapView::drawForeground` desenha. Resultado: fala sem balao sobre a cabeca.
+		g_map.addStaticText(var_65_0, arg_65_2)
 	end
 end
 
