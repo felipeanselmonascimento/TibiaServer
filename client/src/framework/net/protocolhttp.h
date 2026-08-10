@@ -93,6 +93,15 @@ public:
         return it->second;
     }
 
+    // O download termina em MEMORIA (m_downloads), nao em disco: sem isto o Lua
+    // recebe o onDownload e nao tem como chegar no conteudo. Devolve vazio se o
+    // caminho nao foi baixado.
+    std::string getFileContents(const std::string& path)
+    {
+        const auto result = getFile(path);
+        return result ? result->response : std::string();
+    }
+
     void setUserAgent(const std::string& userAgent) { m_userAgent = userAgent; }
 
     void addCustomHeader(const std::string& name, const std::string& value) { m_custom_header[name] = value; }

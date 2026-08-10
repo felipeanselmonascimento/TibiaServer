@@ -1,9 +1,18 @@
-﻿if not MinimapLoader then
+﻿-- Pacote de minimapa do mundo inteiro. O original apontava para a infra do
+-- RubinOT (meta.rubinot.com.br + static.rubinot.com/rtc/minimap.zip) -- alem de
+-- ser o mapa DELES, ficava batendo no servidor deles a cada boot. Agora sai do
+-- nosso servidor de arquivos, e o formato e o .otmm do proprio client (gerado do
+-- otservbr.otbm por tools/minimap/make_minimap_pack.py), entao nao precisa de
+-- zip nem de descompactador: baixa por cima de /minimap.otmm e manda carregar.
+MINIMAP_PACK_URL = (TIBIASERVER_UPDATES_URL or "http://127.0.0.1:8090") .. "/minimap-pack/"
+MINIMAP_PACK_FILE = "/minimap.otmm"
+
+if not MinimapLoader then
 	MinimapLoader = {
 		loaded = false,
 		etag = "",
 		downloaded = false,
-		url = "https://meta.rubinot.com.br/meta/minimap"
+		url = MINIMAP_PACK_URL .. "meta.json"
 	}
 	MinimapLoader.__index = MinimapLoader
 end
@@ -59,14 +68,10 @@ function setDownloadButtonVisible(arg_1_0)
 	end
 end
 
+-- "o pacote esta no disco?" -- no engine deles o minimapa e uma pasta de blocos;
+-- aqui e um arquivo unico, o mesmo que o client grava ao sair
 local function var_0_6()
-	if not g_resources.directoryExists("/minimap") then
-		return false
-	end
-
-	local var_2_0 = g_resources.listDirectoryFiles("/minimap", false, true)
-
-	return var_2_0 and #var_2_0 > 0
+	return g_resources.fileExists(MINIMAP_PACK_FILE)
 end
 
 local var_0_7 = KeyBind:getKeyBind("Minimap", "Scroll East")
@@ -674,16 +679,37 @@ function downloadMinimapData()
 		var_0_4:setVisible(true)
 	end
 
-	var_0_5 = HTTP.download("https://static.rubinot.com/rtc/minimap.zip", "/minimap.zip", onDownload, onDownloadProgress)
+	var_0_5 = HTTP.download(MINIMAP_PACK_URL .. "minimap.otmm", MINIMAP_PACK_FILE, onDownload, onDownloadProgress)
 end
 
 function onDownload(arg_44_0, arg_44_1, arg_44_2)
 	var_0_5 = nil
 
-	if arg_44_2 then
+	-- o download termina em memoria (Http::m_downloads): gravar e carregar e' o
+	-- que o g_minimap.onDownload deles fazia no C++
+	local var_44_3 = not arg_44_2 and g_http.getFileContents(arg_44_0) or nil
+
+	if arg_44_2 or not var_44_3 or #var_44_3 == 0 then
+		g_logger.error("Minimap pack download failed: " .. tostring(arg_44_2 or "empty response"))
+
 		if var_0_4 then
 			var_0_4:setVisible(false)
 		end
+
+		if var_0_1 then
+			var_0_1:setVisible(false)
+		end
+
+		setDownloadButtonVisible(true)
+
+		return
+	end
+
+	g_resources.writeFileContents(arg_44_0, var_44_3)
+	g_minimap.clean()
+
+	if not g_minimap.loadOtmm(arg_44_0) then
+		g_logger.error("Minimap pack downloaded but failed to load: " .. tostring(arg_44_0))
 
 		if var_0_1 then
 			var_0_1:setVisible(false)
@@ -701,9 +727,14 @@ function onDownload(arg_44_0, arg_44_1, arg_44_2)
 
 	if var_0_4 then
 		var_0_4:setPercent(0)
+		var_0_4:setVisible(false)
 	end
 
-	g_minimap.onDownload(arg_44_0, arg_44_1)
+	if var_0_1 then
+		var_0_1:setVisible(false)
+	end
+
+	g_logger.info("Minimap pack loaded (" .. math.floor(#var_44_3 / 1024) .. " KB)")
 	setDownloadButtonVisible(false)
 end
 

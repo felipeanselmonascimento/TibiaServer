@@ -52,6 +52,12 @@ local ENABLE_SERVERS = true
 -- without deleting or commenting out individual entries.
 --
 
+-- Base do servidor de arquivos (o mesmo nginx que serve o manifest do launcher).
+-- Dali vem o pacote de minimapa do mundo, que o Map View baixa pelo botao
+-- "Download Map" -- ver tools/minimap/make_minimap_pack.py. O launcher passa
+-- TIBIASERVER_UPDATE_URL quando aponta para producao.
+TIBIASERVER_UPDATES_URL = os.getenv('TIBIASERVER_UPDATE_URL') or "http://127.0.0.1:8090"
+
 Servers_init = {}
 
 if ENABLE_SERVERS then

@@ -483,7 +483,10 @@ async fn play(
         .env("TIBIASERVER_EMAIL", &email)
         .env("TIBIASERVER_PASSWORD", &password)
         .env("TIBIASERVER_CHARACTER", &character)
-        .env("TIBIASERVER_LOGIN_URL", login_url());
+        .env("TIBIASERVER_LOGIN_URL", login_url())
+        // o Map View baixa o pacote de minimapa do mundo do mesmo servidor de
+        // arquivos do updater; sem isto o client cairia no padrão local
+        .env("TIBIASERVER_UPDATE_URL", update_url());
 
     // the client uses this to reopen the launcher after a logout
     if let Ok(launcher) = std::env::current_exe() {

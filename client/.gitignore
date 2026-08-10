@@ -335,3 +335,7 @@ luajit-src/
 
 # gerado por tools/make_manifest.py para o updater do launcher
 /manifest.json
+
+# Pacote de minimapa do mundo (gerado de otservbr.otbm por
+# tools/minimap/make_minimap_pack.py; servido pelo nginx de updates)
+/minimap-pack/
