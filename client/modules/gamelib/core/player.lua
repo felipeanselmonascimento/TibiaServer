@@ -180,6 +180,71 @@ function playerLoadedId()
 	return LoadedPlayer:getId()
 end
 
+-- No client deles o `doLoadedPlayer` e chamado pelo C++ quando o personagem entra;
+-- aqui nada chamava, entao `LoadedPlayer:isLoaded()` era falso para sempre (playerId 0)
+-- e TODO modulo que se guarda nele desistia em silencio: o game_topbar saia do
+-- `online()` antes de ler o statusBarData.json (barra de experiencia e skills nasciam
+-- invisiveis, porque o `refresh()` acabava vindo do onVocationChange com a config
+-- vazia) e os analisadores liam/gravavam em /characterdata/0/.
+--
+-- A carga e PREGUICOSA de proposito: um `connect(g_game, onGameStart)` aqui perderia
+-- a corrida para os modulos que se conectam antes (game_topbar e autoload). Assim
+-- quem perguntar primeiro popula, e "personagem carregado" passa a ser exatamente
+-- "existe local player" -- que e o que o nome sempre quis dizer.
+local function ensureLoadedPlayer()
+	if LoadedPlayer.playerId > 0 then
+		return
+	end
+
+	local player = g_game.getLocalPlayer()
+
+	if player then
+		doLoadedPlayer(player:getId(), player:getName(), player:getVocation())
+	end
+end
+
+local rawIsLoaded = LoadedPlayer.isLoaded
+local rawGetId = LoadedPlayer.getId
+local rawGetName = LoadedPlayer.getName
+local rawGetVocation = LoadedPlayer.getVocation
+
+function LoadedPlayer.isLoaded(arg_4_0)
+	ensureLoadedPlayer()
+
+	return rawIsLoaded(arg_4_0)
+end
+
+function LoadedPlayer.getId(arg_1_0)
+	ensureLoadedPlayer()
+
+	return rawGetId(arg_1_0)
+end
+
+function LoadedPlayer.getName(arg_2_0)
+	ensureLoadedPlayer()
+
+	return rawGetName(arg_2_0)
+end
+
+function LoadedPlayer.getVocation(arg_3_0)
+	ensureLoadedPlayer()
+
+	return rawGetVocation(arg_3_0)
+end
+
+connect(g_game, {
+	onGameEnd = function()
+		doLoadedPlayer(0, "", 0)
+	end
+})
+
+-- a vocacao so chega depois do onGameStart no login
+connect(LocalPlayer, {
+	onVocationChange = function(player, vocation)
+		LoadedPlayer:setVocation(vocation)
+	end
+})
+
 function isPoisioned()
 	local var_42_0 = g_game.getLocalPlayer()
 
