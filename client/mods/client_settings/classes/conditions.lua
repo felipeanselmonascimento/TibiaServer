@@ -997,8 +997,36 @@ function ConditionsHUD.updateOrder(arg_36_0, arg_36_1)
 end
 
 function ConditionsHUD.notifierStatesChange(arg_37_0, arg_37_1, arg_37_2, arg_37_3, arg_37_4, arg_37_5)
-	-- onStatesChange do nosso engine emite 3 args (player, states, old); as
-	-- listas do engine deles chegam nil aqui — tratar como vazias
+	-- O onStatesChange do nosso engine emite 3 args (player, states, old): as listas
+	-- de "entrou" e "saiu" do engine deles chegam nil aqui, e trata-las como vazias
+	-- (o que estava aqui antes) fazia com que NENHUM icone de condicao acendesse ou
+	-- apagasse -- entrar em PZ nao mudava nada na caixa. As duas listas saem do diff
+	-- das mascaras, que e' a mesma informacao.
+	if not arg_37_4 and not arg_37_5 then
+		local current = statesToList(arg_37_2)
+		local previous = statesToList(arg_37_3)
+		local before = {}
+
+		for _, state in ipairs(previous) do
+			before[state] = true
+		end
+
+		arg_37_4 = {}
+		arg_37_5 = {}
+
+		for _, state in ipairs(current) do
+			if before[state] then
+				before[state] = nil
+			else
+				table.insert(arg_37_4, state)
+			end
+		end
+
+		for state in pairs(before) do
+			table.insert(arg_37_5, state)
+		end
+	end
+
 	arg_37_4 = arg_37_4 or {}
 	arg_37_5 = arg_37_5 or {}
 

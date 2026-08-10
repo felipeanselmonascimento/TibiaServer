@@ -349,6 +349,39 @@ end
 
 if not UIStatsBar and UIProgressBar then
     UIStatsBar = extends(UIProgressBar, 'UIStatsBar')
+
+    -- O updateBackground herdado do UIProgressBar pinta com setBackgroundRect (cor
+    -- de fundo), e essas barras nao usam cor: ou tem imagem propria (a de mana da
+    -- topbar, que o topbar.lua troca por faixa de vida/mana) ou desenham o
+    -- preenchimento num filho `bar` que o C++ deles redimensiona (StatsBarUp).
+    -- Sem isso o unico retangulo que sobrava na barra de mana era o do
+    -- onManaChange, em cima da LARGURA DO RECORTE (400 no layout default, 827 no
+    -- large) -- e a barra ficava sempre nessa fracao do widget, cheia ou nao:
+    -- 400/695 = 57% com a mana no maximo.
+    function UIStatsBar.updateBackground(self)
+        if not self:isOn() then
+            return
+        end
+
+        local width = self:getWidth() - self.bgBorderLeft - self.bgBorderRight
+        local height = self:getHeight() - self.bgBorderTop - self.bgBorderBottom
+        -- nunca zero: retangulo invalido faz o UIWidget desenhar a imagem INTEIRA
+        -- (uiwidgetimage.cpp so redimensiona quando m_imageRect e' valido)
+        local filled = math.max(math.round(self:getProgress() * width), 1)
+
+        local bar = self:getChildById('bar')
+
+        if bar then
+            bar:setWidth(filled)
+        end
+
+        self:setImageRect({
+            x = self.bgBorderLeft,
+            y = self.bgBorderTop,
+            width = filled,
+            height = height
+        })
+    end
 end
 
 -- ===== KeyboardPrimaryModifier (bit 16) =====

@@ -543,6 +543,30 @@ if ThingType and not ThingType.setAnimatedTextOffset then
     end
 end
 
+-- ===== statesToList: mascara de condicoes -> lista =====
+--
+-- O engine deles entrega as condicoes como LISTA (e manda listas de entrou/saiu no
+-- onStatesChange); o nosso da a mascara de bits crua. Global porque o
+-- ConditionsHUD do client_settings tambem precisa dela para saber o que mudou.
+-- PlayerStates so existe depois do gamelib, por isso a leitura e' em tempo de
+-- chamada. Hungry e' -1 (nao e' bit) e None e' 0: ficam de fora.
+
+function statesToList(states)
+    local list = {}
+
+    if not states or not PlayerStates then
+        return list
+    end
+
+    for _, state in pairs(PlayerStates) do
+        if state > 0 and bit32.band(states, state) == state then
+            table.insert(list, state)
+        end
+    end
+
+    return list
+end
+
 -- ===== Creature/LocalPlayer: getters que o server nosso nao alimenta =====
 --
 -- Loyalty (bonus de skill), grupo (1 = jogador comum; gating de staff nos
@@ -737,9 +761,12 @@ if LocalPlayer then
         end
     end
 
+    -- Lista das condicoes ativas (bind C++ deles). Devolver {} fazia o ConditionsHUD
+    -- nunca acender icone nenhum -- entrar em PZ, ficar em combate, tomar veneno,
+    -- nada aparecia na caixa da topbar. A mascara de bits do getStates() ja tem tudo.
     if not LocalPlayer.getStatesList then
         function LocalPlayer:getStatesList()
-            return {}
+            return statesToList(self:getStates())
         end
     end
 end
