@@ -873,6 +873,23 @@ if ThingType and not ThingType.isCorpse then
     end
 end
 
+-- ===== Item: preco =====
+--
+-- O protocolo deles manda preco de item; o nosso MarketData (que vem do
+-- appearances.dat) nao tem campo de preco nenhum. Sem estes dois o analyser
+-- morre no primeiro item de suprimento consumido (uma pocao) e as paginas de
+-- item da cyclopedia idem — o custo aparece zerado ate' termos uma fonte de preco.
+
+if Item and not Item.getDefaultBuyPrice then
+    function Item:getDefaultBuyPrice()
+        return 0
+    end
+
+    function Item:getAverageMarketValue()
+        return 0
+    end
+end
+
 -- flags de item do engine deles (mercado, stash, pouch etc.) — neutras
 
 if Item and not Item.isInStash then

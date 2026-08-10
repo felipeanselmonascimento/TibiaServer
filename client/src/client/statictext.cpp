@@ -132,7 +132,10 @@ void StaticText::compose()
         text += " yells:\n";
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageMonsterSay || m_mode == Otc::MessageMonsterYell || m_mode == Otc::MessageSpell
-               || m_mode == Otc::MessageBarkLow || m_mode == Otc::MessageBarkLoud) {
+               || m_mode == Otc::MessagePotion || m_mode == Otc::MessageBarkLow || m_mode == Otc::MessageBarkLoud) {
+        // MessagePotion (56) e' o texto de beber pocao; o parseTalk ja' o trata junto
+        // do Say/Spell e cria o StaticText, mas aqui ele caia no else e saia sem cor,
+        // logando "Unknown speak type: 56" a cada gole.
         m_color = MESSAGE_COLOR2;
     } else if (m_mode == Otc::MessageNpcFrom || m_mode == Otc::MessageNpcFromStartBlock) {
         text += m_name;
