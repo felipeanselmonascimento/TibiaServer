@@ -105,6 +105,35 @@ public:
     uint32_t getMaxHealth() { return m_maxHealth; }
     uint64_t getExperience() { return m_experience; }
 
+    // Stats de combate do 0xA1 (13.x). O servidor manda TODO valor percentual como
+    // fracao (crit/leech/forge = skill/10000, mitigation = getMitigation()/100,
+    // absorb = (10000 - mod)/10000). Os getters entregam a fracao crua; quem
+    // converte para porcentagem e' getSpecialSkill/updateCombatStats, que e' a
+    // superficie que a UI consome.
+    uint16_t getFlatDamageHealing() { return m_flatDamageHealing; }
+    uint16_t getAttackValue() { return m_attackValue; }
+    uint8_t getAttackElement() { return m_attackElement; }
+    double getConvertedDamage() { return m_convertedDamage; }
+    uint8_t getConvertedElement() { return m_convertedElement; }
+    double getLifeLeech() { return m_lifeLeech; }
+    double getManaLeech() { return m_manaLeech; }
+    double getCritChance() { return m_critChance; }
+    double getCritDamage() { return m_critDamage; }
+    double getOnslaught() { return m_onslaught; }
+    uint16_t getDefenseValue() { return m_defense; }
+    uint16_t getArmorValue() { return m_armor; }
+    uint16_t getMantra() { return m_mantra; }
+    double getMitigation() { return m_mitigation; }
+    double getDodge() { return m_dodge; }
+    uint16_t getDamageReflection() { return m_damageReflection; }
+    double getMomentum() { return m_momentum; }
+    double getTranscendence() { return m_transcendence; }
+    double getAmplification() { return m_amplification; }
+    const std::map<uint8_t, double>& getCombatAbsorbValues() { return m_combatAbsorbValues; }
+
+    double getSpecialSkill(int skill);
+    void updateCombatStats();
+
     const std::vector<uint16_t>& getSpells() { return m_spells; }
     ItemPtr getInventoryItem(const Otc::InventorySlot inventory) { return m_inventoryItems[inventory]; }
     bool hasEquippedItemId(uint16_t itemId, uint8_t tier);

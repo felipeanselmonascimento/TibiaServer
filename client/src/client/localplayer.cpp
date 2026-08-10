@@ -706,6 +706,77 @@ void LocalPlayer::setForgeBonuses(double momentum, double transcendence, double 
     callLuaField("onForgeBonusesChange", momentum, transcendence, amplification);
 }
 
+// Fracao -> porcentagem, com 2 casas. O arredondamento nao e' cosmetico: a UI monta
+// o texto com `"+" .. valor .. "%"`, e 0.1 * 100 em double da 10.000000000000002 --
+// que o Lua imprimiria inteiro, com os 15 digitos.
+static double toPercent(const double fraction)
+{
+    return std::round(fraction * 10000.0) / 100.0;
+}
+
+// Os "special skills" do modulo de skills (portado do RubinOT). No engine deles isso
+// e' um array proprio; aqui os mesmos numeros chegam pelo 0xA1 e ficam espalhados
+// entre imbuements, defesa e bonus de forja -- este switch e' a ponte.
+//
+// Os ids sao os do `Skill` do Lua, que batem com Otc::Skill de 0 a 12. De 13 em
+// diante o nome diverge mas o significado e' o mesmo (renomeacao da CipSoft):
+// Fatal = Onslaught, Dodge = Ruse. Amplification (17) nao existe no nosso enum --
+// e' o proprio LastSkill, e o valor vem no bloco de forja.
+double LocalPlayer::getSpecialSkill(const int skill)
+{
+    switch (skill) {
+        case Otc::CriticalChance: return toPercent(m_critChance);
+        case Otc::CriticalDamage: return toPercent(m_critDamage);
+        case Otc::LifeLeechAmount: return toPercent(m_lifeLeech);
+        case Otc::ManaLeechAmount: return toPercent(m_manaLeech);
+        case Otc::Fatal: return toPercent(m_onslaught);          // OnslaughtChance
+        case Otc::Dodge: return toPercent(m_dodge);              // RuseChance
+        case Otc::Momentum: return toPercent(m_momentum);
+        case Otc::Transcendence: return toPercent(m_transcendence);
+        case Otc::LastSkill: return toPercent(m_amplification);  // AmplificationChance
+        default: break;
+    }
+
+    // LifeLeechChance/ManaLeechChance e as skills de arma nao tem valor proprio:
+    // devolver o nivel da skill mantem a chamada honesta em vez de zerar.
+    if (skill >= Otc::Fist && skill < Otc::LastSkill)
+        return m_skills[skill].level;
+
+    return 0;
+}
+
+// Emite os tres eventos que o modulo de skills espera. Sao disparados juntos, no fim
+// do 0xA1, porque cada bloco da janela mistura campos que chegam em setters
+// diferentes -- e os setters saem cedo quando o valor nao mudou, entao nenhum deles
+// serve de gatilho sozinho.
+void LocalPlayer::updateCombatStats()
+{
+    callLuaField("onUpdateOffenceStats",
+                 m_flatDamageHealing,
+                 m_attackValue,
+                 static_cast<int>(m_attackElement),
+                 toPercent(m_convertedDamage),
+                 static_cast<int>(m_convertedElement));
+
+    // A UI le por posicao (1..12 = elemento cipbia 0..11); o mapa de absorb so traz
+    // os elementos que nao sao neutros, o resto fica em zero.
+    std::vector<double> elementalDefenses(12, 0.0);
+    for (const auto& [element, value] : m_combatAbsorbValues) {
+        if (element < elementalDefenses.size())
+            elementalDefenses[element] = toPercent(value);
+    }
+
+    callLuaField("onUpdateDefenceStats",
+                 elementalDefenses,
+                 m_defense,
+                 m_armor,
+                 m_mantra,
+                 toPercent(m_mitigation),
+                 m_damageReflection);
+
+    callLuaField("onUpdateMiscStats");
+}
+
 void LocalPlayer::setExperienceRate(Otc::ExperienceRate_t type, uint16_t value)
 {
     if (m_experienceRates[type] == value)

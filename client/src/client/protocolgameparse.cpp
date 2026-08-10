@@ -2791,6 +2791,11 @@ void ProtocolGame::parsePlayerSkills(const InputMessagePtr& msg) const
         const double transcendence = msg->getDouble();
         const double amplification = msg->getDouble();
         m_localPlayer->setForgeBonuses(momentum, transcendence, amplification);
+
+        // So' aqui, com o pacote inteiro aplicado: a janela de skills desenha os tres
+        // blocos (offence/defence/misc) de uma vez e cada um mistura campos de
+        // setters diferentes.
+        m_localPlayer->updateCombatStats();
     }
 }
 
