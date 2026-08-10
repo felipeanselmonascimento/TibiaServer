@@ -413,6 +413,17 @@ end
 -- C++ (cada uma e' um recurso visual a portar).
 
 if UIMap then
+    -- Destaque do tile sob o cursor. Recurso deles = `setCrosshairVisible(bool)`;
+    -- aqui e' `setCrosshairTexture(caminho)` e a arte ja' esta' em
+    -- /images/game/crosshair (o `animation.png` e' APNG de 8 quadros, que o nosso
+    -- TextureManager vira AnimatedTexture sozinho). Sem este bind o toggle caia no
+    -- no-op da lista abaixo e o quadrado azul nunca aparecia.
+    if not UIMap.setCrosshairVisible then
+        function UIMap:setCrosshairVisible(enable)
+            self:setCrosshairTexture(enable and '/images/game/crosshair/animation' or '')
+        end
+    end
+
     local mapToggles = {
         'setDrawOwnHealth', 'setDrawTexts', 'setDrawNpcIcon', 'setDrawHarmonyBar',
         'setDrawHealthBars', 'setDrawHealthBarsOnTop', 'setDrawHUDStatus',

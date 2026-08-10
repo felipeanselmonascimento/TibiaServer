@@ -1,4 +1,10 @@
 Cursors
+  # `default` e' o nome que o Mouse::loadCursors procura para trocar o cursor da
+  # janela no boot; o arquivo deles so' trazia `native`, entao a seta do Windows
+  # ficava em tudo. Mesma arte, dois nomes.
+  default:
+    image: cip-default
+    hot-spot: 0 0
   native:
     image: cip-default
     hot-spot: 0 0

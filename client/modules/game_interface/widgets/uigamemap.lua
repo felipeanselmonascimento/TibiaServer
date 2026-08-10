@@ -15,6 +15,12 @@ function UIGameMap.create()
 
 	var_1_0:insertLuaCall("onDestroy")
 
+	-- ciclo proprio (nao o do setDrawMarks, que depende da opcao "Show Marks"):
+	-- o alvo sob o cursor tambem muda sem o mouse mexer, quando a criatura anda.
+	var_1_0.hoverCursorEvent = cycleEvent(function()
+		var_1_0:updateHoverCursor()
+	end, 100)
+
 	return var_1_0
 end
 
@@ -22,6 +28,83 @@ function UIGameMap.onDestroy(arg_2_0)
 	if arg_2_0.updateMarkedCreatureEvent then
 		removeEvent(arg_2_0.updateMarkedCreatureEvent)
 	end
+
+	if arg_2_0.hoverCursorEvent then
+		removeEvent(arg_2_0.hoverCursorEvent)
+
+		arg_2_0.hoverCursorEvent = nil
+	end
+
+	arg_2_0:setHoverCursor(nil)
+end
+
+-- Cursor do RubinOT por cima do que esta' sob o mouse. Os cursores animados
+-- (attacker/look/open/quickloot/talk/use/walk) sao os `frames:` do
+-- data/cursors/cursors.otml; quem anima e' o Mouse do engine.
+function UIGameMap.setHoverCursor(arg_2b_0, arg_2b_1)
+	if arg_2b_0.hoverCursor == arg_2b_1 then
+		return
+	end
+
+	if arg_2b_0.hoverCursor then
+		g_mouse.popCursor(arg_2b_0.hoverCursor)
+	end
+
+	arg_2b_0.hoverCursor = arg_2b_1
+
+	if arg_2b_1 then
+		g_mouse.pushCursor(arg_2b_1)
+	end
+end
+
+local function cursorForThings(arg_2c_0, arg_2c_1, arg_2c_2)
+	-- criatura ganha da pilha do tile, igual ao markThing
+	if arg_2c_0 and arg_2c_0 ~= g_game.getLocalPlayer() then
+		return arg_2c_0:isNpc() and "talk" or "attacker"
+	end
+
+	local thing = arg_2c_1 or arg_2c_2
+
+	if not thing or thing:isGround() then
+		return "walk"
+	end
+
+	if thing:isContainer() then
+		-- corpo aberto pelo quick loot tem cursor proprio no set deles
+		return thing:isCorpse() and not thing:isPlayerCorpse() and "quickloot" or "open"
+	end
+
+	local thingType = g_things.getThingType(thing:getId())
+
+	if thingType:hasAttribute(ThingAttrForceUse) or thing:isMultiUse() then
+		return "use"
+	end
+
+	return "look"
+end
+
+function UIGameMap.updateHoverCursor(arg_2d_0)
+	-- com item selecionado (use-with) manda o cursor de mira de quem selecionou
+	if not arg_2d_0:isHovered() or not arg_2d_0.mousePos or not g_game.isOnline()
+		or modules.game_interface.selectedThing then
+		arg_2d_0:setHoverCursor(nil)
+
+		return
+	end
+
+	local var_2d_0 = arg_2d_0.mousePos
+	local var_2d_1 = arg_2d_0:getTile(var_2d_0)
+
+	if not var_2d_1 then
+		arg_2d_0:setHoverCursor(nil)
+
+		return
+	end
+
+	local var_2d_2 = arg_2d_0:getPositionOffset(var_2d_0)
+	local ok, cursor = pcall(cursorForThings, var_2d_1:getTopCreatureEx(var_2d_2), var_2d_1:getTopUseThing(), var_2d_1:getTopLookThingEx(var_2d_2))
+
+	arg_2d_0:setHoverCursor(ok and cursor or nil)
 end
 
 function UIGameMap.setDrawMarks(arg_3_0, arg_3_1)
