@@ -251,18 +251,10 @@ end
 
 -- ===== UISpellPreview =====
 --
--- Widget C++ deles que renderiza o preview animado de magia no tooltip. Sem
--- equivalente; painel vazio mantem o tooltip inteiro funcionando.
+-- Widget C++ deles que renderiza o preview animado de magia no tooltip. Deixou de
+-- ser stub: implementado em Lua sobre UICreature/UIEffect/UIMissile/UIItem.
 
-if not UISpellPreview then
-    UISpellPreview = extends(UIWidget, 'UISpellPreview')
-
-    function UISpellPreview:clearAll()
-    end
-
-    function UISpellPreview:setSpell()
-    end
-end
+dofile('/uispellpreview')
 
 -- ===== UICreatureButtonList =====
 --
