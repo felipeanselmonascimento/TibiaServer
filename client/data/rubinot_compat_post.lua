@@ -391,3 +391,39 @@ do
         return bit32.band(nativeGetModifiers(), 15)
     end
 end
+
+-- ===== Moldura do alvo (atacar / seguir) =====
+--
+-- O nosso C++ ja' desenha a moldura em volta da criatura
+-- (Creature::showStaticSquare -> creature.cpp, addBoundingRect de 2 px) e os dois
+-- metodos estao bindados no Lua. So' que NINGUEM chamava: no engine deles quem
+-- marca o alvo e' C++, entao os modulos portados nao tem esse handler e o
+-- game_interface do mehah, que tinha, foi substituido. Resultado: clicar em
+-- atacar nao desenhava nada em volta do monstro.
+--
+-- Vermelho para o alvo de ataque e verde para o de seguir, como no Tibia.
+
+do
+    local ATTACK_COLOR = '#ff0000'
+    local FOLLOW_COLOR = '#00ff00'
+
+    local function markTarget(creature, oldCreature, color)
+        if oldCreature then
+            pcall(function() oldCreature:hideStaticSquare() end)
+        end
+
+        if creature then
+            pcall(function() creature:showStaticSquare(color) end)
+        end
+    end
+
+    connect(g_game, {
+        onAttackingCreatureChange = function(creature, oldCreature)
+            markTarget(creature, oldCreature, ATTACK_COLOR)
+        end,
+
+        onFollowingCreatureChange = function(creature, oldCreature)
+            markTarget(creature, oldCreature, FOLLOW_COLOR)
+        end
+    })
+end
