@@ -72,7 +72,10 @@ enum FlagProp : uint64_t
     PropUpdateChildrenIndexStates = 1 << 24,
     PropDisableUpdateTemporarily = 1 << 25,
     PropApplyAnchorAlignment = 1 << 26,
-    PropUpdateSize = 1 << 27
+    PropUpdateSize = 1 << 27,
+    // invertido de proposito: m_flagsProp nasce zerado e a camada de imagem tem
+    // que nascer VISIVEL. A API publica e' setImageVisible/isImageVisible.
+    PropImageHidden = 1 << 28
 };
 
 enum class DisplayType : uint8_t
@@ -942,6 +945,7 @@ public:
     void setImageFixedRatio(const bool fixedRatio) { setProp(PropImageFixedRatio, fixedRatio); updateImageCache(); }
     void setImageRepeated(const bool repeated) { setProp(PropImageRepeated, repeated); updateImageCache(); }
     void setImageSmooth(const bool smooth) { setProp(PropImageSmooth, smooth); }
+    void setImageVisible(const bool visible) { setProp(PropImageHidden, !visible); }
     void setImageAutoResize(const bool autoResize) { setProp(PropImageAutoResize, autoResize); }
     void setImageIndividualAnimation(const bool v) { setProp(PropImageIndividualAnimation, v); }
     void setImageBorderTop(const int border) { m_imageBorder.top = border; configureBorderImage(); }
@@ -962,6 +966,7 @@ public:
     Color getImageColor() { return m_imageColor; }
     bool isImageFixedRatio() { return hasProp(PropImageFixedRatio); }
     bool isImageSmooth() { return hasProp(PropImageSmooth); }
+    bool isImageVisible() { return !hasProp(PropImageHidden); }
     bool isImageAutoResize() { return hasProp(PropImageAutoResize); }
     bool isImageIndividualAnimation() { return hasProp(PropImageIndividualAnimation); }
     int getImageBorderTop() { return m_imageBorder.top; }

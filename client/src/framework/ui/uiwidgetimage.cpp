@@ -89,6 +89,8 @@ void UIWidget::parseImageStyle(const OTMLNodePtr& styleNode)
             setImageAutoResize(node->value<bool>());
         else if (node->tag() == "image-individual-animation")
             setImageIndividualAnimation(node->value<bool>());
+        else if (node->tag() == "image-visible")
+            setImageVisible(node->value<bool>());
     }
 }
 
@@ -104,7 +106,7 @@ void addImageRect(const AtlasRegion* region, const CoordsBufferPtr& coords, bool
 
 void UIWidget::drawImage(const Rect& screenCoords)
 {
-    if (!m_imageTexture || !screenCoords.isValid())
+    if (!m_imageTexture || !screenCoords.isValid() || hasProp(PropImageHidden))
         return;
 
     // Hack to fix font rendering in atlas

@@ -20,11 +20,11 @@ if UIWidget and not UIWidget.insertLuaCall then
     end
 end
 
--- ===== UIWidget: sons e camadas de imagem =====
+-- ===== UIWidget: sons e shader de imagem =====
 --
 -- Som de clique por id dos assets deles (UIButton.create chama para TODO botao;
--- sem stub nenhum botao nasce), sons avulsos de janela, shader por widget e
--- visibilidade de camada de imagem (uiprogressbarsd). Som/shader de UI e' C++ futuro.
+-- sem stub nenhum botao nasce), sons avulsos de janela e shader por widget.
+-- Som/shader de UI e' C++ futuro.
 
 if UIWidget and not UIWidget.setClickSound then
     function UIWidget:setClickSound()
@@ -35,8 +35,40 @@ if UIWidget and not UIWidget.setClickSound then
 
     function UIWidget:setImageShader()
     end
+end
 
-    function UIWidget:setImageVisible()
+-- ===== UIWidget:setImageVisible =====
+--
+-- AGORA E' BIND DE VERDADE no C++ (PropImageHidden; drawImage retorna cedo). O
+-- fallback abaixo so' existe para binario antigo e nunca roda com o build atual.
+--
+-- NAO PODE SER NO-OP, que era como estava: o updateBackground das ProgressBarSD
+-- tem piso de 1 px na largura do preenchimento e conta com setImageVisible(false)
+-- para sumir com esse resto quando a barra esta em 0%. Sem esconder, o resto
+-- continuava desenhado -- e como o preenchimento do cooldown de grupo e' branco
+-- (/images/game/spells/progress.png, #F4F4F4), sobrava uma bolinha branca de 1x2
+-- no rodape de cada um dos 10 icones da barra de cooldown, bem na divisa com o
+-- topo do console.
+
+if UIWidget and not UIWidget.setImageVisible then
+    function UIWidget:setImageVisible(visible)
+        if visible == false then
+            if not self._rubinotHiddenImage then
+                local source = self:getImageSource()
+
+                if source and source ~= '' then
+                    self._rubinotHiddenImage = source
+                    self:setImageSource('')
+                end
+            end
+        elseif self._rubinotHiddenImage then
+            -- so' repoe se ninguem trocou a fonte enquanto estava escondida
+            if self:getImageSource() == '' then
+                self:setImageSource(self._rubinotHiddenImage)
+            end
+
+            self._rubinotHiddenImage = nil
+        end
     end
 end
 
@@ -723,6 +755,11 @@ if LocalPlayer then
         end
     end
 
+    -- AGORA E' BIND DE VERDADE no C++ (LocalPlayer::getSpecialSkill, que roteia o id
+    -- do `Skill` do Lua para os campos do 0xA1 e converte fracao -> porcentagem).
+    -- Enquanto era este stub de zero, TODA linha do bloco de ataque/defesa/misc da
+    -- janela de skills ficava escondida (`setVisible(valor > 0)`): critico, life e
+    -- mana leech, onslaught, ruse, momentum, transcendence e amplification.
     if not LocalPlayer.getSpecialSkill then
         function LocalPlayer:getSpecialSkill()
             return 0
