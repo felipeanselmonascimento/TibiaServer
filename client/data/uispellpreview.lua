@@ -32,11 +32,16 @@ end
 
 UISpellPreview = extends(UIWidget, 'UISpellPreview')
 
-local MAX_TILE = 32       -- 0x142bf1d64
-local GROUND_ID = 8284    -- padrao do construtor deles (+0xcdc)
-local TARGET_ID = 5787    -- padrao do construtor deles (+0xce0)
-local MISSILE_STEPS = 8
-local MISSILE_STEP_MS = 30
+local MAX_TILE = 32          -- 0x142bf1d64
+local GROUND_ID = 8284       -- padrao do construtor deles (+0xcdc)
+local TARGET_ID = 5787       -- padrao do construtor deles (+0xce0)
+
+-- Tempos do draw deles (0x1406cb5c0), todos medidos no binario:
+local EFFECT_PHASE_MS = 75   -- 0x4b: quadro do efeito troca a cada 75 ms e ele SOME no fim
+local MISSILE_RATE = 0.004   -- 0x142bf1930: progresso por ms => voo de 250 ms
+local OBJECT_MS = 3000       -- 0x453b8000: objeto criado no chao dura 3 s
+local PLAYER_SCALE = 2       -- o personagem e' desenhado em 2x o tile, centrado nele
+local MISSILE_STEP_MS = 10
 
 local function tileKey(x, y)
     return x .. ',' .. y
@@ -155,10 +160,22 @@ function UISpellPreview:rebuildGround()
 end
 
 -- reposiciona o que ja' esta' na tela quando o painel muda de tamanho
+-- O personagem nao ocupa um tile: sai em 2x o tile, deslocado -tile/2 nos dois eixos,
+-- ou seja centrado no proprio tile e transbordando para os vizinhos (0x1406cbaed).
+function UISpellPreview:placePlayer()
+    local size = self.tileSize * PLAYER_SCALE
+    local px, py = self:tilePos(0, 0)
+    local off = math.floor(self.tileSize / 2)
+
+    self.player:setSize({ width = size, height = size })
+    self.player:setCreatureSize(size)
+    self.player:setMarginLeft(px - off)
+    self.player:setMarginTop(py - off)
+end
+
 function UISpellPreview:refreshPlacement()
     if self.player then
-        self:placeAt(self.player, 0, 0)
-        self.player:setCreatureSize(self.tileSize)
+        self:placePlayer()
     end
 
     if self.targetMark then
@@ -186,6 +203,10 @@ function UISpellPreview:clearAll()
     self.missileEvents = {}
 
     for _, entry in ipairs(self.transient) do
+        if entry.event then
+            removeEvent(entry.event)
+        end
+
         if not entry.widget:isDestroyed() then
             entry.widget:destroy()
         end
@@ -194,6 +215,10 @@ function UISpellPreview:clearAll()
     self.transient = {}
 
     for key, entry in pairs(self.objects) do
+        if entry.event then
+            removeEvent(entry.event)
+        end
+
         if not entry.widget:isDestroyed() then
             entry.widget:destroy()
         end
@@ -239,8 +264,7 @@ function UISpellPreview:setPlayerOutfit(outfit)
     end
 
     self.player:setOutfit(outfit)
-    self.player:setCreatureSize(self.tileSize)
-    self:placeAt(self.player, 0, 0)
+    self:placePlayer()
 end
 
 function UISpellPreview:setPlayerDirection(dir)
@@ -267,13 +291,32 @@ function UISpellPreview:addTargetPosition(x, y)
     self:setTargetPosition(x, y)
 end
 
+-- No draw deles o efeito avanca um quadro a cada 75 ms e, ao passar do ultimo,
+-- marca `finished` e para de ser desenhado. Aqui o UIEffect toca sozinho, entao o
+-- que se reproduz e' o FIM: destruir o widget quando a animacao teria acabado.
+-- Sem isso o efeito ficava na tela repetindo para sempre — era o "animacao errada".
 function UISpellPreview:addEffect(x, y, effectId)
     local widget = self:newChild('UIEffect', x, y)
 
     widget:setVirtual(true)
     widget:setEffectId(effectId)
 
-    table.insert(self.transient, { widget = widget, x = x, y = y })
+    local entry = { widget = widget, x = x, y = y }
+
+    table.insert(self.transient, entry)
+
+    local phases = 1
+    local thingType = g_things.getThingType(effectId, ThingCategoryEffect)
+
+    if thingType then
+        phases = math.max(1, thingType:getAnimationPhases())
+    end
+
+    entry.event = scheduleEvent(function()
+        if not widget:isDestroyed() then
+            widget:destroy()
+        end
+    end, phases * EFFECT_PHASE_MS)
 end
 
 function UISpellPreview:addMissile(missileId, fromX, fromY, toX, toY)
@@ -289,12 +332,14 @@ function UISpellPreview:addMissile(missileId, fromX, fromY, toX, toY)
 
     table.insert(self.transient, entry)
 
-    -- o UIMissile e' um quadro so'; o deslocamento por evento e' o que da' o voo
+    -- Voo linear com progresso = decorrido * 0.004 (250 ms de ponta a ponta), e o
+    -- missil SOME ao chegar — os dois numeros sao do draw deles.
     local startX, startY = self:tilePos(fromX, fromY)
     local endX, endY = self:tilePos(toX, toY)
+    local steps = math.ceil(1 / (MISSILE_RATE * MISSILE_STEP_MS))
 
-    for step = 1, MISSILE_STEPS do
-        local t = step / MISSILE_STEPS
+    for step = 1, steps do
+        local t = math.min(1, step / steps)
 
         table.insert(self.missileEvents, scheduleEvent(function()
             if widget:isDestroyed() then
@@ -304,8 +349,9 @@ function UISpellPreview:addMissile(missileId, fromX, fromY, toX, toY)
             widget:setMarginLeft(math.floor(startX + (endX - startX) * t))
             widget:setMarginTop(math.floor(startY + (endY - startY) * t))
 
-            if step == MISSILE_STEPS then
+            if t >= 1 then
                 entry.moving = false
+                widget:destroy()
             end
         end, step * MISSILE_STEP_MS))
     end
@@ -325,7 +371,20 @@ function UISpellPreview:addObject(x, y, itemId)
     widget:setItemId(itemId)
     widget:setShowCount(false)
 
-    self.objects[key] = { widget = widget, x = x, y = y, itemId = itemId }
+    local entry = { widget = widget, x = x, y = y, itemId = itemId }
+
+    self.objects[key] = entry
+
+    -- objeto criado no chao vive 3 s no draw deles (+0x28 = 3000.0) e some
+    entry.event = scheduleEvent(function()
+        if self.objects[key] == entry then
+            self.objects[key] = nil
+        end
+
+        if not widget:isDestroyed() then
+            widget:destroy()
+        end
+    end, OBJECT_MS)
 end
 
 function UISpellPreview:removeObject(x, y)
@@ -334,6 +393,10 @@ function UISpellPreview:removeObject(x, y)
 
     if not entry then
         return
+    end
+
+    if entry.event then
+        removeEvent(entry.event)
     end
 
     if not entry.widget:isDestroyed() then
@@ -348,6 +411,10 @@ function UISpellPreview:clearEffects()
         local entry = self.transient[i]
 
         if not entry.moving then
+            if entry.event then
+                removeEvent(entry.event)
+            end
+
             if not entry.widget:isDestroyed() then
                 entry.widget:destroy()
             end
