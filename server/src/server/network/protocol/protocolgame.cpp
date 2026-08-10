@@ -9918,8 +9918,14 @@ void ProtocolGame::AddPlayerSkills(NetworkMessage &msg) {
 	// Imbuements
 	msg.addDouble(player->getSkillLevel(SKILL_LIFE_LEECH_AMOUNT) / 10000.); // Life Leech
 	msg.addDouble(player->getSkillLevel(SKILL_MANA_LEECH_AMOUNT) / 10000.); // Mana Leech
-	msg.addDouble(player->getSkillLevel(SKILL_CRITICAL_HIT_CHANCE) / 10000.); // Crit Chance
-	msg.addDouble(player->getSkillLevel(SKILL_CRITICAL_HIT_DAMAGE) / 10000.); // Crit Extra Damage
+	// O critico base (5% / +10%, BaseCritical em player.hpp) vale para todo personagem,
+	// sem equipamento nenhum: e' o que Combat::applyCritical soma em baseChance/baseBonus,
+	// e o que addCyclopediaCriticalSkill mostra na Cyclopedia. Sem somar aqui, a janela de
+	// Skills recebia so' o bonus de equipamento -- zero num personagem pelado -- e escondia
+	// a linha "Critical Hit" de um personagem que estava critando.
+	const auto &baseCritical = player->getBaseCritical();
+	msg.addDouble(player->getSkillLevel(SKILL_CRITICAL_HIT_CHANCE) / 10000. + baseCritical.chance); // Crit Chance
+	msg.addDouble(player->getSkillLevel(SKILL_CRITICAL_HIT_DAMAGE) / 10000. + baseCritical.damage); // Crit Extra Damage
 	msg.addDouble(getForgeSkillStat(CONST_SLOT_LEFT)); // Onslaught
 
 	msg.add<uint16_t>(player->getDefense(true));
