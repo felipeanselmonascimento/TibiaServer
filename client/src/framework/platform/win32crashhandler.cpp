@@ -129,7 +129,11 @@ void Stacktrace(LPEXCEPTION_POINTERS e, std::stringstream& ss)
             ss << fmt::format("    {}: {} [0x%016lX]\n", count, modname, sf.AddrPC.Offset);
         ++count;
     }
-    GlobalFree(pSym);
+    // sem GlobalFree(pSym): symBuffer e' um array na PILHA, nunca veio do heap.
+    // Liberar isso e' o "double free"/BlockNotBusy que o ntdll trata como
+    // corrupcao de heap e mata o processo em 0xC0000374 -- dentro do proprio
+    // handler, na ultima linha antes de gravar o relatorio. Resultado: toda
+    // excecao do client virava "heap corruption" sem stack e sem crash report.
 }
 
 LONG CALLBACK ExceptionHandler(const LPEXCEPTION_POINTERS e)
