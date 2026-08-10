@@ -24,9 +24,17 @@ services:
       retries: 10
 
   server:
-    # Pinado por digest (build validada em producao em 2026-08-04). Atualizar
-    # e um ato consciente: trocar o digest aqui, testar local, subir pro VPS.
-    image: "${CANARY_IMAGE:-ghcr.io/opentibiabr/canary@sha256:577eb17d31cfb547c1d049a3bcc16fc1542a99360d13fed9f9afd3d0942ac2ea}"
+    # Imagem PROPRIA, compilada deste fork (docker/Dockerfile.elysera) — desde
+    # 2026-08-10 o C++ do server diverge do upstream (ex.: critico base no 0xA1)
+    # e a imagem oficial do opentibiabr rodava o binario deles, ignorando tudo.
+    # Rebuild apos mudar C++: docker compose build server (o runtime e' identico
+    # ao oficial: mesmo entrypoint/start.sh, mesmos caminhos e envs).
+    # A imagem antiga pinada (validada em producao 2026-08-04) segue disponivel
+    # via CANARY_IMAGE=ghcr.io/opentibiabr/canary@sha256:577eb17d31cfb547c1d049a3bcc16fc1542a99360d13fed9f9afd3d0942ac2ea
+    image: "${CANARY_IMAGE:-elysera/canary:latest}"
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.elysera
     restart: unless-stopped
     environment:
       CANARY_DB_HOST: "${CANARY_DB_HOST:-db}"
