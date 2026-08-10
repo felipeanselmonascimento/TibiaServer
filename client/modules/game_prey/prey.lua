@@ -100,20 +100,52 @@ function timeleftTranslation(arg_4_0)
 	return var_4_0 .. ":" .. var_4_1
 end
 
+-- O pacote de prey deles nao e o oficial: manda os campos de bonus tambem no estado
+-- de SELECAO, junta selection/selection-change num evento so e chama de "lockType" o
+-- que o oficial chama de "option" (0 nenhum / 1 reroll automatico / 2 travado), na
+-- posicao onde o nosso C++ manda "wildcards". Traducao abaixo -- sem ela o
+-- onPreySelection recebia nextFreeReroll onde espera a lista de nomes e estourava
+-- em ipairs(numero) toda vez que a janela de prey chegava.
+--
+--   nosso onPreySelection(slot, nomes, outfits, nextFreeReroll, wildcards)
+--   deles  onPreySelection(slot, bonusType, bonusValue, bonusGrade, nomes, outfits,
+--                          nextFreeReroll, lockType)
+
+function onPreySelectionPacket(slot, names, outfits, nextFreeReroll)
+	onPreySelection(slot, 0, 0, 0, names, outfits, nextFreeReroll, 0)
+end
+
+function onPreySelectionChangePacket(slot, names, outfits, bonusType, bonusValue, bonusGrade, nextFreeReroll)
+	onPreySelection(slot, bonusType, bonusValue, bonusGrade, names, outfits, nextFreeReroll, 0)
+end
+
+function onPreyActivePacket(slot, name, outfit, bonusType, bonusValue, bonusGrade, timeLeft, nextFreeReroll, _, option)
+	onPreyActive(slot, name, outfit, bonusType, bonusValue, bonusGrade, timeLeft, nextFreeReroll, option or 0)
+end
+
+function onPreyWildcardPacket(slot, raceList, nextFreeReroll)
+	onPreyWildcard(slot, raceList, nextFreeReroll, 0, 0, 0)
+end
+
+-- Os eventos com nome igual ao do nosso C++ entram pelo adaptador; o
+-- onPreyFreeRolls/onPreyWildcard deles nao existem aqui (o oficial nao manda) e
+-- ficaram de fora.
+local preyEvents = {
+	onGameStart = check,
+	onGameEnd = onGameEnd,
+	onResourceBalance = onResourceBalance,
+	onPreyTimeLeft = onPreyTimeLeft,
+	onPreyPrice = onPreyPrice,
+	onPreyLocked = onPreyLocked,
+	onPreyInactive = onPreyInactive,
+	onPreyActive = onPreyActivePacket,
+	onPreySelection = onPreySelectionPacket,
+	onPreySelectionChangeMonster = onPreySelectionChangePacket,
+	onPreyWildcardSelection = onPreyWildcardPacket
+}
+
 function init()
-	connect(g_game, {
-		onGameStart = check,
-		onGameEnd = onGameEnd,
-		onResourceBalance = onResourceBalance,
-		onPreyFreeRolls = onPreyFreeRolls,
-		onPreyTimeLeft = onPreyTimeLeft,
-		onPreyPrice = onPreyPrice,
-		onPreyLocked = onPreyLocked,
-		onPreyWildcard = onPreyWildcard,
-		onPreyInactive = onPreyInactive,
-		onPreyActive = onPreyActive,
-		onPreySelection = onPreySelection
-	})
+	connect(g_game, preyEvents)
 
 	preyWindow = g_ui.displayUI("prey")
 
@@ -236,19 +268,7 @@ function onSpecialHover(arg_7_0, arg_7_1, arg_7_2)
 end
 
 function terminate()
-	disconnect(g_game, {
-		onGameStart = check,
-		onGameEnd = hide,
-		onResourceBalance = onResourceBalance,
-		onPreyFreeRolls = onPreyFreeRolls,
-		onPreyTimeLeft = onPreyTimeLeft,
-		onPreyPrice = onPreyPrice,
-		onPreyLocked = onPreyLocked,
-		onPreyWildcard = onPreyWildcard,
-		onPreyInactive = onPreyInactive,
-		onPreyActive = onPreyActive,
-		onPreySelection = onPreySelection
-	})
+	disconnect(g_game, preyEvents)
 
 	if preyButton then
 		preyButton:destroy()

@@ -140,7 +140,14 @@ function RealMap.setRegion(arg_5_0)
 	end
 end
 
+-- O huntfinder inicializa no onGameStart e passa a posicao do jogador, que nesse
+-- instante ainda nao existe: o C++ empurra nil para posicao invalida e o cast para
+-- Position estoura -- levando junto todo modulo conectado depois dele.
 function RealMap.setCameraPosition(arg_7_0, arg_7_1)
+	if not arg_7_1 then
+		return
+	end
+
 	arg_7_0:setCameraPosition(arg_7_1)
 end
 
@@ -149,6 +156,10 @@ function RealMap.getCameraPosition(arg_8_0)
 end
 
 function RealMap.setCrossPosition(arg_9_0, arg_9_1)
+	if not arg_9_1 then
+		return
+	end
+
 	arg_9_0:setCrossPosition(arg_9_1)
 end
 

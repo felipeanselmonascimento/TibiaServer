@@ -154,15 +154,7 @@ if g_game and not g_game.doThing then
         return ''
     end
 
-    local worldId = 0
-
-    function g_game.getWorldId()
-        return worldId
-    end
-
-    function g_game.setWorldId(id)
-        worldId = id or 0
-    end
+    -- getWorldId/setWorldId saiu daqui: agora sao bind de verdade no C++ (Game::m_worldId)
 
     function g_game.setStringVersion()
     end
@@ -197,6 +189,57 @@ if g_game and not g_game.doThing then
 
     function g_game.getTransferableTibiaCoins()
         return 0
+    end
+
+    -- Experiencia por hora: no engine deles e' C++, e o auto-stub abaixo devolveria
+    -- nil -- que estoura no `xpHour > 10000000` do HuntingAnalyser e, por tabela,
+    -- derruba a fila inteira do onGameStart. A conta aqui e a definicao mesma:
+    -- experiencia ganha desde o inicio da sessao dividida pelas horas corridas.
+    -- Nao da para separar "raw" (sem bonus) sem dado do servidor, entao os dois
+    -- devolvem o mesmo valor.
+    local xpSession = { since = nil, experience = 0 }
+
+    local function experiencePerHour()
+        local player = g_game.getLocalPlayer()
+
+        if not player then
+            return 0
+        end
+
+        local experience = player:getExperience() or 0
+        local now = g_clock.millis()
+
+        -- primeira medida da sessao, ou personagem trocado (experiencia menor)
+        if not xpSession.since or experience < xpSession.experience then
+            xpSession.since = now
+            xpSession.experience = experience
+
+            return 0
+        end
+
+        local hours = (now - xpSession.since) / 3600000
+
+        if hours <= 0 then
+            return 0
+        end
+
+        return math.floor((experience - xpSession.experience) / hours)
+    end
+
+    function g_game.getHuntingHourExperience()
+        return experiencePerHour()
+    end
+
+    function g_game.getHuntingHourRawExperience()
+        return experiencePerHour()
+    end
+
+    function g_game.getAnalyserHourExperience()
+        return experiencePerHour()
+    end
+
+    function g_game.getAnalyserHourRawExperience()
+        return experiencePerHour()
     end
 
     -- todo o resto: no-op logado uma vez
@@ -288,6 +331,31 @@ end
 
 if not g_exitlag then
     g_exitlag = {}
+end
+
+-- ===== g_realMinimap / g_minimap =====
+--
+-- g_realMinimap e' o mapa-mundi por imagem deles (regioes recortadas do mapa real,
+-- usado pelo game_huntfinder e pela aba de casas do cyclopedia). Subsistema inteiro
+-- de C++, aqui nao existe: fica a tabela vazia com auto-stub, e getRegions() TEM que
+-- devolver tabela -- e' iterado com pairs() no RealMap.setRegion, e o nil do
+-- auto-stub estourava logo no onGameStart do huntfinder.
+--
+-- g_minimap existe (mehah) mas sem os metodos deles (clearPrestigeOpponent do
+-- pvp_queue, setHDMode...); auto-stub cobre o que faltar.
+
+if not g_realMinimap then
+    g_realMinimap = {}
+
+    function g_realMinimap.getRegions()
+        return {}
+    end
+
+    autoStubSingleton(g_realMinimap, 'g_realMinimap')
+end
+
+if g_minimap then
+    autoStubSingleton(g_minimap, 'g_minimap')
 end
 
 -- ===== versao suportada =====
@@ -446,6 +514,35 @@ if Tile and not Tile.getTopLookThingEx then
     end
 end
 
+-- ===== ThingType: offsets por tipo (game_offset / game_offsets) =====
+--
+-- Os modulos de offset leem um json e reposicionam desenho, texto animado, moldura
+-- de alvo e afins POR tipo de coisa. O unico que muda pixel de verdade e o
+-- setDrawOffset -- esse virou bind C++ (ThingType::setDisplacement, o mesmo campo
+-- que o .dat traz). O resto e' HUD proprio do engine deles e ainda nao existe aqui;
+-- sem os stubs o applyAllOffsets estoura no onGameStart e cala a fila de conectados.
+
+if ThingType and not ThingType.setAnimatedTextOffset then
+    local noop = {
+        'setAnimatedTextOffset', 'setDrawInformationOffset', 'setTargetFrameOffset',
+        'setCustomTargetFrame', 'setCircleTargetFrame', 'setTargetFrameScale',
+        'setServerCollisionSquare', 'setCanBeMarked', 'setDrawFading'
+    }
+
+    for _, name in ipairs(noop) do
+        if not ThingType[name] then
+            ThingType[name] = function() end
+        end
+    end
+
+    -- tipado: o offsets.lua soma no retorno
+    if not ThingType.getDrawInformationOffset then
+        function ThingType:getDrawInformationOffset()
+            return topoint('0 0')
+        end
+    end
+end
+
 -- ===== Creature/LocalPlayer: getters que o server nosso nao alimenta =====
 --
 -- Loyalty (bonus de skill), grupo (1 = jogador comum; gating de staff nos
@@ -498,6 +595,29 @@ if LocalPlayer then
     if not LocalPlayer.getBlessingStatus then
         function LocalPlayer:getBlessingStatus()
             return 0
+        end
+    end
+
+    -- Precos do cyclopedia: o C++ deles guarda a lista de mercado e os precos
+    -- custom no proprio jogador (o tooltip de item consulta de la). Aqui nada le
+    -- de volta em Lua, entao guardar no objeto ja mantem a API honesta -- o que
+    -- nao pode e' faltar: o loadJson do cyclopedia roda no onGameStart e o erro
+    -- calava a fila inteira dos conectados depois dele.
+    if not LocalPlayer.setCyclopediaMarketList then
+        function LocalPlayer:setCyclopediaMarketList(list)
+            self.cyclopediaMarketList = list
+        end
+
+        function LocalPlayer:getCyclopediaMarketList()
+            return self.cyclopediaMarketList or {}
+        end
+
+        function LocalPlayer:setCyclopediaCustomPrice(prices)
+            self.cyclopediaCustomPrice = prices
+        end
+
+        function LocalPlayer:getCyclopediaCustomPrice()
+            return self.cyclopediaCustomPrice or {}
         end
     end
 

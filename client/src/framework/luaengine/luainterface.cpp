@@ -496,28 +496,47 @@ int LuaInterface::signalCall(const int numArgs, const int numRets)
         }
         // can also calls table of functions
         else if (isTable(funcIndex)) {
-            // loop through table values
+            // Coleta as funcoes ANTES de chamar qualquer uma. Chamando de dentro do
+            // next(), UM handler que estourasse abortava a lista inteira e calava
+            // todos os conectados depois dele -- em onGameStart sao 53, e o erro de
+            // um modulo deixava metade dos outros sem inicializar, sem sintoma alem
+            // da linha do handler que quebrou (foi assim que a barra de experiencia
+            // do topbar nascia invisivel). Agora cada um erra por conta propria.
+            std::vector<int> funcRefs;
             pushNil();
-            bool done = false;
             while (next(funcIndex - 1)) {
-                if (isFunction()) {
-                    // repush arguments
-                    for (int i = 0; i < numArgs; ++i)
-                        pushValue(-numArgs - 2);
-
-                    rets = safeCall(numArgs);
-                    if (rets == 1) {
-                        done = popBoolean();
-                        if (done) {
-                            pop();
-                            break;
-                        }
-                    } else if (rets != 0)
-                        throw LuaException("function call didn't return the expected number of results", 0);
-                } else {
-                    throw LuaException("attempt to call a non function", 0);
+                if (!isFunction()) {
+                    g_logger.error("Protected lua call failed: attempt to call a non function");
+                    pop();
+                    continue;
                 }
+
+                funcRefs.emplace_back(ref()); // ref() popa o valor e deixa a chave no topo
             }
+
+            bool done = false;
+            for (const int funcRef : funcRefs) {
+                if (!done) {
+                    getRef(funcRef);
+
+                    // repush arguments (o indice fixo caminha pelos argumentos)
+                    for (int i = 0; i < numArgs; ++i)
+                        pushValue(-numArgs - 1);
+
+                    try {
+                        rets = safeCall(numArgs);
+                        if (rets == 1)
+                            done = popBoolean();
+                        else if (rets != 0)
+                            pop(rets);
+                    } catch (const stdext::exception& e) {
+                        g_logger.error("Protected lua call failed: {}", e.what());
+                    }
+                }
+
+                unref(funcRef);
+            }
+
             pop(numArgs + 1); // pops the table of function and arguments
 
             if (numRets == 1 || numRets == -1) {

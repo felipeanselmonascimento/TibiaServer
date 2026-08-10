@@ -18,6 +18,34 @@ end
 
 if not UIRealMinimap then
     UIRealMinimap = extends(UIMinimap, 'UIRealMinimap')
+
+    -- A superficie inteira do widget deles: regioes recortadas do mapa real,
+    -- cruz de posicao, separador de andar, eventos de mouse por area. Nada disso
+    -- existe aqui (nem a arte das regioes), entao ficam no-op ate o
+    -- g_realMinimap virar subsistema de verdade. O que NAO pode e' faltar: o
+    -- game_huntfinder monta esse mapa no onGameStart, e o erro calava todo
+    -- modulo conectado depois dele na fila do sinal.
+    local noop = {
+        'addCustomMouseEvent', 'resetCustomMouseEvent', 'hideCross',
+        'setCrossPosition', 'setLevelSeparator', 'setSelectedCity',
+        'setCurrentView', 'setDrawRegions', 'setDrawWaypoints',
+        'clearRoutePath', 'addWidget', 'removeWidget'
+    }
+
+    for _, name in ipairs(noop) do
+        if not UIRealMinimap[name] then
+            UIRealMinimap[name] = function() end
+        end
+    end
+
+    -- tipados: o chamador usa o retorno
+    function UIRealMinimap:hasClickedRegion()
+        return false
+    end
+
+    function UIRealMinimap:getAreaNameById()
+        return ''
+    end
 end
 
 -- ===== table.remove_if (compat REVERSA) =====

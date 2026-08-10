@@ -735,6 +735,7 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<ThingType>("getWidth", &ThingType::getWidth);
     g_lua.bindClassMemberFunction<ThingType>("getHeight", &ThingType::getHeight);
     g_lua.bindClassMemberFunction<ThingType>("getDisplacement", &ThingType::getDisplacement);
+    g_lua.bindClassMemberFunction<ThingType>("setDrawOffset", &ThingType::setDisplacement);
     g_lua.bindClassMemberFunction<ThingType>("getDisplacementX", &ThingType::getDisplacementX);
     g_lua.bindClassMemberFunction<ThingType>("getDisplacementY", &ThingType::getDisplacementY);
     g_lua.bindClassMemberFunction<ThingType>("getRealSize", &ThingType::getRealSize);

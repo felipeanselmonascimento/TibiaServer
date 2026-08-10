@@ -92,6 +92,11 @@ public:
 
     int getDisplacementX() { return getDisplacement().x; }
     int getDisplacementY() { return getDisplacement().y; }
+
+    // deslocamento de desenho por tipo, aplicado pelo game_offset(s) a partir do
+    // json de offsets deles: e' o mesmo m_displacement que o .dat traz, so que
+    // sobrescrito em runtime (thingtype.cpp:801 usa direto no rect de destino)
+    void setDisplacement(const Point& displacement) { m_displacement = displacement; }
     int getElevation() { return m_elevation; }
 
     uint16_t getGroundSpeed() { return m_groundSpeed; }
