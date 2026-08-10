@@ -59,6 +59,13 @@
 		end
 	end
 
+	-- COMPAT: no client deles as fontes do mundo (nome de criatura, texto estatico,
+	-- dano animado, contador de item) sao resolvidas em C++; aqui elas so' saem do
+	-- limbo quando o g_gameConfig relê /data/setup DEPOIS do importFont acima. Sem
+	-- esta linha os ponteiros ficam nulos e nada disso desenha — nome de personagem
+	-- e de NPC simplesmente somem do mapa, sem erro nenhum no log.
+	g_gameConfig.loadFonts()
+
 	g_mouse.loadCursors("/data/cursors/cursors")
 
 	if var_1_2:len() > 0 and g_resources.directoryExists("/layouts/" .. var_1_2 .. "/cursors/cursors") then
