@@ -1060,12 +1060,11 @@
 		end
 	},
 	displayMana = {
-		value = true,
-		apply = function(arg_82_0)
-			m_interface.getMapPanel():setDrawManaBar(arg_82_0)
-
-			return true
-		end
+		-- chave orfa: nao tem checkbox em options/hud.otui (o "Show Mana" de la' e' o
+		-- showOwnMana). Ficou gravada como false em config.otml antigo e apagava a
+		-- barra de mana sem jeito de religar pela UI — o setDrawManaBar mudou para o
+		-- showOwnMana e aqui nao se aplica mais nada.
+		value = true
 	},
 	ctrlCheckBox = {
 		value = true,
@@ -1206,6 +1205,11 @@
 
 			var_91_0:setDrawOwnManaBar(arg_91_0)
 			var_91_0:setDrawOwnManaShieldBar(arg_91_0)
+			-- no engine deles setDrawManaBar e' das OUTRAS criaturas e o proprio
+			-- personagem tem os setDrawOwn* (que aqui sao no-op). No nosso a barra de
+			-- mana do mapa so' existe para o local player (creature.cpp: isLocalPlayer),
+			-- entao e' este checkbox que tem de acionar ela.
+			var_91_0:setDrawManaBar(arg_91_0)
 
 			return true
 		end
