@@ -269,9 +269,25 @@ function offline()
 	minimapWidget:clearWaypoints()
 	minimapWidget:clearRoutePath()
 	minimapWidget:save()
+
+	-- o :save() do widget guarda so os marcadores; a planta baixa (com o que o
+	-- jogador revelou nesta sessao por cima do pacote) e o .otmm
+	g_minimap.saveOtmm(MINIMAP_PACK_FILE)
 end
 
 function loadMap(arg_12_0)
+	-- No engine deles o minimapa e uma pasta de blocos que o C++ carrega sozinho.
+	-- Aqui e um arquivo unico e ninguem carregava: o pacote ficava no disco (com o
+	-- botao escondido, porque o arquivo existe) e o Map View abria preto, so com o
+	-- que o jogador revelasse andando na sessao.
+	if g_resources.fileExists(MINIMAP_PACK_FILE) then
+		g_minimap.clean()
+
+		if not g_minimap.loadOtmm(MINIMAP_PACK_FILE) then
+			g_logger.error("Failed to load minimap data from " .. MINIMAP_PACK_FILE)
+		end
+	end
+
 	minimapWidget:load()
 	m_interface.addToPanels(minimapWindow)
 
