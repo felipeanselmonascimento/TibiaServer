@@ -1,35 +1,38 @@
+# O port referenciava duas folhas que nao vieram no acervo do RubinOT
+# (/data/images/ui/bars, com 3 faixas de 90x11, e /data/images/ui/health_mana,
+# com os dois icones empilhados) — e o prefixo /data ainda por cima esta errado
+# aqui, a raiz do resource ja E o data/. As pecas equivalentes do cliente
+# oficial ja estao no repo, separadas, entao cada widget aponta direto para a
+# sua (94x11 em vez de 90x11: e o tamanho nativo da arte).
 HealthInfoShadowWidget < UIWidget
-  size: 90 11
-  image-source: /data/images/ui/bars
-  image-clip: 0 0 90 11
+  size: 94 11
+  image-source: /images/healthmana/hitpoints_manapoints_bar_border
   margin-left: 6
 
 HealthInfoProgressBar < ProgressBar
-  size: 90 11
+  size: 94 11
   anchors.left: prev.left
   anchors.verticalCenter: prev.verticalCenter
-  image-source: /data/images/ui/bars
+  image-border: 0
   background: alpha
   &usingImage: true
 
 CipHealthBar < HealthInfoProgressBar
   id: healthBar
-  image-clip: 0 11 90 11
+  image-source: /images/healthmana/hitpoints_bar_filled
 
 CipManaBar < HealthInfoProgressBar
   id: manaBar
-  image-clip: 0 22 90 11
+  image-source: /images/healthmana/mana_bar_filled
   image-auto-resize: false
 
 HealthInfoIcon < UIWidget
-  image-source: /data/images/ui/health_mana
-  image-clip: 0 0 12 11
+  image-source: /images/healthmana/hitpoints_symbol
   image-size: 12 11
   size: 12 11
 
 ManaInfoIcon < UIWidget
-  image-source: /data/images/ui/health_mana
-  image-clip: 0 11 12 11
+  image-source: /images/healthmana/mana_symbol
   image-size: 12 11
   size: 12 11
 

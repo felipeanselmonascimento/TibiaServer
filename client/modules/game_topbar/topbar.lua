@@ -757,14 +757,14 @@ function menu(arg_20_0)
 	}
 
 	if not var_0_10 then
-		var_0_10 = top
+		var_0_10 = "top"
 	end
 
 	local var_20_2 = var_20_1[var_0_10]
 
 	if not var_20_2 then
 		var_20_2 = var_20_1.top
-		var_0_10 = top
+		var_0_10 = "top"
 	end
 
 	local var_20_3 = {}
