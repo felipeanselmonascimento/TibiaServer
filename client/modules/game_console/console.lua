@@ -698,8 +698,12 @@ function onGameEnd()
 	ConsoleTextEdit:setText("")
 end
 
+-- name, level, mode, text, channelId, pos, statement, groupId, reply, worldId, global
+-- Nosso protocolo (Canary) só manda até statement: groupId/reply/worldId/global são extensões
+-- do RubinOT (chat global entre mundos), então entram com padrão aqui — sem isso o Chat.onTalk
+-- compara nil com número e engole a mensagem inteira, inclusive o balão sobre o personagem.
 function onTalk(arg_63_0, arg_63_1, arg_63_2, arg_63_3, arg_63_4, arg_63_5, arg_63_6, arg_63_7, arg_63_8, arg_63_9, arg_63_10)
-	g_chat:onTalk(arg_63_0, arg_63_1, arg_63_2, arg_63_3, arg_63_4, arg_63_5, arg_63_6, arg_63_7, arg_63_8, arg_63_9, arg_63_10)
+	g_chat:onTalk(arg_63_0, arg_63_1, arg_63_2, arg_63_3, arg_63_4, arg_63_5, arg_63_6 or 0, arg_63_7 or GroupTypes.GroupPlayer, arg_63_8 or false, arg_63_9 or g_game.getWorldId(), arg_63_10 or false)
 end
 
 function onTextMessage(arg_64_0, arg_64_1)

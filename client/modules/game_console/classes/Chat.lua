@@ -758,8 +758,8 @@ function Chat.onTextMessage(arg_61_0, arg_61_1, arg_61_2)
 	end
 
 	if arg_61_1 == MessageModes.PrivateFrom or arg_61_1 == MessageModes.GamemasterPrivateFrom then
-		var_61_3:setGlobal(isglobal)
-		var_61_3:setWorldId(worldId)
+		var_61_3:setGlobal(false)
+		var_61_3:setWorldId(g_game.getWorldId())
 	end
 
 	arg_61_0:addMessage(var_61_3, var_61_4, "", 0, var_61_2, arg_61_2, 0)
@@ -778,8 +778,8 @@ function Chat.onTextMessage(arg_61_0, arg_61_1, arg_61_2)
 		end
 
 		if arg_61_1 == MessageModes.PrivateFrom or arg_61_1 == MessageModes.GamemasterPrivateFrom then
-			var_61_5:setGlobal(isglobal)
-			var_61_5:setWorldId(worldId)
+			var_61_5:setGlobal(false)
+			var_61_5:setWorldId(g_game.getWorldId())
 		end
 
 		arg_61_0:addMessage(var_61_5, var_61_6, "", 0, arg_61_1, arg_61_2, 0)

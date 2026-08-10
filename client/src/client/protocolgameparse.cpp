@@ -2913,7 +2913,7 @@ void ProtocolGame::parseTalk(const InputMessagePtr& msg)
 
     const auto& text = msg->getString();
 
-    g_game.processTalk(name, level, mode, text, channelId, pos);
+    g_game.processTalk(name, level, mode, text, channelId, pos, statement);
 }
 
 void ProtocolGame::parseChannelList(const InputMessagePtr& msg)

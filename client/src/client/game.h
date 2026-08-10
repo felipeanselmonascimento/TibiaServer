@@ -67,7 +67,7 @@ protected:
 
     // message related
     static void processTextMessage(Otc::MessageMode mode, std::string_view text);
-    static void processTalk(std::string_view name, uint16_t level, Otc::MessageMode mode, std::string_view text, uint16_t channelId, const Position& pos);
+    static void processTalk(std::string_view name, uint16_t level, Otc::MessageMode mode, std::string_view text, uint16_t channelId, const Position& pos, uint32_t statement);
 
     // container related
     void processOpenContainer(uint8_t containerId, const ItemPtr& containerItem, std::string_view name, uint8_t capacity, bool hasParent, const std::vector<ItemPtr>& items, bool isUnlocked, bool hasPages, uint16_t containerSize, uint16_t firstIndex);
@@ -374,6 +374,8 @@ public:
     ProtocolGamePtr getProtocolGame() { return m_protocolGame; }
     std::string getCharacterName() { return m_characterName; }
     std::string getWorldName() { return m_worldName; }
+    void setWorldId(const uint16_t worldId) { m_worldId = worldId; }
+    uint16_t getWorldId() { return m_worldId; }
     std::vector<uint8_t > getGMActions() { return m_gmActions; }
     bool isGM() { return !m_gmActions.empty(); }
 
@@ -527,6 +529,8 @@ private:
     uint32_t m_pingSent{ 0 };
     uint32_t m_pingReceived{ 0 };
     uint32_t m_seq{ 0 };
+
+    uint16_t m_worldId{ 0 };
 
     std::string m_characterName;
     std::string m_worldName;
