@@ -256,27 +256,11 @@ end
 
 dofile('/uispellpreview')
 
--- ===== UICreatureButtonList =====
+-- ===== UICreatureButtonList / UIRealCreatureButton =====
 --
--- Lista de botoes de criatura (party list) -- classe C++ deles. Painel simples
--- cobre a criacao; o partyClass.lua deles gerencia os filhos por conta propria.
-
-if not UICreatureButtonList then
-    UICreatureButtonList = extends(UIWidget, 'UICreatureButtonList')
-
-    -- metodos C++ da lista deles usados por battle/party list
-    function UICreatureButtonList:setFilter()
-    end
-
-    function UICreatureButtonList:setIsParty()
-    end
-
-    function UICreatureButtonList:setSortType()
-    end
-
-    function UICreatureButtonList:setSortOrder()
-    end
-end
+-- Classes C++ deles (a lista de criaturas e a linha de cada criatura). Deixaram de
+-- ser stub: implementadas em Lua em gamelib/ui/uicreaturebuttonlist.lua e
+-- gamelib/ui/uirealcreaturebutton.lua, que carregam junto com o resto do gamelib.
 
 -- ===== g_settings: acessores extras (tabela Lua criada pelo settings.lua deles) =====
 

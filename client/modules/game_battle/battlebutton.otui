@@ -1,8 +1,142 @@
 PartyButton < CreatureButton
   &isBattleButton: true
 
+// Medidas do UIRealCreatureButton do RubinOT, lidas do binario (rubinot_dx.exe):
+// sprite 20x20 no canto, texto/barras comecando em x=22 (20 + 2 de folga), barra
+// de vida ocupando as 5 ultimas linhas do sprite (15..19) e a de mana logo abaixo
+// (21..25), que so aparece quando o botao tem 26 px -- o caso da party list.
 BattleButton < UIRealCreatureButton
   height: 21
   width: 152
   margin-left: 4
   &isBattleButton: true
+
+  // creature-fit escala o sprite pra caixa como o draw deles (canvas 32/64,
+  // limitado a 1.0); sem ele o Creature::draw joga um framebuffer de 64 px aqui
+  // dentro e a criatura sai com metade do tamanho
+  UICreature
+    id: creature
+    size: 20 20
+    creature-fit: true
+    creature-center: true
+    anchors.left: parent.left
+    anchors.top: parent.top
+    phantom: true
+
+  // as duas molduras que o draw deles desenha em volta do sprite: a de fora no
+  // hover (branca, ou #ff8080 se for o alvo) e a de dentro com a cor do quadrado
+  // da criatura (vermelho de atacar / verde de seguir)
+  UIWidget
+    id: selectionBox
+    border-width: 1
+    visible: false
+    anchors.fill: creature
+    phantom: true
+
+  UIWidget
+    id: squareBox
+    border-width: 1
+    visible: false
+    anchors.fill: creature
+    margin: 1
+    phantom: true
+
+  Label
+    id: label
+    height: 12
+    text-align: left
+    text-auto-resize: false
+    font: $var-cip-font
+    color: $var-text-cip-color
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 22
+    margin-top: 1
+    phantom: true
+
+  UIWidget
+    id: skull
+    size: 0 11
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 2
+    phantom: true
+
+  UIWidget
+    id: shield
+    size: 0 11
+    anchors.right: prev.left
+    anchors.top: parent.top
+    margin-right: 2
+    margin-top: 2
+    phantom: true
+
+  UIWidget
+    id: emblem
+    size: 0 11
+    anchors.right: prev.left
+    anchors.top: parent.top
+    margin-right: 2
+    margin-top: 2
+    phantom: true
+
+  UIWidget
+    id: icon1
+    size: 0 11
+    anchors.right: prev.left
+    anchors.top: parent.top
+    margin-right: 2
+    margin-top: 2
+    phantom: true
+
+  UIWidget
+    id: icon2
+    size: 0 11
+    anchors.right: prev.left
+    anchors.top: parent.top
+    margin-right: 2
+    margin-top: 2
+    phantom: true
+
+  UIWidget
+    id: icon3
+    size: 0 11
+    anchors.right: prev.left
+    anchors.top: parent.top
+    margin-right: 2
+    margin-top: 2
+    phantom: true
+
+  UIWidget
+    id: icon4
+    size: 0 11
+    anchors.right: prev.left
+    anchors.top: parent.top
+    margin-right: 2
+    margin-top: 2
+    phantom: true
+
+  LifeProgressBar
+    id: lifeBar
+    margin: 0
+    height: 5
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 22
+    margin-top: 15
+    phantom: true
+
+  LifeProgressBar
+    id: manaBar
+    margin: 0
+    height: 5
+    background-color: #0000ff
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 22
+    margin-top: 21
+    phantom: true
+    visible: false
