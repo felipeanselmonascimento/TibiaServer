@@ -958,6 +958,14 @@ end
 -- ===== UIMinimap: waypoints/rota desenhada (recurso deles) =====
 
 if UIMinimap and not UIMinimap.clearWaypoints then
+    -- Marcador custom sob o cursor (o addWidget deles). Como o g_minimap.addWidget
+    -- aqui e no-op, nunca ha marcador nenhum -- mas o UIMinimap.onMouseMove chama
+    -- em TODO movimento do mouse sobre o minimapa, entao sem o stub o erro sai
+    -- dezenas de vezes por segundo enquanto o cursor passa por cima.
+    function UIMinimap:getWidgetInfoFromPoint()
+        return nil
+    end
+
     function UIMinimap:clearWaypoints()
     end
 
