@@ -10,16 +10,21 @@
 -- UIEffect (efeito de campo), UIMissile (projetil) e UIItem (objeto criado no chao).
 -- Nao precisa de C++.
 --
--- API esperada pelo tooltip.lua (assinaturas tiradas dos call sites de la'):
---   clearAll()
---   setGridBounds(x1, y1, x2, y2)        limites do grid, em tiles, ja' com folga de 1
---   setPlayerOutfit(outfit)              o personagem fica sempre no tile (0,0)
---   setPlayerDirection(dir)              Otc::Direction (0=N, 1=L, 2=S, 3=O)
---   setTargetPosition(x, y)              alvo da magia
---   addEffect(x, y, effectId)
---   addMissile(missileId, fromX, fromY, toX, toY)
---   addObject(x, y, itemId)
---   removeObject(x, y, itemId)
+-- A API e o comportamento saem do binario deles (rubinot_dx.exe): o bloco de registro
+-- em 0x1408ea380 da' a lista de metodos, o construtor em 0x1406c9e30 da' os padroes e o
+-- draw em 0x1406cb5c0 mostra o desenho. O que se copiou de la':
+--
+--   * tile = min(largura/colunas, altura/linhas), teto de 32 px e SEM piso — magia larga
+--     encolhe ate' caber (0x1406cb470, o `minss` com 32.0 em 0x142bf1d64);
+--   * chao desenhado em TODOS os tiles do grid (item 8284, `setGroundId`), que e' o laco
+--     linha x coluna do draw. Era o que mais faltava aqui: sem ele a cena flutua sobre a
+--     textura do painel;
+--   * o alvo e' um ITEM (5787, `setTargetId`), nao uma mira desenhada.
+--
+-- API completa registrada por eles: create, setGridBounds, setPlayerOutfit,
+-- setPlayerDirection, setGroundId, setTargetId, addEffect, addMissile, addObject,
+-- removeObject, addTargetPosition, setTargetPosition, clearEffects, clearMissiles,
+-- clearAll, getGroundId.
 
 if UISpellPreview and UISpellPreview.addEffect then
     return
@@ -27,8 +32,9 @@ end
 
 UISpellPreview = extends(UIWidget, 'UISpellPreview')
 
-local MIN_TILE = 10
-local MAX_TILE = 32
+local MAX_TILE = 32       -- 0x142bf1d64
+local GROUND_ID = 8284    -- padrao do construtor deles (+0xcdc)
+local TARGET_ID = 5787    -- padrao do construtor deles (+0xce0)
 local MISSILE_STEPS = 8
 local MISSILE_STEP_MS = 30
 
@@ -51,8 +57,11 @@ function UISpellPreview.create()
     local self = UISpellPreview.internalCreate()
 
     self:setPhantom(true)
-    self.minX, self.minY, self.maxX, self.maxY = -1, -1, 1, 1
-    self.tileSize = MIN_TILE
+    self.minX, self.minY, self.maxX, self.maxY = 0, 0, 0, 0
+    self.tileSize = MAX_TILE
+    self.groundId = GROUND_ID
+    self.targetId = TARGET_ID
+    self.ground = {}
     self.objects = {}
     self.transient = {}
     self.missileEvents = {}
@@ -71,9 +80,14 @@ function UISpellPreview:updateLayout()
         return
     end
 
+    -- sem piso: magia larga encolhe ate' caber, como no layout deles
     local tile = math.min(math.floor(size.width / cols), math.floor(size.height / rows))
 
-    self.tileSize = math.max(MIN_TILE, math.min(MAX_TILE, tile))
+    self.tileSize = math.min(MAX_TILE, tile)
+
+    if self.tileSize < 1 then
+        self.tileSize = 1
+    end
     -- centraliza o grid no painel; o resto sobra igual dos dois lados
     self.originX = math.floor((size.width - cols * self.tileSize) / 2)
     self.originY = math.floor((size.height - rows * self.tileSize) / 2)
@@ -106,7 +120,38 @@ end
 
 function UISpellPreview:onGeometryChange()
     self:updateLayout()
+    self:rebuildGround()
     self:refreshPlacement()
+end
+
+-- O chao e' um item repetido em TODOS os tiles do grid (o laco linha x coluna do draw
+-- deles). Fica embaixo de tudo, e o clearAll nao mexe nele — la' e' membro do widget,
+-- redesenhado todo frame, entao nao some entre uma animacao e outra.
+function UISpellPreview:rebuildGround()
+    for _, w in ipairs(self.ground) do
+        if not w:isDestroyed() then
+            w:destroy()
+        end
+    end
+
+    self.ground = {}
+
+    if not self.groundId or self.groundId == 0 or self.tileSize < 1 then
+        return
+    end
+
+    for y = self.minY, self.maxY do
+        for x = self.minX, self.maxX do
+            local w = self:newChild('UIItem', x, y)
+
+            w:setVirtual(true)
+            w:setShowCount(false)
+            w:setItemId(self.groundId)
+            w:lower()
+
+            table.insert(self.ground, w)
+        end
+    end
 end
 
 -- reposiciona o que ja' esta' na tela quando o painel muda de tamanho
@@ -169,7 +214,22 @@ function UISpellPreview:setGridBounds(x1, y1, x2, y2)
     self.maxY = math.max(y1, y2)
 
     self:updateLayout()
+    self:rebuildGround()
     self:refreshPlacement()
+end
+
+function UISpellPreview:setGroundId(id)
+    self.groundId = id
+    self:rebuildGround()
+    self:refreshPlacement()
+end
+
+function UISpellPreview:getGroundId()
+    return self.groundId
+end
+
+function UISpellPreview:setTargetId(id)
+    self.targetId = id
 end
 
 function UISpellPreview:setPlayerOutfit(outfit)
@@ -193,11 +253,18 @@ function UISpellPreview:setTargetPosition(x, y)
     self.targetX, self.targetY = x, y
 
     if not self.targetMark then
-        self.targetMark = self:newChild('UIWidget', x, y)
-        self.targetMark:setImageSource('/images/game/crosshair/default')
+        self.targetMark = self:newChild('UIItem', x, y)
+        self.targetMark:setVirtual(true)
+        self.targetMark:setShowCount(false)
+        self.targetMark:setItemId(self.targetId)
     end
 
     self:placeAt(self.targetMark, x, y)
+end
+
+-- eles tem os dois; o addTargetPosition acumula, mas o tooltip so' usa um alvo
+function UISpellPreview:addTargetPosition(x, y)
+    self:setTargetPosition(x, y)
 end
 
 function UISpellPreview:addEffect(x, y, effectId)
@@ -274,6 +341,40 @@ function UISpellPreview:removeObject(x, y)
     end
 
     self.objects[key] = nil
+end
+
+function UISpellPreview:clearEffects()
+    for i = #self.transient, 1, -1 do
+        local entry = self.transient[i]
+
+        if not entry.moving then
+            if not entry.widget:isDestroyed() then
+                entry.widget:destroy()
+            end
+
+            table.remove(self.transient, i)
+        end
+    end
+end
+
+function UISpellPreview:clearMissiles()
+    for _, id in ipairs(self.missileEvents) do
+        removeEvent(id)
+    end
+
+    self.missileEvents = {}
+
+    for i = #self.transient, 1, -1 do
+        local entry = self.transient[i]
+
+        if entry.moving then
+            if not entry.widget:isDestroyed() then
+                entry.widget:destroy()
+            end
+
+            table.remove(self.transient, i)
+        end
+    end
 end
 
 -- o tooltip antigo chamava setSpell(); manter para nao estourar em quem ainda usa
