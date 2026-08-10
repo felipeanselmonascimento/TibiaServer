@@ -366,7 +366,14 @@ end
 
 if UIWidget and not UIWidget.setRichText then
     function UIWidget:setRichText(text)
+        self._rubinotRichText = text
         self:setText(text or '')
+    end
+
+    -- par do setRichText: o tooltip deles usa como cache ("se ja tem colored
+    -- text, nao re-renderiza") — devolver o que o setRichText guardou
+    function UIWidget:getColoredText()
+        return self._rubinotRichText
     end
 
     function UIWidget:setShadow()
@@ -398,13 +405,453 @@ if UIWidget then
         'setDrawHUDStatus', 'setDrawHarmonyBar', 'setDrawHealthBarsOnTop',
         'setDrawNpcIcon', 'setDrawOtherHUD', 'setDrawOwnBars', 'setDrawOwnHUD',
         'setDrawOwnHealth', 'setDrawOwnName', 'setDrawPlayerBars',
-        'setDrawMarks', 'setHarmonyLeftDraw'
+        'setDrawMarks', 'setHarmonyLeftDraw', 'setDrawOwnManaBar',
+        'setDrawOwnManaShieldBar', 'setDrawWaypoints', 'setCinematicView',
+        'shakeScreen', 'updateIconEffectTexture'
     }
 
     for _, name in ipairs(mapPanelToggles) do
         if not UIWidget[name] then
             UIWidget[name] = function()
             end
+        end
+    end
+end
+
+-- ===== Selecao pixel-perfect do mapa (getPositionOffset / *Ex) =====
+--
+-- O engine deles devolve o offset em pixels DENTRO do tile sob o mouse e usa
+-- as variantes *Ex para escolher criatura/coisa por pixel. Sem o bind, cair
+-- para a selecao por tile inteiro: offset (0,0) e as variantes delegam nas
+-- versoes normais. E o que quebrava o clique (andar/olhar/atacar): o erro
+-- abortava o handler do mouse antes do g_game.walk.
+
+if UIWidget and not UIWidget.getPositionOffset then
+    function UIWidget:getPositionOffset()
+        return { x = 0, y = 0 }
+    end
+end
+
+if Tile and not Tile.getTopLookThingEx then
+    function Tile:getTopLookThingEx()
+        return self:getTopLookThing()
+    end
+
+    function Tile:getTopUseThingEx()
+        return self:getTopUseThing()
+    end
+
+    function Tile:getTopCreatureEx()
+        return self:getTopCreature()
+    end
+end
+
+-- ===== Creature/LocalPlayer: getters que o server nosso nao alimenta =====
+--
+-- Loyalty (bonus de skill), grupo (1 = jogador comum; gating de staff nos
+-- canais usa >= GameMaster), recursos (delega no getResourceBalance nativo),
+-- blessings e cor do nameplate (so visual deles).
+
+if Creature then
+    if not Creature.getGroupType then
+        function Creature:getGroupType()
+            return 1
+        end
+    end
+
+    if not Creature.setInformationColor then
+        function Creature:setInformationColor()
+        end
+    end
+
+    -- icones de condicao sobre a cabeca (HUD deles); so visual
+    if not Creature.addHUDCondition then
+        function Creature:addHUDCondition()
+        end
+
+        function Creature:removeHUDCondition()
+        end
+    end
+end
+
+if LocalPlayer then
+    if not LocalPlayer.getSkillLoyalty then
+        function LocalPlayer:getSkillLoyalty()
+            return 0
+        end
+
+        function LocalPlayer:getMagicLoyalty()
+            return 0
+        end
+    end
+
+    if not LocalPlayer.getResourceValue then
+        function LocalPlayer:getResourceValue(resType)
+            if self.getResourceBalance then
+                return self:getResourceBalance(resType) or 0
+            end
+
+            return 0
+        end
+    end
+
+    if not LocalPlayer.getBlessingStatus then
+        function LocalPlayer:getBlessingStatus()
+            return 0
+        end
+    end
+
+    -- game_walking: delay pos-teleporte (comparado com g_clock.millis(); 0 =
+    -- sem trava) — era o que quebrava o andar por teclado
+    if not LocalPlayer.getTeleportWalkDelay then
+        function LocalPlayer:getTeleportWalkDelay()
+            return 0
+        end
+    end
+
+    -- game_walking: posicao predita do prewalk deles; nil faz o walking.lua
+    -- cair no getPosition() (no nosso engine a posicao ja reflete o prewalk)
+    if not LocalPlayer.getPrewalkingPosition then
+        function LocalPlayer:getPrewalkingPosition()
+            return nil
+        end
+    end
+
+    -- game_walking: trava de prewalk (timestamp; 0 = nunca travado) e o
+    -- encerramento do server walk deles
+    if not LocalPlayer.getPreWalkLockedDelay then
+        function LocalPlayer:getPreWalkLockedDelay()
+            return 0
+        end
+
+        function LocalPlayer:setPreWalkLockedDelay()
+        end
+
+        function LocalPlayer:finishServerWalking()
+        end
+    end
+
+    -- taxas de exp / skill especial / loot pouch (so exibicao)
+    if not LocalPlayer.getBaseExpRate then
+        function LocalPlayer:getBaseExpRate()
+            return 100
+        end
+
+        function LocalPlayer:getExpBoostRate()
+            return 0
+        end
+
+        function LocalPlayer:getLowLevelRate()
+            return 0
+        end
+
+        function LocalPlayer:getStaminaRate()
+            return 100
+        end
+    end
+
+    if not LocalPlayer.getSpecialSkill then
+        function LocalPlayer:getSpecialSkill()
+            return 0
+        end
+    end
+
+    if not LocalPlayer.getLootPouchState then
+        function LocalPlayer:getLootPouchState()
+            return false
+        end
+    end
+
+    -- estado "serenity" (condicao deles) usado pelo topbar
+    if not LocalPlayer.isSerenity then
+        function LocalPlayer:isSerenity()
+            return false
+        end
+    end
+
+    -- menu de contexto: "esta com o market/stash aberto?" (gating de opcoes)
+    if not LocalPlayer.isInMarket then
+        function LocalPlayer:isInMarket()
+            return false
+        end
+
+        function LocalPlayer:isInStash()
+            return false
+        end
+    end
+
+    if not LocalPlayer.getMagicShield then
+        function LocalPlayer:getMagicShield()
+            return 0
+        end
+
+        function LocalPlayer:getMaxMagicShield()
+            return 0
+        end
+    end
+
+    -- actionbar: spell toggle ativa (utamo etc.); sem o estado, nunca ativa
+    if not LocalPlayer.isInstanceActive then
+        function LocalPlayer:isInstanceActive()
+            return false
+        end
+    end
+
+    -- topbar/skills/healthinfo/conditions: estados que o server nao manda
+    if not LocalPlayer.useMagicShield then
+        function LocalPlayer:useMagicShield()
+            return false
+        end
+    end
+
+    -- lista de boosts de magic level (skills fazem table.size nela)
+    if not LocalPlayer.getMagicBoosts then
+        function LocalPlayer:getMagicBoosts()
+            return {}
+        end
+    end
+
+    if not LocalPlayer.getTaints then
+        function LocalPlayer:getTaints()
+            return 0
+        end
+    end
+
+    if not LocalPlayer.getStatesList then
+        function LocalPlayer:getStatesList()
+            return {}
+        end
+    end
+end
+
+-- ===== Tile: criatura em colisao (empurrar/desviar) =====
+
+if Tile and not Tile.getCollisionCreatureId then
+    function Tile:getCollisionCreatureId()
+        return 0
+    end
+end
+
+-- game_walking: "tile bloqueia?" deles e' o inverso do nosso isWalkable
+-- (ignorando criaturas — a checagem de criatura e' separada no walking.lua)
+
+if Tile and not Tile.isBlocking then
+    function Tile:isBlocking()
+        return not self:isWalkable(true)
+    end
+end
+
+-- game_walking: velocidade do chao do tile (deles); delegar no ThingType do
+-- ground. ERA O RUBBER-BAND: o erro abortava a rotina de passo 3 linhas antes
+-- do g_game.walk — a predicao andava, o pacote nunca saia, o server puxava de
+-- volta. 150 e' a friccao media de chao quando nao da para resolver.
+
+if Tile and not Tile.getGroundSpeed then
+    function Tile:getGroundSpeed()
+        local ground = self:getGround()
+
+        if ground then
+            local thingType = g_things.getThingType(ground:getId(), ThingCategoryItem)
+
+            if thingType then
+                return thingType:getGroundSpeed()
+            end
+        end
+
+        return 150
+    end
+end
+
+if Creature and not Creature.isPassable then
+    function Creature:isPassable()
+        return false
+    end
+end
+
+-- ===== Thing: flags de corpo (loot por clique) =====
+--
+-- isCorpse e' flag de ThingType deles; sem ela, o clique degrada para o menu
+-- padrao (sem auto-abrir corpo). Portar a flag em C++ fica para depois.
+
+if Item and not Item.isCorpse then
+    function Item:isCorpse()
+        return false
+    end
+
+    function Item:isPlayerCorpse()
+        return false
+    end
+
+    function Item:inCorpse()
+        return false
+    end
+end
+
+if ThingType and not ThingType.isCorpse then
+    function ThingType:isCorpse()
+        return false
+    end
+
+    function ThingType:isPlayerCorpse()
+        return false
+    end
+end
+
+-- flags de item do engine deles (mercado, stash, pouch etc.) — neutras
+
+if Item and not Item.isInStash then
+    function Item:isInStash()
+        return false
+    end
+
+    function Item:isInMarket()
+        return false
+    end
+
+    function Item:isLootPouch()
+        return false
+    end
+
+    function Item:isStowable()
+        return false
+    end
+
+    function Item:isSerenity()
+        return false
+    end
+
+    function Item:isStatic()
+        return false
+    end
+
+    function Item:hasCharges()
+        return false
+    end
+
+    function Item:hasDoor()
+        return false
+    end
+
+    function Item:getPriceValue()
+        return 0
+    end
+
+    -- id de oferta da store (uiitem cai no getId quando 0)
+    function Item:getStoreId()
+        return 0
+    end
+
+    -- no engine deles isPodium existe no Item; aqui so no ThingType — delegar
+    function Item:isPodium()
+        local thingType = g_things.getThingType(self:getId(), ThingCategoryItem)
+
+        return thingType and thingType:isPodium() or false
+    end
+end
+
+if Tile and not Tile.getTopWrapableThing then
+    function Tile:getTopWrapableThing()
+        return nil
+    end
+
+    function Tile:getTopMultiUseThingEx()
+        return self:getTopMultiUseThing()
+    end
+end
+
+if UIWidget and not UIWidget.getMarkedColor then
+    function UIWidget:getMarkedColor()
+        return nil
+    end
+end
+
+-- console: mensagem colorida por trecho e' C++ deles; cai no addMessage puro
+
+if UIWidget and not UIWidget.addColoredMessage then
+    function UIWidget:addColoredMessage(text, ...)
+        if self.addMessage then
+            self:addMessage(text, ...)
+        end
+    end
+end
+
+-- ===== g_minimap.addWidget (marcadores custom no minimapa) =====
+
+if g_minimap and not g_minimap.addWidget then
+    function g_minimap.addWidget()
+    end
+
+    function g_minimap.removeWidget()
+    end
+end
+
+-- ===== Item/Container: quick loot e depot search =====
+
+if Item and not Item.getQuickLootFlags then
+    function Item:getQuickLootFlags()
+        return 0
+    end
+
+    function Item:getObtainFlags()
+        return 0
+    end
+end
+
+if Container and not Container.hasDepotSearch then
+    function Container:hasDepotSearch()
+        return false
+    end
+
+    -- item "cara" do container (icone da janela); cair no getContainerItem
+    function Container:getDefaultItem()
+        return self:getContainerItem()
+    end
+end
+
+-- ===== UIMinimap: waypoints/rota desenhada (recurso deles) =====
+
+if UIMinimap and not UIMinimap.clearWaypoints then
+    function UIMinimap:clearWaypoints()
+    end
+
+    function UIMinimap:addWaypoint()
+    end
+
+    function UIMinimap:makeWaypoints()
+    end
+
+    function UIMinimap:makeRouth()
+    end
+end
+
+-- ===== UIWidget: estado custom de estilo e ordenacao de filhos =====
+--
+-- setCustomState alimenta os $state estendidos do OTUI deles (so visual).
+-- orderChildrenByText reordena os filhos pelo texto (usado nas hotkeys).
+
+if UIWidget and not UIWidget.setCustomState then
+    function UIWidget:setCustomState()
+    end
+end
+
+if UIWidget and not UIWidget.orderChildrenByText then
+    function UIWidget:orderChildrenByText(childId)
+        local children = self:getChildren()
+        local ordered = {}
+
+        for _, child in ipairs(children) do
+            table.insert(ordered, child)
+        end
+
+        table.sort(ordered, function(a, b)
+            local ta = childId and a:getChildById(childId) and a:getChildById(childId):getText() or a:getText()
+            local tb = childId and b:getChildById(childId) and b:getChildById(childId):getText() or b:getText()
+
+            return (ta or '') < (tb or '')
+        end)
+
+        for index, child in ipairs(ordered) do
+            self:moveChildToIndex(child, index)
         end
     end
 end

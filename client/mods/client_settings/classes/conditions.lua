@@ -997,6 +997,11 @@ function ConditionsHUD.updateOrder(arg_36_0, arg_36_1)
 end
 
 function ConditionsHUD.notifierStatesChange(arg_37_0, arg_37_1, arg_37_2, arg_37_3, arg_37_4, arg_37_5)
+	-- onStatesChange do nosso engine emite 3 args (player, states, old); as
+	-- listas do engine deles chegam nil aqui — tratar como vazias
+	arg_37_4 = arg_37_4 or {}
+	arg_37_5 = arg_37_5 or {}
+
 	for iter_37_0, iter_37_1 in pairs(arg_37_5) do
 		local var_37_0 = ConditionsHUD:getSpecialConditionById(Icons[iter_37_1].id)
 

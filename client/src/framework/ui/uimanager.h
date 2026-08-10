@@ -73,8 +73,12 @@ public:
     UIWidgetPtr getPressedWidget() { return m_pressedWidget; }
     UIWidgetPtr getRootWidget() { return m_rootWidget; }
 
-    bool isMouseGrabbed() { return m_mouseReceiver != m_rootWidget; }
-    bool isKeyboardGrabbed() { return m_keyboardReceiver != m_rootWidget; }
+    // A trava de input (setInputLockWidget) tambem redireciona o receiver, mas
+    // nao e' "grab": o PopupMenu do RubinOT se tranca em si mesmo no create() e
+    // o display() checa isMouseGrabbed() — contar a trava aqui fazia o menu se
+    // destruir sozinho antes de aparecer.
+    bool isMouseGrabbed() { return m_mouseReceiver != m_rootWidget && m_mouseReceiver != m_inputLockWidget; }
+    bool isKeyboardGrabbed() { return m_keyboardReceiver != m_rootWidget && m_keyboardReceiver != m_inputLockWidget; }
 
     // Trava modal de input: enquanto houver widget, mouse e teclado so' chegam
     // nele -- e' o que impede o personagem de andar/atacar com uma janela aberta

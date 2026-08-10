@@ -24,13 +24,25 @@ end
 
 function GameOptions.loadSettings(arg_4_0)
 	for iter_4_0, iter_4_1 in pairs(arg_4_0.options) do
-		if type(iter_4_1.value) == "boolean" then
+		-- chave nunca salva: manter o default do dataset. No engine nosso,
+		-- getNumber/getBoolean de chave inexistente devolvem 0/false e isso
+		-- sobrescrevia TODOS os defaults no primeiro boot (classicControl 1->0
+		-- matava o mouse; displayNames true->false apagava os nomes).
+		if not g_settings.exists(iter_4_0) then
+			arg_4_0:setOption(iter_4_0, iter_4_1.value)
+		elseif type(iter_4_1.value) == "boolean" then
 			arg_4_0:setOption(iter_4_0, g_settings.getBoolean(iter_4_0))
 		elseif type(iter_4_1.value) == "number" then
 			arg_4_0:setOption(iter_4_0, g_settings.getNumber(iter_4_0))
 		elseif type(iter_4_1.value) == "string" then
 			arg_4_0:setOption(iter_4_0, g_settings.getString(iter_4_0))
 		end
+	end
+
+	-- migracao: configs gravados antes do guard acima tem classicControl 0
+	-- (valor invalido — o processMouseAction so aceita 1/2/3 e o mouse morre)
+	if arg_4_0.options.classicControl and arg_4_0:getOption("classicControl") == 0 then
+		arg_4_0:setOption("classicControl", 1)
 	end
 
 	g_logger.info("> All local options have been set.")

@@ -310,3 +310,31 @@ if not g_settings.mergeNode then
         g_settings.setNode(key, current)
     end
 end
+
+-- ===== UIStatsBar =====
+--
+-- Widget C++ deles usado pelos estilos da topbar (data/styles/30-statsbar.otui).
+-- Sem a classe, o loadUI('layouts/...') do game_topbar falha inteiro e a barra
+-- de vida/mana do topo some. Emular sobre o UIProgressBar do corelib cobre o
+-- contrato usado (setValue(value, min, max), setText, imagem). Este arquivo
+-- roda depois do corelib, entao UIProgressBar ja existe aqui.
+
+if not UIStatsBar and UIProgressBar then
+    UIStatsBar = extends(UIProgressBar, 'UIStatsBar')
+end
+
+-- ===== KeyboardPrimaryModifier (bit 16) =====
+--
+-- O engine mehah liga o bit 16 (Primary = Ctrl no Windows) junto com o Ctrl
+-- em getKeyboardModifiers. O engine do RubinOT nao tem esse bit, e os modulos
+-- deles comparam por IGUALDADE (== KeyboardCtrlModifier): com Ctrl vinha 17,
+-- nada casava e, por exemplo, Ctrl+clique nunca abria o menu de contexto.
+-- Mascarar aqui conserta todos os call sites de uma vez.
+
+do
+    local nativeGetModifiers = g_keyboard.getModifiers
+
+    function g_keyboard.getModifiers()
+        return bit32.band(nativeGetModifiers(), 15)
+    end
+end
