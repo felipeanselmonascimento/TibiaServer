@@ -32,20 +32,29 @@ CLIENT_TABLE = REPO / "client" / "modules" / "gamelib" / "spells.lua"
 SPELL_DIR = REPO / "server" / "data" / "scripts" / "spells"
 
 WORDS_RE = re.compile(r'spell:words\(\s*"([^"]+)"')
-ID_RE = re.compile(r'spell:id\(')
-REGISTER_RE = re.compile(r'^spell:register\(\)', re.M)
+ID_RE = re.compile(r'spell:id\((\d+)\)')
 NAME_RE = re.compile(r'spell:name\(\s*"([^"]+)"')
 
 
 def client_ids() -> dict[str, int]:
-    """words -> id, lido do bloco SpellInfo.Default do client."""
+    """words -> id, lido do SpellInfo do client, um BLOCO por vez.
+
+    Por blocos de proposito: varrer o arquivo procurando `words` e pegar o `id`
+    mais proximo casa entradas vizinhas se alguma nao tiver o campo, e o erro sai
+    silencioso — id errado, que e' pior do que id nenhum.
+    """
     text = CLIENT_TABLE.read_text(encoding="utf-8-sig")
     ids: dict[str, int] = {}
 
-    # cada entrada tem words e id no mesmo bloco; varrer em pares por proximidade
-    for m in re.finditer(r'words\s*=\s*"([^"]+)"(.{0,400}?)id\s*=\s*(\d+)', text, re.S):
-        words, _, sid = m.group(1), m.group(2), int(m.group(3))
-        ids.setdefault(words.strip().lower(), sid)
+    for block in re.split(r'\n\t\t\["', text)[1:]:
+        w = re.search(r'words\s*=\s*"([^"]+)"', block)
+        i = re.search(r'\bid\s*=\s*(\d+)', block)
+        if not w or not i:
+            continue
+
+        sid = int(i.group(1))
+        if sid > 0:
+            ids[w.group(1).strip().lower()] = sid
 
     return ids
 
@@ -62,11 +71,11 @@ def main() -> int:
     ids = client_ids()
     print(f"tabela do client: {len(ids)} magias com id\n")
 
-    fixed = missing = 0
+    added = corrected = missing = 0
     for path in sorted(SPELL_DIR.rglob("*.lua")):
         src = path.read_text(encoding="utf-8", errors="ignore")
 
-        if "spell:register()" not in src or ID_RE.search(src):
+        if "spell:register()" not in src:
             continue
 
         words_m = WORDS_RE.search(src)
@@ -76,26 +85,37 @@ def main() -> int:
         words = words_m.group(1).strip().lower()
         sid = ids.get(words)
         rel = path.relative_to(SPELL_DIR)
+        id_m = ID_RE.search(src)
 
         if not sid:
-            name_m = NAME_RE.search(src)
-            print(f"-- {rel}: sem id na tabela do client (words={words!r}, "
-                  f"name={name_m.group(1) if name_m else '?'})")
-            missing += 1
+            if not id_m:
+                name_m = NAME_RE.search(src)
+                print(f"-- {rel}: sem id na tabela do client (words={words!r}, "
+                      f"name={name_m.group(1) if name_m else '?'})")
+                missing += 1
             continue
 
-        # o id entra logo depois das palavras, que e' onde os outros scripts poem
-        new = src[:words_m.end()] + src[words_m.end():]
-        line_end = new.index("\n", words_m.start())
-        new = new[:line_end + 1] + f"spell:id({sid})\n" + new[line_end + 1:]
+        if id_m:
+            atual = int(id_m.group(1))
+            if atual == sid:
+                continue
 
-        print(f"OK {rel}: id {sid} ({words})")
-        fixed += 1
+            # id errado e' pior do que id nenhum: o client mostra o icone, o nome e a
+            # descricao de OUTRA magia (o Ice Burst e o Terra Burst estavam trocados)
+            print(f"!! {rel}: id {atual} -> {sid} ({words})")
+            new = src[:id_m.start()] + f"spell:id({sid})" + src[id_m.end():]
+            corrected += 1
+        else:
+            # o id entra logo depois das palavras, que e' onde os outros scripts poem
+            line_end = src.index("\n", words_m.start())
+            new = src[:line_end + 1] + f"spell:id({sid})\n" + src[line_end + 1:]
+            print(f"OK {rel}: id {sid} ({words})")
+            added += 1
 
         if args.write:
             path.write_text(new, encoding="utf-8")
 
-    print(f"\n{fixed} com id atribuido, {missing} sem correspondencia")
+    print(f"\n{added} id atribuido, {corrected} id corrigido, {missing} sem correspondencia")
     if not args.write:
         print("(simulacao — rodar com --write para gravar)")
     return 0
