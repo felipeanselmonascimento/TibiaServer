@@ -23,6 +23,7 @@
 #include "uicreature.h"
 
 #include "creature.h"
+#include "gameconfig.h"
 #include "framework/otml/otmlnode.h"
 
 void UICreature::drawSelf(const DrawPoolType drawPane)
@@ -38,8 +39,34 @@ void UICreature::drawSelf(const DrawPoolType drawPane)
         }
 
         m_creature->setMarked(m_imageColor);
-        m_creature->draw(getPaddingRect(), m_creatureSize, m_center);
+        m_creature->draw(m_fit ? getFitRect() : getPaddingRect(), m_creatureSize, m_center);
     }
+}
+
+/* Creature::draw sempre desenha um framebuffer de 2 tiles (64 px) dentro do rect
+ * pedido, entao a criatura sai com METADE do tamanho da caixa. Pedir o framebuffer
+ * num rect maior, centrado na caixa, poe o desenho no tamanho certo: com
+ * creature-center o conteudo (getExactSize) fica no meio dele.
+ *
+ * O cliente do RubinOT arredonda esse tamanho para 32 ou 64 px antes de dividir,
+ * o que joga quem passa de 32 (outfit com chapeu/arma sai da celula) para a metade
+ * do tamanho -- eles compensam com uma tabela de recorte por looktype que nao
+ * temos. Sem ela o arredondamento so faz uns bonecos ficarem grandes e outros
+ * pequenos, entao aqui cada um e escalado pelo proprio tamanho: todos cabem
+ * inteiros no quadradinho e ficam do mesmo tamanho. O teto de 1.0 e deles --
+ * caixa maior que o sprite nao amplia. */
+Rect UICreature::getFitRect()
+{
+    const auto& rect = getPaddingRect();
+    const int base = g_gameConfig.getSpriteSize();
+    const int drawn = std::max<int>(m_creature->getExactSize(), base);
+
+    const float scale = std::min<float>({ rect.width() / static_cast<float>(drawn),
+                                          rect.height() / static_cast<float>(drawn), 1.f });
+
+    const int side = static_cast<int>(base * 2 * scale);
+
+    return { rect.x() + (rect.width() - side) / 2, rect.y() + (rect.height() - side) / 2, side, side };
 }
 
 void UICreature::setCreature(const CreaturePtr& creature) {
@@ -84,6 +111,8 @@ void UICreature::onStyleApply(const std::string_view styleName, const OTMLNodePt
     for (const auto& node : styleNode->children()) {
         if (node->tag() == "creature-center") {
             m_center = node->value<bool>();
+        } else if (node->tag() == "creature-fit") {
+            m_fit = node->value<bool>();
         } else if (node->tag() == "creature-size") {
             setCreatureSize(node->value<int>());
         } else if (node->tag() == "outfit-id") {

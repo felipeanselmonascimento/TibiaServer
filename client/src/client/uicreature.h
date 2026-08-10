@@ -41,6 +41,10 @@ public:
     void setCenter(const bool v) { m_center = v; }
     bool isCentered() { return m_center; }
 
+    // escala o sprite para caber no rect (como o cliente do RubinOT faz na battle list)
+    void setFit(const bool v) { m_fit = v; }
+    bool isFit() { return m_fit; }
+
     void setShader(std::string_view name) override;
     bool hasShader() override;
 
@@ -51,6 +55,7 @@ public:
 protected:
     void onStyleApply(std::string_view styleName, const OTMLNodePtr& styleNode) override;
     Outfit getOutfit();
+    Rect getFitRect();
 
     std::string m_shaderName;
     CreaturePtr m_creature;
@@ -58,4 +63,5 @@ protected:
     Otc::Direction m_direction{ Otc::South };
     Outfit m_outfit;
     bool m_center{ true };
+    bool m_fit{ false };
 };
