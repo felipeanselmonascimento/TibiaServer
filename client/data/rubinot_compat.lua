@@ -925,22 +925,25 @@ if LocalPlayer then
 
     -- menu de contexto: "esta com o market/stash aberto?" (gating de opcoes como
     -- "Show in Market" no stash e "Stow" nos itens). No engine deles e' estado do
-    -- player; aqui a janela visivel e' o proxy fiel — o redirect/stow so funciona
-    -- com a sessao correspondente ativa mesmo. Os stubs `return false` antigos
-    -- escondiam essas opcoes para sempre.
+    -- player; aqui as janelas visiveis sao o proxy. O stash CONTA como "in
+    -- market": o browse de item do Canary entra no market sozinho
+    -- (player->sendMarketEnter no parseMarketBrowse), entao o "Show in Market"
+    -- do stash funciona sem a janela do market aberta — e o stash so abre no
+    -- depot (e fecha ao andar), o gate nao vaza para longe dele. Os stubs
+    -- `return false` antigos escondiam essas opcoes para sempre.
     if not LocalPlayer.isInMarket then
-        function LocalPlayer:isInMarket()
-            local market = modules.game_tibia_market
-            local window = market and market.marketWindow
+        local function isWindowVisible(module, windowField)
+            local window = module and module[windowField]
 
             return window and window:isVisible() or false
         end
 
         function LocalPlayer:isInStash()
-            local stash = modules.game_stash
-            local window = stash and stash.gameStashWindown
+            return isWindowVisible(modules.game_stash, "gameStashWindown")
+        end
 
-            return window and window:isVisible() or false
+        function LocalPlayer:isInMarket()
+            return isWindowVisible(modules.game_tibia_market, "marketWindow") or self:isInStash()
         end
     end
 
