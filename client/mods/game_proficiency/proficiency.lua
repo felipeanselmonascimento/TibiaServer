@@ -60,7 +60,10 @@ function init()
 		onGameStart = onGameStart,
 		onGameEnd = onGameEnd,
 		onWeaponProficiency = onWeaponProficiency,
-		onProficiencyNotification = onProficiencyNotification
+		-- o 0x5C (ganho de XP da arma) chega como onWeaponProficiencyExperience:
+		-- o nome onProficiencyNotification do client do RubinOT nunca e emitido
+		-- aqui, e por isso a porcentagem da top bar ficava parada em 0%
+		onWeaponProficiencyExperience = onProficiencyNotification
 	})
 	connect(g_things, {
 		onLoadDat = loadProficiencyJson
@@ -77,7 +80,10 @@ function terminate()
 		onGameStart = onGameStart,
 		onGameEnd = onGameEnd,
 		onWeaponProficiency = onWeaponProficiency,
-		onProficiencyNotification = onProficiencyNotification
+		-- o 0x5C (ganho de XP da arma) chega como onWeaponProficiencyExperience:
+		-- o nome onProficiencyNotification do client do RubinOT nunca e emitido
+		-- aqui, e por isso a porcentagem da top bar ficava parada em 0%
+		onWeaponProficiencyExperience = onProficiencyNotification
 	})
 	disconnect(g_things, {
 		onLoadDat = loadProficiencyJson
@@ -88,6 +94,14 @@ function onGameStart()
 	WeaponProficiency.allProficiencyRequested = false
 	WeaponProficiency.saveWeaponMissing = false
 	WeaponProficiency.firstItemRequested = nil
+
+	-- o g_things.onLoadDat so e emitido pelo loadDat legado: o caminho de
+	-- appearances (1281+, que e o nosso) nao emite nada, entao o cache de itens
+	-- nunca era montado no 15.25 e a janela abria com a lista vazia. Aqui o dat
+	-- ja esta carregado.
+	if table.empty(WeaponProficiency.itemList) then
+		loadProficiencyJson()
+	end
 end
 
 function onGameEnd()
@@ -147,26 +161,34 @@ function requestOpenWindow(arg_11_0)
 	local var_11_1
 	local var_11_2 = modules.game_inventory.getLeftSlotItem()
 
+	-- item cujo tipo de arma nao esta no UnknownCategories devolve categoria nil:
+	-- sem o fallback o onWeaponCategoryChange saia na primeira linha e a janela
+	-- abria com a lista vazia
 	if var_11_2 then
-		var_11_0 = WeaponCategoryToString[getUnknownMarketCategory(var_11_2)]
+		var_11_0 = WeaponCategoryToString[getUnknownMarketCategory(var_11_2)] or var_11_0
 		var_11_1 = var_11_2:getId()
 	end
 
 	if arg_11_0 then
-		var_11_0 = WeaponCategoryToString[getUnknownMarketCategory(arg_11_0)]
+		var_11_0 = WeaponCategoryToString[getUnknownMarketCategory(arg_11_0)] or var_11_0
 		var_11_1 = arg_11_0:getId()
 	end
 
 	if WeaponProficiency.firstItemRequested then
-		var_11_0 = WeaponCategoryToString[getUnknownMarketCategory(WeaponProficiency.firstItemRequested)]
+		var_11_0 = WeaponCategoryToString[getUnknownMarketCategory(WeaponProficiency.firstItemRequested)] or var_11_0
 		var_11_1 = WeaponProficiency.firstItemRequested:getId()
 		WeaponProficiency.firstItemRequested = nil
 	end
 
 	if not WeaponProficiency.allProficiencyRequested then
-		g_game.sendWeaponProficiencyAction(1)
+		-- o pedido 0x01 devolve um 0xC4 por arma JA treinada -- e nada quando o
+		-- personagem nao tem nenhuma. Como nao existe ack de "lista completa" no
+		-- nosso protocolo (o onInspection do client do RubinOT nunca e emitido
+		-- aqui), esperar por resposta deixava a janela sem abrir nunca: pede a
+		-- lista e abre na hora, que os 0xC4 preenchem os exp quando chegarem.
+		WeaponProficiency.allProficiencyRequested = true
 
-		WeaponProficiency.firstItemRequested = arg_11_0
+		g_game.sendWeaponProficiencyAction(1)
 	end
 
 	local var_11_3 = false
@@ -184,10 +206,8 @@ function requestOpenWindow(arg_11_0)
 	WeaponProficiency:onClearSearch(true)
 	WeaponProficiency:onWeaponCategoryChange(var_11_0, nil, var_11_1, var_11_3)
 
-	if WeaponProficiency.allProficiencyRequested then
-		g_client.setInputLockWidget(WeaponProficiency.window)
-		show()
-	end
+	g_client.setInputLockWidget(WeaponProficiency.window)
+	show()
 end
 
 function onInspection(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
@@ -211,18 +231,24 @@ function onInspection(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
 	var_12_0:setTooltip(var_12_1)
 end
 
-function onWeaponProficiency(arg_13_0, arg_13_1, arg_13_2, arg_13_3, arg_13_4)
+-- o 0xC4 daqui e (itemId, exp, perks, categoria): nao existe o "effective level"
+-- que o client do RubinOT recebia no meio. Guardar o 3o argumento em
+-- effectiveLevel punha uma TABELA onde o resto do modulo espera numero, e o
+-- "effectiveLevel > 0" do filtro estourava erro de Lua dentro de callback C++ --
+-- ou seja, derrubava o client ao trocar de categoria
+function onWeaponProficiency(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 	WeaponProficiency.cacheList[arg_13_0] = {
 		exp = arg_13_1,
-		perks = arg_13_3
+		perks = arg_13_2
 	}
-	WeaponProficiency.effectiveLevel = arg_13_2
 
-	sortWeaponProficiency(arg_13_4)
+	sortWeaponProficiency(arg_13_3)
 	WeaponProficiency:onUpdateSelectedProficiency(arg_13_0)
 end
 
-function onProficiencyNotification(arg_14_0, arg_14_1, arg_14_2, arg_14_3)
+-- (itemId, exp, temPerkNaoUsado) -- o client do RubinOT ainda recebia o proprio
+-- item como 4o argumento; aqui ele sai do g_things pelo id
+function onProficiencyNotification(arg_14_0, arg_14_1, arg_14_2)
 	local var_14_0 = WeaponProficiency.cacheList[arg_14_0]
 
 	if not var_14_0 then
@@ -234,8 +260,24 @@ function onProficiencyNotification(arg_14_0, arg_14_1, arg_14_2, arg_14_3)
 		var_14_0.exp = arg_14_1
 	end
 
-	sortWeaponProficiency(arg_14_3:getMarketData().category)
-	modules.game_topbar.onUpdateProficiencyData(WeaponProficiency.cacheList[arg_14_0], arg_14_2, arg_14_3)
+	local var_14_1 = g_things.getThingType(arg_14_0, ThingCategoryItem)
+
+	if not var_14_1 or var_14_1:getProficiencyId() == 0 then
+		return
+	end
+
+	local var_14_2 = var_14_1:getMarketData().category
+
+	if not WeaponProficiency.itemList[var_14_2] then
+		var_14_2 = getUnknownMarketCategory(var_14_1)
+	end
+
+	sortWeaponProficiency(var_14_2)
+	modules.game_topbar.onUpdateProficiencyData(WeaponProficiency.cacheList[arg_14_0], arg_14_2, var_14_1)
+	-- o 0xC4 (onWeaponProficiency) redesenha o painel de detalhe; o 0x5C so
+	-- mexia no cache, entao a janela aberta na propria arma ficava com o numero
+	-- velho enquanto a barra da top bar andava
+	WeaponProficiency:onUpdateSelectedProficiency(arg_14_0)
 end
 
 local function var_0_0()
@@ -352,6 +394,32 @@ local function var_0_5(arg_20_0, arg_20_1, arg_20_2, arg_20_3)
 	end
 end
 
+-- No 15.25 a restricao de vocacao e o nivel minimo vem nas flags de TOPO da
+-- appearance (thingType), nao no marketData: la dentro `restrictVocation` e uma
+-- mascara de bits montada so a partir do `restrict_to_profession` do bloco de
+-- mercado, que esta zerado em todas as 632 armas -- por isso os botoes Voc. e
+-- Level nao filtravam nada. `getRestrictVocation()` devolve a LISTA de profissoes
+-- (1=knight ... 5=monk), que e o formato que o codigo do RubinOT esperava.
+function isVocationBlocked(arg_0_0, arg_0_1)
+	local var_0_10 = arg_0_0 and arg_0_0.thingType and arg_0_0.thingType:getRestrictVocation()
+
+	if type(var_0_10) ~= "table" or #var_0_10 == 0 or not arg_0_1 or arg_0_1 <= 0 then
+		return false
+	end
+
+	return not table.contains(var_0_10, arg_0_1)
+end
+
+function getItemRequiredLevel(arg_0_2)
+	local var_0_11 = arg_0_2 and arg_0_2.thingType and arg_0_2.thingType:getMinimumLevel() or 0
+
+	if var_0_11 > 0 then
+		return var_0_11
+	end
+
+	return arg_0_2 and arg_0_2.marketData and arg_0_2.marketData.requiredLevel or 0
+end
+
 local function var_0_6(arg_21_0)
 	local var_21_0 = g_game.getLocalPlayer()
 
@@ -362,16 +430,12 @@ local function var_0_6(arg_21_0)
 	local var_21_1 = WeaponProficiency.effectiveLevel > 0 and WeaponProficiency.effectiveLevel or var_21_0:getLevel()
 	local var_21_2 = translateWheelVocation(var_21_0:getVocation())
 
-	if WeaponProficiency.filters.levelButton and var_21_1 < arg_21_0.marketData.requiredLevel then
+	if WeaponProficiency.filters.levelButton and var_21_1 < getItemRequiredLevel(arg_21_0) then
 		return false
 	end
 
-	if WeaponProficiency.filters.vocButton then
-		local var_21_3 = arg_21_0.marketData.restrictVocation
-
-		if #var_21_3 > 0 and not table.contains(var_21_3, var_21_2) then
-			return false
-		end
+	if WeaponProficiency.filters.vocButton and isVocationBlocked(arg_21_0, var_21_2) then
+		return false
 	end
 
 	if WeaponProficiency.filters.oneButton and arg_21_0.thingType:getClothSlot() ~= 6 then
@@ -480,7 +544,14 @@ function WeaponProficiency.createItemCache(arg_29_0)
 				var_29_3.category = getUnknownMarketCategory(iter_29_3)
 				var_29_3.showAs = iter_29_3:getId()
 			end
+		end
 
+		-- nem toda arma com proficiencia cai numa das seis categorias: a de
+		-- mercado pode ser outra e o tipo de arma pode nao estar no
+		-- UnknownCategories (WEAPON_NONE, municao...). Sem esta guarda o
+		-- table.insert recebia itemList[nil], e o erro de Lua, por vir de dentro
+		-- de um callback C++, derrubava o client inteiro.
+		if not table.empty(var_29_3) and arg_29_0.itemList[var_29_3.category] then
 			var_29_2:setId(var_29_3.showAs)
 
 			if string.empty(var_29_3.name) then
@@ -758,10 +829,9 @@ function WeaponProficiency.onItemListFocusChange(arg_35_0, arg_35_1)
 	arg_35_0.starProgressPanel:destroyChildren()
 
 	local var_35_4 = g_game.getLocalPlayer()
-	local var_35_5 = arg_35_1.marketData.restrictVocation
 	local var_35_6 = translateWheelVocation(var_35_4:getVocation())
 	local var_35_7 = WeaponProficiency.effectiveLevel > 0 and WeaponProficiency.effectiveLevel or var_35_4:getLevel()
-	local var_35_8 = #var_35_5 > 0 and not table.contains(var_35_5, var_35_6) or var_35_7 < arg_35_1.marketData.requiredLevel
+	local var_35_8 = isVocationBlocked(arg_35_1, var_35_6) or var_35_7 < getItemRequiredLevel(arg_35_1)
 
 	arg_35_0.vocationWarning:setVisible(var_35_8)
 
@@ -793,7 +863,9 @@ function WeaponProficiency.onItemListFocusChange(arg_35_0, arg_35_1)
 
 	for iter_35_0, iter_35_1 in ipairs(var_35_11.Levels) do
 		local var_35_12 = g_ui.createWidget("BonusSelectPanel", arg_35_0.perkPanel)
-		local var_35_13 = g_ui.createWidget("BonusDetailPanel", arg_35_0.bonusDetailPanel, "bonusDetail_" .. iter_35_0)
+		local var_35_13 = g_ui.createWidget("BonusDetailPanel", arg_35_0.bonusDetailPanel)
+
+		var_35_13:setId("bonusDetail_" .. iter_35_0)
 
 		g_ui.createWidget("StarWidget", arg_35_0.starProgressPanel):setId("starWidget" .. iter_35_0)
 		var_35_12:getChildById("bonusSelectProgress"):setPercent(0)

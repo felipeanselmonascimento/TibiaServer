@@ -284,11 +284,15 @@ function ProficiencyData.getCurrentLevelByExp(arg_16_0, arg_16_1, arg_16_2, arg_
 end
 
 function ProficiencyData.getWeaponProfessionType(arg_17_0, arg_17_1)
-	local var_17_0 = arg_17_1:getMarketData()
+	-- a restricao de vocacao mora nas flags de topo da appearance, nao no
+	-- marketData (cujo restrictVocation vem zerado em todas as armas)
+	local var_17_1 = arg_17_1:getRestrictVocation()
 
-	for iter_17_0, iter_17_1 in pairs(var_17_0.restrictVocation) do
-		if iter_17_1 == 1 then
-			return "knight"
+	if type(var_17_1) == "table" then
+		for iter_17_0, iter_17_1 in pairs(var_17_1) do
+			if iter_17_1 == 1 then
+				return "knight"
+			end
 		end
 	end
 

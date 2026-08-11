@@ -320,7 +320,7 @@ NewMainWindow
         !text: tr('Level')
         tooltip-delayed:
         tooltip: Restrict list to objects that match your level
-        @onClick: WeaponProficiency:toggleFilterOption(self)
+        @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       Button
         id: vocButton
@@ -331,7 +331,7 @@ NewMainWindow
         !text: tr('Voc.')
         tooltip-delayed:
         tooltip: Restrict list to objects that match your vocation
-        @onClick: WeaponProficiency:toggleFilterOption(self)
+        @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       Button
         id: oneButton
@@ -342,7 +342,7 @@ NewMainWindow
         !text: tr('1H')
         tooltip-delayed:
         tooltip: Restrict list to one-handed weapons
-        @onClick: WeaponProficiency:toggleFilterOption(self)
+        @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       Button
         id: twoButton
@@ -353,7 +353,7 @@ NewMainWindow
         !text: tr('2H')
         tooltip-delayed:
         tooltip: Restrict list to two-handed weapons
-        @onClick: WeaponProficiency:toggleFilterOption(self)
+        @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       ComboBox
         id: classFilter
@@ -428,7 +428,10 @@ NewMainWindow
 
         @onSetup: |
           for i = 0, 44 do
-            g_ui.createWidget("ItemBox", self, "widget_" .. i)
+            -- o g_ui.createWidget daqui so aceita (estilo, pai): o 3o argumento do
+            -- client do RubinOT (o id) era ignorado em silencio e a lista ficava
+            -- vazia, porque a montagem procura os filhos por "widget_<n>"
+            g_ui.createWidget("ItemBox", self):setId("widget_" .. i)
           end
 
       VerticalScrollBar
