@@ -2590,7 +2590,8 @@ void ProtocolGame::parsePlayerStats(const InputMessagePtr& msg) const
 
     const uint64_t experience = g_game.getFeature(Otc::GameDoubleExperience) ? msg->getU64() : msg->getU32();
     const uint16_t level = g_game.getFeature(Otc::GameLevelU16) ? msg->getU16() : msg->getU8();
-    const uint16_t levelPercent = g_game.getFeature(Otc::GameLevelPercentU16) ? msg->getU16() : static_cast<uint16_t>(msg->getU8());
+    // com GameLevelPercentU16 o server manda centesimos (0-10000); os modulos esperam 0-100
+    const uint16_t levelPercent = g_game.getFeature(Otc::GameLevelPercentU16) ? msg->getU16() / 100 : static_cast<uint16_t>(msg->getU8());
 
     if (g_game.getFeature(Otc::GameExperienceBonus)) {
         if (g_game.getClientVersion() <= 1096) {
@@ -2633,8 +2634,9 @@ void ProtocolGame::parsePlayerStats(const InputMessagePtr& msg) const
     const uint16_t training = g_game.getFeature(Otc::GameOfflineTrainingTime) ? msg->getU16() : 0;
 
     if (g_game.getClientVersion() >= 1097) {
-        m_localPlayer->setStoreExpBoostTime(msg->getU16()); // xp boost time (seconds)
-        msg->getU8(); // enables exp boost in the store
+        const uint16_t xpBoostTime = msg->getU16(); // xp boost time (seconds)
+        const bool canBuyXpBoost = msg->getU8() > 0; // enables exp boost in the store
+        m_localPlayer->setStoreExpBoostTime(xpBoostTime, canBuyXpBoost);
     }
 
     if (g_game.getClientVersion() >= 1281) {
@@ -2671,7 +2673,8 @@ void ProtocolGame::parsePlayerSkills(const InputMessagePtr& msg) const
         const uint16_t magicLevel = msg->getU16();
         const uint16_t baseMagicLevel = msg->getU16();
         msg->getU16(); // base + loyalty bonus(?)
-        const uint8_t percent = msg->getU16() / 100;
+        // centesimos (0-10000): os modulos portados do RubinOT dividem por 100 eles mesmos
+        const uint16_t percent = msg->getU16();
 
         m_localPlayer->setMagicLevel(magicLevel, percent);
         m_localPlayer->setBaseMagicLevel(baseMagicLevel);
@@ -2691,7 +2694,7 @@ void ProtocolGame::parsePlayerSkills(const InputMessagePtr& msg) const
 
         if (g_game.getClientVersion() >= 1281) {
             msg->getU16(); // base + loyalty bonus(?)
-            levelPercent = msg->getU16() / 100;
+            levelPercent = msg->getU16(); // centesimos (0-10000), modulos dividem por 100
         } else {
             levelPercent = msg->getU8();
         }

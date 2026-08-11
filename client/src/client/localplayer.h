@@ -71,7 +71,7 @@ public:
     void setCombatAbsorbValues(const std::map<uint8_t, double>& absorbValues);
     void setForgeBonuses(double momentum, double transcendence, double amplification);
     void setExperienceRate(Otc::ExperienceRate_t type, uint16_t value);
-    void setStoreExpBoostTime(uint16_t value);
+    void setStoreExpBoostTime(uint16_t value, bool canBuyXpBoost);
     void setHarmony(uint8_t harmony);
     void setSerene(bool serene);
 
@@ -95,6 +95,13 @@ public:
     uint16_t getRegenerationTime() { return m_regenerationTime; }
     uint16_t getOfflineTrainingTime() { return m_offlineTrainingTime; }
     uint16_t getStoreExpBoostTime() { return m_storeExpBoostTime; }
+
+    // Rates de XP no formato que os modulos portados do RubinOT esperam
+    // (onUpdateGainRate/onExpBoostChange usam estes getters)
+    uint16_t getBaseExpRate() { return m_experienceRates[Otc::EXP_BASE]; }
+    uint16_t getLowLevelRate() { return m_experienceRates[Otc::EXP_LOWLEVEL]; }
+    uint16_t getExpBoostRate() { return m_experienceRates[Otc::EXP_XPBOOST]; }
+    uint16_t getStaminaRate() { return m_experienceRates[Otc::EXP_STANINAMULTIPLIER]; }
 
     auto getStates() { return m_states; }
     uint32_t getMana() { return m_mana; }
@@ -254,6 +261,8 @@ private:
     uint16_t m_regenerationTime{ 0 };
     uint16_t m_offlineTrainingTime{ 0 };
     uint16_t m_storeExpBoostTime{ 0 };
+    bool m_canBuyXpBoost{ false };
+    bool m_expBoostStateKnown{ false };
 
     uint8_t m_attackElement{ 0 };
     uint8_t m_convertedElement{ 0 };

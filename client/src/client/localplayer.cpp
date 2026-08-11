@@ -379,7 +379,8 @@ void LocalPlayer::setLevel(const uint16_t level, const uint16_t levelPercent)
 
 uint16_t LocalPlayer::getLevelPercent()
 {
-    return g_game.getFeature(Otc::GameLevelPercentU16) ? m_levelPercent / 100 : m_levelPercent;
+    // ja normalizado (0-100) no parsePlayerStats, mesmo com GameLevelPercentU16
+    return m_levelPercent;
 }
 
 void LocalPlayer::setMana(const uint32_t mana, const uint32_t maxMana)
@@ -785,14 +786,22 @@ void LocalPlayer::setExperienceRate(Otc::ExperienceRate_t type, uint16_t value)
     m_experienceRates[type] = value;
 
     callLuaField("onExperienceRateChange", type, value);
+
+    // formato esperado pelos modulos portados do RubinOT (game_skills)
+    callLuaField("onUpdateGainRate", m_experienceRates[Otc::EXP_BASE], m_experienceRates[Otc::EXP_LOWLEVEL],
+                 m_experienceRates[Otc::EXP_XPBOOST], m_experienceRates[Otc::EXP_STANINAMULTIPLIER]);
 }
 
-void LocalPlayer::setStoreExpBoostTime(uint16_t value)
+void LocalPlayer::setStoreExpBoostTime(uint16_t value, bool canBuyXpBoost)
 {
-    if (m_storeExpBoostTime == value)
+    if (m_expBoostStateKnown && m_storeExpBoostTime == value && m_canBuyXpBoost == canBuyXpBoost)
         return;
 
+    m_expBoostStateKnown = true;
     m_storeExpBoostTime = value;
+    m_canBuyXpBoost = canBuyXpBoost;
+
+    callLuaField("onExpBoostChange", value, canBuyXpBoost);
 }
 
 void LocalPlayer::setHarmony(const uint8_t harmony)
