@@ -157,6 +157,26 @@ local function normalizeOutfit(arg_10_0)
 end
 
 -- A lista de auras chega como {id, nome}; o modulo espera {id, categoria, aura, nome}.
+-- Primeiro looktype nosso: os assets oficiais do 15.25 param em 1949, entao
+-- daqui pra cima e tudo outfit customizado instalado por tools/outfits/.
+local CUSTOM_FIRST_LOOKTYPE = 2000
+
+-- As abas Default/Custom/B.Pass filtram por uma categoria em cada entrada da
+-- lista (0, 1 e 2). No RubinOT ela vem no proprio pacote da janela de outfit; o
+-- nosso protocolo nao manda, entao sem isto tudo cai em Default e as outras
+-- duas abas ficam vazias. Deduzir pelo looktype da o mesmo resultado visivel
+-- sem mexer no protocolo (nem recompilar servidor); quando o servidor tiver o
+-- que dizer -- battle pass, por exemplo -- e melhor ele mandar a categoria.
+local function categorizeOutfits(arg_9_1)
+	for iter_9_0, iter_9_1 in ipairs(arg_9_1 or {}) do
+		if not iter_9_1[5] then
+			iter_9_1[5] = iter_9_1[1] >= CUSTOM_FIRST_LOOKTYPE and 1 or 0
+		end
+	end
+
+	return arg_9_1
+end
+
 local function normalizeAuras(arg_10_1)
 	local var_10_0 = {}
 
@@ -192,7 +212,7 @@ function create(previewPlayer, outfitList, mountCreature, mountList, familiarLis
 	loadSettings()
 
 	local arg_11_0 = normalizeOutfit(previewPlayer:getOutfit())
-	local arg_11_1 = outfitList
+	local arg_11_1 = categorizeOutfits(outfitList)
 	local arg_11_2 = mountList
 	local arg_11_3 = familiarList
 	local arg_11_5 = g_game.getLocalPlayer():isMounted()
