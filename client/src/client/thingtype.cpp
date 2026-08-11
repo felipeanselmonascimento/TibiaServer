@@ -1040,6 +1040,17 @@ uint32_t ThingType::getTextureIndex(const int l, const int x, const int y, const
         * m_numPatternX + x;
 }
 
+Rect ThingType::getContentRect(const int layer, const int xPattern, const int yPattern, const int zPattern, const int animationPhase)
+{
+    if (m_null || !getTexture(animationPhase))
+        return {};
+
+    const int frameIndex = getTextureIndex(layer, xPattern, yPattern, zPattern);
+    const auto& pos = m_textureData[animationPhase].pos;
+    const auto& p = pos[std::min<int>(frameIndex, pos.size() - 1)];
+    return { Point(p.offsets.x, p.offsets.y), p.rects.size() };
+}
+
 int ThingType::getExactSize(const int layer, const int xPattern, const int yPattern, const int zPattern, const int animationPhase)
 {
     if (m_null)

@@ -94,6 +94,10 @@ OutfitSelectionButton < UIButton
     margin-bottom: 13
     idle-animate: true
     force-center: true
+    // escala pelo conteudo: para criatura oficial (canvas <= 64) degenera no
+    // comportamento antigo (escala trava em 1); para canvas grande (Frozen
+    // Vulpes, 128) amplia ate encher a caixa como os demais
+    creature-fit: true
 
   UIWidget
     id: elementIcon

@@ -1,0 +1,13 @@
+Module
+  name: game_mount_trails
+  description: Pegadas deixadas pelas montarias customizadas
+  author: TibiaServer
+  sandboxed: true
+  // sem autoload o mod nao carrega sozinho (module.cpp: o padrao e false);
+  // 1001 e a faixa que os mods do RubinOT ja usam, dentro da ultima passada
+  // de autoLoadModules do init.lua
+  autoload: true
+  autoload-priority: 1001
+  scripts: [ mount_trails ]
+  @onLoad: init()
+  @onUnload: terminate()

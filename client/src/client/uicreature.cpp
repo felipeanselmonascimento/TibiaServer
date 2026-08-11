@@ -43,10 +43,11 @@ void UICreature::drawSelf(const DrawPoolType drawPane)
     }
 }
 
-/* Creature::draw sempre desenha um framebuffer de 2 tiles (64 px) dentro do rect
- * pedido, entao a criatura sai com METADE do tamanho da caixa. Pedir o framebuffer
- * num rect maior, centrado na caixa, poe o desenho no tamanho certo: com
- * creature-center o conteudo (getExactSize) fica no meio dele.
+/* Creature::draw desenha um framebuffer de getUIDrawTileCount() tiles (2 para
+ * criatura oficial; mais para canvas grande, ex. Frozen Vulpes 4x4) dentro do
+ * rect pedido, entao a criatura sai ENCOLHIDA em relacao a caixa. Pedir o
+ * framebuffer num rect maior, centrado na caixa, poe o desenho no tamanho certo:
+ * com creature-center o conteudo (getExactSize) fica no meio dele.
  *
  * O cliente do RubinOT arredonda esse tamanho para 32 ou 64 px antes de dividir,
  * o que joga quem passa de 32 (outfit com chapeu/arma sai da celula) para a metade
@@ -59,12 +60,15 @@ Rect UICreature::getFitRect()
 {
     const auto& rect = getPaddingRect();
     const int base = g_gameConfig.getSpriteSize();
-    const int drawn = std::max<int>(m_creature->getExactSize(), base);
+    const auto& content = m_creature->getUIContentRect();
+    const int drawn = std::max<int>(content.isValid()
+                                    ? std::max<int>(content.width(), content.height())
+                                    : m_creature->getExactSize(), base);
 
     const float scale = std::min<float>({ rect.width() / static_cast<float>(drawn),
                                           rect.height() / static_cast<float>(drawn), 1.f });
 
-    const int side = static_cast<int>(base * 2 * scale);
+    const int side = static_cast<int>(base * m_creature->getUIDrawTileCount() * scale);
 
     return { rect.x() + (rect.width() - side) / 2, rect.y() + (rect.height() - side) / 2, side, side };
 }

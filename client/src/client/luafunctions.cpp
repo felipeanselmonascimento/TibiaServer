@@ -736,6 +736,8 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<ThingType>("getHeight", &ThingType::getHeight);
     g_lua.bindClassMemberFunction<ThingType>("getDisplacement", &ThingType::getDisplacement);
     g_lua.bindClassMemberFunction<ThingType>("setDrawOffset", &ThingType::setDisplacement);
+    g_lua.bindClassMemberFunction<ThingType>("getMountOffset", &ThingType::getMountOffset);
+    g_lua.bindClassMemberFunction<ThingType>("setMountOffset", &ThingType::setMountOffset);
     g_lua.bindClassMemberFunction<ThingType>("getDisplacementX", &ThingType::getDisplacementX);
     g_lua.bindClassMemberFunction<ThingType>("getDisplacementY", &ThingType::getDisplacementY);
     g_lua.bindClassMemberFunction<ThingType>("getRealSize", &ThingType::getRealSize);
@@ -1196,6 +1198,8 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UICreature>("getDirection", &UICreature::getDirection);
     g_lua.bindClassMemberFunction<UICreature>("setDirection", &UICreature::setDirection);
     g_lua.bindClassMemberFunction<UICreature>("setCenter", &UICreature::setCenter);
+    g_lua.bindClassMemberFunction<UICreature>("setFit", &UICreature::setFit);
+    g_lua.bindClassMemberFunction<UICreature>("isFit", &UICreature::isFit);
     g_lua.bindClassMemberFunction<UICreature>("isCentered", &UICreature::isCentered);
 
     g_lua.registerClass<UIMap, UIWidget>();

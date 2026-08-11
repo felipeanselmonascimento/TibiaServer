@@ -73,6 +73,12 @@ public:
     int getWidth() { return m_size.width(); }
     int getHeight() { return m_size.height(); }
     int getExactSize(int layer = 0, int xPattern = 0, int yPattern = 0, int zPattern = 0, int animationPhase = 0);
+    // bbox real do CONTEUDO do frame (pixels nao transparentes), relativa ao
+    // canvas -- vem do recorte que o atlas ja calcula (loadTexture). Rect
+    // invalido se a textura ainda nao carregou. Usada para centrar o preview
+    // de UI: a formula antiga assumia conteudo colado no canto inferior-direito
+    // do canvas, o que nao vale para canvas 128 (Frozen Vulpes)
+    Rect getContentRect(int layer = 0, int xPattern = 0, int yPattern = 0, int zPattern = 0, int animationPhase = 0);
     int getRealSize() { return m_realSize; }
     int getLayers() { return m_layers; }
     int getNumPatternX() { return m_numPatternX; }
@@ -97,6 +103,15 @@ public:
     // json de offsets deles: e' o mesmo m_displacement que o .dat traz, so que
     // sobrescrito em runtime (thingtype.cpp:801 usa direto no rect de destino)
     void setDisplacement(const Point& displacement) { m_displacement = displacement; }
+
+    // offset SO do desenho da montaria, quando este type e' usado como mount
+    // (creature.cpp, ramo hasMount). Positivo desce/empurra para a direita e o
+    // CAVALEIRO NAO acompanha -- diferente do displacement, que o engine aplica
+    // duas vezes na montaria e encadeia no dest do cavaleiro. Runtime-only
+    // (Lua, setMountOffset): existe para montaria custom cuja arte precisaria
+    // transbordar o canvas por baixo, caso da Frozen Vulpes (game_mount_trails)
+    const Point& getMountOffset() { return m_mountOffset; }
+    void setMountOffset(const Point& offset) { m_mountOffset = offset; }
     int getElevation() { return m_elevation; }
 
     uint16_t getGroundSpeed() { return m_groundSpeed; }
@@ -234,6 +249,7 @@ private:
 
     Size m_size;
     Point m_displacement;
+    Point m_mountOffset;
 
     Animator* m_animator{ nullptr };
     Animator* m_idleAnimator{ nullptr };

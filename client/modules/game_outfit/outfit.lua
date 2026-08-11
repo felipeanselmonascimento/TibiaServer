@@ -167,10 +167,13 @@ local CUSTOM_FIRST_LOOKTYPE = 2000
 -- duas abas ficam vazias. Deduzir pelo looktype da o mesmo resultado visivel
 -- sem mexer no protocolo (nem recompilar servidor); quando o servidor tiver o
 -- que dizer -- battle pass, por exemplo -- e melhor ele mandar a categoria.
-local function categorizeOutfits(arg_9_1)
+-- `campo` e onde a categoria mora em cada entrada: 5 na lista de outfit
+-- (id, nome, addons, modo, CATEGORIA) e 4 na de montaria (id, nome, modo,
+-- CATEGORIA), que nao tem addons.
+local function categorize(arg_9_1, arg_9_2)
 	for iter_9_0, iter_9_1 in ipairs(arg_9_1 or {}) do
-		if not iter_9_1[5] then
-			iter_9_1[5] = iter_9_1[1] >= CUSTOM_FIRST_LOOKTYPE and 1 or 0
+		if not iter_9_1[arg_9_2] then
+			iter_9_1[arg_9_2] = iter_9_1[1] >= CUSTOM_FIRST_LOOKTYPE and 1 or 0
 		end
 	end
 
@@ -212,8 +215,8 @@ function create(previewPlayer, outfitList, mountCreature, mountList, familiarLis
 	loadSettings()
 
 	local arg_11_0 = normalizeOutfit(previewPlayer:getOutfit())
-	local arg_11_1 = categorizeOutfits(outfitList)
-	local arg_11_2 = mountList
+	local arg_11_1 = categorize(outfitList, 5)
+	local arg_11_2 = categorize(mountList, 4)
 	local arg_11_3 = familiarList
 	local arg_11_5 = g_game.getLocalPlayer():isMounted()
 	local arg_11_6 = false
@@ -848,17 +851,17 @@ function showMounts(arg_26_0)
 
 			var_26_4:setId(iter_26_5[1])
 
-			local var_26_5 = g_things.getThingType(iter_26_5[1], ThingCategoryCreature)
-			local var_26_6 = true
-
-			if var_26_5 and var_26_5:getWidth() > 2 then
-				var_26_6 = false
-			end
-
+			-- o RubinOT desligava o center para criatura larga (>2) por causa do
+			-- renderizador deles; no nosso o center e' que poe o conteudo no meio
+			-- da caixa (Creature::draw), inclusive no canvas 128 da Frozen Vulpes.
+			-- setFit escala pelo conteudo: nas criaturas oficiais (canvas <= 64)
+			-- degenera no comportamento antigo (escala trava em 1); no canvas 128
+			-- amplia ate encher a caixa como as demais
 			var_26_4.outfit:setOutfit({
 				type = iter_26_5[1]
 			})
-			var_26_4.outfit:setForceCenter(var_26_6)
+			var_26_4.outfit:setForceCenter(true)
+			var_26_4.outfit:setFit(true)
 			var_26_4.name:setText(iter_26_5[2])
 
 			if var_26_4.name:isTextWrap() then

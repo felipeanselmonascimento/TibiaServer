@@ -145,13 +145,25 @@ void Creature::draw(const Rect& destRect, const uint8_t size, const bool center)
     const int nativeSize = g_gameConfig.isUseCropSizeForUIDraw()
         ? getExactSize(0, 0, 0)
         : std::max<int>(getRealSize(), getExactSize());
-    const int tileCount = 2;
-    const int fbSize = tileCount * baseSprite;
+
+    const int fbSize = getUIDrawTileCount() * baseSprite;
 
     g_drawPool.bindFrameBuffer(fbSize); {
-        Point p = center
-            ? Point((fbSize - nativeSize) / 2 + (nativeSize - baseSprite)) + getDisplacement()
-            : Point(fbSize - baseSprite) + getDisplacement();
+        Point p;
+        const auto& content = m_outfit.hasMount() ? Rect() : getUIContentRect();
+        if (center && content.isValid()) {
+            // centro do CONTEUDO real no centro do fb. ThingType::draw poe o
+            // conteudo em dest + offsets - displacement - (size-1)*sprite; a
+            // formula antiga assumia conteudo colado no canto inferior-direito
+            // do canvas, o que desloca/encolhe canvas 128 (Frozen Vulpes)
+            p = Point((fbSize - content.width()) / 2, (fbSize - content.height()) / 2)
+                - content.topLeft() + getDisplacement()
+                + (getThingType()->getSize().toPoint() - Point(1)) * g_gameConfig.getSpriteSize();
+        } else {
+            p = center
+                ? Point((fbSize - nativeSize) / 2 + (nativeSize - baseSprite)) + getDisplacement()
+                : Point(fbSize - baseSprite) + getDisplacement();
+        }
 
         internalDraw(p);
         if (isMarked())           internalDraw(p, getMarkedColor());
@@ -410,7 +422,8 @@ void Creature::internalDraw(Point dest, const Color& color)
                         m_mountShader->setUniformValue(ShaderManager::MOUNT_ID_UNIFORM, m_outfit.getMount());
                     }*/);
                 }
-                getMountThingType()->draw(dest, 0, m_numPatternX, 0, 0, getCurrentAnimationPhase(true), color);
+                // getMountOffset: desloca so a montaria (o cavaleiro fica); ver thingtype.h
+                getMountThingType()->draw(dest + getMountThingType()->getMountOffset() * g_drawPool.getScaleFactor(), 0, m_numPatternX, 0, 0, getCurrentAnimationPhase(true), color);
 
                 dest += getDisplacement() * g_drawPool.getScaleFactor();
             }
@@ -1241,6 +1254,33 @@ uint16_t Creature::getCurrentAnimationPhase(const bool mount)
     return isDisabledWalkAnimation() ? 0 : m_walkAnimationPhase;
 }
 
+// 2 tiles cobrem qualquer criatura oficial (canvas de ate 64 px), mas montaria
+// custom de 128 px (m_size 4x4, ex. Frozen Vulpes) nao cabe -- o framebuffer do
+// desenho de UI (Creature::draw(Rect) e UICreature::getFitRect) dimensiona pela
+// maior face do canvas
+int Creature::getUIDrawTileCount()
+{
+    int tileCount = 2;
+    if (m_outfit.isCreature()) {
+        const auto& type = getThingType();
+        tileCount = std::max<int>(tileCount, std::max<int>(type->getWidth(), type->getHeight()));
+        if (m_outfit.hasMount()) {
+            const auto& mountType = getMountThingType();
+            tileCount = std::max<int>(tileCount, std::max<int>(mountType->getWidth(), mountType->getHeight()));
+        }
+    }
+    return tileCount;
+}
+
+// bbox real (nao transparente) do frame da direcao atual, para o desenho de UI;
+// Rect invalido se a textura ainda nao carregou ou o outfit nao e' criatura
+Rect Creature::getUIContentRect()
+{
+    if (!m_outfit.isCreature())
+        return {};
+    return getThingType()->getContentRect(0, m_numPatternX, 0, 0, 0);
+}
+
 int Creature::getExactSize(int layer, int /*xPattern*/, int yPattern, int zPattern, int /*animationPhase*/)
 {
     if (m_exactSize > 0)
@@ -1267,6 +1307,12 @@ int Creature::getExactSize(int layer, int /*xPattern*/, int yPattern, int zPatte
     } else {
         exactSize = getThingType()->getExactSize();
     }
+
+    // textura ainda nao carregada (ThingType::getExactSize devolve 0): usar o
+    // fallback SEM cachear, senao o valor errado congela para sempre -- era o
+    // que deixava a Frozen Vulpes (canvas 128) cortada no preview da UI
+    if (exactSize == 0)
+        return g_gameConfig.getSpriteSize();
 
     return m_exactSize = std::max<uint8_t>(exactSize, g_gameConfig.getSpriteSize());
 }
