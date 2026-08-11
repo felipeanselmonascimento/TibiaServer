@@ -136,19 +136,36 @@ cmake --build --preset windows-release --target canary
 
 ## Outfits customizados (`tools/outfits/`)
 
-Instalados: **Draconic** (2608/2609), **Abyssal Archmage** (2516/2524) e
-**Special Hunter Energy** (2628/2629) — arte vinda do RubinOT. Detalhes e receita completa
-em `tools/outfits/README.md`; aqui fica só o mapa e as armadilhas.
+Instalados: **Draconic** (2608/2609), **Abyssal Archmage** (2516/2524),
+**Special Hunter Energy** (2628/2629) e **Assassin Fire** (2689/2690) — arte vinda do
+RubinOT. Detalhes e receita completa em `tools/outfits/README.md`; aqui fica só o mapa e
+as armadilhas.
+
+**Duas rotas para a arte, e a do `.exe` é a melhor:**
 
 ```powershell
-python tools/outfits/fetch_rubinot.py --list                  # os 81 outfits disponíveis
-python tools/outfits/fetch_rubinot.py "Nome Do Outfit"        # baixa os 768 PNG de origem
+# 1) do cliente deles instalado — EXATA (preferir esta)
+python tools/outfits/fetch_rubinot_exe.py "Assassin Fire"
+# 2) do renderizador do wiki — não precisa do cliente deles, mas passa por 128->64
+python tools/outfits/fetch_rubinot.py "Nome Do Outfit"
+
 # acrescentar {"name": "<slug>", "male": N, "female": M} em OUTFITS no add_outfit.py
+# (com a rota do .exe, +"art": {"male": "<slug>_male", "female": "<slug>_female"},
+#  que dá arte PRÓPRIA para cada sexo — sem isso os dois looktypes dividem os sprites)
 python tools/outfits/add_outfit.py                            # instala TODOS os da lista
 # entradas em server/data/XML/outfits.xml, depois publicar (os arquivos são
 # bind mounts do compose — basta reiniciar o server):
 docker restart otbr-server-1
 ```
+
+A rota do `.exe` sai **pixel a pixel igual** à do cliente deles (o Citizen extraído bate
+0/4096 com o nosso sprite oficial 15.25 — é o que a `calibrate()` confere a cada execução),
+enquanto o wiki entrega 128x128 para reduzir: no mesmo quadro deu 543 px opacos e **zero**
+semitransparente contra 684 px com **278** semitransparentes de halo da bicúbica. E de
+graça vêm os **addons já isolados**, a **pose montada** (z=1) sem o truque do `mount=1651`
+e o **número real de fases/durações**. Os custom moram no par DatSpr legado
+(`things/rubini/Rubinot.dat` + `Rubinot1..13.spr`), não no `appearances.dat` deles — que
+só tem os 1443 oficiais. Formato e armadilhas na docstring do `fetch_rubinot_exe.py`.
 
 Um outfit = **768 sprites** (2 profundidades × 3 addons × 4 direções × 16 quadros × 2 camadas),
 22 sheets CIP, dois looktypes. Por convenção o looktype é o **próprio id do RubinOT** (os

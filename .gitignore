@@ -4,5 +4,9 @@ launcher/src-tauri/target/
 # backups gerados pelo pipeline de outfits
 tools/outfits/backup/
 
+# assets do cliente do RubinOT decifrados pelo fetch_rubinot_exe.py (~200 MB)
+tools/outfits/.rubinot_cache/
+
 # cache do Python das ferramentas
 tools/__pycache__/
+tools/outfits/__pycache__/

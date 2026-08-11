@@ -90,10 +90,20 @@ WALK_PHASE_MS = 300
 # assets oficiais do 15.25 vão até 1949, então de 2000 pra cima é tudo nosso.
 # Os sprites são alocados em sequência, na ordem desta lista — mexer na ordem
 # reescreve os ids de quem vem depois (inofensivo, o script reinstala tudo).
+#
+# "art" é opcional e diz de onde vem a arte de cada sexo. Sem ela, os dois
+# looktypes compartilham a mesma pasta (e portanto os mesmos sprites) — é o que
+# a fetch_rubinot.py permite, porque o render do wiki é pedido por looktype e
+# ali só se baixou um dos dois. A fetch_rubinot_exe.py extrai os dois do
+# cliente deles, então cada sexo ganha a sua pasta e a sua faixa de sprites.
 OUTFITS = [
     {"name": "draconic", "male": 2608, "female": 2609},
     {"name": "abyssal_archmage", "male": 2516, "female": 2524},
     {"name": "special_hunter_energy", "male": 2628, "female": 2629},
+    {"name": "assassin_fire", "male": 2689, "female": 2690,
+     "art": {"male": "assassin_fire_male", "female": "assassin_fire_female"}},
+    {"name": "flamebringer", "male": 2606, "female": 2607,
+     "art": {"male": "flamebringer_male", "female": "flamebringer_female"}},
 ]
 FIRST_SPRITE_ID = 289768                      # primeiro id livre depois dos assets 15.25
 
@@ -149,7 +159,24 @@ def compress_sheet(bmp):
 
 
 # ---------------------------------------------------------------- sprites
-def sprite_order():
+def frame_spec(name):
+    """Fases e durações do outfit — do frames.json quando existir.
+
+    A fetch_rubinot_exe.py grava o que está no dat do RubinOT, e isso VARIA por
+    outfit: o Flamebringer anda a 100 ms por fase e o Assassin Fire a 300. Sem
+    ler o arquivo, todo mundo herdaria os defaults abaixo e metade dos outfits
+    andaria na velocidade errada. A arte do wiki não traz essa informação, então
+    quem veio de lá continua nos defaults.
+    """
+    spec = {"idle": {"phases": IDLE_FRAMES, "duration": IDLE_PHASE_MS},
+            "walk": {"phases": WALK_FRAMES, "duration": WALK_PHASE_MS}}
+    path = os.path.join(SOURCE, name, "frames.json")
+    if os.path.exists(path):
+        spec = json.load(open(path, encoding="utf-8"))
+    return spec
+
+
+def sprite_order(idle_frames=None, walk_frames=None):
     """
     Lista dos sprites na ordem exata em que o client os indexa.
 
@@ -161,8 +188,8 @@ def sprite_order():
     Devolve [(frame, z, addon, direcao, layer), ...] — IDLE primeiro, depois MOVING.
     """
     out = []
-    for frames in ([f"idle{f}" for f in range(IDLE_FRAMES)],
-                   [str(f) for f in range(WALK_FRAMES)]):
+    for frames in ([f"idle{f}" for f in range(idle_frames or IDLE_FRAMES)],
+                   [str(f) for f in range(walk_frames or WALK_FRAMES)]):
         for frame in frames:
             for z in range(DEPTH):
                 for addon in range(ADDONS):
@@ -223,8 +250,13 @@ def build_sheets(outfit, order):
                 sys.exit(f"sprite faltando: {path}")
             is_mask = key[4] == 1
             src = Image.open(path).convert("RGBA")
-            cell = (downscale_mask(src, CELL) if is_mask
-                    else src.resize((CELL, CELL), Image.BICUBIC))
+            # a fetch_rubinot_exe.py já entrega no tamanho final (sprite nativo);
+            # só a arte do wiki (128) precisa ser reduzida
+            if src.size == (CELL, CELL):
+                cell = src
+            else:
+                cell = (downscale_mask(src, CELL) if is_mask
+                        else src.resize((CELL, CELL), Image.BICUBIC))
             if is_mask:
                 bad = {p[:3] for p in cell.getdata() if p[3] and p[:3] not in MASK_COLORS}
                 if bad:
@@ -287,13 +319,13 @@ def frame_group(name, group_id, sprite_ids, phases, duration):
     )
 
 
-def outfit_block(look_type, idle_ids, moving_ids):
+def outfit_block(look_type, idle_ids, moving_ids, spec):
     return (
         f"outfit {{\n  id: {look_type}\n"
         + frame_group("FIXED_FRAME_GROUP_OUTFIT_IDLE", 0, idle_ids,
-                      IDLE_FRAMES, IDLE_PHASE_MS)
+                      spec["idle"]["phases"], spec["idle"]["duration"])
         + frame_group("FIXED_FRAME_GROUP_OUTFIT_MOVING", 1, moving_ids,
-                      WALK_FRAMES, WALK_PHASE_MS)
+                      spec["walk"]["phases"], spec["walk"]["duration"])
         + "  flags {\n  }\n}\n"
     )
 
@@ -320,12 +352,14 @@ def main():
         sys.exit(f"protoc não encontrado em {PROTOC} (compile o client primeiro)")
 
     client_dat = find_client_appearances()
-    order = sprite_order()
-    idle_count = ADDONS * DIRECTIONS * LAYERS * DEPTH * IDLE_FRAMES
-    # cada outfit reserva sheets inteiros, senão o próximo começaria no meio de um
-    stride = -(-len(order) // SLOTS) * SLOTS
-    print(f"{len(OUTFITS)} outfit(s), {len(order)} sprites cada "
-          f"({idle_count} idle + {len(order) - idle_count} caminhada): "
+    jobs = []                                 # (pasta da arte, [looktypes que a usam])
+    for outfit in OUTFITS:
+        art = outfit.get("art")
+        if art:
+            jobs += [(art[sex], [outfit[sex]]) for sex in ("male", "female")]
+        else:
+            jobs.append((outfit["name"], [outfit["male"], outfit["female"]]))
+    print(f"{len(OUTFITS)} outfit(s) em {len(jobs)} conjunto(s) de arte: "
           + ", ".join(o["name"] for o in OUTFITS))
 
     print("backups:")
@@ -349,10 +383,14 @@ def main():
 
     text = ""
     installed = []
-    for n, outfit in enumerate(OUTFITS):
-        name = outfit["name"]
-        first_id = FIRST_SPRITE_ID + n * stride
-        print(f"\n{name}: sprites {first_id}-{first_id + len(order) - 1}")
+    first_id = FIRST_SPRITE_ID
+    for name, look_types in jobs:
+        spec = frame_spec(name)
+        order = sprite_order(spec["idle"]["phases"], spec["walk"]["phases"])
+        idle_count = ADDONS * DIRECTIONS * LAYERS * DEPTH * spec["idle"]["phases"]
+        print(f"\n{name}: sprites {first_id}-{first_id + len(order) - 1} — "
+              f"parado {spec['idle']['phases']}x{spec['idle']['duration']}ms, "
+              f"andando {spec['walk']['phases']}x{spec['walk']['duration']}ms")
 
         for i, sheet_image in enumerate(build_sheets(name, order)):
             bmp = to_cip_bmp(sheet_image, header)
@@ -377,10 +415,11 @@ def main():
         # sprite_ids na ordem de emissão; idle vem antes do walking
         ids = [first_id + i for i in range(len(order))]
         idle_ids, moving_ids = ids[:idle_count], ids[idle_count:]
-        for sex in ("male", "female"):
-            text += outfit_block(outfit[sex], idle_ids, moving_ids)
-        installed.append((name, outfit["male"], outfit["female"],
-                          first_id, first_id + len(order) - 1))
+        for look_type in look_types:
+            text += outfit_block(look_type, idle_ids, moving_ids, spec)
+        installed.append((name, look_types, first_id, first_id + len(order) - 1))
+        # cada conjunto reserva sheets inteiros, senão o próximo começaria no meio de um
+        first_id += -(-len(order) // SLOTS) * SLOTS
 
     json.dump(catalog, open(CATALOG, "w", encoding="utf-8"), indent=2)
     print("\ncatalog atualizado")
@@ -400,8 +439,9 @@ def main():
         print(f"{label}: appearances.dat = {os.path.getsize(path)} bytes (+{len(blob)})")
 
     print("\ninstalado:")
-    for name, male, female, first, last in installed:
-        print(f"  {name:20s} male={male} female={female}  sprites {first}-{last}")
+    for name, look_types, first, last in installed:
+        types = ", ".join(str(t) for t in look_types)
+        print(f"  {name:22s} looktype {types:12s} sprites {first}-{last}")
     print("\nPróximos passos: outfits.xml + docker cp + docker restart (ver docstring).")
 
 
