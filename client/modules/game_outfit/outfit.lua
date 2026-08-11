@@ -139,7 +139,44 @@ function onShowOutfitCheckChange(arg_10_0, arg_10_1)
 	updatePreview(not arg_10_1)
 end
 
-function create(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_11_6, arg_11_7)
+-- O Outfit daqui nao tem cor de montaria nem os tres campos de aura do RubinOT. Sem
+-- default a janela quebra logo no "arg_11_0.aura > 0" e depois em "colorBox" .. nil.
+local function normalizeOutfit(arg_10_0)
+	arg_10_0.addons = arg_10_0.addons or 0
+	arg_10_0.mount = arg_10_0.mount or 0
+	arg_10_0.familiar = arg_10_0.familiar or 0
+	arg_10_0.mountHead = arg_10_0.mountHead or arg_10_0.head
+	arg_10_0.mountBody = arg_10_0.mountBody or arg_10_0.body
+	arg_10_0.mountLegs = arg_10_0.mountLegs or arg_10_0.legs
+	arg_10_0.mountFeet = arg_10_0.mountFeet or arg_10_0.feet
+	arg_10_0.aura = arg_10_0.auras or 0
+	arg_10_0.auraCategory = arg_10_0.auraCategory or 0
+	arg_10_0.auraId = 0
+
+	return arg_10_0
+end
+
+-- A lista de auras chega como {id, nome}; o modulo espera {id, categoria, aura, nome}.
+local function normalizeAuras(arg_10_1)
+	local var_10_0 = {}
+
+	for iter_10_0, iter_10_1 in ipairs(arg_10_1 or {}) do
+		table.insert(var_10_0, {
+			iter_10_1[1],
+			0,
+			iter_10_1[1],
+			iter_10_1[2]
+		})
+	end
+
+	return var_10_0
+end
+
+-- O onOpenOutfitWindow daqui e o do mehah -- (criatura virtual, outfits, criatura da
+-- montaria, mounts, familiars, wings, auras, effects, shaders) -- e nao o do RubinOT,
+-- que mandava a tabela do outfit e as listas em outra ordem. Traduzir na entrada
+-- mantem o resto do modulo igual ao que veio de la.
+function create(previewPlayer, outfitList, mountCreature, mountList, familiarList, wingList, auraList, effectList, shaderList)
 	if g_app and g_app.isMobile and g_app:isMobile() then
 		return
 	end
@@ -153,6 +190,14 @@ function create(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_
 	end
 
 	loadSettings()
+
+	local arg_11_0 = normalizeOutfit(previewPlayer:getOutfit())
+	local arg_11_1 = outfitList
+	local arg_11_2 = mountList
+	local arg_11_3 = familiarList
+	local arg_11_5 = g_game.getLocalPlayer():isMounted()
+	local arg_11_6 = false
+	local arg_11_7 = normalizeAuras(auraList)
 
 	for iter_11_0 = 1, #arg_11_7 do
 		local var_11_0 = arg_11_7[iter_11_0]
@@ -201,6 +246,10 @@ function create(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_
 
 	var_0_22 = table.copy(arg_11_0)
 
+	-- showOutfits() copia as cores do preview para as miniaturas, e ele so roda depois
+	-- daqui: sem esta linha a lista inteira nasce com a cor 0.
+	var_0_10:setOutfit(var_0_22)
+
 	if g_game.getFeature(GamePlayerMounts) then
 		local var_11_1 = g_game.getLocalPlayer():isMounted()
 
@@ -228,6 +277,10 @@ function create(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_
 	var_0_0.configure.addon2.addon2Check.onCheckChange = onAddonChange
 
 	var_0_0.configure.randommount.randomCheck:setChecked(arg_11_6)
+
+	-- o randomizeMount do 0xD3 sai zerado deste client (protocolgamesend.cpp), entao a
+	-- caixa nao teria efeito nenhum no servidor
+	var_0_0.configure.randommount.randomCheck:setEnabled(false)
 
 	var_0_13 = arg_11_6
 	var_0_0.configure.randommount.randomCheck.onCheckChange = onRandomMountChange
@@ -692,7 +745,7 @@ function showOutfits(arg_25_0)
 			var_25_4.outfit:setForceCenter(true)
 			var_25_4.name:setText(iter_25_5[2])
 
-			if iter_25_5[6] ~= 0 then
+			if iter_25_5[6] and iter_25_5[6] ~= 0 then
 				local var_25_6 = {
 					"fire",
 					"earth",
@@ -788,7 +841,7 @@ function showMounts(arg_26_0)
 			var_26_4.outfit:setForceCenter(var_26_6)
 			var_26_4.name:setText(iter_26_5[2])
 
-			if var_26_4.name:isTextWraped() then
+			if var_26_4.name:isTextWrap() then
 				var_26_4.outfit:setMarginBottom(18)
 			end
 
@@ -1527,7 +1580,11 @@ function accept()
 		end
 	end
 
-	g_game.changeOutfit(var_0_22, var_0_13)
+	-- o cast de Outfit le a aura no campo "auras"; g_game.changeOutfit aqui so recebe o
+	-- outfit (o randomizeMount nao trafega)
+	var_0_22.auras = var_0_22.aura
+
+	g_game.changeOutfit(var_0_22)
 	g_client.setInputLockWidget()
 	destroy()
 end
