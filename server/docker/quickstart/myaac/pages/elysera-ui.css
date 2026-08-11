@@ -1,0 +1,59 @@
+/*
+ * Elysera UI — CSS compartilhado das páginas custom do site (padrão visual dos
+ * painéis do Server Info: cabeçalho azul com borda dourada + tabelas pergaminho).
+ * REGRA: toda página nova (arquivo em system/pages/ ou página no banco) usa
+ * estas classes e linka este arquivo:
+ *   <link rel="stylesheet" href="/elysera-ui.css">
+ * Servido da raiz do site (COPY no quickstart/myaac/Dockerfile).
+ */
+
+.si-wrap { font-family: Verdana, Arial, sans-serif; font-size: 12px; color: #3b2f1d; }
+.si-note {
+	background: #efe5cd; border: 1px solid #cbbc95; border-left: 4px solid #b8963f;
+	border-radius: 4px; padding: 10px 14px; margin: 0 0 14px 0; color: #4a3c22;
+}
+.si-note b { color: #2f2614; }
+.si-panel {
+	border: 2px solid #b8963f; border-radius: 7px; overflow: hidden;
+	margin: 0 0 18px 0; background: #f7efdb; box-shadow: 0 2px 5px rgba(60,40,10,.25);
+}
+.si-head {
+	display: flex; align-items: center; gap: 9px;
+	background: linear-gradient(180deg, #2e5f96 0%, #1d3f6b 55%, #16304f 100%);
+	border-bottom: 2px solid #b8963f; padding: 8px 13px;
+	color: #fff; font-weight: bold; font-size: 13px; letter-spacing: 1.2px;
+	text-transform: uppercase; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+.si-head svg { width: 15px; height: 15px; flex: 0 0 auto; }
+.si-body { padding: 12px; }
+.si-body .si-note { margin-bottom: 12px; }
+.si-sub { font-weight: bold; margin: 12px 2px 6px; color: #4a3c22; }
+.si-sub:first-child { margin-top: 0; }
+.si-table { width: 100%; border-collapse: collapse; background: #f3e9cf; }
+.si-table th, .si-table td {
+	border: 1px solid #c9ba93; padding: 6px 10px; text-align: left; vertical-align: top;
+}
+.si-table th { background: #d9cbaa; color: #33291a; }
+.si-table tr:nth-child(even) td { background: #eee2c3; }
+.si-table td.si-num, .si-table th.si-num { text-align: right; white-space: nowrap; }
+.si-mult { font-weight: bold; font-family: Consolas, monospace; }
+.si-cmd { font-family: Consolas, monospace; white-space: nowrap; }
+.si-green  { color: #1e7a2e; font-weight: bold; }
+.si-orange { color: #c77400; font-weight: bold; }
+.si-red    { color: #b3372a; font-weight: bold; }
+.si-hp { color: #a72c1e; font-weight: bold; }
+.si-mp { color: #1f4fb3; font-weight: bold; }
+.si-cols { display: flex; flex-wrap: wrap; gap: 14px; }
+.si-cols > div { flex: 1 1 260px; min-width: 240px; }
+.si-center { text-align: center; }
+.si-muted { color: #6b5b3a; font-size: 11px; }
+.si-body ol { margin: 6px 0 0 0; padding-left: 22px; text-align: left; }
+.si-body ol li { margin: 5px 0; }
+.si-btn {
+	display: inline-block; padding: 11px 24px; border-radius: 6px;
+	background: linear-gradient(180deg, #2e5f96 0%, #1d3f6b 55%, #16304f 100%);
+	border: 2px solid #b8963f; color: #fff !important; font-weight: bold;
+	font-size: 14px; text-decoration: none !important;
+	text-shadow: 0 1px 2px rgba(0,0,0,.6); box-shadow: 0 2px 5px rgba(60,40,10,.35);
+}
+.si-btn:hover { filter: brightness(1.18); }

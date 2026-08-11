@@ -59,6 +59,13 @@ RUN set -eux; \
 # Depois do cp -a acima, senao a copia do fonte apagaria a pasta.
 COPY --from=npmdeps --chown=www-data:www-data /src/tools/ext /var/www/html/tools/ext
 
+# Server Info do Elysera: pagina estatica (sem consultas) no lugar do
+# ots-info.php do MyAAC — e a pagina do item "Server Info" do menu.
+# elysera-ui.css e o estilo compartilhado de TODAS as paginas custom do site
+# (as paginas guardadas no banco, como downloads, tambem linkam ele).
+COPY --chown=www-data:www-data quickstart/myaac/pages/ots-info.php /var/www/html/system/pages/ots-info.php
+COPY --chown=www-data:www-data quickstart/myaac/pages/elysera-ui.css /var/www/html/elysera-ui.css
+
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php
 
