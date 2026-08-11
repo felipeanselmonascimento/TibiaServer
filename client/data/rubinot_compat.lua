@@ -173,6 +173,14 @@ if g_game and not g_game.doThing then
         g_game.talk(message)
     end
 
+    -- Abrir container SEM parent (bp no slot do inventario, bau de depot no chao):
+    -- todos os esquemas de controle do gameinterface chamam openContainer quando o
+    -- item nao tem getParentContainer(). Sem este shim a chamada caia no auto-stub
+    -- e o clique direito na bp/depot simplesmente nao fazia nada.
+    function g_game.openContainer(item)
+        g_game.open(item)
+    end
+
     -- curadas: chamadores usam o retorno
     function g_game.getClientProtocolVersion(version)
         return version
@@ -1040,7 +1048,11 @@ end
 
 -- ===== UIMinimap: waypoints/rota desenhada (recurso deles) =====
 
-if UIMinimap and not UIMinimap.clearWaypoints then
+-- O C++ ganhou clearWaypoints/makeWaypoints/makeRouth com o huntfinder, entao o
+-- guard antigo (not UIMinimap.clearWaypoints) pulava o bloco INTEIRO e os stubs
+-- que ainda faltam nunca eram definidos -- guard por metodo, um a um.
+
+if UIMinimap and not UIMinimap.getWidgetInfoFromPoint then
     -- Marcador custom sob o cursor (o addWidget deles). Como o g_minimap.addWidget
     -- aqui e no-op, nunca ha marcador nenhum -- mas o UIMinimap.onMouseMove chama
     -- em TODO movimento do mouse sobre o minimapa, entao sem o stub o erro sai
@@ -1048,17 +1060,10 @@ if UIMinimap and not UIMinimap.clearWaypoints then
     function UIMinimap:getWidgetInfoFromPoint()
         return nil
     end
+end
 
-    function UIMinimap:clearWaypoints()
-    end
-
+if UIMinimap and not UIMinimap.addWaypoint then
     function UIMinimap:addWaypoint()
-    end
-
-    function UIMinimap:makeWaypoints()
-    end
-
-    function UIMinimap:makeRouth()
     end
 end
 
