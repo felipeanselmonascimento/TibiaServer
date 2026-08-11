@@ -147,6 +147,41 @@ if g_game and g_game.loginWorld then
     end
 end
 
+-- id -> nome oficial das categorias do market (usado pelo getMarketCategories
+-- e pela ponte do Supply Stash; declarado aqui em cima porque os dois blocos
+-- que o usam ficam distantes)
+local marketCategoryNames = {
+    [1] = "Armors",
+    [2] = "Amulets",
+    [3] = "Boots",
+    [4] = "Containers",
+    [5] = "Decoration",
+    [6] = "Food",
+    [7] = "Helmets and Hats",
+    [8] = "Legs",
+    [9] = "Others",
+    [10] = "Potions",
+    [11] = "Rings",
+    [12] = "Runes",
+    [13] = "Shields",
+    [14] = "Tools",
+    [15] = "Valuables",
+    [16] = "Ammunition",
+    [17] = "Axes",
+    [18] = "Clubs",
+    [19] = "Distance Weapons",
+    [20] = "Swords",
+    [21] = "Wands and Rods",
+    [22] = "Premium Scrolls",
+    [23] = "Tibia Coins",
+    [24] = "Creature Products",
+    [25] = "Quivers",
+    [26] = "Soul Cores",
+    [27] = "Fist Weapons",
+    [30] = "Gold",
+    [31] = "Unassigned"
+}
+
 -- ===== g_game: a superficie de protocolo deles (159 funcoes a mais) =====
 --
 -- O protocolo do RubinOT tem ~159 g_game.* que o nosso C++ nao tem (request*,
@@ -179,6 +214,61 @@ if g_game and not g_game.doThing then
     -- e o clique direito na bp/depot simplesmente nao fazia nada.
     function g_game.openContainer(item)
         g_game.open(item)
+    end
+
+    -- Stow no Supply Stash: o bind nosso e' stashStowItem(pos, itemId, count,
+    -- stackpos, action) — e o count so entra no pacote quando action e' STOW_ITEM.
+    function g_game.stowItem(position, itemId, stackpos, count)
+        g_game.stashStowItem(position, itemId, count, stackpos, 0) -- SUPPLY_STASH_ACTION_STOW_ITEM
+    end
+
+    function g_game.stowItemContainerStack(action, position, itemId, stackpos)
+        g_game.stashStowItem(position, itemId, 0, stackpos, action)
+    end
+
+    -- Supply Stash: o nosso parseSupplyStash dispara g_game.onSupplyStashEnter
+    -- ({{itemId, amount}, ...}); o modulo deles (mods/game_stash) escuta
+    -- onParseSupplyStash e espera objetos ricos. Sem esta ponte o clique no
+    -- STASH do depot nao abria NADA: o pacote chegava e ninguem ouvia.
+    -- ATENCAO: tem que ficar AQUI DENTRO (antes da metatable) — la fora o guard
+    -- "not g_game.onSupplyStashEnter" e' sempre falso, o auto-stub responde por
+    -- qualquer chave. marketValue (media do market, so ordenacao) nao existe
+    -- aqui — 0; defaultValue e' o melhor preco de venda a NPC.
+    function g_game.onSupplyStashEnter(stashItems)
+        local entries = {}
+
+        for _, stashItem in ipairs(stashItems or {}) do
+            local itemId, amount = stashItem[1], stashItem[2]
+            local thingType = g_things.getThingType(itemId, ThingCategoryItem)
+            local marketData = thingType and thingType:getMarketData() or {}
+
+            if not marketData.name or marketData.name == "" then
+                -- sem nome de market (ex.: gold coin) cai no nome do appearances
+                local thingName = thingType and thingType:getName() or ""
+
+                marketData.name = thingName ~= "" and thingName or ("item " .. itemId)
+            end
+
+            marketData.categoryName = marketCategoryNames[marketData.category] or "Others"
+
+            local npcSaleData = thingType and thingType:getNpcSaleData() or {}
+            local defaultValue = 0
+
+            for _, npc in ipairs(npcSaleData) do
+                defaultValue = math.max(defaultValue, npc.buyPrice or 0)
+            end
+
+            table.insert(entries, {
+                itemId = itemId,
+                itemCount = amount,
+                marketData = marketData,
+                npcSaleData = npcSaleData,
+                marketValue = 0,
+                defaultValue = defaultValue
+            })
+        end
+
+        signalcall(g_game.onParseSupplyStash, entries)
     end
 
     -- curadas: chamadores usam o retorno
@@ -1537,40 +1627,10 @@ if not g_things.getMonsterList then
     end
 
     -- Categorias do Market: no engine deles os nomes vem do appearances; aqui
-    -- derivamos dos proprios assets — id -> nome oficial, so para categorias que
-    -- tem pelo menos um item marketavel. Sem isso a lista de categorias ficava
-    -- so no "Weapons: All" (que o t_market insere na mao) e nada listava.
-    local marketCategoryNames = {
-        [1] = "Armors",
-        [2] = "Amulets",
-        [3] = "Boots",
-        [4] = "Containers",
-        [5] = "Decoration",
-        [6] = "Food",
-        [7] = "Helmets and Hats",
-        [8] = "Legs",
-        [9] = "Others",
-        [10] = "Potions",
-        [11] = "Rings",
-        [12] = "Runes",
-        [13] = "Shields",
-        [14] = "Tools",
-        [15] = "Valuables",
-        [16] = "Ammunition",
-        [17] = "Axes",
-        [18] = "Clubs",
-        [19] = "Distance Weapons",
-        [20] = "Swords",
-        [21] = "Wands and Rods",
-        [22] = "Premium Scrolls",
-        [23] = "Tibia Coins",
-        [24] = "Creature Products",
-        [25] = "Quivers",
-        [26] = "Soul Cores",
-        [27] = "Fist Weapons",
-        [30] = "Gold",
-        [31] = "Unassigned"
-    }
+    -- derivamos dos proprios assets — id -> nome oficial (marketCategoryNames
+    -- acima), so para categorias que tem pelo menos um item marketavel. Sem isso
+    -- a lista de categorias ficava so no "Weapons: All" (que o t_market insere
+    -- na mao) e nada listava.
     local marketCategoriesCache
 
     function g_things.getMarketCategories()
