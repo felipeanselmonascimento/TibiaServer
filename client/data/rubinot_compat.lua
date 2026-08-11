@@ -1077,6 +1077,33 @@ if UIWidget and not UIWidget.setCustomState then
     end
 end
 
+-- setIgnoreEqualFocus: no engine deles suprime o refoque do mesmo filho; aqui
+-- nao existe e o clique repetido so re-dispara o handler (inofensivo).
+if UIWidget and not UIWidget.setIgnoreEqualFocus then
+    function UIWidget:setIgnoreEqualFocus()
+    end
+end
+
+-- isOfflimit/isTextWraped (grafia deles): heuristicas de texto que nao cabe no
+-- widget. Sem o dado do engine, medimos pelo tamanho do texto renderizado.
+if UIWidget and not UIWidget.isOfflimit then
+    function UIWidget:isOfflimit()
+        local ok, result = pcall(function()
+            return self:getTextSize().width > self:getWidth()
+        end)
+
+        return ok and result or false
+    end
+
+    function UIWidget:isTextWraped()
+        local ok, result = pcall(function()
+            return self:getTextSize().height > self:getHeight()
+        end)
+
+        return ok and result or false
+    end
+end
+
 if UIWidget and not UIWidget.orderChildrenByText then
     function UIWidget:orderChildrenByText(childId)
         local children = self:getChildren()
@@ -1509,10 +1536,71 @@ if not g_things.getMonsterList then
         return {}
     end
 
+    -- Categorias do Market: no engine deles os nomes vem do appearances; aqui
+    -- derivamos dos proprios assets — id -> nome oficial, so para categorias que
+    -- tem pelo menos um item marketavel. Sem isso a lista de categorias ficava
+    -- so no "Weapons: All" (que o t_market insere na mao) e nada listava.
+    local marketCategoryNames = {
+        [1] = "Armors",
+        [2] = "Amulets",
+        [3] = "Boots",
+        [4] = "Containers",
+        [5] = "Decoration",
+        [6] = "Food",
+        [7] = "Helmets and Hats",
+        [8] = "Legs",
+        [9] = "Others",
+        [10] = "Potions",
+        [11] = "Rings",
+        [12] = "Runes",
+        [13] = "Shields",
+        [14] = "Tools",
+        [15] = "Valuables",
+        [16] = "Ammunition",
+        [17] = "Axes",
+        [18] = "Clubs",
+        [19] = "Distance Weapons",
+        [20] = "Swords",
+        [21] = "Wands and Rods",
+        [22] = "Premium Scrolls",
+        [23] = "Tibia Coins",
+        [24] = "Creature Products",
+        [25] = "Quivers",
+        [26] = "Soul Cores",
+        [27] = "Fist Weapons",
+        [30] = "Gold",
+        [31] = "Unassigned"
+    }
+    local marketCategoriesCache
+
     function g_things.getMarketCategories()
-        return {}
+        if marketCategoriesCache then
+            return marketCategoriesCache
+        end
+
+        local categories = {}
+        local found = false
+
+        -- 33 = ThingAttrMarket (literal: o gamelib pode nao ter carregado ainda)
+        for _, thingType in pairs(g_things.findThingTypeByAttr(33, 0)) do
+            local marketData = thingType:getMarketData()
+
+            if marketData and marketCategoryNames[marketData.category] then
+                categories[marketData.category] = marketCategoryNames[marketData.category]
+                found = true
+            end
+        end
+
+        -- so cacheia depois que o dat carregou (antes disso a varredura vem vazia)
+        if found then
+            marketCategoriesCache = categories
+        end
+
+        return categories
     end
 
+    -- Aba "Custom" do market deles (mounts/outfits/auras da store, attr 59 do dat
+    -- proprio) — nossos assets oficiais nao tem esse dado, aba fica vazia mesmo.
     function g_things.getMarketCustomCategories()
         return {}
     end
@@ -1522,6 +1610,31 @@ if not g_things.getMonsterList then
     end
 
     function g_things.setOutfitEffectOffset()
+    end
+end
+
+-- ===== ThingType: campos de display do dat estendido deles =====
+--
+-- O dat do RubinOT guarda por item a categoria custom do market e creature/item
+-- de preview (mounts/outfits/auras da store). O appearances oficial nao tem nada
+-- disso; devolver 0 cai nos fallbacks do proprio modulo (marketData.showAs etc.).
+-- Sem estes stubs o t_market morria na PRIMEIRA linha da lista de itens.
+
+if ThingType and not ThingType.getCustomMarket then
+    function ThingType:getCustomMarket()
+        return 0 -- CustomMarketCategory.None
+    end
+
+    function ThingType:getDisplayItem()
+        return 0
+    end
+
+    function ThingType:getDisplayCreatureMale()
+        return 0
+    end
+
+    function ThingType:getDisplayCreatureFemale()
+        return 0
     end
 end
 
