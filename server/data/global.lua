@@ -52,6 +52,11 @@ SERVER_MOTD = configManager.getString(configKeys.SERVER_MOTD)
 
 AUTH_TYPE = configManager.getString(configKeys.AUTH_TYPE)
 
+-- Elysera: o rateLoot do config.lua é carregado como inteiro (loadIntConfig
+-- trunca 2.5 -> 2), então a taxa real de loot sai daqui (usada por
+-- getLootRandom em libs/functions/functions.lua). nil = usa o rateLoot do config.
+RATE_LOOT_OVERRIDE = 2.5
+
 -- Event Schedule
 SCHEDULE_LOOT_RATE = 100
 SCHEDULE_EXP_RATE = 100

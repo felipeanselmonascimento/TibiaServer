@@ -473,6 +473,14 @@ function Player:addItemStoreInbox(itemId, amount, movable, setOwner)
 	return inboxItem
 end
 
+-- Override do bind C++ (player_functions.cpp corta loot abaixo de 14h de
+-- stamina). Regra do RubinOT: criaturas só deixam de dar loot abaixo de 8h
+-- (480 min); entre 8h e 14h continua havendo loot, só a exp é reduzida.
+---@return boolean
+function Player:canReceiveLoot()
+	return self:getStamina() > 480
+end
+
 ---@param monster Monster
 ---@return {factor: number, msgSuffix: string}
 function Player:calculateLootFactor(monster)

@@ -66,7 +66,9 @@ function getTitle(uid)
 end
 
 function getLootRandom(modifier)
-	local baseRateLoot = configManager.getNumber(configKeys.RATE_LOOT)
+	-- RATE_LOOT_OVERRIDE (data/global.lua) permite taxa fracionária (ex.: 2.5),
+	-- que o rateLoot do config.lua não comporta por ser inteiro
+	local baseRateLoot = RATE_LOOT_OVERRIDE or configManager.getNumber(configKeys.RATE_LOOT)
 	local scheduleRate = SCHEDULE_LOOT_RATE
 
 	local multi = math.max(1, baseRateLoot * scheduleRate * (modifier or 1))

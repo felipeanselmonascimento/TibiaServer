@@ -65,15 +65,20 @@ function Party:onDisband()
 	return true
 end
 
+-- Bônus por composição da party (tabela do RubinOT):
+-- mesmas vocações +20%, 2 diferentes +35%, 3 diferentes +70%, 4+ diferentes +100%
+local PARTY_BONUS_BY_UNIQUE_VOCATIONS = {
+	[1] = 1.20,
+	[2] = 1.35,
+	[3] = 1.70,
+	[4] = 2.00,
+}
+
 function Party:onShareExperience(exp)
-	local uniqueVocationsCount = self:getUniqueVocationsCount()
+	local uniqueVocationsCount = math.min(self:getUniqueVocationsCount(), 4)
 	local partySize = self:getMemberCount() + 1
 
-	-- Formula to calculate the % based on the vocations amount
-	local sharedExperienceMultiplier = ((0.1 * (uniqueVocationsCount ^ 2)) - (0.2 * uniqueVocationsCount) + 1.3)
-	-- Since the formula its non linear, we need to subtract 0.1 if all vocations are present,
-	-- because on all vocations the multiplier is 2.1 and it should be 2.0
-	sharedExperienceMultiplier = partySize < 4 and sharedExperienceMultiplier or sharedExperienceMultiplier - 0.1
+	local sharedExperienceMultiplier = PARTY_BONUS_BY_UNIQUE_VOCATIONS[uniqueVocationsCount] or 1.20
 
 	return math.ceil((exp * sharedExperienceMultiplier) / partySize)
 end

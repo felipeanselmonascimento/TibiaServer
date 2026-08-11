@@ -1,0 +1,8 @@
+Module
+  name: game_guildtarget
+  description: Yellow frame on the creature marked by the guild !target command
+  author: Elysera
+  sandboxed: true
+  scripts: [ guildtarget ]
+  @onLoad: init()
+  @onUnload: terminate()
