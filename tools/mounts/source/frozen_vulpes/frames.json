@@ -1,0 +1,12 @@
+{
+  "idle": {
+    "phases": 8,
+    "duration": 100
+  },
+  "walk": {
+    "phases": 8,
+    "duration": 100
+  },
+  "directions": 4,
+  "looktype": 2660
+}

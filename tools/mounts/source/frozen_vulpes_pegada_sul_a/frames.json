@@ -1,0 +1,10 @@
+{
+  "kind": "effect",
+  "effect": 537,
+  "size": [
+    128,
+    128
+  ],
+  "phases": 16,
+  "duration": 100
+}
