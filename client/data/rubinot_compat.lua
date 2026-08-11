@@ -271,6 +271,52 @@ if g_game and not g_game.doThing then
         signalcall(g_game.onParseSupplyStash, entries)
     end
 
+    -- Market: lado de ENVIO inteiro. Os binds nossos sao leaveMarket/browseMarket/
+    -- create/cancel/acceptMarketOffer; sem os shims todo o protocolo de envio do
+    -- market caia no auto-stub — browse nunca ia ao servidor (offers eternamente
+    -- vazias), criar/aceitar/cancelar oferta nao fazia nada.
+    -- sendMarketAction(browseId, ...) deles = browseMarket: 1 = minhas ofertas,
+    -- 2 = historico, 3 = item (com tier). Tipo de oferta ja e' 0/1 (buy/sell)
+    -- igual ao Canary.
+    -- CUIDADO: o nosso Game::leaveMarket dispara onMarketLeave SINCRONO (no
+    -- engine deles o evento viria do servidor) — e o t_market conecta
+    -- onMarketLeave = hide, sendo que hide() chama sendMarketLeave: sem a guarda
+    -- de reentrancia isso vira recursao infinita C++/Lua no login (onGameStart
+    -- tambem e' hide) e o client morre de stack overflow, sem crash report.
+    local inMarketLeave = false
+
+    function g_game.sendMarketLeave()
+        if inMarketLeave then
+            return
+        end
+
+        inMarketLeave = true
+
+        local ok, err = pcall(g_game.leaveMarket)
+
+        inMarketLeave = false
+
+        if not ok then
+            g_logger.error("sendMarketLeave: " .. tostring(err))
+        end
+    end
+
+    function g_game.sendMarketAction(action, browseType, tier)
+        g_game.browseMarket(action, browseType or 0, tier or 0)
+    end
+
+    function g_game.sendMarketCreateOffer(offerType, itemId, tier, amount, price, anonymous)
+        g_game.createMarketOffer(offerType, itemId, tier, amount, price, anonymous and 1 or 0)
+    end
+
+    function g_game.sendMarketCancelOffer(timestamp, counter)
+        g_game.cancelMarketOffer(timestamp, counter)
+    end
+
+    function g_game.sendMarketAcceptOffer(timestamp, counter, amount)
+        g_game.acceptMarketOffer(timestamp, counter, amount)
+    end
+
     -- curadas: chamadores usam o retorno
     function g_game.getClientProtocolVersion(version)
         return version
@@ -877,14 +923,24 @@ if LocalPlayer then
         end
     end
 
-    -- menu de contexto: "esta com o market/stash aberto?" (gating de opcoes)
+    -- menu de contexto: "esta com o market/stash aberto?" (gating de opcoes como
+    -- "Show in Market" no stash e "Stow" nos itens). No engine deles e' estado do
+    -- player; aqui a janela visivel e' o proxy fiel — o redirect/stow so funciona
+    -- com a sessao correspondente ativa mesmo. Os stubs `return false` antigos
+    -- escondiam essas opcoes para sempre.
     if not LocalPlayer.isInMarket then
         function LocalPlayer:isInMarket()
-            return false
+            local market = modules.game_tibia_market
+            local window = market and market.marketWindow
+
+            return window and window:isVisible() or false
         end
 
         function LocalPlayer:isInStash()
-            return false
+            local stash = modules.game_stash
+            local window = stash and stash.gameStashWindown
+
+            return window and window:isVisible() or false
         end
     end
 
