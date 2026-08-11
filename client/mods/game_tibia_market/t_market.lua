@@ -765,6 +765,21 @@ function onMarketBrowse(arg_25_0, arg_25_1, arg_25_2, arg_25_3)
 		end
 	end
 
+	-- o nosso parse manda TUDO por onMarketBrowse; no engine deles historico e
+	-- "minhas ofertas" chegam por eventos proprios. O var da oferta ecoa o
+	-- browseId do pedido (1 = historico, 2 = minhas ofertas, itemId = browse
+	-- comum) — roteia para o handler certo. Resposta VAZIA nao da para rotear
+	-- (sem oferta nao ha var); nesse caso as janelas ficam como estao.
+	if browsedVar == 1 then
+		MarketHistory.onParseMarketHistory(buyOffers, sellOffers)
+
+		return
+	elseif browsedVar == 2 then
+		MarketOwnOffers.onParseMyOffers(buyOffers, sellOffers)
+
+		return
+	end
+
 	arg_25_0, arg_25_1, arg_25_2, arg_25_3 = browsedVar, browsedTier, buyOffers, sellOffers
 
 	if var_0_7 then
