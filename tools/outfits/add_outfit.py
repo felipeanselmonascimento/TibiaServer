@@ -96,14 +96,25 @@ WALK_PHASE_MS = 300
 # a fetch_rubinot.py permite, porque o render do wiki é pedido por looktype e
 # ali só se baixou um dos dois. A fetch_rubinot_exe.py extrai os dois do
 # cliente deles, então cada sexo ganha a sua pasta e a sua faixa de sprites.
+def _exe(slug, male, female):
+    """Outfit vindo da fetch_rubinot_exe.py: arte própria para cada sexo."""
+    return {"name": slug, "male": male, "female": female,
+            "art": {"male": f"{slug}_male", "female": f"{slug}_female"}}
+
+
 OUTFITS = [
-    {"name": "draconic", "male": 2608, "female": 2609},
-    {"name": "abyssal_archmage", "male": 2516, "female": 2524},
+    # Draconic (2608/2609) veio pela rota do wiki e saiu daqui; o resto é .exe.
     {"name": "special_hunter_energy", "male": 2628, "female": 2629},
-    {"name": "assassin_fire", "male": 2689, "female": 2690,
-     "art": {"male": "assassin_fire_male", "female": "assassin_fire_female"}},
-    {"name": "flamebringer", "male": 2606, "female": 2607,
-     "art": {"male": "flamebringer_male", "female": "flamebringer_female"}},
+    _exe("assassin_fire", 2689, 2690),
+    _exe("flamebringer", 2606, 2607),
+    _exe("abyssal_archmage", 2516, 2524),           # fêmea: Illuminated Witch
+    _exe("darkness_sentinel", 2518, 2523),          # fêmea: Celestial Protector
+    _exe("saintblade", 2665, 2666),                 # fêmea: Saintbloom
+    _exe("eclipse_priest_paladin", 2718, 2719),
+    _exe("eclipse_priest_sorcerer_druid", 2720, 2721),
+    _exe("eclipse_priest_knight", 2722, 2723),
+    _exe("eclipse_priest_monk", 2724, 2725),
+    _exe("frostbringer", 2604, 2605),
 ]
 FIRST_SPRITE_ID = 289768                      # primeiro id livre depois dos assets 15.25
 

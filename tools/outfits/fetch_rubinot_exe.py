@@ -57,6 +57,7 @@ E a ordem dos 4 sprites de 32 que formam a célula de 64 é a natural
 import argparse
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -427,23 +428,40 @@ def check_against_wiki(spr, group, look_type):
 
 # ---------------------------------------------------------------- saída
 def clean_mask(image):
-    """Zera pixel de máscara que não é um dos 4 marcadores.
+    """Conserta a camada de máscara: aproxima o que dá, descarta o resto.
 
-    A arte deles tem alguns (medido: 14 pixels ciano no Assassin Fire fêmea, de
-    56 mil). O `Image::overwriteMask` do client compara a cor por igualdade
-    exata, então esses pixels nunca seriam tingidos — descartar dá o MESMO
-    resultado em tela e mantém válida a checagem estrita do add_outfit.py, que
-    existe para pegar máscara borrada por interpolação.
+    `Image::overwriteMask` (framework/graphics/image.cpp) compara a cor do
+    marcador por IGUALDADE EXATA, então qualquer pixel que não seja um dos 4
+    simplesmente nunca é tingido — no cliente deles também.
+
+    A arte do RubinOT tem os dois casos. O Saintbloom tem 782 pixels em
+    `(0,255,9)`, que é o verde da perna com 9 de erro no azul: é claramente um
+    deslize e vale corrigir, senão fica um pedaço da perna sem tingir. Já o
+    Assassin Fire tem 14 pixels ciano `(0,255,255)`, que fica à mesma distância
+    do verde e do azul — não dá para adivinhar a região, e o certo é descartar.
+
+    Daí a regra: aproxima quando UM marcador está a até SNAP por canal; empata
+    ou fica longe, descarta. Descartar dá o mesmo resultado em tela que o
+    cliente deles, e mantém válida a checagem estrita do add_outfit.py, que
+    existe para pegar máscara borrada por interpolação (o risco da rota do wiki).
     """
+    SNAP = 16
     pixels = image.load()
-    dropped = 0
+    snapped = dropped = 0
     for y in range(image.height):
         for x in range(image.width):
             p = pixels[x, y]
-            if p[3] and p[:3] not in MASK_COLORS:
+            if not p[3] or p[:3] in MASK_COLORS:
+                continue
+            perto = [c for c in MASK_COLORS
+                     if max(abs(a - b) for a, b in zip(c, p[:3])) <= SNAP]
+            if len(perto) == 1:
+                pixels[x, y] = perto[0] + (255,)
+                snapped += 1
+            else:
                 pixels[x, y] = (0, 0, 0, 0)
                 dropped += 1
-    return dropped
+    return snapped, dropped
 
 
 def write_outfit(dat, spr, look_type, slug, shift, start, check_wiki=True):
@@ -470,7 +488,7 @@ def write_outfit(dat, spr, look_type, slug, shift, start, check_wiki=True):
         check_against_wiki(spr, moving, look_type)
 
     art_layer, mask_layer = 0, 1               # custom: arte na 0, máscara na 1
-    written = dropped = 0
+    written = snapped = dropped = 0
     for group, frames in ((idle, [f"idle{i}" for i in range(idle["phases"])]),
                           (moving, [str(i) for i in range(moving["phases"])])):
         for phase, frame in enumerate(frames):
@@ -480,16 +498,18 @@ def write_outfit(dat, spr, look_type, slug, shift, start, check_wiki=True):
                         for layer, folder in ((art_layer, "base"), (mask_layer, "template")):
                             image = cell(spr, group, phase, z, addon, direction, layer)
                             if folder == "template":
-                                dropped += clean_mask(image)
+                                a, b = clean_mask(image)
+                                snapped += a
+                                dropped += b
                             path = os.path.join(
                                 SOURCE, slug, folder,
                                 f"{slug}_z{z}_a{addon}_d{direction + 1}_f{frame}.png")
                             os.makedirs(os.path.dirname(path), exist_ok=True)
                             image.save(path)
                             written += 1
-    if dropped:
-        print(f"  {dropped} pixel(s) da máscara fora dos 4 marcadores, descartados "
-              f"(defeito na arte deles; o client não tingiria mesmo)")
+    if snapped or dropped:
+        print(f"  máscara com cor fora do marcador: {snapped} aproximado(s) para o "
+              f"marcador vizinho, {dropped} descartado(s) por ambiguidade")
     return written
 
 
@@ -506,13 +526,20 @@ def main():
 
     if args.list or not args.name:
         for o in outfits:
-            print(f"{o['male']:>5} / {o['female']:<5} {o['name']}")
+            nomes = o["name"]
+            if o.get("female_name", o["name"]) != o["name"]:
+                nomes += f" / {o['female_name']}"
+            print(f"{o['male']:>5} / {o['female']:<5} {nomes}")
         return
 
-    outfit = next((o for o in outfits if o["name"].lower() == args.name.lower()), None)
+    # o wiki lista macho e fêmea como linhas separadas e 14 pares têm nomes
+    # diferentes (Saintblade/Saintbloom), então procurar pelos dois
+    alvo = args.name.lower()
+    outfit = next((o for o in outfits
+                   if alvo in (o["name"].lower(), o.get("female_name", o["name"]).lower())), None)
     if not outfit:
         sys.exit(f"outfit '{args.name}' não está em rubinot_outfits.json")
-    slug = outfit["name"].lower().replace(" ", "_").replace("'", "")
+    slug = re.sub(r"[^a-z0-9]+", "_", outfit["name"].lower()).strip("_")
 
     print(f"{outfit['name']}: macho {outfit['male']}, fêmea {outfit['female']}")
     print("assets:")

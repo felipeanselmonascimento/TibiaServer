@@ -256,14 +256,26 @@
 	<outfit type="1" looktype="1837" name="Martial Artist" premium="no" unlocked="no" from="store" enabled="yes" />
 	<outfit type="0" looktype="1860" name="Illuminator" premium="yes" unlocked="no" from="quest" enabled="yes" />
 	<!-- TibiaServer custom outfits (ver tools/outfits/) -->
-	<outfit type="1" looktype="2608" name="Draconic" premium="no" unlocked="yes" enabled="yes" />
-	<outfit type="0" looktype="2609" name="Draconic" premium="no" unlocked="yes" enabled="yes" />
-	<outfit type="1" looktype="2516" name="Abyssal Archmage" premium="no" unlocked="yes" enabled="yes" />
-	<outfit type="0" looktype="2524" name="Abyssal Archmage" premium="no" unlocked="yes" enabled="yes" />
 	<outfit type="1" looktype="2628" name="Special Hunter Energy" premium="no" unlocked="yes" enabled="yes" />
 	<outfit type="0" looktype="2629" name="Special Hunter Energy" premium="no" unlocked="yes" enabled="yes" />
 	<outfit type="1" looktype="2689" name="Assassin Fire" premium="no" unlocked="yes" enabled="yes" />
 	<outfit type="0" looktype="2690" name="Assassin Fire" premium="no" unlocked="yes" enabled="yes" />
 	<outfit type="1" looktype="2606" name="Flamebringer" premium="no" unlocked="yes" enabled="yes" />
 	<outfit type="0" looktype="2607" name="Flamebringer" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2516" name="Abyssal Archmage" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2524" name="Illuminated Witch" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2518" name="Darkness Sentinel" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2523" name="Celestial Protector" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2665" name="Saintblade" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2666" name="Saintbloom" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2718" name="Eclipse Priest (Paladin)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2719" name="Eclipse Priestess (Paladin)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2720" name="Eclipse Priest (Sorcerer/Druid)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2721" name="Eclipse Priestess (Sorcerer/Druid)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2722" name="Eclipse Priest (Knight)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2723" name="Eclipse Priestess (Knight)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2724" name="Eclipse Priest (Monk)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2725" name="Eclipse Priestess (Monk)" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="2604" name="Frostbringer" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="2605" name="Frostbringer" premium="no" unlocked="yes" enabled="yes" />
 </outfits>
