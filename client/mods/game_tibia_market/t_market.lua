@@ -661,7 +661,10 @@ function onMarketEnter(arg_23_0, arg_23_1)
 		configureListCustom()
 	end
 
-	var_0_2 = arg_23_1
+	-- nosso parseMarketEnter manda (depotItems, offers, -1, -1); no engine deles os
+	-- itens do depot vinham no 2o argumento — com o 2o (numero) o getDepotItemCount
+	-- estourava em pairs() e a lista de itens ficava vazia
+	var_0_2 = arg_23_0
 
 	local var_23_0 = marketWindow:getChildById("contentPanel")
 	local var_23_1 = marketWindow.contentPanel:getChildById("closeButton")
