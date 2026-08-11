@@ -34,6 +34,8 @@ function HuntFinder.init()
 	end
 
 	HuntConfig:loadJson()
+	-- os stats dos monstros chegam do server em chunks de extended opcode
+	ProtocolGame.registerExtendedOpcode(MonsterInfoReceiver.OPCODE, MonsterInfoReceiver.onOpcode)
 	connect(g_game, {
 		onGameStart = onGameStart,
 		onGameEnd = offline,
@@ -42,6 +44,7 @@ function HuntFinder.init()
 end
 
 function HuntFinder.terminate()
+	ProtocolGame.unregisterExtendedOpcode(MonsterInfoReceiver.OPCODE)
 	disconnect(g_game, {
 		onGameStart = onGameStart,
 		onGameEnd = offline,
@@ -142,9 +145,11 @@ function onGameStart()
 	ListPanel.init()
 	HuntInfo.init()
 	MapFinder.init()
+	MonsterInfoReceiver:request()
 end
 
 function offline()
+	MonsterInfoReceiver:reset()
 	hide()
 end
 
@@ -154,7 +159,7 @@ function show()
 	HuntFinder.widget:focus()
 	HuntFinder:showListPanel()
 	ListPanel:displayHunts()
-	g_client.setInputLockWidget(HuntFinder.widget)
+	g_ui.setInputLockWidget(HuntFinder.widget)
 	HuntFinder.searchText:setText("")
 
 	HuntFinder.searchQuery = nil
@@ -175,9 +180,19 @@ end
 
 function hide()
 	HuntFinder.widget:hide()
-	g_client.setInputLockWidget(nil)
+	g_ui.setInputLockWidget(nil)
 end
 
 function onMonsterInfo(arg_14_0)
 	HuntInfo:setMonsters(arg_14_0)
+
+	-- se o pacote chegar com o painel de detalhe ja aberto, reaplica a selecao para
+	-- preencher os stats (senao fica "?" ate o jogador clicar noutro monstro)
+	if HuntInfo.widget and HuntFinder.huntInfoPanel and HuntFinder.huntInfoPanel:isVisible() and HuntInfo.radioSelected then
+		local var_14_0 = HuntInfo.radioSelected:getSelectedWidget()
+
+		if var_14_0 then
+			onSelectionChange(nil, var_14_0)
+		end
+	end
 end

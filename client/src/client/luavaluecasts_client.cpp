@@ -2164,3 +2164,45 @@ bool luavalue_cast(int index, GemData& gem)
 
     return true;
 }
+
+int push_luavalue(const MinimapRegion& region)
+{
+    g_lua.createTable(0, 7);
+    g_lua.pushInteger(region.id);
+    g_lua.setField("id");
+    g_lua.pushInteger(region.areaId);
+    g_lua.setField("areaId");
+    g_lua.pushString(region.image);
+    g_lua.setField("image");
+    g_lua.pushString(region.markedColor);
+    g_lua.setField("markedColor");
+    push_luavalue(region.fromPos);
+    g_lua.setField("fromPos");
+    push_luavalue(region.toPos);
+    g_lua.setField("toPos");
+    g_lua.pushBoolean(region.enabled);
+    g_lua.setField("enabled");
+    return 1;
+}
+
+int push_luavalue(const MinimapWidgetInfo& info)
+{
+    // Marcador vazio (nada sob o ponto) volta como nil — o Lua testa o retorno.
+    if (info.widgetId == 0) {
+        g_lua.pushNil();
+        return 1;
+    }
+
+    g_lua.createTable(0, 5);
+    g_lua.pushInteger(info.widgetId);
+    g_lua.setField("widgetId");
+    g_lua.pushString(info.imagePath);
+    g_lua.setField("imagePath");
+    g_lua.pushString(info.tooltip);
+    g_lua.setField("tooltip");
+    g_lua.pushString(info.type);
+    g_lua.setField("type");
+    push_luavalue(info.pos);
+    g_lua.setField("pos");
+    return 1;
+}

@@ -76,6 +76,11 @@ function HuntConfig.getHuntByVocation(arg_4_0, arg_4_1, arg_4_2)
 		end
 	end
 
+	-- TODO(elysera): ordenar por Loot/XP esta quebrado — o gsub("k","000") abaixo e minusculo
+	-- e o hunting_places.json inteiro usa K maiusculo ("80K", "5.2KK"), entao tonumber da nil
+	-- e todo mundo empata em 0. Corrigir quando reescrevermos o JSON com as rates da Elysera
+	-- (aceitar K/KK sem diferenciar caso, ou normalizar o JSON). Os campos Xp/Hour e Loot/Hour
+	-- sao texto editorial cru (viram "Raw Exp"/"Profit" no painel) — nada e calculado.
 	if HuntFinder.sortType == 1 then
 		table.sort(var_4_0, function(arg_5_0, arg_5_1)
 			return arg_5_0:getLevel() < arg_5_1:getLevel()

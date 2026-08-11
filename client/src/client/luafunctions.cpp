@@ -34,6 +34,7 @@
 #include "luavaluecasts_client.h"
 #include "map.h"
 #include "minimap.h"
+#include "realminimap.h"
 #include "satellitemap.h"
 #include "missile.h"
 #include "outfit.h"
@@ -56,6 +57,7 @@
 #include "uimap.h"
 #include "uimapanchorlayout.h"
 #include "uiminimap.h"
+#include "uirealminimap.h"
 #include "uiprogressrect.h"
 #include "uisprite.h"
 #include "paperdoll.h"
@@ -88,6 +90,8 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_things", "getCyclopediaItemName", &ThingTypeManager::getCyclopediaItemName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getRaceData", &ThingTypeManager::getRaceData, &g_things);
     g_lua.bindSingletonFunction("g_things", "getRacesByName", &ThingTypeManager::getRacesByName, &g_things);
+    g_lua.bindSingletonFunction("g_things", "getMonsterRaceByName", &ThingTypeManager::getMonsterByName, &g_things);
+    g_lua.bindSingletonFunction("g_things", "getItemByName", &ThingTypeManager::getItemByName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getProficienciesFile", &ThingTypeManager::getProficienciesFile, &g_things);
 
 #ifdef FRAMEWORK_EDITOR
@@ -218,6 +222,18 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_satelliteMap", "hasChunksForFloor", &SatelliteMap::hasChunksForFloor, &g_satelliteMap);
     g_lua.bindSingletonFunction("g_satelliteMap", "hasChunksForView", &SatelliteMap::hasChunksForView, &g_satelliteMap);
     g_lua.bindSingletonFunction("g_satelliteMap", "hasMinimapChunksForFloor", &SatelliteMap::hasMinimapChunksForFloor, &g_satelliteMap);
+
+    g_lua.registerSingletonClass("g_realMinimap");
+    g_lua.bindSingletonFunction("g_realMinimap", "clean", &RealMinimap::clean, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "loadRegion", &RealMinimap::loadRegion, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "enableRegion", &RealMinimap::enableRegion, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "disableRegion", &RealMinimap::disableRegion, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "isRegionEnabled", &RealMinimap::isRegionEnabled, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "getRegions", &RealMinimap::getRegions, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "loadImage", &RealMinimap::loadImage, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "setHousePosition", &RealMinimap::setHousePosition, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "getHousePosition", &RealMinimap::getHousePosition, &g_realMinimap);
+    g_lua.bindSingletonFunction("g_realMinimap", "changeHouseFloor", &RealMinimap::changeHouseFloor, &g_realMinimap);
 
 #ifdef FRAMEWORK_EDITOR
     g_lua.registerSingletonClass("g_creatures");
@@ -1286,6 +1302,36 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UIMinimap>("isSatelliteMode", &UIMinimap::isSatelliteMode);
     g_lua.bindClassMemberFunction<UIMinimap>("setFloorSeparatorOpacity", &UIMinimap::setFloorSeparatorOpacity);
     g_lua.bindClassMemberFunction<UIMinimap>("getFloorSeparatorOpacity", &UIMinimap::getFloorSeparatorOpacity);
+    g_lua.bindClassMemberFunction<UIMinimap>("setDrawWaypoints", &UIMinimap::setDrawWaypoints);
+    g_lua.bindClassMemberFunction<UIMinimap>("getDrawWaypoints", &UIMinimap::getDrawWaypoints);
+    g_lua.bindClassMemberFunction<UIMinimap>("makeWaypoints", &UIMinimap::makeWaypoints);
+    g_lua.bindClassMemberFunction<UIMinimap>("clearWaypoints", &UIMinimap::clearWaypoints);
+    g_lua.bindClassMemberFunction<UIMinimap>("makeRouth", &UIMinimap::makeRouth);
+    g_lua.bindClassMemberFunction<UIMinimap>("clearRoutePath", &UIMinimap::clearRoutePath);
+    g_lua.bindClassMemberFunction<UIMinimap>("setWaypointColor", &UIMinimap::setWaypointColor);
+    g_lua.bindClassMemberFunction<UIMinimap>("getWaypointColor", &UIMinimap::getWaypointColor);
+    g_lua.bindClassMemberFunction<UIMinimap>("setRouteColor", &UIMinimap::setRouteColor);
+    g_lua.bindClassMemberFunction<UIMinimap>("getRouteColor", &UIMinimap::getRouteColor);
+
+    g_lua.registerClass<UIRealMinimap, UIMinimap>();
+    g_lua.bindClassStaticFunction<UIRealMinimap>("create", [] { return std::make_shared<UIRealMinimap>(); });
+    g_lua.bindClassMemberFunction<UIRealMinimap>("setCurrentView", &UIRealMinimap::setCurrentView);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("getCurrentView", &UIRealMinimap::getCurrentView);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("setDrawRegions", &UIRealMinimap::setDrawRegions);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("getDrawRegions", &UIRealMinimap::getDrawRegions);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("setLevelSeparator", &UIRealMinimap::setLevelSeparator);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("getLevelSeparator", &UIRealMinimap::getLevelSeparator);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("addWidget", &UIRealMinimap::addWidget);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("removeWidget", &UIRealMinimap::removeWidget);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("moveWidget", &UIRealMinimap::moveWidget);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("getMinimapWidgets", &UIRealMinimap::getMinimapWidgets);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("getWidgetInfoFromPoint", &UIRealMinimap::getWidgetInfoFromPoint);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("ignoreWidget", &UIRealMinimap::ignoreWidget);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("unignoreWidget", &UIRealMinimap::unignoreWidget);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("isWidgetIgnored", &UIRealMinimap::isWidgetIgnored);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("setSelectedCity", &UIRealMinimap::setSelectedCity);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("getSelectedCity", &UIRealMinimap::getSelectedCity);
+    g_lua.bindClassMemberFunction<UIRealMinimap>("hasClickedRegion", &UIRealMinimap::hasClickedRegion);
 
     g_lua.registerClass<UIProgressRect, UIWidget>();
     g_lua.bindClassStaticFunction<UIProgressRect>("create", [] { return std::make_shared<UIProgressRect>(); });

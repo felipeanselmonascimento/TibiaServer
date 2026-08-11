@@ -51,6 +51,10 @@ public:
 
     /// Returns true if the lua field exists
     bool hasLuaField(std::string_view field) const;
+    // Existe metodo com esse nome na classe (tabela `methods` da metatable)?
+    // Usado para o atalho `widget.childId` nunca sombrear um metodo — no __index o campo
+    // vence, e um filho com id "up" mataria o UISpinBox:up() (crashou o huntfinder assim).
+    bool hasLuaMethod(std::string_view name);
 
     /// Sets a field in this lua object
     template<typename T>

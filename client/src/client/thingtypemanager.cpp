@@ -476,6 +476,47 @@ RaceList ThingTypeManager::getRacesByName(const std::string& searchString)
     return result;
 }
 
+// stdext::tolower converte no lugar; aqui sempre se compara copia.
+static std::string toLowerCopy(std::string str)
+{
+    stdext::tolower(str);
+    return str;
+}
+
+const RaceType& ThingTypeManager::getMonsterByName(const std::string& name)
+{
+    const auto lowered = toLowerCopy(name);
+    for (const auto& race : m_monsterRaces) {
+        if (toLowerCopy(race.name) == lowered)
+            return race;
+    }
+
+    return emptyRaceType;
+}
+
+int ThingTypeManager::getItemByName(const std::string& name)
+{
+    if (m_itemNameIndex.empty()) {
+        const auto& items = getThingTypes(ThingCategoryItem);
+        for (uint16_t id = 1; id < items.size(); ++id) {
+            const auto& type = items[id];
+            if (!type || type->isNull())
+                continue;
+
+            // O nome de mercado e o que o jogador ve; o do appearances entra como reserva.
+            for (const auto& candidate : { type->getMarketData().name, type->getName() }) {
+                if (candidate.empty())
+                    continue;
+
+                m_itemNameIndex.try_emplace(toLowerCopy(candidate), id);
+            }
+        }
+    }
+
+    const auto it = m_itemNameIndex.find(toLowerCopy(name));
+    return it != m_itemNameIndex.end() ? it->second : 0;
+}
+
 #ifdef FRAMEWORK_EDITOR
 void ThingTypeManager::parseItemType(uint16_t serverId, pugi::xml_node node)
 {

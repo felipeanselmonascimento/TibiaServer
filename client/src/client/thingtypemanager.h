@@ -71,6 +71,13 @@ public:
     const RaceType& getRaceData(uint32_t raceId);
     const RaceList& getAllRaces() const { return m_monsterRaces; }
     RaceList getRacesByName(const std::string& searchString);
+    // Nome exato (sem diferenciar maiuscula), como o huntfinder pede — o getRacesByName e busca
+    // por trecho e devolveria "Dragon Lord" procurando "Dragon".
+    const RaceType& getMonsterByName(const std::string& name);
+
+    // Nome do item -> id de cliente (0 quando nao existe). O indice e montado na primeira
+    // chamada: sao dezenas de milhares de thingtypes e o huntfinder pergunta ~20 por hunt.
+    int getItemByName(const std::string& name);
 
     const ThingTypePtr& getNullThingType() { return m_nullThingType; }
 
@@ -106,6 +113,8 @@ private:
     std::unique_ptr<nlohmann::json> m_catalogContent;
     ThingTypeList m_proficiencyThingsCache;
     bool m_proficiencyThingsCacheDirty{ true };
+
+    std::unordered_map<std::string, uint16_t> m_itemNameIndex;
 
 #ifdef FRAMEWORK_EDITOR
     ItemTypePtr m_nullItemType;

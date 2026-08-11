@@ -51,6 +51,22 @@ bool LuaObject::hasLuaField(const std::string_view field) const
     return ret;
 }
 
+bool LuaObject::hasLuaMethod(const std::string_view name)
+{
+    luaGetMetatable();
+    if (g_lua.isNil()) {
+        g_lua.pop();
+        return false;
+    }
+
+    g_lua.getField("methods");
+    g_lua.remove(-2); // remove a metatable
+    g_lua.getField(name);
+    const bool ret = !g_lua.isNil();
+    g_lua.pop(2);
+    return ret;
+}
+
 void LuaObject::releaseLuaFieldsTable()
 {
     if (m_fieldsTableRef != -1) {

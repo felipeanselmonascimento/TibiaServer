@@ -1477,9 +1477,9 @@ if not g_things.getMonsterList then
         return nil
     end
 
-    function g_things.getMonsterByName()
-        return nil
-    end
+    -- getMonsterByName saiu daqui: quem implementa e' o gamelib (core/monster.lua, por cima do
+    -- bind getMonsterRaceByName). O bloco inteiro so' depende do getMonsterList, entao um stub
+    -- deixado aqui APAGA a implementacao de verdade — foi o que escondeu o getItemByName.
 
     function g_things.getHouseList()
         return {}
@@ -1489,13 +1489,16 @@ if not g_things.getMonsterList then
         return nil
     end
 
+    -- clique em cidade no mapa-mundi (uirealminimap.lua) — lista vazia ate existirem regioes
+    function g_things.getSubAreaById()
+        return {}
+    end
+
     function g_things.getAchievementList()
         return {}
     end
 
-    function g_things.getItemByName()
-        return nil
-    end
+    -- getItemByName tambem saiu: e' bind C++ (ThingTypeManager::getItemByName).
 
     function g_things.getItemsPrice()
         return {}

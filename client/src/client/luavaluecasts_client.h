@@ -22,7 +22,9 @@
 
 #pragma once
 
+#include "realminimap.h"
 #include "staticdata.h"
+#include "uirealminimap.h"
 
  // outfit
 int push_luavalue(const Outfit& outfit);
@@ -127,6 +129,10 @@ int push_luavalue(const BossCooldownData& data);
 int push_luavalue(const PartyMemberData& data);
 int push_luavalue(const PartyMemberName& data);
 
-// whell gem atelier  
-int push_luavalue(const GemData& gem);  
+// whell gem atelier
+int push_luavalue(const GemData& gem);
 bool luavalue_cast(int index, GemData& gem);
+
+// mapa-mundi (g_realMinimap / UIRealMinimap)
+int push_luavalue(const MinimapRegion& region);
+int push_luavalue(const MinimapWidgetInfo& info);

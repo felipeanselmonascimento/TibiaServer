@@ -471,7 +471,11 @@ public:
 private:
     PaperdollPtr getPaperdoll(const InputMessagePtr& msg) const;
 
-    bool m_enableSendExtendedOpcode{ false };
+    // Ligado por padrao: o upstream espera o handshake (opcode 0), mas o nosso Canary so manda
+    // esse handshake para quem se apresenta como otclient — e o client do launcher se apresenta
+    // como cliente oficial. O server parseia 0x32 incondicionalmente, entao mandar e sempre
+    // seguro aqui (o huntfinder pede a tabela de monstros por este canal).
+    bool m_enableSendExtendedOpcode{ true };
     bool m_gameInitialized{ false };
     bool m_mapKnown{ false };
     bool m_firstRecv{ true };

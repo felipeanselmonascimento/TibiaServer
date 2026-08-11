@@ -218,10 +218,12 @@ void UIWidget::addChild(const UIWidgetPtr& child)
     // update new child states
     child->updateStates();
 
-    // add access to child via widget.childId
+    // add access to child via widget.childId — nunca por cima de um campo ja usado nem de um
+    // metodo da classe (no __index o campo vence, e um filho com id "up" sombrearia o
+    // UISpinBox:up(); o erro de Lua dentro do auto-press derrubava o client)
     if (child->hasProp(PropCustomId)) {
         const std::string widgetId = child->getId();
-        if (!hasLuaField(widgetId)) {
+        if (!hasLuaField(widgetId) && !hasLuaMethod(widgetId)) {
             setLuaField(widgetId, child->static_self_cast<UIWidget>());
         }
     }
@@ -1063,7 +1065,10 @@ void UIWidget::setId(const std::string_view id)
 
     if (m_parent) {
         m_parent->clearLuaField(m_id);
-        m_parent->setLuaField(id, static_self_cast<UIWidget>());
+        // mesma guarda do onChildAdded: o atalho nao pode sombrear metodo da classe do pai
+        if (!m_parent->hasLuaField(id) && !m_parent->hasLuaMethod(id)) {
+            m_parent->setLuaField(id, static_self_cast<UIWidget>());
+        }
         m_parent->m_childrenById.erase(m_id);
         m_parent->m_childrenById[id] = static_self_cast<UIWidget>();
     }

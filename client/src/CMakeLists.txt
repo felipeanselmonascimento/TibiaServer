@@ -415,6 +415,7 @@ set(SOURCE_FILES
         client/mapio.cpp
         client/mapview.cpp
         client/minimap.cpp
+        client/realminimap.cpp
         client/satellitemap.cpp
         client/missile.cpp
         client/outfit.cpp
@@ -442,6 +443,7 @@ set(SOURCE_FILES
         client/uimap.cpp
         client/uimapanchorlayout.cpp
         client/uiminimap.cpp
+        client/uirealminimap.cpp
         client/uiprogressrect.cpp
         client/uisprite.cpp
         tools/datdump.cpp

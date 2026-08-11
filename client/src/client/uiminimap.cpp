@@ -23,11 +23,17 @@
 #include "luavaluecasts_client.h"
 #include "uiminimap.h"
 
+#include "map.h"
 #include "minimap.h"
 #include "satellitemap.h"
 #include "uimapanchorlayout.h"
+#include "framework/graphics/drawpoolmanager.h"
 #include "framework/otml/otmlnode.h"
 #include "framework/ui/uilayout.h"
+
+ // Os mesmos argumentos do cliente do RubinOT: sem teto pratico de complexidade e ignorando
+ // criaturas (o caminho e traçado no mapa, nao no estado atual do jogo).
+static constexpr int PATH_MAX_COMPLEXITY = 999999;
 
 void UIMinimap::drawSelf(const DrawPoolType drawPane)
 {
@@ -44,6 +50,98 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
         g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color);
     else
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
+
+    drawPaths();
+}
+
+void UIMinimap::drawPaths()
+{
+    if (!m_drawWaypoints)
+        return;
+
+    if (const auto it = m_routePath.find(m_cameraPosition.z); it != m_routePath.end())
+        drawPath(it->second, m_routeColor);
+
+    if (const auto it = m_waypoints.find(m_cameraPosition.z); it != m_waypoints.end())
+        drawPath(it->second, m_waypointColor);
+}
+
+void UIMinimap::drawPath(const std::vector<Position>& path, const Color& color)
+{
+    const auto& mapRect = getPaddingRect();
+
+    // ATENCAO: nao usar getTileRect aqui — ele devolve o tamanho do SPRITE (32 x zoom), que serve
+    // para ancorar widget, nao para pintar tile. No minimapa um tile tem `scale` pixels.
+    const int tileSize = std::max<int>(1, static_cast<int>(m_scale));
+
+    for (const auto& pos : path) {
+        if (pos.z != m_cameraPosition.z)
+            continue;
+
+        const auto& point = getTilePoint(pos);
+        if (point.x < 0)
+            continue;
+
+        Rect tileRect(0, 0, tileSize, tileSize);
+        tileRect.moveCenter(point);
+        if (!mapRect.intersects(tileRect))
+            continue;
+
+        g_drawPool.addFilledRect(tileRect, color);
+    }
+}
+
+std::vector<Position> UIMinimap::resolvePath(const std::vector<std::vector<Position>>& segments)
+{
+    std::vector<Position> path;
+
+    for (const auto& segment : segments) {
+        // Cada trecho do json e um par de pontas; o meio sai do pathfinding.
+        for (size_t i = 1; i < segment.size(); ++i) {
+            const auto& from = segment[i - 1];
+            const auto& to = segment[i];
+            if (!from.isValid() || !to.isValid() || from.z != to.z)
+                continue;
+
+            const auto& [dirs, result] = g_map.findPath(from, to, PATH_MAX_COMPLEXITY, Otc::PathFindIgnoreCreatures);
+            if (result != Otc::PathFindResultOk) {
+                // Sem o pacote de minimapa carregado o trecho nao tem como ser resolvido —
+                // marca so as pontas para o jogador nao ficar sem referencia nenhuma.
+                path.emplace_back(from);
+                path.emplace_back(to);
+                continue;
+            }
+
+            for (const auto& pos : from.translatedToDirections(dirs))
+                path.emplace_back(pos);
+        }
+    }
+
+    return path;
+}
+
+void UIMinimap::makeWaypoints(const std::vector<std::vector<Position>>& segments, const int floor)
+{
+    m_waypoints[floor] = resolvePath(segments);
+    repaint();
+}
+
+void UIMinimap::clearWaypoints()
+{
+    m_waypoints.clear();
+    repaint();
+}
+
+void UIMinimap::makeRouth(const std::vector<std::vector<Position>>& segments, const int floor)
+{
+    m_routePath[floor] = resolvePath(segments);
+    repaint();
+}
+
+void UIMinimap::clearRoutePath()
+{
+    m_routePath.clear();
+    repaint();
 }
 
 bool UIMinimap::setZoom(const int8_t zoom)
@@ -163,5 +261,11 @@ void UIMinimap::onStyleApply(const std::string_view styleName, const OTMLNodePtr
             setMaxZoom(node->value<int>());
         else if (node->tag() == "min-zoom")
             setMinZoom(node->value<int>());
+        else if (node->tag() == "waypoint-color")
+            setWaypointColor(node->value<Color>());
+        else if (node->tag() == "route-color")
+            setRouteColor(node->value<Color>());
+        else if (node->tag() == "draw-waypoints")
+            setDrawWaypoints(node->value<bool>());
     }
 }

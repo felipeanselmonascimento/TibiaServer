@@ -25,7 +25,14 @@
 #include "declarations.h"
 #include <framework/ui/uiwidget.h>
 
-class UIMinimap final : public UIWidget
+#include <unordered_map>
+#include <vector>
+
+// NOTA: nao e `final` porque o UIRealMinimap (mapa-mundi/preview do huntfinder) herda daqui —
+// e o mesmo desenho de minimapa, com views, regioes e marcadores por cima. Os waypoints/rota
+// moram AQUI (como no cliente do RubinOT, onde o UIMinimap deles tambem tem makeWaypoints):
+// e o que o "Track the path on map" do huntfinder pinta no minimapa do HUD.
+class UIMinimap : public UIWidget
 {
 public:
     void drawSelf(DrawPoolType drawPane) override;
@@ -90,12 +97,45 @@ public:
     }
     bool isUseStaticMinimap() const { return m_useStaticMinimap; }
 
+    // Waypoints ("como chegar") e rota interna da hunt. Os segmentos chegam do Lua como a lista
+    // de trechos do hunting_places.json — pares de pontas, nao o caminho tile a tile; o caminho
+    // de verdade sai de Map::findPath (que fora da area conhecida le o g_minimap, ou seja,
+    // precisa do pacote de minimapa carregado).
+    void setDrawWaypoints(const bool draw) { if (m_drawWaypoints != draw) { m_drawWaypoints = draw; repaint(); } }
+    bool getDrawWaypoints() { return m_drawWaypoints; }
+    void makeWaypoints(const std::vector<std::vector<Position>>& segments, int floor);
+    void clearWaypoints();
+    void makeRouth(const std::vector<std::vector<Position>>& segments, int floor);
+    void clearRoutePath();
+
+    void setWaypointColor(const Color& color) { m_waypointColor = color; repaint(); }
+    Color getWaypointColor() { return m_waypointColor; }
+    void setRouteColor(const Color& color) { m_routeColor = color; repaint(); }
+    Color getRouteColor() { return m_routeColor; }
+
 protected:
     virtual void onZoomChange(int zoom, int oldZoom);
     virtual void onCameraPositionChange(const Position& position, const Position& oldPosition);
     void onStyleApply(std::string_view styleName, const OTMLNodePtr& styleNode) override;
 
-private:
+    using FloorPaths = std::unordered_map<int, std::vector<Position>>;
+
+    // Roda o findPath de cada trecho e devolve o caminho inteiro, tile a tile.
+    static std::vector<Position> resolvePath(const std::vector<std::vector<Position>>& segments);
+    void drawPath(const std::vector<Position>& path, const Color& color);
+    void drawPaths();
+
+    FloorPaths m_waypoints;
+    FloorPaths m_routePath;
+
+    // Ajustaveis pelo estilo (`waypoint-color` / `route-color`) para casar com o cliente deles
+    // sem recompilar. O uint32 do Color e 0xAABBGGRR (byte baixo = R).
+    Color m_waypointColor{ 0xFFFFFFFF };            // branco
+    Color m_routeColor{ 0xFF00CCFF };               // ambar (R=255 G=204 B=0)
+
+    bool m_drawWaypoints{ false };
+
+protected:
     Rect m_mapArea;
     Position m_cameraPosition;
     float m_scale{ 1.f };

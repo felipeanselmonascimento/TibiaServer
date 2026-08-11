@@ -3,6 +3,6 @@ Module
   description: RubinOT huntfinder
   author: R!ck && ZLukSrT#8740 && Christianlb
   sandboxed: true
-  scripts: [ huntfinder, classes/map, classes/configuration, classes/hunt, classes/listpanel, classes/huntinfopanel ]
+  scripts: [ huntfinder, classes/map, classes/configuration, classes/hunt, classes/listpanel, classes/huntinfopanel, classes/monsterinfo ]
   @onLoad: HuntFinder.init()
   @onUnload: HuntFinder.terminate()
