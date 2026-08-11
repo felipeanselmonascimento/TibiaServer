@@ -275,9 +275,9 @@ if g_game and not g_game.doThing then
     -- create/cancel/acceptMarketOffer; sem os shims todo o protocolo de envio do
     -- market caia no auto-stub — browse nunca ia ao servidor (offers eternamente
     -- vazias), criar/aceitar/cancelar oferta nao fazia nada.
-    -- sendMarketAction(browseId, ...) deles = browseMarket: 1 = minhas ofertas,
-    -- 2 = historico, 3 = item (com tier). Tipo de oferta ja e' 0/1 (buy/sell)
-    -- igual ao Canary.
+    -- sendMarketAction(browseId, ...) deles = browseMarket: 1 = historico,
+    -- 2 = minhas ofertas, 3 = item (com tier), iguais ao MARKETREQUEST_* do
+    -- Canary. Tipo de oferta ja e' 0/1 (buy/sell) igual ao Canary.
     -- CUIDADO: o nosso Game::leaveMarket dispara onMarketLeave SINCRONO (no
     -- engine deles o evento viria do servidor) — e o t_market conecta
     -- onMarketLeave = hide, sendo que hide() chama sendMarketLeave: sem a guarda

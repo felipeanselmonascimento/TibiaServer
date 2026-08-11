@@ -2368,6 +2368,36 @@ function onSortMarketFields(arg_59_0, arg_59_1)
 end
 
 function onMarketDetail(arg_60_0, arg_60_1, arg_60_2, arg_60_3, arg_60_4)
+	-- nosso parseMarketDetail manda (itemId, descriptions{attr 1-based -> texto},
+	-- buyStats, sellStats, tier), com stats em arrays {dia, acao, transacoes,
+	-- total, maior, menor}; o engine deles mandava (itemId, tier, descriptions
+	-- {0-based}, buyStats, sellStats) com stats de campos nomeados. Sem esta
+	-- reordenacao o #arg_60_4 estourava (tier e' numero) e o erro em cadeia
+	-- derrubava o client no proximo pacote.
+	local function reshapeStats(stats)
+		local out = {}
+
+		for _, entry in ipairs(stats or {}) do
+			table.insert(out, {
+				numTransactions = entry[3],
+				totalPrice = entry[4],
+				highestPrice = entry[5],
+				lowestPrice = entry[6]
+			})
+		end
+
+		return out
+	end
+
+	local descriptions = {}
+
+	for attr, text in pairs(arg_60_1 or {}) do
+		descriptions[attr - 1] = text
+	end
+
+	arg_60_2, arg_60_3, arg_60_4 = descriptions, reshapeStats(arg_60_2), reshapeStats(arg_60_3)
+	arg_60_1 = nil
+
 	marketWindow.contentPanel.detailsMarket.detailsList:destroyChildren()
 
 	for iter_60_0, iter_60_1 in pairs(arg_60_2) do
