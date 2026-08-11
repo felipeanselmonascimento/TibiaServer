@@ -731,6 +731,42 @@ function onMarketEnter(arg_23_0, arg_23_1)
 end
 
 function onMarketBrowse(arg_25_0, arg_25_1, arg_25_2, arg_25_3)
+	-- nosso parseMarketBrowse manda (intOffers, nameOffers), oferta em array
+	-- {action, amount, counter, itemId, price, state, timestamp, var, tier};
+	-- o engine deles mandava (itemId, tier, buyOffers, sellOffers) com campos
+	-- nomeados (holder = dono da oferta). Remonta aqui; sem oferta nenhuma os
+	-- dois primeiros ficam nil de proposito — cai no ramo que SUBSTITUI as
+	-- listas (com 0/0 cairia no ramo de update e as listas velhas ficariam).
+	local intOffers, nameOffers = arg_25_0, arg_25_1
+	local buyOffers, sellOffers = {}, {}
+	local browsedVar, browsedTier
+
+	for iter_25_i, offerData in ipairs(intOffers or {}) do
+		local offer = {
+			action = offerData[1],
+			amount = offerData[2],
+			counter = offerData[3],
+			itemId = offerData[4],
+			price = offerData[5],
+			state = offerData[6],
+			timestamp = offerData[7],
+			var = offerData[8],
+			itemTier = offerData[9],
+			holder = nameOffers and nameOffers[iter_25_i] or ""
+		}
+
+		browsedVar = browsedVar or offer.var
+		browsedTier = browsedTier or offer.itemTier
+
+		if offer.action == 0 then -- MARKETACTION_BUY
+			table.insert(buyOffers, offer)
+		else
+			table.insert(sellOffers, offer)
+		end
+	end
+
+	arg_25_0, arg_25_1, arg_25_2, arg_25_3 = browsedVar, browsedTier, buyOffers, sellOffers
+
 	if var_0_7 then
 		var_0_7()
 
@@ -2389,10 +2425,24 @@ function onMarketDetail(arg_60_0, arg_60_1, arg_60_2, arg_60_3, arg_60_4)
 		return out
 	end
 
+	-- o enum de atributos diverge do deles a partir do 23: nosso CURRENTTIER=23/
+	-- ELEMENTALBOND=24/MANTRA=25 viram 25/23/24 na tabela MarketDetailNames, e o
+	-- nosso 26 (IMBUEMENTEFFECT) nao tem rotulo la — atributo sem rotulo e'
+	-- descartado (senao 'MarketDetailNames[k+1] .. texto' concatena nil e o erro
+	-- em cadeia derruba o client).
+	local attrRemap = {
+		[23] = 25,
+		[24] = 23,
+		[25] = 24
+	}
 	local descriptions = {}
 
 	for attr, text in pairs(arg_60_1 or {}) do
-		descriptions[attr - 1] = text
+		local nameIndex = attrRemap[attr] or attr
+
+		if MarketDetailNames[nameIndex] then
+			descriptions[nameIndex - 1] = text
+		end
 	end
 
 	arg_60_2, arg_60_3, arg_60_4 = descriptions, reshapeStats(arg_60_2), reshapeStats(arg_60_3)
