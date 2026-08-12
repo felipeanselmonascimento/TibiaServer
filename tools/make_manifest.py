@@ -25,6 +25,12 @@ INCLUDE = ["otclient.exe", "Elysera.bin", "init.lua", "otclientrc.lua", "data", 
 EXCLUDE_SUFFIXES = {".log", ".pdb"}
 EXCLUDE_NAMES = {"manifest.json"}
 
+# Pastas que existem so para ferramenta local. `things/rme` e uma junction para
+# things/1525 (o editor de mapas le os assets por ela) — sem esta excecao o rglob
+# entra pela junction e o manifest sai com TODOS os assets duplicados: medido,
+# 18.299 arquivos / 478 MB no lugar de 11.512 / 350 MB.
+EXCLUDE_DIRS = {"data/things/rme"}
+
 
 def sha256_of(path: Path) -> str:
     h = hashlib.sha256()
@@ -34,13 +40,19 @@ def sha256_of(path: Path) -> str:
     return h.hexdigest()
 
 
+def _fora(root: Path, f: Path) -> bool:
+    rel = f.relative_to(root).as_posix()
+    return any(rel.startswith(d + "/") for d in EXCLUDE_DIRS)
+
+
 def iter_files(root: Path):
     for item in INCLUDE:
         p = root / item
         if p.is_file():
             yield p
         elif p.is_dir():
-            yield from sorted(f for f in p.rglob("*") if f.is_file())
+            yield from sorted(f for f in p.rglob("*")
+                              if f.is_file() and not _fora(root, f))
 
 
 def main() -> int:
