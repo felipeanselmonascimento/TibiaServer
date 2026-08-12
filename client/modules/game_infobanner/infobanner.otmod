@@ -1,0 +1,9 @@
+Module
+  name: game_infobanner
+  description: Banner de aviso estilo RubinOT (level up, skill, quest...)
+  author: TibiaServer
+  sandboxed: true
+  autoload: true
+  scripts: [ infobanner ]
+  @onLoad: init()
+  @onUnload: terminate()
