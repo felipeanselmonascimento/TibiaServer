@@ -58,7 +58,8 @@ function selectSlot(index)
     local slots = chooseWindow.slotsPanel:getChildren()
 
     for i, slot in ipairs(slots) do
-        slot.border.selected:setVisible(i == index)
+        -- realce por tingir a moldura de azul (o item continua por cima, nao some)
+        slot.border:setImageColor(i == index and "#5aa0ff" or "#ffffff")
     end
 
     chooseWindow.confirmButton:setEnabled(true)

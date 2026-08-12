@@ -30,7 +30,7 @@ GiftMapButton < UIWidget
 
 // ---- Slot de arma da janela de escolha ----
 RewardWeaponSlot < UIWidget
-  size: 82 78
+  size: 88 90
   focusable: true
 
   UIWidget
@@ -40,6 +40,7 @@ RewardWeaponSlot < UIWidget
     size: 44 44
     image-source: /images/ui/item
     image-border: 4
+    image-color: #ffffff
 
     Item
       id: item
@@ -47,21 +48,12 @@ RewardWeaponSlot < UIWidget
       virtual: true
       phantom: true
 
-    UIWidget
-      id: selected
-      anchors.fill: parent
-      image-source: /images/ui/3pixel-frame-borderimage
-      image-border: 3
-      image-color: #46a9ff
-      visible: false
-      phantom: true
-
   Label
     id: name
     anchors.top: prev.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 3
+    margin-top: 4
     text-align: center
     font: verdana-11px-rounded
     color: #dedede
@@ -70,16 +62,17 @@ RewardWeaponSlot < UIWidget
     id: recommended
     anchors.top: prev.bottom
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 2
-    size: 78 14
+    margin-top: 7
+    size: 92 18
     image-source: /images/ui/button_rounded
-    image-border: 3
+    image-border: 4
     image-color: #2f8f2f
     visible: false
     &tooltip: 'This item is recommended for your vocation and skill.'
 
     Label
       anchors.fill: parent
+      margin: 2 6 2 6
       text-align: center
       !text: tr('Recommended')
       font: Verdana Bold-9px-small
@@ -90,7 +83,7 @@ RewardWeaponSlot < UIWidget
 RewardChooseWindow < MainWindow
   id: rewardChooseWindow
   !text: tr('Select your bonus exercise weapon')
-  size: 476 172
+  size: 500 194
   padding: 8
   @onEscape: modules.game_levelreward.closeChoose()
 
@@ -109,8 +102,8 @@ RewardChooseWindow < MainWindow
     id: slotsPanel
     anchors.top: prev.bottom
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 10
-    height: 78
+    margin-top: 18
+    height: 90
     layout:
       type: horizontalBox
       spacing: 6
