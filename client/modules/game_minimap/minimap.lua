@@ -6,6 +6,10 @@
 -- zip nem de descompactador: baixa por cima de /minimap.otmm e manda carregar.
 MINIMAP_PACK_URL = (TIBIASERVER_UPDATES_URL or "http://127.0.0.1:8090") .. "/minimap-pack/"
 MINIMAP_PACK_FILE = "/minimap.otmm"
+-- o que o jogador revelou andando fica AQUI, nunca por cima do pacote: o logout
+-- salvava a memoria inteira em /minimap.otmm e, numa sessao que nao tivesse
+-- carregado o pacote, reduzia os 6 MB do mundo ao pedacinho explorado
+MINIMAP_LOCAL_FILE = "/minimap-local.otmm"
 
 if not MinimapLoader then
 	MinimapLoader = {
@@ -211,21 +215,32 @@ function checkRemoteMaphash(arg_7_0)
 		end
 
 		if arg_8_0 and arg_8_0.etag then
+			local hasPack = true
+
 			if MinimapLoader.etag ~= arg_8_0.etag then
-				MinimapLoader.downloaded = false
+				hasPack = false
 
 				g_logger.info("Minimap data update found. Please download the new version.")
 			elseif not var_0_6() then
-				MinimapLoader.downloaded = false
+				hasPack = false
 
 				g_logger.info("Minimap data missing on disk. Please re-download.")
-			else
-				MinimapLoader.downloaded = true
+			elseif arg_8_0.size then
+				-- pacote sobrescrito/incompleto no disco (o bug antigo salvava o
+				-- logout por cima dele): reabre o botao de download
+				local packData = g_resources.readFileContents(MINIMAP_PACK_FILE)
+
+				if not packData or #packData ~= arg_8_0.size then
+					hasPack = false
+
+					g_logger.info("Minimap pack on disk is incomplete. Please re-download.")
+				end
 			end
 
+			MinimapLoader.downloaded = hasPack
 			MinimapLoader.etag = arg_8_0.etag
 
-			setDownloadButtonVisible(not MinimapLoader.downloaded)
+			setDownloadButtonVisible(not hasPack)
 		end
 	end
 
@@ -270,9 +285,9 @@ function offline()
 	minimapWidget:clearRoutePath()
 	minimapWidget:save()
 
-	-- o :save() do widget guarda so os marcadores; a planta baixa (com o que o
-	-- jogador revelou nesta sessao por cima do pacote) e o .otmm
-	g_minimap.saveOtmm(MINIMAP_PACK_FILE)
+	-- o :save() do widget guarda so os marcadores; a planta baixa (pacote + o que
+	-- o jogador revelou) vai para o arquivo LOCAL — o do pacote e' imutavel
+	g_minimap.saveOtmm(MINIMAP_LOCAL_FILE)
 end
 
 function loadMap(arg_12_0)
@@ -286,6 +301,11 @@ function loadMap(arg_12_0)
 		if not g_minimap.loadOtmm(MINIMAP_PACK_FILE) then
 			g_logger.error("Failed to load minimap data from " .. MINIMAP_PACK_FILE)
 		end
+	end
+
+	-- progresso do jogador por cima do pacote (loadOtmm faz merge em memoria)
+	if g_resources.fileExists(MINIMAP_LOCAL_FILE) then
+		g_minimap.loadOtmm(MINIMAP_LOCAL_FILE)
 	end
 
 	minimapWidget:load()
@@ -734,6 +754,11 @@ function onDownload(arg_44_0, arg_44_1, arg_44_2)
 		setDownloadButtonVisible(true)
 
 		return
+	end
+
+	-- o clean() acima descartou a memoria: reaplica o progresso do jogador
+	if g_resources.fileExists(MINIMAP_LOCAL_FILE) then
+		g_minimap.loadOtmm(MINIMAP_LOCAL_FILE)
 	end
 
 	MinimapLoader.downloaded = true
