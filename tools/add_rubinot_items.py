@@ -25,6 +25,9 @@ sem isso o Canary recusa o id e o item some no jogo.
   telhado (top), borda (clip) ou chao (bank).
 - **Idempotente**: guarda em tools/rubinot_items/ o blob protobuf e a lista de folhas da
   ultima execucao; na proxima, remove aquilo antes de reinstalar.
+- **Id estavel**: o `map.json` da execucao anterior e reaproveitado, e so item novo
+  ganha id novo (no fim da faixa). Sem isso, acrescentar um item no meio empurrava
+  todos os ids seguintes e qualquer mapa ja pintado passava a mostrar o item vizinho.
 
 Faixa de sprite id: comeca em 500.000 para nao encostar na dos outfits
 (`add_outfit.py`, 289.768 ate ~401.143). O add_outfit.py so apaga folhas abaixo de
@@ -259,6 +262,23 @@ def main():
     alvos = sorted(i for i in conta if i in tab)
     print(f"  {len(alvos):,} itens custom em {sum(conta.values()):,} tiles")
 
+    # PORTA: o cache so tem a versao FECHADA (o cliente nunca viu aberta), mas o
+    # Canary abre transformando no par. No dat deles a aberta e o id seguinte, com
+    # `usable` + `top`. Sem trazer o par, a porta fica travada no jogo.
+    # Ver tools/rubinot_doors.py, que gera a tabela que o custom_door.lua consome.
+    portas = 0
+    for ident in list(alvos):
+        it = tab[ident]
+        viz = tab.get(ident + 1)
+        if (0xFE in it["attrs"] and 0x0C in it["attrs"] and 0x03 not in it["attrs"]
+                and viz and 0xFE in viz["attrs"] and 0x03 in viz["attrs"]
+                and ident + 1 not in conta):
+            alvos.append(ident + 1)
+            portas += 1
+    if portas:
+        alvos.sort()
+        print(f"  +{portas} versoes ABERTAS de porta (nao aparecem no cache)")
+
     # 1) celulas
     print("montando celulas ...")
     trabalho = []           # (id deles, item, [(tamanho, imagem)])
@@ -322,15 +342,28 @@ def main():
     print(f"  {len(folhas)} folhas, sprite ids {FIRST_SPRITE_ID:,}..{proximo - 1:,}")
 
     # 3) protobuf
+    # ID ESTAVEL: reaproveita o que ja foi atribuido em execucoes anteriores. Sem isto,
+    # acrescentar um item no meio empurra todos os ids seguintes — e qualquer mapa ja
+    # pintado passa a apontar para o item vizinho (o mapa inteiro sai trocado).
+    anterior = {}
+    caminho_mapa = os.path.join(STATE, "map.json")
+    if os.path.exists(caminho_mapa):
+        anterior = {int(k): v for k, v in
+                    json.load(open(caminho_mapa, encoding="utf-8")).items()}
     mapa = {}
     texto = ""
-    oid = FIRST_OBJECT_ID
+    livre = max(anterior.values(), default=FIRST_OBJECT_ID - 1) + 1
     for ident, it, celulas in trabalho:
+        oid = anterior.get(ident)
+        if oid is None:
+            oid = livre
+            livre += 1
         ids = [sprite_de[(ident, i)] for i in range(len(celulas))]
         texto += object_block(oid, it, ids, ident)
         mapa[ident] = oid
-        oid += 1
-    print(f"objetos: {FIRST_OBJECT_ID:,}..{oid - 1:,}")
+    novos = sum(1 for i in mapa if i not in anterior)
+    print(f"objetos: {min(mapa.values()):,}..{max(mapa.values()):,} "
+          f"({novos} novos, {len(mapa) - novos} reaproveitados)")
 
     if a.dry_run:
         print("(dry-run: nada gravado)")
