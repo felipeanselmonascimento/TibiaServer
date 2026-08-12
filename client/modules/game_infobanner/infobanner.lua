@@ -5,13 +5,16 @@
 -- Gatilhos client-side: level up, skill up e magic level. show() fica publico para
 -- os casos vindos do servidor (quest, achievement, bestiary...) quando existirem.
 
-local PARCHMENT_W = 289
-local PARCHMENT_LEFT = 36 -- offset do pergaminho dentro do painel (icone sobrepoe)
-local ROLL_FRAMES = 8
-local UNROLL_MS = 400
-local ROLLUP_MS = 300
+-- constantes de animacao do QML oficial: fechado 76, aberto 289, crescimento
+-- entre 300 ms e 560 ms da animacao de referencia (570 ms)
+local OPENED_W = 289
+local CLOSED_W = 76
+local UNROLL_DELAY_MS = 300
+local UNROLL_MS = 260
+local ROLLUP_MS = 260
 local HOLD_MS = 4500
 local TICK_MS = 16
+local ROLL_FRAMES = 8
 local HIGHLIGHT_COLOR = "#1f9ffe" -- [color=#1f9ffe] do show() deles
 
 local SKILL_ICONS = {
@@ -52,12 +55,9 @@ local function stopEvents()
 end
 
 local function setProgress(p)
-    local w = math.max(1, math.floor(PARCHMENT_W * p))
-    local parchment = banner.parchment
+    local w = math.floor(CLOSED_W + (OPENED_W - CLOSED_W) * p)
 
-    parchment:setImageClip({ x = 0, y = 0, width = w, height = 88 })
-    parchment:setImageRect({ x = 0, y = 0, width = w, height = 88 })
-    parchment:setWidth(w)
+    banner.wrapper:setWidth(w)
 
     local roll = banner.roll
 
@@ -65,25 +65,16 @@ local function setProgress(p)
         local frame = math.min(ROLL_FRAMES - 1, math.floor(p * ROLL_FRAMES))
 
         roll:setImageSource("/images/game/tutorial/backdrop-infobanner-anim" .. frame)
-        roll:setMarginLeft(PARCHMENT_LEFT + w - 10)
+        roll:setMarginLeft(w - 8)
         roll:setVisible(true)
     else
         roll:setVisible(false)
     end
 end
 
-local function setTextVisible(visible)
-    banner.ornaments:setVisible(visible)
-    banner.title:setVisible(visible)
-    banner.line1:setVisible(visible)
-    banner.line2:setVisible(visible)
-end
-
 local processQueue
 
 local function rollUp()
-    setTextVisible(false)
-
     local start = g_clock.millis()
 
     local function tick()
@@ -111,41 +102,45 @@ local function display(entry)
     busy = true
 
     banner.icon:setImageSource("/images/game/tutorial/icon-infobanner-" .. entry.icon)
-    banner.title:setText(entry.title or "")
-    banner.line1:setText(entry.line1 or "")
-    banner.line2:setText(entry.line2 or "")
-    banner.line2:setColor(entry.line2color or "#f0f0f0")
-    setTextVisible(false)
+    banner.wrapper.title:setText(entry.title or "")
+    banner.wrapper.line1:setText(entry.line1 or "")
+    banner.wrapper.line2:setText(entry.line2 or "")
+    banner.wrapper.line2:setColor(entry.line2color or "#f7f7f7")
     setProgress(0)
     banner:setVisible(true)
     banner:raise()
 
-    local start = g_clock.millis()
+    -- como no oficial: o pergaminho aparece fechado (76 px atras do medalhao) e so
+    -- comeca a desenrolar 300 ms depois
+    holdEvent = scheduleEvent(function()
+        holdEvent = nil
 
-    local function tick()
-        local p = (g_clock.millis() - start) / UNROLL_MS
+        local start = g_clock.millis()
 
-        if p >= 1 then
-            animEvent = nil
+        local function tick()
+            local p = (g_clock.millis() - start) / UNROLL_MS
 
-            setProgress(1)
-            setTextVisible(true)
+            if p >= 1 then
+                animEvent = nil
 
-            holdEvent = scheduleEvent(function()
-                holdEvent = nil
+                setProgress(1)
 
-                rollUp()
-            end, HOLD_MS)
+                holdEvent = scheduleEvent(function()
+                    holdEvent = nil
 
-            return
+                    rollUp()
+                end, HOLD_MS)
+
+                return
+            end
+
+            setProgress(p)
+
+            animEvent = scheduleEvent(tick, TICK_MS)
         end
 
-        setProgress(p)
-
-        animEvent = scheduleEvent(tick, TICK_MS)
-    end
-
-    tick()
+        tick()
+    end, UNROLL_DELAY_MS)
 end
 
 processQueue = function()

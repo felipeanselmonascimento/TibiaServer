@@ -1,67 +1,103 @@
+// geometria medida do cliente oficial (unidade QML 0x1b54c30 via qv4dump):
+// parchment 289x88; caixa de texto x=77 largura 196 com AlignHCenter (centro 175,
+// igual ao centro dos ornamentos 111+129/2); titulo y=14 fonte infoBannerCaptionFont
+// (Verdana bold 17px, #ffe1b5); corpo y=44 TibiaText default (Verdana bold 11px,
+// contorno preto); icone x=3 y=-17; pecas mid (0,-6) e top (47,44); rolo na borda
+// direita do wrapper com clip -- o texto e' revelado pelo desenrolar, nao por fade.
 UIWidget
   id: infoBannerPanel
-  size: 340 105
+  size: 289 105
   focusable: false
   phantom: true
   visible: false
 
   UIWidget
-    id: parchment
-    size: 289 88
+    id: wrapper
+    size: 76 88
     anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 36
-    image-source: /images/game/tutorial/backdrop-infobanner-bottom
+    anchors.top: parent.top
+    margin-top: 17
+    clipping: true
+    phantom: true
+
+    UIWidget
+      id: parchment
+      size: 289 88
+      anchors.left: parent.left
+      anchors.top: parent.top
+      image-source: /images/game/tutorial/backdrop-infobanner-bottom
+      phantom: true
+
+    UIWidget
+      id: ornaments
+      size: 129 38
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 111
+      margin-top: 6
+      image-source: /images/game/tutorial/backdrop-infobanner-ornaments
+      phantom: true
+
+    Label
+      id: title
+      size: 196 20
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 77
+      margin-top: 14
+      font: Verdana Bold-17px
+      color: #ffe1b5
+      text-align: center
+      phantom: true
+
+    Label
+      id: line1
+      size: 196 13
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 77
+      margin-top: 44
+      font: Verdana Bold-11px
+      color: #f7f7f7
+      text-align: center
+      phantom: true
+
+    Label
+      id: line2
+      size: 196 13
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 77
+      margin-top: 57
+      font: Verdana Bold-11px
+      color: #f7f7f7
+      text-align: center
+      phantom: true
+
+  UIWidget
+    id: midPiece
+    size: 11 40
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-top: 11
+    image-source: /images/game/tutorial/backdrop-infobanner-mid
     phantom: true
 
   UIWidget
-    id: ornaments
-    size: 129 38
-    anchors.horizontalCenter: parchment.horizontalCenter
-    anchors.top: parchment.top
-    margin-top: 8
-    image-source: /images/game/tutorial/backdrop-infobanner-ornaments
+    id: topPiece
+    size: 10 25
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 47
+    margin-top: 61
+    image-source: /images/game/tutorial/backdrop-infobanner-top
     phantom: true
-    visible: false
-
-  Label
-    id: title
-    anchors.horizontalCenter: parchment.horizontalCenter
-    anchors.top: parchment.top
-    margin-top: 16
-    font: Verdana Bold-13px
-    color: #f5ecd7
-    text-auto-resize: true
-    phantom: true
-    visible: false
-
-  Label
-    id: line1
-    anchors.horizontalCenter: parchment.horizontalCenter
-    anchors.top: parchment.top
-    margin-top: 44
-    font: Verdana Bold-11px
-    color: #f0f0f0
-    text-auto-resize: true
-    phantom: true
-    visible: false
-
-  Label
-    id: line2
-    anchors.horizontalCenter: parchment.horizontalCenter
-    anchors.top: prev.bottom
-    margin-top: 2
-    font: Verdana Bold-11px
-    color: #f0f0f0
-    text-auto-resize: true
-    phantom: true
-    visible: false
 
   UIWidget
     id: roll
     size: 21 105
     anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.top: parent.top
     image-source: /images/game/tutorial/backdrop-infobanner-anim0
     phantom: true
     visible: false
@@ -70,6 +106,7 @@ UIWidget
     id: icon
     size: 72 75
     anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.top: parent.top
+    margin-left: 3
     image-source: /images/game/tutorial/icon-infobanner-hint
     phantom: true
