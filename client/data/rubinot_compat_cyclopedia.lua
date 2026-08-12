@@ -137,7 +137,15 @@ function g_game.resetAllCharm()
 end
 
 -- Tracker do bestiary (0x2A). Assinatura deles: (raceId, status).
+--
+-- Ligar/desligar o tracker faz o servidor responder um 0xD9 (entry changed), o
+-- mesmo pacote do desbloqueio de estagio -- e' preciso lembrar do envio para nao
+-- confundir o eco com uma conquista e mostrar banner a' toa.
+local trackerEcho = {}
+
 function g_game.sendMonsterTracker(raceId, status)
+    trackerEcho[raceId] = g_clock.millis()
+
     g_game.sendStatusTrackerBestiary(raceId, status and true or false)
 end
 
@@ -191,11 +199,47 @@ function g_game.onParseBestiaryOverview(raceName, monsters, animusMasteryPoints)
     signalcall(g_game.updateBestiaryOverview, raceName, list, animusMasteryPoints or 0)
 end
 
+-- 0xD9 -> um estagio de bestiary mudou. O pacote traz so' o raceId, entao para saber
+-- se foi a descoberta inicial ou um estagio seguinte (textos diferentes no banner)
+-- consultamos a ficha: o servidor ja somou a morte antes de mandar o 0xD9, entao o
+-- currentLevel da resposta ja e' o novo. A resposta e' consumida em
+-- onUpdateBestiaryMonsterData e nao chega ao modulo.
+local bannerPending = {}
+
+function g_game.onBestiaryEntryChanged(raceId)
+    -- eco de ligar/desligar o tracker: nao e' conquista nenhuma
+    local sentAt = trackerEcho[raceId]
+
+    if sentAt and g_clock.millis() - sentAt < 3000 then
+        trackerEcho[raceId] = nil
+        return
+    end
+
+    bannerPending[raceId] = true
+
+    g_game.bestiaryMonsterData(raceId)
+end
+
 -- 0xD7 -> ficha do monstro. La' o callback recebe 11 argumentos soltos, com a parte
 -- "rica" (loot, elementos, stats) numa tabela no 2o. A ordem sai do uso em
 -- Cyclopedia.bestiaryMonsterData: killCounter e' o progresso atual e os tres
 -- unlocks sao os limiares crescentes das barras first/second/third.
 function g_game.onUpdateBestiaryMonsterData(data)
+    -- ficha pedida por causa do banner (ver onBestiaryEntryChanged): serve so' para
+    -- decidir o texto e NAO e' repassada, senao o painel aberto da Cyclopedia
+    -- saltaria sozinho para a criatura recem-desbloqueada
+    if bannerPending[data.id] then
+        bannerPending[data.id] = nil
+
+        local infobanner = modules.game_infobanner
+
+        if infobanner and infobanner.showBestiaryUnlock then
+            infobanner.showBestiaryUnlock(data.id, data.currentLevel)
+        end
+
+        return
+    end
+
     local loot = {}
 
     for _, entry in ipairs(data.loot or {}) do

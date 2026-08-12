@@ -5537,9 +5537,13 @@ void ProtocolGame::parseUpdateLootTracker(const InputMessagePtr& msg)
 
 void ProtocolGame::parseBestiaryEntryChanged(const InputMessagePtr& msg)
 {
-    msg->getU16(); // monster ID
+    // O Canary manda este pacote a cada estagio de bestiary alcancado (primeira
+    // morte, FirstUnlock, SecondUnlock e o total) -- e tambem como eco de ligar/
+    // desligar o tracker de uma criatura. Ele nao diz QUAL foi o motivo: quem
+    // decide o texto do banner e' o Lua, consultando a ficha da criatura.
+    const uint16_t raceId = msg->getU16();
 
-    // TODO: implement bestiary entry changed usage
+    g_lua.callGlobalField("g_game", "onBestiaryEntryChanged", raceId);
 }
 
 void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)

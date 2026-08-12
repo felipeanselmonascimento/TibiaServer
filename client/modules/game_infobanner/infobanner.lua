@@ -223,6 +223,25 @@ local function announceUnlockedSpells(localPlayer, oldLevel, newLevel)
     end
 end
 
+-- Bestiary: o servidor manda 0xD9 na primeira morte e a cada estagio alcancado; a
+-- ponte (rubinot_compat_cyclopedia) resolve o estagio e chama aqui. Os dois textos
+-- e o titulo sao os do binario deles (cluster 142b637f0..142b63820), onde o par
+-- descoberta/progresso e' o mesmo do bosstiary.
+function showBestiaryUnlock(raceId, currentLevel)
+    local entry = g_things.getMonsterList()[raceId]
+    local name = entry and string.capitalize(entry[1] or "") or ""
+
+    if name == "" then
+        return
+    end
+
+    if (currentLevel or 1) <= 1 then
+        show("bestiary", tr("New Bestiary"), "You have discovered", name, HIGHLIGHT_COLOR)
+    else
+        show("bestiary", tr("Bestiary Progress"), "You have progressed", name, HIGHLIGHT_COLOR)
+    end
+end
+
 function onLevelChange(localPlayer, level, percent, oldLevel)
     if not oldLevel or oldLevel <= 0 or level <= oldLevel then
         return
