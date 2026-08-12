@@ -1,0 +1,9 @@
+Module
+  name: game_levelreward
+  description: Caixa de presente de recompensa de level (escolha de arma por vocacao)
+  author: TibiaServer
+  sandboxed: true
+  autoload: true
+  scripts: [ levelreward ]
+  @onLoad: init()
+  @onUnload: terminate()

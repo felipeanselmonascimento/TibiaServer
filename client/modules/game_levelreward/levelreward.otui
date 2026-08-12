@@ -1,0 +1,143 @@
+// ---- Botao-presente no mapa ----
+// Slot escuro com moldura dourada, o sprite do presente centrado e um leve realce no hover.
+GiftMapButton < UIWidget
+  id: giftMapButton
+  size: 46 46
+  image-source: /images/ui/item
+  image-border: 4
+  image-color: #ffffff
+  visible: false
+  focusable: false
+  &tooltip: 'Click to claim your level reward!'
+
+  UIWidget
+    id: goldFrame
+    anchors.fill: parent
+    image-source: /images/ui/3pixel-frame-borderimage
+    image-border: 3
+    image-color: #f4c542
+    phantom: true
+
+  UIWidget
+    id: giftIcon
+    anchors.centerIn: parent
+    size: 34 34
+    image-source: /images/game/levelreward/gift
+    phantom: true
+
+  $hover:
+    image-color: #fff4d0
+
+// ---- Slot de arma da janela de escolha ----
+RewardWeaponSlot < UIWidget
+  size: 82 78
+  focusable: true
+
+  UIWidget
+    id: border
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    size: 44 44
+    image-source: /images/ui/item
+    image-border: 4
+
+    Item
+      id: item
+      anchors.centerIn: parent
+      virtual: true
+      phantom: true
+
+    UIWidget
+      id: selected
+      anchors.fill: parent
+      image-source: /images/ui/3pixel-frame-borderimage
+      image-border: 3
+      image-color: #46a9ff
+      visible: false
+      phantom: true
+
+  Label
+    id: name
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    text-align: center
+    font: verdana-11px-rounded
+    color: #dedede
+
+  UIWidget
+    id: recommended
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2
+    size: 78 14
+    image-source: /images/ui/button_rounded
+    image-border: 3
+    image-color: #2f8f2f
+    visible: false
+    &tooltip: 'This item is recommended for your vocation and skill.'
+
+    Label
+      anchors.fill: parent
+      text-align: center
+      !text: tr('Recommended')
+      font: Verdana Bold-9px-small
+      color: #ffffff
+      phantom: true
+
+// ---- Janela de escolha ----
+RewardChooseWindow < MainWindow
+  id: rewardChooseWindow
+  !text: tr('Select your bonus exercise weapon')
+  size: 476 172
+  padding: 8
+  @onEscape: modules.game_levelreward.closeChoose()
+
+  Label
+    id: hint
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #b8b8b8
+
+  Panel
+    id: slotsPanel
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10
+    height: 78
+    layout:
+      type: horizontalBox
+      spacing: 6
+      fit-children: true
+
+  HorizontalSeparator
+    id: sep
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  Button
+    id: confirmButton
+    !text: tr('Confirm')
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    margin-top: 8
+    width: 70
+    enabled: false
+    @onClick: modules.game_levelreward.confirmChoose()
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.right: prev.left
+    margin-right: 8
+    width: 70
+    @onClick: modules.game_levelreward.closeChoose()
