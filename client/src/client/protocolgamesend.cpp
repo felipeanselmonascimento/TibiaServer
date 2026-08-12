@@ -1177,8 +1177,12 @@ void ProtocolGame::sendBuyCharmRune(const uint8_t runeId, const uint8_t action, 
 {
     const auto& msg = std::make_shared<OutputMessage>();
     msg->addU8(Proto::ClientCyclopediaSendBuyCharmRune);
-    msg->addU8(runeId);
+    // ORDEM: action ANTES do runeId. O Canary le' exatamente assim
+    // (parseSendBuyCharmRune: action = getByte(); charmId = getByte(); raceId = get<u16>()),
+    // e ate' aqui os dois primeiros bytes saiam trocados -- nenhum modulo usava este pacote,
+    // entao o defeito so' apareceria ao ligar a aba Charm da Cyclopedia.
     msg->addU8(action);
+    msg->addU8(runeId);
     msg->addU16(raceId);
     send(msg);
 }

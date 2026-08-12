@@ -169,6 +169,9 @@ dofile('/rubinot_compat')
 g_modules.ensureModuleLoaded('corelib')
 -- stubs que o corelib deles apagaria se viessem antes (g_keyboard = {})
 dofile('/rubinot_compat_post')
+-- ponte da Cyclopedia (bestiary/charms): renomeia envio e eventos para a API deles.
+-- depois do corelib de proposito -- os adaptadores usam signalcall
+dofile('/rubinot_compat_cyclopedia')
 g_modules.autoLoadModules(99)
 g_modules.ensureModuleLoaded('gamelib')
 -- o const.lua do RubinOT numera as features pelo enum do engine DELES; este

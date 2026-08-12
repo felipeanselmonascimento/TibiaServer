@@ -40,6 +40,11 @@ public:
     void setShowDuration(const bool value) { m_showDuration = value; repaint(); }
     void setShowCharges(const bool value) { m_showCharges = value; repaint(); }
     void setDisplayCount(int count) { m_displayCount = count; }
+    // Rotulo LITERAL no canto do item, no lugar da contagem formatada. E' o
+    // setVirtualCount do engine do RubinOT, que a Cyclopedia usa para marcar loot
+    // empilhavel com "1+" -- texto, nao numero, entao setDisplayCount nao serve.
+    void setVirtualCount(const std::string& text) { m_virtualCount = text; repaint(); }
+    std::string getVirtualCount() { return m_virtualCount; }
     void setVirtual(const bool virt) { m_virtual = virt; }
     void setFlipDirection(const uint8_t direction) { m_flipDirection = direction; repaint(); }
     void clearItem() { setItemId(0); }
@@ -69,5 +74,6 @@ protected:
     bool m_showDuration{ false };
     bool m_showCharges{ false };
     int m_displayCount{ 0 };
+    std::string m_virtualCount;
     uint8_t m_flipDirection{ 0 }; // 0 = none, 1 = horizontal, 2 = vertical
 };

@@ -89,6 +89,10 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_things", "getProficiencyThings", &ThingTypeManager::getProficiencyThings, &g_things);
     g_lua.bindSingletonFunction("g_things", "getCyclopediaItemName", &ThingTypeManager::getCyclopediaItemName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getRaceData", &ThingTypeManager::getRaceData, &g_things);
+    // Catalogo inteiro de criaturas do staticdata.dat: e' a fonte do g_things.getMonsterList()
+    // que a Cyclopedia (bestiary/charms) do RubinOT indexa por raceId. Sem ele so' da' para
+    // consultar raca por raca (getRaceData) e nao ha' como enumerar.
+    g_lua.bindSingletonFunction("g_things", "getAllRaces", &ThingTypeManager::getAllRaces, &g_things);
     g_lua.bindSingletonFunction("g_things", "getRacesByName", &ThingTypeManager::getRacesByName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getMonsterRaceByName", &ThingTypeManager::getMonsterByName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getItemByName", &ThingTypeManager::getItemByName, &g_things);
@@ -1162,6 +1166,8 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UIItem>("setShowDuration", &UIItem::setShowDuration);
     g_lua.bindClassMemberFunction<UIItem>("setShowCharges", &UIItem::setShowCharges);
     g_lua.bindClassMemberFunction<UIItem>("setDisplayCount", &UIItem::setDisplayCount);
+    g_lua.bindClassMemberFunction<UIItem>("setVirtualCount", &UIItem::setVirtualCount);
+    g_lua.bindClassMemberFunction<UIItem>("getVirtualCount", &UIItem::getVirtualCount);
     g_lua.bindClassMemberFunction<UIItem>("clearItem", &UIItem::clearItem);
     g_lua.bindClassMemberFunction<UIItem>("getItemId", &UIItem::getItemId);
     g_lua.bindClassMemberFunction<UIItem>("getItemCount", &UIItem::getItemCount);

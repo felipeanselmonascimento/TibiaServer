@@ -58,10 +58,17 @@ void UIItem::drawSelf(const DrawPoolType drawPane)
         const auto itemCountFont = g_gameConfig.getItemCountFont();
         const auto& countFont = itemCountFont ? itemCountFont : m_font;
 
+        // rotulo literal (setVirtualCount) vence a contagem: e' uma sobrescrita
+        // explicita do chamador, entao nao passa pelo filtro do m_alwaysShowCount
+        if (countFont && !m_virtualCount.empty()) {
+            static constexpr Color STACK_COLOR(191, 191, 191);
+            countFont->drawText(m_virtualCount, Rect(m_rect.topLeft(), m_rect.bottomRight()), STACK_COLOR, Fw::AlignBottomRight);
+        }
+
         const int displayCount = m_displayCount > 0 ? m_displayCount
                                : (m_item->isStackable() ? m_item->getCount() : 0);
         const bool shouldDrawCount = m_displayCount > 0 ? (displayCount >= 1) : (displayCount > 1);
-        if (countFont && m_alwaysShowCount && shouldDrawCount) {
+        if (countFont && m_virtualCount.empty() && m_alwaysShowCount && shouldDrawCount) {
             static constexpr Color STACK_COLOR(191, 191, 191);
             std::string countText;
             if (displayCount < 1000) {
@@ -108,6 +115,7 @@ void UIItem::setItemId(const int id)
 {
     m_itemId = id;
     m_displayCount = 0;
+    m_virtualCount.clear();
 
     if (id == 0)
         m_item = nullptr;
@@ -140,6 +148,7 @@ void UIItem::setItem(const ItemPtr& item)
 {
     m_item = item;
     m_displayCount = 0;
+    m_virtualCount.clear();
     if (item)
         m_itemId = item->getClientId();
 
