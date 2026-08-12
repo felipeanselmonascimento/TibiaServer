@@ -161,9 +161,20 @@ class Block:
         return [decode_entry(v) for v in self.items(i) if v]
 
     def extra(self, i):
-        """Lista 2 do tile (rara; conteudo ainda nao identificado)."""
+        """Lista 2 do tile: e onde ficam as PORTAS (e afins).
+
+        Identificada em 2026-08-12: no miolo de Thais sao 740 tiles com 787 entradas,
+        e os ids mais comuns (8243, 8246, 6883, 6882, 7707, 8251) sao porta. O leitor
+        deles carrega as duas listas na MESMA pilha do tile, a 2 depois da 1 — ver
+        `0x140825a50` (escritor) e `0x1408269b0` (leitor). Ignorar esta lista tirava a
+        porta de cada casa: o tile ficava so com o chao e um vao na parede.
+        """
         o = self.offset[i] + self.n1[i]
         return self.tail[o:o + self.n2[i]]
+
+    def stack(self, i):
+        """A pilha COMPLETA do tile (lista 1 + lista 2), sem os zeros."""
+        return [v for v in self.items(i) if v] + [v for v in self.extra(i) if v]
 
     def __repr__(self):
         return f"<Block {self.x},{self.y},{self.z} total={self.total}>"

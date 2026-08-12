@@ -61,7 +61,7 @@ def main():
         for i in range(SIDE * SIDE):
             gx, gy = b.x + i % SIDE, b.y + i // SIDE
             if x0 <= gx <= x1 and y0 <= gy <= y1:
-                tiles[(gx, gy)] = (b.color[i], list(b.items(i)))
+                tiles[(gx, gy)] = (b.color[i], b.stack(i))
 
     # fundo: cor de minimapa do tile
     if not a.only_custom:

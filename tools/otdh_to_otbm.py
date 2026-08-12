@@ -221,15 +221,16 @@ def area_tiles(paths, bbox, z, known, stats, bias=False, custom_item=0,
         except (ValueError, OSError) as e:
             print(f"  aviso: {os.path.basename(path)}: {e}", file=sys.stderr)
             continue
-        for i, n in enumerate(b.n1):
-            if not n:
+        for i in range(SIDE * SIDE):
+            if not b.n1[i] and not b.n2[i]:
                 continue
             gx, gy = b.x + i % SIDE, b.y + i // SIDE
             if not (x0 <= gx <= x1 and y0 <= gy <= y1):
                 continue
 
             keep = []
-            for raw in b.items(i):
+            # stack() = lista 1 + lista 2; a 2 e onde moram as PORTAS (ver otdh.py)
+            for raw in b.stack(i):
                 if raw > MAX_APPEARANCE_ID:
                     # item custom deles: so existe no Rubinot.dat (ver o docstring)
                     stats["marcados"] += 1

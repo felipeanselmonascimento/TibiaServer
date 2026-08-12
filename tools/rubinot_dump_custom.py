@@ -52,7 +52,7 @@ def contar(bbox, zs):
                 gx, gy = b.x + i % SIDE, b.y + i // SIDE
                 if not (x0 <= gx <= x1 and y0 <= gy <= y1):
                     continue
-            for v in b.items(i):
+            for v in b.stack(i):
                 if v > MAX_APPEARANCE_ID:
                     conta[v] += 1
     return conta

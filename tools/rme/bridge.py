@@ -37,16 +37,24 @@ def candidates() -> list[str]:
     return [root, os.path.join(root, "scripts")]
 
 
-def _write_inbox(directory: str, payload: str) -> bool:
+def _write_inbox(directory: str, payload: str, tries: int = 12) -> bool:
+    """Grava o comando. Tenta de novo em falha transitoria.
+
+    O os.replace bate em PermissionError quando o Lua esta lendo o arquivo no
+    mesmo instante. Desistir na primeira falha fazia o cliente descartar a pasta
+    boa e ficar falando sozinho com a outra ate estourar o timeout.
+    """
     path = os.path.join(directory, INBOX_NAME)
-    tmp = path + ".tmp"
-    try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(payload)
-        os.replace(tmp, path)          # troca atomica: o Lua nunca le meio arquivo
-        return True
-    except OSError:
-        return False
+    tmp = path + ".%d.tmp" % os.getpid()
+    for n in range(tries):
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(payload)
+            os.replace(tmp, path)      # troca atomica: o Lua nunca le meio arquivo
+            return True
+        except OSError:
+            time.sleep(0.05 * (n + 1))
+    return False
 
 
 def _read_outbox(directory: str, seq: int):

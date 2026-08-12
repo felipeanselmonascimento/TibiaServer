@@ -37,7 +37,7 @@ def tile_do_cache(x, y, z):
             continue
         b = read_block(path)
         i = (y - b.y) * SIDE + (x - b.x)
-        return ([v for v in b.items(i) if v], b.color[i], b.flags[i],
+        return (b.stack(i), b.color[i], b.flags[i],
                 b.ground[i], b.top[i], os.path.basename(path))
     return None, None, None, None, None, None
 
