@@ -23,6 +23,10 @@ local chooseWindow
 local recommendedIndex
 local selectedIndex
 
+-- estado mandado pelo servidor; o "show" pode chegar antes de o online() criar o botao
+-- (o servidor manda direto no onLogin), entao guarda aqui e o online() aplica
+local giftShown = false
+
 function onExtendedOpcode(protocol, opcode, buffer)
     local action, arg = buffer:match("^(%a+)|?(%-?%d*)")
 
@@ -35,12 +39,16 @@ function onExtendedOpcode(protocol, opcode, buffer)
 end
 
 function showGift()
+    giftShown = true
+
     if giftButton then
         giftButton:setVisible(true)
     end
 end
 
 function hideGift()
+    giftShown = false
+
     if giftButton then
         giftButton:setVisible(false)
     end
@@ -123,8 +131,6 @@ function onGiftClick()
 end
 
 function online()
-    ProtocolGame.registerExtendedOpcode(OPCODE, onExtendedOpcode)
-
     if not giftButton then
         local mapPanel = modules.game_interface.getMapPanel()
 
@@ -139,6 +145,8 @@ function online()
         giftButton:setMarginLeft(16)
         giftButton.onClick = onGiftClick
     end
+
+    giftButton:setVisible(giftShown)
 end
 
 function offline()
@@ -147,6 +155,10 @@ end
 
 function init()
     g_ui.importStyle("levelreward")
+
+    -- registro e' de classe (sobrevive entre conexoes): registrar no online()
+    -- estourava "Opcode is already taken" no segundo login e derrubava o client
+    ProtocolGame.registerExtendedOpcode(OPCODE, onExtendedOpcode)
 
     connect(g_game, {
         onGameStart = online,

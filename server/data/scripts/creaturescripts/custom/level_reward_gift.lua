@@ -98,12 +98,9 @@ function giftLogin.onLogin(player)
     player:registerEvent("LevelRewardGift")
     player:registerEvent("LevelRewardGiftAdvance")
 
-    addEvent(function(pid)
-        local p = Player(pid)
-        if p then
-            sendShow(p)
-        end
-    end, 1500, player:getId())
+    -- manda direto: o pacote entra na stream DEPOIS dos pacotes de login, e o client
+    -- guarda o estado se o botao ainda nao existir — nao precisa de delay
+    sendShow(player)
 
     return true
 end
@@ -122,5 +119,3 @@ function giftAdvance.onAdvance(player, skill, oldLevel, newLevel)
 end
 
 giftAdvance:register()
-
-logger.info("[LevelReward] script carregado (opcode {}, level {})", OPCODE, REWARD_LEVEL)
