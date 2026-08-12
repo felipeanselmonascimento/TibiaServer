@@ -11,3 +11,7 @@ tools/outfits/.rubinot_cache/
 # cache do Python das ferramentas (regra geral: cada pasta nova de tool escapava
 # quando isso era uma lista de caminhos)
 __pycache__/
+
+# estado do instalador de itens do RubinOT (regeravel)
+tools/rubinot_items/last_blob.bin
+tools/rubinot_items/sheets.json

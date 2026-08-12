@@ -10,15 +10,18 @@ O que o cache NAO tem, e o .otbm sai sem: contagem/subtipo de item, conteudo de
 container, texto de placa, destino de teleporte, casas, spawns, towns e
 waypoints. E so a geometria — chao, parede, borda, decoracao.
 
-PENDENCIA — parte das entradas da pilha tem valor >= 0xF000, e NAO SE SABE o que
-sao. Elas nao sao id de item: o RubinOT usa o mesmo appearances que nos (um unico
-objeto a mais, id 53161), entao id 62xxx nao existe nem do lado deles. Duas
-hipoteses ja foram testadas e REPROVADAS: (a) criatura gravada como
-0xF000+looktype — cai por formarem corridas de 39 tiles em linha, o que criatura
-nao faz; (b) id deslocado de 0xF000 — decodifica para ids de parede plausiveis,
-mas o mapa resultante fica cheio de parede que o RubinOT nao usa (verificado em
-tela no editor), e a diferenca contra o mapa oficial nao da offset constante.
-Por padrao essas entradas ficam de fora; `--decode-bias` liga a hipotese (b).
+RESOLVIDO (2026-08-12) — entrada acima de 54.266 (o maior id do appearances) e
+**item custom do cliente deles**: a entrada e o id no vetor de itens do
+ThingTypeManager, que tem 66.125 entradas vindas do `Rubinot.dat` (ver
+tools/rubinot_dat.py e a reversao anotada em tools/otdh.py). Nao existe
+traducao aritmetica — o antigo `--decode-bias` (subtrair 0xF000) cai em OUTRO
+item do nosso appearances e por isso enchia o mapa de parede errada; ficou so
+por compatibilidade.
+
+Em Thais essas entradas sao o conjunto de parede/arco/escada custom deles
+(317 ids distintos no miolo da cidade). Enquanto a arte nao for importada para o
+nosso appearances, use `--custom-item 1294` para marcar esses tiles com uma
+parede oficial: a cidade fica legivel no editor e as posicoes ficam certas.
 
 E o cache so tem o que o cliente JA VIU: area nunca visitada nao esta no
 arquivo. O acervo distribuido pelo RubinOT vem pre-populado, mas nao e garantia
@@ -28,12 +31,16 @@ Uso:
     python tools/otdh_to_otbm.py --dir "<pasta minimap>" \\
         --bbox 32000 31700 32800 32500 --z 0 15 --out rip.otbm
 
+    # marca os itens custom deles com uma parede oficial (mapa legivel no editor)
+    python tools/otdh_to_otbm.py ... --custom-item 1294
+
     # opcional: recusa qualquer id fora do appearances informado (rede de seguranca)
     python tools/otdh_to_otbm.py ... --appearances "client/data/things/1525/appearances-*.dat"
 """
 
 import argparse
 import glob
+import json
 import os
 import re
 import struct
@@ -41,7 +48,8 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from otdh import ENTRY_BIAS, SIDE, decode_entry, index_dir, read_block  # noqa: E402
+from otdh import (ENTRY_BIAS, MAX_APPEARANCE_ID, SIDE, decode_entry,  # noqa: E402
+                  index_dir, read_block)
 from automap_colors import fields  # noqa: E402
 
 NODE_START, NODE_END, ESCAPE = 0xFE, 0xFF, 0xFD
@@ -202,7 +210,8 @@ def plan_areas(directory, bbox, zs):
     return areas
 
 
-def area_tiles(paths, bbox, z, known, stats, bias=False):
+def area_tiles(paths, bbox, z, known, stats, bias=False, custom_item=0,
+               custom_map=None):
     """{(tx, ty): (chao, [itens])} de uma area, lendo so os blocos dela."""
     x0, y0, x1, y1 = bbox
     tiles = {}
@@ -221,11 +230,17 @@ def area_tiles(paths, bbox, z, known, stats, bias=False):
 
             keep = []
             for raw in b.items(i):
-                if raw >= ENTRY_BIAS:
-                    # NAO SE SABE o que sao estas entradas (ver o docstring).
-                    # Por padrao ficam de fora: tratadas como id deslocado elas
-                    # enchem o mapa de parede que o RubinOT nao usa.
+                if raw > MAX_APPEARANCE_ID:
+                    # item custom deles: so existe no Rubinot.dat (ver o docstring)
                     stats["marcados"] += 1
+                    nosso = custom_map.get(raw) if custom_map else None
+                    if nosso:
+                        keep.append(nosso)
+                        stats["traduzidos"] += 1
+                        continue
+                    if custom_item:
+                        keep.append(custom_item)
+                        continue
                     if not bias:
                         continue
                 it = decode_entry(raw) if bias else raw
@@ -241,6 +256,9 @@ def area_tiles(paths, bbox, z, known, stats, bias=False):
                 continue
 
             ground = decode_entry(b.ground[i]) if bias else b.ground[i]
+            if ground > MAX_APPEARANCE_ID:
+                ground = ((custom_map.get(ground) if custom_map else None)
+                          or custom_item)     # chao custom deles
             if ground and (ground >= 65536
                            or (known is not None and ground not in known)):
                 ground = 0
@@ -256,10 +274,10 @@ def area_tiles(paths, bbox, z, known, stats, bias=False):
 
 
 def write_otbm(path, areas, bbox, zs, known, width, height, description,
-               bias=False):
+               bias=False, custom_item=0, custom_map=None):
     """Escreve o OTBM em streaming: uma area por vez, sem acumular o mapa."""
     stats = dict(tiles=0, itens=0, descartados_custom=0, marcados=0,
-                 descartados_grandes=0, descartados_zero=0, areas=0)
+                 descartados_grandes=0, descartados_zero=0, areas=0, traduzidos=0)
     total = len(areas)
 
     with open(path, "wb") as fh:
@@ -279,7 +297,8 @@ def write_otbm(path, areas, bbox, zs, known, width, height, description,
             w.string(base + suffix)
 
         for n, (z, ax, ay) in enumerate(sorted(areas), 1):
-            tiles = area_tiles(areas[(z, ax, ay)], bbox, z, known, stats, bias)
+            tiles = area_tiles(areas[(z, ax, ay)], bbox, z, known, stats, bias,
+                               custom_item, custom_map)
             if not tiles:
                 continue
             stats["areas"] += 1
@@ -315,10 +334,17 @@ def main():
                     metavar=("X0", "Y0", "X1", "Y1"))
     ap.add_argument("--z", nargs=2, type=int, default=[0, 15],
                     metavar=("Z0", "Z1"), help="faixa de andares, inclusiva")
+    ap.add_argument("--custom-map", metavar="JSON",
+                    help="mapa {id deles: id nosso} gerado pelo add_rubinot_items.py — "
+                         "e o caminho certo: coloca a arte DELES no tile")
+    ap.add_argument("--custom-item", type=int, default=0, metavar="ID",
+                    help="substitui os itens custom deles (id > 54266) por este id "
+                         "oficial — ex. 1294 (parede de pedra). Sem isso eles saem "
+                         "do mapa e a cidade fica sem parede")
     ap.add_argument("--decode-bias", action="store_true",
-                    help="inclui as entradas >= 0xF000 tratando-as como 0xF000+id. "
-                         "EXPERIMENTAL: enche o mapa de parede errada, nao use "
-                         "sem antes descobrir o que essas entradas significam")
+                    help="REPROVADO: trata id > 54266 como 0xF000+id. Cai em outro "
+                         "item do nosso appearances e enche o mapa de parede errada; "
+                         "fica so por compatibilidade")
     ap.add_argument("--appearances",
                     help="glob do appearances.dat: descarta id que nao existe nele "
                          "(tira o item custom do RubinOT, que nao tem sprite aqui)")
@@ -353,8 +379,15 @@ def main():
 
     width = min(65535, x1 + 1)
     height = min(65535, y1 + 1)
+    custom_map = None
+    if args.custom_map:
+        custom_map = {int(k): v for k, v in
+                      json.load(open(args.custom_map, encoding="utf-8")).items()}
+        print(f"  mapa de itens custom: {len(custom_map):,} ids")
+
     stats = write_otbm(args.out, areas, bbox, zs, known,
-                       width, height, args.description, args.decode_bias)
+                       width, height, args.description, args.decode_bias,
+                       args.custom_item, custom_map)
     if not stats["tiles"]:
         print("nenhum tile sobreviveu aos filtros", file=sys.stderr)
         return 1
@@ -366,8 +399,16 @@ def main():
     print(f"  {stats['tiles']:,} tiles, {stats['itens']:,} itens, "
           f"{stats['areas']:,} tile-area(s)")
     if stats["marcados"]:
-        print(f"  {stats['marcados']:,} entradas >= 0xF000 ignoradas "
-              f"(significado desconhecido; --decode-bias para incluir)")
+        if stats["traduzidos"]:
+            resto = stats["marcados"] - stats["traduzidos"]
+            destino = (f"{stats['traduzidos']:,} com a arte deles pelo --custom-map"
+                       + (f", {resto:,} sem mapa" if resto else ""))
+        elif args.custom_item:
+            destino = f"marcadas como id {args.custom_item}"
+        else:
+            destino = "ignoradas (use --custom-map, ou --custom-item 1294)"
+        print(f"  {stats['marcados']:,} itens custom do RubinOT (id > "
+              f"{MAX_APPEARANCE_ID}): {destino}")
     if stats["descartados_custom"]:
         print(f"  {stats['descartados_custom']:,} itens descartados "
               f"(id ausente do appearances informado)")

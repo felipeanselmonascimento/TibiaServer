@@ -117,6 +117,7 @@ OUTFITS = [
     _exe("frostbringer", 2604, 2605),
 ]
 FIRST_SPRITE_ID = 289768                      # primeiro id livre depois dos assets 15.25
+ITEM_SPRITE_LIMIT = 500_000                   # daqui pra cima e do add_rubinot_items.py
 
 
 # ---------------------------------------------------------------- CIP/LZMA
@@ -385,8 +386,11 @@ def main():
     header = template[:struct.unpack("<I", template[10:14])[0]]
 
     catalog = json.load(open(CATALOG, encoding="utf-8"))
-    # remove qualquer instalação anterior: a faixa acima de FIRST_SPRITE_ID é toda nossa
-    for entry in [e for e in catalog if e.get("firstspriteid", -1) >= FIRST_SPRITE_ID]:
+    # remove qualquer instalação anterior: a faixa entre FIRST_SPRITE_ID e o limite é
+    # nossa. O teto existe porque tools/add_rubinot_items.py usa de 500.000 para cima —
+    # sem ele, reinstalar outfit apagaria as folhas dos itens custom do RubinOT.
+    for entry in [e for e in catalog
+                  if FIRST_SPRITE_ID <= e.get("firstspriteid", -1) < ITEM_SPRITE_LIMIT]:
         stale = os.path.join(THINGS, entry["file"])
         if os.path.exists(stale):
             os.remove(stale)

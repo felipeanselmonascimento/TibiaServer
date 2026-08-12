@@ -31,16 +31,30 @@ Os ids sao ids de aparencia (client id). O Canary 3.6.1 nao usa items.otb — el
 resolve `Item::items[id]` direto do appearances.dat — entao client id = server
 id e os ids entram num OTBM sem traducao.
 
-ATENCAO — parte das entradas vem DESLOCADA de 0xF000. Entrada com valor
->= 0xF000 nao e um id: e `0xF000 + id`, e o id de verdade sai subtraindo. Nao ha
-ambiguidade porque o maior id de objeto e 54.266 e o deslocamento comeca em
-61.440 — a faixa entre os dois nunca e usada.
+RESOLVIDO pela reversao do escritor/leitor (2026-08-12): a entrada da cauda e um
+INDICE no vetor de itens do ThingTypeManager deles, o que equivale a um id de
+item — nao ha deslocamento nenhum.
 
-Isso era lido antes como "item custom do RubinOT acima de 42000", que nunca
-existiu: o appearances deles e o mesmo nosso, com UM objeto a mais (id 53161).
-Descartar essas entradas apagava **as paredes** — decodificadas, elas dao itens
-com as flags `bottom, unpass, unmove, unsight, automap`, que e a assinatura de
-parede, alem de bordas (`clip`), chao (`bank`) e portas (`usable`).
+    escritor 0x1408252f0..0x140825bed: cada entrada e `objeto->campo_0x5C`
+        140825a90  mov rax, [r9]              ; ponteiro do item na pilha do tile
+        140825a96  mov eax, [rax + 0x5c]      ; valor que vai para a cauda
+    leitor 0x1408263a0..0x140826d20: usa a entrada como indice de tabela
+        1408269c5  mov ecx, [rax + rcx*4 + 0x13018]   ; valor da cauda
+        1408269d9  mov rax, [rip + 0x3f21030]         ; 0x144747a10 = ThingTypeManager
+        1408269e0  mov rcx, [rax + rcx*8]             ; m_thingTypes[item][valor]
+
+O manager tem 4 vetores (item, outfit, effect, missile) e o primeiro id de item e
+100 (`mov edx, 0x64` em 0x1407e34a4). O vetor de item deles tem **66.125**
+entradas, vindas do `Rubinot.dat` (cabecalho: u32 assinatura, u32 itens, u16
+outfits=2768, u16 efeitos=716, u16 missiles=87) — muito mais que os 42.107
+objetos do appearances (id maximo 54.266).
+
+Consequencia pratica: entrada <= 54.266 e id de aparencia e entra no OTBM direto;
+entrada acima disso (medido em Thais: 61.604..65.912, 787 ids distintos) e ITEM
+CUSTOM do cliente deles, que so existe no par DatSpr. Nao da para traduzir por
+aritmetica — subtrair 0xF000 cai em outro item, e foi isso que enchia o mapa de
+parede errada. Para portar esses tiles e preciso extrair o ThingType + sprites do
+`Rubinot.dat`/`Rubinot*.spr` e criar o item do nosso lado.
 
 Uso:
     python tools/otdh.py info <arquivo.otmm>
@@ -70,13 +84,23 @@ OFF_N1 = 0xF018
 OFF_N2 = 0x11018
 OFF_TAIL = 0x13018
 
-# Entrada da pilha com valor >= 0xF000 e um id deslocado: id real = valor - 0xF000.
+# Maior id de objeto do appearances 15.25. Entrada acima disso e item custom do
+# cliente do RubinOT (existe so no Rubinot.dat) — ver a nota no topo do arquivo.
+MAX_APPEARANCE_ID = 54266
+
+# Hipotese REPROVADA de que a entrada vinha deslocada de 0xF000 (mantida so porque
+# o otdh_to_otbm.py ainda expoe `--decode-bias`). Nao usar em codigo novo.
 ENTRY_BIAS = 0xF000
 
 
 def decode_entry(entry):
-    """Id de aparencia de uma entrada da pilha, desfazendo o deslocamento."""
+    """Aplica o deslocamento REPROVADO de 0xF000 — nao e o significado da entrada."""
     return entry - ENTRY_BIAS if entry >= ENTRY_BIAS else entry
+
+
+def is_custom_item(entry):
+    """True se a entrada e item que so existe no par DatSpr do RubinOT."""
+    return entry > MAX_APPEARANCE_ID
 
 
 # MinimapTileFlags
