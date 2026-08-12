@@ -361,7 +361,15 @@ bool Minimap::loadOtmm(const std::string& fileName)
             if (ret != Z_OK || destLen != blockSize)
                 break;
 
-            memcpy(&block.getTiles(), decompressBuffer.data(), blockSize);
+            // merge por tile: so tile ja visto (flags != 0) entra por cima do que esta
+            // na memoria. Copiar o bloco inteiro fazia o overlay local (quase vazio)
+            // apagar os blocos cheios do pacote do mundo — buraco preto no Map View.
+            const auto* srcTiles = reinterpret_cast<const MinimapTile*>(decompressBuffer.data());
+            auto& dstTiles = block.getTiles();
+            for (uint32_t i = 0; i < MMBLOCK_SIZE * MMBLOCK_SIZE; ++i) {
+                if (srcTiles[i].flags != 0)
+                    dstTiles[i] = srcTiles[i];
+            }
             block.mustUpdate();
             block.justSaw();
         }
