@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rme": {
+      "command": "python",
+      "args": ["tools/rme/mcp_server.py"]
+    }
+  }
+}

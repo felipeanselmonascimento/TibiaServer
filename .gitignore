@@ -8,7 +8,6 @@ tools/mounts/backup/
 # assets do cliente do RubinOT decifrados pelo fetch_rubinot_exe.py (~200 MB)
 tools/outfits/.rubinot_cache/
 
-# cache do Python das ferramentas
-tools/__pycache__/
-tools/outfits/__pycache__/
-tools/mounts/__pycache__/
+# cache do Python das ferramentas (regra geral: cada pasta nova de tool escapava
+# quando isso era uma lista de caminhos)
+__pycache__/
