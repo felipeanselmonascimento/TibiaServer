@@ -123,6 +123,25 @@ C++: em Lua ela roda tarde e `EnterGame.firstShow()` reabria a tela de login por
 - SSH do VPS só por chave (senha desabilitada); 8088/8090 localhost-only (acesso público só via
   Caddy/domínio). Pendência: captcha na criação de conta do MyAAC (reCAPTCHA, precisa de chaves)
 
+### Thais do RubinOT — o que falta para o live (pronto em local)
+
+**O mapa não vai no deploy atual.** `server/.gitignore` ignora `otservbr.otbm` e o compose usa
+`CANARY_MAP_URL` do release oficial do Canary, então o VPS baixa a Thais vanilla. Subir só o
+banco e o appearances põe a mobília do RubinOT dentro da planta antiga. Levar o `.otbm` por
+`scp` para `/opt/tibiaserver/server/data-otservbr-global/world/`, ou publicá-lo em
+`updates.elysera.online` e apontar o `CANARY_MAP_URL` para lá (mais reproduzível).
+
+Ordem: (1) `appearances.dat` — esse é versionado e vai no git pull; (2) o `.otbm`;
+(3) subir o servidor e deixar carregar, que ele loga cada item movível descartado dentro de
+casa; (4) `python tools/rubinot_house_items.py` para gravar o `tile_store` — ele para e sobe o
+servidor sozinho, porque o `Map::save()` do shutdown apaga insert feito com o servidor no ar;
+(5) `tools/make_manifest.py` + `publish_client.ps1`, senão o player vê SQM vazio no lugar das
+190 folhas novas.
+
+Pendência conhecida: a pintura não escreve o `doorId`, então porta de casa mostra "You see an
+open door" em vez de "Nobody owns this house" (a API Lua do editor não expõe o campo e o
+`reform()` que atribuiria está comentado no fonte dele).
+
 ## Build do server (`server/`)
 
 ```powershell

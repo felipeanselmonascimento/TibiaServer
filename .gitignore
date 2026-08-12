@@ -15,3 +15,6 @@ __pycache__/
 # estado do instalador de itens do RubinOT (regeravel)
 tools/rubinot_items/last_blob.bin
 tools/rubinot_items/sheets.json
+
+# backup do tile_store gerado pelo rubinot_house_items.py (regeravel)
+tools/rubinot_items/tile_store.sql
