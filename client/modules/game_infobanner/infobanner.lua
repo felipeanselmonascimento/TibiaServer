@@ -167,12 +167,69 @@ function show(icon, title, line1, line2, line2color)
     processQueue()
 end
 
+-- Magias desbloqueadas ao subir de level (T_InfoBanner do RubinOT: banner "unlock" +
+-- auto-inserir no actionbar com a borda dourada — spellHighlight — via getEmptySlots/
+-- addSpellToActionBar, que ja existem no game_actionbar portado). O servidor manda a
+-- lista de spells da vocacao no BasicData (localPlayer:getSpells()) e o gate por level
+-- e' client-side, igual ao deles. toggleLearnSpells = false no servidor, entao magia
+-- com needLearn tambem libera pelo level.
+local function announceUnlockedSpells(localPlayer, oldLevel, newLevel)
+    local unlocked = {}
+
+    for _, spellId in ipairs(localPlayer:getSpells() or {}) do
+        local spell = Spells.getSpellByClientId(spellId)
+
+        if spell and spell.words and (spell.level or 0) > oldLevel and (spell.level or 0) <= newLevel then
+            table.insert(unlocked, {
+                id = spellId,
+                name = spell.name or "",
+                level = spell.level
+            })
+        end
+    end
+
+    if #unlocked == 0 then
+        return
+    end
+
+    table.sort(unlocked, function(a, b)
+        if a.level ~= b.level then
+            return a.level < b.level
+        end
+
+        return a.name < b.name
+    end)
+
+    for _, sp in ipairs(unlocked) do
+        -- textos do cluster do binario deles (142b639c0..142b639f0)
+        show("unlock", tr("New Spell Unlocked"), "You have unlocked a new", "spell: " .. sp.name, HIGHLIGHT_COLOR)
+    end
+
+    -- joga no actionbar com a borda dourada (opcao "Auto-Insert New Spells")
+    local actionbar = modules.game_actionbar
+
+    if not actionbar or not Options.clientOptions or not Options.clientOptions.actionNewSpells then
+        return
+    end
+
+    local ids = {}
+
+    for _, sp in ipairs(unlocked) do
+        table.insert(ids, sp.id)
+    end
+
+    for spellId, button in pairs(actionbar.getEmptySlots(ids)) do
+        actionbar.addSpellToActionBar(spellId, button:getId())
+    end
+end
+
 function onLevelChange(localPlayer, level, percent, oldLevel)
     if not oldLevel or oldLevel <= 0 or level <= oldLevel then
         return
     end
 
     show("levelup", "Level " .. level, "You gained hit points, mana,", "and capacity.")
+    announceUnlockedSpells(localPlayer, oldLevel, level)
 end
 
 function onSkillChange(localPlayer, skillId, level, percent, oldLevel)

@@ -45,6 +45,12 @@
 	Options.actionBarMappings = Options.actionBarOptions.mappings
 	Options.clientOptions = Options.array.options
 
+	-- migracao: clientoptions.json salvo antes da chave existir (nil = default true;
+	-- sem isso o auto-insert de magia nova fica desligado e o checkbox dessincroniza)
+	if Options.clientOptions.actionNewSpells == nil then
+		Options.clientOptions.actionNewSpells = true
+	end
+
 	for iter_1_2 = 1, 3 do
 		local var_1_0 = Options.clientOptions["actionBarShowBottom" .. iter_1_2]
 		local var_1_1 = Options.clientOptions.actionBarBottomLocked

@@ -4082,6 +4082,7 @@
         "actionBarBottomLocked": false,
         "actionBarLeftLocked": false,
         "actionBarRightLocked": false,
+        "actionNewSpells": true,
         "actionBarShowBottom1": true,
         "actionBarShowBottom2": false,
         "actionBarShowBottom3": false,
