@@ -7,6 +7,7 @@ function init()
 	end
 
 	connect(g_game, "onGameEnd", clearMessages)
+	connect(g_game, "onServerError", displayServerError)
 
 	messagesPanel = g_ui.loadUI("textmessage", m_interface.getRootPanel())
 	StatusLabel = m_interface.getRootPanel():recursiveGetChildById("statusLabel")
@@ -18,6 +19,7 @@ function terminate()
 	end
 
 	disconnect(g_game, "onGameEnd", clearMessages)
+	disconnect(g_game, "onServerError", displayServerError)
 	clearMessages()
 	messagesPanel:destroy()
 end
@@ -94,6 +96,16 @@ end
 
 function displayFailureMessage(arg_7_0)
 	displayMessage(MessageModes.Failure, arg_7_0)
+end
+
+-- 0xED (GameServerSendError): recusa do servidor com texto proprio -- reward
+-- wall, store, prey. Ninguem escutava o onServerError, entao toda recusa
+-- desse tipo sumia em silencio (ex.: coletar a reward wall pelo icone sem
+-- instant reward access nao dizia nada, parecia que o Ok nao funcionava).
+function displayServerError(arg_7_1, arg_7_2)
+	if arg_7_2 and arg_7_2 ~= "" then
+		displayFailureMessage(arg_7_2)
+	end
 end
 
 function displayGameMessage(arg_8_0)

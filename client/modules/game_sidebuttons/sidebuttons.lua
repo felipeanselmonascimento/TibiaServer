@@ -280,12 +280,19 @@ function onProficiencyHighlight(arg_17_0)
 	end
 end
 
-function onOpenRewardWall(arg_18_0, arg_18_1, arg_18_2, arg_18_3, arg_18_4, arg_18_5, arg_18_6, arg_18_7)
+-- Assinatura do NOSSO parseOpenRewardWall: (bonusShrine, nextRewardTime,
+-- dayStreakDay, wasDailyRewardTaken, errorMessage, tokens, timeLeft,
+-- dayStreakLevel). O 4o argumento aqui e' "ja coletou" (1) -- no protocolo do
+-- RubinOT era um codigo de estado onde 0 e' que significava coletado, entao a
+-- regra veio invertida: acendia o botao justamente quando nao havia o que pegar.
+function onOpenRewardWall(arg_18_0, arg_18_1, arg_18_2, wasDailyRewardTaken, arg_18_4, arg_18_5, arg_18_6, arg_18_7)
 	local var_18_0 = getButtonById("rewardWallDialog")
 
 	if var_18_0 then
-		var_18_0.highlight:setVisible(arg_18_4 ~= 0)
-		var_18_0.brightButton:setVisible(arg_18_4 ~= 0)
+		local pending = wasDailyRewardTaken == 0
+
+		var_18_0.highlight:setVisible(pending)
+		var_18_0.brightButton:setVisible(pending)
 	end
 end
 
@@ -381,7 +388,10 @@ function executeButtonFunctionality(arg_23_0)
 	elseif var_23_0 == "preyWidget" then
 		modules.game_prey:toggleTracker()
 	elseif var_23_0 == "rewardWallDialog" then
-		g_game.openDailyReward()
+		-- g_game.openDailyReward e' o nome do bind DELES: aqui cai no auto-stub
+		-- silencioso do rubinot_compat e o botao nao fazia nada. O nosso pacote
+		-- e' o sendOpenRewardWall, que o modulo dispara no show().
+		modules.game_dailyreward.toggle()
 	elseif var_23_0 == "analyticsSelectorWidget" then
 		modules.game_analyser:toggle()
 	elseif var_23_0 == "compendiumDialog" then

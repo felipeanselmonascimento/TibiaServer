@@ -79,7 +79,7 @@ MainWindowSelect < MainWindow
   !text: tr('Pick Reward')
   color: #909090
   size: 450 378
-  @onEscape: closeSelectReward()
+  @onEscape: modules.game_dailyreward.closeSelectReward()
 
   Label
     id: selectLabel

@@ -6,8 +6,13 @@ function UIVerticalProgressBarSD.create()
 	var_1_0:setFocusable(false)
 	var_1_0:setOn(true)
 
+	-- Os metodos desta classe leem minimum/maximum, mas o create so' inicializava
+	-- min/max: qualquer setMinimum(x > 0) caia no math.min com maximum == nil e
+	-- abortava quem chamou (era o que matava o timer de streak da reward wall).
 	var_1_0.min = 0
 	var_1_0.max = 100
+	var_1_0.minimum = 0
+	var_1_0.maximum = 100
 	var_1_0.value = 0
 	var_1_0.bgBorderLeft = 0
 	var_1_0.bgBorderRight = 0

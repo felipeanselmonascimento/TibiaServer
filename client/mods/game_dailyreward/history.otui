@@ -231,7 +231,7 @@ MainWindow
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     margin-bottom: 7
-    @onClick: closeHistory()
+    @onClick: modules.game_dailyreward.closeHistory()
 
   Button
     id: back
@@ -241,7 +241,7 @@ MainWindow
     anchors.bottom: parent.bottom
     margin-bottom: 7
     margin-right: 7
-    @onClick: backHistory()
+    @onClick: modules.game_dailyreward.backHistory()
 
   FlatPanel
     id: jokers
@@ -296,4 +296,4 @@ MainWindow
     image-clip: 0 0 26 20
     $pressed:
       image-clip: 0 20 26 20
-    @onClick: g_client.setInputLockWidget(nil);dailyRewardHistory:hide()g_game.openStore();modules.game_store.Store:openHome()
+    @onClick: modules.game_dailyreward.closeHistory(); modules.game_store.Store:openHome()
