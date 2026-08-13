@@ -103,51 +103,59 @@ DailyReward = {
 		[7] = { text = "Soul Points Regeneration" },
 	},
 
+	-- Parede do RubinOT, lida dos prints do Felipe (2026-08-13): prey wildcard nos
+	-- dias 1/4/7, escolher 1 exercise weapon nos dias 2/5 e 60 min de XP boost nos
+	-- dias 3/6. La' free e premium recebem O MESMO -- por isso os dois campos sao
+	-- iguais aqui (o padrao do Canary dobrava para premium).
 	rewards = {
 		-- day
 		[1] = {
-			type = DAILY_REWARD_TYPE_ITEM,
-			systemType = DAILY_REWARD_SYSTEM_TYPE_ONE,
-			freeAccount = 5,
-			premiumAccount = 10,
+			type = DAILY_REWARD_TYPE_PREY_REROLL,
+			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
+			freeAccount = 4,
+			premiumAccount = 4,
 		},
 		[2] = {
 			type = DAILY_REWARD_TYPE_ITEM,
 			systemType = DAILY_REWARD_SYSTEM_TYPE_ONE,
-			freeAccount = 5,
-			premiumAccount = 10,
+			-- a ORDEM importa: a descricao da parede so' mostra os dois primeiros
+			-- nomes, e na deles sai "lasting exercise wand, lasting exercise rod..."
+			items = { 35290, 35289, 35285, 35286, 35287, 35288, 44067, 50295 },
+			freeAccount = 1,
+			premiumAccount = 1,
+			itemCharges = 14400, -- as cargas que o proprio item tem no items.xml
 		},
 		[3] = {
-			type = DAILY_REWARD_TYPE_PREY_REROLL,
-			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
-			freeAccount = 1,
-			premiumAccount = 2,
-		},
-		[4] = {
-			type = DAILY_REWARD_TYPE_ITEM,
-			systemType = DAILY_REWARD_SYSTEM_TYPE_ONE,
-			freeAccount = 10,
-			premiumAccount = 20,
-		},
-		[5] = {
-			type = DAILY_REWARD_TYPE_PREY_REROLL,
-			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
-			freeAccount = 1,
-			premiumAccount = 2,
-		},
-		[6] = {
-			type = DAILY_REWARD_TYPE_ITEM,
-			systemType = DAILY_REWARD_SYSTEM_TYPE_ONE,
-			items = { 28540, 28541, 28542, 28543, 28544, 28545, 44064, 50292 },
-			freeAccount = 1,
-			premiumAccount = 2,
-			itemCharges = 50,
-		},
-		[7] = {
 			type = DAILY_REWARD_TYPE_XP_BOOST,
 			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
-			freeAccount = 10,
-			premiumAccount = 30,
+			freeAccount = 60,
+			premiumAccount = 60,
+		},
+		[4] = {
+			type = DAILY_REWARD_TYPE_PREY_REROLL,
+			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
+			freeAccount = 4,
+			premiumAccount = 4,
+		},
+		[5] = {
+			type = DAILY_REWARD_TYPE_ITEM,
+			systemType = DAILY_REWARD_SYSTEM_TYPE_ONE,
+			items = { 35290, 35289, 35285, 35286, 35287, 35288, 44067, 50295 },
+			freeAccount = 1,
+			premiumAccount = 1,
+			itemCharges = 14400,
+		},
+		[6] = {
+			type = DAILY_REWARD_TYPE_XP_BOOST,
+			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
+			freeAccount = 60,
+			premiumAccount = 60,
+		},
+		[7] = {
+			type = DAILY_REWARD_TYPE_PREY_REROLL,
+			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
+			freeAccount = 6,
+			premiumAccount = 6,
 		},
 		-- Storage reward template
 		--[[[5] = {
