@@ -123,6 +123,28 @@ C++: em Lua ela roda tarde e `EnterGame.firstShow()` reabria a tela de login por
 - SSH do VPS só por chave (senha desabilitada); 8088/8090 localhost-only (acesso público só via
   Caddy/domínio). Pendência: captcha na criação de conta do MyAAC (reCAPTCHA, precisa de chaves)
 
+### O binário do server no live — pendência que cresce a cada fix de C++
+
+**Local roda `elysera/canary:latest`** (compilada de `server/docker/Dockerfile.elysera`);
+**o VPS ainda roda `ghcr.io/opentibiabr/canary`** (conferido por SSH em 2026-08-13). Toda
+correção de C++ do server existe só aqui, e a lista já não é curta:
+
+- crítico base somado no `0xA1` (2026-08-10)
+- clamp do `nextFreeReroll` da prey (2026-08-13): o `std::max<uint32_t>(static_cast<uint32_t>
+  ((ts - OTSYS_TIME())/1000), 0)` não clampa nada — o negativo já virou uint32 antes do max —
+  e o cliente recebia ~4,29e9 s em vez de 0 em `sendPreyData`/`sendTaskHuntingData`
+
+Para levar isso ao ar, duas coisas **além** do botão de deploy:
+
+1. Trocar a imagem no VPS. Na primeira `docker compose up` ele **builda na hora**: ~2 h nos
+   2 vCPU/8 GB, e com `BUILD_JOBS` (ARG do Dockerfile, default 6) precisa ser 2–3 senão dá OOM
+   — local, com 22 cores/16 GB, o daemon do Docker inteiro caiu antes de capar os jobs.
+   Alternativa mais saudável, ainda não decidida: workflow publicando no GHCR privado e o VPS
+   só dando `pull`. Rollback documentado no próprio compose (`CANARY_IMAGE=` + digest antigo).
+2. **O botão "Deploy server" não rebuilda o `server`** — só faz `build myaac` + `up -d` +
+   `restart server`, e `up -d` não reconstrói imagem. Enquanto o workflow não ganhar um
+   `docker compose build server`, mudança de C++ não sobe pelo botão nem depois da troca.
+
 ### Thais do RubinOT — o que falta para o live (pronto em local)
 
 **O mapa não vai no deploy atual.** `server/.gitignore` ignora `otservbr.otbm` e o compose usa
