@@ -360,7 +360,6 @@ NoCreaturePanel < Panel
 InactivePreyPanel < Panel
   anchors.top: parent.top
   anchors.horizontalCenter: parent.horizontalCenter
-  anchors.verticalCenter: parent.verticalCenter
   anchors.bottom: parent.bottom
 
   NoCreaturePanel
@@ -501,7 +500,6 @@ InactivePreyPanel < Panel
 SelectPreyPanel < Panel
   anchors.top: parent.top
   anchors.horizontalCenter: parent.horizontalCenter
-  anchors.verticalCenter: parent.verticalCenter
   anchors.bottom: parent.bottom
 
   FlatPanel
@@ -541,7 +539,6 @@ SelectPreyPanel < Panel
 ActivePreyPanel < Panel
   anchors.top: parent.top
   anchors.horizontalCenter: parent.horizontalCenter
-  anchors.verticalCenter: parent.verticalCenter
   anchors.bottom: parent.bottom
 
   CreatureAndBonus

@@ -111,40 +111,92 @@ end
 --   deles  onPreySelection(slot, bonusType, bonusValue, bonusGrade, nomes, outfits,
 --                          nextFreeReroll, lockType)
 
+-- O nextFreeReroll tambem muda de unidade: o modulo deles foi escrito para o
+-- protocolo antigo, que manda MINUTOS num u16 (por isso o setTimeUntilFreeReroll
+-- multiplica por 60 e a barra usa 1200 = 20 h como escala). O 15.25 manda SEGUNDOS
+-- num u32, entao sem dividir o cronometro sai 60x maior.
+--
+-- O descarte do valor absurdo abaixo e' cinto de seguranca: o Canary mandava lixo
+-- quando o reroll gratis ja estava disponivel (em sendPreyData o
+-- std::max<uint32_t>(static_cast<uint32_t>((ts - OTSYS_TIME()) / 1000), 0) nao clampa
+-- nada -- o int64 negativo ja virou uint32 gigante antes do max -- e chegavam ~4.29e9
+-- segundos). Isso esta corrigido no nosso protocolgame.cpp e a stack roda o
+-- elysera/canary buildado deste fork, entao a origem some no proximo build da imagem;
+-- a guarda fica para servidor com binario antigo.
+local REROLL_MAX_SECONDS = 0x7FFFFFFF
+
+function rerollMinutes(nextFreeReroll)
+	nextFreeReroll = tonumber(nextFreeReroll) or 0
+
+	if nextFreeReroll <= 0 or nextFreeReroll >= REROLL_MAX_SECONDS then
+		return 0
+	end
+
+	return math.floor(nextFreeReroll / 60)
+end
+
 function onPreySelectionPacket(slot, names, outfits, nextFreeReroll)
-	onPreySelection(slot, 0, 0, 0, names, outfits, nextFreeReroll, 0)
+	onPreySelection(slot, 0, 0, 0, names, outfits, rerollMinutes(nextFreeReroll), 0)
 end
 
 function onPreySelectionChangePacket(slot, names, outfits, bonusType, bonusValue, bonusGrade, nextFreeReroll)
-	onPreySelection(slot, bonusType, bonusValue, bonusGrade, names, outfits, nextFreeReroll, 0)
+	onPreySelection(slot, bonusType, bonusValue, bonusGrade, names, outfits, rerollMinutes(nextFreeReroll), 0)
 end
 
 function onPreyActivePacket(slot, name, outfit, bonusType, bonusValue, bonusGrade, timeLeft, nextFreeReroll, _, option)
-	onPreyActive(slot, name, outfit, bonusType, bonusValue, bonusGrade, timeLeft, nextFreeReroll, option or 0)
+	onPreyActive(slot, name, outfit, bonusType, bonusValue, bonusGrade, timeLeft, rerollMinutes(nextFreeReroll), option or 0)
+end
+
+function onPreyInactivePacket(slot, nextFreeReroll, wildcards)
+	onPreyInactive(slot, rerollMinutes(nextFreeReroll), wildcards)
 end
 
 function onPreyWildcardPacket(slot, raceList, nextFreeReroll)
-	onPreyWildcard(slot, raceList, nextFreeReroll, 0, 0, 0)
+	onPreyWildcard(slot, raceList, rerollMinutes(nextFreeReroll), 0, 0, 0)
+end
+
+-- Mais dois eventos que so mudam de nome/ordem entre o C++ deles e o nosso:
+--   deles onResourceBalance(tipo, valor)      nosso onResourcesBalanceChange(valor, valorAntigo, tipo)
+--   deles onPreyPrice(preco)                  nosso onPreyRerollPrice(preco, wildcard, direto)
+function onResourcesBalanceChangePacket(value, _, resourceType)
+	onResourceBalance(resourceType, value)
+end
+
+function onPreyRerollPricePacket(price)
+	onPreyPrice(price)
 end
 
 -- Os eventos com nome igual ao do nosso C++ entram pelo adaptador; o
 -- onPreyFreeRolls/onPreyWildcard deles nao existem aqui (o oficial nao manda) e
 -- ficaram de fora.
-local preyEvents = {
-	onGameStart = check,
-	onGameEnd = onGameEnd,
-	onResourceBalance = onResourceBalance,
-	onPreyTimeLeft = onPreyTimeLeft,
-	onPreyPrice = onPreyPrice,
-	onPreyLocked = onPreyLocked,
-	onPreyInactive = onPreyInactive,
-	onPreyActive = onPreyActivePacket,
-	onPreySelection = onPreySelectionPacket,
-	onPreySelectionChangeMonster = onPreySelectionChangePacket,
-	onPreyWildcardSelection = onPreyWildcardPacket
-}
+--
+-- A tabela SO pode ser montada dentro do init(): onGameEnd/onResourceBalance/
+-- onPreyTimeLeft/onPreyPrice/onPreyLocked sao globais definidas depois neste arquivo,
+-- e montada aqui em cima o construtor lia nil e a chave nem entrava na tabela -- ou
+-- seja, esses eventos nunca chegavam a ser conectados (era por isso que o saldo de
+-- gold/wildcards ficava 0, o preco do reroll nao aparecia e slot bloqueado nao ganhava
+-- titulo).
+--
+-- O onGameStart = check fica DE FORA de proposito: o check() so serve para criar os
+-- botoes "preyButton"/"preyTrackerButton" no topmenu, e aqui quem abre a prey e o
+-- game_sidebuttons (preyDialog/preyWidget) -- conectar duplicaria os botoes. A outra
+-- coisa que ele faz (var_0_1 = g_things.getMonsterList()) o show() ja refaz sozinho.
+local preyEvents
 
 function init()
+	preyEvents = {
+		onGameEnd = onGameEnd,
+		onResourcesBalanceChange = onResourcesBalanceChangePacket,
+		onPreyTimeLeft = onPreyTimeLeft,
+		onPreyRerollPrice = onPreyRerollPricePacket,
+		onPreyLocked = onPreyLocked,
+		onPreyInactive = onPreyInactivePacket,
+		onPreyActive = onPreyActivePacket,
+		onPreySelection = onPreySelectionPacket,
+		onPreySelectionChangeMonster = onPreySelectionChangePacket,
+		onPreyWildcardSelection = onPreyWildcardPacket
+	}
+
 	connect(g_game, preyEvents)
 
 	preyWindow = g_ui.displayUI("prey")

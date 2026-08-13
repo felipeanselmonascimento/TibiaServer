@@ -236,6 +236,15 @@ InventorySlotBattlePass = 12
 InventorySlotFirst = 1
 InventorySlotLast = 10
 
+-- Os modulos vindos do RubinOT chamam getResourceValue (nome do bind deles); o nosso
+-- C++ registra o mesmo getter como getResourceBalance. Sem este alias a chamada e nil
+-- e ABORTA a funcao inteira que a usa -- era o que matava o show() do game_prey no
+-- meio (saldo de gold/wildcard zerado e o cycleEvent do cronometro de reroll nunca
+-- chegava a ser criado). Tambem usado por game_npctrade, corelib/util e cyclopedia.
+function LocalPlayer.getResourceValue(self, resourceType)
+	return self:getResourceBalance(resourceType)
+end
+
 function Player.isPartyLeader(arg_1_0)
 	local var_1_0 = arg_1_0:getShield()
 
