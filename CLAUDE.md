@@ -142,6 +142,31 @@ Pendência conhecida: a pintura não escreve o `doorId`, então porta de casa mo
 open door" em vez de "Nobody owns this house" (a API Lua do editor não expõe o campo e o
 `reform()` que atribuiria está comentado no fonte dele).
 
+**Item que bloqueia NPC — o gêmeo andável (`tools/walkable_twin.py`).** A Thais deles deita
+o **2187** ("artificial tiles") no piso dos guichês de NPC. No appearances oficial ele tem
+`unpass`, o Canary copia para `blockSolid` e o NPC nasce preso: Naji e Benjamin ficaram
+estáticos, sem os 4 e 2 SQMs do balcão. No servidor do RubinOT esse tile anda (o cache deles
+até marca `NOT_WALKABLE` — isso é o *cliente* deles; servidor e cliente divergem ali).
+
+`blocking=false` no `items.xml` **não** serve: o 2187 aparece **27.695 vezes** no resto do mapa
+como bloqueio de verdade. A saída é clonar o objeto no appearances com id novo, idêntico menos
+o `unpass`, e trocar só os tiles da Thais deles:
+
+```powershell
+python tools/walkable_twin.py --id 2187 --patch `
+  --map server/data-otservbr-global/world/otservbr.otbm --tiles-file <lista> --aplicar
+```
+
+Feito: 2187 → **60000** em 1.167 tiles (interseção "tem 2187 no nosso mapa" ∩ "tem 2187 no cache
+deles" — os 162 que só o nosso mapa tem são do mapa original e continuam bloqueando). A arte é a
+mesma (o clone aponta para os mesmos `sprite_id`), então não há folha nova; mas o `appearances.dat`
+muda dos dois lados e o client publicado precisa dele. Par disso: `tools/otbm_add_items.py`
+(repõe peça no topo da pilha de um tile) e `tools/otbm_remove_items.py`.
+
+Ainda travados por item custom deles (546xx), a resolver com o mesmo `walkable_twin`: Stutch e
+Harsky (32310/32312,32170,6 — 54647, 54819), King Tibianus (32311,32172,6 — 54813), Snake
+(32292,32289,7 — 1299) e Orc Warrior (32358,32247,10 — 54575).
+
 ## Build do server (`server/`)
 
 ```powershell

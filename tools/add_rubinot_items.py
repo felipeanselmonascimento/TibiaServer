@@ -234,11 +234,23 @@ def limpar_instalacao_anterior(catalog):
 
 
 def anexar(path, antigo, novo, rotulo):
+    """Troca o blob desta ferramenta no fim do appearances, preservando o dos gemeos.
+
+    O `walkable_twin.py` tambem anexa (os gemeos andaveis, ids 60.000+). Se ele rodou
+    depois, o blob dele esta no fim e o nosso ficou no meio: retiramos os dois, trocamos
+    o nosso e recolocamos o dele por cima — assim os dois convivem em qualquer ordem.
+    """
+    gemeos = os.path.join(STATE, "twins_blob.bin")
+    cauda = open(gemeos, "rb").read() if os.path.exists(gemeos) else b""
     data = open(path, "rb").read()
+    if cauda and data.endswith(cauda):
+        data = data[:-len(cauda)]
+    else:
+        cauda = b""
     if antigo and data.endswith(antigo):
         data = data[:-len(antigo)]
     with open(path, "wb") as f:
-        f.write(data + novo)
+        f.write(data + novo + cauda)
     print(f"  {rotulo}: {os.path.getsize(path):,} bytes (+{len(novo):,})")
 
 
