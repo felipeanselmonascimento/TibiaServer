@@ -154,11 +154,28 @@ banco e o appearances põe a mobília do RubinOT dentro da planta antiga. Levar 
 `updates.elysera.online` e apontar o `CANARY_MAP_URL` para lá (mais reproduzível).
 
 Ordem: (1) `appearances.dat` — esse é versionado e vai no git pull; (2) o `.otbm`;
-(3) subir o servidor e deixar carregar, que ele loga cada item movível descartado dentro de
-casa; (4) `python tools/rubinot_house_items.py` para gravar o `tile_store` — ele para e sobe o
-servidor sozinho, porque o `Map::save()` do shutdown apaga insert feito com o servidor no ar;
-(5) `tools/make_manifest.py` + `publish_client.ps1`, senão o player vê SQM vazio no lugar das
+(3) `tools/make_manifest.py` + `publish_client.ps1`, senão o player vê SQM vazio no lugar das
 190 folhas novas.
+
+**As casas vão VAZIAS — não rode mais o `rubinot_house_items.py`** (2026-08-13). Casa é para o
+jogador mobiliar. Foi apagado do `.otbm`: a mobília movível que o cache deixou lá dentro (2.907
+itens em 1.708 tiles, a lista veio do próprio `tile_store`), **todo tapete em tile de casa**
+(679 `type="carpet"` + 812 dos 8 ids que o Felipe apontou + `53586 skull carpet`) e mais 21 itens
+custom avulsos. O `tile_store` das 95 casas foi limpo no banco (backup em
+`tools/rubinot_items/`, gitignored). Conferido no boot seguinte: **zero** `Movable item with ID …
+in house` no log e `tile_store` estável em 7 linhas (casas do mapa original, que não vieram do
+cache). O script continua no repo porque a receita log → blob → `tile_store` é a referência do
+formato, mas rodá-lo recria a mobília — e com ela o bug do tapete abaixo. No live não há passo de
+banco: sobe o mapa e pronto.
+
+**Por que isso importa mais do que "casa bonita":** tapete não é `movable`, então o
+`IOMap::loadMap` não o descarta do `.otbm` dentro de casa, e o `IOMapSerialize::loadItem` trata
+`isCarpet()` no ramo que **cria item novo**. Com o mesmo tapete no mapa e no `tile_store`, nasce
+um segundo a cada boot e o shutdown salva a pilha crescida: **+1 por restart, para sempre** — foi
+o que deu 12.863 itens duplicados, 1.046 tiles acima do limite de 10 do protocolo e 28 portas
+invisíveis. Sem tapete em casa o ciclo fica sem combustível, mas **o bug de C++ continua lá**:
+volta no instante em que um tapete voltar para dentro de uma casa. Cura de raiz: não recriar
+tapete que o tile já tem, em `io/iomapserialize.cpp` (~linha 239) — exige rebuild da imagem.
 
 Pendência conhecida: a pintura não escreve o `doorId`, então porta de casa mostra "You see an
 open door" em vez de "Nobody owns this house" (a API Lua do editor não expõe o campo e o
