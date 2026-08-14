@@ -93,10 +93,9 @@ function onUpdateBlessDialog(arg_8_0)
 		end
 	end
 
-	-- data.premium carrega o byte isPromoted do servidor; data.promotion, o bonus (30)
-	local var_8_2 = arg_8_0.premium == 1 and arg_8_0.promotion or 0
-
-	blessingWindow.miniWindowPromotion.label:setRichText("\nYour character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by [color=\"#f75f5f\"]" .. var_8_2 .. "%[/color]")
+	-- o client do RubinOT mostra o byte de promocao (30) direto, sem olhar o
+	-- isPromoted — la ate char sem promotion ve "reduced by 30%"; espelhado aqui
+	blessingWindow.miniWindowPromotion.label:setRichText("\nYour character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by [color=\"#f75f5f\"]" .. arg_8_0.promotion .. "%[/color]")
 
 	local var_8_3 = "- Depending on the fair fight rules, you will lose between [color=#f75f5f]" .. arg_8_0.pvpMinXpLoss .. "%[/color] and [color=#f75f5f]" .. arg_8_0.pvpMaxXpLoss .. "%[/color] less XP and skill points upon your next PvP death.\n- You will lose " .. "[color=#f75f5f]" .. arg_8_0.pvpMinXpLoss .. "%[/color] less XP and skill points upon you next PvP death.\n- You will lose [color=#f75f5f]" .. arg_8_0.pveExpLoss .. "%[/color] less XP and skill points upon you next PvE death.\n- There is a " .. "[color=#f75f5f]" .. arg_8_0.equipPvpLoss .. "%[/color] chance that you will lose your equipped container on your next\n  death.\n- There is a [color=#f75f5f]" .. arg_8_0.equipPveLoss .. "%[/color] chance that you will lose items upon your next death."
 
