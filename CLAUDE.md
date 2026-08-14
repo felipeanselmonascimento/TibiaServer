@@ -143,6 +143,9 @@ correção de C++ do server existe só aqui, e a lista já não é curta:
 - clamp do `nextFreeReroll` da prey (2026-08-13): o `std::max<uint32_t>(static_cast<uint32_t>
   ((ts - OTSYS_TIME())/1000), 0)` não clampa nada — o negativo já virou uint32 antes do max —
   e o cliente recebia ~4,29e9 s em vez de 0 em `sendPreyData`/`sendTaskHuntingData`
+- mensagem de "sem dinheiro para a taxa" no market (2026-08-14): os dois ramos de saldo
+  insuficiente do `playerCreateMarketOffer` retornavam sem log nem aviso — a oferta sumia
+  em silêncio e parecia que o market inteiro estava quebrado
 
 Para levar isso ao ar, duas coisas **além** do botão de deploy:
 
