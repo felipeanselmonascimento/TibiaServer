@@ -584,7 +584,13 @@ function onAddAutomapFlag(arg_43_0, arg_43_1, arg_43_2)
 		width = 11
 	}
 
-	if var_43_0 then
+	-- O `addWidget` vivia so' no UIRealMinimap, e o `minimapWidget` do game_minimap e' um
+	-- UIMinimap puro (estilo `Minimap`): o metodo era nil e o primeiro marcador que o
+	-- servidor mandasse (0xDD, `player:addMapMark`) levantava "attempt to call method
+	-- 'addWidget'" DENTRO do parse do pacote -- o cliente morria no pacote seguinte.
+	-- Hoje a API de marcador mora no UIMinimap (base), entao isto funciona; a guarda
+	-- fica para nao repetir a historia se alguem passar outro widget por aqui.
+	if var_43_0 and var_43_0.addWidget then
 		local var_43_7 = "data/images/game/minimap/flag" .. arg_43_1 .. ".png"
 		local var_43_8 = arg_43_2
 		local var_43_9 = var_0_0(arg_43_0, arg_43_1, var_43_8)

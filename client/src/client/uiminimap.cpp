@@ -28,6 +28,10 @@
 #include "satellitemap.h"
 #include "uimapanchorlayout.h"
 #include "framework/graphics/drawpoolmanager.h"
+#include "framework/graphics/texturemanager.h"
+
+#include <algorithm>
+#include <ranges>
 #include "framework/otml/otmlnode.h"
 #include "framework/ui/uilayout.h"
 
@@ -52,6 +56,103 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
 
     drawPaths();
+    drawWidgets();
+}
+
+void UIMinimap::drawWidgets()
+{
+    const auto& mapRect = getPaddingRect();
+
+    for (const auto& [id, info] : m_widgets) {
+        if (info.pos.z != m_cameraPosition.z || isWidgetIgnored(info.imagePath))
+            continue;
+
+        const auto& point = getTilePoint(info.pos);
+        if (point.x < 0)
+            continue;
+
+        const auto& texture = g_textures.getTexture(info.imagePath);
+        if (!texture)
+            continue;
+
+        Rect dest(0, 0, info.size.isValid() ? info.size : texture->getSize());
+        dest.moveCenter(point);
+        if (!mapRect.intersects(dest))
+            continue;
+
+        g_drawPool.addTexturedRect(dest, texture);
+    }
+}
+
+uint32_t UIMinimap::addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip)
+{
+    const uint32_t id = m_nextWidgetId++;
+
+    MinimapWidgetInfo info;
+    info.widgetId = id;
+    info.imagePath = imagePath;
+    info.tooltip = tooltip;
+    info.pos = pos;
+    info.size = size;
+
+    m_widgets[id] = info;
+    repaint();
+    return id;
+}
+
+void UIMinimap::removeWidget(const uint32_t widgetId)
+{
+    if (m_widgets.erase(widgetId) > 0)
+        repaint();
+}
+
+void UIMinimap::moveWidget(const uint32_t widgetId, const Position& pos)
+{
+    if (const auto it = m_widgets.find(widgetId); it != m_widgets.end()) {
+        it->second.pos = pos;
+        repaint();
+    }
+}
+
+MinimapWidgetInfo UIMinimap::getWidgetInfoFromPoint(const Point& point)
+{
+    for (const auto& [id, info] : m_widgets) {
+        if (info.pos.z != m_cameraPosition.z)
+            continue;
+
+        const auto& tilePoint = getTilePoint(info.pos);
+        if (tilePoint.x < 0)
+            continue;
+
+        // O marcador e desenhado centrado no tile, com o tamanho que veio do Lua.
+        Rect rect(0, 0, info.size);
+        rect.moveCenter(tilePoint);
+        if (rect.contains(point))
+            return info;
+    }
+
+    return {};
+}
+
+void UIMinimap::ignoreWidget(const std::string& imagePath)
+{
+    if (!isWidgetIgnored(imagePath)) {
+        m_ignoredWidgets.emplace_back(imagePath);
+        repaint();
+    }
+}
+
+void UIMinimap::unignoreWidget(const std::string& imagePath)
+{
+    if (const auto it = std::ranges::find(m_ignoredWidgets, imagePath); it != m_ignoredWidgets.end()) {
+        m_ignoredWidgets.erase(it);
+        repaint();
+    }
+}
+
+bool UIMinimap::isWidgetIgnored(const std::string& imagePath)
+{
+    return std::ranges::find(m_ignoredWidgets, imagePath) != m_ignoredWidgets.end();
 }
 
 void UIMinimap::drawPaths()

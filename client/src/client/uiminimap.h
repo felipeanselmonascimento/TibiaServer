@@ -25,6 +25,8 @@
 #include "declarations.h"
 #include <framework/ui/uiwidget.h>
 
+#include <map>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -32,6 +34,23 @@
 // e o mesmo desenho de minimapa, com views, regioes e marcadores por cima. Os waypoints/rota
 // moram AQUI (como no cliente do RubinOT, onde o UIMinimap deles tambem tem makeWaypoints):
 // e o que o "Track the path on map" do huntfinder pinta no minimapa do HUD.
+// Marcador ancorado numa posicao do mapa (bandeira do automap, cidade, casa). No cliente deles
+// isso nao e widget filho: e uma lista interna que o proprio mapa desenha.
+//
+// Isto morava no UIRealMinimap, e por isso `addWidget` era nil no minimapa comum -- o
+// `onAddAutomapFlag` do gamelib chamava assim mesmo e o erro de Lua, levantado dentro do parse
+// do pacote 0xDD, derrubava o cliente. Marcador nao e' feature de mapa-mundi: e' de qualquer
+// minimapa, entao mora na base.
+struct MinimapWidgetInfo
+{
+    uint32_t widgetId{ 0 };
+    std::string imagePath;
+    std::string tooltip;
+    std::string type{ "flag" };
+    Position pos;
+    Size size;
+};
+
 class UIMinimap : public UIWidget
 {
 public:
@@ -113,6 +132,18 @@ public:
     void setRouteColor(const Color& color) { m_routeColor = color; repaint(); }
     Color getRouteColor() { return m_routeColor; }
 
+    // Marcadores desenhados sobre o mapa (bandeiras do automap, cidades).
+    uint32_t addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip);
+    void removeWidget(uint32_t widgetId);
+    void moveWidget(uint32_t widgetId, const Position& pos);
+    std::map<uint32_t, MinimapWidgetInfo> getMinimapWidgets() { return m_widgets; }
+    MinimapWidgetInfo getWidgetInfoFromPoint(const Point& point);
+
+    // O `imagePath` e a chave — e assim que o Lua manda esconder um tipo inteiro de bandeira.
+    void ignoreWidget(const std::string& imagePath);
+    void unignoreWidget(const std::string& imagePath);
+    bool isWidgetIgnored(const std::string& imagePath);
+
 protected:
     virtual void onZoomChange(int zoom, int oldZoom);
     virtual void onCameraPositionChange(const Position& position, const Position& oldPosition);
@@ -124,6 +155,11 @@ protected:
     static std::vector<Position> resolvePath(const std::vector<std::vector<Position>>& segments);
     void drawPath(const std::vector<Position>& path, const Color& color);
     void drawPaths();
+    void drawWidgets();
+
+    std::map<uint32_t, MinimapWidgetInfo> m_widgets;
+    std::vector<std::string> m_ignoredWidgets;
+    uint32_t m_nextWidgetId{ 1 };
 
     FloorPaths m_waypoints;
     FloorPaths m_routePath;

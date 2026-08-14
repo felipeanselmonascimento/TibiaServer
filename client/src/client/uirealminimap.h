@@ -27,17 +27,8 @@
 #include <map>
 #include <string>
 
- // Marcador ancorado numa posicao do mapa (bandeira do automap, cidade, casa). No cliente deles
- // isso nao e widget filho: e uma lista interna que o proprio mapa desenha.
-struct MinimapWidgetInfo
-{
-    uint32_t widgetId{ 0 };
-    std::string imagePath;
-    std::string tooltip;
-    std::string type{ "flag" };
-    Position pos;
-    Size size;
-};
+// O `MinimapWidgetInfo` e a API de marcadores moraram aqui ate' 2026-08-14; hoje sao do
+// UIMinimap (base), para que QUALQUER minimapa aceite marcador -- ver uiminimap.h.
 
 // Widget de mapa do RubinOT (`UIRealMinimap`): o desenho do UIMinimap (incluindo waypoints/rota,
 // que moram na base) mais os modos de visualizacao, marcadores e regioes. Usado pelo preview do
@@ -59,18 +50,6 @@ public:
     void setLevelSeparator(const float opacity) { setFloorSeparatorOpacity(opacity); }
     float getLevelSeparator() { return getFloorSeparatorOpacity(); }
 
-    // Marcadores desenhados sobre o mapa (bandeiras do automap, cidades).
-    uint32_t addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip);
-    void removeWidget(uint32_t widgetId);
-    void moveWidget(uint32_t widgetId, const Position& pos);
-    std::map<uint32_t, MinimapWidgetInfo> getMinimapWidgets() { return m_widgets; }
-    MinimapWidgetInfo getWidgetInfoFromPoint(const Point& point);
-
-    // O `imagePath` e a chave — e assim que o Lua manda esconder um tipo inteiro de bandeira.
-    void ignoreWidget(const std::string& imagePath);
-    void unignoreWidget(const std::string& imagePath);
-    bool isWidgetIgnored(const std::string& imagePath);
-
     void setSelectedCity(const uint32_t cityId) { m_selectedCity = cityId; repaint(); }
     uint32_t getSelectedCity() { return m_selectedCity; }
 
@@ -82,11 +61,6 @@ protected:
     void onStyleApply(std::string_view styleName, const OTMLNodePtr& styleNode) override;
 
 private:
-    void drawWidgets();
-
-    std::map<uint32_t, MinimapWidgetInfo> m_widgets;
-    std::vector<std::string> m_ignoredWidgets;
-    uint32_t m_nextWidgetId{ 1 };
     uint32_t m_selectedCity{ 0 };
 
     std::string m_currentView{ "minimap" };
