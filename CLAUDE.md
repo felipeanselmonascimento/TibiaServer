@@ -123,6 +123,16 @@ C++: em Lua ela roda tarde e `EnterGame.firstShow()` reabria a tela de login por
 - SSH do VPS só por chave (senha desabilitada); 8088/8090 localhost-only (acesso público só via
   Caddy/domínio). Pendência: captcha na criação de conta do MyAAC (reCAPTCHA, precisa de chaves)
 
+**ARMADILHA do rebuild local (`docker compose build server`):** o BuildKit no Docker
+Desktop/WSL pode dar cache-hit no `COPY . /srv/` com **conteúdo velho** mesmo com `src/`
+editado do lado Windows — em 2026-08-14 o "rebuild" saiu com o exec do cmake **de 10/08**
+(visível em `docker buildx du --verbose`: "Created at 2026-08-10 ... Last used: minutes ago").
+Sintoma: build "completo" em ~2 min, `COPY . /srv/` e `RUN cmake` CACHED no `--progress=plain`.
+`docker builder prune --filter type=source.local -f` NÃO resolveu (o contexto retransmitiu
+69 MB e o COPY ainda casou com o registro podre). Cura de verdade: `--no-cache` (os cache
+mounts do vcpkg sobrevivem; só o estágio de build recompila). Sempre conferir que o
+`RUN cmake` não veio CACHED antes de confiar no binário.
+
 ### O binário do server no live — pendência que cresce a cada fix de C++
 
 **Local roda `elysera/canary:latest`** (compilada de `server/docker/Dockerfile.elysera`);

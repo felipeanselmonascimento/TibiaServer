@@ -656,13 +656,20 @@ end
 
 -- ===== UIWidget:setRichText / setShadow =====
 --
--- Rich text (markup de cor/imagem inline) e' C++ deles; cair para texto puro
--- mantem o conteudo legivel ate' portarmos. setShadow e' sombra de texto.
+-- Rich text (markup de cor/imagem inline) e' C++ deles. O [color=#xxx]...[/color]
+-- deles vira o formato {trecho, #xxx} do setColoredText nativo; o resto do
+-- markup (imagem inline etc.) ainda cai para texto puro.
 
 if UIWidget and not UIWidget.setRichText then
     function UIWidget:setRichText(text)
         self._rubinotRichText = text
-        self:setText(text or '')
+        text = text or ''
+        if text:find('[color=', 1, true) then
+            local converted = text:gsub('%[color=["\']?(#%x+)["\']?%]([^%[]*)%[/color%]', '{%2, %1}')
+            self:setColoredText(converted)
+        else
+            self:setText(text)
+        end
     end
 
     -- par do setRichText: o tooltip deles usa como cache ("se ja tem colored

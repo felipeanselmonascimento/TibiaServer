@@ -218,11 +218,16 @@ Blessings.checkBless = function(player)
 end
 
 Blessings.doAdventurerBlessing = function(player)
-	if player:getLevel() > Blessings.Config.AdventurerBlessingLevel then
+	-- ">=" para casar com o C++ (level < adventurersBlessingLevel): com 51 no
+	-- config, os dois concedem ate o level 50 inclusive
+	if player:getLevel() >= Blessings.Config.AdventurerBlessingLevel then
 		return true
 	end
 
-	player:addMissingBless(true, true)
+	-- so as 5 regulares (Wisdom..Embrace), como no RubinOT: Heart/Blood of the
+	-- Mountain sao pagas e Twist of Fate nem existe em retro. addMissingBless(true,
+	-- true) dava as 8 e o botao do inventario ficava verde (7+) em vez de dourado
+	player:addMissingBless(false)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have adventurer's blessings for being level lower than " .. Blessings.Config.AdventurerBlessingLevel .. "!")
 	player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)

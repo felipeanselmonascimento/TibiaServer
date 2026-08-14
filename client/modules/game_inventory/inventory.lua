@@ -340,7 +340,7 @@ function SlotValue()
 	return slotValue
 end
 
-function onBlessingsChange(arg_17_0, arg_17_1, arg_17_2)
+function onBlessingsChange(arg_17_0, arg_17_1, arg_17_2, arg_17_3)
 	local var_17_0 = Bit.hasBit(arg_17_1, Blessings.Adventurer)
 
 	if var_17_0 ~= Bit.hasBit(arg_17_2, Blessings.Adventurer) then
@@ -385,7 +385,8 @@ function onBlessingsChange(arg_17_0, arg_17_1, arg_17_2)
 
 	blessedButton:setTooltip(var_17_1)
 
-	local var_17_2 = arg_17_0:getBlessingStatus()
+	-- 4o arg do sinal (blessVisualState do 0x9C); getBlessingStatus nao existe na nossa engine
+	local var_17_2 = arg_17_3 or 1
 
 	if var_17_2 == 1 then
 		blessedButton:setImageSource("/images/game/blessings/button-blessings-grey-idle")
@@ -1240,7 +1241,7 @@ function onInventoryMinimize(arg_32_0)
 end
 
 function openBlessedWindow()
-	g_game.requestBlessings()
+	g_game.requestBless()
 end
 
 function move(arg_34_0, arg_34_1, arg_34_2)

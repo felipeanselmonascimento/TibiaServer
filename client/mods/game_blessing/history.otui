@@ -1,3 +1,26 @@
+BlessingHistoryEntry < UIWidget
+  height: 16
+  Label
+    id: date
+    width: 150
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    text-align: leftCenter
+    color: $var-text-cip-color
+    font: $var-cip-font
+    margin-left: 1
+  Label
+    id: event
+    anchors.top: parent.top
+    anchors.left: date.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    text-align: leftCenter
+    color: $var-text-cip-color
+    font: $var-cip-font
+    margin-left: 4
+
 MainWindow
   id: blessingWindow
   !text: tr('Blessings')
@@ -21,6 +44,7 @@ MainWindow
       id: historyList
       anchors.fill: parent
       margin: 27 10 10 10
+      padding-top: 18
       vertical-scrollbar: historyListScroll
 
     UIWidget

@@ -23,8 +23,14 @@ rateLoot = 2
 -- Bestiary 2x
 bestiaryKillMultiplier = 2
 
--- Blessings: as 5 bênçãos são grátis até o level 50
-adventurersBlessingLevel = 50
+-- Blessings: as 5 bênçãos são grátis até o level 50 (o engine compara com <,
+-- então 51 é o que inclui o level 50)
+adventurersBlessingLevel = 51
+
+-- RubinOT é Retro Open PvP: 7 bênçãos (sem Twist of Fate), fator 6.31 de
+-- redução por bênção na morte e regras retro de PvP (sem party protection /
+-- advanced secure mode)
+toggleServerIsRetroPVP = true
 
 -- === Frags / Skulls (RubinOT) =============================================
 -- ATENÇÃO à unidade: apesar do config.lua.dist escrever "* 1000", o engine

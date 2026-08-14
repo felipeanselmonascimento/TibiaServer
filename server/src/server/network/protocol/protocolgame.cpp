@@ -5875,14 +5875,16 @@ void ProtocolGame::sendBlessStatus() {
 		return;
 	}
 
-	// Ignore Twist of Fate (Id 1)
+	// Ignore Twist of Fate (Id 1) on the count; the bitwise carries every blessing
 	uint8_t blessCount = 0;
+	uint16_t blessFlags = 0;
 	for (auto bless : magic_enum::enum_values<Blessings>()) {
-		if (bless == Blessings::TwistOfFate) {
-			continue;
-		}
-		if (player->hasBlessing(enumToValue(bless))) {
-			blessCount++;
+		const auto blessValue = enumToValue(bless);
+		if (player->hasBlessing(blessValue)) {
+			blessFlags |= static_cast<uint16_t>(1 << blessValue);
+			if (bless != Blessings::TwistOfFate) {
+				blessCount++;
+			}
 		}
 	}
 
@@ -5893,7 +5895,8 @@ void ProtocolGame::sendBlessStatus() {
 		msg.add<uint16_t>(blessCount >= 5 ? 0x01 : 0x00);
 	} else {
 		bool glow = player->getVocationId() > VOCATION_NONE && ((g_configManager().getBoolean(INVENTORY_GLOW) && blessCount >= 5) || player->getLevel() < g_configManager().getNumber(ADVENTURERSBLESSING_LEVEL));
-		msg.add<uint16_t>(glow ? 1 : 0); // Show up the glowing effect in items if you have all blesses or adventurer's blessing
+		// bit 0 = glow (estilo adventurer nos slots); bits 1..8 = cada bênção, é deles que o client monta o tooltip
+		msg.add<uint16_t>(blessFlags | (glow ? 1 : 0));
 		msg.addByte((blessCount >= 7) ? 3 : ((blessCount >= 5) ? 2 : 1)); // 1 = Disabled | 2 = normal | 3 = green
 	}
 
