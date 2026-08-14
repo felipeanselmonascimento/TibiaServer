@@ -370,6 +370,36 @@ function g_game.onParseCyclopediaTracker(trackerType, trackerData)
     signalcall(g_game.onMonsterTrackerData, trackerType, trackerData or {})
 end
 
+-- ===== onInspection (0x76, inspecao de item) =====
+--
+-- Tres modulos conectam em onInspection(tipo, nome, item, descricoes, imbuements),
+-- com as descricoes em {detail=..., description=...}: a aba Items da Cyclopedia
+-- (tipo 1), o game_inspect (tipo 0) e o game_proficiency (tipo 2). O nosso C++
+-- emite onParseItemDetail com um struct proprio ({key=..., value=...}) que ninguem
+-- escutava -- e' por isso que o "Basic Item Details" ficava em preto.
+--
+-- O `tipo` aqui e' o byte "cyclopedia" do 0x76 do Canary: 0 = inspecao normal de
+-- objeto, 1 = pedido da aba Items (INSPECT_CYCLOPEDIA no envio). O tipo 2
+-- (proficiency) nao existe no nosso protocolo -- o game_proficiency ja abre a
+-- janela sem esperar por ele (comentario no proprio modulo).
+function g_game.onParseItemDetail(data)
+    local descriptions = {}
+
+    for _, entry in ipairs(data.descriptions or {}) do
+        table.insert(descriptions, {
+            detail = entry.key,
+            description = entry.value
+        })
+    end
+
+    signalcall(g_game.onInspection,
+        data.inspectionType,
+        data.name or '',
+        data.item,
+        descriptions,
+        data.imbuements or {})
+end
+
 -- ===== onResourceBalance =====
 --
 -- NINGUEM emitia este evento -- nem o C++, nem Lua -- e nove modulos conectam nele

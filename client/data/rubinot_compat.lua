@@ -377,6 +377,20 @@ if g_game and not g_game.doThing then
         return {}
     end
 
+    -- Precos de loot do lider para a party (aba Items da cyclopedia e
+    -- PartyHuntAnalyser). O pacote nao existe no Canary; no-op explicito para a
+    -- pendencia ser grepavel -- os precos custom continuam valendo localmente.
+    function g_game.sendPartyLootPrice()
+    end
+
+    -- Inspecao de item por id (aba Items da cyclopedia manda tipo 3 =
+    -- INSPECT_CYCLOPEDIA; o game_proficiency manda 4). O nosso bind chama
+    -- inspectionObject -- sem o shim o pedido caia no auto-stub e o 0x76 com o
+    -- "Basic Item Details" nunca era pedido ao servidor.
+    function g_game.sendInspectionObject(inspectionType, itemId, itemCount)
+        g_game.inspectionObject(inspectionType, itemId, itemCount or 0)
+    end
+
     function g_game.getBoostedAreas()
         return {}
     end
@@ -877,6 +891,33 @@ if LocalPlayer then
         function LocalPlayer:getCyclopediaCustomPrice()
             return self.cyclopediaCustomPrice or {}
         end
+
+        -- (itemId, true) = fonte de loot voltou a ser o NPC (item sai da lista);
+        -- (itemId, false) = fonte virou o market (entra). A lista e' o mesmo array
+        -- de ids que o setCyclopediaMarketList recebe do loadJson.
+        function LocalPlayer:updateCyclopediaMarketList(itemId, npcSource)
+            local list = self.cyclopediaMarketList or {}
+            local key = tostring(itemId)
+
+            for i = #list, 1, -1 do
+                if tostring(list[i]) == key then
+                    table.remove(list, i)
+                end
+            end
+
+            if not npcSource then
+                table.insert(list, key)
+            end
+
+            self.cyclopediaMarketList = list
+        end
+
+        function LocalPlayer:updateCyclopediaCustomPrice(itemId, value)
+            local prices = self.cyclopediaCustomPrice or {}
+
+            prices[itemId] = value
+            self.cyclopediaCustomPrice = prices
+        end
     end
 
     -- game_walking: delay pos-teleporte (comparado com g_clock.millis(); 0 =
@@ -1110,6 +1151,28 @@ if Item and not Item.getDefaultBuyPrice then
 
     function Item:getAverageMarketValue()
         return 0
+    end
+
+    -- A grafia deles e' getNPCSaleData; o nosso bind C++ (que le o npcsaledata do
+    -- appearances oficial) chama getNpcSaleData. So' renomear -- os campos
+    -- (name/location/salePrice/buyPrice/currencyQuestFlagDisplayName) ja batem.
+    function Item:getNPCSaleData()
+        return self:getNpcSaleData()
+    end
+
+    -- O "NPC Buy Value" da aba Items da cyclopedia: o maior preco que algum NPC
+    -- paga pelo item. No engine deles e' C++; aqui sai do mesmo npcsaledata
+    -- (buyPrice = NPC compra do jogador, e' o que a lista "Sell To" mostra).
+    function Item:getDefaultValue()
+        local best = 0
+
+        for _, entry in ipairs(self:getNpcSaleData()) do
+            if entry.buyPrice and entry.buyPrice > best then
+                best = entry.buyPrice
+            end
+        end
+
+        return best
     end
 end
 
