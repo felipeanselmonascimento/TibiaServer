@@ -290,7 +290,8 @@ public:
     void remove(int index);
     bool next(int index = -2);
 
-    void checkStack() const { assert(getTop() <= 20); }
+    /// Reserva espaco na pilha do Lua ANTES de empurrar -- ver o corpo no .cpp
+    void checkStack(int n = 1) const;
     void getStackFunction(int level = 0);
 
     void getRef(int ref) const;

@@ -537,7 +537,21 @@ int LuaInterface::signalCall(const int numArgs, const int numRets)
                 unref(funcRef);
             }
 
-            pop(numArgs + 1); // pops the table of function and arguments
+            // pops the table of function and arguments
+            //
+            // CLAMPADO de proposito. O construtor do `LuaException` chama
+            // `g_lua.clearStack()`, que zera a pilha INTEIRA -- inclusive a tabela e os
+            // argumentos que este laco ainda espera encontrar aqui. Um `pop(numArgs + 1)`
+            // cego depois disso faz `lua_settop` com valor NEGATIVO: o topo passa a
+            // apontar abaixo da base e o proximo `lua_newuserdata` escreve fora da pilha.
+            // O sintoma nao aparece aqui, e sim no PACOTE SEGUINTE, com uma pilha de
+            // chamada que nao menciona nada disto -- foi o crash do "yes" no Guide Luke.
+            //
+            // So' acontece nesta perna (tabela de handlers): quando o sinal tem UM
+            // handler so', a perna do `isFunction` nao desempilha nada depois do erro.
+            // Medido: 10 erros num handler unico -> sobrevive; 2 handlers sem erro ->
+            // sobrevive; 2 handlers com um errando -> morre.
+            pop(std::min<int>(numArgs + 1, stackSize()));
 
             if (numRets == 1 || numRets == -1) {
                 rets = 1;
@@ -1243,50 +1257,78 @@ void* LuaInterface::popUpvalueUserdata() const
     return lua_touserdata(L, lua_upvalueindex(1));
 }
 
+void LuaInterface::checkStack(const int n) const
+{
+    // Isto era `assert(getTop() <= 20)` no cabecalho: um no-op em release (NDEBUG) e,
+    // mesmo em debug, uma conferencia DEPOIS do push -- tarde demais. O Lua so' garante
+    // LUA_MINSTACK (20) slots; empurrar alem disso sem reservar escreve FORA da pilha
+    // alocada. O sintoma e' access violation dentro do proprio `lua_newuserdata`/
+    // `lua_push*`, com uma pilha de chamada que nao diz nada sobre quem encheu a pilha:
+    // foi assim que um erro de Lua num handler de pacote (o `addWidget` inexistente no
+    // onAddAutomapFlag) derrubava o cliente no pacote SEGUINTE.
+    if (!lua_checkstack(L, n))
+        g_logger.fatal("Lua stack overflow: nao foi possivel reservar {} slot(s)", n);
+
+    // Vazamento de slot nao e' mais fatal, mas continua sendo bug. Em operacao normal o
+    // topo fica <= 20 (LUA_MINSTACK); qualquer coisa acima disso e' alguem que empurrou e
+    // nao desempilhou. Limitado para nao virar enxurrada.
+    static int avisos = 0;
+    if (avisos < 15) {
+        if (const int top = getTop(); top > 20) {
+            ++avisos;
+            g_logger.warning("[PILHA] topo do Lua em {} slots (esperado <= 20)", top);
+        }
+    }
+}
+
 void LuaInterface::pushNil()
 {
-    lua_pushnil(L);
     checkStack();
+    lua_pushnil(L);
 }
 
 void LuaInterface::pushInteger(const long v)
 {
-    lua_pushinteger(L, v);
     checkStack();
+    lua_pushinteger(L, v);
 }
 
 void LuaInterface::pushNumber(const double v)
 {
-    lua_pushnumber(L, v);
     checkStack();
+    lua_pushnumber(L, v);
 }
 
 void LuaInterface::pushBoolean(const bool v)
 {
-    lua_pushboolean(L, v);
     checkStack();
+    lua_pushboolean(L, v);
 }
 
 void LuaInterface::pushString(const std::string_view v)
 {
-    lua_pushlstring(L, v.data(), v.length());
     checkStack();
+    lua_pushlstring(L, v.data(), v.length());
 }
 
 void LuaInterface::pushLightUserdata(void* p)
 {
-    lua_pushlightuserdata(L, p);
     checkStack();
+    lua_pushlightuserdata(L, p);
 }
 
 void LuaInterface::pushThread()
 {
-    lua_pushthread(L);
     checkStack();
+    lua_pushthread(L);
 }
 
 void LuaInterface::pushObject(const LuaObjectPtr& obj)
 {
+    // 2 slots: o userdata e a metatable que vem logo atras. Este era o push que NAO
+    // reservava nada -- e e' exatamente onde o crash batia (`lua_newuserdata`)
+    checkStack(2);
+
     // fills a new userdata with a new LuaObjectPtr pointer
     new(newUserdata(sizeof(LuaObjectPtr))) LuaObjectPtr(obj);
     ++m_totalObjRefs;

@@ -123,10 +123,14 @@ void Stacktrace(LPEXCEPTION_POINTERS e, std::stringstream& ss)
         pSym->SizeOfStruct = sizeof(symBuffer);
         pSym->MaxNameLength = 254;
 
+        // As chaves do fmt, nao os `%#0lx`/`%016lX` do printf: o fmt nao substitui esses,
+        // gravava o proprio texto do formato e o relatorio saia SEM offset e SEM endereco
+        // ("gc_sweep+%#0lx [0x%016lX]"). Sem o deslocamento nao da' para casar com o PDB,
+        // que e' o que transforma o nome do simbolo em linha de codigo.
         if (SymGetSymFromAddr(process, sf.AddrPC.Offset, &Disp, pSym))
-            ss << fmt::format("    {}: {}({}+%#0lx) [0x%016lX]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
+            ss << fmt::format("    {}: {}({}+{:#x}) [0x{:016X}]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
         else
-            ss << fmt::format("    {}: {} [0x%016lX]\n", count, modname, sf.AddrPC.Offset);
+            ss << fmt::format("    {}: {} [0x{:016X}]\n", count, modname, sf.AddrPC.Offset);
         ++count;
     }
     // sem GlobalFree(pSym): symBuffer e' um array na PILHA, nunca veio do heap.
