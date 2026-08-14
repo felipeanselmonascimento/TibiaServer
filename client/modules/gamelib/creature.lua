@@ -25,6 +25,9 @@ NpcIconChat = 1
 NpcIconTrade = 2
 NpcIconQuest = 3
 NpcIconTradeQuest = 4
+-- 5 = SPEECHBUBBLE_SAILOR do Canary. A arte (`icon_traveler.png`) sempre esteve na pasta,
+-- so' o mapa aqui nao tinha a entrada -- os NPCs de barco andavam sem balao nenhum.
+NpcIconTraveler = 5
 NpcIconHireling = 7
 CreatureTypePlayer = 0
 CreatureTypeMonster = 1
@@ -132,6 +135,8 @@ function getIconImagePath(arg_6_0)
 		var_6_0 = "/images/game/npcicons/icon_quest"
 	elseif arg_6_0 == NpcIconTradeQuest then
 		var_6_0 = "/images/game/npcicons/icon_tradequest"
+	elseif arg_6_0 == NpcIconTraveler then
+		var_6_0 = "/images/game/npcicons/icon_traveler"
 	elseif arg_6_0 == NpcIconHireling then
 		var_6_0 = "/images/game/npcicons/icon_hireling"
 	end

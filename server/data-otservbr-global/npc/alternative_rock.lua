@@ -18,7 +18,7 @@ npcConfig.flags = {
 	floorchange = false,
 	profession = "normal",
 }
-npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
+npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
 
 npcConfig.voices = {
 	interval = 15000,

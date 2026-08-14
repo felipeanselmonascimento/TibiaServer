@@ -117,7 +117,10 @@ function NpcDialog.buildActions(player, npc)
 	end
 
 	if profession == "sailor" then
-		addAction(actions, BUTTON.Sail, "sail")
+		-- "passage", nao "sail": dos 73 NPCs que viajam de verdade so' 26 respondem a
+		-- "sail" -- nos outros o botao falava uma palavra que o NPC ignora. E' tambem a
+		-- palavra do botao equivalente no RubinOT.
+		addAction(actions, BUTTON.Sail, "passage")
 	end
 
 	if profession == "banker" then

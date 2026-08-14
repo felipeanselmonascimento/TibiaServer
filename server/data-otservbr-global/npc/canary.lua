@@ -29,9 +29,9 @@ npcConfig.voices = {
 
 npcConfig.flags = {
 	floorchange = false,
-	profession = "normal",
+	profession = "trader",
 }
-npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
+npcConfig.speechBubble = SPEECHBUBBLE_TRADE
 
 -- Npc shop
 npcConfig.shop = {

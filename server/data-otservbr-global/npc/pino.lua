@@ -21,7 +21,7 @@ npcConfig.outfit = {
 
 npcConfig.flags = {
 	floorchange = false,
-	profession = "sailor",
+	profession = "normal",
 }
 npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
 

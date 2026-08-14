@@ -16,9 +16,9 @@ npcConfig.outfit = {
 
 npcConfig.flags = {
 	floorchange = false,
-	profession = "normal",
+	profession = "trader",
 }
-npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
+npcConfig.speechBubble = SPEECHBUBBLE_TRADE
 
 local itemsTable = {
 	["potions"] = {
