@@ -45,19 +45,24 @@ Blessings.LossPercent = {
 	[8] = { item = 0, skill = 56 },
 }
 
---[=====[
---
--- Table structure `blessings_history`
---
-CREATE TABLE IF NOT EXISTS `blessings_history` (
-  `id` int(11) NOT NULL,
-  `player_id` int(11) NOT NULL,
-  `blessing` tinyint(4) NOT NULL,
-  `loss` tinyint(1) NOT NULL,
-  `timestamp` int(11) NOT NULL,
-  CONSTRAINT `blessings_history_pk` PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
---]=====]
+-- Histórico de bênçãos (janela Blessings → History). A tabela é criada aqui de
+-- forma idempotente (o schema.sql também a tem, para instalação nova); quem lê
+-- as entradas é o sendBlessingWindow (C++), nas linhas de log do 0x9B.
+db.query([[
+	CREATE TABLE IF NOT EXISTS `blessings_history` (
+		`id` int unsigned NOT NULL AUTO_INCREMENT,
+		`player_id` int NOT NULL,
+		`timestamp` bigint NOT NULL,
+		`message` varchar(255) NOT NULL,
+		PRIMARY KEY (`id`),
+		KEY `player_id` (`player_id`),
+		CONSTRAINT `blessings_history_players_fk` FOREIGN KEY (`player_id`) REFERENCES `players` (`id`) ON DELETE CASCADE
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+]])
+
+Blessings.insertHistory = function(player, message)
+	db.asyncQuery(string.format("INSERT INTO `blessings_history` (`player_id`, `timestamp`, `message`) VALUES (%d, %d, %s)", player:getGuid(), os.time(), db.escapeString(message)))
+end
 
 Blessings.DebugPrint = function(content, pre, pos)
 	if pre == nil then
@@ -89,6 +94,19 @@ Blessings.PlayerDeath = function(player, corpse, killer)
 	elseif #currBlessCount < 5 and not hasAol then
 		local equipLossChance = Blessings.LossPercent[#currBlessCount].item
 		Blessings.DropLoot(player, corpse, equipLossChance)
+	end
+
+	-- histórico: espelha a regra de remoção do C++ (Player::death) — quem tem
+	-- a bênção do aventureiro não perde nada; ToF segura as bênçãos numa morte
+	-- de PvP sem skull
+	local willNotLoseBless = player:getLevel() < Blessings.Config.AdventurerBlessingLevel and player:getVocation():getId() > 0
+	if not willNotLoseBless and #currBlessCount > 0 then
+		local pvpDeath = killer ~= nil and (killer:isPlayer() or (killer:getMaster() and killer:getMaster():isPlayer())) or false
+		if pvpDeath and not hasSkull and player:hasBlessing(1) then
+			Blessings.insertHistory(player, "Twist of Fate protected your blessings from your death.")
+		else
+			Blessings.insertHistory(player, "You lost all your blessings due to your death.")
+		end
 	end
 
 	if not player:getSlotItem(CONST_SLOT_BACKPACK) then
@@ -289,6 +307,7 @@ Blessings.BuyAllBlesses = function(player)
 			player:addBlessing(bless.id, 1)
 		end
 
+		Blessings.insertHistory(player, string.format("You bought %d blessings for %d gold.", missingBlessAmt, totalCost))
 		player:sendCancelMessage(string.format("You received the remaining %d blesses for a total of %d gold.", missingBlessAmt, totalCost))
 		player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 	else

@@ -30,6 +30,7 @@
 #include "creatures/players/management/waitlist.hpp"
 #include "creatures/players/player.hpp"
 #include "creatures/players/components/player_forge_history.hpp"
+#include "database/database.hpp"
 #include "enums/player_icons.hpp"
 #include "game/game.hpp"
 #include "game/modal_window/modal_window.hpp"
@@ -5865,7 +5866,22 @@ void ProtocolGame::sendBlessingWindow() {
 	msg.addByte(hasSkull);
 	msg.addByte(usingAol);
 
-	msg.addByte(0x00);
+	// Histórico (aba History da janela): últimas entradas da blessings_history,
+	// que os scripts de compra/morte alimentam (libs/systems/blessing.lua)
+	std::vector<std::pair<uint32_t, std::string>> logs;
+	const auto historyQuery = fmt::format("SELECT `timestamp`, `message` FROM `blessings_history` WHERE `player_id` = {} ORDER BY `id` DESC LIMIT 12", player->getGUID());
+	if (const DBResult_ptr &result = Database::getInstance().storeQuery(historyQuery)) {
+		do {
+			logs.emplace_back(result->getNumber<uint32_t>("timestamp"), result->getString("message"));
+		} while (result->next());
+	}
+
+	msg.addByte(static_cast<uint8_t>(logs.size()));
+	for (const auto &[timestamp, message] : logs) {
+		msg.add<uint32_t>(timestamp);
+		msg.addByte(0x00); // colorMessage
+		msg.addString(message);
+	}
 
 	writeToOutputBuffer(msg);
 }

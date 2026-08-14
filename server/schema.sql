@@ -588,6 +588,20 @@ CREATE TABLE IF NOT EXISTS `player_charms` (
         ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET=utf8;
 
+-- Table structure `blessings_history` (janela Blessings -> History; alimentada
+-- por libs/systems/blessing.lua, que tambem cria a tabela se faltar)
+CREATE TABLE IF NOT EXISTS `blessings_history` (
+    `id` int unsigned NOT NULL AUTO_INCREMENT,
+    `player_id` int NOT NULL,
+    `timestamp` bigint NOT NULL,
+    `message` varchar(255) NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `player_id` (`player_id`),
+    CONSTRAINT `blessings_history_players_fk`
+        FOREIGN KEY (`player_id`) REFERENCES `players` (`id`)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Table structure `player_deaths`
 CREATE TABLE IF NOT EXISTS `player_deaths` (
     `player_id` int(11) NOT NULL,

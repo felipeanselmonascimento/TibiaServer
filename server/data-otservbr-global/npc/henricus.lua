@@ -247,6 +247,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			elseif player:removeMoneyBank(totalBlessPrice) then
 				npcHandler:say("You have been blessed by all of five gods!, |PLAYERNAME|.", npc, creature)
 				player:addMissingBless(false)
+				Blessings.insertHistory(player, "You bought the regular blessings from Henricus.")
 				player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 			else
 				npcHandler:say("Come back when you have enough money.", npc, creature)

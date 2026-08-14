@@ -188,6 +188,8 @@ if Modules == nil then
 				player:setStorageValue(Storage.KawillBlessing, 0)
 			end
 			player:addBlessing(parameters.bless, 1)
+			local blessData = Blessings.All[parameters.bless]
+			Blessings.insertHistory(player, string.format("You bought the blessing '%s'.", blessData and blessData.name or ("#" .. parameters.bless)))
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 		end
 

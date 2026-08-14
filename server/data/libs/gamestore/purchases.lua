@@ -38,6 +38,8 @@ end
 
 local function processSingleBlessingPurchase(player, blessId, count)
 	player:addBlessing(blessId, count)
+	local blessData = Blessings.All[blessId]
+	Blessings.insertHistory(player, string.format("You bought the blessing '%s' in the Store.", blessData and blessData.name or ("#" .. blessId)))
 end
 
 local function processAllBlessingsPurchase(player, count)
@@ -55,6 +57,8 @@ local function processAllBlessingsPurchase(player, count)
 			player:addBlessing(i, math.min(count, 5 - currentCount))
 		end
 	end
+
+	Blessings.insertHistory(player, "You bought all regular blessings in the Store.")
 end
 
 local function processInstantRewardAccess(player, offerCount)
