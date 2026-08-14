@@ -10713,6 +10713,9 @@ void Game::playerCreateMarketOffer(uint32_t playerId, uint8_t type, uint16_t ite
 
 	if (type == MARKETACTION_SELL) {
 		if (fee > (player->getMoney() + player->getBankBalance())) {
+			// sem esta mensagem a oferta sumia em silencio: nada no log, nada na
+			// tela, item continua no stash -- parecia bug do market inteiro
+			player->sendTextMessage(MESSAGE_MARKET, fmt::format("You do not have enough money to pay the market fee of {} gold.", fee));
 			offerStatus << "Fee is greater than player money";
 			return;
 		}
@@ -10746,6 +10749,8 @@ void Game::playerCreateMarketOffer(uint32_t playerId, uint8_t type, uint16_t ite
 		uint64_t totalPrice = price * amount;
 		totalPrice += fee;
 		if (totalPrice > (player->getMoney() + player->getBankBalance())) {
+			// mesmo silencio do ramo de venda: avisar em vez de sumir com a oferta
+			player->sendTextMessage(MESSAGE_MARKET, fmt::format("You do not have enough money to place this offer ({} gold including the fee).", totalPrice));
 			offerStatus << "Fee is greater than player money (buy offer)";
 			return;
 		}
