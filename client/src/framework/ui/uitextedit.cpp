@@ -84,8 +84,18 @@ void UITextEdit::drawSelf(const DrawPoolType drawPane)
 
     const int textLength = std::min<int>(m_glyphsCoords.size(), static_cast<int>(m_displayedText.length()));
     if (textLength == 0) {
-        if (m_placeholderColor != Color::alpha && !m_placeholder.empty())
-            m_placeholderFont->drawText(m_placeholder, m_drawArea, m_placeholderColor, m_placeholderAlign);
+        if (m_placeholderColor != Color::alpha && !m_placeholder.empty()) {
+            // nao usar m_drawArea: com text-align right/center e texto vazio ela e'
+            // transladada pela largura do texto (zero), parando fora do widget --
+            // o placeholder vazava para fora da caixa. O retangulo certo para ele
+            // e' a area util do widget (rect - padding), com o proprio align.
+            Rect placeholderRect = m_rect;
+            placeholderRect.expandLeft(-m_padding.left);
+            placeholderRect.expandRight(-m_padding.right);
+            placeholderRect.expandTop(-m_padding.top);
+            placeholderRect.expandBottom(-m_padding.bottom);
+            m_placeholderFont->drawText(m_placeholder, placeholderRect, m_placeholderColor, m_placeholderAlign);
+        }
     }
 	
     // This ensures TTF font offsets are always correctly applied

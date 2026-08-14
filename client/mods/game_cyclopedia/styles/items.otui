@@ -537,6 +537,7 @@ ItemDataPanel < UIWidget
       padding-right: 3
       text-align: right
       !placeholder: tr('Type to set')
+      placeholder-align: right
       max-length: 9
       @onTextChange: modules.game_cyclopedia.CyclopediaItems.onChangeCustomPrice(self)
 
