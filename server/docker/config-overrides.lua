@@ -27,9 +27,14 @@ bestiaryKillMultiplier = 2
 -- então 51 é o que inclui o level 50)
 adventurersBlessingLevel = 51
 
--- RubinOT é Retro Open PvP: 7 bênçãos (sem Twist of Fate), fator 6.31 de
--- redução por bênção na morte e regras retro de PvP (sem party protection /
--- advanced secure mode)
+-- O mundo do RubinOT que espelhamos é OPTIONAL PVP
+worldType = "no-pvp"
+
+-- O toggle "retro" fica ligado SÓ pelo lado das bênçãos, que é o que ele
+-- controla no Canary: 7 bênçãos (sem Twist of Fate, que nem faz sentido em
+-- optional) e fator 6.31 de redução por bênção na morte. As regras retro de
+-- PvP que ele também zera (party protection/secure mode) não têm efeito com
+-- worldType no-pvp.
 toggleServerIsRetroPVP = true
 
 -- === Frags / Skulls (RubinOT) =============================================
