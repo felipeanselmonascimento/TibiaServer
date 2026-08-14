@@ -1,0 +1,8 @@
+Module
+  name: game_marketavg
+  description: Average Market Price (media das vendas concluidas, extended opcode 112)
+  author: Elysera
+  sandboxed: true
+  scripts: [ marketavg ]
+  @onLoad: MarketAvg.init()
+  @onUnload: MarketAvg.terminate()

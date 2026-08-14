@@ -1149,8 +1149,13 @@ if Item and not Item.getDefaultBuyPrice then
         return 0
     end
 
+    -- Media das vendas concluidas no market, por item. A tabela e' alimentada
+    -- pelo mods/game_marketavg (extended opcode 112, dado do market_history do
+    -- servidor). Sem venda registrada, 0 -- e o showItemPrice cai no valor de NPC.
+    _G.ElyseraMarketAvgPrices = _G.ElyseraMarketAvgPrices or {}
+
     function Item:getAverageMarketValue()
-        return 0
+        return ElyseraMarketAvgPrices[self:getId()] or 0
     end
 
     -- A grafia deles e' getNPCSaleData; o nosso bind C++ (que le o npcsaledata do
@@ -1894,8 +1899,18 @@ if not g_things.getMonsterList then
 
     -- getItemByName tambem saiu: e' bind C++ (ThingTypeManager::getItemByName).
 
+    -- Tabela de precos que o loadJson da cyclopedia semeia nos analysers: no
+    -- engine deles vem do servidor; aqui sai das medias do market (mesma fonte
+    -- do getAverageMarketValue). Copia, porque o loadJson muta o retorno ao
+    -- mesclar os precos custom do jogador.
     function g_things.getItemsPrice()
-        return {}
+        local prices = {}
+
+        for id, price in pairs(_G.ElyseraMarketAvgPrices or {}) do
+            prices[id] = price
+        end
+
+        return prices
     end
 
     -- Categorias do Market: no engine deles os nomes vem do appearances; aqui

@@ -79,6 +79,7 @@ Module
     - game_carpets
     - game_guildtarget
     - game_npcdialog
+    - game_marketavg
 
   @onLoad: init()
   @onUnload: terminate()
