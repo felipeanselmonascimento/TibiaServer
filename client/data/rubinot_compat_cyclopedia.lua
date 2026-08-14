@@ -86,15 +86,54 @@ end
 
 -- ===== envio =====
 
+-- Rodape gold/charm/echoes da Cyclopedia: o Charm.onResourceBalance so' escreve
+-- os contadores quando um pacote de resource balance chega COM a janela aberta.
+-- No engine deles o servidor re-empurra os saldos ao abrir; o Canary so' os
+-- manda no login e em eventos (gold muda, 0xD8 dos charms) -- na primeira
+-- abertura o rodape ficava no "0" default do widget ate o proximo pacote.
+-- O cache local (getResourceValue) ja tem o ultimo valor de tudo: re-emitir o
+-- evento a partir dele preenche o rodape na hora.
+local function reemitResourceBalances()
+    local player = g_game.getLocalPlayer()
+
+    if not player then
+        return
+    end
+
+    for _, resType in ipairs({
+        ResourceBank,
+        ResourceInventary,
+        ResourceCharmBalance,
+        ResourceMaxCharmBalance,
+        ResourceEchoeBalance,
+        ResourceMaxEchoeBalance
+    }) do
+        signalcall(g_game.onResourceBalance, resType, player:getResourceValue(resType))
+    end
+end
+
+-- As abas Character e Houses pedem os saldos por aqui (o engine deles responde
+-- com resource balance); o nosso protocolo nao tem o pedido, mas o cache atende.
+-- Sem isto o pedido caia no auto-stub e nada acontecia.
+function g_game.requestResource(resType)
+    local player = g_game.getLocalPlayer()
+
+    if player then
+        signalcall(g_game.onResourceBalance, resType, player:getResourceValue(resType))
+    end
+end
+
 -- Abrir a Cyclopedia: 0xE1. O Canary responde com as racas (0xD5) E os charms
 -- (0xD8) no mesmo tratamento -- por isso requestCharmData cai no mesmo pacote.
 -- (no engine deles sao dois pedidos separados; aqui o segundo so' repete a
 -- resposta, o que e' inofensivo)
 function g_game.openCyclopedia()
+    reemitResourceBalances()
     g_game.requestBestiary()
 end
 
 function g_game.requestCharmData()
+    reemitResourceBalances()
     g_game.requestBestiary()
 end
 
