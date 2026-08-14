@@ -1176,6 +1176,60 @@ if Item and not Item.getDefaultBuyPrice then
     end
 end
 
+-- ===== marketData: restrictVocation em LISTA e requiredLevel de verdade =====
+--
+-- O engine deles entrega marketData.restrictVocation como LISTA de profissoes
+-- (1=knight..5=monk, o formato do translateWheelVocation) -- e' o que os filtros
+-- Voc./Level da cyclopedia, o t_market, o search locker e o equipment preset
+-- consomem (`#lista` + table.contains). O nosso C++ poe ali uma MASCARA de bits
+-- montada do restrict_to_profession do bloco de mercado, que no appearances
+-- 15.25 vem zerado (a restricao real mora nas flags de TOPO da appearance --
+-- mesma descoberta do game_proficiency). Duas consequencias sem este wrapper:
+-- o botao Voc. estourava no `#` de um number, e o Level nao filtrava nada
+-- (requiredLevel do bloco de mercado idem: zerado; o real e' getMinimumLevel).
+
+if ThingType and not ThingType._rubinotMarketDataFix then
+    ThingType._rubinotMarketDataFix = true
+
+    local function fixMarketData(owner, data)
+        if type(data) ~= 'table' then
+            return data
+        end
+
+        local list = {}
+        local raw = owner:getRestrictVocation()
+
+        if type(raw) == 'table' then
+            for _, voc in ipairs(raw) do
+                -- so profissoes reais; ANY/PROMOTED do protobuf nao sao filtro
+                if voc >= 1 and voc <= 5 then
+                    table.insert(list, voc)
+                end
+            end
+        end
+
+        data.restrictVocation = list
+
+        if (data.requiredLevel or 0) == 0 then
+            data.requiredLevel = owner:getMinimumLevel() or 0
+        end
+
+        return data
+    end
+
+    local origThingTypeMarketData = ThingType.getMarketData
+
+    function ThingType:getMarketData()
+        return fixMarketData(self, origThingTypeMarketData(self))
+    end
+
+    local origItemMarketData = Item.getMarketData
+
+    function Item:getMarketData()
+        return fixMarketData(self, origItemMarketData(self))
+    end
+end
+
 -- flags de item do engine deles (mercado, stash, pouch etc.) — neutras
 
 if Item and not Item.isInStash then
