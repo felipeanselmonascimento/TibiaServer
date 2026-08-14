@@ -5834,18 +5834,18 @@ void ProtocolGame::sendBlessingWindow() {
 		}
 	}
 
+	// RubinOT: 8% por bênção nas linhas de morte, SEM somar a promoção (ela
+	// aparece no painel próprio, com o byte fixo de 30); o máximo do fair
+	// fight é min * 1.225 (com 5 bless o live deles mostra 40% e 49%)
 	const auto isPromoted = player->isPromoted();
-	const auto factor = (isRetro ? 6.31 : 8);
-	const auto skillReduction = factor * blessCount;
-	const auto promotionReduction = (isPromoted ? 30 : 0);
-	const auto minReduction = skillReduction + promotionReduction;
-	const auto maxLossPvpDeath = calculateMaxPvpReduction(blessCount, isPromoted);
+	const uint8_t skillReduction = 8 * blessCount;
+	const auto maxLossPvpDeath = static_cast<uint8_t>(skillReduction * 1.225);
 
 	msg.addByte(isPromoted);
 	msg.addByte(30); // Reduction bonus with promotion
-	msg.addByte(minReduction);
-	msg.addByte(isRetro ? minReduction : maxLossPvpDeath);
-	msg.addByte(minReduction);
+	msg.addByte(skillReduction);
+	msg.addByte(maxLossPvpDeath);
+	msg.addByte(skillReduction);
 
 	const auto playerSkull = player->getSkull();
 	const auto &playerAmulet = player->getThing(CONST_SLOT_NECKLACE);

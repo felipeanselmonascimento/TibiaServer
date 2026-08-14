@@ -7228,8 +7228,9 @@ double Player::getLostPercent() const {
 		return std::max<int32_t>(0, deathLosePercent) / 100.;
 	}
 
-	bool isRetro = g_configManager().getBoolean(TOGGLE_SERVER_IS_RETRO);
-	const auto factor = (isRetro ? 6.31 : 8);
+	// RubinOT: 8% por bênção mesmo com o toggle retro ligado (o 6.31 do
+	// upstream não bate com o live deles — store e janela mostram 8%/bless)
+	constexpr double factor = 8;
 	double percentReduction = (blessingCount * factor) / 100.;
 
 	double lossPercent;
