@@ -4,6 +4,7 @@ if NpcHandler == nil then
 	-- Fallback for load-order issues: npc_handler may be loaded before npc_dialog.
 	NpcDialog = NpcDialog or {}
 	NpcDialog.add = NpcDialog.add or function() end
+	NpcDialog.setHandler = NpcDialog.setHandler or function() end
 	NpcDialog.remove = NpcDialog.remove or function() end
 	NpcDialog.clear = NpcDialog.clear or function() end
 	NpcDialog.sendWindow = NpcDialog.sendWindow or function() end
@@ -537,6 +538,7 @@ if NpcHandler == nil then
 			if not self:checkInteraction(npc, player) then
 				self:greet(npc, player, message)
 			end
+			NpcDialog.setHandler(npc, self)
 			NpcDialog.add(player, npc:getId())
 			NpcDialog.sendWindow(player)
 			return true

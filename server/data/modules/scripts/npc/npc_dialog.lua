@@ -1,5 +1,8 @@
 NpcDialog = NpcDialog or {}
 NpcDialog._stateByPlayerId = NpcDialog._stateByPlayerId or {}
+-- npcId -> NpcHandler, preenchido no onGreet: e' o unico jeito de alcancar o
+-- keywordHandler do NPC (ele e' local ao arquivo de cada um)
+NpcDialog._handlerByNpcId = NpcDialog._handlerByNpcId or {}
 NpcDialog.ValidProfessions = NpcDialog.ValidProfessions or {
 	normal = true,
 	sailor = true,
@@ -21,6 +24,8 @@ local BUTTON = {
 	Yes = 7,
 	No = 8,
 	Bye = 9,
+	-- 10/11 reservados para mission/sell all (icones 10 e 11 da folha do cliente)
+	AdventurerStone = 12,
 }
 
 local function addAction(actions, buttonId, keyword)
@@ -28,6 +33,31 @@ local function addAction(actions, buttonId, keyword)
 		buttonId = buttonId,
 		keyword = keyword,
 	}
+end
+
+-- O NPC responde a `phrase` como keyword de raiz? Percorre os filhos diretos do
+-- keywordHandler (basta a raiz: e' onde moram os keywords de saudacao tipo
+-- "adventurer stone"). Keywords com callback (FocusModule etc.) nao tem lista de
+-- strings e ficam de fora.
+local function hasRootKeyword(npcHandler, phrase)
+	local keywordHandler = npcHandler and npcHandler.keywordHandler
+	local root = keywordHandler and keywordHandler:getRoot()
+	if not root or not root.children then
+		return false
+	end
+
+	for _, node in ipairs(root.children) do
+		local keys = node.keywords
+		if type(keys) == "table" then
+			for _, key in ipairs(keys) do
+				if type(key) == "string" and key:lower() == phrase then
+					return true
+				end
+			end
+		end
+	end
+
+	return false
 end
 
 local function hasNpcId(list, npcId)
@@ -52,6 +82,12 @@ function NpcDialog._getList(player)
 	end
 
 	return list
+end
+
+function NpcDialog.setHandler(npc, npcHandler)
+	if npc and npcHandler then
+		NpcDialog._handlerByNpcId[npc:getId()] = npcHandler
+	end
 end
 
 function NpcDialog.add(player, npcId)
@@ -109,6 +145,12 @@ function NpcDialog.buildActions(player, npc)
 
 	if npc:isMerchant() then
 		addAction(actions, BUTTON.Trade, "trade")
+	end
+
+	-- Curandeiros de templo (Quentin, Alia, Amanda...): o botao da pedra sai do
+	-- proprio keywordHandler do NPC, nao de profissao
+	if hasRootKeyword(NpcDialog._handlerByNpcId[npc:getId()], "adventurer stone") then
+		addAction(actions, BUTTON.AdventurerStone, "adventurer stone")
 	end
 
 	local profession = "normal"

@@ -52,11 +52,13 @@ local QUICK_BUTTONS = {
 	{ id = 'travelButton', clip = 315, say = 'passage', tooltip = 'Passage', keyword = 'passage', serverId = 3 },
 	{ id = 'missionButton', clip = 350, say = 'mission', tooltip = 'Mission', keyword = 'mission' },
 	{ id = 'sellallButton', clip = 385, say = 'sell all', tooltip = 'Sell all', keyword = 'sell all' },
-	{ id = 'adventurerButton', clip = 420, say = "adventurer's stone", tooltip = "Adventurer's stone", keyword = 'adventurer' }
+	{ id = 'adventurerButton', clip = 420, say = 'adventurer stone', tooltip = "Adventurer's stone", keyword = 'adventurer', serverId = 12 }
 }
 
--- KeywordButtonIcon -> entrada da folha. Os tres ultimos icones (missao, sell all,
--- pedra do aventureiro) sao so' do RubinOT: nao existem no enum, so' saem no fallback.
+-- KeywordButtonIcon -> entrada da folha. Missao e sell all sao so' do RubinOT: nao
+-- existem no enum, so' saem no fallback. O 12 (pedra do aventureiro) e' extensao
+-- NOSSA do enum: o npc_dialog.lua do server manda quando o NPC tem o keyword
+-- "adventurer stone" na raiz (curandeiros de templo).
 local BUTTON_BY_SERVER_ID = {}
 
 for _, entry in ipairs(QUICK_BUTTONS) do
