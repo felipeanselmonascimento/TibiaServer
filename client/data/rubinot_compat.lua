@@ -428,6 +428,28 @@ if g_game and not g_game.doThing then
         return experiencePerHour()
     end
 
+    -- Clicar/Alt-clicar em NPC (e a opcao "Talk" do menu de contexto) manda o
+    -- ClientNPCTalk deles -- que e' o MESMO 0xEE do Canary (`parseGreet` ->
+    -- `playerNpcGreet`, que faz o personagem dizer "hi" e ainda "trade"/"sail"
+    -- conforme o balao do NPC). Nele isso e' bind de C++; aqui nao existia, e o
+    -- auto-stub logo abaixo devolvia no-op: o clique nao dava erro nenhum, so'
+    -- nao acontecia nada. Monta o pacote na mao (Protocol:send esta bindado).
+    function g_game.sendNPCTalk(creatureId)
+        if not creatureId then
+            return
+        end
+
+        -- ATENCAO: NAO usar o `ClientNPCTalk` (0xEE) aqui, mesmo ele existindo dos dois
+        -- lados. O `playerNpcGreet` do Canary nao manda so' "hi": para NPC com balao de
+        -- troca ele emenda um "trade" no mesmo instante. O resultado e' que a saudacao
+        -- do NPC -- a fala que traz as {palavras-chave} -- nunca aparece: vem direto a
+        -- mensagem de venda, sem nada clicavel e sem acender os icones.
+        -- Um "hi" falado da' exatamente o mesmo efeito (o proprio playerNpcGreet faz
+        -- `internalCreatureSay(player, TALKTYPE_SAY, "hi")`) e deixa o NPC responder a
+        -- saudacao dele.
+        g_game.talk('hi')
+    end
+
     function g_game.getAnalyserHourExperience()
         return experiencePerHour()
     end
@@ -1152,6 +1174,47 @@ if UIWidget and not UIWidget.getMarkedColor then
     end
 end
 
+-- ===== setColoredText: a lista deles vs. a marcacao nossa =====
+--
+-- No engine do RubinOT `setColoredText` recebe a LISTA alternada
+-- {trecho, cor, trecho, cor, ...} (e' o que o `setStringColor` da corelib deles
+-- monta). O nosso `UIWidget::setColoredText` e' C++ e recebe UMA STRING com a
+-- marcacao `{trecho, cor}`.
+--
+-- Passar a tabela nao dava erro nenhum: o `toVString` devolve "" para valor que
+-- nao e' string, entao o widget so' ficava VAZIO -- fala de NPC no console,
+-- janela de morte, tooltip, hotkeys da actionbar, todos em branco. Aqui a
+-- tabela e' traduzida para a marcacao antes de descer para o C++ (string
+-- continua passando direto).
+if UIWidget and UIWidget.setColoredText then
+    local setColoredTextNative = UIWidget.setColoredText
+
+    function UIWidget:setColoredText(coloredText, ...)
+        if type(coloredText) == 'table' then
+            local parts = {}
+
+            for i = 1, #coloredText, 2 do
+                -- chave do formato nosso: `}` fecha o trecho, entao chave que
+                -- venha no texto tem de sair (a do NPC ja' sai no split do Chat)
+                local text = tostring(coloredText[i] or ''):gsub('[{}]', '')
+                local color = coloredText[i + 1]
+
+                if text ~= '' then
+                    if color == nil or color == '' then
+                        parts[#parts + 1] = text
+                    else
+                        parts[#parts + 1] = '{' .. text .. ', ' .. tostring(color) .. '}'
+                    end
+                end
+            end
+
+            coloredText = table.concat(parts)
+        end
+
+        return setColoredTextNative(self, coloredText, ...)
+    end
+end
+
 -- console: mensagem colorida por trecho e' C++ deles; cai no addMessage puro
 
 if UIWidget and not UIWidget.addColoredMessage then
@@ -1159,6 +1222,32 @@ if UIWidget and not UIWidget.addColoredMessage then
         if self.addMessage then
             self:addMessage(text, ...)
         end
+    end
+end
+
+-- O balao de fala do NPC (StaticText, sobre a cabeca) e' o unico chamador real:
+-- `Chat.sendMapText` monta com `getNewHighlightedText` a lista alternada
+-- {trecho, cor, trecho, cor, ...} -- os `{}` do texto ja' saem removidos ali --
+-- e chama `addColoredMessage`. No engine deles o StaticText pinta cada trecho
+-- com a sua cor; o nosso CachedText so' tem UMA cor, entao aqui os trechos sao
+-- concatenados e o `setColor(lightblue)` que vem logo depois vale para o balao
+-- inteiro (a palavra-chave em azul escuro so' com um StaticText colorido em C++).
+--
+-- Sem isto o metodo era nil e TODA fala de NPC estourava dentro do sinal onTalk.
+if StaticText and not StaticText.addColoredMessage then
+    function StaticText:addColoredMessage(name, mode, coloredText)
+        if type(coloredText) ~= 'table' then
+            return self:addMessage(name, mode, tostring(coloredText or ''))
+        end
+
+        local parts = {}
+
+        -- indice impar = trecho de texto, par = cor daquele trecho
+        for i = 1, #coloredText, 2 do
+            parts[#parts + 1] = tostring(coloredText[i])
+        end
+
+        return self:addMessage(name, mode, table.concat(parts))
     end
 end
 

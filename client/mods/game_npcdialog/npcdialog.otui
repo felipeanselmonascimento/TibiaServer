@@ -1,0 +1,452 @@
+// Janela de dialogo de NPC do RubinOT (`TNpcModal`).
+//
+// Nao existe .otui dela no acervo: a tela e' montada em C++ (`0x14065a720`, com o
+// UIWidgetBuilder). Tamanho, margem, ancora, fonte e arte daqui sairam de emular essa
+// funcao no Unicorn -- `tools/rubinot_ui/dump_screen.py` -- e nao de estimativa.
+
+// Os botoes de resposta rapida sao UIButton de 35x35 (0x23 no binario) recortados de
+// UMA folha de 455x70: 13 icones de 35 px na horizontal, linha de baixo = pressionado.
+// O X de cada botao vem do 3o argumento do createButton (`0x1406600f0`).
+NpcDialogQuickButton < UIButton
+  size: 35 35
+  image-source: /images/game/npcicons/icons-npcdialog
+  change-cursor-image: true
+  cursor: pointer
+
+NpcDialogCloseButton < UIButton
+  size: 12 12
+  image-source: /images/ui/exit-button-small-down
+  image-clip: 0 0 12 12
+  change-cursor-image: true
+  cursor: pointer
+  $pressed:
+    image-clip: 0 12 12 12
+
+// herdar do ConsoleLabel de propria casa: ele ja' vem com height/text-wrap/
+// text-auto-resize/focusable certos. A primeira versao herdava direto de UITextEdit
+// e as linhas nasciam com altura 0 -- console vazio, sem erro nenhum.
+// linha da lista de troca -- cor do binario deles (`TradeListLabel`, #757575 quando
+// o item nao pode ser comprado/vendido)
+// linha da lista de troca: sprite + nome/preco. E' UICheckBox porque a selecao
+// unica sai do UIRadioGroup (mesmo padrao do NPCItemBox do game_npctrade) -- com
+// Label focavel dava para deixar varias marcadas ao mesmo tempo.
+TradeListRow < UICheckBox
+  height: 34
+  background-color: alpha
+  $checked:
+    background-color: #585858
+
+  UIItem
+    id: item
+    size: 32 32
+    virtual: true
+    phantom: true
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 1
+
+  Label
+    id: label
+    font: verdana-11px-monochrome
+    color: #c0c0c0
+    text-align: left
+    text-auto-resize: true
+    phantom: true
+    anchors.left: prev.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+
+NpcDialogLabel < ConsoleLabel
+  font: verdana-11px-antialised
+  color: #5FF7F7
+  // a largura vem do `paddingRect` do npcConsole (ver o padding-right la' embaixo), nao
+  // daqui nem de setWidth em Lua -- o UIVerticalLayout redefine os dois
+  margin-right: 2
+
+// no ultimo no' de topo sem `<` e' que o displayUI instancia -- com so' estilos
+// declarados ele devolve nil e o init() morre no primeiro indexamento
+// Estilo e tamanho NAO sao escolha: saem do descritor da janela deles em
+// 0x14065a340 (`setupNpcModal`) -- estilo "NewMainWindow", `[rbx+0x108] = 0x18d`
+// (397) e `[rbx+0x10c] = 0x18b` (395). A 1a versao chutou 560x380 num
+// HeadlessWindow e ficou grande demais e com fundo cinza chapado; o NewMainWindow
+// e' a moldura com pedra e barra de titulo de 17 px do `popupwindow`.
+NewMainWindow
+  id: npcDialogWindow
+  size: 397 395
+  draggable: true
+  // o NewWindow nosso reserva 17 px de barra de titulo no padding; a janela deles
+  // nao tem titulo (quem faz esse papel e' a bandeira), entao as margens do dump
+  // -- que sao relativas ao conteudo -- ficavam 17 px baixas: a bandeira e o X
+  // descolavam da borda de cima
+  padding: 0
+
+  NpcDialogCloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 3
+    margin-right: 4
+
+  VerticalSeparator
+    id: verticalSeparator
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 37
+    margin-right: 202
+    margin-bottom: 12
+    visible: false
+
+  // Coluna da loja -- so' aparece com o shop aberto. Ids, tamanhos, margens e ancoras
+  // sao os do `tradePanel` no dump da funcao deles (widgets 511..533).
+  Panel
+    id: tradeHost
+    width: 180
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: verticalSeparator.left
+    margin-left: 12
+    margin-top: 37
+    margin-bottom: 12
+    visible: false
+
+    Label
+      text: Currency:
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    Label
+      id: currencyLabel
+      text-auto-resize: true
+      text: Gold Coin
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 21
+
+    Label
+      id: quickSellLabel
+      text-auto-resize: true
+      text: Quick Sell Items
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 38
+
+    UIWidget
+      id: itemBorder
+      size: 34 34
+      border-width: 1
+      border-color: #2a2a2a
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 47
+
+      UIItem
+        id: currencyItem
+        size: 32 32
+        virtual: true
+        anchors.top: parent.top
+        anchors.right: parent.right
+        margin-top: 1
+        margin-right: 1
+
+    Button
+      id: buyTab
+      text: Buy
+      size: 43 16
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 1
+
+    Button
+      id: sellTab
+      text: Sell
+      size: 43 16
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 18
+      margin-right: 1
+
+    Button
+      id: quickSellButton
+      text: Sell All
+      size: 43 16
+      image-source: /images/ui/buttons-blue
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 36
+      margin-right: 1
+
+    UIWidget
+      id: quickSellHelp
+      size: 12 12
+      image-source: /images/skin/show-gui-help-red
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 38
+      margin-right: 48
+      tooltip: Sell all items with a single click.
+
+    TextList
+      id: tradeList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 57
+      margin-bottom: 86
+      padding-bottom: 1
+      vertical-scrollbar: tradeListScrollBar
+      focusable: false
+
+    VerticalScrollBar
+      id: tradeListScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.right: prev.right
+      margin-top: 1
+      margin-right: 2
+      margin-bottom: 1
+      step: 14
+      pixels-scroll: true
+
+    TextEdit
+      id: searchFilter
+      size: 176 20
+      image-source: /images/ui/search-text-void
+      image-border: 1
+      padding-left: 4
+      padding-top: 1
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 1
+      margin-bottom: 61
+      placeholder: Type to search
+
+      UIButton
+        id: eraseButton
+        size: 18 18
+        image-source: /images/ui/clearButton
+        image-clip: 0 0 18 18
+        $pressed:
+          image-clip: 0 18 18 18
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-right: 1
+        margin-bottom: 1
+
+    HorizontalScrollBar
+      id: quantityScroll
+      width: 128
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 1
+      margin-bottom: 47
+      minimum: 1
+      maximum: 100
+      value: 1
+
+    Label
+      id: amountLabel
+      text-auto-resize: true
+      text: Amount:
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-bottom: 31
+
+    TextEdit
+      id: amountText
+      size: 72 15
+      padding-right: 5
+      text-align: right
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 50
+      margin-bottom: 30
+
+    Label
+      id: priceTitleLabel
+      text-auto-resize: true
+      text: Price:
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-bottom: 14
+
+    Label
+      id: priceLabel
+      text-auto-resize: true
+      text: 0
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 49
+      margin-bottom: 14
+
+    Label
+      id: goldTitleLabel
+      text-auto-resize: true
+      text: Gold:
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+
+    Label
+      id: goldLabel
+      text-auto-resize: true
+      text: 0
+      font: verdana-11px-monochrome
+      color: #c0c0c0
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 49
+
+    UIWidget
+      id: itemBackground
+      size: 34 34
+      image-source: /images/ui/item66
+      image-border: 1
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 1
+      margin-bottom: 25
+
+      UIItem
+        id: selectedItem
+        size: 32 32
+        virtual: true
+        anchors.centerIn: parent
+
+    Button
+      id: buyButton
+      text: Buy
+      size: 43 20
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 1
+
+  Panel
+    id: consolePanel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin-left: 12
+    margin-top: 37
+    margin-right: 12
+    margin-bottom: 73
+    image-source: /images/ui/4pixel-up-frame
+    image-border: 4
+
+    ScrollablePanel
+      id: npcConsole
+      anchors.fill: parent
+      margin: 3
+      padding-bottom: 6
+      // 12 = a largura da barra de rolagem, que fica POR CIMA do painel (ela e' irma
+      // dele, ancorada na direita da moldura). Sem este padding o UIVerticalLayout
+      // distribui a largura cheia -- `paddingRect - margens`, e sempre centralizado, de
+      // modo que margem assimetrica no label nao resolve -- e a linha que ia ate' o fim
+      // ficava com o rabo escondido atras da barra. Como a quebra e' calculada nessa
+      // largura maior, o texto sumia de vez ("...some information a" comendo o "nd a
+      // map"), e so' em frase que quebrasse justo ali -- por isso passou batido.
+      padding-right: 12
+      vertical-scrollbar: npcConsoleScrollBar
+      // no RubinOT a conversa cresce de baixo para cima: com a caixa vazia o texto
+      // fica encostado no rodape, nao no topo
+      layout:
+        type: verticalBox
+        align-bottom: true
+
+    VerticalScrollBar
+      id: npcConsoleScrollBar
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      step: 14
+      pixels-scroll: true
+
+  // 35 px de altura = a altura de UM icone: uma fileira so'
+  UIWidget
+    id: buttonsPanel
+    height: 35
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 12
+    margin-right: 12
+    margin-bottom: 33
+    layout:
+      type: horizontalBox
+      spacing: 3
+
+  TextEdit
+    id: consoleTextEdit
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 12
+    margin-right: 78
+    margin-bottom: 12
+    placeholder: Type here to chat
+
+  Button
+    id: toggleChat
+    text: Chat On
+    size: 64 16
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 12
+    margin-bottom: 12
+    tooltip: Enable/disable chat
+
+  UIWidget
+    id: npcBanner
+    size: 186 27
+    image-source: /images/game/npcicons/blue-golden-flag-banner
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: -4
+    margin-top: 0
+    phantom: true
+
+    Label
+      id: npcNameLabel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 85
+      margin-bottom: 5
+      font: Verdana Bold-11px
+      color: #c0c0c0
+      text-auto-resize: true
+
+  // o pedestal fica POR CIMA da ponta esquerda da bandeira (por isso o nome comeca
+  // em margin-left 85) e o boneco transborda dele de proposito
+  UIWidget
+    id: npcPodestal
+    size: 65 67
+    image-source: /images/game/npcicons/backdrop-npcdialog-podestal
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 8
+    margin-top: 3
+    phantom: true
+
+    UICreature
+      id: npcOutfit
+      size: 64 64
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 19
+      margin-bottom: 20
+      phantom: true

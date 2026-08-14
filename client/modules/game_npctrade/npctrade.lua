@@ -162,23 +162,34 @@ function show()
 			quickSellButton:setEnabled(true)
 		end
 
-		if not m_settings.getOption("showNpcDialogInNewWindow") then
-			npcWindow:show()
+		-- COMPAT: o ramo original era `if not m_settings.getOption(
+		-- "showNpcDialogInNewWindow")`. A "janela nova" de dialogo de NPC e' C++ no
+		-- cliente deles; agora ela existe aqui (mod game_npcdialog, reconstruida do
+		-- binario) e traz a coluna de compra/venda dentro. Quando ela esta aberta este
+		-- painel lateral fica de fora -- senao a loja aparecia nos DOIS lugares.
+		-- Sem ela (NPC que so' abriu shop sem conversa) o painel continua sendo o lugar.
+		-- `ownsTrade`, nao `isVisible`: no clique direito o pacote da loja chega antes
+		-- da fala do NPC, entao a janela ainda nao esta' visivel neste instante e o
+		-- painel lateral abria junto
+		if modules.game_npcdialog and modules.game_npcdialog.ownsTrade() then
+			return
+		end
 
-			if not m_interface.addToPanels(npcWindow) then
-				return false
+		npcWindow:show()
+
+		if not m_interface.addToPanels(npcWindow) then
+			return false
+		end
+
+		if npcWindow and npcWindow:isVisible() then
+			npcWindow:getParent():moveChildToIndex(npcWindow, #npcWindow:getParent():getChildren())
+
+			function npcWindow.close()
+				closeNpcTrade()
 			end
 
-			if npcWindow and npcWindow:isVisible() then
-				npcWindow:getParent():moveChildToIndex(npcWindow, #npcWindow:getParent():getChildren())
-
-				function npcWindow.close()
-					closeNpcTrade()
-				end
-
-				npcWindow:focus()
-				setupPanel:enable()
-			end
+			npcWindow:focus()
+			setupPanel:enable()
 		end
 	end
 end
@@ -717,7 +728,41 @@ function refreshPlayerGoods()
 	end
 end
 
+-- COMPAT: o engine deles entrega DUAS listas prontas (compra e venda) de tabelas
+-- com campos nomeados; o nosso `parseOpenNpcTrade` entrega UMA lista de tuplas
+-- posicionais {ptr, nome, peso, precoCompra, precoVenda} -- item que so' vende
+-- vem com precoCompra 0 e vice-versa. Peso chega em centesimos de oz (a
+-- capacidade livre com que o `canTradeItem` compara e' em oz).
+local function splitNpcTradeLists(tuples)
+	local buy = {}
+	local sell = {}
+
+	for _, entry in ipairs(tuples or {}) do
+		local ptr, name, weight, buyPrice, sellPrice = entry[1], entry[2], entry[3], entry[4], entry[5]
+		local common = { ptr = ptr, name = name, weight = (weight or 0) / 100 }
+
+		if (buyPrice or 0) > 0 then
+			table.insert(buy, { ptr = common.ptr, name = common.name, weight = common.weight, price = buyPrice })
+		end
+
+		if (sellPrice or 0) > 0 then
+			table.insert(sell, { ptr = common.ptr, name = common.name, weight = common.weight, price = sellPrice })
+		end
+	end
+
+	return buy, sell
+end
+
 function onOpenNpcTrade(arg_57_0, arg_57_1, arg_57_2, arg_57_3)
+	-- moeda so' vem nula quando o emissor e' o nosso engine (o `parseOpenNpcTrade`
+	-- le' id e nome da moeda e os DESCARTA) -- e nil aqui envenena o resto: o
+	-- `getPlayerMoney` faz `CURRENCYID > 0` e estoura. Loja do Canary e' em gold.
+	if arg_57_2 == nil then
+		arg_57_0, arg_57_1 = splitNpcTradeLists(arg_57_0)
+		arg_57_2 = GOLD_COINS
+		arg_57_3 = ""
+	end
+
 	CURRENCYID = arg_57_2
 
 	currencyItem:setItemId(arg_57_2)
@@ -774,7 +819,27 @@ function onCloseNpcTrade()
 	addEvent(hide)
 end
 
-function onPlayerGoods(arg_60_0)
+-- COMPAT: no engine deles o evento leva SO' o mapa {[itemId] = quantidade}; o
+-- nosso `processPlayerGoods` manda (dinheiro, lista de tuplas {ptr, quantidade}).
+-- Sem isto o `pairs` abaixo recebia o dinheiro -- "table expected, got number",
+-- estouro no meio do sinal e o client caia logo depois.
+function onPlayerGoods(arg_60_0, arg_60_1)
+	if arg_60_1 ~= nil then
+		local byId = {}
+
+		for _, good in ipairs(arg_60_1) do
+			local item, amount = good[1], good[2]
+
+			if item then
+				local id = item:getId()
+
+				byId[id] = (byId[id] or 0) + amount
+			end
+		end
+
+		arg_60_0 = byId
+	end
+
 	playerItems = {}
 
 	for iter_60_0, iter_60_1 in pairs(arg_60_0) do

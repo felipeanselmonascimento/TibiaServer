@@ -335,11 +335,14 @@ function Chat.addTabMessages(arg_37_0, arg_37_1, arg_37_2)
 	end
 
 	if arg_37_1 == NPC_NAME_CHAT then
-		if not m_settings.getOption("showNpcDialogInNewWindow") then
-			arg_37_2 = true
-		else
-			arg_37_2 = false
+		-- COMPAT: no original, com `showNpcDialogInNewWindow` ligada (o default
+		-- deles) a aba NAO era selecionada, porque a conversa iria para a janela
+		-- separada de dialogo de NPC -- que e' C++ do cliente deles e nao foi
+		-- portada. Aqui a aba e' o unico lugar onde a conversa aparece, entao ela
+		-- e' sempre selecionada; o foco no campo de texto continua igual.
+		arg_37_2 = true
 
+		if m_settings.getOption("showNpcDialogInNewWindow") then
 			if not modules.game_stash.isStashVisible() then
 				scheduleEvent(function()
 					if arg_37_0.t_consoleTextEdit then

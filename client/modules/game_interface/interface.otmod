@@ -78,6 +78,7 @@ Module
     - game_offset
     - game_carpets
     - game_guildtarget
+    - game_npcdialog
 
   @onLoad: init()
   @onUnload: terminate()
