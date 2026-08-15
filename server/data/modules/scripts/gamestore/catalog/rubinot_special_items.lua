@@ -23,7 +23,8 @@ return {
 			price = 160,
 			itemtype = 55003,
 			count = 1,
-			description = "{character}\n{storeinbox}",
+			movable = true,
+			description = "{character}\n{storeinbox}\n{info} when opening this bag, you can find any item in the game, include bosses\n{info} you will only find items for conventional use, don't expect a ferumbras' hat\n{info} (except 'uniques' ex. golden helmet)",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
 		},
 		{
@@ -32,7 +33,8 @@ return {
 			price = 800,
 			itemtype = 55003,
 			count = 5,
-			description = "{character}\n{storeinbox}",
+			movable = true,
+			description = "{character}\n{storeinbox}\n{info} when opening this bag, you can find any item in the game, include bosses\n{info} you will only find items for conventional use, don't expect a ferumbras' hat\n{info} (except 'uniques' ex. golden helmet)",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
 		},
 		{
