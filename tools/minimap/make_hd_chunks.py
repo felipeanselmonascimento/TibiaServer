@@ -179,8 +179,10 @@ def main():
                     print("  LOD-4: %d chunks..." % n)
         print("  LOD-4: %d chunks" % n)
 
+        # ate LOD-32 (1 px/tile): e' o que o zoom minimo do minimapa usa —
+        # sem ele o zoom-out maximo caia de volta no raster de cores
         prev, lod, tiles_por_chunk = lod4, 8, BASE_TILES * 2
-        while lod <= 16:
+        while lod <= 32:
             atual = {}
             cxs = set()
             for (cx, cy) in prev:
