@@ -544,7 +544,10 @@ uint16_t Player::getAttackSkill(const std::shared_ptr<Item> &item) const {
 	// Correct calculation of getWeaponSkill function (getMaxWeaponDamage)
 	const double skillFactor = (attackSkill + 4) / 28.;
 	const auto weaponAttack = item->getAttack();
-	return weaponAttack * skillFactor - weaponAttack;
+	// com skill baixa o fator fica < 1 e a conta da' NEGATIVO -- convertido para o
+	// uint16_t do retorno virava 65526 na aba Character da Cyclopedia
+	// ("65526 from Axe Fighting"). Sem contribuicao de skill = 0.
+	return static_cast<uint16_t>(std::max<int32_t>(0, static_cast<int32_t>(weaponAttack * skillFactor - weaponAttack)));
 }
 
 uint8_t Player::getWeaponSkillId(const std::shared_ptr<Item> &item) const {
