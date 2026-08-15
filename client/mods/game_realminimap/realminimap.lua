@@ -206,6 +206,10 @@ function loadMap()
 
 	minimapWidget:setCurrentView("fullMinimap")
 
+	-- HD: no zoom alto o drawHD poe os tiles do hdmap.bin em resolucao nativa
+	-- por cima dos chunks (mesma cura do preview de casa; vale nas duas vistas)
+	minimapWidget:setHDMode(true)
+
 	function minimapWidget.onFloorChange(arg_10_0, arg_10_1, arg_10_2)
 		if arg_10_1.z > 7 then
 			minimapWidget:setCurrentView("minimap")
