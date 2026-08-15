@@ -2969,6 +2969,13 @@ Storage = {
 				},
 			},
 		},
+		U15_12 = { -- update 15.12 - Reserved Storages 49151 - 49200
+			Newhaven = {
+				MuglexTask = 49151, -- task do Gustavo: -1 nao pegou, 1 em andamento, 2 entregue
+				MuglexTaskCount = 49152, -- abates de Muglex Clan Footman + Assassin
+				SeagullPassage = 49153, -- ja usou a passagem da gaivota para Rookgaard
+			},
+		},
 	},
 	-- Reserved storage from 63951 - 63999
 	ThaisExhibition = {

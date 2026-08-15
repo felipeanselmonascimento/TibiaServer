@@ -3022,4 +3022,26 @@
 	<npc centerx="33587" centery="32966" centerz="15" radius="1">
 		<npc name="Gnomish Operative (Raiders)" x="0" y="0" z="15" spawntime="60" />
 	</npc>
+	<!-- Newhaven (update 15.12) - posicoes do infobox do wiki (posx = setor.offset) -->
+	<npc centerx="32552" centery="32498" centerz="7" radius="1">
+		<npc name="Anna" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32554" centery="32505" centerz="7" radius="1">
+		<npc name="Avriel" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32566" centery="32489" centerz="7" radius="1">
+		<npc name="Flavius" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32560" centery="32489" centerz="7" radius="1">
+		<npc name="Gustavo, The Guard" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32522" centery="32515" centerz="7" radius="1">
+		<npc name="Rosina" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32571" centery="32507" centerz="7" radius="1">
+		<npc name="Viola" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="32535" centery="32512" centerz="7" radius="1">
+		<npc name="A Seagull" x="0" y="0" z="7" spawntime="60" />
+	</npc>
 </npcs>
