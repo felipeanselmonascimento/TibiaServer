@@ -139,10 +139,8 @@ end
 local function parseOpenStore(playerId, msg)
 	openStore(playerId)
 
-	local category = GameStore.Categories and GameStore.Categories[1] or nil
-	if category then
-		addPlayerEvent(sendShowStoreOffers, 50, playerId, category)
-	end
+	-- abre na Home, como no RubinOT (antes empurrava a primeira categoria)
+	addPlayerEvent(sendHomePage, 50, playerId)
 end
 
 local function parseRequestStoreOffers(playerId, msg)
@@ -343,6 +341,8 @@ local function parseBuyStoreOffer(playerId, msg)
 			GameStore.processSexChangePurchase(player)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST then
 			GameStore.processExpBoostPurchase(player)
+		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_FORGE_DUST then
+			GameStore.processForgeDustPurchase(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HUNTINGSLOT then
 			GameStore.processTaskHuntingThirdSlot(player)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREYSLOT then

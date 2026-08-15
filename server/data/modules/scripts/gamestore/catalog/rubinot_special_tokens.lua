@@ -1,0 +1,66 @@
+-- RubinOT Special > Tokens (precos dos prints da loja deles, 2026-08-15).
+-- PENDENTES (custom deles, sem item aqui): Minor Crystalline Token (1x 10 /
+-- 5x 50) e Major Crystalline Token (1x 12 / 5x 60).
+return {
+	icons = { "Category_Token.png" },
+	name = "Tokens",
+	parent = "RubinOT Special",
+	rookgaard = true,
+	state = GameStore.States.STATE_NONE,
+	offers = {
+		{
+			icons = { "Cluster_of_Solace.png" },
+			name = "Cluster Of Solace",
+			price = 40,
+			itemtype = 20062,
+			count = 10,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Cluster_of_Solace.png" },
+			name = "Cluster Of Solace",
+			price = 100,
+			itemtype = 20062,
+			count = 25,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Gold_Token.gif" },
+			name = "Gold Token",
+			price = 18,
+			itemtype = 22721,
+			count = 1,
+			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Gold_Token.gif" },
+			name = "Gold Token",
+			price = 90,
+			itemtype = 22721,
+			count = 5,
+			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Silver_Token.gif" },
+			name = "Silver Token",
+			price = 12,
+			itemtype = 22516,
+			count = 1,
+			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Silver_Token.gif" },
+			name = "Silver Token",
+			price = 60,
+			itemtype = 22516,
+			count = 5,
+			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+	},
+}

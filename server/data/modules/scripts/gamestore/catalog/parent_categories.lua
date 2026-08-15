@@ -1,4 +1,19 @@
+-- Arvore no formato da loja do RubinOT (prints de 2026-08-15):
+-- Home | RubinOT Special | Premium Services | Consumables | Bundles |
+-- Cosmetics | House | Extras
 return {
+	rubinot_special = {
+		icons = { "r_logo.png" },
+		name = "RubinOT Special",
+		rookgaard = true,
+		subclasses = { "Items", "Others", "Sparks", "Tokens", "Tools" },
+	},
+	premium_services = {
+		icons = { "Category_PremiumTime.png" },
+		name = "Premium Services",
+		rookgaard = true,
+		subclasses = { "VIP Account", "XP Boost" },
+	},
 	consumables = {
 		icons = { "Category_Consumables.png" },
 		name = "Consumables",
@@ -9,11 +24,11 @@ return {
 		icons = { "Category_Cosmetics.png" },
 		name = "Cosmetics",
 		rookgaard = true,
-		subclasses = { "Mounts", "Outfits" },
+		subclasses = { "Exclusives", "Mounts", "Outfits" },
 	},
 	house = {
 		icons = { "Category_HouseTools.png" },
-		name = "Houses",
+		name = "House",
 		rookgaard = true,
 		subclasses = { "Decorations", "Furniture", "Upgrades", "Hirelings", "Hirelings Dresses" },
 	},
@@ -22,11 +37,5 @@ return {
 		name = "Extras",
 		rookgaard = true,
 		subclasses = { "Extra Services", "Useful Things" },
-	},
-	tournament = {
-		icons = { "Category_Tournament.png" },
-		name = "Tournament",
-		rookgaard = true,
-		subclasses = { "Tickets", "Exclusive Offers" },
 	},
 }

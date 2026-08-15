@@ -34,6 +34,8 @@ GameStore.OfferTypes = {
 	OFFER_TYPE_HUNTINGSLOT = 25,
 	OFFER_TYPE_ITEM_BED = 26,
 	OFFER_TYPE_ITEM_UNIQUE = 27,
+	-- Custom (port RubinOT): credita dust do forge direto no recurso do player
+	OFFER_TYPE_FORGE_DUST = 28,
 }
 
 GameStore.SubActions = {

@@ -244,6 +244,17 @@ local function processSexChangePurchase(player)
 	player:toggleSex()
 end
 
+-- Custom (port RubinOT): "Exalted Dust" da loja credita dust do forge direto
+-- no recurso do player (nao existe item de dust no Canary)
+local function processForgeDustPurchase(player, amount)
+	amount = amount or 1
+	local current = player:getForgeDusts()
+	if current + amount > player:getForgeDustLevel() then
+		return error({ code = 1, message = "You cannot store more dust than your maximum dust capacity." })
+	end
+	player:addForgeDusts(amount)
+end
+
 local function processExpBoostPurchase(player)
 	local currentXpBoostTime = player:getXpBoostTime()
 	player:setXpBoostPercent(50)
@@ -486,6 +497,7 @@ purchases.processMountPurchase = processMountPurchase
 purchases.processNameChangePurchase = processNameChangePurchase
 purchases.processSexChangePurchase = processSexChangePurchase
 purchases.processExpBoostPurchase = processExpBoostPurchase
+purchases.processForgeDustPurchase = processForgeDustPurchase
 purchases.processPreyThirdSlot = processPreyThirdSlot
 purchases.processTaskHuntingThirdSlot = processTaskHuntingThirdSlot
 purchases.processPreyBonusReroll = processPreyBonusReroll

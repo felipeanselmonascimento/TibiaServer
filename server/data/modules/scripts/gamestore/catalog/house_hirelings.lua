@@ -1,7 +1,7 @@
-return {
+﻿return {
 	icons = { "Category_HouseTools_NPCApprenticeships.png" },
 	name = "Hirelings",
-	parent = "Houses",
+	parent = "House",
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = {

@@ -1,7 +1,7 @@
-return {
+﻿return {
 	icons = { "Category_HouseDecorations.png" },
 	name = "Decorations",
-	parent = "Houses",
+	parent = "House",
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = {

@@ -1,7 +1,7 @@
-return {
+﻿return {
 	icons = { "Category_Houseupgrades.png" }, -- case exato do pack do RubinOT (nginx e case-sensitive)
 	name = "Upgrades",
-	parent = "Houses",
+	parent = "House",
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = {

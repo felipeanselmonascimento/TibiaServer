@@ -12,6 +12,7 @@ local mountDescription = "{character}\n{speedboost}"
 return {
 	icons = { "Category_Cosmetics.png" },
 	name = "Exclusives",
+	parent = "Cosmetics",
 	rookgaard = true,
 	state = GameStore.States.STATE_NEW,
 	offers = {

@@ -391,8 +391,29 @@ if g_game and not g_game.doThing then
         g_game.inspectionObject(inspectionType, itemId, itemCount or 0)
     end
 
+    -- ===== Doacao de mapa / Improved Respawn Rate (aba Map da cyclopedia) =====
+    --
+    -- No engine deles isto e C++: o server empurra os totais por area e o preco, e
+    -- doDonateMap manda a doacao. Aqui o transporte e extended opcode 113 (string,
+    -- padrao huntfinder) tratado no MapDonate; estes getters so leem o cache
+    -- que o opcode atualiza. `ElyseraMapBoost.areas[areaId] = {second = total}` para
+    -- casar o acesso `.second` que o setImprovevedValue da cyclopedia faz.
+    _G.ElyseraMapBoost = _G.ElyseraMapBoost or { price = 0, areas = {} }
+
     function g_game.getBoostedAreas()
-        return {}
+        return _G.ElyseraMapBoost.areas
+    end
+
+    function g_game.getMapBoostPrice()
+        return _G.ElyseraMapBoost.price or 0
+    end
+
+    -- doDonateMap: enviado ao server pelo game_mapdonate (registra o opcode 112).
+    -- Fallback no-op aqui para o caso do modulo nao ter carregado ainda.
+    function g_game.doDonateMap(areaId, amount)
+        if _G.ElyseraDonateMap then
+            _G.ElyseraDonateMap(areaId, amount)
+        end
     end
 
     function g_game.getTransferableTibiaCoins()
@@ -1679,6 +1700,52 @@ if not g_resources.getLayout then
     end
 end
 
+-- ===== metodos de widget do engine deles (Game Store/Bazaar) =====
+--
+-- UIItem:hook(): no client deles marca o item de VITRINE (loja, bazar) como
+-- so-exibicao; o equivalente nosso e setVirtual. Sem o metodo, o loop de
+-- renderizacao das ofertas morre na primeira (attempt to call method 'hook').
+if not UIItem.hook then
+    function UIItem:hook()
+        self:setVirtual(true)
+    end
+end
+
+-- setTimer/clearTimer: contador regressivo desenhado no botao (buy do world
+-- transfer). Nao vendemos world transfer (mundo unico); no-op.
+if not UIWidget.setTimer then
+    function UIWidget:setTimer()
+    end
+
+    function UIWidget:clearTimer()
+    end
+end
+
+-- setHTML: o engine deles renderiza HTML simples (descricoes da loja: <i>,
+-- <br/>, <img> de iconezinho, &#8226;). Aqui vira texto puro: tags fora,
+-- entidades traduzidas. O <img> ja vem com texto-legenda na propria descricao
+-- (configureDescription), entao so remover a tag preserva o sentido.
+if not UIWidget.setHTML then
+    local function htmlToText(html)
+        local text = tostring(html or "")
+
+        text = text:gsub("<br%s*/?>", "\n")
+        text = text:gsub("<img[^>]*>", "")
+        text = text:gsub("<[^>]+>", "")
+        text = text:gsub("&#8226;", string.char(149)) -- bullet (fontes do client sao cp1252, nao UTF-8)
+        text = text:gsub("&nbsp;", " ")
+        text = text:gsub("&amp;", "&")
+        text = text:gsub("&lt;", "<")
+        text = text:gsub("&gt;", ">")
+
+        return text
+    end
+
+    function UIWidget:setHTML(html)
+        self:setText(htmlToText(html))
+    end
+end
+
 -- ===== g_ui =====
 
 if not g_ui.getCustomInputWidget then
@@ -1884,13 +1951,43 @@ if not g_things.getMonsterList then
         return {}
     end
 
-    function g_things.getAreaById()
-        return nil
+    -- Areas/subareas do mapa da cyclopedia. A tabela RubinotMapAreas vem do
+    -- /rubinot_areas (gerado do map.dat deles, dofile no init.lua). Sem ela os
+    -- getters caem no fallback vazio -- o painel Subarea abre sem nome/doacao.
+
+    -- getAreaById: 0 = area desconhecida (o setImprovevedValue usa como guarda);
+    -- para subarea valida devolve o proprio id. So subarea (type 2) e' donavel.
+    function g_things.getAreaById(id)
+        local a = RubinotMapAreas and RubinotMapAreas[id]
+
+        if a and a.type == 2 then
+            return id
+        end
+
+        return 0
     end
 
-    -- clique em cidade no mapa-mundi (uirealminimap.lua) — lista vazia ate existirem regioes
-    function g_things.getSubAreaById()
+    -- getSubAreaById: clique numa cidade -> lista dos ids das subareas dela.
+    function g_things.getSubAreaById(cityId)
+        local a = RubinotMapAreas and RubinotMapAreas[cityId]
+
+        if a and a.children then
+            return a.children
+        end
+
         return {}
+    end
+
+    -- nome (e texto de respawn, vazio -- o map.dat nao traz) de uma area por id.
+    -- Usado pelo UIRealMinimap:getAreaNameById via realmap.lua no clique da regiao.
+    function g_things.getAreaNameById(id)
+        local a = RubinotMapAreas and RubinotMapAreas[id]
+
+        if a then
+            return a.name, ''
+        end
+
+        return '', ''
     end
 
     function g_things.getAchievementList()

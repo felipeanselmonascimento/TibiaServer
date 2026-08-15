@@ -1,6 +1,16 @@
+-- Ordem = arvore da loja do RubinOT (prints 2026-08-15). premium_time/boost/
+-- tournament sairam da lista: viraram Premium Services (VIP Account + XP Boost)
+-- e o Tournament nao existe na loja deles.
 local modules = {
-	"exclusives",
-	"premium_time",
+	"rubinot_special",
+	"rubinot_special_items",
+	"rubinot_special_others",
+	"rubinot_special_sparks",
+	"rubinot_special_tokens",
+	"rubinot_special_tools",
+	"premium_services",
+	"premium_services_vip",
+	"premium_services_xp_boost",
 	"consumables",
 	"consumables_blessings",
 	"consumables_casks",
@@ -8,7 +18,9 @@ local modules = {
 	"consumables_kegs",
 	"consumables_potions",
 	"consumables_runes",
+	"bundles",
 	"cosmetics",
+	"exclusives",
 	"cosmetics_mounts",
 	"cosmetics_outfits",
 	"house",
@@ -18,13 +30,9 @@ local modules = {
 	"house_upgrades",
 	"house_hirelings",
 	"house_hireling_dresses",
-	"boost",
 	"extras",
 	"extras_extras_services",
 	"extras_usefull_things",
-	"tournament",
-	"tournament_tickets",
-	"tournament_exclusive_offers",
 }
 
 local basePath = CORE_DIRECTORY .. "/modules/scripts/gamestore/catalog/"
