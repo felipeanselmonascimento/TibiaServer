@@ -23,9 +23,13 @@
 #include "luavaluecasts_client.h"
 #include "uiminimap.h"
 
+#include "game.h"
+#include "gameconfig.h"
 #include "map.h"
 #include "minimap.h"
+#include "missile.h"
 #include "satellitemap.h"
+#include "tile.h"
 #include "uimapanchorlayout.h"
 #include "framework/graphics/drawpoolmanager.h"
 #include "framework/graphics/texturemanager.h"
@@ -52,11 +56,123 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
         g_satelliteMap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color, m_floorSeparatorOpacity);
     else if (m_useStaticMinimap && g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z))
         g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color);
-    else
+    else {
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
+
+        // O raster de cores fica por baixo: fora da area transmitida (ou em tile
+        // ainda nao visto) e' ele que aparece; o HD so pinta o que o g_map tem.
+        if (m_hdMode && g_game.isOnline())
+            drawHD(getPaddingRect());
+    }
 
     drawPaths();
     drawWidgets();
+}
+
+// Modo HD do RubinOT: desenhar os tiles vivos com os sprites de verdade. Nao e'
+// um raster mais denso — e' o Tile::draw do jogo (chao, pilha, criatura andando,
+// efeito) num framebuffer de 32 px/tile, blitado por cima do minimapa de cores
+// na MESMA projecao (formulas copiadas de Minimap::calcMapRect/draw, senao a
+// grade HD nao cai pixel a pixel sobre os mesmos tiles do raster).
+//
+// So desenha com zoom suficiente (abaixo de HD_MIN_SCALE o sprite vira mancha e
+// o raster informa mais) e num teto de tiles por eixo (widget grande + zoom no
+// minimo estourariam o framebuffer).
+static constexpr float HD_MIN_SCALE = 8.f;  // = zoom 3 do minimapa
+static constexpr int HD_MAX_SPAN = 64;      // framebuffer <= 64*32 = 2048 px por eixo
+
+void UIMinimap::drawHD(const Rect& screenRect)
+{
+    if (screenRect.isEmpty() || m_scale < HD_MIN_SCALE || !m_cameraPosition.isMapPosition())
+        return;
+
+    // Projecao identica a do raster (Minimap::calcMapRect + o offset de centragem).
+    const int mapW = static_cast<int>(screenRect.width() / m_scale);
+    const int mapH = static_cast<int>(std::ceil(screenRect.height() / m_scale));
+    Rect mapRect(0, 0, mapW, mapH);
+    mapRect.moveCenter(Point(m_cameraPosition.x, m_cameraPosition.y));
+    const auto& off = Point((mapRect.size() * m_scale).toPoint() - screenRect.size().toPoint()) / 2;
+
+    // 1 tile de folga por lado: criatura andando e coisa de 64 px na borda ainda
+    // desenham inteiras; o teto e' centrado na camera.
+    int left = mapRect.left() - 1;
+    int top = mapRect.top() - 1;
+    int right = mapRect.right() + 1;
+    int bottom = mapRect.bottom() + 1;
+    if (right - left + 1 > HD_MAX_SPAN) {
+        left = m_cameraPosition.x - HD_MAX_SPAN / 2;
+        right = left + HD_MAX_SPAN - 1;
+    }
+    if (bottom - top + 1 > HD_MAX_SPAN) {
+        top = m_cameraPosition.y - HD_MAX_SPAN / 2;
+        bottom = top + HD_MAX_SPAN - 1;
+    }
+    left = std::max<int>(left, 0);
+    top = std::max<int>(top, 0);
+    right = std::min<int>(right, 65535);
+    bottom = std::min<int>(bottom, 65535);
+
+    const int tilesW = right - left + 1;
+    const int tilesH = bottom - top + 1;
+    if (tilesW <= 0 || tilesH <= 0)
+        return;
+
+    const int sprSize = g_gameConfig.getSpriteSize();
+
+    // So os tiles que o client realmente tem (a area que o servidor transmite em
+    // volta do player + o que sobrou de area ja visitada na sessao).
+    std::vector<std::pair<TilePtr, Point>> drawList;
+    drawList.reserve(128);
+    for (int y = 0; y < tilesH; ++y) {
+        for (int x = 0; x < tilesW; ++x) {
+            if (const auto& tile = g_map.getTile(Position(left + x, top + y, m_cameraPosition.z)))
+                drawList.emplace_back(tile, Point(x, y) * sprSize);
+        }
+    }
+    if (drawList.empty())
+        return;
+
+    // Os campos de camera/awareRange sao privados (friend MapView), mas nao fazem
+    // falta: com flags = DrawThings o drawInformation curto-circuita antes de
+    // consultar o isInRange. Os fatores precisam ser 1 (escala fica no blit).
+    MapPosInfo posInfo;
+    posInfo.rect = screenRect;
+    posInfo.srcRect = Rect(0, 0, tilesW * sprSize, tilesH * sprSize);
+    posInfo.drawOffset = {};
+    posInfo.horizontalStretchFactor = 1.f;
+    posInfo.verticalStretchFactor = 1.f;
+    posInfo.scaleFactor = 1.f;
+
+    // O clip tem que entrar ANTES do bindFrameBuffer: o releaseFrameBuffer captura
+    // o estado EXTERNO (backState) para o blit — clip posto depois do bind morre
+    // junto com o estado interno do framebuffer.
+    const auto& oldClipRect = g_drawPool.getClipRect();
+    g_drawPool.setClipRect(screenRect);
+
+    g_drawPool.bindFrameBuffer(Size(tilesW * sprSize, tilesH * sprSize));
+
+    // Congelar o DrawOrder e' obrigatorio aqui: bind/release sao acoes no bucket
+    // FIRST, e o Tile::draw espalha criatura/topo para SECOND..FIFTH — sem o
+    // freeze esses objetos executam DEPOIS do release e vazam do framebuffer
+    // direto para o canto da tela. Dentro do bucket unico a ordem de insercao
+    // ja e' a ordem de pintura correta.
+    g_drawPool.freezeDrawOrder(DrawOrder::FIRST);
+
+    for (const auto& [tile, dest] : drawList)
+        tile->draw(posInfo, dest, Otc::DrawThings);
+
+    for (const auto& missile : g_map.getFloorMissiles(m_cameraPosition.z)) {
+        const auto& mpos = missile->getPosition();
+        if (mpos.x >= left && mpos.x <= right && mpos.y >= top && mpos.y <= bottom)
+            missile->draw(Point(mpos.x - left, mpos.y - top) * sprSize, true);
+    }
+
+    g_drawPool.unfreezeDrawOrder();
+
+    const Point destTopLeft = screenRect.topLeft() + (Point(left, top) - mapRect.topLeft()) * m_scale - off;
+    g_drawPool.releaseFrameBuffer(Rect(destTopLeft, Size(tilesW, tilesH) * m_scale));
+
+    g_drawPool.setClipRect(oldClipRect);
 }
 
 void UIMinimap::drawWidgets()

@@ -128,6 +128,17 @@ function init()
 
 	minimapWindow.floorPosition.onMouseWheel = onMouseWheel
 
+	-- estado salvo do HD Minimap: religa o widget e acende o botao
+	if g_settings.getBoolean("minimapHDMode") then
+		minimapWidget:setHDMode(true)
+
+		local var_3_1 = minimapWindow:recursiveGetChildById("hdModeWidget")
+
+		if var_3_1 then
+			var_3_1:setOn(true)
+		end
+	end
+
 	connect(g_game, {
 		onGameStart = online,
 		onGameEnd = offline,
@@ -370,6 +381,9 @@ function zoom(arg_16_0)
 	end
 end
 
+-- No RubinOT isso e' g_minimap.setHDMode (flag global). Aqui o modo HD mora no
+-- proprio widget (UIMinimap::setHDMode, como o satellite mode): com zoom
+-- suficiente ele desenha os tiles vivos com sprites por cima do raster de cores.
 function toggleHD()
 	local var_17_0 = minimapWindow:recursiveGetChildById("hdModeWidget")
 
@@ -377,10 +391,11 @@ function toggleHD()
 		return
 	end
 
-	local var_17_1 = var_17_0:isOn()
+	local var_17_1 = not var_17_0:isOn()
 
-	var_17_0:setOn(not var_17_1)
-	g_minimap.setHDMode(not var_17_1)
+	var_17_0:setOn(var_17_1)
+	minimapWidget:setHDMode(var_17_1)
+	g_settings.set("minimapHDMode", var_17_1)
 end
 
 function floor(arg_18_0)

@@ -63,6 +63,8 @@ public:
     void setBlendEquation(const BlendEquation equation, const bool onlyOnce = false) const { getCurrentPool()->setBlendEquation(equation, onlyOnce); }
     void setCompositionMode(const CompositionMode mode, const bool onlyOnce = false) const { getCurrentPool()->setCompositionMode(mode, onlyOnce); }
     void setDrawOrder(DrawOrder order)const { getCurrentPool()->setDrawOrder(order); }
+    void freezeDrawOrder(DrawOrder order) const { getCurrentPool()->freezeDrawOrder(order); }
+    void unfreezeDrawOrder() const { getCurrentPool()->unfreezeDrawOrder(); }
 
     bool shaderNeedFramebuffer() const;
     void setShaderProgram(const PainterShaderProgramPtr& shaderProgram, const std::function<void()>& action) const { getCurrentPool()->setShaderProgram(shaderProgram, false, action); }

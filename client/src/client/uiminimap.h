@@ -103,6 +103,19 @@ public:
     }
     float getFloorSeparatorOpacity() const { return m_floorSeparatorOpacity; }
 
+    // Modo HD — o "HD Minimap" do RubinOT (botao da janela Map View): com zoom
+    // suficiente, os tiles vivos do g_map sao desenhados com os sprites reais
+    // (animados, com criaturas) POR CIMA do raster de cores, que continua por
+    // baixo cobrindo o que esta fora da area transmitida pelo servidor.
+    void setHDMode(bool enabled)
+    {
+        if (m_hdMode == enabled)
+            return;
+        m_hdMode = enabled;
+        repaint();
+    }
+    bool isHDMode() const { return m_hdMode; }
+
     // Static Map View mode — when enabled, drawSelf() uses pre-built minimap-* image
     // chunks (from SatelliteMap) for Map View instead of the live in-game minimap.
     // Falls back to the live minimap when no static chunks exist for the current floor.
@@ -156,6 +169,7 @@ protected:
     void drawPath(const std::vector<Position>& path, const Color& color);
     void drawPaths();
     void drawWidgets();
+    void drawHD(const Rect& screenRect);
 
     std::map<uint32_t, MinimapWidgetInfo> m_widgets;
     std::vector<std::string> m_ignoredWidgets;
@@ -180,5 +194,6 @@ protected:
     int8_t m_maxZoom{ 5 };
     bool m_satelliteMode{ false };
     bool m_useStaticMinimap{ false };
+    bool m_hdMode{ false };
     float m_floorSeparatorOpacity{ 1.0f };
 };

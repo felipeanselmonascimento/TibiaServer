@@ -232,7 +232,15 @@ private:
     void setClipRect(const Rect& clipRect, bool onlyOnce = false);
     void setOpacity(float opacity, bool onlyOnce = false);
     void setShaderProgram(const PainterShaderProgramPtr& shaderProgram, bool onlyOnce = false, const std::function<void()>& action = nullptr);
-    void setDrawOrder(DrawOrder order) { m_currentDrawOrder = order; }
+    void setDrawOrder(DrawOrder order) { if (!m_drawOrderFrozen) m_currentDrawOrder = order; }
+
+    // Congela o bucket de DrawOrder: tudo que for adicionado cai no bucket dado,
+    // em ordem de insercao, ate o unfreeze. Necessario para desenhar Tile::draw
+    // dentro de um framebuffer temporario (bind/releaseFrameBuffer sao acoes no
+    // bucket FIRST — objeto que o tile espalha para SECOND..FIFTH executaria
+    // DEPOIS do release e vazaria do framebuffer direto para a tela).
+    void freezeDrawOrder(const DrawOrder order) { m_currentDrawOrder = order; m_drawOrderFrozen = true; }
+    void unfreezeDrawOrder() { m_drawOrderFrozen = false; m_currentDrawOrder = DrawOrder::FIRST; }
 
     void resetOpacity() { getCurrentState().opacity = 1.f; }
     void resetClipRect() { getCurrentState().clipRect = {}; }
@@ -240,7 +248,7 @@ private:
     void resetCompositionMode() { getCurrentState().compositionMode = CompositionMode::NORMAL; }
     void resetBlendEquation() { getCurrentState().blendEquation = BlendEquation::ADD; }
     void resetTransformMatrix() { getCurrentState().transformMatrix = DEFAULT_MATRIX3; }
-    void resetDrawOrder() { m_currentDrawOrder = DrawOrder::FIRST; }
+    void resetDrawOrder() { if (!m_drawOrderFrozen) m_currentDrawOrder = DrawOrder::FIRST; }
 
     void pushTransformMatrix();
     void popTransformMatrix();
@@ -332,6 +340,7 @@ private:
 
     DrawPoolType m_type{ DrawPoolType::LAST };
     DrawOrder m_currentDrawOrder{ DrawOrder::FIRST };
+    bool m_drawOrderFrozen{ false };
 
     Timer m_refreshTimer;
 
