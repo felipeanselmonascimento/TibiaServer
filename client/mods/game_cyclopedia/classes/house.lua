@@ -350,6 +350,10 @@ function House.setupMinimap(arg_12_0)
 		return
 	end
 
+	-- HD: com o hdmap.bin carregado o drawHD poe os tiles com sprites nativos
+	-- por cima da vista (o preview usa zoom 4, acima do minimo do drawHD)
+	var_12_0:setHDMode(true)
+
 	var_12_0:setupHouse(arg_12_0)
 
 	if arg_12_0 == 0 then

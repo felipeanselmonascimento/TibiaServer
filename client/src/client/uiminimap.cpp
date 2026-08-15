@@ -55,9 +55,16 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
 
     if (m_satelliteMode && g_satelliteMap.hasChunksForView(m_cameraPosition.z))
         g_satelliteMap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color, m_floorSeparatorOpacity);
-    else if (m_useStaticMinimap && g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z))
+    else if (m_useStaticMinimap && g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z)) {
         g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color);
-    else {
+
+        // O modo HD tambem vale na vista fullMinimap (preview de casa da
+        // cyclopedia): com zoom suficiente os tiles do hdmap.bin/g_map entram
+        // em resolucao nativa por cima dos chunks — sem isso o preview fica no
+        // upscale do chunk (que ficou mais grosso com a morte do LOD-4).
+        if (m_hdMode && g_game.isOnline())
+            drawHD(getPaddingRect());
+    } else {
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
 
         // Modo HD, tres camadas: (1) o raster de cores por baixo (area nunca
