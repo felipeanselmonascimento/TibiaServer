@@ -60,11 +60,11 @@ function g_game.requestOfferDescription(offerId)
     end
 end
 
--- Icones PNG baixados (ex.: Exalted Dust, 32x32): o estilo ImageOffer usa
--- image-auto-resize, que aqui ENCOLHE o widget para o tamanho do PNG e deixa o
--- icone torto no canto. Reimplementa o downloadImage travando o quadro do
--- widget (desliga o auto-resize ANTES do set; o image-fixed-ratio do estilo
--- centraliza/escala) e sem suavizacao (pixel art 2x nitida).
+-- Icones PNG baixados (ex.: Exalted Dust, 32x32): a loja deles desenha o PNG
+-- no tamanho NATURAL (o image-auto-resize encolhe o widget para o tamanho da
+-- imagem). O unico ajuste e centralizar o icone menor dentro da zona de 64px
+-- da lista de ofertas (aqui ele ficava colado no canto) e desligar a
+-- suavizacao (pixel art nitida).
 function Store.downloadImage(_, requestId, path, showDisabled)
     HTTP.downloadImage(Store.url .. path, function(localPath, err)
         if err then
@@ -81,11 +81,26 @@ function Store.downloadImage(_, requestId, path, showDisabled)
             return
         end
 
-        widget:setImageAutoResize(false)
         widget:setImageSmooth(false)
         widget:setImageSource(localPath, false)
 
         widget.imagePath = localPath
+
+        -- centraliza PNG menor que 64 na moldura do icone da lista de ofertas
+        -- (id "image" filho direto do box de oferta, que tem >= 200 de largura)
+        local parent = widget:getParent()
+
+        if widget:getId() == "image" and parent and parent:getWidth() >= 200 then
+            local w, h = widget:getWidth(), widget:getHeight()
+
+            if w > 0 and w < 64 then
+                widget:setMarginLeft(10 + math.floor((64 - w) / 2))
+            end
+
+            if h > 0 and h < 64 then
+                widget:setMarginTop(10 + math.floor((64 - h) / 2))
+            end
+        end
 
         if showDisabled and widget.disabled then
             widget.disabled:setVisible(true)

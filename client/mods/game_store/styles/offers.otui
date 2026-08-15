@@ -133,8 +133,7 @@ GeneralOffersPanel < Panel
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.verticalCenter: parent.verticalCenter
       size: 128 128
-      // era 28: o nosso engine desenha o item no padding rect (ver ItemOffer)
-      padding: 16
+      padding: 28
       phantom: true
       virtual: true
       fixed-size: true

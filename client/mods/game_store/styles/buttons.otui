@@ -224,9 +224,7 @@ ItemOffer < UIWidget
     anchors.left: parent.left
     margin-top: 7
     margin-left: 7
-    // era 14: o NOSSO engine desenha o item no padding rect (64-28 = 36px, item
-    // pequeno); no deles o padding nao afetava o draw. 4 ~= a escala da loja deles
-    padding: 4
+    padding: 14
     size: 64 64
     animate: true
     phantom: true
