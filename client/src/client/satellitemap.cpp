@@ -37,6 +37,18 @@ static constexpr std::string_view PREFIX_SATELLITE = "satellite";
 static constexpr std::string_view PREFIX_MINIMAP   = "minimap";
 static constexpr int SURFACE_FLOOR = 7;
 
+// Next coarser LOD in the ladder 4 -> 8 -> 16 -> 32 -> 64.
+static int coarserOf(const int lod)
+{
+    switch (lod) {
+        case 4: return 8;
+        case 8: return 16;
+        case 16: return 32;
+        default: return 64;
+    }
+}
+
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -110,7 +122,9 @@ void SatelliteMap::buildFileCache(const std::string& dir)
         if (p != PREFIX_SATELLITE && p != PREFIX_MINIMAP)
             continue;
 
-        if (lod != 16 && lod != 32 && lod != 64)
+        // 16/32/64 sao os LODs oficiais da CIP; 4 (8 px/tile) e 8 (4 px/tile) sao
+        // os chunks HD gerados do nosso otbm por tools/minimap/make_hd_chunks.py.
+        if (lod != 4 && lod != 8 && lod != 16 && lod != 32 && lod != 64)
             continue;
 
         if (floor < 0 || floor > 15)
@@ -154,7 +168,7 @@ void SatelliteMap::draw(const Rect& screenRect, const Position& cameraPos, float
     // Render the best LOD for the current scale plus one coarser for smooth transitions.
     const int targetFloor = cameraPos.z;
     const int bestLod    = pickLod(scale);
-    const int coarserLod = (bestLod == 16) ? 32 : 64;
+    const int coarserLod = coarserOf(bestLod);
 
     for (int floor = SURFACE_FLOOR; floor >= targetFloor; --floor) {
         // Target floor is always fully opaque.
@@ -226,7 +240,7 @@ void SatelliteMap::draw(const Rect& screenRect, const Position& cameraPos, float
     g_drawPool.setClipRect(oldClipRect);
 }
 
-void SatelliteMap::drawStaticMinimap(const Rect& screenRect, const Position& cameraPos, float scale, const Color& color)
+void SatelliteMap::drawStaticMinimap(const Rect& screenRect, const Position& cameraPos, float scale, const Color& color, const bool drawBackground)
 {
     if (screenRect.isEmpty() || m_mmChunks.empty())
         return;
@@ -234,18 +248,20 @@ void SatelliteMap::drawStaticMinimap(const Rect& screenRect, const Position& cam
     const auto oldClipRect = g_drawPool.getClipRect();
     g_drawPool.setClipRect(screenRect);
 
-    // Match Minimap::draw(): widget color controls the background/alpha only.
-    // Satellite chunks are drawn unmodulated to preserve the source imagery.
-    Color background = cameraPos.z == g_gameConfig.getMapSeaFloor() ? Color(0xFFA54C27U) : Color::black;
-    background.setAlpha(background.aF() * color.aF());
-    g_drawPool.addFilledRect(screenRect, background);
+    if (drawBackground) {
+        // Match Minimap::draw(): widget color controls the background/alpha only.
+        // Satellite chunks are drawn unmodulated to preserve the source imagery.
+        Color background = cameraPos.z == g_gameConfig.getMapSeaFloor() ? Color(0xFFA54C27U) : Color::black;
+        background.setAlpha(background.aF() * color.aF());
+        g_drawPool.addFilledRect(screenRect, background);
+    }
 
     const Point screenCenter = screenRect.center();
     const int floor = cameraPos.z;
 
     // Single-floor rendering — coarser LOD first so finer detail paints on top.
     const int bestLod    = pickLod(scale);
-    const int coarserLod = (bestLod == 16) ? 32 : 64;
+    const int coarserLod = coarserOf(bestLod);
     int seenLod = -1;
     for (const int lod : { coarserLod, bestLod }) {
         if (lod == seenLod) continue;
@@ -298,7 +314,7 @@ void SatelliteMap::drawStaticMinimap(const Rect& screenRect, const Position& cam
 bool SatelliteMap::hasChunksForFloor(const int floor) const
 {
     // Check any LOD
-    for (const int lod : { 16, 32, 64 }) {
+    for (const int lod : { 4, 8, 16, 32, 64 }) {
         if (m_index.count(floor * 100 + lod))
             return true;
     }
@@ -320,7 +336,7 @@ bool SatelliteMap::hasChunksForView(const int floor) const
 
 bool SatelliteMap::hasMinimapChunksForFloor(const int floor) const
 {
-    for (const int lod : { 16, 32, 64 }) {
+    for (const int lod : { 4, 8, 16, 32, 64 }) {
         if (m_mmIndex.count(floor * 100 + lod))
             return true;
     }
@@ -335,11 +351,15 @@ int SatelliteMap::pickLod(const float scale)
 {
     // scale = screen pixels per tile; tilesPerPixel = 1/scale.
     // Native resolution of each LOD: lod/32 tiles per image pixel.
-    //   LOD-16: 0.5 tiles/px  (finest detail, 256-tile chunks)
-    //   LOD-32: 1.0 tiles/px  (medium,        512-tile chunks)
-    //   LOD-64: 2.0 tiles/px  (coarsest,      1024-tile chunks)
+    //   LOD-4:  0.125 tiles/px (HD chunks,     64-tile chunks, 8 px/tile)
+    //   LOD-8:  0.25 tiles/px  (HD chunks,    128-tile chunks, 4 px/tile)
+    //   LOD-16: 0.5 tiles/px   (finest CIP,   256-tile chunks)
+    //   LOD-32: 1.0 tiles/px   (medium,       512-tile chunks)
+    //   LOD-64: 2.0 tiles/px   (coarsest,    1024-tile chunks)
     // Choose the finest LOD whose native resolution is not finer than the screen.
     const float tilesPerPixel = 1.f / scale;
+    if (tilesPerPixel <= 0.125f) return 4;
+    if (tilesPerPixel <= 0.25f) return 8;
     if (tilesPerPixel <= 0.5f) return 16;
     if (tilesPerPixel <= 1.0f) return 32;
     return 64;

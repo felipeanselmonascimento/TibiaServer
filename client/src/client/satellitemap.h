@@ -75,7 +75,9 @@ public:
 
     // Draws the static minimap (Map View) for a single floor onto screenRect.
     // Falls back gracefully when no chunks exist for that floor.
-    void drawStaticMinimap(const Rect& screenRect, const Position& cameraPos, float scale, const Color& color);
+    // drawBackground=false pinta so os chunks, sem o fundo preto — para compor
+    // por cima do raster de cores (modo HD do minimapa).
+    void drawStaticMinimap(const Rect& screenRect, const Position& cameraPos, float scale, const Color& color, bool drawBackground = true);
 
 private:
     struct ChunkKey

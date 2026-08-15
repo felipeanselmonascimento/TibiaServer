@@ -59,10 +59,16 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
     else {
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
 
-        // O raster de cores fica por baixo: fora da area transmitida (ou em tile
-        // ainda nao visto) e' ele que aparece; o HD so pinta o que o g_map tem.
-        if (m_hdMode && g_game.isOnline())
-            drawHD(getPaddingRect());
+        // Modo HD, tres camadas: (1) o raster de cores por baixo (area nunca
+        // vista/sem chunk); (2) os chunks HD pre-renderizados do nosso mapa
+        // (make_hd_chunks.py) por cima, em qualquer zoom; (3) os tiles vivos
+        // do g_map com sprites reais, quando o zoom permite.
+        if (m_hdMode) {
+            if (g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z))
+                g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color, /*drawBackground=*/false);
+            if (g_game.isOnline())
+                drawHD(getPaddingRect());
+        }
     }
 
     drawPaths();

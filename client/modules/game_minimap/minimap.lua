@@ -265,6 +265,14 @@ function online()
 		loadMap(not preloaded)
 	end
 
+	-- chunks HD (make_hd_chunks.py) moram junto dos assets; sem indexar aqui o
+	-- modo HD do minimapa so teria os tiles vivos (a cyclopedia indexa por ela)
+	local var_10_v = g_game.getClientVersion()
+
+	if var_10_v and var_10_v > 0 then
+		g_satelliteMap.loadFloors("/data/things/" .. var_10_v, 0, 15)
+	end
+
 	updateCameraPosition({
 		z = 0,
 		y = 0,
