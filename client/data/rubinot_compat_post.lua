@@ -42,9 +42,21 @@ if not UIRealMinimap then
     function UIRealMinimap:hasClickedRegion()
         return false
     end
+end
 
-    function UIRealMinimap:getAreaNameById()
-        return ''
+-- getAreaNameById fica FORA do bloco acima: desde que o UIRealMinimap virou
+-- classe C++ (huntfinder) o bloco inteiro e' pulado, mas este metodo nunca foi
+-- bindado no C++ -- no RubinOT ele le nome/respawn do map.dat deles. Aqui delega
+-- para g_things.getAreaNameById, que le a tabela RubinotMapAreas (gerada do
+-- map.dat). Sem isto, clicar numa regiao do mapa da cyclopedia estourava o
+-- callback (realmap.lua) e o painel Subarea nem era rolado para a vista.
+if not UIRealMinimap.getAreaNameById then
+    function UIRealMinimap:getAreaNameById(id)
+        if g_things.getAreaNameById then
+            return g_things.getAreaNameById(id)
+        end
+
+        return '', ''
     end
 end
 

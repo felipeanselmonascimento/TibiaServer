@@ -326,6 +326,14 @@ public:
 	bool playerBroadcastMessage(const std::shared_ptr<Player> &player, const std::string &text) const;
 	void broadcastMessage(const std::string &text, MessageClasses type) const;
 
+	// Improved Respawn Rate (doacao de mapa da cyclopedia). O sistema de doacao Lua
+	// (data/scripts/.../map_donate.lua) registra o retangulo de uma subarea com boost
+	// ativo; o spawn de monstros consulta getRespawnBoostFactor para acelerar o
+	// respawn dentro dela. Match por x/y (o retangulo e' o footprint de superficie da
+	// subarea; ignora z para pegar tambem os andares de baixo). rate < 1 = mais rapido.
+	void setAreaRespawnBoost(const Position &from, const Position &to, int64_t expiry, float rate);
+	float getRespawnBoostFactor(const Position &pos) const;
+
 	// Implementation of player invoked events
 	void playerTeleport(uint32_t playerId, const Position &pos);
 	void playerMoveThing(uint32_t playerId, const Position &fromPos, uint16_t itemId, uint8_t fromStackPos, const Position &toPos, uint8_t count);
@@ -869,6 +877,15 @@ private:
 
 	std::map<uint16_t, std::string> BestiaryList;
 	std::string boostedCreature;
+
+	// Retangulos de subarea com Improved Respawn Rate ativo (ver setAreaRespawnBoost).
+	struct RespawnBoost {
+		Position from;
+		Position to;
+		int64_t expiry; // unix seconds; <= now = expirado
+		float rate;     // multiplicador do intervalo de respawn (0 < rate < 1)
+	};
+	std::vector<RespawnBoost> m_respawnBoosts;
 
 	std::vector<std::shared_ptr<Charm>> CharmList;
 

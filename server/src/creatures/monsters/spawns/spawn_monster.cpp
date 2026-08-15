@@ -296,7 +296,15 @@ void SpawnMonster::checkSpawnMonster() {
 			sb.lastSpawn = OTSYS_TIME();
 			continue;
 		}
-		if (OTSYS_TIME() < sb.lastSpawn + sb.interval) {
+		// Improved Respawn Rate: subarea com boost ativo (doacao de mapa) respawna
+		// mais rapido. factor < 1 encurta o intervalo; 1 = sem boost.
+		uint32_t effectiveInterval = sb.interval;
+		const float respawnBoost = g_game().getRespawnBoostFactor(sb.pos);
+		if (respawnBoost < 1.f) {
+			effectiveInterval = static_cast<uint32_t>(sb.interval * respawnBoost);
+		}
+
+		if (OTSYS_TIME() < sb.lastSpawn + effectiveInterval) {
 			continue;
 		}
 

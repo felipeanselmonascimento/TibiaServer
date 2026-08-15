@@ -146,6 +146,19 @@ correção de C++ do server existe só aqui, e a lista já não é curta:
 - mensagem de "sem dinheiro para a taxa" no market (2026-08-14): os dois ramos de saldo
   insuficiente do `playerCreateMarketOffer` retornavam sem log nem aviso — a oferta sumia
   em silêncio e parecia que o market inteiro estava quebrado
+- **Improved Respawn Rate / doação de mapa (2026-08-15):** `Game::setAreaRespawnBoost` +
+  `getRespawnBoostFactor` (`game.hpp`/`game.cpp`) e o gate de respawn em
+  `spawn_monster.cpp` (`sb.interval * factor`); bind Lua `Game.setAreaRespawnBoost` em
+  `game_functions.cpp`. **Só o EFEITO no respawn precisa do rebuild** — toda a doação
+  (opcode 113, DB `map_area_donations`, UI) é Lua e já roda em local sem imagem nova. O
+  `map_donate.lua` chama o bind sob guarda (`if not Game.setAreaRespawnBoost`), então antes
+  do rebuild a área fica "boosted" no estado/UI mas os spawns não aceleram; depois do
+  rebuild o efeito liga sozinho (o startup event re-aplica os boosts válidos do banco)
+- **`return` faltante no `playerCyclopediaHouseBid` (2026-08-15):** quando o
+  `canBidHouse` barrava o jogador (Rookgaard, já segurando outro leilão...), o aviso era
+  enviado mas o lance seguia sendo processado mesmo assim (`game.cpp` ~12825). Achado no
+  port da aba Houses da Cyclopedia; sem o rebuild o leilão funciona, mas aceita lance de
+  quem não podia
 
 Para levar isso ao ar, duas coisas **além** do botão de deploy:
 

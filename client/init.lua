@@ -163,6 +163,15 @@ g_modules.discoverModules()
 -- corelib deles usa insertLuaCall e g_resources.getLayout ja no load
 dofile('/rubinot_compat')
 
+-- tabela de areas/subareas do mapa (cyclopedia -> aba Map): id -> nome/tipo/filhos.
+-- GERADA do map.dat do RubinOT (tools/mapareas). Precisa vir antes do compat definir
+-- os getters g_things.getAreaById/getAreaNameById/getSubAreaById que a leem.
+dofile('/rubinot_areas')
+
+-- retangulos clicaveis das 175 subareas (aba Map da cyclopedia). RealMap.load()
+-- registra cada um no g_realMinimap com o areaId da subarea correspondente.
+dofile('/rubinot_regions')
+
 -- libraries modules 0-99
 -- corelib antes do lote: o client_styles do RubinOT tem autoload-priority 9 e usa
 -- g_resources.getLayout, que sai do compat acima

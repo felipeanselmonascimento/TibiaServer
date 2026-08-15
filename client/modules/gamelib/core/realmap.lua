@@ -39,6 +39,16 @@ function RealMap.load()
 
 	RealMap.setMarkers()
 
+	-- Os chunks oficiais do 15.25 (satellite-*/minimap-*.bmp.lzma) moram junto dos
+	-- assets em data/things/<versao>/ e ninguem os indexava no g_satelliteMap: o
+	-- Surface View da cyclopedia caia no fallback (minimapa vivo) e ficava igual
+	-- ao Map View. Indexa so' metadados; a textura carrega no primeiro draw.
+	local version = g_game.getClientVersion()
+
+	if version and version > 0 then
+		g_satelliteMap.loadFloors("/data/things/" .. version, 0, 15)
+	end
+
 	RealMap.loaded = true
 end
 
@@ -91,49 +101,23 @@ function RealMap.setRegions(arg_4_0, arg_4_1, arg_4_2)
 	end
 end
 
+-- No RubinOT as regioes vinham do g_realMinimap (C++, populado pelo game_realminimap,
+-- que tem janela propria e nao carregamos) e o clique era filtrado por hasClickedRegion
+-- — que so' bate num quadrado de 64 tiles porque o loadRegion recalcula o toPos.
+-- Aqui a fonte e' a tabela RubinotMapRegions (/rubinot_regions, gerada do map.dat) com o
+-- retangulo REAL de cada subarea: o proprio addCustomMouseEvent ja testa o retangulo no
+-- onMouseRelease, entao dispensa hasClickedRegion e o mapa-mundi C++.
 function RealMap.setRegion(arg_5_0)
-	for iter_5_0, iter_5_1 in pairs(g_realMinimap.getRegions()) do
-		arg_5_0:addCustomMouseEvent(MouseLeftButton, iter_5_1.fromPos, iter_5_1.toPos, function(arg_6_0, arg_6_1, arg_6_2)
-			if not arg_6_0:hasClickedRegion(iter_5_0, arg_6_1) then
-				return false
-			end
+	if not RubinotMapRegions then
+		return
+	end
 
-			arg_5_0:setSelectedCity(0)
+	for _, region in ipairs(RubinotMapRegions) do
+		arg_5_0:addCustomMouseEvent(MouseLeftButton, region.from, region.to, function(arg_6_0, arg_6_1, arg_6_2)
+			local name, respawn = arg_6_0:getAreaNameById(region.areaId)
 
-			if arg_5_0.selectedCity and arg_5_0.selectedCity > 0 then
-				for iter_6_0, iter_6_1 in pairs(arg_5_0.selectedRegions) do
-					g_realMinimap.disableRegion(iter_6_1)
-				end
-
-				arg_5_0.selectedRegions = {}
-				arg_5_0.selectedCity = 0
-			end
-
-			if arg_5_0.selectedRegion then
-				if arg_5_0.selectedRegion.id == iter_5_0 then
-					g_realMinimap.disableRegion(arg_5_0.selectedRegion.id)
-
-					arg_5_0.selectedRegion = nil
-
-					return true
-				end
-
-				g_realMinimap.disableRegion(arg_5_0.selectedRegion.id)
-
-				arg_5_0.selectedRegion = nil
-			end
-
-			arg_5_0.selectedRegion = {
-				region = iter_5_1,
-				id = iter_5_0
-			}
-
-			g_realMinimap.enableRegion(iter_5_0)
-
-			local var_6_0, var_6_1 = arg_6_0:getAreaNameById(iter_5_1.areaId)
-
-			modules.game_cyclopedia.MapCyclopedia.onChangeArea(var_6_0, var_6_1)
-			modules.game_cyclopedia.MapCyclopedia.setImprovevedValue(iter_5_1.areaId)
+			modules.game_cyclopedia.MapCyclopedia.onChangeArea(name, respawn)
+			modules.game_cyclopedia.MapCyclopedia.setImprovevedValue(region.areaId)
 
 			return true
 		end)
@@ -214,4 +198,30 @@ end
 
 function RealMap.setLevelSeparator(arg_14_0, arg_14_1)
 	arg_14_0:setLevelSeparator(arg_14_1)
+end
+
+-- Aba Houses da cyclopedia: aponta o mapa-mundi para a entrada da casa. No engine
+-- do RubinOT era metodo C++ do widget (o acervo de casas deles mora no map.dat);
+-- aqui a fonte e' o catalogo RubinotHouses (/rubinot_houses) e so' e' preciso
+-- gravar a posicao no g_realMinimap -- o House.setupMinimap segue dali
+-- (getHousePosition -> vista por andar -> camera -> zoom).
+function UIRealMinimap:setupHouse(houseId)
+	local house = RubinotHouses and RubinotHouses[houseId]
+
+	if not house then
+		-- 0/desconhecida: invalida a posicao; o chamador ja' zera a camera
+		g_realMinimap.setHousePosition({
+			x = 65535,
+			y = 65535,
+			z = 255
+		})
+
+		return
+	end
+
+	g_realMinimap.setHousePosition({
+		x = house.x,
+		y = house.y,
+		z = house.z
+	})
 end

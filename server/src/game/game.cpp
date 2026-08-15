@@ -9496,6 +9496,45 @@ void Game::broadcastMessage(const std::string &text, MessageClasses type) const 
 	}
 }
 
+void Game::setAreaRespawnBoost(const Position &from, const Position &to, int64_t expiry, float rate) {
+	// substitui um boost existente do mesmo retangulo (re-doacao estende o prazo)
+	std::erase_if(m_respawnBoosts, [&](const RespawnBoost &b) {
+		return b.from == from && b.to == to;
+	});
+
+	if (expiry > static_cast<int64_t>(time(nullptr)) && rate > 0.f && rate < 1.f) {
+		m_respawnBoosts.emplace_back(RespawnBoost { from, to, expiry, rate });
+	}
+}
+
+float Game::getRespawnBoostFactor(const Position &pos) const {
+	if (m_respawnBoosts.empty()) {
+		return 1.f;
+	}
+
+	const auto now = static_cast<int64_t>(time(nullptr));
+	float factor = 1.f;
+
+	for (const auto &b : m_respawnBoosts) {
+		if (b.expiry <= now) {
+			continue;
+		}
+
+		// match por x/y (o retangulo e' o footprint de superficie; ignora z para
+		// pegar os andares de baixo da mesma subarea). Menor rate = respawn mais rapido.
+		const auto minX = std::min(b.from.x, b.to.x);
+		const auto maxX = std::max(b.from.x, b.to.x);
+		const auto minY = std::min(b.from.y, b.to.y);
+		const auto maxY = std::max(b.from.y, b.to.y);
+
+		if (pos.x >= minX && pos.x <= maxX && pos.y >= minY && pos.y <= maxY) {
+			factor = std::min(factor, b.rate);
+		}
+	}
+
+	return factor;
+}
+
 void Game::updateCreatureWalkthrough(const std::shared_ptr<Creature> &creature) {
 	// Send to clients
 	for (const auto &spectator : Spectators().find<Player>(creature->getPosition(), true)) {
@@ -12785,6 +12824,9 @@ void Game::playerCyclopediaHouseBid(uint32_t playerId, uint32_t houseId, uint64_
 	auto ret = player->canBidHouse(houseId);
 	if (ret != BidErrorMessage::NoError) {
 		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
+		// sem este return o lance de quem nem pode dar lance (Rookgaard, ja'
+		// segurando outro leilao...) era processado mesmo depois do aviso
+		return;
 	}
 	ret = BidErrorMessage::NotEnoughMoney;
 	auto retSuccess = BidSuccessMessage::BidSuccess;

@@ -44,6 +44,7 @@ void GameFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Game", "getPlayers", GameFunctions::luaGameGetPlayers);
 	Lua::registerMethod(L, "Game", "loadMap", GameFunctions::luaGameLoadMap);
 	Lua::registerMethod(L, "Game", "loadMapChunk", GameFunctions::luaGameloadMapChunk);
+	Lua::registerMethod(L, "Game", "setAreaRespawnBoost", GameFunctions::luaGameSetAreaRespawnBoost);
 
 	Lua::registerMethod(L, "Game", "getExperienceForLevel", GameFunctions::luaGameGetExperienceForLevel);
 	Lua::registerMethod(L, "Game", "getMonsterCount", GameFunctions::luaGameGetMonsterCount);
@@ -305,6 +306,19 @@ int GameFunctions::luaGameloadMapChunk(lua_State* L) {
 	const Position &position = Lua::getPosition(L, 2);
 	g_dispatcher().addEvent([path, position]() { g_game().loadMap(path, position); }, __FUNCTION__);
 	return 0;
+}
+
+int GameFunctions::luaGameSetAreaRespawnBoost(lua_State* L) {
+	// Game.setAreaRespawnBoost(fromPos, toPos, expiry, rate)
+	// expiry = os.time() em que o boost expira; rate = multiplicador do intervalo
+	// de respawn (0 < rate < 1 = mais rapido). Registra o retangulo da subarea.
+	const Position &fromPos = Lua::getPosition(L, 1);
+	const Position &toPos = Lua::getPosition(L, 2);
+	const auto expiry = Lua::getNumber<int64_t>(L, 3);
+	const auto rate = static_cast<float>(Lua::getNumber<double>(L, 4));
+	g_game().setAreaRespawnBoost(fromPos, toPos, expiry, rate);
+	Lua::pushBoolean(L, true);
+	return 1;
 }
 
 int GameFunctions::luaGameGetExperienceForLevel(lua_State* L) {

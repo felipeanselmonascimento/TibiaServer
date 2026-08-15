@@ -206,9 +206,15 @@ function init()
 			onOptionChange(var_1_1)
 		end
 	end
+
+	-- opcode 113 (doacao de mapa) registrado uma vez -- registerExtendedOpcode
+	-- estoura se chamado duas vezes, entao NAO fica no startGame.
+	MapDonate.register()
 end
 
 function terminate()
+	MapDonate.unregister()
+
 	cyclopediaWindow:hide()
 
 	var_0_2 = nil
@@ -537,6 +543,12 @@ function Cyclopedia.startGame()
 	CyclopediaItems.loadItems()
 	CyclopediaItems.loadJson()
 	MagicalArchive.loadJson()
+
+	-- doacao de mapa: pede o snapshot de totais/preco (o opcode 113 ja' foi
+	-- registrado no init do modulo). Pull no onGameStart (mesmo motivo do
+	-- huntfinder: chega quando o client esta pronto e sobrevive a takeover de
+	-- sessao fantasma, que nao dispara onLogin).
+	MapDonate.request()
 end
 
 function Cyclopedia.endGame()
