@@ -35,10 +35,12 @@ StaticHdMap g_staticHdMap;
 
 bool StaticHdMap::load(const std::string& path)
 {
-    if (m_path == path && isLoaded())
+    const std::scoped_lock lock(m_mutex);
+
+    if (m_path == path && !m_chunks.empty())
         return true;
 
-    clear();
+    clearUnlocked();
 
     FileStreamPtr file;
     try {
@@ -86,7 +88,7 @@ bool StaticHdMap::load(const std::string& path)
         }
     } catch (const std::exception& e) {
         g_logger.warning("StaticHdMap: failed reading '{}': {}", path, e.what());
-        clear();
+        clearUnlocked();
         return false;
     }
 
@@ -98,6 +100,12 @@ bool StaticHdMap::load(const std::string& path)
 
 void StaticHdMap::clear()
 {
+    const std::scoped_lock lock(m_mutex);
+    clearUnlocked();
+}
+
+void StaticHdMap::clearUnlocked()
+{
     m_chunks.clear();
     m_floors.assign(16, false);
     m_file = nullptr;
@@ -108,11 +116,14 @@ void StaticHdMap::clear()
 
 bool StaticHdMap::hasFloor(const int floor) const
 {
+    const std::scoped_lock lock(m_mutex);
     return floor >= 0 && floor < static_cast<int>(m_floors.size()) && m_floors[floor];
 }
 
 TilePtr StaticHdMap::getTile(const Position& pos)
 {
+    const std::scoped_lock lock(m_mutex);
+
     if (m_chunks.empty() || !pos.isMapPosition())
         return nullptr;
 
@@ -120,13 +131,18 @@ TilePtr StaticHdMap::getTile(const Position& pos)
     if (it == m_chunks.end())
         return nullptr;
 
+    // O carimbo de uso entra ANTES do build: o evict do proprio buildChunk
+    // despeja o menor lastUse, e um chunk recem-nascido com lastUse=0 era
+    // despejado NA HORA — getTile indexava o vetor vazio e crashava (foi o
+    // crash do 17o chunk, arrastando o mapa da cyclopedia).
     Chunk& chunk = it->second;
+    chunk.lastUse = ++m_useCounter;
+
     if (!chunk.built) {
         if (chunk.buildFailed || !buildChunk(it->first, chunk))
             return nullptr;
     }
 
-    chunk.lastUse = ++m_useCounter;
     return chunk.tiles[(pos.y % m_chunkTiles) * m_chunkTiles + (pos.x % m_chunkTiles)];
 }
 

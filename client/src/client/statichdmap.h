@@ -25,6 +25,7 @@
 #include "declarations.h"
 #include <framework/core/declarations.h>
 
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -52,7 +53,11 @@ public:
     bool load(const std::string& path);
     void clear();
 
-    bool isLoaded() const { return !m_chunks.empty(); }
+    bool isLoaded() const
+    {
+        const std::scoped_lock lock(m_mutex);
+        return !m_chunks.empty();
+    }
     bool hasFloor(int floor) const;
 
     // Tile estatico da posicao, ou nullptr se o dataset nao cobre. O TilePtr e
@@ -78,6 +83,11 @@ private:
 
     bool buildChunk(uint64_t key, Chunk& chunk);
     void evictIfNeeded();
+    void clearUnlocked();
+
+    // O render (drawHD) roda em thread de pool e o load() vem do Lua na thread
+    // principal — o lock cobre indice, chunks e o proprio FileStream.
+    mutable std::mutex m_mutex;
 
     std::unordered_map<uint64_t, Chunk> m_chunks;
     std::vector<bool> m_floors = std::vector<bool>(16, false);
