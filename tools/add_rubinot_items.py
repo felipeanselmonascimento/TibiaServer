@@ -260,6 +260,9 @@ def main():
     ap.add_argument("--bbox", nargs=4, type=int, required=True,
                     metavar=("X0", "Y0", "X1", "Y1"))
     ap.add_argument("--z", nargs=2, type=int, default=[0, 15])
+    ap.add_argument("--id", nargs="+", type=int, default=[],
+                    help="ids do dat deles para instalar ALEM dos vistos no cache "
+                         "(itens que nao aparecem no mapa, ex.: os da Game Store)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -271,8 +274,9 @@ def main():
     zs = set(range(a.z[0], a.z[1] + 1))
     print("varrendo o cache ...")
     conta = ids_da_regiao(tuple(a.bbox), zs)
-    alvos = sorted(i for i in conta if i in tab)
-    print(f"  {len(alvos):,} itens custom em {sum(conta.values()):,} tiles")
+    alvos = sorted({i for i in conta if i in tab} | {i for i in a.id if i in tab})
+    print(f"  {len(alvos):,} itens custom em {sum(conta.values()):,} tiles"
+          + (f" (+{len(a.id)} avulsos via --id)" if a.id else ""))
 
     # PORTA: o cache so tem a versao FECHADA (o cliente nunca viu aberta), mas o
     # Canary abre transformando no par. No dat deles a aberta e o id seguinte, com

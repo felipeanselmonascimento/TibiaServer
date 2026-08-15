@@ -1,6 +1,4 @@
 -- RubinOT Special > Tokens (precos dos prints da loja deles, 2026-08-15).
--- PENDENTES (custom deles, sem item aqui): Minor Crystalline Token (1x 10 /
--- 5x 50) e Major Crystalline Token (1x 12 / 5x 60).
 return {
 	icons = { "Category_Token.png" },
 	name = "Tokens",
@@ -8,6 +6,42 @@ return {
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = {
+		{
+			icons = { "Product_UsefulThings_CollectionTokens.png" },
+			name = "Minor Crystalline Token",
+			price = 10,
+			itemtype = 16128,
+			count = 1,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Product_UsefulThings_CollectionTokens.png" },
+			name = "Minor Crystalline Token",
+			price = 50,
+			itemtype = 16128,
+			count = 5,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Product_UsefulThings_CollectionTokens.png" },
+			name = "Major Crystalline Token",
+			price = 12,
+			itemtype = 16129,
+			count = 1,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
+		{
+			icons = { "Product_UsefulThings_CollectionTokens.png" },
+			name = "Major Crystalline Token",
+			price = 60,
+			itemtype = 16129,
+			count = 5,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
+		},
 		{
 			icons = { "Cluster_of_Solace.png" },
 			name = "Cluster Of Solace",

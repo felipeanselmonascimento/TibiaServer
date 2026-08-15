@@ -1,6 +1,6 @@
 -- RubinOT Special > Items (precos dos prints da loja deles, 2026-08-15).
--- PENDENTES (itens custom deles, sem entrada no nosso items.xml/appearances):
---   Mystic Bag (1x 160 / 5x 800) e Roulette Coin (1x 95 / 5x 475)
+-- Mystic Bag e Roulette Coin sao custom portados do dat deles
+-- (tools/add_rubinot_items.py --id 61607 61608; ids nossos no map.json).
 return {
 	icons = { "Category_Items.png" },
 	name = "Items",
@@ -15,6 +15,42 @@ return {
 			itemtype = 31633,
 			count = 1,
 			description = "{character}\n{storeinbox}\n{useicon} use it to teleport to your home temple\n{info} can also refill exercise weapons",
+			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
+		},
+		{
+			icons = { "RubiniPouch.png" },
+			name = "Mystic Bag",
+			price = 160,
+			itemtype = 55003,
+			count = 1,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
+		},
+		{
+			icons = { "RubiniPouch.png" },
+			name = "Mystic Bag",
+			price = 800,
+			itemtype = 55003,
+			count = 5,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
+		},
+		{
+			icons = { "RubiniPouch.png" },
+			name = "Roulette Coin",
+			price = 95,
+			itemtype = 54270,
+			count = 1,
+			description = "{character}\n{storeinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
+		},
+		{
+			icons = { "RubiniPouch.png" },
+			name = "Roulette Coin",
+			price = 475,
+			itemtype = 54270,
+			count = 5,
+			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
 		},
 		{
