@@ -5,6 +5,23 @@ local var_0_1
 local var_0_2
 local var_0_3 = {}
 local var_0_4
+local learntSpellIds = {}
+
+-- a lista mostra TODAS as magias da tabela local (o servidor so manda as da
+-- vocacao do personagem, e magia "learnable" nao aprendida vem como id 0)
+local function buildSpellList()
+	var_0_0 = {}
+
+	for iter_0_0, iter_0_1 in pairs(SpellInfo.Default) do
+		if iter_0_1.id and iter_0_1.icon and SpellIcons[iter_0_1.icon] then
+			table.insert(var_0_0, iter_0_1)
+		end
+	end
+
+	table.sort(var_0_0, function(arg_0_0, arg_0_1)
+		return arg_0_0.name < arg_0_1.name
+	end)
+end
 
 function init()
 	t_spelllist = g_ui.displayUI("t_spelllist")
@@ -60,6 +77,12 @@ function online()
 	var_0_4 = g_game.getLocalPlayer()
 	var_0_3 = modules.game_sidebars.getSpellListConfig()
 
+	buildSpellList()
+
+	if var_0_4 and var_0_4.getSpells then
+		onSpellsChange(var_0_4, var_0_4:getSpells())
+	end
+
 	if table.empty(var_0_3) then
 		var_0_3 = {
 			showAttackSpellGroup = true,
@@ -85,6 +108,7 @@ function offline()
 	var_0_0 = {}
 	var_0_1 = nil
 	var_0_2 = nil
+	learntSpellIds = {}
 
 	modules.game_sidebars.registerSpellListConfig(var_0_3)
 	modules.game_sidebars.saveConfigJson(true)
@@ -120,21 +144,15 @@ function getSpellListData()
 end
 
 function onSpellsChange(arg_9_0, arg_9_1)
-	var_0_0 = {}
+	learntSpellIds = {}
 
 	for iter_9_0, iter_9_1 in pairs(arg_9_1) do
-		local var_9_0 = Spells.getSpellByClientId(iter_9_1)
-
-		if var_9_0 then
-			var_9_0.name = Spells.getSpellNameByWords(var_9_0.words)
-			var_0_0[tostring(iter_9_1)] = var_9_0
+		if iter_9_1 > 0 then
+			learntSpellIds[iter_9_1] = true
 		end
 	end
 
 	if not table.empty(var_0_0) then
-		table.sort(var_0_0, function(arg_10_0, arg_10_1)
-			return arg_10_0.name < arg_10_1.name
-		end)
 		onConfigureList()
 	end
 end
@@ -156,7 +174,7 @@ function onConfigureList()
 
 	var_12_1:destroyChildren()
 
-	for iter_12_0, iter_12_1 in pairs(var_0_0) do
+	for iter_12_0, iter_12_1 in ipairs(var_0_0) do
 		local var_12_2 = matchFilter(iter_12_1)
 
 		if not var_12_2 then
@@ -224,16 +242,16 @@ function onSelectedSpell(arg_15_0, arg_15_1, arg_15_2)
 
 	t_spelllist:recursiveGetChildById("formula"):setText(arg_15_1.spellData.words)
 	t_spelllist:recursiveGetChildById("type"):setText(arg_15_1.spellData.type)
-	t_spelllist:recursiveGetChildById("mana"):setText(tr("%s / %s", arg_15_1.spellData.mana, arg_15_1.spellData.soul))
-	t_spelllist:recursiveGetChildById("lvlMin"):setText(arg_15_1.spellData.level)
-	t_spelllist:recursiveGetChildById("price"):setText(arg_15_1.spellData.price)
+	t_spelllist:recursiveGetChildById("mana"):setText(tr("%s / %s", arg_15_1.spellData.mana or 0, arg_15_1.spellData.soul or 0))
+	t_spelllist:recursiveGetChildById("lvlMin"):setText(arg_15_1.spellData.level or 0)
+	t_spelllist:recursiveGetChildById("price"):setText(arg_15_1.spellData.price or 0)
 
-	local var_15_0 = arg_15_1.spellData.exhaustion / 1000
+	local var_15_0 = (arg_15_1.spellData.exhaustion or 0) / 1000
 	local var_15_1 = var_15_0 > 60 and var_15_0 / 60 .. "min 0s" or var_15_0 .. "s"
 	local var_15_2 = ""
 	local var_15_3 = ""
 
-	for iter_15_0, iter_15_1 in pairs(arg_15_1.spellData.group) do
+	for iter_15_0, iter_15_1 in pairs(arg_15_1.spellData.group or {}) do
 		var_15_1 = var_15_1 .. " / " .. numtostr(iter_15_1 / 1000) .. "s"
 		var_15_2 = var_15_2 .. SpellGroups[iter_15_0] .. ", "
 	end
@@ -395,7 +413,7 @@ function onExtraMenu()
 	var_21_1:addCheckBoxOption("Learnt Spells", function()
 		setSpellOption("showUnkownSpells", not getSpellOption("showUnkownSpells"))
 		onConfigureList()
-	end, "", var_0_3.showUnkownSpells)
+	end, "", not var_0_3.showUnkownSpells)
 	var_21_1:addSeparator()
 	var_21_1:addCheckBoxOption("Druid", function()
 		setSpellOption("showDruidSpells", not getSpellOption("showDruidSpells"))
@@ -505,7 +523,7 @@ function matchFilter(arg_37_0)
 			if not getSpellOption(iter_37_1.name) then
 				local var_37_2 = false
 
-				for iter_37_2, iter_37_3 in pairs(arg_37_0.group) do
+				for iter_37_2, iter_37_3 in pairs(arg_37_0.group or {}) do
 					if SpellGroups[iter_37_2] == iter_37_1.type then
 						var_37_2 = true
 
@@ -520,7 +538,16 @@ function matchFilter(arg_37_0)
 		end
 	end
 
-	if not getSpellOption("showFreeSpells") then
+	-- "Learnt Spells" marcado = so o que o servidor listou para o personagem
+	if not getSpellOption("showUnkownSpells") and not learntSpellIds[arg_37_0.id] then
+		return false
+	end
+
+	if arg_37_0.premium and not getSpellOption("showPremiumOnlySpells") then
+		return false
+	end
+
+	if not arg_37_0.premium and not getSpellOption("showFreeSpells") then
 		return false
 	end
 
