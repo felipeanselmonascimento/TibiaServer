@@ -5175,13 +5175,17 @@ void ProtocolGame::parseMonkData(const InputMessagePtr& msg) {
 
 void ProtocolGame::parseCyclopediaHouseAuctionMessage(const InputMessagePtr& msg)
 {
-    msg->getU32(); // houseId
+    const uint32_t houseId = msg->getU32();
     const uint8_t typeValue = msg->getU8();
-    if (typeValue == 1) {
-        msg->getU8(); // 0x00
+    uint8_t index = msg->getU8();
+    // bid (tipo 1) com sucesso: o servidor mete um 0x00 extra antes do indice
+    // (BidSuccess 0 / LowerBid 1). Indice de ERRO de bid nunca e' 0, entao um
+    // primeiro byte 0 aqui so' pode ser o marcador de sucesso.
+    if (typeValue == 1 && index == 0x00) {
+        index = msg->getU8();
     }
-    msg->getU8(); // index
-    // TO-DO Lua - Otui
+
+    g_lua.callGlobalField("g_game", "onRecvHouseMessage", houseId, typeValue, index);
 }
 
 void ProtocolGame::parseCyclopediaHousesInfo(const InputMessagePtr& msg)
@@ -5210,81 +5214,88 @@ void ProtocolGame::parseCyclopediaHousesInfo(const InputMessagePtr& msg)
 
 void ProtocolGame::parseCyclopediaHouseList(const InputMessagePtr& msg)
 {
-    const uint16_t housesCount = msg->getU16(); // housesCount
+    const uint16_t housesCount = msg->getU16();
+    std::vector<CyclopediaHouseData> houses;
+    houses.reserve(housesCount);
+
     for (auto i = 0; i < housesCount; ++i) {
-        msg->getU32(); // clientId
+        CyclopediaHouseData house;
+        house.houseId = msg->getU32(); // clientId (o mesmo do otservbr-house.xml)
         msg->getU8(); // 0x00 = Renovation, 0x01 = Available
 
-        const auto type = static_cast<Otc::CyclopediaHouseState_t>(msg->getU8());
-        switch (type) {
+        house.state = msg->getU8();
+        switch (static_cast<Otc::CyclopediaHouseState_t>(house.state)) {
             case Otc::CYCLOPEDIA_HOUSE_STATE_AVAILABLE: {
-                std::string bidderName = msg->getString();
-                const auto isBidder = static_cast<bool>(msg->getU8());
-                msg->getU8(); // disableIndex
+                house.bidderName = msg->getString();
+                house.bidOwner = static_cast<bool>(msg->getU8());
+                house.canBidError = msg->getU8(); // disableIndex
 
-                if (!bidderName.empty()) {
-                    msg->getU32(); // bidEndDate
-                    msg->getU64(); // highestBid
-                    if (isBidder) {
-                        msg->getU64(); // bidHolderLimit
+                if (!house.bidderName.empty()) {
+                    house.bidEnd = msg->getU32();
+                    house.highestBid = msg->getU64();
+                    if (house.bidOwner) {
+                        house.holderLimit = msg->getU64();
                     }
                 }
                 break;
             }
             case Otc::CYCLOPEDIA_HOUSE_STATE_RENTED: {
-                msg->getString(); // ownerName
-                msg->getU32(); // paidUntil
+                house.owner = msg->getString();
+                house.paidUntil = msg->getU32();
 
-                const auto isRented = static_cast<bool>(msg->getU8());
-                if (isRented) {
+                house.rented = static_cast<bool>(msg->getU8()); // e' do proprio jogador
+                if (house.rented) {
                     msg->getU8(); // unknown
                     msg->getU8(); // unknown
                 }
                 break;
             }
             case Otc::CYCLOPEDIA_HOUSE_STATE_TRANSFER: {
-                msg->getString(); // ownerName
-                msg->getU32(); // paidUntil
-                const auto isOwner = static_cast<bool>(msg->getU8());
-                if (isOwner) {
+                house.owner = msg->getString();
+                house.paidUntil = msg->getU32();
+                house.rented = static_cast<bool>(msg->getU8()); // isOwner
+                if (house.rented) {
                     msg->getU8(); // unknown
                     msg->getU8(); // unknown
                 }
-                msg->getU32(); // bidEndDate
-                msg->getString(); // bidderName
+                house.scheduleTime = msg->getU32(); // bidEndDate = data da transferencia
+                house.targetPlayer = msg->getString(); // novo dono
                 msg->getU8(); // unknown
-                msg->getU64(); // internalBid
+                house.transferValue = msg->getU64(); // internalBid = preco combinado
 
                 const auto isNewOwner = static_cast<bool>(msg->getU8());
                 if (isNewOwner) {
-                    msg->getU8(); // acceptTransferError
+                    house.canBidError = msg->getU8(); // acceptTransferError
                     msg->getU8(); // rejectTransferError
                 }
 
-                if (isOwner) {
-                    msg->getU8(); // cancelTransferError
+                if (house.rented) {
+                    house.ownerError = msg->getU8(); // cancelTransferError
                 }
                 break;
             }
             case Otc::CYCLOPEDIA_HOUSE_STATE_MOVEOUT: {
-                msg->getString(); // ownerName
-                msg->getU32(); // paidUntil
+                house.owner = msg->getString();
+                house.paidUntil = msg->getU32();
 
-                const auto isOwner = static_cast<bool>(msg->getU8());
-                if (isOwner) {
+                house.rented = static_cast<bool>(msg->getU8()); // isOwner
+                if (house.rented) {
                     msg->getU8(); // unknown
                     msg->getU8(); // unknown
-                    msg->getU32(); // bidEndDate
+                    house.scheduleTime = msg->getU32(); // bidEndDate = data da mudanca
                     msg->getU8(); // unknown
                 } else {
-                    msg->getU32(); // bidEndDate
+                    house.scheduleTime = msg->getU32();
                 }
 
                 break;
             }
         }
+
+        houses.push_back(house);
     }
-    // TO-DO Lua - Otui
+
+    g_lua.callGlobalField("g_game", "onRecvHousesData", houses);
 }
 
 void ProtocolGame::parseSupplyStash(const InputMessagePtr& msg)

@@ -1947,8 +1947,11 @@ if not g_things.getMonsterList then
     -- bind getMonsterRaceByName). O bloco inteiro so' depende do getMonsterList, entao um stub
     -- deixado aqui APAGA a implementacao de verdade — foi o que escondeu o getItemByName.
 
+    -- Catalogo estatico da aba Houses: a tabela RubinotHouses vem do
+    -- /rubinot_houses (gerado do otservbr-house.xml, dofile no init.lua),
+    -- indexada pelo clientid que o servidor usa na lista do leilao (0xC7).
     function g_things.getHouseList()
-        return {}
+        return RubinotHouses or {}
     end
 
     -- Areas/subareas do mapa da cyclopedia. A tabela RubinotMapAreas vem do

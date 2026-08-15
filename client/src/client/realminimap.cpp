@@ -84,10 +84,15 @@ int RealMinimap::loadImage(const std::string& dir, const std::string& view, cons
     return g_satelliteMap.loadDirectory(dir);
 }
 
-Position RealMinimap::changeHouseFloor(const int floor)
+int RealMinimap::changeHouseFloor(const bool up)
 {
-    if (m_housePosition.isValid())
+    // botao de andar da aba Houses: sobe/desce UM andar a partir do atual (subir =
+    // z menor) e devolve o andar resultante -- o house.lua usa o retorno direto na
+    // troca de vista (satellite ate z 7, minimap dali para baixo).
+    if (m_housePosition.isValid()) {
+        const int floor = m_housePosition.z + (up ? -1 : 1);
         m_housePosition.z = static_cast<uint8_t>(std::clamp(floor, 0, 15));
+    }
 
-    return m_housePosition;
+    return m_housePosition.z;
 }

@@ -172,6 +172,11 @@ dofile('/rubinot_areas')
 -- registra cada um no g_realMinimap com o areaId da subarea correspondente.
 dofile('/rubinot_regions')
 
+-- catalogo estatico das casas (aba Houses da cyclopedia): clientid -> nome,
+-- aluguel, camas, sqm, guildhall, entry. GERADO por tools/gen_house_catalog.py
+-- do otservbr-house.xml; o compat le em g_things.getHouseList.
+dofile('/rubinot_houses')
+
 -- libraries modules 0-99
 -- corelib antes do lote: o client_styles do RubinOT tem autoload-priority 9 e usa
 -- g_resources.getLayout, que sai do compat acima

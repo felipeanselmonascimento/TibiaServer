@@ -274,6 +274,29 @@ struct NpcChatWindowData
     std::vector<NpcButton> buttons;
 };
 
+// Uma casa da lista da aba Houses da Cyclopedia (opcode 0xC7 do Canary). Os campos
+// sao os que o mods/game_cyclopedia/classes/house.lua le; cada estado preenche o
+// seu subconjunto e o resto fica no default (o sort do Lua le highestBid/bidEnd de
+// todas as entradas, entao os defaults importam).
+struct CyclopediaHouseData
+{
+    uint32_t houseId = 0;
+    uint8_t state = 0; // CyclopediaHouseState_t: 0 leilao, 2 alugada, 3 transferencia, 4 mudanca
+    std::string bidderName;
+    bool bidOwner = false; // o lance mais alto e' do proprio jogador
+    uint8_t canBidError = 0; // 0 = pode dar lance/aceitar; senao indice da mensagem de bloqueio
+    uint32_t bidEnd = 0;
+    uint64_t highestBid = 0;
+    uint64_t holderLimit = 0; // limite do proprio lance (so' quando bidOwner)
+    std::string owner;
+    uint32_t paidUntil = 0;
+    bool rented = false; // a casa e' do proprio jogador
+    std::string targetPlayer; // destinatario da transferencia
+    uint64_t transferValue = 0;
+    uint32_t scheduleTime = 0; // data da mudanca/transferencia
+    uint8_t ownerError = 0; // bloqueio do cancelar transferencia (dono)
+};
+
 struct MarketOffer
 {
     uint32_t timestamp = 0;

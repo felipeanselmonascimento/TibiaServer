@@ -44,6 +44,9 @@ bool luavalue_cast(int index, std::vector<NPCData>& data);
 int push_luavalue(const NpcButton& button);
 int push_luavalue(const NpcChatWindowData& data);
 
+// cyclopedia houses
+int push_luavalue(const CyclopediaHouseData& data);
+
 // light
 int push_luavalue(const Light& light);
 bool luavalue_cast(int index, Light& light);

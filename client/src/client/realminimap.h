@@ -65,7 +65,7 @@ public:
 
     void setHousePosition(const Position& pos) { m_housePosition = pos; }
     Position getHousePosition() const { return m_housePosition; }
-    Position changeHouseFloor(int floor);
+    int changeHouseFloor(bool up);
 
 private:
     std::map<uint32_t, MinimapRegion> m_regions;

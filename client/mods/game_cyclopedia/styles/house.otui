@@ -339,7 +339,10 @@ HouseData < UIWidget
     id: main
     font: $var-cip-font
     color: #909090
-    text-offset: -2 -38
+    // o -2 -38 do RubinOT era relativo ao alinhamento default do engine deles
+    // (base embaixo); no nosso (centro) jogava o nome para fora do row
+    text-align: topLeft
+    text-offset: 7 4
     image-source: /game_cyclopedia/images/ui/widget-house
     image-fixed-ratio: true
     anchors.top: parent.top

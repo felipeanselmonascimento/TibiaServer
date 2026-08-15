@@ -249,6 +249,42 @@ int push_luavalue(const NpcChatWindowData& data)
     return 1;
 }
 
+int push_luavalue(const CyclopediaHouseData& data)
+{
+    g_lua.createTable(0, 15);
+    g_lua.pushInteger(data.houseId);
+    g_lua.setField("houseId");
+    g_lua.pushInteger(data.state);
+    g_lua.setField("state");
+    g_lua.pushString(data.bidderName);
+    g_lua.setField("bidderName");
+    g_lua.pushBoolean(data.bidOwner);
+    g_lua.setField("bidOwner");
+    g_lua.pushInteger(data.canBidError);
+    g_lua.setField("canBidError");
+    g_lua.pushInteger(data.bidEnd);
+    g_lua.setField("bidEnd");
+    g_lua.pushInteger(data.highestBid);
+    g_lua.setField("highestBid");
+    g_lua.pushInteger(data.holderLimit);
+    g_lua.setField("holderLimit");
+    g_lua.pushString(data.owner);
+    g_lua.setField("owner");
+    g_lua.pushInteger(data.paidUntil);
+    g_lua.setField("paidUntil");
+    g_lua.pushBoolean(data.rented);
+    g_lua.setField("rented");
+    g_lua.pushString(data.targetPlayer);
+    g_lua.setField("targetPlayer");
+    g_lua.pushInteger(data.transferValue);
+    g_lua.setField("transferValue");
+    g_lua.pushInteger(data.scheduleTime);
+    g_lua.setField("scheduleTime");
+    g_lua.pushInteger(data.ownerError);
+    g_lua.setField("ownerError");
+    return 1;
+}
+
 int push_luavalue(const Light& light)
 {
     g_lua.createTable(0, 2);

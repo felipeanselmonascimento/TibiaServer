@@ -234,7 +234,11 @@ function House.onRecvHouseMessage(arg_5_0, arg_5_1, arg_5_2)
 		var_0_7 = nil
 	end
 
-	var_0_7 = displayGeneralBox(tr("Summary"), tr("%s", var_0_9[arg_5_1][arg_5_2]), {
+	-- os indices do Canary nem sempre existem na tabela do RubinOT (ex.: erro
+	-- interno de transferencia e' 32 la' e 21 aqui) -- sem fallback o tr(nil) estoura
+	local var_5_1 = var_0_9[arg_5_1] and var_0_9[arg_5_1][arg_5_2] or "An internal error has ocurred."
+
+	var_0_7 = displayGeneralBox(tr("Summary"), tr("%s", var_5_1), {
 		{
 			text = tr("Ok"),
 			callback = var_5_0
@@ -292,7 +296,15 @@ function House.setZoom(arg_9_0)
 end
 
 local function var_0_10(arg_10_0, arg_10_1)
-	if arg_10_1 > 7 then
+	-- HD: os chunks minimap-* (sprites, gerados por tools/minimap/make_hd_chunks.py)
+	-- cobrem os 16 andares e a vista fullMinimap desenha eles -- 8 px/tile contra
+	-- 2 px/tile da pintura satellite da CIP. Sem o pacote HD instalado cai no
+	-- comportamento antigo (satellite na superficie, OTMM embaixo).
+	if g_satelliteMap.hasMinimapChunksForFloor(arg_10_1) then
+		arg_10_0.view = "fullMinimap"
+
+		arg_10_0:setCurrentView("fullMinimap")
+	elseif arg_10_1 > 7 then
 		arg_10_0.view = "minimap"
 
 		arg_10_0:setCurrentView("minimap")

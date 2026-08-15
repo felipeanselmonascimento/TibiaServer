@@ -175,6 +175,38 @@ function g_game.resetAllCharm()
     g_game.BuyCharmRune(0, 3, 0)
 end
 
+-- Aba Houses: as 8 acoes do leilao (0..7) sao as mesmas do parseCyclopediaHouseAuction
+-- do Canary; o bind mehah e' sendCyclopediaHouseAuction(type, houseId, timestamp,
+-- bidValue, name). Assinatura deles: (acao, nome, houseId, valor) -- nome e' a cidade
+-- na acao 0 e o novo dono na 3.
+--
+-- "Own Houses" nao e' cidade: o servidor lista as casas da conta quando o townName
+-- vai VAZIO (e' tambem o que a propria aba manda ao abrir).
+--
+-- O timestamp de mudanca/transferencia: a UI deles so' oferece o dia seguinte
+-- (getNextDay) e nem manda a data no pacote -- o servidor guarda o timestamp como
+-- bidEndDate e processa no proximo server save depois dele. Amanha, entao.
+function g_game.sendHouseAction(action, name, houseId, value)
+    houseId = houseId or 0
+    value = value or 0
+    name = name or ""
+
+    if action == 0 then
+        local town = name == "Own Houses" and "" or name
+
+        g_game.sendCyclopediaHouseAuction(0, 0, 0, 0, town)
+    elseif action == 1 then
+        g_game.sendCyclopediaHouseAuction(1, houseId, 0, value, "")
+    elseif action == 2 then
+        g_game.sendCyclopediaHouseAuction(2, houseId, os.time() + 24 * 3600, 0, "")
+    elseif action == 3 then
+        g_game.sendCyclopediaHouseAuction(3, houseId, os.time() + 24 * 3600, value, name)
+    else
+        -- 4 cancela mudanca, 5 cancela transferencia, 6 aceita, 7 rejeita
+        g_game.sendCyclopediaHouseAuction(action, houseId, 0, 0, "")
+    end
+end
+
 -- Tracker do bestiary (0x2A). Assinatura deles: (raceId, status).
 --
 -- Ligar/desligar o tracker faz o servidor responder um 0xD9 (entry changed), o
