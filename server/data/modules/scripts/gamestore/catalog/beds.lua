@@ -131,5 +131,14 @@
 			description = "<i>Sleep in a bed to restore soul, mana and hit points and to train your skills!</i>\n\n{house}\n{boxicon}comes in 2 boxes which can only be unwrapped by purchasing character, put the 2 parts together to get a functional bed\n{storeinbox}\n{usablebyallicon}if not already occupied, it can be used by every Premium character that has access to the house\n{useicon}use it to sleep in it\n{backtoinbox}\n",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM_BED,
 		},
+		{
+			icons = { "Bone_Bed.png" },
+			name = "Bone Bed",
+			price = 250,
+			itemtype = 32799,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
 	},
 }

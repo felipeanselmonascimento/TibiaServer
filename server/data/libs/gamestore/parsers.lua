@@ -238,6 +238,17 @@ local function insertPlayerTransactionSummary(player, offer)
 	elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BLESSINGS then
 		id = offer.blessid
 	end
+
+	-- bundles de mobilia: itemtype e uma TABELA de ids; o bind C++ espera numero
+	-- (mandava a tabela crua -> "C++ exception" DEPOIS de entregar e ANTES de
+	-- cobrar: o player levava o bundle de graca)
+	if type(id) == "table" then
+		for _, singleId in ipairs(id) do
+			player:createTransactionSummary(offer.type, math.max(1, offer.count or 1), singleId)
+		end
+		return
+	end
+
 	player:createTransactionSummary(offer.type, math.max(1, offer.count or 1), id)
 end
 

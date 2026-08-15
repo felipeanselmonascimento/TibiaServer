@@ -126,7 +126,10 @@ local function processHouseRelatedPurchase(player, offer)
 		itemIds = { itemIds }
 	end
 
-	local canReceive, errorMsg = player:canReceiveStoreItems(#itemIds)
+	-- BUG do Canary: passava a CONTAGEM (#itemIds) como se fosse item id —
+	-- ItemType(4) invalido estourava excecao C++ no getWeight e derrubava
+	-- QUALQUER compra de item de casa. Passa um id real + quantos slots.
+	local canReceive, errorMsg = player:canReceiveStoreItems(itemIds[1], #itemIds)
 	if not canReceive then
 		return error({ code = 0, message = errorMsg })
 	end
