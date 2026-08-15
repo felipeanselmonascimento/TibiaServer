@@ -80,7 +80,7 @@ void Tile::draw(const MapPosInfo& mapRect, const Point& dest, const int flags, L
 
     // when walking diagonally over a tile that has a object on it like a tree the creature should be rendered behind it
     // i.e. render creature first then the tree
-    if (hasWalkingCreature()) {
+    if (hasWalkingCreature() && !(flags & Otc::DrawIgnoreCreatures)) {
         g_drawPool.setDrawOrder(DrawOrder::THIRD);
         for (const auto& creature : m_walkingCreatures) {
             if (creature->getDirection() == Otc::Direction::NorthEast || creature->getDirection() == Otc::Direction::SouthWest) {
@@ -152,6 +152,9 @@ void Tile::drawLight(const MapPosInfo& mapRect, const Point& dest, LightView* li
 
 void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int flags, const bool forceDraw, uint8_t drawElevation, LightView* lightView)
 {
+    if (flags & Otc::DrawIgnoreCreatures)
+        return;
+
     if (!forceDraw && !m_drawTopAndCreature)
         return;
 

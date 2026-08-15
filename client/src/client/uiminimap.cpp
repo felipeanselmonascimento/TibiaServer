@@ -164,8 +164,10 @@ void UIMinimap::drawHD(const Rect& screenRect)
     // ja e' a ordem de pintura correta.
     g_drawPool.freezeDrawOrder(DrawOrder::FIRST);
 
+    // Sem criaturas no HD (player/monstro/NPC) — a posicao do jogador fica com
+    // o pino (crossPosition) que o modulo ja desenha por cima.
     for (const auto& [tile, dest] : drawList)
-        tile->draw(posInfo, dest, Otc::DrawThings);
+        tile->draw(posInfo, dest, Otc::DrawThings | Otc::DrawIgnoreCreatures);
 
     for (const auto& missile : g_map.getFloorMissiles(m_cameraPosition.z)) {
         const auto& mpos = missile->getPosition();

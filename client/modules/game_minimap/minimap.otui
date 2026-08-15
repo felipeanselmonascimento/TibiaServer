@@ -11,6 +11,9 @@ MapMiniWindow
     id: minimap
     anchors.fill: parent
     margin: 15 4 4 4
+    // zoom-out limitado: abaixo de 0 (1 px/tile) o mapa vira poeira — vale com
+    // ou sem HD (min-zoom e' do widget, nao do modo)
+    min-zoom: 0
     @onHoverPosition: |
       function(self, mapPos)
           -- todo
