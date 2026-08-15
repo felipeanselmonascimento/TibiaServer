@@ -146,10 +146,29 @@ local function isDummy(id)
 	return dummies[id] and dummies[id] > 0
 end
 
+local SUPREME_CUBE_ID = 31633
+
 local exerciseTraining = Action()
 
 function exerciseTraining.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if not target or type(target) ~= "userdata" or not target:isItem() then
+		return true
+	end
+
+	-- Supreme Cube (Game Store): usar a exercise weapon no cubo recarrega as cargas
+	-- ao maximo e consome o cubo (1 cubo = 1 refill).
+	if target:getId() == SUPREME_CUBE_ID then
+		local maxCharges = ItemType(item.itemid):getCharges()
+		local charges = item:getAttribute(ITEM_ATTRIBUTE_CHARGES) or 0
+		if charges >= maxCharges then
+			player:sendTextMessage(MESSAGE_FAILURE, "This exercise weapon is already fully charged.")
+			return true
+		end
+
+		item:setAttribute(ITEM_ATTRIBUTE_CHARGES, maxCharges)
+		target:remove(1)
+		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The supreme cube crumbles and your exercise weapon has been refilled to %d charges.", maxCharges))
 		return true
 	end
 

@@ -14,7 +14,7 @@ return {
 			price = 390,
 			itemtype = 31633,
 			count = 1,
-			description = "{character}\n{storeinbox}\n{useicon} use it to teleport to your home temple\n{info} can also refill exercise weapons",
+			description = "{character}\n{storeinbox}\n{useicon} use it to teleport to your home temple (2 hours cooldown, not usable while in a fight)\n{info} use an exercise weapon on the cube to refill its charges - this consumes the cube",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
 		},
 		{
