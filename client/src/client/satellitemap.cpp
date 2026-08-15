@@ -167,10 +167,17 @@ void SatelliteMap::draw(const Rect& screenRect, const Position& cameraPos, float
     // with alpha transparency so the surface remains visible through empty areas.
     // Render the best LOD for the current scale plus one coarser for smooth transitions.
     const int targetFloor = cameraPos.z;
-    const int bestLod    = pickLod(scale);
-    const int coarserLod = coarserOf(bestLod);
+    const int wantedLod   = pickLod(scale);
 
     for (int floor = SURFACE_FLOOR; floor >= targetFloor; --floor) {
+        // Nem todo LOD existe (os satellite oficiais da CIP param no 16): sem
+        // este fallback, zoom alto pedia LOD 4/8, nada desenhava e o oceano
+        // de fundo ficava sozinho na tela.
+        const int bestLod = pickAvailableLod(m_index, floor, wantedLod);
+        if (bestLod < 0)
+            continue;
+        const int coarserLod = coarserOf(bestLod);
+
         // Target floor is always fully opaque.
         // Background floors (floor 7 and intermediaries) use floorSeparatorOpacity:
         //   0.0 = hidden → only target floor visible
@@ -260,7 +267,13 @@ void SatelliteMap::drawStaticMinimap(const Rect& screenRect, const Position& cam
     const int floor = cameraPos.z;
 
     // Single-floor rendering — coarser LOD first so finer detail paints on top.
-    const int bestLod    = pickLod(scale);
+    // Mesmo fallback do draw(): minimap-64 nao existe nos assets, entao o zoom
+    // minimo pedia LOD 64 (e coarserOf(64) == 64) e o Map View ficava vazio.
+    const int bestLod = pickAvailableLod(m_mmIndex, floor, pickLod(scale));
+    if (bestLod < 0) {
+        g_drawPool.setClipRect(oldClipRect);
+        return;
+    }
     const int coarserLod = coarserOf(bestLod);
     int seenLod = -1;
     for (const int lod : { coarserLod, bestLod }) {
@@ -363,6 +376,26 @@ int SatelliteMap::pickLod(const float scale)
     if (tilesPerPixel <= 0.5f) return 16;
     if (tilesPerPixel <= 1.0f) return 32;
     return 64;
+}
+
+int SatelliteMap::pickAvailableLod(const std::unordered_map<int, std::vector<ChunkKey>>& index, const int floor, const int wantedLod)
+{
+    // Prefer the wanted LOD or coarser — fewer chunks/textures for the same area.
+    for (int lod = wantedLod; ; lod = coarserOf(lod)) {
+        if (index.count(floor * 100 + lod))
+            return lod;
+        if (lod == 64)
+            break;
+    }
+
+    // Nothing at or coarser than wanted: take the coarsest finer LOD available
+    // (drawn downscaled — sharper than nothing).
+    for (const int lod : { 32, 16, 8, 4 }) {
+        if (lod < wantedLod && index.count(floor * 100 + lod))
+            return lod;
+    }
+
+    return -1;
 }
 
 TexturePtr SatelliteMap::loadChunkTexture(const std::string& path)

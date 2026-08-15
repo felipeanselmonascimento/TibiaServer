@@ -112,6 +112,11 @@ private:
     // Selects the best LOD for a given scale (pixels per tile).
     static int pickLod(float scale);
 
+    // Best LOD actually present in `index` for `floor`, given the wanted LOD:
+    // prefers wanted or coarser (fewer chunks), else the coarsest finer one.
+    // Returns -1 when the floor has no chunks at any LOD.
+    static int pickAvailableLod(const std::unordered_map<int, std::vector<ChunkKey>>& index, int floor, int wantedLod);
+
     // Loads and decompresses a single chunk file, returning its texture.
     // Returns nullptr on failure (file missing, corrupt, etc.).
     static TexturePtr loadChunkTexture(const std::string& path);
