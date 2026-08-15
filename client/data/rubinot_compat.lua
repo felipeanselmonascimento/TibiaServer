@@ -493,6 +493,34 @@ if g_game and not g_game.doThing then
         return experiencePerHour()
     end
 
+    -- Wheel of Destiny: os binds deles tem outro nome. `sendOpenDestinyWheel`
+    -- caia no auto-stub abaixo e o pedido nunca chegava ao servidor -- o botao
+    -- "Open Wheel of Destiny" nao fazia nada (mesmo caso do reward wall, ver
+    -- game_sidebuttons). O nosso bind e' g_game.openWheel (ClientOpenWheel 0x61);
+    -- a janela so' aparece quando o 0x5F volta com canView=1 (nivel 51+,
+    -- promovido e premium -- canOpenWheel do Canary).
+    function g_game.sendOpenDestinyWheel(playerId)
+        g_game.openWheel(playerId or g_game.getLocalPlayer():getId())
+    end
+
+    -- Gem Atelier: o bind deles e' sendGemAtelierAction(action, a, b, c); o
+    -- nosso e' g_game.gemAction(action, param, pos) (ClientWheelGemAction 0xE7).
+    -- Nos usos do mod, a gema vem no 3o arg em Destroy(0)/SwitchDomain(2)/
+    -- ToggleLock(3), no 2o em Reveal(1); ImproveGrade(4) manda
+    -- (posicao, 0, usaFragmentoMenor). ATENCAO: no Canary o enum e'
+    -- WheelFragmentType_t { Greater = 0, Lesser = 1 } -- validado em jogo
+    -- 2026-08-15 (improve com byte 0 subiu o grade SUPREMO e cobrou o custo
+    -- de greater fragment), entao "usaFragmentoMenor" vira 1, nao 0.
+    function g_game.sendGemAtelierAction(action, a, b, c)
+        if action == 1 then
+            g_game.gemAction(1, a or 0, 0)
+        elseif action == 4 then
+            g_game.gemAction(4, c and 1 or 0, a or 0)
+        else
+            g_game.gemAction(action, b or 0, 0)
+        end
+    end
+
     -- todo o resto: no-op logado uma vez
     local warned = {}
     local mt = getmetatable(g_game)

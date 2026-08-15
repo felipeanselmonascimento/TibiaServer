@@ -193,7 +193,7 @@ namespace Proto
         GameServerMonkData = 193,
         GameServerCyclopediaHouseAuctionMessage = 195,
         GameServerWeaponProficiencyInfo = 196, // TournamentInformation = 196
-        GameServerTournamentLeaderboard = 197, /* Unused */
+        GameServerGemAtelierRevealed = 197, // 0xC5 - Canary avisa gema revelada (era TournamentLeaderboard)
         GameServerCyclopediaHousesInfo = 198,
         GameServerCyclopediaHouseList = 199,
         GameServerChooseOutfit = 200,

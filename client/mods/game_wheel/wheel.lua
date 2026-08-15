@@ -284,6 +284,22 @@ function toggleTabBarButtons(arg_16_0)
 	end
 end
 
+-- Botao de presets da barra inferior (hotCopy). No RubinOT ele veio stub
+-- ("toDo Preset"); aqui abre o gerenciador de presets do wheelMenu — o mesmo
+-- tab do managePresetsButton, que o wheelclass desabilita fora do templo
+-- (changeState ~= 1), entao o clique respeita esse gate.
+function onManagePresetsClick()
+	local var_mp_0 = wheelWindow.mainPanel.wheelMenu.info.presetTabBar:getChildById("managePresetsButton")
+
+	if not var_mp_0 or not var_mp_0:isEnabled() then
+		return
+	end
+
+	loadMenu("wheelMenu")
+	toggleTabBarButtons("managePresetsButton")
+	WheelOfDestiny.configurePresets()
+end
+
 function onResourceBalance()
 	if not wheelWindow:isVisible() then
 		return true

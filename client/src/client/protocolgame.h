@@ -446,6 +446,7 @@ private:
     void parseCreatureShader(const InputMessagePtr& msg);
     void parseMapShader(const InputMessagePtr& msg);
     void parseOpenWheelWindow(const InputMessagePtr& msg);
+    void parseGemAtelierRevealed(const InputMessagePtr& msg);
 
     void parseAttachedPaperdoll(const InputMessagePtr& msg);
     void parseDetachPaperdoll(const InputMessagePtr& msg);

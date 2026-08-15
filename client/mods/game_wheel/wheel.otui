@@ -186,7 +186,9 @@ NewMainWindow
       image-clip: 0 20 20 20
     $!pressed:
       image-clip: 0 0 20 20
-    @onClick: print("toDo Preset")
+    // no RubinOT este botao veio stub ("toDo Preset"); aqui abre o gerenciador
+    // de presets do wheelMenu (respeitando o gate do changeState, ver wheel.lua)
+    @onClick: modules.game_wheel.onManagePresetsClick()
 
   Label
     id: presetLabel

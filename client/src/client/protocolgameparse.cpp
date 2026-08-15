@@ -658,6 +658,9 @@ void ProtocolGame::parseMessage(const InputMessagePtr& msg)
                 case Proto::GameServerOpenWheelWindow: // 0x5F
                     parseOpenWheelWindow(msg);
                     break;
+                case Proto::GameServerGemAtelierRevealed: // 0xC5
+                    parseGemAtelierRevealed(msg);
+                    break;
                 default: {
                     const auto unreadSize = msg->getUnreadSize();
                     const auto previewSize = std::min<size_t>(unreadSize, 32);
@@ -7349,6 +7352,16 @@ void ProtocolGame::parseWeaponProficiencyInfo(const InputMessagePtr& msg)
         }
     }
     g_lua.callGlobalField("g_game", "onWeaponProficiency", itemId, experience, perks, marketCategory);
+}
+
+// 0xC5 - Canary avisa que uma gema foi revelada no Gem Atelier. Sem este case o
+// opcode caia no default e o descarte do resto do pacote engolia o 0x5F que o
+// revealGem manda logo em seguida -- a UI nao refrescava apos a reveal
+// (visto no teste e2e de 2026-08-15). O mod ja conecta onUnlockGem.
+void ProtocolGame::parseGemAtelierRevealed(const InputMessagePtr& msg)
+{
+    const uint16_t gemIndex = msg->getU16();
+    g_lua.callGlobalField("g_game", "onUnlockGem", gemIndex);
 }
 
 // 0x5F - parse destiny wheel window
