@@ -47,6 +47,11 @@ function RealMap.load()
 
 	if version and version > 0 then
 		g_satelliteMap.loadFloors("/data/things/" .. version, 0, 15)
+
+		-- hdmap.bin (make_hd_tiles.py): tiles estaticos para o modo HD do Map View
+		if g_staticHdMap then
+			g_staticHdMap.load("/data/things/" .. version .. "/hdmap.bin")
+		end
 	end
 
 	RealMap.loaded = true

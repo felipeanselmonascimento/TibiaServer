@@ -417,6 +417,7 @@ set(SOURCE_FILES
         client/minimap.cpp
         client/realminimap.cpp
         client/satellitemap.cpp
+        client/statichdmap.cpp
         client/missile.cpp
         client/outfit.cpp
         client/player.cpp

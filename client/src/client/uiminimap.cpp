@@ -29,6 +29,7 @@
 #include "minimap.h"
 #include "missile.h"
 #include "satellitemap.h"
+#include "statichdmap.h"
 #include "tile.h"
 #include "uimapanchorlayout.h"
 #include "framework/graphics/drawpoolmanager.h"
@@ -125,13 +126,19 @@ void UIMinimap::drawHD(const Rect& screenRect)
 
     const int sprSize = g_gameConfig.getSpriteSize();
 
-    // So os tiles que o client realmente tem (a area que o servidor transmite em
-    // volta do player + o que sobrou de area ja visitada na sessao).
+    // Tiles vivos (a area que o servidor transmite em volta do player + o que
+    // sobrou de area ja visitada na sessao); onde o g_map nao tem o tile, entra o
+    // estatico do hdmap.bin (a pilha de itens do proprio .otbm) — e o que faz o
+    // HD cobrir o mapa inteiro, nao so a vizinhanca do player.
     std::vector<std::pair<TilePtr, Point>> drawList;
     drawList.reserve(128);
     for (int y = 0; y < tilesH; ++y) {
         for (int x = 0; x < tilesW; ++x) {
-            if (const auto& tile = g_map.getTile(Position(left + x, top + y, m_cameraPosition.z)))
+            const Position tilePos(left + x, top + y, m_cameraPosition.z);
+            auto tile = g_map.getTile(tilePos);
+            if (!tile)
+                tile = g_staticHdMap.getTile(tilePos);
+            if (tile)
                 drawList.emplace_back(tile, Point(x, y) * sprSize);
         }
     }

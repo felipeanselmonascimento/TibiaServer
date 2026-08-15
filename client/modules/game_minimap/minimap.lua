@@ -271,6 +271,13 @@ function online()
 
 	if var_10_v and var_10_v > 0 then
 		g_satelliteMap.loadFloors("/data/things/" .. var_10_v, 0, 15)
+
+		-- hdmap.bin (make_hd_tiles.py): a pilha de itens de cada tile do mapa —
+		-- deixa o drawHD desenhar sprites reais fora da area viva. load repetido
+		-- com o mesmo caminho e no-op; sem o arquivo o HD segue so com os vivos
+		if g_staticHdMap then
+			g_staticHdMap.load("/data/things/" .. var_10_v .. "/hdmap.bin")
+		end
 	end
 
 	updateCameraPosition({

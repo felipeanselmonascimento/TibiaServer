@@ -38,6 +38,11 @@ function MapCyclopedia.setup()
 		RealMap.setCrossPosition(var_1_3, g_game.getLocalPlayer():getPosition())
 		RealMap.setZoom(var_1_3, 2)
 
+		-- Map View em HD: os chunks pre-renderizados com sprites (make_hd_chunks.py)
+		-- entram por cima do raster de cores, e com zoom >= 3 os tiles vivos com
+		-- sprites reais. So afeta a view "minimap" — o satellite ignora a flag.
+		var_1_3:setHDMode(true)
+
 		var_1_3.view = "satellite"
 
 		function var_1_3.onFloorChange(arg_2_0, arg_2_1, arg_2_2)

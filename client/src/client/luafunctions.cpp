@@ -36,6 +36,7 @@
 #include "minimap.h"
 #include "realminimap.h"
 #include "satellitemap.h"
+#include "statichdmap.h"
 #include "missile.h"
 #include "outfit.h"
 #include "player.h"
@@ -229,6 +230,13 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_satelliteMap", "hasChunksForFloor", &SatelliteMap::hasChunksForFloor, &g_satelliteMap);
     g_lua.bindSingletonFunction("g_satelliteMap", "hasChunksForView", &SatelliteMap::hasChunksForView, &g_satelliteMap);
     g_lua.bindSingletonFunction("g_satelliteMap", "hasMinimapChunksForFloor", &SatelliteMap::hasMinimapChunksForFloor, &g_satelliteMap);
+
+    // dataset de tiles do hdmap.bin — o HD do minimapa fora da area viva
+    g_lua.registerSingletonClass("g_staticHdMap");
+    g_lua.bindSingletonFunction("g_staticHdMap", "load", &StaticHdMap::load, &g_staticHdMap);
+    g_lua.bindSingletonFunction("g_staticHdMap", "clear", &StaticHdMap::clear, &g_staticHdMap);
+    g_lua.bindSingletonFunction("g_staticHdMap", "isLoaded", &StaticHdMap::isLoaded, &g_staticHdMap);
+    g_lua.bindSingletonFunction("g_staticHdMap", "hasFloor", &StaticHdMap::hasFloor, &g_staticHdMap);
 
     g_lua.registerSingletonClass("g_realMinimap");
     g_lua.bindSingletonFunction("g_realMinimap", "clean", &RealMinimap::clean, &g_realMinimap);
