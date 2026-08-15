@@ -60,6 +60,39 @@ function g_game.requestOfferDescription(offerId)
     end
 end
 
+-- Icones PNG baixados (ex.: Exalted Dust, 32x32): o estilo ImageOffer usa
+-- image-auto-resize, que aqui ENCOLHE o widget para o tamanho do PNG e deixa o
+-- icone torto no canto. Reimplementa o downloadImage travando o quadro do
+-- widget (desliga o auto-resize ANTES do set; o image-fixed-ratio do estilo
+-- centraliza/escala) e sem suavizacao (pixel art 2x nitida).
+function Store.downloadImage(_, requestId, path, showDisabled)
+    HTTP.downloadImage(Store.url .. path, function(localPath, err)
+        if err then
+            if DEVELOPERMODE then
+                g_logger.warning("HTTP error: " .. err .. " - " .. Store.url .. path)
+            end
+
+            return
+        end
+
+        local widget = Store.imageRequests[requestId]
+
+        if not widget then
+            return
+        end
+
+        widget:setImageAutoResize(false)
+        widget:setImageSmooth(false)
+        widget:setImageSource(localPath, false)
+
+        widget.imagePath = localPath
+
+        if showDisabled and widget.disabled then
+            widget.disabled:setVisible(true)
+        end
+    end)
+end
+
 -- rubinot_compat devolve 0 fixo; aqui da para ser honesto via resource balance
 -- (RESOURE_COIN_TRANSFERRABLE = 91, const.h)
 function g_game.getTransferableTibiaCoins()
@@ -189,6 +222,20 @@ local function bridgeCategories(categories)
     onStoreCategories(list)
 end
 
+-- O onSelectionOffer registra o download do preview em infopanel.image.image —
+-- filho que NAO existe (nil): o callback jogava a imagem fora e o preview de
+-- oferta com icone PNG ficava vazio. Um auto-campo apontando para o proprio
+-- widget conserta o registro sem tocar no codigo deles.
+local function fixInfopanelImage()
+    local panel = Offers and Offers.displayPanel
+    local info = panel and panel:recursiveGetChildById("infopanel")
+    local image = info and info:getChildById("image")
+
+    if image and not image:getChildById("image") then
+        image.image = image
+    end
+end
+
 local function bridgeProducts(storeData)
     if not storeData then
         return
@@ -207,6 +254,8 @@ local function bridgeProducts(storeData)
     else
         onStoreOffers(storeData.categoryName or "", offers, storeData.redirectId or 0, 0, storeData.menuFilter or {}, "", reasons)
     end
+
+    fixInfopanelImage()
 end
 
 local function bridgeHome(storeData)
