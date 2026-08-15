@@ -66,3 +66,10 @@ staminaPz = true
 staminaOrangeDelay = 3 -- +1 min a cada 3 min em PZ (stamina laranja/normal)
 staminaGreenDelay = 5 -- +1 min a cada 5 min em PZ (stamina verde, 39h+)
 staminaPzGain = 1
+
+-- === Game Store ===========================================================
+-- URL base das imagens da loja (o client baixa <url>13/<icone>, <url>64/<icone>
+-- e <url><banner>); serve do nginx de updates (compose monta server/store-images
+-- em /store). Em PRODUÇÃO trocar para https://updates.elysera.online/store/.
+coinImagesURL = "http://127.0.0.1:8090/store/"
+coinPacketSize = 25

@@ -152,6 +152,9 @@ services:
     restart: unless-stopped
     volumes:
       - '${UPDATES_DIR:-../../client}:/usr/share/nginx/html:ro'
+      # Imagens da Game Store (icones 13/, 64/ e banners home/) — o client
+      # baixa de coinImagesURL (config-overrides.lua) que aponta para /store/
+      - '../store-images:/usr/share/nginx/html/store:ro'
     ports:
       # So no localhost: em producao o acesso publico e via Caddy
       # (https://updates.elysera.online); no dev local tudo e localhost mesmo.

@@ -1,5 +1,5 @@
 return {
-	icons = { "Category_HouseUpgrades.png" },
+	icons = { "Category_Houseupgrades.png" }, -- case exato do pack do RubinOT (nginx e case-sensitive)
 	name = "Upgrades",
 	parent = "Houses",
 	rookgaard = true,

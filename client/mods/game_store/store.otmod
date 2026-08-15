@@ -4,7 +4,7 @@ Module
   author: ZLukSrT#8740 && Christianlb and R!ck
   sandboxed: true
   call-name: store
-  scripts: [ store, classes/Store, classes/Categories, classes/Home, classes/Offers, classes/Gift, classes/Bazaar ]
+  scripts: [ store, classes/Store, classes/Categories, classes/Home, classes/Offers, classes/Gift, classes/Bazaar, compat ]
   @onLoad: init()
   @onUnload: terminate()
   load-later:

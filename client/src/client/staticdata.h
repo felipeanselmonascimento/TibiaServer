@@ -391,16 +391,16 @@ struct StoreCategory
 
 struct SubOffer
 {
-    uint32_t id;
-    uint16_t count;
-    uint32_t price;
-    uint8_t coinType;
-    bool disabled;
-    uint16_t disabledReason;
-    uint16_t reasonIdDisable;
-    uint8_t state;
-    uint32_t validUntil;
-    uint32_t basePrice;
+    uint32_t id{ 0 };
+    uint16_t count{ 0 };
+    uint32_t price{ 0 };
+    uint8_t coinType{ 0 };
+    bool disabled{ false };
+    uint16_t disabledReason{ 0 };
+    uint16_t reasonIdDisable{ 0 };
+    uint8_t state{ 0 };
+    uint32_t validUntil{ 0 };
+    uint32_t basePrice{ 0 };
     std::string name;         // oldProtocol
     std::string description;  // oldProtocol
     std::vector<std::string> icons; // oldProtocol
@@ -411,51 +411,54 @@ struct StoreOffer
 {
     std::string name;
     std::vector<SubOffer> subOffers;
-    uint32_t id;
+    uint32_t id{ 0 };
     std::string description;
-    uint32_t price; // oldProtocol
-    uint8_t state; // oldProtocol
-    uint32_t basePrice; // oldProtocol
-    bool disabled; // oldProtocol
+    uint32_t price{ 0 }; // oldProtocol
+    uint8_t state{ 0 }; // oldProtocol
+    uint32_t basePrice{ 0 }; // oldProtocol
+    bool disabled{ false }; // oldProtocol
     std::string reasonIdDisable; // oldProtocol
-    uint8_t type;
+    uint8_t type{ 0 };
     std::string icon;
-    uint16_t mountId;
-    uint16_t itemId;
-    uint16_t outfitId;
-    uint8_t outfitHead, outfitBody, outfitLegs, outfitFeet;
-    uint8_t sex;
-    uint16_t maleOutfitId, femaleOutfitId;
-    uint8_t tryOnType;
-    uint16_t collection;
-    uint16_t popularityScore;
-    uint32_t stateNewUntil;
-    bool configurable;
-    uint16_t productsCapacity;
+    uint16_t mountId{ 0 };
+    uint16_t itemId{ 0 };
+    uint16_t outfitId{ 0 };
+    uint8_t outfitHead{ 0 }, outfitBody{ 0 }, outfitLegs{ 0 }, outfitFeet{ 0 };
+    uint8_t sex{ 0 };
+    uint16_t maleOutfitId{ 0 }, femaleOutfitId{ 0 };
+    uint8_t tryOnType{ 0 };
+    uint16_t collection{ 0 };
+    uint16_t popularityScore{ 0 };
+    uint32_t stateNewUntil{ 0 };
+    bool configurable{ false };
+    uint16_t productsCapacity{ 0 };
 };
 
 struct HomeOffer
 {
     std::string name;
-    uint8_t unknownByte;
-    uint32_t id;
-    uint16_t unknownU16;
-    uint32_t price;
-    uint8_t coinType;
-    uint16_t disabledReasonIndex;
-    uint8_t unknownByte2;
-    uint8_t type;
+    uint8_t unknownByte{ 0 };
+    uint32_t id{ 0 };
+    uint16_t unknownU16{ 0 };
+    uint32_t price{ 0 };
+    uint8_t coinType{ 0 };
+    // 0xFFFF = sem disable reason (o campo so e parseado quando a offer vem
+    // desabilitada; sem o default o Lua nao distinguia "habilitada" de
+    // "desabilitada pela razao 0")
+    uint16_t disabledReasonIndex{ 0xFFFF };
+    uint8_t unknownByte2{ 0 };
+    uint8_t type{ 0 };
     std::string icon;
-    uint16_t mountClientId;
-    uint16_t itemType;
-    uint16_t sexId;
-    struct { uint8_t lookHead, lookBody, lookLegs, lookFeet; } outfit;
-    uint8_t tryOnType;
-    uint16_t collection;
-    uint16_t popularityScore;
-    uint32_t stateNewUntil;
-    uint8_t userConfiguration;
-    uint16_t productsCapacity;
+    uint16_t mountClientId{ 0 };
+    uint16_t itemType{ 0 };
+    uint16_t sexId{ 0 };
+    struct { uint8_t lookHead{ 0 }, lookBody{ 0 }, lookLegs{ 0 }, lookFeet{ 0 }; } outfit;
+    uint8_t tryOnType{ 0 };
+    uint16_t collection{ 0 };
+    uint16_t popularityScore{ 0 };
+    uint32_t stateNewUntil{ 0 };
+    uint8_t userConfiguration{ 0 };
+    uint16_t productsCapacity{ 0 };
 };
 
 struct Banner

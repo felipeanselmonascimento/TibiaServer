@@ -13,7 +13,9 @@ local GameStore = require("gamestore.constants")
 require("gamestore.helpers")
 
 HomeBanners = {
-	images = { "home/banner_armouredarcher.png", "home/banner_podiumoftenacity.png" },
+	-- caminhos relativos ao coinImagesURL; pack espelhado do RubinOT em
+	-- server/store-images (tools/store/fetch_rubinot_store_images.py)
+	images = { "64/banner_breezygarb.png", "64/banner_mercenary.png", "64/banner_jousters.png", "64/banner_battlebadger.png" },
 	delay = 10,
 }
 

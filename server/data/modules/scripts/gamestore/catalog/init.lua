@@ -1,4 +1,5 @@
 local modules = {
+	"exclusives",
 	"premium_time",
 	"consumables",
 	"consumables_blessings",

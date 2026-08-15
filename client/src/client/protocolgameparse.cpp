@@ -855,8 +855,9 @@ void ProtocolGame::parsePreset(const InputMessagePtr& msg)
 
 void ProtocolGame::parseRequestPurchaseData(const InputMessagePtr& msg)
 {
-    msg->getU32(); // transactionId
-    msg->getU8(); // productType
+    const uint32_t transactionId = msg->getU32(); // offerId no Canary
+    const uint8_t productType = msg->getU8(); // 1 = name change, 3 = hireling
+    g_lua.callGlobalField("g_game", "onRequestPurchaseData", transactionId, productType);
 }
 
 void ProtocolGame::parseResourceBalance(const InputMessagePtr& msg) const

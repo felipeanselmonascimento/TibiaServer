@@ -1,0 +1,310 @@
+-- Ponte Canary/mehah -> mod game_store do RubinOT.
+--
+-- O mod (decompilado do client deles) escuta eventos que o C++ DELES emitia
+-- (onStoreCategories, onStoreOffers, onStoreHomeOffers...) com tabelas "ricas"
+-- (offer.offers[], disabledReasons[], filter, bundles...). O nosso C++ (mehah)
+-- parseia os MESMOS pacotes do Canary mas emite onParseStore* com outro formato
+-- (storeData.offers[].subOffers[]...). Este arquivo traduz um dialeto no outro
+-- e adapta as chamadas de envio (g_game.requestStoreOffers com openType
+-- numerico etc.) para os binds que existem aqui.
+--
+-- Carregado por ULTIMO no store.otmod: embrulha init()/terminate() do store.lua
+-- para conectar/desconectar os tradutores junto com o resto.
+
+local ReasonBase = 1 -- indices de disable reason do Canary sao 0-based; Lua e 1-based
+local HOME_NO_DISABLED = 65535 -- sentinela do C++ (staticdata.h) para "sem disable reason"
+
+local descriptionCache = {}
+
+-- ===== envio: dialeto RubinOT -> binds nossos =====
+
+local origRequestStoreOffers = g_game.requestStoreOffers
+local origBuyStoreOffer = g_game.buyStoreOffer
+
+-- No engine deles: requestStoreOffers(openType, texto, offerId). No nosso o bind
+-- homonimo e requestStoreOffers(categoryName, subCategory, sortOrder, serviceType)
+-- e cada openType tem um bind proprio.
+function g_game.requestStoreOffers(openType, text, offerId)
+    if type(openType) == "string" then -- assinatura mehah, passthrough
+        return origRequestStoreOffers(openType, text or "", offerId or 0, 0)
+    end
+
+    if openType == OPEN_HOME then
+        g_game.sendRequestStoreHome()
+    elseif openType == OPEN_CATEGORY then
+        origRequestStoreOffers(text or "", "", 0, 0)
+    elseif openType == OPEN_USEFUL_THINGS then
+        g_game.sendRequestUsefulThings(offerId or 0)
+    elseif openType == OPEN_OFFER then
+        g_game.sendRequestStoreOfferById(offerId or 0, 0, 0)
+    elseif openType == OPEN_SEARCH then
+        g_game.sendRequestStoreSearch(text or "", 0, 0)
+    else
+        g_logger.warning(string.format("game_store/compat: requestStoreOffers openType %s sem mapeamento", tostring(openType)))
+    end
+end
+
+-- Deles: buyStoreOffer(id, action, name, sexByte, daily, world) (6 args, varios
+-- opcionais/nil). Nosso bind: buyStoreOffer(offerId, action, name, type, location)
+-- com todos obrigatorios -- normaliza os nil.
+function g_game.buyStoreOffer(offerId, action, name, extraByte, _daily, world)
+    return origBuyStoreOffer(offerId, action or 0, name or "", extraByte or 0, world or "")
+end
+
+-- O Canary nao responde ao C_GetOfferDescription: ele ja EMPURRA a descricao de
+-- cada offer (0xEA) junto do pacote de offers. Cacheia e responde localmente.
+function g_game.requestOfferDescription(offerId)
+    local description = descriptionCache[offerId]
+    if description then
+        onStoreDescription(offerId, description)
+    end
+end
+
+-- rubinot_compat devolve 0 fixo; aqui da para ser honesto via resource balance
+-- (RESOURE_COIN_TRANSFERRABLE = 91, const.h)
+function g_game.getTransferableTibiaCoins()
+    local player = g_game.getLocalPlayer()
+    return player and (player:getResourceBalance(91) or 0) or 0
+end
+
+-- ===== recepcao: onParseStore* (mehah) -> handlers do mod =====
+
+local function toRubinSubOffer(sub)
+    local disabledReasons = {}
+    if sub.disabled then
+        disabledReasons[1] = { reasonId = (sub.reasonIdDisable or 0) + ReasonBase }
+    end
+
+    return {
+        id = sub.id or 0,
+        count = math.max(sub.count or 1, 1),
+        price = sub.price or 0,
+        coinType = sub.coinType or COIN_TYPE_DEFAULT,
+        basePrice = sub.basePrice or 0,
+        saleValidUntilTimestamp = sub.validUntil or 0,
+        disabledReasons = disabledReasons,
+        disabledReason = ""
+    }
+end
+
+local function toRubinOffer(offer)
+    local subs = {}
+
+    for _, sub in ipairs(offer.subOffers or {}) do
+        subs[#subs + 1] = toRubinSubOffer(sub)
+    end
+
+    if #subs == 0 then
+        subs[1] = toRubinSubOffer({})
+    end
+
+    local first = (offer.subOffers or {})[1] or {}
+
+    return {
+        id = first.id or 0,
+        name = offer.name or "",
+        state = first.state or OFFER_STATE_NONE,
+        icon = offer.icon or "",
+        itemId = offer.itemId or 0,
+        offerType = offer.type or 0, -- 1 mount, 2 outfit, 3 item, 4 hireling (iguais nos dois)
+        mountId = offer.mountId or 0,
+        type = offer.outfitId or 0,
+        head = offer.outfitHead or 0,
+        body = offer.outfitBody or 0,
+        legs = offer.outfitLegs or 0,
+        feet = offer.outfitFeet or 0,
+        maleOutfit = offer.maleOutfitId or 0,
+        tryMode = 0, -- try-on: sem opcode no Canary; 0 esconde o botao
+        TimesBought = offer.popularityScore or 0,
+        filter = "",
+        bundles = {},
+        internalType = 0,
+        nextTransferTime = 0,
+        availableWorlds = {},
+        RequiresConfiguration = offer.configurable and 1 or 0,
+        offers = subs
+    }
+end
+
+local function homeToRubinOffer(offer)
+    local disabledReasons = {}
+    local reasonIndex = offer.disabledReasonIndex or HOME_NO_DISABLED
+
+    if reasonIndex ~= HOME_NO_DISABLED then
+        disabledReasons[1] = { reasonId = reasonIndex + ReasonBase }
+    end
+
+    local outfit = offer.outfit or {}
+
+    return {
+        id = offer.id or 0,
+        name = offer.name or "",
+        state = offer.unknownByte2 or OFFER_STATE_NONE, -- o Canary manda o state nessa posicao
+        icon = offer.icon or "",
+        itemId = offer.itemType or 0,
+        offerType = offer.type or 0,
+        mountId = offer.mountClientId or 0,
+        type = offer.sexId or 0,
+        head = outfit.lookHead or 0,
+        body = outfit.lookBody or 0,
+        legs = outfit.lookLegs or 0,
+        feet = outfit.lookFeet or 0,
+        maleOutfit = 0,
+        tryMode = 0,
+        TimesBought = offer.popularityScore or 0,
+        filter = "",
+        bundles = {},
+        internalType = 0,
+        nextTransferTime = 0,
+        availableWorlds = {},
+        RequiresConfiguration = 0,
+        discountPrice = offer.price or 0,
+        coinType = offer.coinType or COIN_TYPE_DEFAULT,
+        offers = {
+            {
+                id = offer.id or 0,
+                count = 1,
+                price = offer.price or 0,
+                coinType = offer.coinType or COIN_TYPE_DEFAULT,
+                basePrice = 0,
+                saleValidUntilTimestamp = 0,
+                disabledReasons = disabledReasons,
+                disabledReason = ""
+            }
+        }
+    }
+end
+
+local function bridgeCategories(categories)
+    local list = {}
+
+    for _, category in ipairs(categories or {}) do
+        list[#list + 1] = {
+            name = category.name or "",
+            parent = category.parent or "",
+            icon = (category.icons and category.icons[1]) or ""
+        }
+    end
+
+    onStoreCategories(list)
+end
+
+local function bridgeProducts(storeData)
+    if not storeData then
+        return
+    end
+
+    local offers = {}
+
+    for _, offer in ipairs(storeData.offers or {}) do
+        offers[#offers + 1] = toRubinOffer(offer)
+    end
+
+    local reasons = storeData.disableReasons or {}
+
+    if storeData.categoryName == "Search" then
+        onStoreSearchOffers(storeData.categoryName, offers, storeData.tooManyResults or false, reasons)
+    else
+        onStoreOffers(storeData.categoryName or "", offers, storeData.redirectId or 0, 0, storeData.menuFilter or {}, "", reasons)
+    end
+end
+
+local function bridgeHome(storeData)
+    if not storeData then
+        return
+    end
+
+    local offers = {}
+
+    for _, offer in ipairs(storeData.offers or {}) do
+        offers[#offers + 1] = homeToRubinOffer(offer)
+    end
+
+    local banners = {}
+
+    for _, banner in ipairs(storeData.banners or {}) do
+        banners[#banners + 1] = { banner.image or "", banner.bannerType or 0, banner.offerId or 0 }
+    end
+
+    if #banners == 0 then
+        -- HomeOffer.configurePanels indexa homePanel sem guarda; com lista vazia
+        -- estoura. Um sentinela com caminho vazio so gera um download que falha
+        -- em silencio.
+        banners[1] = { "", 0, 0 }
+    end
+
+    onStoreHomeOffers("Home", offers, math.max(storeData.bannerDelay or 10, 3), banners, storeData.disableReasons or {}, 0, {})
+end
+
+local function bridgeCoins(coins, transferableCoins)
+    onCoinBalance(coins or 0, transferableCoins or 0, 0)
+end
+
+local function bridgePurchaseStatus(message)
+    onStorePurchase(message or "")
+end
+
+local function bridgeHistory(currentPage, pageCount, entries)
+    local list = {}
+
+    for _, entry in ipairs(entries or {}) do
+        -- tupla do C++: {time, mode, amount, coinType, productName}
+        list[#list + 1] = {
+            description = os.date("%Y-%m-%d, %H:%M:%S", entry[1] or 0),
+            price = entry[3] or 0,
+            name = entry[5] or ""
+        }
+    end
+
+    onStoreTransactionHistory(currentPage or 0, pageCount or 1, list)
+end
+
+local function bridgeError(message, errorType)
+    onStoreError(errorType or 0, message or "")
+end
+
+local function bridgeDescription(offerId, description)
+    descriptionCache[offerId] = description or ""
+
+    -- se a offer ja esta na tela, atualiza direto (o mod ignora ids desconhecidos)
+    onStoreDescription(offerId, description or "")
+end
+
+local function bridgePurchaseData(offerId, purchaseType)
+    onRequestPurchaseData(offerId, purchaseType)
+end
+
+local bridgeEvents = {
+    onParseStoreGetCategories = bridgeCategories,
+    onParseStoreCreateProducts = bridgeProducts,
+    onParseStoreCreateHome = bridgeHome,
+    onParseStoreGetCoin = bridgeCoins,
+    onParseStoreGetPurchaseStatus = bridgePurchaseStatus,
+    onParseStoreGetHistory = bridgeHistory,
+    onParseStoreError = bridgeError,
+    onParseStoreOfferDescriptions = bridgeDescription,
+    onRequestPurchaseData = bridgePurchaseData
+}
+
+-- ===== acoplamento no ciclo de vida do modulo =====
+
+local baseInit = init
+local baseTerminate = terminate
+
+function init()
+    baseInit()
+    connect(g_game, bridgeEvents)
+
+    -- Character Bazaar depende de opcodes proprios do RubinOT que nao existem
+    -- no Canary; esconde o botao ate portarmos o sistema.
+    local auctionButton = StoreWindow and StoreWindow.coinsPanel and StoreWindow.coinsPanel:getChildById("auctionCharacter")
+    if auctionButton then
+        auctionButton:setVisible(false)
+    end
+end
+
+function terminate()
+    disconnect(g_game, bridgeEvents)
+    descriptionCache = {}
+    baseTerminate()
+end
