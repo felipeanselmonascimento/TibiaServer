@@ -328,6 +328,21 @@ bool ThingTypeManager::loadStaticData(const std::string& file)
         // in separate data banks
         loadCreatureBank(m_monsterRaces, raceBank, false);
         loadCreatureBank(m_monsterRaces, bossBank, true);
+
+        // achievements: nome/descricao/grau de TODOS (o pacote da Cyclopedia so'
+        // traz os desbloqueados, e mesmo assim so' nomeia os secretos)
+        m_achievements.clear();
+        const auto& achievementBank = staticDataLib.achievements();
+        m_achievements.reserve(achievementBank.size());
+        for (const auto& entry : achievementBank) {
+            StaticAchievement achievement;
+            achievement.id = static_cast<uint16_t>(entry.id());
+            achievement.name = entry.name();
+            achievement.description = entry.description();
+            achievement.grade = static_cast<uint8_t>(entry.grade());
+            m_achievements.emplace_back(std::move(achievement));
+        }
+
         return true;
     } catch (const std::exception& e) {
         g_logger.error("Failed to load '{}' (StaticData): {}", file, e.what());

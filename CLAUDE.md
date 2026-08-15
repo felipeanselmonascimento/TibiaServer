@@ -154,6 +154,10 @@ correção de C++ do server existe só aqui, e a lista já não é curta:
   `map_donate.lua` chama o bind sob guarda (`if not Game.setAreaRespawnBoost`), então antes
   do rebuild a área fica "boosted" no estado/UI mas os spawns não aceleram; depois do
   rebuild o efeito liga sozinho (o startup event re-aplica os boosts válidos do banco)
+- **`getAttackSkill` devolvia negativo como uint16 (2026-08-15):** `weaponAttack *
+  skillFactor - weaponAttack` fica negativo com skill baixa e o retorno e' `uint16_t`
+  — a aba Character da Cyclopedia mostrava "65526 from Axe Fighting" (`player.cpp`
+  ~544). Clampado em 0; sem o rebuild da imagem o numero doido continua no local
 - **`return` faltante no `playerCyclopediaHouseBid` (2026-08-15):** quando o
   `canBidHouse` barrava o jogador (Rookgaard, já segurando outro leilão...), o aviso era
   enviado mas o lance seguia sendo processado mesmo assim (`game.cpp` ~12825). Achado no

@@ -1892,6 +1892,51 @@ int push_luavalue(const CyclopediaCharacterMiscStats& data)
     return 1;
 }
 
+int push_luavalue(const CyclopediaCharacterAchievement& achievement) {
+    g_lua.createTable(0, 6);
+    g_lua.pushInteger(achievement.id);
+    g_lua.setField("id");
+    g_lua.pushInteger(achievement.timestamp);
+    g_lua.setField("timestamp");
+    g_lua.pushBoolean(achievement.secret);
+    g_lua.setField("secret");
+    g_lua.pushString(achievement.name);
+    g_lua.setField("name");
+    g_lua.pushString(achievement.description);
+    g_lua.setField("description");
+    g_lua.pushInteger(achievement.grade);
+    g_lua.setField("grade");
+    return 1;
+}
+
+int push_luavalue(const CyclopediaCharacterTitle& title) {
+    g_lua.createTable(0, 5);
+    g_lua.pushInteger(title.id);
+    g_lua.setField("id");
+    g_lua.pushString(title.name);
+    g_lua.setField("name");
+    g_lua.pushString(title.description);
+    g_lua.setField("description");
+    g_lua.pushBoolean(title.permanent);
+    g_lua.setField("permanent");
+    g_lua.pushBoolean(title.unlocked);
+    g_lua.setField("unlocked");
+    return 1;
+}
+
+int push_luavalue(const StaticAchievement& achievement) {
+    g_lua.createTable(0, 4);
+    g_lua.pushInteger(achievement.id);
+    g_lua.setField("id");
+    g_lua.pushString(achievement.name);
+    g_lua.setField("name");
+    g_lua.pushString(achievement.description);
+    g_lua.setField("description");
+    g_lua.pushInteger(achievement.grade);
+    g_lua.setField("grade");
+    return 1;
+}
+
 int push_luavalue(const ForgeHistory& item) {
     g_lua.createTable(0, 4);
     g_lua.pushInteger(item.createdAt);

@@ -148,8 +148,8 @@ protected:
     static void processCyclopediaCharacterItemSummary(const CyclopediaCharacterItemSummary& data);
     static void processCyclopediaCharacterAppearances(const OutfitColorStruct& currentOutfit, const std::vector<CharacterInfoOutfits>& outfits,
                                                     const std::vector<CharacterInfoMounts>& mounts, const std::vector<CharacterInfoFamiliar>& familiars);
-    static void processCyclopediaCharacterRecentDeaths(const CyclopediaCharacterRecentDeaths& data);
-    static void processCyclopediaCharacterRecentPvpKills(const CyclopediaCharacterRecentPvPKills& data);
+    static void processCyclopediaCharacterRecentDeaths(const CyclopediaCharacterRecentDeaths& data, uint16_t page, uint16_t pages);
+    static void processCyclopediaCharacterRecentPvpKills(const CyclopediaCharacterRecentPvPKills& data, uint16_t page, uint16_t pages);
     static void processParseBestiaryRaces(const std::vector<CyclopediaBestiaryRace>& bestiaryData);
     static void processParseBestiaryOverview(std::string_view raceName, const std::vector<BestiaryOverviewMonsters>& data, uint16_t animusMasteryPoints);
     static void processUpdateBestiaryMonsterData(const BestiaryMonsterData& data);

@@ -93,6 +93,9 @@ void Client::registerLuaFunctions()
     // que a Cyclopedia (bestiary/charms) do RubinOT indexa por raceId. Sem ele so' da' para
     // consultar raca por raca (getRaceData) e nao ha' como enumerar.
     g_lua.bindSingletonFunction("g_things", "getAllRaces", &ThingTypeManager::getAllRaces, &g_things);
+    // Catalogo de achievements do staticdata.dat -- a aba Character da Cyclopedia usa
+    // para montar as listas "All"/"Locked" (o servidor so' manda os desbloqueados).
+    g_lua.bindSingletonFunction("g_things", "getAchievements", &ThingTypeManager::getAchievements, &g_things);
     g_lua.bindSingletonFunction("g_things", "getRacesByName", &ThingTypeManager::getRacesByName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getMonsterRaceByName", &ThingTypeManager::getMonsterByName, &g_things);
     g_lua.bindSingletonFunction("g_things", "getItemByName", &ThingTypeManager::getItemByName, &g_things);
@@ -1065,6 +1068,7 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<LocalPlayer>("getStamina", &LocalPlayer::getStamina);
     g_lua.bindClassMemberFunction<LocalPlayer>("getOfflineTrainingTime", &LocalPlayer::getOfflineTrainingTime);
     g_lua.bindClassMemberFunction<LocalPlayer>("getStoreExpBoostTime", &LocalPlayer::getStoreExpBoostTime);
+    g_lua.bindClassMemberFunction<LocalPlayer>("canBuyExpBoost", &LocalPlayer::canBuyExpBoost);
     g_lua.bindClassMemberFunction<LocalPlayer>("getBaseExpRate", &LocalPlayer::getBaseExpRate);
     g_lua.bindClassMemberFunction<LocalPlayer>("getLowLevelRate", &LocalPlayer::getLowLevelRate);
     g_lua.bindClassMemberFunction<LocalPlayer>("getExpBoostRate", &LocalPlayer::getExpBoostRate);

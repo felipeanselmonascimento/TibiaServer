@@ -23,6 +23,30 @@ function UICreature.getOutfit(arg_2_0)
 	return var_2_0 and var_2_0:getOutfit() or {}
 end
 
+-- Aba Appearances da Cyclopedia (e o r_exchange/offset): la' se troca so o looktype
+-- do preview, mantendo as cores ja postas. Montaria e familiar entram como `type`
+-- mesmo -- o widget desenha a criatura crua, sem personagem por baixo.
+function UICreature.setOutfitId(arg_9_0, arg_9_1, arg_9_2)
+	local var_9_0 = arg_9_0:getOutfit() or {}
+
+	var_9_0.type = arg_9_1 or 0
+	var_9_0.addons = arg_9_2 or 0
+	var_9_0.mount = 0
+
+	arg_9_0:setOutfit(var_9_0)
+end
+
+function UICreature.setOutfitColors(arg_10_0, arg_10_1, arg_10_2, arg_10_3, arg_10_4)
+	local var_10_0 = arg_10_0:getOutfit() or {}
+
+	var_10_0.head = arg_10_1 or 0
+	var_10_0.body = arg_10_2 or 0
+	var_10_0.legs = arg_10_3 or 0
+	var_10_0.feet = arg_10_4 or 0
+
+	arg_10_0:setOutfit(var_10_0)
+end
+
 function UICreature.setForceCenter(arg_3_0, arg_3_1)
 	arg_3_0:setCenter(arg_3_1)
 end

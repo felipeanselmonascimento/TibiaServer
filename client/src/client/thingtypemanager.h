@@ -70,6 +70,11 @@ public:
 
     const RaceType& getRaceData(uint32_t raceId);
     const RaceList& getAllRaces() const { return m_monsterRaces; }
+
+    // catalogo de achievements do staticdata.dat -- a aba Character da Cyclopedia
+    // precisa dele para listar os que o jogador ainda NAO desbloqueou (o servidor
+    // so' manda os desbloqueados)
+    const std::vector<StaticAchievement>& getAchievements() const { return m_achievements; }
     RaceList getRacesByName(const std::string& searchString);
     // Nome exato (sem diferenciar maiuscula), como o huntfinder pede — o getRacesByName e busca
     // por trecho e devolveria "Dragon Lord" procurando "Dragon".
@@ -100,6 +105,7 @@ private:
 
     ThingTypeList m_thingTypes[ThingLastCategory];
     RaceList m_monsterRaces;
+    std::vector<StaticAchievement> m_achievements;
 
     ThingTypePtr m_nullThingType;
 

@@ -703,6 +703,38 @@ struct CyclopediaCharacterRecentDeaths
     std::vector<RecentDeathEntry> entries;
 };
 
+// aba Character da Cyclopedia: o 0xDA tipo 5 (achievements) e o tipo 11 (titles)
+// eram descartados no parse -- a UI portada do RubinOT precisa dos dois.
+struct CyclopediaCharacterAchievement
+{
+    uint16_t id{ 0 };
+    uint32_t timestamp{ 0 };
+    bool secret{ false };
+    // so' vem no pacote quando `secret` -- o resto sai do staticdata.dat
+    std::string name;
+    std::string description;
+    uint8_t grade{ 0 };
+};
+
+struct CyclopediaCharacterTitle
+{
+    uint8_t id{ 0 };
+    std::string name;
+    std::string description;
+    bool permanent{ false };
+    bool unlocked{ false };
+};
+
+// catalogo de achievements do staticdata.dat (nomes/descricoes dos que o
+// jogador ainda NAO desbloqueou -- o servidor so' manda os desbloqueados)
+struct StaticAchievement
+{
+    uint16_t id{ 0 };
+    std::string name;
+    std::string description;
+    uint8_t grade{ 0 };
+};
+
 struct OutfitColorStruct
 {
     uint8_t lookHead;

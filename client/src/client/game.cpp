@@ -543,14 +543,14 @@ void Game::processCyclopediaCharacterAppearances(const OutfitColorStruct& curren
     g_lua.callGlobalField("g_game", "onParseCyclopediaCharacterAppearances", currentOutfit, outfits, mounts, familiars);
 }
 
-void Game::processCyclopediaCharacterRecentDeaths(const CyclopediaCharacterRecentDeaths& data)
+void Game::processCyclopediaCharacterRecentDeaths(const CyclopediaCharacterRecentDeaths& data, const uint16_t page, const uint16_t pages)
 {
-    g_lua.callGlobalField("g_game", "onCyclopediaCharacterRecentDeaths", data);
+    g_lua.callGlobalField("g_game", "onCyclopediaCharacterRecentDeaths", data, page, pages);
 }
 
-void Game::processCyclopediaCharacterRecentPvpKills(const CyclopediaCharacterRecentPvPKills& data)
+void Game::processCyclopediaCharacterRecentPvpKills(const CyclopediaCharacterRecentPvPKills& data, const uint16_t page, const uint16_t pages)
 {
-    g_lua.callGlobalField("g_game", "onCyclopediaCharacterRecentKills", data);
+    g_lua.callGlobalField("g_game", "onCyclopediaCharacterRecentKills", data, page, pages);
 }
 
 void Game::processBosstiaryInfo(const std::vector<BosstiaryData>& boss)

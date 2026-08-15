@@ -95,6 +95,8 @@ public:
     uint16_t getRegenerationTime() { return m_regenerationTime; }
     uint16_t getOfflineTrainingTime() { return m_offlineTrainingTime; }
     uint16_t getStoreExpBoostTime() { return m_storeExpBoostTime; }
+    // a aba Character da Cyclopedia usa para mostrar (ou nao) o botao de loja do XP boost
+    bool canBuyExpBoost() { return m_canBuyXpBoost; }
 
     // Rates de XP no formato que os modulos portados do RubinOT esperam
     // (onUpdateGainRate/onExpBoostChange usam estes getters)

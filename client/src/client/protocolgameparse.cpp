@@ -5577,15 +5577,17 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
     switch (type) {
         case Otc::CYCLOPEDIA_CHARACTERINFO_BASEINFORMATION:
         {
-            msg->getString(); // player name
-            msg->getString(); // player vocation name
-            msg->getU16(); // player level
-            getOutfit(msg, false);
+            const auto& playerName = msg->getString();
+            const auto& vocationName = msg->getString();
+            const uint16_t level = msg->getU16();
+            const auto& outfit = getOutfit(msg, false);
             msg->getU8(); // ???
             if (g_game.getFeature(Otc::GameTournamentPackets)) {
                 msg->getU8(); // ???
             }
-            msg->getString(); // current title name
+            const auto& titleName = msg->getString();
+
+            g_lua.callGlobalField("g_game", "onParseCyclopediaCharacterBaseInformation", playerName, vocationName, level, outfit, titleName);
             break;
         }
         case Otc::CYCLOPEDIA_CHARACTERINFO_GENERALSTATS:
@@ -5726,8 +5728,8 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
         case Otc::CYCLOPEDIA_CHARACTERINFO_RECENTDEATHS:
         {
             CyclopediaCharacterRecentDeaths data;
-            msg->getU16();
-            msg->getU16();
+            const uint16_t page = msg->getU16();
+            const uint16_t pages = msg->getU16();
 
             const uint16_t entriesCount = msg->getU16();
             for (auto i = 0; i < entriesCount; ++i) {
@@ -5737,14 +5739,14 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
                 data.entries.emplace_back(entry);
             }
 
-            g_game.processCyclopediaCharacterRecentDeaths(data);
+            g_game.processCyclopediaCharacterRecentDeaths(data, page, pages);
             break;
         }
         case Otc::CYCLOPEDIA_CHARACTERINFO_RECENTPVPKILLS:
         {
             CyclopediaCharacterRecentPvPKills data;
-            msg->getU16();
-            msg->getU16();
+            const uint16_t page = msg->getU16();
+            const uint16_t pages = msg->getU16();
 
             const uint16_t entriesCount = msg->getU16();
             for (auto i = 0; i < entriesCount; ++i) {
@@ -5755,11 +5757,40 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
                 data.entries.emplace_back(entry);
             }
 
-            g_game.processCyclopediaCharacterRecentPvpKills(data);
+            g_game.processCyclopediaCharacterRecentPvpKills(data, page, pages);
             break;
         }
         case Otc::CYCLOPEDIA_CHARACTERINFO_ACHIEVEMENTS:
         {
+            // ATENCAO: este ramo nao lia byte NENHUM. Como varios pacotes podem vir
+            // na mesma mensagem, o resto dela era lido como opcode e virava lixo --
+            // por isso a aba Achievements nao so' ficava vazia como podia derrubar
+            // a conexao.
+            const uint16_t points = msg->getU16();
+            const uint16_t secretsUnlocked = msg->getU16();
+
+            const uint16_t achievementsCount = msg->getU16();
+            std::vector<CyclopediaCharacterAchievement> achievements;
+            achievements.reserve(achievementsCount);
+
+            for (auto i = 0; std::cmp_less(i, achievementsCount); ++i) {
+                CyclopediaCharacterAchievement achievement;
+                achievement.id = msg->getU16();
+                achievement.timestamp = msg->getU32();
+                achievement.secret = msg->getU8() != 0;
+
+                // o servidor so' manda nome/descricao/grau dos secretos; o resto
+                // o cliente resolve pelo catalogo do staticdata.dat
+                if (achievement.secret) {
+                    achievement.name = msg->getString();
+                    achievement.description = msg->getString();
+                    achievement.grade = msg->getU8();
+                }
+
+                achievements.emplace_back(std::move(achievement));
+            }
+
+            g_lua.callGlobalField("g_game", "onParseCyclopediaCharacterAchievements", points, secretsUnlocked, achievements);
             break;
         }
         case Otc::CYCLOPEDIA_CHARACTERINFO_ITEMSUMMARY:
@@ -5997,14 +6028,25 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
         }
         case Otc::CYCLOPEDIA_CHARACTERINFO_TITLES:
         {
-            msg->getU8(); // current title
+            const uint8_t currentTitle = msg->getU8();
             const uint8_t titlesSize = msg->getU8();
-            for (auto i = 0; i < titlesSize; ++i) {
-                msg->getString(); // title name
-                msg->getString(); // title description
-                msg->getU8(); // bool title permanent
-                msg->getU8(); // bool title unlocked
+
+            std::vector<CyclopediaCharacterTitle> titles;
+            titles.reserve(titlesSize);
+
+            for (auto i = 0; std::cmp_less(i, titlesSize); ++i) {
+                CyclopediaCharacterTitle title;
+                // o id vinha sendo ignorado aqui, e sem ele a leitura saia do lugar
+                // em cima do primeiro titulo (o Canary manda id antes do nome)
+                title.id = msg->getU8();
+                title.name = msg->getString();
+                title.description = msg->getString();
+                title.permanent = msg->getU8() != 0;
+                title.unlocked = msg->getU8() != 0;
+                titles.emplace_back(std::move(title));
             }
+
+            g_lua.callGlobalField("g_game", "onParseCyclopediaCharacterTitles", currentTitle, titles);
             break;
         }
         case Otc::CYCLOPEDIA_CHARACTERINFO_WHEEL:
@@ -6184,14 +6226,17 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
             data.defenseSkillType = msg->getU8();
             data.shieldingSkill = msg->getU16();
             data.defenseWheel = msg->getU16();
-            msg->getU16(); // unused
 
+            // ATENCAO: aqui havia um `msg->getU16()` e um sexto double (mitigation
+            // combat tactics) que o Canary 3.6.1 NAO manda -- 10 bytes a mais de
+            // leitura jogavam a mitigacao e a lista de resistencias fora de lugar.
+            // Ordem do sendCyclopediaCharacterDefenceStats: total, base, equipamento,
+            // shielding, roda.
             data.mitigation = msg->getDouble();
             data.mitigationBase = msg->getDouble();
             data.mitigationEquipment = msg->getDouble();
             data.mitigationShield = msg->getDouble();
             data.mitigationWheel = msg->getDouble();
-            data.mitigationCombatTactics = msg->getDouble();
             const uint8_t combatsCount = msg->getU8();
             for (int i = 0; i < combatsCount; ++i) {
                 uint8_t elementType = msg->getU8();

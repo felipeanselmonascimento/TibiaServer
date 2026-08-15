@@ -186,6 +186,9 @@ dofile('/rubinot_compat_post')
 -- ponte da Cyclopedia (bestiary/charms): renomeia envio e eventos para a API deles.
 -- depois do corelib de proposito -- os adaptadores usam signalcall
 dofile('/rubinot_compat_cyclopedia')
+-- aba Character da mesma janela (base info, inspecao, mortes, achievements,
+-- item summary, appearances, titulos e offence/defence/misc)
+dofile('/rubinot_compat_cyclopedia_character')
 g_modules.autoLoadModules(99)
 g_modules.ensureModuleLoaded('gamelib')
 -- o const.lua do RubinOT numera as features pelo enum do engine DELES; este
