@@ -6,9 +6,11 @@ Formato de saida: o mesmo dos chunks CIP que o satellitemap.cpp ja le —
   - imagem 512x512, BMP 32bpp com alfa (0 = sem tile), bottom-up
   - 32 bytes de cabecalho (ignorado pelo loader) + stream LZMA-alone
   - posX/posY em blocos de 32 tiles; chunk cobre 512*(lod/32) tiles
-LODs gerados: 4 (8 px/tile), 8 (4 px/tile) e 16 (2 px/tile) — os dois ultimos
-por mosaico/downscale do anterior. Grades alinhadas a 256 tiles para os tres
-LODs casarem. Render tile a tile vem do tools/otbm_render.py (Assets/le_regiao).
+LODs SALVOS: 8 (4 px/tile), 16 (2 px/tile) e 32 (1 px/tile) — derivados por
+mosaico/downscale do render base de 8 px/tile, que nao e mais gravado: zoom >= 3
+e coberto pelo hdmap.bin (make_hd_tiles.py + UIMinimap::drawHD, sprites em
+resolucao nativa), entao o LOD-4 (550 MB) ficou redundante. Grades alinhadas a
+256 tiles. Render tile a tile vem do tools/otbm_render.py (Assets/le_regiao).
 
 Uso (teste Thais+Rookgaard, andar 7):
   python tools/minimap/make_hd_chunks.py --floors 7 --bbox 31744,31744,32767,32511
@@ -173,7 +175,10 @@ def main():
                 if img is None:
                     continue
                 lod4[(ox // BASE_TILES, oy // BASE_TILES)] = img
-                salvar_chunk(img, 4, ox, oy, z, args.out)
+                # o LOD-4 nao e mais SALVO (550 MB): com o hdmap.bin
+                # (make_hd_tiles.py) o drawHD cobre zoom >= 3 com sprites em
+                # resolucao nativa — o render base segue existindo so como
+                # fonte do mosaico dos LODs 8/16/32 (zoom baixo)
                 n += 1
                 if n % 10 == 0:
                     print("  LOD-4: %d chunks..." % n)
