@@ -113,11 +113,13 @@ function startLogoAnimation()
 	end, 3500)
 end
 
+-- links dos botoes sociais da barra inferior; vazio = clique nao faz nada
+-- (os do RubinOT foram removidos; preencher quando o Elysera tiver os canais)
 local var_0_25 = {
-	discord = "https://discord.gg/rubini",
-	wiki = "https://wiki.rubinot.com",
-	youtube = "https://www.youtube.com/@rubinot",
-	instagram = "https://www.instagram.com/rubinot.global"
+	discord = "",
+	wiki = "",
+	youtube = "",
+	instagram = ""
 }
 
 function applyMuteState(arg_8_0)
@@ -237,16 +239,24 @@ function initBottomBar()
 		g_app.exit()
 	end)
 	var_10_1("discordBtn", function()
-		g_platform.openUrl(var_0_25.discord)
+		if var_0_25.discord ~= "" then
+			g_platform.openUrl(var_0_25.discord)
+		end
 	end)
 	var_10_1("youtubeBtn", function()
-		g_platform.openUrl(var_0_25.youtube)
+		if var_0_25.youtube ~= "" then
+			g_platform.openUrl(var_0_25.youtube)
+		end
 	end)
 	var_10_1("instagramBtn", function()
-		g_platform.openUrl(var_0_25.instagram)
+		if var_0_25.instagram ~= "" then
+			g_platform.openUrl(var_0_25.instagram)
+		end
 	end)
 	var_10_1("wikiBtn", function()
-		g_platform.openUrl(var_0_25.wiki)
+		if var_0_25.wiki ~= "" then
+			g_platform.openUrl(var_0_25.wiki)
+		end
 	end)
 
 	var_0_17 = var_10_0:getChildById("serverBtn")
