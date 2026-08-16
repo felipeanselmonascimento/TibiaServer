@@ -326,6 +326,11 @@ Panel
     margin-top: -2
     horizontal-scrollbar: actionScroll
     layout: horizontalBox
+    // recalcula quantos slots cabem sempre que a largura muda (resize, painel
+    // lateral, layout que assenta depois dos 300ms do online()) — sem isto a
+    // barra fica truncada quando a geometria muda apos o login; a barra
+    // lateral (sideactionbar.otui) ja fazia o mesmo
+    @onGeometryChange: modules.game_actionbar.updateVisibleWidgets()
 
   HorizontalScrollBar
     id: actionScroll
