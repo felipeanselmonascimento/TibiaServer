@@ -52,10 +52,31 @@ local DIFF_CONFIG = {
 
 -- pools de criaturas por dificuldade (nomes do datapack otservbr-global)
 local POOLS = {
-	beginner = { "Troll", "Rotworm", "Minotaur", "Orc", "Ghoul", "Skeleton", "Amazon", "Dwarf", "Poison Spider", "Cyclops", "Orc Warrior", "Minotaur Archer" },
-	adept = { "Cyclops", "Dragon", "Vampire", "Mummy", "Stone Golem", "Scarab", "Fire Devil", "Minotaur Mage", "Orc Berserker", "Dwarf Guard", "Elf Arcanist", "Tarantula" },
-	expert = { "Dragon Lord", "Giant Spider", "Hydra", "Behemoth", "Hero", "Warlock", "Serpent Spawn", "Ancient Scarab", "Bonebeast", "Wyrm", "Frost Dragon", "Destroyer" },
-	master = { "Demon", "Grim Reaper", "Hellhound", "Juggernaut", "Dark Torturer", "Plaguesmith", "Undead Dragon", "Fury", "Medusa", "Sea Serpent", "Hellfire Fighter", "Diabolic Imp" },
+	beginner = {
+		"Troll", "Frost Troll", "Island Troll", "Troll Champion", "Rotworm", "Carrion Worm",
+		"Minotaur", "Minotaur Archer", "Minotaur Guard", "Orc", "Orc Warrior", "Orc Spearman",
+		"Ghoul", "Skeleton", "Skeleton Warrior", "Amazon", "Valkyrie", "Dwarf", "Dwarf Soldier",
+		"Poison Spider", "Spider", "Cyclops", "Smuggler", "Bandit", "Wild Warrior", "Salamander",
+		"Larva", "Scorpion", "War Wolf", "Bear",
+	},
+	adept = {
+		"Cyclops Drone", "Cyclops Smith", "Dragon", "Dragon Hatchling", "Vampire", "Mummy",
+		"Stone Golem", "Scarab", "Fire Devil", "Minotaur Mage", "Orc Berserker", "Orc Leader",
+		"Dwarf Guard", "Elf Arcanist", "Tarantula", "Fire Elemental", "Bonelord", "Ghost",
+		"Monk", "Stalker", "Witch", "Wyvern", "Terramite", "Gargoyle",
+	},
+	expert = {
+		"Dragon Lord", "Giant Spider", "Hydra", "Behemoth", "Hero", "Warlock", "Serpent Spawn",
+		"Ancient Scarab", "Bonebeast", "Wyrm", "Frost Dragon", "Destroyer", "Vampire Bride",
+		"Banshee", "Crystal Spider", "Werewolf", "Nightmare", "Blood Crab", "Quara Predator",
+		"Lich", "Necromancer", "Defiler",
+	},
+	master = {
+		"Demon", "Grim Reaper", "Hellhound", "Juggernaut", "Dark Torturer", "Plaguesmith",
+		"Undead Dragon", "Fury", "Medusa", "Sea Serpent", "Hellfire Fighter", "Diabolic Imp",
+		"Ghastly Dragon", "Draken Spellweaver", "Lizard High Guard", "Serpent Spawn",
+		"Hand of Cursed Fate", "Betrayed Wraith", "Blightwalker", "Grimeleech", "Vexclaw",
+	},
 }
 
 -- silver/gold: chance (%) e multiplicadores de recompensa
@@ -267,7 +288,8 @@ local function getPrefs(player)
 	return prefs
 end
 
-local function rollBountyOffer(player, difficulty)
+-- exclude: criaturas ja sorteadas na mesma mesa (as 3 ofertas nao repetem)
+local function rollBountyOffer(player, difficulty, exclude)
 	local pool = POOLS[difficulty]
 	local cfg = DIFF_CONFIG[difficulty]
 	local prefs = getPrefs(player)
@@ -282,10 +304,10 @@ local function rollBountyOffer(player, difficulty)
 		end
 	end
 
-	-- monta a lista ponderada (preferred x5, unwanted fora)
+	-- monta a lista ponderada (preferred x5, unwanted e repetidos fora)
 	local weighted = {}
 	for _, name in ipairs(pool) do
-		if not unwanted[name:lower()] then
+		if not unwanted[name:lower()] and not (exclude and exclude[name:lower()]) then
 			local weight = preferred[name:lower()] and PREFERRED_WEIGHT or 1
 			for _ = 1, weight do
 				weighted[#weighted + 1] = name
@@ -293,7 +315,7 @@ local function rollBountyOffer(player, difficulty)
 		end
 	end
 	if #weighted == 0 then
-		weighted = pool -- tudo unwanted: ignora a lista
+		weighted = pool -- tudo excluido: ignora as listas
 	end
 
 	local name = weighted[math.random(#weighted)]
@@ -327,8 +349,10 @@ local function rollBountyOffers(player)
 	local kv = kvScope(player)
 	local difficulty = playerDifficulty(player, kv:get("bounty-difficulty") or "beginner")
 	local offers = {}
+	local seen = {}
 	for i = 1, 3 do
-		offers[i] = rollBountyOffer(player, difficulty)
+		offers[i] = rollBountyOffer(player, difficulty, seen)
+		seen[offers[i].name:lower()] = true
 	end
 	local bounty = { offers = offers, active = 0, rolledFor = difficulty }
 	kv:set("bounty", bounty)
@@ -384,16 +408,37 @@ local function weeklySlots(player, taskType)
 end
 
 -- weekly tasks sao todas ativas desde o roll (igual oficial): matar/entregar
--- ja conta, e o XP entra sozinho quando a task completa
-local function rollWeeklyKillTask(player, difficulty, forceAny)
+-- ja conta, e o XP entra sozinho quando a task completa.
+-- exclude: nomes ja usados na grade (nao repete criatura na mesma semana)
+local function rollWeeklyKillTask(player, difficulty, forceAny, exclude)
 	local cfg = DIFF_CONFIG[difficulty]
 	local isAny = forceAny or math.random(100) <= 20 -- ~20% das tasks sao "Any Creature"
-	if isAny then
+	if isAny and not (exclude and exclude.any) then
 		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = cfg.weeklyXp, htp = cfg.weeklyHtp }
 	end
-	local pool = POOLS[difficulty]
+	local pool = {}
+	for _, entry in ipairs(POOLS[difficulty]) do
+		if not (exclude and exclude[entry:lower()]) then
+			pool[#pool + 1] = entry
+		end
+	end
+	if #pool == 0 then
+		pool = POOLS[difficulty]
+	end
 	local name = pool[math.random(#pool)]
 	return { name = name, look = monsterLook(name), need = cfg.weeklyKills, done = 0, tier = difficulty, claimed = false, xp = cfg.weeklyXp, htp = cfg.weeklyHtp }
+end
+
+local function weeklySeen(weekly)
+	local seen = {}
+	for _, task in ipairs(weekly.kills or {}) do
+		if task.name == "any" then
+			seen.any = true
+		else
+			seen[task.name:lower()] = true
+		end
+	end
+	return seen
 end
 
 local function rollWeeklyDeliveryTask()
@@ -442,8 +487,14 @@ local function rollWeek(player)
 	local kv = kvScope(player)
 	local choice = playerDifficulty(player, kv:get("weekly-choice") or "beginner")
 	local kills, deliveries = {}, {}
+	local seen = {}
 	for i = 1, weeklySlots(player, "kill") do
-		kills[i] = rollWeeklyKillTask(player, choice)
+		kills[i] = rollWeeklyKillTask(player, choice, false, seen)
+		if kills[i].name == "any" then
+			seen.any = true
+		else
+			seen[kills[i].name:lower()] = true
+		end
 	end
 	for i = 1, weeklySlots(player, "delivery") do
 		deliveries[i] = rollWeeklyDeliveryTask()
@@ -846,11 +897,22 @@ local function actionWeeklyChoice(player, difficulty)
 	local kv = kvScope(player)
 	kv:set("weekly-choice", difficulty)
 	kv:set("weekly-choice-pending", false)
-	-- re-rola as kill tasks sem progresso nessa dificuldade
+	-- re-rola as kill tasks sem progresso nessa dificuldade (sem repetir)
 	local weekly = getWeekly(player)
 	for i, task in ipairs(weekly.kills) do
 		if not task.claimed and (task.done or 0) == 0 then
-			weekly.kills[i] = rollWeeklyKillTask(player, difficulty)
+			weekly.kills[i] = { name = "__placeholder" }
+		end
+	end
+	local seen = weeklySeen(weekly)
+	for i, task in ipairs(weekly.kills) do
+		if task.name == "__placeholder" then
+			weekly.kills[i] = rollWeeklyKillTask(player, difficulty, false, seen)
+			if weekly.kills[i].name == "any" then
+				seen.any = true
+			else
+				seen[weekly.kills[i].name:lower()] = true
+			end
 		end
 	end
 	saveWeekly(player, weekly)
@@ -902,9 +964,15 @@ local function actionWeeklyUnlock(player, taskType)
 	local weekly = getWeekly(player)
 	local list = taskType == "kill" and weekly.kills or weekly.deliveries
 	local choice = playerDifficulty(player, kv:get("weekly-choice") or "beginner")
+	local seen = weeklySeen(weekly)
 	for i = #list + 1, WEEKLY_EXP_SLOTS do
 		if taskType == "kill" then
-			list[i] = rollWeeklyKillTask(player, choice)
+			list[i] = rollWeeklyKillTask(player, choice, false, seen)
+			if list[i].name == "any" then
+				seen.any = true
+			else
+				seen[list[i].name:lower()] = true
+			end
 		else
 			list[i] = rollWeeklyDeliveryTask()
 		end
