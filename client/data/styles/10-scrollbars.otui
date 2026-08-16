@@ -96,34 +96,29 @@ HorizontalScrollBar < UIScrollBar
 
   ScrollBarValueLabel
 
+// os estilos Gradient* vieram do OTML do binario do RubinOT, mas
+// background-gradient/stroke-in/border-radius sao do ENGINE deles — o nosso
+// ignora essas propriedades em silencio e a barra ficava invisivel (popup de
+// volume do login, lista de personagens, contas salvas). Cores chapadas com
+// border, que o nosso UIWidget desenha de verdade.
 GradientSlider < UIButton
   id: sliderButton
   anchors.centerIn: parent
   size: 12 12
   minimum: 12
-  border-radius: 6
-  background-gradient-start: #9e958f
-  background-gradient-end: #847a74
-  background-gradient-angle: 270
-  stroke-in: 1
-  stroke-in-color: #ffffff18
+  background-color: #9e958f
+  border: 1 #ffffff2c
   $hover:
-    background-gradient-start: #b0a89e
-    background-gradient-end: #9e958f
+    background-color: #b0a89e
   $pressed:
-    background-gradient-start: #6b635e
-    background-gradient-end: #544e4a
+    background-color: #6b635e
 
 GradientVerticalScrollBar < UIScrollBar
   orientation: vertical
   width: 12
   height: 39
-  background-gradient-start: #000000
-  background-gradient-end: #000000
-  background-gradient-angle: 180
-  stroke-in: 1
-  stroke-in-color: #ffffff08
-  border-radius: 6
+  background-color: #00000099
+  border: 1 #ffffff14
   pixels-scroll: true
 
   UIButton
@@ -148,12 +143,8 @@ GradientHorizontalScrollBar < UIScrollBar
   orientation: horizontal
   height: 12
   width: 39
-  background-gradient-start: #000000
-  background-gradient-end: #000000
-  background-gradient-angle: 270
-  stroke-in: 1
-  stroke-in-color: #ffffff08
-  border-radius: 6
+  background-color: #00000099
+  border: 1 #ffffff14
   pixels-scroll: true
 
   UIButton
