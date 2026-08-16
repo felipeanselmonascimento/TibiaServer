@@ -7,6 +7,109 @@ local var_0_2 = {
 	moveManualSort = false
 }
 
+-- ===== Colourise Loot Value (Options > Interface) =====
+--
+-- Molduras coloridas por valor do item, como no oficial/RubinOT. O valor sai,
+-- nesta ordem, do preco custom do jogador (aba Items da Cyclopedia, que o
+-- loadJson mescla com a media do market em setCyclopediaCustomPrice), da media
+-- do market (opcode 112) e do melhor preco de NPC. Faixas/cores aproximam as
+-- do oficial (nao da para medir o client do RubinOT rodando — anti-cheat).
+-- Estado em _G.ElyseraLootValueState (0 None, 1 Frames, 2 Corners), setado
+-- pelo shim g_game.setLootValueState do rubinot_compat.
+
+local LOOT_VALUE_TIERS = {
+	{ 1000000, "#F3C635" }, -- dourado
+	{ 100000, "#C263F5" }, -- roxo
+	{ 10000, "#4E9CFF" }, -- azul
+	{ 1000, "#6FD96F" }, -- verde
+	{ 50, "#BEBEBE" } -- cinza
+}
+
+local function lootValueColor(arg_lv_0)
+	if not arg_lv_0 or arg_lv_0:isContainer() then
+		return nil
+	end
+
+	local var_lv_0 = arg_lv_0:getId()
+	local var_lv_1 = 0
+	local var_lv_2 = g_game.getLocalPlayer()
+
+	if var_lv_2 and var_lv_2.getCyclopediaCustomPrice then
+		local var_lv_3 = var_lv_2:getCyclopediaCustomPrice()
+
+		var_lv_1 = var_lv_3 and var_lv_3[var_lv_0] or 0
+	end
+
+	if var_lv_1 == 0 and arg_lv_0.getAverageMarketValue then
+		var_lv_1 = arg_lv_0:getAverageMarketValue()
+	end
+
+	if var_lv_1 == 0 and arg_lv_0.getDefaultValue then
+		var_lv_1 = arg_lv_0:getDefaultValue()
+	end
+
+	-- pilha conta inteira (100x gold coin = 100 gp)
+	var_lv_1 = var_lv_1 * math.max(1, arg_lv_0:getCount() or 1)
+
+	for iter_lv_0, iter_lv_1 in ipairs(LOOT_VALUE_TIERS) do
+		if var_lv_1 >= iter_lv_1[1] then
+			return iter_lv_1[2]
+		end
+	end
+
+	return nil
+end
+
+function applyLootValueFrame(arg_lf_0, arg_lf_1)
+	if not arg_lf_0 or arg_lf_0:isDestroyed() then
+		return
+	end
+
+	local var_lf_0 = _G.ElyseraLootValueState or 1
+	local var_lf_1 = arg_lf_0:getChildById("lootValueFrame")
+	local var_lf_2 = var_lf_0 > 0 and lootValueColor(arg_lf_1) or nil
+
+	if not var_lf_2 then
+		if var_lf_1 then
+			var_lf_1:setVisible(false)
+		end
+
+		return
+	end
+
+	if not var_lf_1 then
+		var_lf_1 = g_ui.createWidget("UIWidget", arg_lf_0)
+
+		var_lf_1:setId("lootValueFrame")
+		var_lf_1:fill("parent")
+		var_lf_1:setPhantom(true)
+	end
+
+	if var_lf_0 == 2 then
+		var_lf_1:setImageSource("/images/game/loot/corners")
+		var_lf_1:setImageBorder(5)
+	else
+		var_lf_1:setImageSource("/images/game/loot/frame")
+		var_lf_1:setImageBorder(2)
+	end
+
+	var_lf_1:setImageColor(var_lf_2)
+	var_lf_1:setVisible(true)
+end
+
+-- re-pinta todos os containers abertos (troca de modo no Options / precos novos)
+function refreshLootValueFrames()
+	for iter_rf_0, iter_rf_1 in pairs(g_game.getContainers()) do
+		if iter_rf_1.itemsPanel then
+			for iter_rf_2, iter_rf_3 in ipairs(iter_rf_1.itemsPanel:getChildren()) do
+				if iter_rf_3.getItem then
+					applyLootValueFrame(iter_rf_3, iter_rf_3:getItem())
+				end
+			end
+		end
+	end
+end
+
 function init()
 	connect(Container, {
 		onOpen = onContainerOpen,
@@ -84,6 +187,7 @@ function refreshContainerItems(arg_7_0)
 
 			var_7_1:setItem(var_7_2)
 			updateFlags(var_7_2, var_7_1)
+			applyLootValueFrame(var_7_1, var_7_2)
 		end
 	end
 
@@ -367,6 +471,7 @@ function onContainerOpen(arg_13_0, arg_13_1)
 		end
 
 		updateFlags(var_13_16, var_13_15)
+		applyLootValueFrame(var_13_15, var_13_16)
 
 		if var_13_16 and var_13_12 then
 			var_13_16:setInCorpse(true)
@@ -510,6 +615,7 @@ function onContainerUpdateItem(arg_26_0, arg_26_1, arg_26_2, arg_26_3)
 
 	if var_26_0 then
 		updateFlags(arg_26_2, var_26_0)
+		applyLootValueFrame(var_26_0, arg_26_2)
 	end
 end
 
@@ -524,6 +630,7 @@ local function var_0_3(arg_27_0, arg_27_1, arg_27_2)
 		var_27_0.quicklootflags:setVisible(false)
 		var_27_0:setItem(arg_27_0:getItem(arg_27_1))
 		updateFlags(arg_27_0:getItem(arg_27_1), var_27_0)
+		applyLootValueFrame(var_27_0, arg_27_0:getItem(arg_27_1))
 	end
 end
 

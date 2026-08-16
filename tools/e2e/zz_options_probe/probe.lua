@@ -420,6 +420,13 @@ local function pushFeaturesCheck()
             end)
             rec("feature", p.id .. "=" .. tostring(p.alt), ok, err)
         end
+        -- asserts de estado com os valores ALT aplicados (pega shim morto por
+        -- guard errado, como o do auto-stub do g_game)
+        rec("feature", "walkMaxSteps==2 (dash on)", g_game.getWalkMaxSteps() == 2,
+            tostring(g_game.getWalkMaxSteps()))
+        rec("feature", "limitEffects==100", g_map.getLimitEffects() == 100,
+            tostring(g_map.getLimitEffects()))
+        rec("feature", "timerInventory off", g_game.isTimerInventoryEnabled() == false)
     end, 400)
     push("features-restore", function()
         local GO = S().GameOptions
@@ -477,6 +484,40 @@ local function pushTargetMarkCheck()
     end, 300)
 end
 
+-- Colourise Loot Value: cicla os 3 modos e valida a moldura num widget
+-- sintetico (plate armor 3357 tem preco de NPC no proprio appearances)
+local function pushLootValueCheck()
+    push("loot-states", function()
+        local GO = S().GameOptions
+        for _, v in ipairs({ 1, 2, 3 }) do
+            local ok, err = pcall(function()
+                GO:setOption("colouriseLootColor", v)
+            end)
+            rec("loot", "colouriseLootColor=" .. v, ok, err)
+        end
+        rec("loot", "estado==2 (Corners)", _G.ElyseraLootValueState == 2, tostring(_G.ElyseraLootValueState))
+        pcall(function()
+            GO:setOption("colouriseLootColor", 2)
+        end)
+    end, 300)
+    push("loot-synthetic", function()
+        local ok, err = pcall(function()
+            local w = g_ui.createWidget("Item", g_ui.getRootWidget())
+            w:setVirtual(true)
+            local item = Item.create(3357)
+            w:setItem(item)
+            modules.game_containers.applyLootValueFrame(w, item)
+            local frame = w:getChildById("lootValueFrame")
+            rec("loot", "moldura no plate armor", frame ~= nil and frame:isVisible(),
+                frame and "overlay ok" or "overlay nao criado")
+            w:destroy()
+        end)
+        if not ok then
+            rec("loot", "synthetic", false, err)
+        end
+    end, 300)
+end
+
 local function pushFinish()
     push("finish", function()
         finished = true
@@ -510,6 +551,7 @@ local function startTests()
     pushArcsCheck()
     pushFeaturesCheck()
     pushTargetMarkCheck()
+    pushLootValueCheck()
     pushResetTests()
     pushWindowButtons()
     pushFinish()

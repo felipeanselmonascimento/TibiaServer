@@ -1966,10 +1966,29 @@ if not g_app.setSmooth then
     end
 end
 
--- Dash (painel Gameplay): o engine ja tem o teto de pre-walk configuravel
-if not g_game.setMaxPreWalkingSteps then
+-- Dash (painel Gameplay): o engine ja tem o teto de pre-walk configuravel.
+-- ATENCAO: g_game tem auto-stub por metatable (la' em cima), entao o guard
+-- destes shims tem que ser rawget — "not g_game.X" e' sempre falso e deixava
+-- o shim como codigo morto (o E2E pegou pelo assert de estado).
+if rawget(g_game, "setMaxPreWalkingSteps") == nil then
     function g_game.setMaxPreWalkingSteps(steps)
         g_game.setWalkMaxSteps(steps)
+    end
+end
+
+-- Colourise Loot Value (painel Interface): implementacao no game_containers
+-- (molduras por valor; dados do marketavg/cyclopedia). 0 None, 1 Frames,
+-- 2 Corners — o dataset manda combo-1.
+if rawget(g_game, "setLootValueState") == nil then
+    _G.ElyseraLootValueState = 1
+
+    function g_game.setLootValueState(state)
+        _G.ElyseraLootValueState = tonumber(state) or 0
+
+        local containers = modules.game_containers
+        if containers and containers.refreshLootValueFrames then
+            pcall(containers.refreshLootValueFrames)
+        end
     end
 end
 
@@ -2018,7 +2037,7 @@ do
         connect(g_game, { onAttackingCreatureChange = onAttackingCreatureChange })
     end
 
-    if not g_game.setFramingTarget then
+    if rawget(g_game, "setFramingTarget") == nil then
         function g_game.setFramingTarget(enable)
             framing = enable and true or false
             ensureHook()
