@@ -44,45 +44,34 @@ local OPCODE = 115
 local DIFFICULTIES = { "beginner", "adept", "expert", "master" }
 
 local DIFF_CONFIG = {
-	beginner = { level = 0, kills = 100, xp = 25000, points = 4, weeklyKills = 100, weeklyXp = 50000, weeklyHtp = 25 },
-	adept = { level = 30, kills = 200, xp = 300000, points = 8, weeklyKills = 200, weeklyXp = 400000, weeklyHtp = 50 },
-	expert = { level = 150, kills = 250, xp = 3000000, points = 15, weeklyKills = 300, weeklyXp = 2500000, weeklyHtp = 100 },
-	master = { level = 400, kills = 300, xp = 12000000, points = 25, weeklyKills = 400, weeklyXp = 8000000, weeklyHtp = 110 },
+	-- valores do TibiaWiki (Task Board): bounty points 3/7/16/27, kills
+	-- 50-100/100-200/200-400/300-600, cap de XP das weekly kill tasks
+	-- 200k/800k/3kk/sem cap. xpPerKill da bounty e' calibracao nossa.
+	-- (level minimo por tier e' do RubinOT; o oficial nao especifica)
+	beginner = { level = 0, killMin = 50, killMax = 100, xpPerKill = 250, points = 3, weeklyKills = 100, weeklyHtp = 25, weeklyXpCap = 200000 },
+	adept = { level = 30, killMin = 100, killMax = 200, xpPerKill = 1500, points = 7, weeklyKills = 200, weeklyHtp = 50, weeklyXpCap = 800000 },
+	expert = { level = 150, killMin = 200, killMax = 400, xpPerKill = 10000, points = 16, weeklyKills = 300, weeklyHtp = 100, weeklyXpCap = 3000000 },
+	master = { level = 400, killMin = 300, killMax = 600, xpPerKill = 40000, points = 27, weeklyKills = 400, weeklyHtp = 110, weeklyXpCap = 0 },
 }
 
--- pools de criaturas por dificuldade (nomes do datapack otservbr-global)
-local POOLS = {
-	beginner = {
-		"Troll", "Frost Troll", "Island Troll", "Troll Champion", "Rotworm", "Carrion Worm",
-		"Minotaur", "Minotaur Archer", "Minotaur Guard", "Orc", "Orc Warrior", "Orc Spearman",
-		"Ghoul", "Skeleton", "Skeleton Warrior", "Amazon", "Valkyrie", "Dwarf", "Dwarf Soldier",
-		"Poison Spider", "Spider", "Cyclops", "Smuggler", "Bandit", "Wild Warrior", "Salamander",
-		"Larva", "Scorpion", "War Wolf", "Bear",
-	},
-	adept = {
-		"Cyclops Drone", "Cyclops Smith", "Dragon", "Dragon Hatchling", "Vampire", "Mummy",
-		"Stone Golem", "Scarab", "Fire Devil", "Minotaur Mage", "Orc Berserker", "Orc Leader",
-		"Dwarf Guard", "Elf Arcanist", "Tarantula", "Fire Elemental", "Bonelord", "Ghost",
-		"Monk", "Stalker", "Witch", "Wyvern", "Terramite", "Gargoyle",
-	},
-	expert = {
-		"Dragon Lord", "Giant Spider", "Hydra", "Behemoth", "Hero", "Warlock", "Serpent Spawn",
-		"Ancient Scarab", "Bonebeast", "Wyrm", "Frost Dragon", "Destroyer", "Vampire Bride",
-		"Banshee", "Crystal Spider", "Werewolf", "Nightmare", "Blood Crab", "Quara Predator",
-		"Lich", "Necromancer", "Defiler",
-	},
-	master = {
-		"Demon", "Grim Reaper", "Hellhound", "Juggernaut", "Dark Torturer", "Plaguesmith",
-		"Undead Dragon", "Fury", "Medusa", "Sea Serpent", "Hellfire Fighter", "Diabolic Imp",
-		"Ghastly Dragon", "Draken Spellweaver", "Lizard High Guard", "Serpent Spawn",
-		"Hand of Cursed Fate", "Betrayed Wraith", "Blightwalker", "Grimeleech", "Vexclaw",
-	},
+-- Pools montados do BESTIARIO (regra do TibiaWiki, dpl da pagina Task Board):
+--   beginner = Easy (2*), so Common/Uncommon
+--   adept    = Easy+Medium (2-3*), Common/Uncommon/Rare
+--   expert   = Medium+Hard (3-4*), Common/Uncommon/Rare
+--   master   = Hard+Challenging (4-5*), Common/Uncommon/Rare
+-- (occurrence: 0=Common 1=Uncommon 2=Rare 3=Very Rare; Very Rare nunca entra)
+local POOL_RULES = {
+	beginner = { stars = { 2, 2 }, maxOcc = 1 },
+	adept = { stars = { 2, 3 }, maxOcc = 2 },
+	expert = { stars = { 3, 4 }, maxOcc = 2 },
+	master = { stars = { 4, 5 }, maxOcc = 2 },
 }
+local POOLS = nil
+local poolMessage = nil -- "pool|Nome:look,..." pro client (fora do JSON: e' grande)
 
--- silver/gold: chance (%) e multiplicadores de recompensa
--- (toda bounty da pelo menos 1 reroll token, como no RubinOT)
+-- silver/gold (TibiaWiki): 2x e 4x de XP e Bounty Points; toda task da 1 token
 local SILVER_CHANCE, GOLD_CHANCE = 10, 3
-local TIER_MULT = { normal = { xp = 1.0, points = 1, tokens = 1 }, silver = { xp = 1.5, points = 2, tokens = 2 }, gold = { xp = 2.0, points = 3, tokens = 3 } }
+local TIER_MULT = { normal = { xp = 1, points = 1 }, silver = { xp = 2, points = 2 }, gold = { xp = 4, points = 4 } }
 
 local MAX_REROLL_TOKENS = 10
 local PREF_SLOTS = 5
@@ -106,7 +95,6 @@ local WEEKLY_BASE_SLOTS = 6
 local WEEKLY_EXP_SLOTS = 9
 local WEEKLY_EXPANSION_COST = 10000000 -- gold (banco), por tipo, permanente
 local DELIVERY_NEED = 100
-local DELIVERY_XP = 150000
 local DELIVERY_HTP = 75
 local WEEKLY_ANY_FACTOR = 2 -- task "Any Creature" pede 2x os kills
 -- multiplicador por tasks completas na semana (aplicado no acerto de segunda)
@@ -244,6 +232,37 @@ local function monsterLook(name)
 	return outfit and (outfit.lookType or 0) or 0, outfit
 end
 
+-- monta os pools do bestiario na primeira necessidade (e o "pool|" do client)
+local function ensurePools()
+	if POOLS then
+		return POOLS
+	end
+	POOLS = { beginner = {}, adept = {}, expert = {}, master = {} }
+	local parts = {}
+	for _, name in ipairs(Game.getBestiaryList(false, true)) do
+		local mType = MonsterType(name)
+		if mType then
+			local stars = mType:BestiaryStars() or 0
+			local occ = mType:BestiaryOccurrence() or 0
+			local used = false
+			for diff, rule in pairs(POOL_RULES) do
+				if stars >= rule.stars[1] and stars <= rule.stars[2] and occ <= rule.maxOcc then
+					table.insert(POOLS[diff], name)
+					used = true
+				end
+			end
+			if used then
+				parts[#parts + 1] = string.format("%s:%d", name, monsterLook(name))
+			end
+		end
+	end
+	table.sort(parts)
+	poolMessage = "pool|" .. table.concat(parts, ",")
+	logger.info(string.format("[taskboard] pools do bestiario: beginner=%d adept=%d expert=%d master=%d",
+		#POOLS.beginner, #POOLS.adept, #POOLS.expert, #POOLS.master))
+	return POOLS
+end
+
 local function getBalances(player)
 	local kv = kvScope(player)
 	return {
@@ -290,7 +309,7 @@ end
 
 -- exclude: criaturas ja sorteadas na mesma mesa (as 3 ofertas nao repetem)
 local function rollBountyOffer(player, difficulty, exclude)
-	local pool = POOLS[difficulty]
+	local pool = ensurePools()[difficulty]
 	local cfg = DIFF_CONFIG[difficulty]
 	local prefs = getPrefs(player)
 
@@ -329,19 +348,16 @@ local function rollBountyOffer(player, difficulty, exclude)
 
 	local look = monsterLook(name)
 	local mult = TIER_MULT[tier]
-	-- kills variam por oferta (60%..140% da base do tier) e o XP acompanha,
-	-- como no RubinOT (ex.: 0/92, 0/95, 0/52 na mesma dificuldade)
-	local need = math.max(1, math.floor(cfg.kills * (60 + math.random(80)) / 100))
-	local xpPerKill = cfg.xp / cfg.kills
+	local need = math.random(cfg.killMin, cfg.killMax)
 	return {
 		name = name,
 		look = look,
 		need = need,
 		done = 0,
 		tier = tier,
-		xp = math.floor(need * xpPerKill * mult.xp),
+		xp = math.floor(need * cfg.xpPerKill * mult.xp),
 		pts = cfg.points * mult.points,
-		tokens = mult.tokens,
+		tokens = 1,
 	}
 end
 
@@ -407,6 +423,27 @@ local function weeklySlots(player, taskType)
 	return unlocked and WEEKLY_EXP_SLOTS or WEEKLY_BASE_SLOTS
 end
 
+-- XP das weekly (TibiaWiki): percentual do XP do level atual — 50% ate o
+-- level 82, caindo linear ate 4% no 1000+; kill tasks tem cap por tier,
+-- delivery nao tem cap.
+local function weeklyTaskXp(player, cap)
+	local level = player:getLevel()
+	local pct
+	if level <= 82 then
+		pct = 0.50
+	elseif level >= 1000 then
+		pct = 0.04
+	else
+		pct = 0.50 - (level - 82) * (0.50 - 0.04) / (1000 - 82)
+	end
+	local levelXp = Game.getExperienceForLevel(level + 1) - Game.getExperienceForLevel(level)
+	local xp = math.floor(levelXp * pct)
+	if cap and cap > 0 then
+		xp = math.min(xp, cap)
+	end
+	return math.max(1, xp)
+end
+
 -- weekly tasks sao todas ativas desde o roll (igual oficial): matar/entregar
 -- ja conta, e o XP entra sozinho quando a task completa.
 -- exclude: nomes ja usados na grade (nao repete criatura na mesma semana)
@@ -414,19 +451,20 @@ local function rollWeeklyKillTask(player, difficulty, forceAny, exclude)
 	local cfg = DIFF_CONFIG[difficulty]
 	local isAny = forceAny or math.random(100) <= 20 -- ~20% das tasks sao "Any Creature"
 	if isAny and not (exclude and exclude.any) then
-		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = cfg.weeklyXp, htp = cfg.weeklyHtp }
+		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
 	end
+	local fullPool = ensurePools()[difficulty]
 	local pool = {}
-	for _, entry in ipairs(POOLS[difficulty]) do
+	for _, entry in ipairs(fullPool) do
 		if not (exclude and exclude[entry:lower()]) then
 			pool[#pool + 1] = entry
 		end
 	end
 	if #pool == 0 then
-		pool = POOLS[difficulty]
+		pool = fullPool
 	end
 	local name = pool[math.random(#pool)]
-	return { name = name, look = monsterLook(name), need = cfg.weeklyKills, done = 0, tier = difficulty, claimed = false, xp = cfg.weeklyXp, htp = cfg.weeklyHtp }
+	return { name = name, look = monsterLook(name), need = cfg.weeklyKills, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
 end
 
 local function weeklySeen(weekly)
@@ -441,9 +479,9 @@ local function weeklySeen(weekly)
 	return seen
 end
 
-local function rollWeeklyDeliveryTask()
+local function rollWeeklyDeliveryTask(player)
 	local pick = DELIVERY_POOL[math.random(#DELIVERY_POOL)]
-	return { item = pick.item, itemName = pick.name, need = DELIVERY_NEED, done = 0, claimed = false, xp = DELIVERY_XP, htp = DELIVERY_HTP }
+	return { item = pick.item, itemName = pick.name, need = DELIVERY_NEED, done = 0, claimed = false, xp = weeklyTaskXp(player, 0), htp = DELIVERY_HTP }
 end
 
 local function computeWeekPoints(weekly)
@@ -497,7 +535,7 @@ local function rollWeek(player)
 		end
 	end
 	for i = 1, weeklySlots(player, "delivery") do
-		deliveries[i] = rollWeeklyDeliveryTask()
+		deliveries[i] = rollWeeklyDeliveryTask(player)
 	end
 	local weekly = { week = weekId(), kills = kills, deliveries = deliveries }
 	kv:set("weekly", weekly)
@@ -763,11 +801,9 @@ local function actionBountyClaim(player)
 	end
 	player:addExperience(task.xp, true)
 	addBalance(player, "bounty-points", task.pts)
-	local tokens = TIER_MULT[task.tier].tokens
-	if tokens > 0 then
-		local kv = kvScope(player)
-		kv:set("reroll-tokens", math.min(MAX_REROLL_TOKENS, (kv:get("reroll-tokens") or 0) + tokens))
-	end
+	local tokens = task.tokens or 1
+	local kv = kvScope(player)
+	kv:set("reroll-tokens", math.min(MAX_REROLL_TOKENS, (kv:get("reroll-tokens") or 0) + tokens))
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
 		"Bounty Task complete! You earned %d experience and %d Bounty Points%s.",
 		task.xp, task.pts, tokens > 0 and string.format(" and %d Reroll Token%s", tokens, tokens > 1 and "s" or "") or ""))
@@ -974,7 +1010,7 @@ local function actionWeeklyUnlock(player, taskType)
 				seen[list[i].name:lower()] = true
 			end
 		else
-			list[i] = rollWeeklyDeliveryTask()
+			list[i] = rollWeeklyDeliveryTask(player)
 		end
 	end
 	saveWeekly(player, weekly)
