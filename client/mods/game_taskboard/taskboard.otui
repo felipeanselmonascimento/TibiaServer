@@ -96,6 +96,7 @@ TaskBoardSelectButton < UIButton
   size: 276 20
   image-source: /images/game/taskboard/select-claim-button
   image-clip: 0 0 276 20
+  opacity: 1.0
   $pressed:
     image-clip: 0 20 276 20
   $disabled:

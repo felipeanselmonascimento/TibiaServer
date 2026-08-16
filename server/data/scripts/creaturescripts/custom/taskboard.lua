@@ -725,6 +725,11 @@ end
 
 local function actionBountyReroll(player)
 	local kv = kvScope(player)
+	local bounty = getBounty(player)
+	if bounty.active and bounty.active > 0 then
+		player:sendTextMessage(MESSAGE_FAILURE, "You cannot reroll while a Bounty Task is active.")
+		return
+	end
 	local tokens = kv:get("reroll-tokens") or 0
 	if tokens < 1 then
 		player:sendTextMessage(MESSAGE_FAILURE, "You do not have any Reroll Tokens.")

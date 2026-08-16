@@ -278,11 +278,13 @@ function TaskBoard.renderBounty()
 	setup.difficultyCombo:setCurrentOptionByData(bounty.difficulty or "beginner", true)
 
 	local tokens = (data.bal and data.bal.rt) or 0
+	local hasActive = (bounty.active or 0) > 0
 	setup.rerollCostView.value:setText(tostring(tokens))
 	setup.claimDailyButton:setEnabled(not data.daily and tokens < 10)
 	setup.claimDailyButton:setTooltip(data.daily and "Already claimed today." or "Claim your free daily Reroll Token.")
-	setup.rerollButton:setEnabled(tokens > 0)
-	setup.rerollButton:setTooltip(tokens > 0 and "Reroll your three Bounty Tasks for 1 Reroll Token." or "You do not have any Reroll Tokens.")
+	setup.rerollButton:setEnabled(tokens > 0 and not hasActive)
+	setup.rerollButton:setTooltip(hasActive and "You cannot reroll while a Bounty Task is active."
+		or (tokens > 0 and "Reroll your three Bounty Tasks for 1 Reroll Token." or "You do not have any Reroll Tokens."))
 	setup.rerollWarnIcon:setVisible(tokens >= 10)
 	setup.rerollWarnIcon:setTooltip("You cannot store more than 10 Reroll Tokens.")
 
