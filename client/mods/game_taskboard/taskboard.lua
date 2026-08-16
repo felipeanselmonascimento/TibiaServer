@@ -286,49 +286,57 @@ function TaskBoard.renderBounty()
 	setup.rerollWarnIcon:setVisible(tokens >= 10)
 	setup.rerollWarnIcon:setTooltip("You cannot store more than 10 Reroll Tokens.")
 
-	-- ofertas
-	for i = 1, 3 do
-		local widget = panel.tasksInset["offer" .. i]
-		local offer = bounty.offers and bounty.offers[i]
-		widget:setVisible(offer ~= nil)
-		if offer then
-			widget.banner:setImageSource("/images/game/taskboard/backdrop_tasksystem_" .. (offer.tier == "normal" and "normal_task" or (offer.tier .. "_task")))
-			widget.banner.creatureName:setText(offer.name)
-			widget.banner:setTooltip(offer.tier ~= "normal" and (offer.tier:gsub("^%l", string.upper) .. " task: greater rewards!") or nil)
-			setCreatureLook(widget.creature, offer.look)
-			widget.creature:setTooltip(offer.name)
-			widget.killsLabel:setText((offer.done or 0) .. " / " .. offer.need .. " kills")
-			widget.xpLabel:setText("\149 " .. comma(offer.xp) .. " XP")
-			widget.bpLabel:setText("\149 " .. tostring(offer.pts))
-			local hasTokens = (offer.tokens or 0) > 0
-			widget.tokenLabel:setVisible(hasTokens)
-			widget.tokenIcon:setVisible(hasTokens)
-			if hasTokens then
-				widget.tokenLabel:setText("\149 " .. tostring(offer.tokens))
-			end
+	-- ofertas: sem task ativa mostra as 3; com task ativa so ela fica,
+	-- centralizada (as outras duas somem, igual RubinOT)
+	local function fillOffer(widget, offer, index, isActive)
+		widget.banner:setImageSource("/images/game/taskboard/backdrop_tasksystem_" .. (offer.tier == "normal" and "normal_task" or (offer.tier .. "_task")))
+		widget.banner.creatureName:setText(offer.name)
+		widget.banner:setTooltip(offer.tier ~= "normal" and (offer.tier:gsub("^%l", string.upper) .. " task: greater rewards!") or nil)
+		setCreatureLook(widget.creature, offer.look)
+		widget.creature:setTooltip(offer.name)
+		widget.killsLabel:setText((offer.done or 0) .. " / " .. offer.need .. " kills")
+		widget.xpLabel:setText("\149 " .. comma(offer.xp) .. " XP")
+		widget.bpLabel:setText("\149 " .. tostring(offer.pts))
+		local hasTokens = (offer.tokens or 0) > 0
+		widget.tokenLabel:setVisible(hasTokens)
+		widget.tokenIcon:setVisible(hasTokens)
+		if hasTokens then
+			widget.tokenLabel:setText("\149 " .. tostring(offer.tokens))
+		end
 
-			local button = widget.actionButton
-			button.onClick = nil
-			if bounty.active and bounty.active > 0 then
-				if bounty.active == i then
-					button:setVisible(true)
-					button:setStyle("TaskBoardClaimButton")
-					button:setEnabled((offer.done or 0) >= offer.need)
-					button:setTooltip((offer.done or 0) >= offer.need and "Claim your reward." or "Finish the task first.")
-					button.onClick = function()
-						send("bounty_claim")
-					end
-				else
-					button:setVisible(false)
-				end
-			else
-				button:setVisible(true)
-				button:setStyle("TaskBoardSelectButton")
-				button:setEnabled(true)
-				button:setTooltip("Start this Bounty Task.")
-				button.onClick = function()
-					send("bounty_select|" .. i)
-				end
+		local button = widget.actionButton
+		button.onClick = nil
+		button:setVisible(true)
+		if isActive then
+			button:setStyle("TaskBoardClaimButton")
+			button:setEnabled((offer.done or 0) >= offer.need)
+			button:setTooltip((offer.done or 0) >= offer.need and "Claim your reward." or "Finish the task first.")
+			button.onClick = function()
+				send("bounty_claim")
+			end
+		else
+			button:setStyle("TaskBoardSelectButton")
+			button:setEnabled(true)
+			button:setTooltip("Start this Bounty Task.")
+			button.onClick = function()
+				send("bounty_select|" .. index)
+			end
+		end
+	end
+
+	local active = bounty.active or 0
+	if active > 0 and bounty.offers and bounty.offers[active] then
+		panel.tasksInset.offer1:setVisible(false)
+		panel.tasksInset.offer3:setVisible(false)
+		panel.tasksInset.offer2:setVisible(true)
+		fillOffer(panel.tasksInset.offer2, bounty.offers[active], active, true)
+	else
+		for i = 1, 3 do
+			local widget = panel.tasksInset["offer" .. i]
+			local offer = bounty.offers and bounty.offers[i]
+			widget:setVisible(offer ~= nil)
+			if offer then
+				fillOffer(widget, offer, i, false)
 			end
 		end
 	end
