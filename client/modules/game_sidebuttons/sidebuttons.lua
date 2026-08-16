@@ -462,7 +462,11 @@ function executeButtonFunctionality(arg_23_0)
 	elseif var_23_0 == "manageShortcuts" then
 		m_settings.toggleShortcuts()
 	elseif var_23_0 == "taskBoard" then
-		g_game.sendTaskBoardRequestBounty()
+		-- o bind deles (sendTaskBoardRequestBounty) e' C++; o nosso Task Board
+		-- e' o mod game_taskboard (opcode 115)
+		if modules.game_taskboard then
+			modules.game_taskboard.TaskBoard.toggle()
+		end
 
 		local var_23_6 = getButtonById(var_23_0)
 

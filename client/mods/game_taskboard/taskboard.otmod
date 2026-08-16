@@ -1,0 +1,8 @@
+Module
+  name: game_taskboard
+  description: Task Board (bounty tasks, weekly tasks, hunting task shop) - port do RubinOT
+  author: TibiaServer
+  sandboxed: true
+  scripts: [ taskboard ]
+  @onLoad: TaskBoard.init()
+  @onUnload: TaskBoard.terminate()

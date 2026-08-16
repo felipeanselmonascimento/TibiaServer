@@ -1,0 +1,1421 @@
+// Task Board — identico ao RubinOT (fotos de referencia do Felipe, 2026-08-16):
+// headers de painel centralizados em faixa 2pixel-up-header, fonte oficial
+// Verdana Bold 11px (defaultTextFont do client da CipSoft), paleta oficial
+// (white1 #DFDFDF, white5 #C0C0C0, red2 #D33C3C, green1 #44AD25), arte do
+// taskboard em /images/game/taskboard (recuperada do rubinot_dx.exe).
+// Medidas-base do QML oficial: janela 1000, conteudo 504, kill/delivery panels
+// 465x347 (celulas 144x100), talisman 122, progress 771x109, rewards 162x109.
+
+// ---------- molduras ----------
+
+TaskBoardFrame < Panel
+  image-source: /images/ui/2pixel-up-frame-borderimage
+  image-border: 3
+
+TaskBoardHeaderFrame < TaskBoardFrame
+  UIWidget
+    id: headerBar
+    height: 17
+    anchors.top: parent.top
+    margin-top: 3
+    anchors.left: parent.left
+    margin-left: 3
+    anchors.right: parent.right
+    margin-right: 3
+    image-source: /images/ui/2pixel-up-header-smoother
+    image-border: 2
+    phantom: true
+    Label
+      id: caption
+      anchors.fill: parent
+      text-align: center
+      color: #DFDFDF
+      font: Verdana Bold-11px
+      phantom: true
+
+TaskBoardInset < Panel
+  image-source: /images/ui/1pixel-down-frame
+  image-border: 1
+  UIWidget
+    id: insetBg
+    anchors.fill: parent
+    margin: 1
+    image-source: /images/ui/background-dark
+    image-repeated: true
+    phantom: true
+
+TaskBoardDarkBox < Panel
+  image-source: /images/ui/1pixel-down-frame
+  image-border: 1
+  UIWidget
+    id: boxBg
+    anchors.fill: parent
+    margin: 1
+    image-source: /images/ui/backdrop-dark-grey
+    image-repeated: true
+    phantom: true
+
+TaskBoardHelpIcon < UIWidget
+  size: 12 12
+  image-source: /images/skin/show-gui-help-grey
+
+// ---------- botoes com a arte do RubinOT ----------
+
+TaskBoardMenuBounty < UIButton
+  size: 322 34
+  image-source: /images/game/taskboard/menu-buttons
+  image-clip: 0 0 322 34
+  $on:
+    image-clip: 0 34 322 34
+  $pressed:
+    image-clip: 0 34 322 34
+
+TaskBoardMenuWeekly < UIButton
+  size: 322 34
+  image-source: /images/game/taskboard/menu-buttons
+  image-clip: 0 68 322 34
+  $on:
+    image-clip: 0 102 322 34
+  $pressed:
+    image-clip: 0 102 322 34
+
+TaskBoardMenuShop < UIButton
+  size: 322 34
+  image-source: /images/game/taskboard/menu-buttons
+  image-clip: 0 136 322 34
+  $on:
+    image-clip: 0 170 322 34
+  $pressed:
+    image-clip: 0 170 322 34
+
+TaskBoardSelectButton < UIButton
+  size: 276 20
+  image-source: /images/game/taskboard/select-claim-button
+  image-clip: 0 0 276 20
+  $pressed:
+    image-clip: 0 20 276 20
+  $disabled:
+    image-clip: 0 0 276 20
+    opacity: 0.5
+
+TaskBoardClaimButton < UIButton
+  size: 276 20
+  image-source: /images/game/taskboard/select-claim-button
+  image-clip: 0 40 276 20
+  $pressed:
+    image-clip: 0 60 276 20
+  $disabled:
+    image-clip: 0 80 276 20
+
+TaskBoardClaimDailyButton < UIButton
+  size: 108 20
+  image-source: /images/game/taskboard/claim-daily-button
+  image-clip: 0 0 108 20
+  $pressed:
+    image-clip: 0 20 108 20
+  $disabled:
+    image-clip: 0 40 108 20
+
+TaskBoardRerollButton < UIButton
+  size: 108 20
+  image-source: /images/game/taskboard/reroll-task-button
+  image-clip: 0 0 108 20
+  $pressed:
+    image-clip: 0 20 108 20
+  $disabled:
+    image-clip: 0 40 108 20
+
+TaskBoardPreferredButton < UIButton
+  size: 108 20
+  image-source: /images/game/taskboard/preferred-list-button
+  image-clip: 0 0 108 20
+  $pressed:
+    image-clip: 0 20 108 20
+
+TaskBoardBuyButton < UIButton
+  size: 64 20
+  image-source: /images/game/taskboard/buy-button
+  image-clip: 0 0 64 20
+  $pressed:
+    image-clip: 0 20 64 20
+  $disabled:
+    image-clip: 0 40 64 20
+
+TaskBoardDeliverButton < UIButton
+  size: 43 20
+  image-source: /images/game/taskboard/deliver-button
+  image-clip: 0 0 43 20
+  $pressed:
+    image-clip: 0 20 43 20
+  $disabled:
+    image-clip: 0 40 43 20
+
+TaskBoardAssignButton < UIButton
+  size: 43 20
+  image-source: /images/game/taskboard/assign-button
+  image-clip: 0 0 43 20
+  $pressed:
+    image-clip: 0 20 43 20
+  $disabled:
+    image-clip: 0 40 43 20
+
+TaskBoardClearButton < UIButton
+  size: 43 20
+  image-source: /images/game/taskboard/clear-button
+  image-clip: 0 0 43 20
+  $pressed:
+    image-clip: 0 20 43 20
+  $disabled:
+    image-clip: 0 40 43 20
+
+TaskBoardUnlockSmallButton < UIButton
+  size: 86 20
+  image-source: /images/game/taskboard/unlock-preferred-button
+  image-clip: 0 0 86 20
+  $pressed:
+    image-clip: 0 20 86 20
+  $disabled:
+    image-clip: 0 40 86 20
+
+// "Unlock permanently" (azul, 442x100 por estado; ocupa a largura do painel)
+TaskBoardUnlockPanelButton < UIButton
+  size: 442 100
+  image-source: /images/game/taskboard/unlock-button
+  image-clip: 0 0 442 100
+  $pressed:
+    image-clip: 0 100 442 100
+
+// botao padrao com texto (Upgrade to X% etc.)
+TaskBoardTextButton < UIButton
+  size: 108 20
+  image-source: /images/ui/button
+  image-border: 3
+  image-clip: 0 0 22 23
+  color: #DFDFDF
+  font: cipsoftFont
+  text-offset: 0 0
+  $pressed:
+    image-clip: 0 46 22 23
+    text-offset: 1 1
+  $disabled:
+    color: #707070
+
+// botao de dificuldade (choices-button: 4 botoes x 3 estados de 108x20)
+TaskBoardChoiceButton < UIButton
+  size: 108 20
+  image-source: /images/game/taskboard/choices-button
+
+// [valor a direita + icone] num inset escuro
+TaskBoardCurrencyView < Panel
+  height: 20
+  width: 140
+  image-source: /images/ui/1pixel-down-frame
+  image-border: 1
+  UIWidget
+    id: currencyBg
+    anchors.fill: parent
+    margin: 1
+    image-source: /images/ui/backdrop-dark-grey
+    image-repeated: true
+    phantom: true
+  UIWidget
+    id: icon
+    size: 12 12
+    anchors.right: parent.right
+    margin-right: 4
+    anchors.verticalCenter: parent.verticalCenter
+    image-fit: true
+  Label
+    id: value
+    anchors.right: icon.left
+    margin-right: 4
+    anchors.left: parent.left
+    margin-left: 4
+    anchors.verticalCenter: parent.verticalCenter
+    text-align: right
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: 0
+    phantom: true
+
+// ---------- oferta de bounty ----------
+
+TaskBoardOfferWidget < TaskBoardFrame
+  size: 300 262
+  UIWidget
+    id: banner
+    size: 279 44
+    anchors.top: parent.top
+    margin-top: 5
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/game/taskboard/backdrop_tasksystem_normal_task
+    phantom: true
+    Label
+      id: creatureName
+      anchors.fill: parent
+      text-align: center
+      color: #3a2b1c
+      font: Verdana Bold-11px
+      phantom: true
+  TaskBoardDarkBox
+    id: creatureBox
+    size: 96 90
+    anchors.top: banner.bottom
+    margin-top: 2
+    anchors.horizontalCenter: parent.horizontalCenter
+  UICreature
+    id: creature
+    size: 64 64
+    anchors.centerIn: creatureBox
+    phantom: true
+  Label
+    id: killsLabel
+    anchors.top: creatureBox.bottom
+    margin-top: 3
+    anchors.horizontalCenter: parent.horizontalCenter
+    color: #DFDFDF
+    font: Verdana Bold-11px
+    text: 0 / 0 kills
+  HorizontalSeparator
+    id: sep
+    anchors.top: killsLabel.bottom
+    margin-top: 4
+    anchors.left: parent.left
+    margin-left: 8
+    anchors.right: parent.right
+    margin-right: 8
+  Label
+    id: rewardTitle
+    anchors.top: sep.bottom
+    margin-top: 3
+    anchors.left: parent.left
+    margin-left: 10
+    color: #DFDFDF
+    font: Verdana Bold-11px
+    text: Reward:
+  Label
+    id: xpLabel
+    anchors.top: rewardTitle.bottom
+    margin-top: 1
+    anchors.left: parent.left
+    margin-left: 14
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: 0 XP
+  Label
+    id: bpLabel
+    anchors.top: xpLabel.bottom
+    margin-top: 1
+    anchors.left: parent.left
+    margin-left: 14
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: 0
+  UIWidget
+    id: bpIcon
+    size: 12 12
+    anchors.left: bpLabel.right
+    margin-left: 3
+    anchors.verticalCenter: bpLabel.verticalCenter
+    image-source: /images/game/taskboard/icon-currency-bountypoints
+    image-fit: true
+    tooltip: Bounty Points
+  Label
+    id: tokenLabel
+    anchors.top: bpLabel.bottom
+    margin-top: 1
+    anchors.left: parent.left
+    margin-left: 14
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    visible: false
+  UIWidget
+    id: tokenIcon
+    size: 12 12
+    anchors.left: tokenLabel.right
+    margin-left: 3
+    anchors.verticalCenter: tokenLabel.verticalCenter
+    image-source: /images/game/taskboard/icon-currency-taskreroll
+    image-fit: true
+    tooltip: Reroll Token
+    visible: false
+  TaskBoardSelectButton
+    id: actionButton
+    anchors.bottom: parent.bottom
+    margin-bottom: 6
+    anchors.horizontalCenter: parent.horizontalCenter
+
+// ---------- secao do talisman ----------
+
+TaskBoardTalismanSection < Panel
+  width: 205
+  UIWidget
+    id: icon
+    size: 32 32
+    anchors.top: parent.top
+    margin-top: 2
+    anchors.left: parent.left
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: icon.right
+    margin-left: 6
+    anchors.right: parent.right
+    color: #DFDFDF
+    font: Verdana Bold-11px
+    text-wrap: true
+    height: 30
+  Label
+    id: current
+    anchors.top: title.bottom
+    margin-top: 1
+    anchors.left: icon.right
+    margin-left: 6
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: Current: 0.00%
+  TaskBoardTextButton
+    id: upgradeButton
+    anchors.bottom: parent.bottom
+    margin-bottom: 2
+    anchors.left: parent.left
+  TaskBoardCurrencyView
+    id: costView
+    width: 70
+    anchors.left: upgradeButton.right
+    margin-left: 6
+    anchors.verticalCenter: upgradeButton.verticalCenter
+
+// ---------- weekly: celulas 144x100 ----------
+
+TaskBoardKillCell < TaskBoardHeaderFrame
+  size: 144 100
+  TaskBoardDarkBox
+    id: creatureBox
+    size: 66 66
+    anchors.top: parent.top
+    margin-top: 24
+    anchors.left: parent.left
+    margin-left: 6
+  UIWidget
+    id: anyIcon
+    anchors.fill: creatureBox
+    margin: 1
+    image-source: /images/game/taskboard/icon-arbitrarymonster64x64
+    image-fit: true
+    phantom: true
+    visible: false
+  UICreature
+    id: creature
+    size: 58 58
+    anchors.centerIn: creatureBox
+    phantom: true
+    visible: false
+  Label
+    id: doneLabel
+    anchors.top: parent.top
+    margin-top: 28
+    anchors.left: creatureBox.right
+    anchors.right: parent.right
+    margin-right: 4
+    text-align: center
+    color: #D33C3C
+    font: Verdana Bold-11px
+    text: 0
+  Label
+    id: ofLabel
+    anchors.top: doneLabel.bottom
+    anchors.left: creatureBox.right
+    anchors.right: parent.right
+    margin-right: 4
+    text-align: center
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: of
+  Label
+    id: needLabel
+    anchors.top: ofLabel.bottom
+    anchors.left: creatureBox.right
+    anchors.right: parent.right
+    margin-right: 4
+    text-align: center
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: 0
+  UIWidget
+    id: doneIcon
+    size: 12 12
+    anchors.top: needLabel.bottom
+    margin-top: 3
+    anchors.horizontalCenter: needLabel.horizontalCenter
+    image-source: /images/ui/icon-yes
+    image-fit: true
+    visible: false
+
+TaskBoardDeliveryCell < TaskBoardHeaderFrame
+  size: 144 100
+  TaskBoardDarkBox
+    id: itemBox
+    size: 66 66
+    anchors.top: parent.top
+    margin-top: 24
+    anchors.left: parent.left
+    margin-left: 6
+  UIItem
+    id: item
+    size: 58 58
+    anchors.centerIn: itemBox
+    phantom: true
+    virtual: true
+  Label
+    id: doneLabel
+    anchors.top: parent.top
+    margin-top: 22
+    anchors.left: itemBox.right
+    anchors.right: parent.right
+    margin-right: 4
+    text-align: center
+    color: #D33C3C
+    font: Verdana Bold-11px
+    text: 0
+  Label
+    id: ofLabel
+    anchors.top: doneLabel.bottom
+    anchors.left: itemBox.right
+    anchors.right: parent.right
+    margin-right: 4
+    text-align: center
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: of
+  Label
+    id: needLabel
+    anchors.top: ofLabel.bottom
+    anchors.left: itemBox.right
+    anchors.right: parent.right
+    margin-right: 4
+    text-align: center
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: 0
+  UIWidget
+    id: doneIcon
+    size: 12 12
+    anchors.top: needLabel.bottom
+    margin-top: 2
+    anchors.horizontalCenter: needLabel.horizontalCenter
+    image-source: /images/ui/icon-yes
+    image-fit: true
+    visible: false
+  TaskBoardDeliverButton
+    id: deliverButton
+    anchors.bottom: parent.bottom
+    margin-bottom: 5
+    anchors.horizontalCenter: needLabel.horizontalCenter
+
+// ---------- shop: card ----------
+
+TaskBoardShopOffer < TaskBoardHeaderFrame
+  size: 296 170
+  TaskBoardDarkBox
+    id: previewBox
+    size: 80 80
+    anchors.top: parent.top
+    margin-top: 26
+    anchors.left: parent.left
+    margin-left: 10
+  UICreature
+    id: creature
+    size: 72 72
+    anchors.centerIn: previewBox
+    phantom: true
+    visible: false
+  UIItem
+    id: item
+    size: 64 64
+    anchors.centerIn: previewBox
+    phantom: true
+    virtual: true
+    visible: false
+  UIWidget
+    id: promoIcon
+    size: 72 72
+    anchors.centerIn: previewBox
+    image-source: /images/game/taskboard/icon_tasksystem_promotionpoint
+    image-fit: true
+    phantom: true
+    visible: false
+  Label
+    id: descLabel
+    anchors.top: parent.top
+    margin-top: 28
+    anchors.left: previewBox.right
+    margin-left: 10
+    anchors.right: parent.right
+    margin-right: 10
+    color: #DFDFDF
+    font: Verdana Bold-11px
+    text-wrap: true
+    height: 84
+  TaskBoardBuyButton
+    id: buyButton
+    anchors.bottom: parent.bottom
+    margin-bottom: 10
+    anchors.left: parent.left
+    margin-left: 10
+  Panel
+    id: boughtBox
+    size: 64 20
+    anchors.bottom: parent.bottom
+    margin-bottom: 10
+    anchors.left: parent.left
+    margin-left: 10
+    image-source: /images/ui/1pixel-down-frame
+    image-border: 1
+    visible: false
+    UIWidget
+      id: yesIcon
+      size: 11 11
+      anchors.left: parent.left
+      margin-left: 6
+      anchors.verticalCenter: parent.verticalCenter
+      image-source: /images/ui/icon-yes
+      image-fit: true
+    Label
+      id: boughtLabel
+      anchors.left: yesIcon.right
+      margin-left: 3
+      anchors.verticalCenter: parent.verticalCenter
+      color: #C0C0C0
+      font: cipsoftFont
+      text: Bought
+  TaskBoardCurrencyView
+    id: priceView
+    width: 110
+    anchors.left: buyButton.right
+    margin-left: 8
+    anchors.verticalCenter: buyButton.verticalCenter
+  UIWidget
+    id: catBackdrop
+    size: 44 29
+    anchors.right: parent.right
+    margin-right: 2
+    anchors.bottom: parent.bottom
+    margin-bottom: 6
+    phantom: true
+
+// ---------- preferred list: linha de slot ----------
+
+TaskBoardPrefSlotRow < Panel
+  height: 86
+  TaskBoardFrame
+    id: lockedPanel
+    anchors.fill: parent
+    margin: 2
+    visible: false
+    Label
+      id: lockedLabel
+      anchors.left: parent.left
+      margin-left: 20
+      anchors.verticalCenter: parent.verticalCenter
+      width: 120
+      text-align: center
+      color: #DFDFDF
+      font: Verdana Bold-11px
+      text-wrap: true
+      text: Additional Slots
+    UIWidget
+      id: lockedIcon
+      size: 20 20
+      anchors.left: lockedLabel.right
+      margin-left: 4
+      anchors.verticalCenter: parent.verticalCenter
+      image-source: /images/game/destiny_wheel/icon-locked
+      image-fit: true
+    TaskBoardUnlockSmallButton
+      id: unlockButton
+      anchors.right: unlockCostView.left
+      margin-right: 6
+      anchors.verticalCenter: parent.verticalCenter
+    TaskBoardCurrencyView
+      id: unlockCostView
+      width: 76
+      anchors.right: parent.right
+      margin-right: 12
+      anchors.verticalCenter: parent.verticalCenter
+  Panel
+    id: openPanel
+    anchors.fill: parent
+    visible: false
+    TaskBoardDarkBox
+      id: prefBox
+      size: 64 64
+      anchors.left: parent.left
+      margin-left: 8
+      anchors.verticalCenter: parent.verticalCenter
+    UICreature
+      id: prefCreature
+      size: 58 58
+      anchors.centerIn: prefBox
+      phantom: true
+      visible: false
+    TaskBoardAssignButton
+      id: prefButton
+      anchors.left: prefBox.right
+      margin-left: 6
+      anchors.verticalCenter: parent.verticalCenter
+      margin-bottom: 12
+    Label
+      id: prefCostLabel
+      anchors.top: prefButton.bottom
+      margin-top: 2
+      anchors.horizontalCenter: prefButton.horizontalCenter
+      color: #F7AF48
+      font: cipsoftFont
+      visible: false
+    TaskBoardDarkBox
+      id: avoidBox
+      size: 64 64
+      anchors.left: prefButton.right
+      margin-left: 24
+      anchors.verticalCenter: parent.verticalCenter
+    UICreature
+      id: avoidCreature
+      size: 58 58
+      anchors.centerIn: avoidBox
+      phantom: true
+      visible: false
+    TaskBoardAssignButton
+      id: avoidButton
+      anchors.left: avoidBox.right
+      margin-left: 6
+      anchors.verticalCenter: parent.verticalCenter
+      margin-bottom: 12
+    Label
+      id: avoidCostLabel
+      anchors.top: avoidButton.bottom
+      margin-top: 2
+      anchors.horizontalCenter: avoidButton.horizontalCenter
+      color: #F7AF48
+      font: cipsoftFont
+      visible: false
+
+// ============================================================================
+
+MainWindow
+  id: taskBoardWindow
+  !text: tr('Task Board')
+  size: 998 640
+  visible: false
+  @onEscape: TaskBoard.hide()
+
+  // ---- abas ----
+  TaskBoardMenuBounty
+    id: menuBounty
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @onClick: TaskBoard.showTab('bounty')
+
+  TaskBoardMenuWeekly
+    id: menuWeekly
+    anchors.top: parent.top
+    anchors.left: menuBounty.right
+    @onClick: TaskBoard.showTab('weekly')
+
+  TaskBoardMenuShop
+    id: menuShop
+    anchors.top: parent.top
+    anchors.left: menuWeekly.right
+    @onClick: TaskBoard.showTab('shop')
+
+  // ---- rodape: moedas (BP, HTP, Soulseals) + fechar ----
+  HorizontalSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-bottom: 6
+
+  Panel
+    id: bottomBar
+    height: 20
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+    TaskBoardCurrencyView
+      id: bpView
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      tooltip: Bounty Points
+
+    TaskBoardCurrencyView
+      id: htpView
+      anchors.left: bpView.right
+      margin-left: 8
+      anchors.verticalCenter: parent.verticalCenter
+      tooltip: Hunting Task Points
+
+    TaskBoardCurrencyView
+      id: ssView
+      anchors.left: htpView.right
+      margin-left: 8
+      anchors.verticalCenter: parent.verticalCenter
+      tooltip: Soulseals
+
+    Button
+      id: closeButton
+      !text: tr('Close')
+      width: 64
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      @onClick: TaskBoard.hide()
+
+  // ---- conteudo ----
+  Panel
+    id: contentPanel
+    anchors.top: menuBounty.bottom
+    margin-top: 5
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomSep.top
+    margin-bottom: 6
+
+    // ================= BOUNTY =================
+    TaskBoardFrame
+      id: bountyPanel
+      anchors.fill: parent
+      visible: false
+
+      TaskBoardHeaderFrame
+        id: setupPanel
+        height: 56
+        anchors.top: parent.top
+        margin-top: 8
+        anchors.left: parent.left
+        margin-left: 8
+        anchors.right: parent.right
+        margin-right: 8
+
+        TaskBoardHelpIcon
+          id: helpIcon
+          anchors.left: parent.left
+          margin-left: 12
+          anchors.top: parent.top
+          margin-top: 30
+
+        Label
+          id: diffLabel
+          anchors.left: helpIcon.right
+          margin-left: 16
+          anchors.verticalCenter: helpIcon.verticalCenter
+          color: #DFDFDF
+          font: Verdana Bold-11px
+          text: Task Difficulty:
+
+        ComboBox
+          id: difficultyCombo
+          width: 110
+          anchors.left: diffLabel.right
+          margin-left: 8
+          anchors.verticalCenter: helpIcon.verticalCenter
+
+        TaskBoardPreferredButton
+          id: preferredListButton
+          anchors.left: difficultyCombo.right
+          margin-left: 16
+          anchors.verticalCenter: helpIcon.verticalCenter
+          @onClick: TaskBoard.openPreferred()
+
+        VerticalSeparator
+          id: vsep2
+          height: 20
+          anchors.left: preferredListButton.right
+          margin-left: 16
+          anchors.verticalCenter: helpIcon.verticalCenter
+
+        TaskBoardRerollButton
+          id: rerollButton
+          anchors.left: vsep2.right
+          margin-left: 16
+          anchors.verticalCenter: helpIcon.verticalCenter
+          @onClick: TaskBoard.reroll()
+
+        TaskBoardCurrencyView
+          id: rerollCostView
+          width: 56
+          anchors.left: rerollButton.right
+          margin-left: 8
+          anchors.verticalCenter: helpIcon.verticalCenter
+          tooltip: Reroll Tokens
+
+        UIWidget
+          id: rerollWarnIcon
+          size: 12 12
+          anchors.left: rerollCostView.right
+          margin-left: 6
+          anchors.verticalCenter: helpIcon.verticalCenter
+          image-source: /images/icons/icon-inline-warning
+          visible: false
+
+        TaskBoardClaimDailyButton
+          id: claimDailyButton
+          anchors.left: rerollWarnIcon.right
+          margin-left: 10
+          anchors.verticalCenter: helpIcon.verticalCenter
+          @onClick: TaskBoard.claimDaily()
+
+      TaskBoardInset
+        id: tasksInset
+        height: 282
+        anchors.top: setupPanel.bottom
+        margin-top: 8
+        anchors.left: parent.left
+        margin-left: 8
+        anchors.right: parent.right
+        margin-right: 8
+
+        TaskBoardOfferWidget
+          id: offer2
+          anchors.centerIn: parent
+
+        TaskBoardOfferWidget
+          id: offer1
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.right: offer2.left
+          margin-right: 18
+
+        TaskBoardOfferWidget
+          id: offer3
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.left: offer2.right
+          margin-left: 18
+
+      TaskBoardHeaderFrame
+        id: talismanPanel
+        height: 126
+        anchors.top: tasksInset.bottom
+        margin-top: 8
+        anchors.left: parent.left
+        margin-left: 8
+        anchors.right: parent.right
+        margin-right: 8
+
+        TaskBoardHelpIcon
+          id: talHelpIcon
+          anchors.left: parent.left
+          margin-left: 12
+          anchors.verticalCenter: parent.verticalCenter
+          margin-top: 10
+
+        TaskBoardTalismanSection
+          id: talDamage
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.bottom: parent.bottom
+          margin-bottom: 6
+          anchors.left: talHelpIcon.right
+          margin-left: 14
+
+        VerticalSeparator
+          id: talSep1
+          anchors.top: parent.top
+          margin-top: 26
+          anchors.bottom: parent.bottom
+          margin-bottom: 10
+          anchors.left: talDamage.right
+          margin-left: 8
+
+        TaskBoardTalismanSection
+          id: talLeech
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.bottom: parent.bottom
+          margin-bottom: 6
+          anchors.left: talSep1.right
+          margin-left: 8
+
+        VerticalSeparator
+          id: talSep2
+          anchors.top: parent.top
+          margin-top: 26
+          anchors.bottom: parent.bottom
+          margin-bottom: 10
+          anchors.left: talLeech.right
+          margin-left: 8
+
+        TaskBoardTalismanSection
+          id: talLoot
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.bottom: parent.bottom
+          margin-bottom: 6
+          anchors.left: talSep2.right
+          margin-left: 8
+
+        VerticalSeparator
+          id: talSep3
+          anchors.top: parent.top
+          margin-top: 26
+          anchors.bottom: parent.bottom
+          margin-bottom: 10
+          anchors.left: talLoot.right
+          margin-left: 8
+
+        TaskBoardTalismanSection
+          id: talBestiary
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.bottom: parent.bottom
+          margin-bottom: 6
+          anchors.left: talSep3.right
+          margin-left: 8
+
+      // overlay da preferred list
+      UIWidget
+        id: preferredOverlay
+        anchors.fill: parent
+        background-color: #000000aa
+        visible: false
+        phantom: false
+
+        TaskBoardFrame
+          id: preferredWindow
+          size: 600 480
+          anchors.centerIn: parent
+
+          Label
+            id: prefTitle
+            anchors.top: parent.top
+            margin-top: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #DFDFDF
+            font: Verdana Bold-11px
+            text: Preferred List
+
+          TextEdit
+            id: searchEdit
+            anchors.top: prefTitle.bottom
+            margin-top: 8
+            anchors.left: parent.left
+            margin-left: 10
+            width: 200
+            @onTextChange: TaskBoard.filterCreatureList()
+
+          TaskBoardInset
+            id: creatureListInset
+            anchors.top: searchEdit.bottom
+            margin-top: 4
+            anchors.left: parent.left
+            margin-left: 10
+            width: 200
+            anchors.bottom: prefBottomSep.top
+            margin-bottom: 8
+
+            TextList
+              id: creatureList
+              anchors.fill: parent
+              margin: 2
+              vertical-scrollbar: creatureScroll
+              focusable: false
+
+          VerticalScrollBar
+            id: creatureScroll
+            anchors.top: creatureListInset.top
+            anchors.bottom: creatureListInset.bottom
+            anchors.left: creatureListInset.right
+            step: 14
+            pixels-scroll: true
+
+          Label
+            id: prefColTitle
+            anchors.top: prefTitle.bottom
+            margin-top: 10
+            anchors.left: creatureScroll.right
+            margin-left: 50
+            color: #DFDFDF
+            font: Verdana Bold-11px
+            text: Preferred
+            tooltip: Will be rolled 5 times more often.
+
+          TaskBoardHelpIcon
+            id: prefColHelp
+            anchors.left: prefColTitle.right
+            margin-left: 5
+            anchors.verticalCenter: prefColTitle.verticalCenter
+            tooltip: Will be rolled 5 times more often.
+
+          Label
+            id: avoidColTitle
+            anchors.top: prefTitle.bottom
+            margin-top: 10
+            anchors.left: prefColHelp.right
+            margin-left: 86
+            color: #DFDFDF
+            font: Verdana Bold-11px
+            text: Avoided
+            tooltip: Will never be rolled.
+
+          TaskBoardHelpIcon
+            id: avoidColHelp
+            anchors.left: avoidColTitle.right
+            margin-left: 5
+            anchors.verticalCenter: avoidColTitle.verticalCenter
+            tooltip: Will never be rolled.
+
+          HorizontalSeparator
+            id: prefHeadSep
+            anchors.top: prefColTitle.bottom
+            margin-top: 4
+            anchors.left: creatureScroll.right
+            margin-left: 12
+            anchors.right: parent.right
+            margin-right: 10
+
+          Panel
+            id: slotsPanel
+            anchors.top: prefHeadSep.bottom
+            margin-top: 2
+            anchors.left: creatureScroll.right
+            margin-left: 12
+            anchors.right: parent.right
+            margin-right: 10
+            anchors.bottom: prefBottomSep.top
+            margin-bottom: 4
+            layout:
+              type: verticalBox
+              spacing: 0
+
+          HorizontalSeparator
+            id: prefBottomSep
+            anchors.left: parent.left
+            margin-left: 10
+            anchors.right: parent.right
+            margin-right: 10
+            anchors.bottom: parent.bottom
+            margin-bottom: 34
+
+          Button
+            id: prefCloseButton
+            !text: tr('Close')
+            width: 64
+            anchors.right: parent.right
+            margin-right: 10
+            anchors.bottom: parent.bottom
+            margin-bottom: 8
+            @onClick: TaskBoard.closePreferred()
+
+    // ================= WEEKLY =================
+    TaskBoardFrame
+      id: weeklyPanel
+      anchors.fill: parent
+      visible: false
+
+      TaskBoardHeaderFrame
+        id: killPanel
+        size: 465 347
+        anchors.top: parent.top
+        margin-top: 8
+        anchors.left: parent.left
+        margin-left: 8
+
+        Panel
+          id: grid
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.left: parent.left
+          margin-left: 8
+          anchors.right: parent.right
+          margin-right: 8
+          height: 206
+          layout:
+            type: grid
+            cell-size: 144 100
+            cell-spacing: 4
+            flow: true
+
+        TaskBoardUnlockPanelButton
+          id: unlockButton
+          anchors.top: grid.bottom
+          margin-top: 4
+          anchors.horizontalCenter: parent.horizontalCenter
+          visible: false
+
+      TaskBoardHeaderFrame
+        id: deliveryPanel
+        size: 465 347
+        anchors.top: parent.top
+        margin-top: 8
+        anchors.right: parent.right
+        margin-right: 8
+
+        Panel
+          id: grid
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.left: parent.left
+          margin-left: 8
+          anchors.right: parent.right
+          margin-right: 8
+          height: 206
+          layout:
+            type: grid
+            cell-size: 144 100
+            cell-spacing: 4
+            flow: true
+
+        TaskBoardUnlockPanelButton
+          id: unlockButton
+          anchors.top: grid.bottom
+          margin-top: 4
+          anchors.horizontalCenter: parent.horizontalCenter
+          visible: false
+
+      Label
+        id: weeklyInfoLabel
+        anchors.top: killPanel.bottom
+        margin-top: 5
+        anchors.horizontalCenter: parent.horizontalCenter
+        color: #DFDFDF
+        font: Verdana Bold-11px
+        text-auto-resize: true
+        text: Each task rewards you with XP.
+
+      TaskBoardHeaderFrame
+        id: progressPanel
+        height: 104
+        width: 771
+        anchors.top: weeklyInfoLabel.bottom
+        margin-top: 5
+        anchors.left: parent.left
+        margin-left: 8
+
+        Label
+          id: multLabel
+          anchors.top: parent.top
+          margin-top: 34
+          anchors.left: parent.left
+          margin-left: 12
+          color: #DFDFDF
+          font: Verdana Bold-11px
+          text: Reward Multiplier
+
+        Label
+          id: completedLabel
+          anchors.top: multLabel.bottom
+          margin-top: 24
+          anchors.left: parent.left
+          margin-left: 12
+          color: #DFDFDF
+          font: Verdana Bold-11px
+          text: Completed Tasks
+
+        Panel
+          id: factorsRow
+          height: 14
+          anchors.top: parent.top
+          margin-top: 32
+          anchors.left: parent.left
+          margin-left: 150
+          anchors.right: parent.right
+          margin-right: 36
+
+        ProgressBar
+          id: weeklyProgressBar
+          height: 16
+          anchors.top: factorsRow.bottom
+          margin-top: 2
+          anchors.left: parent.left
+          margin-left: 150
+          anchors.right: parent.right
+          margin-right: 36
+          background-color: #3a6f3a
+
+        Panel
+          id: countsRow
+          height: 14
+          anchors.top: weeklyProgressBar.bottom
+          margin-top: 2
+          anchors.left: parent.left
+          margin-left: 150
+          anchors.right: parent.right
+          margin-right: 36
+
+      TaskBoardHeaderFrame
+        id: rewardsPanel
+        height: 104
+        anchors.top: weeklyInfoLabel.bottom
+        margin-top: 5
+        anchors.left: progressPanel.right
+        margin-left: 10
+        anchors.right: parent.right
+        margin-right: 8
+
+        TaskBoardCurrencyView
+          id: pendingHtpView
+          width: 118
+          anchors.top: parent.top
+          margin-top: 24
+          anchors.left: parent.left
+          margin-left: 8
+
+        TaskBoardHelpIcon
+          id: htpMathHelp
+          anchors.left: pendingHtpView.right
+          margin-left: 8
+          anchors.verticalCenter: pendingHtpView.verticalCenter
+
+        TaskBoardCurrencyView
+          id: pendingSsView
+          width: 118
+          anchors.top: pendingHtpView.bottom
+          margin-top: 6
+          anchors.left: parent.left
+          margin-left: 8
+
+        TaskBoardHelpIcon
+          id: ssHelp
+          anchors.left: pendingSsView.right
+          margin-left: 8
+          anchors.verticalCenter: pendingSsView.verticalCenter
+          tooltip: You receive 1 Soulseal for each completed task.
+
+        Label
+          id: daysLabel
+          anchors.top: pendingSsView.bottom
+          margin-top: 8
+          anchors.left: parent.left
+          margin-left: 8
+          color: #DFDFDF
+          font: Verdana Bold-11px
+          text: 7 day(s) remaining
+
+      // overlay de resultados/escolha de dificuldade (virada de semana)
+      UIWidget
+        id: weeklyOverlay
+        anchors.fill: parent
+        background-color: #000000aa
+        visible: false
+        phantom: false
+
+        TaskBoardFrame
+          id: resultsWindow
+          size: 360 345
+          anchors.centerIn: parent
+
+          Label
+            id: resultsTitle
+            anchors.top: parent.top
+            margin-top: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #DFDFDF
+            font: Verdana Bold-11px
+            text: Weekly Progress
+
+          UIWidget
+            id: resultsBackdrop
+            size: 175 66
+            anchors.top: resultsTitle.bottom
+            margin-top: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            image-source: /images/game/taskboard/backdrop_weeklyresults
+
+          Label
+            id: resultsKills
+            anchors.top: resultsBackdrop.bottom
+            margin-top: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #C0C0C0
+            font: Verdana Bold-11px
+            text: You have completed 0 kill tasks.
+
+          Label
+            id: resultsDeliveries
+            anchors.top: resultsKills.bottom
+            margin-top: 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #C0C0C0
+            font: Verdana Bold-11px
+            text: You have completed 0 delivery tasks.
+
+          Label
+            id: resultsReward
+            anchors.top: resultsDeliveries.bottom
+            margin-top: 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #F7AF48
+            font: Verdana Bold-11px
+            text: Total earned: 0 Hunting Task Points, 0 Soulseals.
+
+          Label
+            id: choiceTitle
+            anchors.top: resultsReward.bottom
+            margin-top: 12
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #DFDFDF
+            font: Verdana Bold-11px
+            text: Select the difficulty for your next tasks.
+
+          TaskBoardChoiceButton
+            id: choiceBeginner
+            anchors.top: choiceTitle.bottom
+            margin-top: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('beginner')
+
+          TaskBoardChoiceButton
+            id: choiceAdept
+            anchors.top: prev.bottom
+            margin-top: 6
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('adept')
+
+          TaskBoardChoiceButton
+            id: choiceExpert
+            anchors.top: prev.bottom
+            margin-top: 6
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('expert')
+
+          TaskBoardChoiceButton
+            id: choiceMaster
+            anchors.top: prev.bottom
+            margin-top: 6
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('master')
+
+    // ================= SHOP =================
+    TaskBoardFrame
+      id: shopPanel
+      anchors.fill: parent
+      visible: false
+
+      TaskBoardInset
+        id: shopInset
+        anchors.fill: parent
+        margin: 8
+
+        ScrollablePanel
+          id: shopList
+          anchors.fill: parent
+          margin-top: 8
+          margin-left: 8
+          margin-right: 20
+          margin-bottom: 6
+          vertical-scrollbar: shopScroll
+          layout:
+            type: grid
+            cell-size: 296 170
+            cell-spacing: 8
+            flow: true
+
+        VerticalScrollBar
+          id: shopScroll
+          anchors.top: parent.top
+          margin-top: 4
+          anchors.bottom: parent.bottom
+          margin-bottom: 4
+          anchors.right: parent.right
+          margin-right: 4
+          step: 58
+          pixels-scroll: true

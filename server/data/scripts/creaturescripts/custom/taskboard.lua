@@ -1,0 +1,1212 @@
+-- Task Board (port do RubinOT / Tibia oficial Winter Update 2025).
+--
+-- Tres sistemas numa janela: Bounty Tasks (3 ofertas, dificuldade beginner/adept/
+-- expert/master, variantes silver/gold, preferred/unwanted list, reroll tokens,
+-- Bounty Talisman), Weekly Tasks (6+6 kill/delivery por semana, 9+9 com expansao,
+-- XP na hora e Hunting Task Points + Soulseals no acerto de segunda-feira) e o
+-- Hunting Task Shop (montarias, outfit Beastmaster, decoracao, boosts e os
+-- promotion scrolls da Wheel — os "Bonus Promotion Points" ate 50).
+--
+-- Espelho do map_donate: extended opcode em string, NetworkMessage cru no
+-- server->client. Opcode 115 (110 huntfinder, 111 !target, 112 market avg,
+-- 113 doacao de mapa, 114 vip bonus, 56 level reward).
+--
+-- Persistencia toda em kv por jogador (player:kv():scoped("taskboard")) — o kv
+-- do Canary aceita tabela aninhada (ArrayType/MapType do ValueWrapper).
+--
+-- Protocolo (client -> server, pipe):
+--   get                                  snapshot completo
+--   daily                                resgata o reroll token diario
+--   bounty_diff|<difficulty>             troca a dificuldade (vale no prox. roll)
+--   bounty_select|<1..3>                 ativa uma das 3 ofertas
+--   bounty_claim                         entrega a task ativa completa
+--   bounty_reroll                        gasta 1 token e rola 3 ofertas novas
+--   pref|<lista>|<slot>|<nome>           lista = preferred|unwanted
+--   prefclear|<lista>|<slot>
+--   prefunlock|<lista>                   destrava o proximo slot da lista
+--   talisman|<track>                     damage|leech|loot|bestiary
+--   weekly_choice|<difficulty>           re-rola as kill tasks ainda nao ativas
+--   weekly_select|<kill|delivery>|<n>    ativa o slot
+--   weekly_claim|<kill|delivery>|<n>     entrega (XP na hora)
+--   deliver|<n>                          entrega itens do slot de delivery
+--   weekly_unlock|<kill|delivery>        expansao permanente 6 -> 9
+--   buy|<offerId>                        compra no Hunting Task Shop
+-- server -> client:
+--   json|<snapshot em JSON>
+--   prog|<bountyDone>|<weeklyKillsCsv>   avanco de kills (janela aberta atualiza)
+
+local OPCODE = 115
+
+-- ============================================================================
+-- Config (tunaveis)
+-- ============================================================================
+
+local DIFFICULTIES = { "beginner", "adept", "expert", "master" }
+
+local DIFF_CONFIG = {
+	beginner = { level = 0, kills = 100, xp = 25000, points = 4, weeklyKills = 100, weeklyXp = 50000, weeklyHtp = 25 },
+	adept = { level = 30, kills = 200, xp = 300000, points = 8, weeklyKills = 200, weeklyXp = 400000, weeklyHtp = 50 },
+	expert = { level = 150, kills = 250, xp = 3000000, points = 15, weeklyKills = 300, weeklyXp = 2500000, weeklyHtp = 100 },
+	master = { level = 400, kills = 300, xp = 12000000, points = 25, weeklyKills = 400, weeklyXp = 8000000, weeklyHtp = 110 },
+}
+
+-- pools de criaturas por dificuldade (nomes do datapack otservbr-global)
+local POOLS = {
+	beginner = { "Troll", "Rotworm", "Minotaur", "Orc", "Ghoul", "Skeleton", "Amazon", "Dwarf", "Poison Spider", "Cyclops", "Orc Warrior", "Minotaur Archer" },
+	adept = { "Cyclops", "Dragon", "Vampire", "Mummy", "Stone Golem", "Scarab", "Fire Devil", "Minotaur Mage", "Orc Berserker", "Dwarf Guard", "Elf Arcanist", "Tarantula" },
+	expert = { "Dragon Lord", "Giant Spider", "Hydra", "Behemoth", "Hero", "Warlock", "Serpent Spawn", "Ancient Scarab", "Bonebeast", "Wyrm", "Frost Dragon", "Destroyer" },
+	master = { "Demon", "Grim Reaper", "Hellhound", "Juggernaut", "Dark Torturer", "Plaguesmith", "Undead Dragon", "Fury", "Medusa", "Sea Serpent", "Hellfire Fighter", "Diabolic Imp" },
+}
+
+-- silver/gold: chance (%) e multiplicadores de recompensa
+-- (toda bounty da pelo menos 1 reroll token, como no RubinOT)
+local SILVER_CHANCE, GOLD_CHANCE = 10, 3
+local TIER_MULT = { normal = { xp = 1.0, points = 1, tokens = 1 }, silver = { xp = 1.5, points = 2, tokens = 2 }, gold = { xp = 2.0, points = 3, tokens = 3 } }
+
+local MAX_REROLL_TOKENS = 10
+local PREF_SLOTS = 5
+local PREF_UNLOCK_COSTS = { 0, 25, 50, 100, 200 } -- bounty points; linha 1 gratis
+local PREF_CLEAR_COST = 5 -- bounty points para limpar um slot ocupado (igual oficial)
+local PREFERRED_WEIGHT = 5
+
+-- Bounty Talisman: 4 trilhas de 10 niveis (efeito so contra a criatura da task ativa)
+local TALISMAN_TRACKS = { "damage", "leech", "loot", "bestiary" }
+local TALISMAN = {
+	damage = { step = 1.0, label = "Damage Against Creatures" }, -- % de dano a mais
+	leech = { step = 0.5, label = "Life Leech" }, -- % do dano vira vida
+	loot = { step = 2.0, label = "More Loot" }, -- % chance de um roll extra de loot
+	bestiary = { step = 2.5, label = "Chance for Double Bestiary Progress" },
+}
+local TALISMAN_MAX_LEVEL = 10
+local TALISMAN_COSTS = { 10, 25, 50, 85, 130, 190, 265, 355, 460, 580 } -- bounty points por nivel
+
+-- Weekly
+local WEEKLY_BASE_SLOTS = 6
+local WEEKLY_EXP_SLOTS = 9
+local WEEKLY_EXPANSION_COST = 10000000 -- gold (banco), por tipo, permanente
+local DELIVERY_NEED = 100
+local DELIVERY_XP = 150000
+local DELIVERY_HTP = 75
+local WEEKLY_ANY_FACTOR = 2 -- task "Any Creature" pede 2x os kills
+-- multiplicador por tasks completas na semana (aplicado no acerto de segunda)
+local function weeklyMultiplier(completed)
+	if completed >= 16 then
+		return 8
+	elseif completed >= 12 then
+		return 5
+	elseif completed >= 8 then
+		return 3
+	elseif completed >= 4 then
+		return 2
+	end
+	return 1
+end
+
+local DELIVERY_POOL = {
+	{ item = 5897, name = "wolf paw" },
+	{ item = 5896, name = "bear paw" },
+	{ item = 5902, name = "honeycomb" },
+	{ item = 5877, name = "green dragon leather" },
+	{ item = 5882, name = "red dragon scale" },
+	{ item = 5878, name = "minotaur leather" },
+	{ item = 5876, name = "lizard leather" },
+	{ item = 5883, name = "ape fur" },
+	{ item = 5899, name = "turtle shell" },
+	{ item = 5925, name = "hardened bone" },
+	{ item = 9657, name = "cyclops toe" },
+	{ item = 5879, name = "spider silk" },
+	{ item = 9694, name = "snake skin" },
+	{ item = 5930, name = "behemoth claw" },
+	{ item = 6499, name = "demonic essence" },
+	{ item = 9685, name = "vampire teeth" },
+}
+
+-- Hunting Task Shop. cat: mount|outfit|decoration|boost. Preco em HTP.
+local SHOP_OFFERS = {
+	{ id = "mount_racing_bird", cat = "mount", name = "Racing Bird", price = 2500, mountId = 2, clientId = 369, desc = "Unlocks the Racing Bird mount for your character." },
+	{ id = "mount_tiger_slug", cat = "mount", name = "Tiger Slug", price = 2000, mountId = 14, clientId = 388, desc = "Unlocks the Tiger Slug mount for your character." },
+	{ id = "mount_crystal_wolf", cat = "mount", name = "Crystal Wolf", price = 3500, mountId = 16, clientId = 390, desc = "Unlocks the Crystal Wolf mount for your character." },
+	{ id = "outfit_beastmaster", cat = "outfit", name = "Beastmaster Outfit", price = 4000, lookMale = 637, lookFemale = 636, desc = "Unlocks the Beastmaster base outfit." },
+	{ id = "outfit_beastmaster_addon1", cat = "outfit", name = "Beastmaster Addon 1", price = 1500, lookMale = 637, lookFemale = 636, addon = 1, requires = "outfit_beastmaster", desc = "Unlocks the first addon of the Beastmaster outfit." },
+	{ id = "outfit_beastmaster_addon2", cat = "outfit", name = "Beastmaster Addon 2", price = 1500, lookMale = 637, lookFemale = 636, addon = 2, requires = "outfit_beastmaster", desc = "Unlocks the second addon of the Beastmaster outfit." },
+	{ id = "deco_stuffed_dragon", cat = "decoration", name = "Stuffed Dragon", price = 500, itemId = 5791, repeatable = true, desc = "A huggable dragon for your house. Delivered to your Store inbox." },
+	{ id = "deco_panda_teddy", cat = "decoration", name = "Panda Teddy", price = 350, itemId = 5080, repeatable = true, desc = "A cute panda teddy. Delivered to your Store inbox." },
+	{ id = "deco_baby_seal", cat = "decoration", name = "Baby Seal Doll", price = 350, itemId = 7183, repeatable = true, desc = "A baby seal doll. Delivered to your Store inbox." },
+	{ id = "deco_stuffed_toad", cat = "decoration", name = "Stuffed Toad", price = 250, itemId = 10294, repeatable = true, desc = "A stuffed toad. Delivered to your Store inbox." },
+	{ id = "deco_santa_teddy", cat = "decoration", name = "Santa Teddy", price = 400, itemId = 10338, repeatable = true, desc = "A santa teddy. Delivered to your Store inbox." },
+	{ id = "boost_xp", cat = "boost", name = "XP Boost", price = 150, xpBoost = true, repeatable = true, desc = "Boosts your experience gain by 50% for 1 hour of hunting." },
+	{ id = "promo_abridged", cat = "boost", name = "Abridged Promotion Scroll", price = 400, itemId = 43946, promoPoints = 3, desc = "Grants 3 Promotion Points for your Wheel of Destiny." },
+	{ id = "promo_basic", cat = "boost", name = "Basic Promotion Scroll", price = 650, itemId = 43947, promoPoints = 5, desc = "Grants 5 Promotion Points for your Wheel of Destiny." },
+	{ id = "promo_revised", cat = "boost", name = "Revised Promotion Scroll", price = 1150, itemId = 43948, promoPoints = 9, desc = "Grants 9 Promotion Points for your Wheel of Destiny." },
+	{ id = "promo_extended", cat = "boost", name = "Extended Promotion Scroll", price = 1700, itemId = 43949, promoPoints = 13, desc = "Grants 13 Promotion Points for your Wheel of Destiny." },
+	{ id = "promo_advanced", cat = "boost", name = "Advanced Promotion Scroll", price = 2600, itemId = 43950, promoPoints = 20, desc = "Grants 20 Promotion Points for your Wheel of Destiny." },
+}
+
+-- ============================================================================
+-- JSON (so encode; o client manda comandos em pipe)
+-- ============================================================================
+
+local function jsonEncode(v)
+	local t = type(v)
+	if t == "nil" then
+		return "null"
+	elseif t == "boolean" then
+		return v and "true" or "false"
+	elseif t == "number" then
+		if v % 1 == 0 then
+			return string.format("%d", v)
+		end
+		return string.format("%.4f", v)
+	elseif t == "string" then
+		return '"' .. v:gsub('[%z\1-\31\\"]', function(c)
+			if c == '"' then
+				return '\\"'
+			elseif c == "\\" then
+				return "\\\\"
+			end
+			return string.format("\\u%04x", c:byte())
+		end) .. '"'
+	elseif t == "table" then
+		-- array se tiver [1] ou for vazia com marcador __array
+		local isArray = rawget(v, 1) ~= nil or (next(v) == nil and rawget(getmetatable(v) or {}, "__array"))
+		if rawget(v, 1) ~= nil then
+			local parts = {}
+			for i = 1, #v do
+				parts[#parts + 1] = jsonEncode(v[i])
+			end
+			return "[" .. table.concat(parts, ",") .. "]"
+		elseif next(v) == nil then
+			return isArray and "[]" or "[]" -- tabela vazia: lista vazia serve pros dois lados
+		else
+			local parts = {}
+			for k, val in pairs(v) do
+				parts[#parts + 1] = jsonEncode(tostring(k)) .. ":" .. jsonEncode(val)
+			end
+			return "{" .. table.concat(parts, ",") .. "}"
+		end
+	end
+	return "null"
+end
+
+-- ============================================================================
+-- Helpers
+-- ============================================================================
+
+local function kvScope(player)
+	return player:kv():scoped("taskboard")
+end
+
+local function weekId()
+	return os.date("%G-%V") -- ano-semana ISO (semana comeca na segunda)
+end
+
+local function dayId()
+	return os.date("%Y-%m-%d")
+end
+
+local function daysRemainingInWeek()
+	-- dias ate a proxima segunda (1..7); wday: 1=domingo
+	local wday = tonumber(os.date("%w")) -- 0=domingo
+	local daysLeft = (8 - wday) % 7
+	if daysLeft == 0 then
+		daysLeft = 7
+	end
+	return daysLeft
+end
+
+local function monsterLook(name)
+	local mType = MonsterType(name)
+	if not mType then
+		return 0
+	end
+	local outfit = mType:outfit()
+	return outfit and (outfit.lookType or 0) or 0, outfit
+end
+
+local function getBalances(player)
+	local kv = kvScope(player)
+	return {
+		htp = kv:get("htp") or 0,
+		bp = kv:get("bounty-points") or 0,
+		ss = kv:get("soulseals") or 0,
+		rt = kv:get("reroll-tokens") or 0,
+	}
+end
+
+local function addBalance(player, key, amount)
+	local kv = kvScope(player)
+	kv:set(key, math.max(0, (kv:get(key) or 0) + amount))
+end
+
+-- cache em memoria: guid -> nome (lower) da criatura da bounty ativa (pro hook de combate)
+local activeBountyCache = {}
+-- dedupe do onKill (lastHit e mostDamage podem ser o mesmo player)
+local lastKillId = {}
+
+-- ============================================================================
+-- Bounty
+-- ============================================================================
+
+local function playerDifficulty(player, wanted)
+	local cfg = DIFF_CONFIG[wanted]
+	if not cfg or player:getLevel() < cfg.level then
+		return "beginner"
+	end
+	return wanted
+end
+
+-- prefs: linhas 1..5, cada uma com um slot preferred e um avoided; a linha
+-- inteira destrava junto (igual oficial)
+local function getPrefs(player)
+	local kv = kvScope(player)
+	local prefs = kv:get("prefs")
+	if not prefs then
+		prefs = { preferred = { "", "", "", "", "" }, unwanted = { "", "", "", "", "" }, unlocked = 1 }
+		kv:set("prefs", prefs)
+	end
+	return prefs
+end
+
+local function rollBountyOffer(player, difficulty)
+	local pool = POOLS[difficulty]
+	local cfg = DIFF_CONFIG[difficulty]
+	local prefs = getPrefs(player)
+
+	local unwanted, preferred = {}, {}
+	for i = 1, PREF_SLOTS do
+		if prefs.unwanted[i] and prefs.unwanted[i] ~= "" then
+			unwanted[prefs.unwanted[i]:lower()] = true
+		end
+		if prefs.preferred[i] and prefs.preferred[i] ~= "" then
+			preferred[prefs.preferred[i]:lower()] = true
+		end
+	end
+
+	-- monta a lista ponderada (preferred x5, unwanted fora)
+	local weighted = {}
+	for _, name in ipairs(pool) do
+		if not unwanted[name:lower()] then
+			local weight = preferred[name:lower()] and PREFERRED_WEIGHT or 1
+			for _ = 1, weight do
+				weighted[#weighted + 1] = name
+			end
+		end
+	end
+	if #weighted == 0 then
+		weighted = pool -- tudo unwanted: ignora a lista
+	end
+
+	local name = weighted[math.random(#weighted)]
+	local tier = "normal"
+	local roll = math.random(100)
+	if roll <= GOLD_CHANCE then
+		tier = "gold"
+	elseif roll <= GOLD_CHANCE + SILVER_CHANCE then
+		tier = "silver"
+	end
+
+	local look = monsterLook(name)
+	local mult = TIER_MULT[tier]
+	-- kills variam por oferta (60%..140% da base do tier) e o XP acompanha,
+	-- como no RubinOT (ex.: 0/92, 0/95, 0/52 na mesma dificuldade)
+	local need = math.max(1, math.floor(cfg.kills * (60 + math.random(80)) / 100))
+	local xpPerKill = cfg.xp / cfg.kills
+	return {
+		name = name,
+		look = look,
+		need = need,
+		done = 0,
+		tier = tier,
+		xp = math.floor(need * xpPerKill * mult.xp),
+		pts = cfg.points * mult.points,
+		tokens = mult.tokens,
+	}
+end
+
+local function rollBountyOffers(player)
+	local kv = kvScope(player)
+	local difficulty = playerDifficulty(player, kv:get("bounty-difficulty") or "beginner")
+	local offers = {}
+	for i = 1, 3 do
+		offers[i] = rollBountyOffer(player, difficulty)
+	end
+	local bounty = { offers = offers, active = 0, rolledFor = difficulty }
+	kv:set("bounty", bounty)
+	activeBountyCache[player:getGuid()] = nil
+	return bounty
+end
+
+local function getBounty(player)
+	local kv = kvScope(player)
+	local bounty = kv:get("bounty")
+	if not bounty or not bounty.offers or #bounty.offers == 0 then
+		bounty = rollBountyOffers(player)
+	end
+	return bounty
+end
+
+local function saveBounty(player, bounty)
+	kvScope(player):set("bounty", bounty)
+	local guid = player:getGuid()
+	if bounty.active and bounty.active > 0 then
+		activeBountyCache[guid] = bounty.offers[bounty.active].name:lower()
+	else
+		activeBountyCache[guid] = nil
+	end
+end
+
+-- ============================================================================
+-- Talisman
+-- ============================================================================
+
+local function getTalisman(player)
+	local kv = kvScope(player)
+	local tal = kv:get("talisman")
+	if not tal then
+		tal = { damage = 0, leech = 0, loot = 0, bestiary = 0 }
+		kv:set("talisman", tal)
+	end
+	return tal
+end
+
+local function talismanPct(track, level)
+	return TALISMAN[track].step * level
+end
+
+-- ============================================================================
+-- Weekly
+-- ============================================================================
+
+local function weeklySlots(player, taskType)
+	local kv = kvScope(player)
+	local unlocked = kv:get("exp-" .. taskType)
+	return unlocked and WEEKLY_EXP_SLOTS or WEEKLY_BASE_SLOTS
+end
+
+-- weekly tasks sao todas ativas desde o roll (igual oficial): matar/entregar
+-- ja conta, e o XP entra sozinho quando a task completa
+local function rollWeeklyKillTask(player, difficulty, forceAny)
+	local cfg = DIFF_CONFIG[difficulty]
+	local isAny = forceAny or math.random(100) <= 20 -- ~20% das tasks sao "Any Creature"
+	if isAny then
+		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = cfg.weeklyXp, htp = cfg.weeklyHtp }
+	end
+	local pool = POOLS[difficulty]
+	local name = pool[math.random(#pool)]
+	return { name = name, look = monsterLook(name), need = cfg.weeklyKills, done = 0, tier = difficulty, claimed = false, xp = cfg.weeklyXp, htp = cfg.weeklyHtp }
+end
+
+local function rollWeeklyDeliveryTask()
+	local pick = DELIVERY_POOL[math.random(#DELIVERY_POOL)]
+	return { item = pick.item, itemName = pick.name, need = DELIVERY_NEED, done = 0, claimed = false, xp = DELIVERY_XP, htp = DELIVERY_HTP }
+end
+
+local function computeWeekPoints(weekly)
+	-- soma dos pontos-base das tasks completas + contagens por tipo
+	local killPts, delivPts = 0, 0
+	local killsDone, delivDone = 0, 0
+	for _, task in ipairs(weekly.kills or {}) do
+		if task.claimed then
+			killsDone = killsDone + 1
+			killPts = killPts + task.htp
+		end
+	end
+	for _, task in ipairs(weekly.deliveries or {}) do
+		if task.claimed then
+			delivDone = delivDone + 1
+			delivPts = delivPts + task.htp
+		end
+	end
+	return killsDone + delivDone, killPts + delivPts, killPts, delivPts, killsDone, delivDone
+end
+
+local function settleWeek(player, weekly)
+	-- credita HTP e soulseals da semana que fechou e guarda o resultado
+	-- (mostrado no overlay de escolha de dificuldade da semana nova)
+	local completed, base, _, _, killsDone, delivDone = computeWeekPoints(weekly)
+	local mult = weeklyMultiplier(completed)
+	local htp = base * mult
+	if completed > 0 then
+		addBalance(player, "htp", htp)
+		addBalance(player, "soulseals", completed)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+			"Weekly Tasks settled: you earned %d Hunting Task Points (x%d multiplier) and %d Soulseal%s.",
+			htp, mult, completed, completed > 1 and "s" or ""))
+	end
+	local kv = kvScope(player)
+	kv:set("weekly-results", { kills = killsDone, deliveries = delivDone, htp = htp, ss = completed })
+	kv:set("weekly-choice-pending", true)
+end
+
+local function rollWeek(player)
+	local kv = kvScope(player)
+	local choice = playerDifficulty(player, kv:get("weekly-choice") or "beginner")
+	local kills, deliveries = {}, {}
+	for i = 1, weeklySlots(player, "kill") do
+		kills[i] = rollWeeklyKillTask(player, choice)
+	end
+	for i = 1, weeklySlots(player, "delivery") do
+		deliveries[i] = rollWeeklyDeliveryTask()
+	end
+	local weekly = { week = weekId(), kills = kills, deliveries = deliveries }
+	kv:set("weekly", weekly)
+	return weekly
+end
+
+local function getWeekly(player)
+	local kv = kvScope(player)
+	local weekly = kv:get("weekly")
+	if not weekly or weekly.week ~= weekId() then
+		if weekly and weekly.week then
+			settleWeek(player, weekly) -- semana virou: acerta a anterior
+		end
+		weekly = rollWeek(player)
+	end
+	return weekly
+end
+
+local function saveWeekly(player, weekly)
+	kvScope(player):set("weekly", weekly)
+end
+
+-- ============================================================================
+-- Snapshot
+-- ============================================================================
+
+local function poolList()
+	-- uniao dos pools (para a preferred list do client)
+	local seen, list = {}, {}
+	for _, diff in ipairs(DIFFICULTIES) do
+		for _, name in ipairs(POOLS[diff]) do
+			if not seen[name] then
+				seen[name] = true
+				list[#list + 1] = { name = name, look = monsterLook(name) }
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.name < b.name
+	end)
+	return list
+end
+
+local cachedPool -- os pools sao estaticos: monta uma vez
+
+local function buildShopSnapshot(player)
+	local kv = kvScope(player)
+	local purchases = kv:get("shop") or {}
+	local offers = {}
+	local promoTotal = 0
+	for _, offer in ipairs(SHOP_OFFERS) do
+		if offer.promoPoints and (purchases[offer.id] or 0) > 0 then
+			promoTotal = promoTotal + offer.promoPoints
+		end
+	end
+	for _, offer in ipairs(SHOP_OFFERS) do
+		local bought = purchases[offer.id] or 0
+		local owned = false
+		local locked = nil
+		if offer.mountId then
+			owned = player:hasMount(offer.mountId)
+		elseif offer.addon then
+			local addonBit = offer.addon == 1 and 1 or 2
+			owned = player:hasOutfit(offer.lookMale, addonBit) or player:hasOutfit(offer.lookFemale, addonBit)
+			if (purchases[offer.requires] or 0) == 0 and not player:hasOutfit(offer.lookMale, 0) and not player:hasOutfit(offer.lookFemale, 0) then
+				locked = "Requires the base outfit."
+			end
+		elseif offer.lookMale then
+			owned = player:hasOutfit(offer.lookMale, 0) or player:hasOutfit(offer.lookFemale, 0)
+		elseif offer.promoPoints then
+			owned = bought > 0
+		end
+		offers[#offers + 1] = {
+			id = offer.id,
+			cat = offer.cat,
+			name = offer.name,
+			desc = offer.desc or "",
+			price = offer.price,
+			itemId = offer.itemId or 0,
+			clientId = offer.clientId or 0,
+			look = (player:getSex() == PLAYERSEX_FEMALE and offer.lookFemale or offer.lookMale) or 0,
+			addon = offer.addon or 0,
+			bought = bought,
+			owned = owned,
+			repeatable = offer.repeatable or false,
+			promo = offer.promoPoints or 0,
+			locked = locked,
+		}
+	end
+	return offers, promoTotal
+end
+
+local function buildSnapshot(player)
+	local kv = kvScope(player)
+	local bounty = getBounty(player)
+	local weekly = getWeekly(player)
+	local tal = getTalisman(player)
+	local prefs = getPrefs(player)
+	local completed, base, killPts, delivPts, killsDone, delivDone = computeWeekPoints(weekly)
+	local shop, promoTotal = buildShopSnapshot(player)
+
+	if not cachedPool then
+		cachedPool = poolList()
+	end
+
+	local talOut = {}
+	for _, track in ipairs(TALISMAN_TRACKS) do
+		local level = tal[track] or 0
+		talOut[track] = {
+			lvl = level,
+			pct = talismanPct(track, level),
+			nextPct = level < TALISMAN_MAX_LEVEL and talismanPct(track, level + 1) or 0,
+			cost = level < TALISMAN_MAX_LEVEL and TALISMAN_COSTS[level + 1] or 0,
+		}
+	end
+
+	local diffOut = {}
+	for _, d in ipairs(DIFFICULTIES) do
+		diffOut[#diffOut + 1] = { id = d, level = DIFF_CONFIG[d].level, ok = player:getLevel() >= DIFF_CONFIG[d].level }
+	end
+
+	-- quantos itens de cada delivery o jogador carrega agora
+	local deliveriesOut = {}
+	for i, task in ipairs(weekly.deliveries or {}) do
+		deliveriesOut[i] = {
+			item = task.item,
+			itemName = task.itemName,
+			need = task.need,
+			done = task.done or 0,
+			claimed = task.claimed or false,
+			xp = task.xp,
+			htp = task.htp,
+			avail = player:getItemCount(task.item),
+		}
+	end
+
+	local snapshot = {
+		bal = getBalances(player),
+		daily = (kv:get("daily-claim") or "") == dayId(),
+		diffs = diffOut,
+		bounty = {
+			difficulty = kv:get("bounty-difficulty") or "beginner",
+			rolledFor = bounty.rolledFor or "beginner",
+			active = bounty.active or 0,
+			offers = bounty.offers,
+		},
+		prefs = {
+			preferred = prefs.preferred,
+			unwanted = prefs.unwanted,
+			unlocked = prefs.unlocked or 1,
+			costs = PREF_UNLOCK_COSTS,
+			clearCost = PREF_CLEAR_COST,
+		},
+		talisman = talOut,
+		weekly = {
+			days = daysRemainingInWeek(),
+			choice = kv:get("weekly-choice") or "beginner",
+			choicePending = kv:get("weekly-choice-pending") or false,
+			results = kv:get("weekly-results"),
+			completed = completed,
+			killsDone = killsDone,
+			delivDone = delivDone,
+			mult = weeklyMultiplier(completed),
+			killPts = killPts,
+			delivPts = delivPts,
+			pendingHtp = base * weeklyMultiplier(completed),
+			kills = weekly.kills,
+			deliveries = deliveriesOut,
+			killsExp = kv:get("exp-kill") or false,
+			deliveryExp = kv:get("exp-delivery") or false,
+			expCost = WEEKLY_EXPANSION_COST,
+			thresholds = { 4, 8, 12, 16 },
+			factors = { 1, 2, 3, 5, 8 },
+		},
+		shop = shop,
+		promoTotal = promoTotal,
+		pool = cachedPool,
+	}
+	return snapshot
+end
+
+local function sendRaw(player, str)
+	local msg = NetworkMessage()
+	msg:addByte(0x32) -- GameServerExtendedOpcode
+	msg:addByte(OPCODE)
+	msg:addString(str, "taskboard - payload")
+	msg:sendToPlayer(player)
+	msg:delete()
+end
+
+local function sendSnapshot(player)
+	sendRaw(player, "json|" .. jsonEncode(buildSnapshot(player)))
+end
+
+local function sendProgress(player, bounty, weekly)
+	local bountyDone = 0
+	if bounty.active and bounty.active > 0 then
+		bountyDone = bounty.offers[bounty.active].done or 0
+	end
+	local parts = {}
+	for i, task in ipairs(weekly.kills or {}) do
+		parts[#parts + 1] = string.format("%d:%d", i, task.done or 0)
+	end
+	sendRaw(player, string.format("prog|%d|%s", bountyDone, table.concat(parts, ",")))
+end
+
+-- ============================================================================
+-- Acoes
+-- ============================================================================
+
+local function actionDaily(player)
+	local kv = kvScope(player)
+	if (kv:get("daily-claim") or "") == dayId() then
+		player:sendTextMessage(MESSAGE_FAILURE, "Already claimed today.")
+		return
+	end
+	local tokens = kv:get("reroll-tokens") or 0
+	if tokens >= MAX_REROLL_TOKENS then
+		player:sendTextMessage(MESSAGE_FAILURE, "You can store up to " .. MAX_REROLL_TOKENS .. " Reroll Tokens at a time.")
+		return
+	end
+	kv:set("daily-claim", dayId())
+	kv:set("reroll-tokens", tokens + 1)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You claimed your daily Reroll Token.")
+end
+
+local function actionBountyDifficulty(player, difficulty)
+	if not DIFF_CONFIG[difficulty] then
+		return
+	end
+	if player:getLevel() < DIFF_CONFIG[difficulty].level then
+		player:sendTextMessage(MESSAGE_FAILURE, string.format("Requires level %d.", DIFF_CONFIG[difficulty].level))
+		return
+	end
+	kvScope(player):set("bounty-difficulty", difficulty)
+	-- vale a partir do proximo roll (igual ao oficial)
+end
+
+local function actionBountySelect(player, index)
+	local bounty = getBounty(player)
+	if bounty.active and bounty.active > 0 then
+		player:sendTextMessage(MESSAGE_FAILURE, "You already have an active Bounty Task.")
+		return
+	end
+	if not bounty.offers[index] then
+		return
+	end
+	bounty.active = index
+	saveBounty(player, bounty)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Bounty Task started: defeat %d %s.", bounty.offers[index].need, bounty.offers[index].name .. "s"))
+end
+
+local function actionBountyClaim(player)
+	local bounty = getBounty(player)
+	local task = bounty.active and bounty.active > 0 and bounty.offers[bounty.active]
+	if not task then
+		player:sendTextMessage(MESSAGE_FAILURE, "No active Bounty Task.")
+		return
+	end
+	if (task.done or 0) < task.need then
+		player:sendTextMessage(MESSAGE_FAILURE, "This Bounty Task is not finished yet.")
+		return
+	end
+	player:addExperience(task.xp, true)
+	addBalance(player, "bounty-points", task.pts)
+	local tokens = TIER_MULT[task.tier].tokens
+	if tokens > 0 then
+		local kv = kvScope(player)
+		kv:set("reroll-tokens", math.min(MAX_REROLL_TOKENS, (kv:get("reroll-tokens") or 0) + tokens))
+	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+		"Bounty Task complete! You earned %d experience and %d Bounty Points%s.",
+		task.xp, task.pts, tokens > 0 and string.format(" and %d Reroll Token%s", tokens, tokens > 1 and "s" or "") or ""))
+	rollBountyOffers(player)
+end
+
+local function actionBountyReroll(player)
+	local kv = kvScope(player)
+	local tokens = kv:get("reroll-tokens") or 0
+	if tokens < 1 then
+		player:sendTextMessage(MESSAGE_FAILURE, "You do not have any Reroll Tokens.")
+		return
+	end
+	kv:set("reroll-tokens", tokens - 1)
+	rollBountyOffers(player)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your Bounty Tasks have been rerolled.")
+end
+
+local function actionPrefAssign(player, list, slot, creature)
+	local prefs = getPrefs(player)
+	local slots = list == "preferred" and prefs.preferred or prefs.unwanted
+	if slot < 1 or slot > (prefs.unlocked or 1) then
+		return
+	end
+	-- valida a criatura contra os pools
+	local valid = false
+	for _, diff in ipairs(DIFFICULTIES) do
+		for _, name in ipairs(POOLS[diff]) do
+			if name:lower() == creature:lower() then
+				valid, creature = true, name
+				break
+			end
+		end
+	end
+	if not valid then
+		return
+	end
+	-- nao deixa a mesma criatura nas duas listas / dois slots
+	for i = 1, PREF_SLOTS do
+		if prefs.preferred[i] == creature then
+			prefs.preferred[i] = ""
+		end
+		if prefs.unwanted[i] == creature then
+			prefs.unwanted[i] = ""
+		end
+	end
+	slots[slot] = creature
+	kvScope(player):set("prefs", prefs)
+end
+
+local function actionPrefClear(player, list, slot)
+	local prefs = getPrefs(player)
+	local slots = list == "preferred" and prefs.preferred or prefs.unwanted
+	if not slots[slot] or slots[slot] == "" then
+		return
+	end
+	local kv = kvScope(player)
+	local bp = kv:get("bounty-points") or 0
+	if bp < PREF_CLEAR_COST then
+		player:sendTextMessage(MESSAGE_FAILURE, "Not enough Bounty Points.")
+		return
+	end
+	kv:set("bounty-points", bp - PREF_CLEAR_COST)
+	slots[slot] = ""
+	kv:set("prefs", prefs)
+end
+
+local function actionPrefUnlock(player)
+	local prefs = getPrefs(player)
+	local current = prefs.unlocked or 1
+	if current >= PREF_SLOTS then
+		return
+	end
+	local cost = PREF_UNLOCK_COSTS[current + 1]
+	local kv = kvScope(player)
+	local bp = kv:get("bounty-points") or 0
+	if bp < cost then
+		player:sendTextMessage(MESSAGE_FAILURE, "Not enough Bounty Points.")
+		return
+	end
+	kv:set("bounty-points", bp - cost)
+	prefs.unlocked = current + 1
+	kv:set("prefs", prefs)
+end
+
+local function actionTalismanUpgrade(player, track)
+	if not TALISMAN[track] then
+		return
+	end
+	local tal = getTalisman(player)
+	local level = tal[track] or 0
+	if level >= TALISMAN_MAX_LEVEL then
+		player:sendTextMessage(MESSAGE_FAILURE, "This bonus is already at its maximum.")
+		return
+	end
+	local cost = TALISMAN_COSTS[level + 1]
+	local kv = kvScope(player)
+	local bp = kv:get("bounty-points") or 0
+	if bp < cost then
+		player:sendTextMessage(MESSAGE_FAILURE, "Not enough Bounty Points.")
+		return
+	end
+	kv:set("bounty-points", bp - cost)
+	tal[track] = level + 1
+	kv:set("talisman", tal)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+		"Bounty Talisman upgraded: %s is now %.1f%%.", TALISMAN[track].label, talismanPct(track, level + 1)))
+end
+
+-- completa uma weekly task: XP na hora; HTP/soulseal ficam pro acerto semanal
+local function completeWeeklyTask(player, task, what)
+	task.claimed = true
+	player:addExperience(task.xp, true)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+		"Weekly %s Task complete! You earned %s experience. %d Hunting Task Points and 1 Soulseal will be settled at the weekly reset.",
+		what, tostring(task.xp), task.htp))
+end
+
+local function actionWeeklyChoice(player, difficulty)
+	if not DIFF_CONFIG[difficulty] then
+		return
+	end
+	if player:getLevel() < DIFF_CONFIG[difficulty].level then
+		player:sendTextMessage(MESSAGE_FAILURE, string.format("Requires level %d.", DIFF_CONFIG[difficulty].level))
+		return
+	end
+	local kv = kvScope(player)
+	kv:set("weekly-choice", difficulty)
+	kv:set("weekly-choice-pending", false)
+	-- re-rola as kill tasks sem progresso nessa dificuldade
+	local weekly = getWeekly(player)
+	for i, task in ipairs(weekly.kills) do
+		if not task.claimed and (task.done or 0) == 0 then
+			weekly.kills[i] = rollWeeklyKillTask(player, difficulty)
+		end
+	end
+	saveWeekly(player, weekly)
+end
+
+local function actionDeliver(player, index)
+	local weekly = getWeekly(player)
+	local task = weekly.deliveries[index]
+	if not task or task.claimed then
+		return
+	end
+	local missing = task.need - (task.done or 0)
+	if missing <= 0 then
+		return
+	end
+	local carried = player:getItemCount(task.item)
+	local toDeliver = math.min(missing, carried)
+	if toDeliver <= 0 then
+		player:sendTextMessage(MESSAGE_FAILURE, string.format("You are not carrying any %s.", task.itemName))
+		return
+	end
+	if not player:removeItem(task.item, toDeliver) then
+		return
+	end
+	task.done = (task.done or 0) + toDeliver
+	if task.done >= task.need then
+		completeWeeklyTask(player, task, "Delivery")
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+			"You delivered %d %s (%d/%d).", toDeliver, task.itemName, task.done, task.need))
+	end
+	saveWeekly(player, weekly)
+end
+
+local function actionWeeklyUnlock(player, taskType)
+	if taskType ~= "kill" and taskType ~= "delivery" then
+		return
+	end
+	local kv = kvScope(player)
+	if kv:get("exp-" .. taskType) then
+		return
+	end
+	if not player:removeMoneyBank(WEEKLY_EXPANSION_COST) then
+		player:sendTextMessage(MESSAGE_FAILURE, "You do not have enough gold in your bank account.")
+		return
+	end
+	kv:set("exp-" .. taskType, true)
+	-- estende a semana atual com os slots novos
+	local weekly = getWeekly(player)
+	local list = taskType == "kill" and weekly.kills or weekly.deliveries
+	local choice = playerDifficulty(player, kv:get("weekly-choice") or "beginner")
+	for i = #list + 1, WEEKLY_EXP_SLOTS do
+		if taskType == "kill" then
+			list[i] = rollWeeklyKillTask(player, choice)
+		else
+			list[i] = rollWeeklyDeliveryTask()
+		end
+	end
+	saveWeekly(player, weekly)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+		"Weekly %s Tasks expanded permanently: you can now complete up to %d per week.", taskType == "kill" and "Kill" or "Delivery", WEEKLY_EXP_SLOTS))
+end
+
+local function actionBuy(player, offerId)
+	local offer
+	for _, o in ipairs(SHOP_OFFERS) do
+		if o.id == offerId then
+			offer = o
+			break
+		end
+	end
+	if not offer then
+		return
+	end
+
+	local kv = kvScope(player)
+	local purchases = kv:get("shop") or {}
+	local bought = purchases[offer.id] or 0
+
+	-- checks de posse/pre-requisito
+	if offer.mountId and player:hasMount(offer.mountId) then
+		player:sendTextMessage(MESSAGE_FAILURE, "You have already unlocked this mount.")
+		return
+	end
+	local look = player:getSex() == PLAYERSEX_FEMALE and offer.lookFemale or offer.lookMale
+	if offer.lookMale and not offer.addon and (player:hasOutfit(offer.lookMale, 0) or player:hasOutfit(offer.lookFemale, 0)) then
+		player:sendTextMessage(MESSAGE_FAILURE, "You have already unlocked this outfit.")
+		return
+	end
+	if offer.addon then
+		if not player:hasOutfit(offer.lookMale, 0) and not player:hasOutfit(offer.lookFemale, 0) then
+			player:sendTextMessage(MESSAGE_FAILURE, "You need to unlock this outfit first before purchasing it.")
+			return
+		end
+		local addonBit = offer.addon == 1 and 1 or 2
+		if player:hasOutfit(offer.lookMale, addonBit) or player:hasOutfit(offer.lookFemale, addonBit) then
+			player:sendTextMessage(MESSAGE_FAILURE, "You have already purchased this item.")
+			return
+		end
+	end
+	if offer.promoPoints and bought > 0 then
+		player:sendTextMessage(MESSAGE_FAILURE, "You have already purchased this item.")
+		return
+	end
+
+	local htp = kv:get("htp") or 0
+	if htp < offer.price then
+		player:sendTextMessage(MESSAGE_FAILURE, "You don't have enough Hunting Task Points.")
+		return
+	end
+
+	-- entrega
+	if offer.mountId then
+		player:addMount(offer.mountId)
+	elseif offer.lookMale and not offer.addon then
+		player:addOutfit(offer.lookMale)
+		player:addOutfit(offer.lookFemale)
+	elseif offer.addon then
+		player:addOutfitAddon(offer.lookMale, offer.addon)
+		player:addOutfitAddon(offer.lookFemale, offer.addon)
+	elseif offer.xpBoost then
+		local current = player:getXpBoostTime() or 0
+		player:setXpBoostPercent(50)
+		player:setXpBoostTime(current + 3600)
+	elseif offer.itemId then
+		local inbox = player:getStoreInbox()
+		local delivered = inbox and inbox:addItem(offer.itemId, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+		if not delivered then
+			delivered = player:addItem(offer.itemId, 1)
+		end
+		if not delivered then
+			player:sendTextMessage(MESSAGE_FAILURE, "Could not deliver the item. Free up some space and try again.")
+			return
+		end
+	end
+
+	kv:set("htp", htp - offer.price)
+	purchases[offer.id] = bought + 1
+	kv:set("shop", purchases)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You purchased %s for %d Hunting Task Points.", offer.name, offer.price))
+end
+
+-- ============================================================================
+-- Contagem de kills
+-- ============================================================================
+
+local function onMonsterKilled(player, monsterName, monsterId)
+	local guid = player:getGuid()
+	if lastKillId[guid] == monsterId then
+		return -- lastHit e mostDamage no mesmo player: conta uma vez
+	end
+	lastKillId[guid] = monsterId
+
+	local lowered = monsterName:lower()
+	local changed = false
+
+	local bounty = getBounty(player)
+	if bounty.active and bounty.active > 0 then
+		local task = bounty.offers[bounty.active]
+		if task.name:lower() == lowered and (task.done or 0) < task.need then
+			task.done = (task.done or 0) + 1
+			changed = true
+			saveBounty(player, bounty)
+			if task.done == task.need then
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Bounty Task complete! Open the Task Board to claim your reward.")
+			end
+			-- talisman: chance de bestiary em dobro no kill contado da bounty
+			local tal = getTalisman(player)
+			local bestiaryLevel = tal.bestiary or 0
+			if bestiaryLevel > 0 and math.random(100) <= talismanPct("bestiary", bestiaryLevel) then
+				player:addBestiaryKill(monsterName)
+			end
+		end
+	end
+
+	local weekly = getWeekly(player)
+	local weeklyChanged = false
+	for _, task in ipairs(weekly.kills or {}) do
+		if not task.claimed and (task.done or 0) < task.need then
+			if task.name == "any" or task.name:lower() == lowered then
+				task.done = (task.done or 0) + 1
+				weeklyChanged = true
+				if task.done >= task.need then
+					completeWeeklyTask(player, task, "Kill")
+				end
+			end
+		end
+	end
+	if weeklyChanged then
+		saveWeekly(player, weekly)
+	end
+
+	if changed or weeklyChanged then
+		sendProgress(player, bounty, weekly)
+	end
+end
+
+local taskBoardKill = CreatureEvent("TaskBoardKill")
+
+function taskBoardKill.onKill(player, target)
+	if not player:isPlayer() then
+		return true
+	end
+	local monster = target and target:getMonster()
+	if not monster or monster:getMaster() then
+		return true
+	end
+	onMonsterKilled(player, monster:getName(), monster:getId())
+	return true
+end
+
+taskBoardKill:register()
+
+-- ============================================================================
+-- Efeitos do Talisman (valem contra a criatura da Bounty Task ativa)
+-- ============================================================================
+
+local talismanCombat = EventCallback("TaskBoardTalismanCombat")
+
+function talismanCombat.playerOnCombat(player, target, item, damage)
+	if not target or not target:isMonster() then
+		return
+	end
+	local activeName = activeBountyCache[player:getGuid()]
+	if not activeName or target:getName():lower() ~= activeName then
+		return
+	end
+	local tal = getTalisman(player)
+	local dmgLevel = tal.damage or 0
+	local leechLevel = tal.leech or 0
+	if dmgLevel > 0 and damage.primary.value ~= 0 then
+		damage.primary.value = math.floor(damage.primary.value * (1 + talismanPct("damage", dmgLevel) / 100))
+		if damage.secondary.value ~= 0 then
+			damage.secondary.value = math.floor(damage.secondary.value * (1 + talismanPct("damage", dmgLevel) / 100))
+		end
+	end
+	if leechLevel > 0 then
+		local total = math.abs(damage.primary.value) + math.abs(damage.secondary.value)
+		local heal = math.floor(total * talismanPct("leech", leechLevel) / 100)
+		if heal > 0 then
+			player:addHealth(heal)
+		end
+	end
+end
+
+talismanCombat:register()
+
+local talismanLoot = EventCallback("TaskBoardTalismanLoot")
+
+function talismanLoot.monsterOnDropLoot(monster, corpse)
+	local player = Player(corpse:getCorpseOwner())
+	if not player or not player:canReceiveLoot() then
+		return
+	end
+	local activeName = activeBountyCache[player:getGuid()]
+	if not activeName or monster:getName():lower() ~= activeName then
+		return
+	end
+	local tal = getTalisman(player)
+	local lootLevel = tal.loot or 0
+	if lootLevel <= 0 or math.random(100) > talismanPct("loot", lootLevel) then
+		return
+	end
+	local mType = monster:getType()
+	if not mType then
+		return
+	end
+	corpse:addLoot(mType:generateLootRoll({ factor = 1.0, gut = false }, {}, player))
+	local existingSuffix = corpse:getAttribute(ITEM_ATTRIBUTE_LOOTMESSAGE_SUFFIX) or ""
+	corpse:setAttribute(ITEM_ATTRIBUTE_LOOTMESSAGE_SUFFIX, existingSuffix .. (string.len(existingSuffix) > 0 and ", " or "") .. "active bounty talisman")
+end
+
+talismanLoot:register()
+
+-- ============================================================================
+-- Opcode + login
+-- ============================================================================
+
+local taskBoardOpcode = CreatureEvent("TaskBoardOpcode")
+
+function taskBoardOpcode.onExtendedOpcode(player, opcode, buffer)
+	if opcode ~= OPCODE then
+		return true
+	end
+
+	if buffer == "get" then
+		-- getWeekly ja acerta semana virada
+		sendSnapshot(player)
+		return true
+	elseif buffer == "daily" then
+		actionDaily(player)
+	elseif buffer == "bounty_claim" then
+		actionBountyClaim(player)
+	elseif buffer == "bounty_reroll" then
+		actionBountyReroll(player)
+	else
+		local cmd, a, b, c = buffer:match("^([%w_]+)|([^|]*)|?([^|]*)|?(.*)$")
+		if cmd == "bounty_diff" then
+			actionBountyDifficulty(player, a)
+		elseif cmd == "bounty_select" then
+			actionBountySelect(player, tonumber(a) or 0)
+		elseif cmd == "pref" then
+			actionPrefAssign(player, a, tonumber(b) or 0, c)
+		elseif cmd == "prefclear" then
+			actionPrefClear(player, a, tonumber(b) or 0)
+		elseif cmd == "prefunlock" then
+			actionPrefUnlock(player)
+		elseif cmd == "talisman" then
+			actionTalismanUpgrade(player, a)
+		elseif cmd == "weekly_choice" then
+			actionWeeklyChoice(player, a)
+		elseif cmd == "deliver" then
+			actionDeliver(player, tonumber(a) or 0)
+		elseif cmd == "weekly_unlock" then
+			actionWeeklyUnlock(player, a)
+		elseif cmd == "buy" then
+			actionBuy(player, a)
+		else
+			return true
+		end
+	end
+
+	-- toda acao devolve o snapshot novo (a janela re-renderiza)
+	sendSnapshot(player)
+	return true
+end
+
+taskBoardOpcode:register()
+
+local taskBoardLogin = CreatureEvent("TaskBoardLogin")
+
+function taskBoardLogin.onLogin(player)
+	player:registerEvent("TaskBoardOpcode")
+	player:registerEvent("TaskBoardKill")
+	player:registerEvent("TaskBoardLogout")
+
+	-- semana virou enquanto offline: acerta e re-rola sem esperar abrir a janela
+	getWeekly(player)
+
+	-- repovoa o cache da bounty ativa (efeitos do talisman)
+	local bounty = kvScope(player):get("bounty")
+	if bounty and bounty.active and bounty.active > 0 and bounty.offers and bounty.offers[bounty.active] then
+		activeBountyCache[player:getGuid()] = bounty.offers[bounty.active].name:lower()
+	end
+	return true
+end
+
+taskBoardLogin:register()
+
+local taskBoardLogout = CreatureEvent("TaskBoardLogout")
+
+function taskBoardLogout.onLogout(player)
+	local guid = player:getGuid()
+	activeBountyCache[guid] = nil
+	lastKillId[guid] = nil
+	return true
+end
+
+taskBoardLogout:register()

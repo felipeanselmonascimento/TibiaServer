@@ -80,6 +80,7 @@ Module
     - game_guildtarget
     - game_npcdialog
     - game_marketavg
+    - game_taskboard
 
   @onLoad: init()
   @onUnload: terminate()
