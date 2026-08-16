@@ -12,8 +12,8 @@ TaskBoardFrame < Panel
   image-source: /images/ui/2pixel-up-frame-borderimage
   image-border: 3
 
-// faixa de titulo integrada: sem moldura propria (a textura do pai aparece),
-// so a linha de bisel embaixo separando do conteudo — igual RubinOT
+// faixa de titulo rebaixada (borda escura 1px pra dentro, textura do pai
+// aparecendo), sangrando ate a moldura do painel — igual RubinOT
 TaskBoardHeaderFrame < TaskBoardFrame
   UIWidget
     id: headerBar
@@ -24,6 +24,8 @@ TaskBoardHeaderFrame < TaskBoardFrame
     margin-left: 2
     anchors.right: parent.right
     margin-right: 2
+    image-source: /images/ui/1pixel-down-frame
+    image-border: 1
     phantom: true
     Label
       id: caption
@@ -32,15 +34,6 @@ TaskBoardHeaderFrame < TaskBoardFrame
       color: #BFBFBF
       font: Verdana Bold-11px
       phantom: true
-  HorizontalSeparator
-    id: headerSep
-    anchors.top: parent.top
-    margin-top: 22
-    anchors.left: parent.left
-    margin-left: 2
-    anchors.right: parent.right
-    margin-right: 2
-    phantom: true
 
 TaskBoardInset < Panel
   image-source: /images/ui/1pixel-down-frame
