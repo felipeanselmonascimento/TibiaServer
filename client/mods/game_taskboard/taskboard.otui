@@ -12,24 +12,26 @@ TaskBoardFrame < Panel
   image-source: /images/ui/2pixel-up-frame-borderimage
   image-border: 3
 
+// faixa de titulo integrada a moldura (mesma textura da borda do pai, sangra
+// ate a borda — igual RubinOT), caption cinza medio
 TaskBoardHeaderFrame < TaskBoardFrame
   UIWidget
     id: headerBar
-    height: 17
+    height: 20
     anchors.top: parent.top
-    margin-top: 3
+    margin-top: 2
     anchors.left: parent.left
-    margin-left: 3
+    margin-left: 2
     anchors.right: parent.right
-    margin-right: 3
-    image-source: /images/ui/2pixel-up-header-smoother
-    image-border: 2
+    margin-right: 2
+    image-source: /images/ui/2pixel-up-frame-borderimage
+    image-border: 3
     phantom: true
     Label
       id: caption
       anchors.fill: parent
       text-align: center
-      color: #DFDFDF
+      color: #BFBFBF
       font: Verdana Bold-11px
       phantom: true
 
@@ -789,7 +791,7 @@ MainWindow
 
       TaskBoardHeaderFrame
         id: setupPanel
-        height: 56
+        height: 82
         anchors.top: parent.top
         margin-top: 8
         anchors.left: parent.left
@@ -800,9 +802,9 @@ MainWindow
         TaskBoardHelpIcon
           id: helpIcon
           anchors.left: parent.left
-          margin-left: 12
+          margin-left: 14
           anchors.top: parent.top
-          margin-top: 30
+          margin-top: 45
 
         Label
           id: diffLabel
@@ -867,7 +869,7 @@ MainWindow
 
       TaskBoardInset
         id: tasksInset
-        height: 282
+        height: 278
         anchors.top: setupPanel.bottom
         margin-top: 8
         anchors.left: parent.left
