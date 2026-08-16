@@ -342,6 +342,52 @@ local function pushHudVisualCheck()
     end, 400)
 end
 
+-- arcos de vida/mana (Show Arcs): liga, ajusta distancia/opacidade/estilo,
+-- screenshot em cada estado, desliga
+local function pushArcsCheck()
+    push("arcs-close", function()
+        pcall(function() S().closeOptions() end)
+        rec("arcs", "module", modules.game_healthcircle ~= nil)
+    end, 300)
+    push("arcs-on", function()
+        local GO = S().GameOptions
+        local ok, err = pcall(function()
+            GO:setOption("showHealthManaCircle", true)
+        end)
+        rec("arcs", "showHealthManaCircle=true", ok, err)
+    end, 600)
+    push("shot:arcs_on", function()
+        shoot("arcs_on")
+    end, 300)
+    push("arcs-tune", function()
+        local GO = S().GameOptions
+        for id, v in pairs({ distanceArc = 25, opacityArc = 100, sizeBox = 3 }) do
+            local ok, err = pcall(function()
+                GO:setOption(id, v)
+            end)
+            rec("arcs", id .. "=" .. tostring(v), ok, err)
+        end
+    end, 600)
+    push("shot:arcs_tuned", function()
+        shoot("arcs_tuned")
+    end, 300)
+    push("arcs-restore", function()
+        local GO = S().GameOptions
+        for id, v in pairs({ distanceArc = 15, opacityArc = 70, sizeBox = 2, showHealthManaCircle = false }) do
+            local ok, err = pcall(function()
+                GO:setOption(id, v)
+            end)
+            rec("arcs", "restore " .. id, ok, err)
+        end
+    end, 600)
+    push("shot:arcs_off", function()
+        shoot("arcs_off")
+    end, 300)
+    push("arcs-reopen", function()
+        pcall(function() S().toggle() end)
+    end, 300)
+end
+
 local function pushFinish()
     push("finish", function()
         finished = true
@@ -372,6 +418,7 @@ local function startTests()
     push("stubs", testStubs, 100)
     push("handlers", testHandlers, 100)
     pushHudVisualCheck()
+    pushArcsCheck()
     pushResetTests()
     pushWindowButtons()
     pushFinish()

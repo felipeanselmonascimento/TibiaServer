@@ -685,6 +685,25 @@ if UIMap then
         end
     end
 
+    -- Arcos de vida/mana (Show Arcs / At Health-Mana Arc da aba HUD): a
+    -- implementacao e' o modulo game_healthcircle; definir na classe UIMap
+    -- ganha do no-op generico em UIWidget no lookup.
+    if not UIMap.setShowArcs then
+        function UIMap:setShowArcs(enable)
+            local hc = modules.game_healthcircle
+            if hc then
+                hc.setShowArcs(enable)
+            end
+        end
+
+        function UIMap:setHarmonyLeftDraw(left)
+            local hc = modules.game_healthcircle
+            if hc then
+                hc.setHarmonyLeftDraw(left)
+            end
+        end
+    end
+
     local mapToggles = {
         'setDrawOwnHealth', 'setDrawTexts', 'setDrawNpcIcon', 'setDrawHarmonyBar',
         'setDrawHealthBars', 'setDrawHealthBarsOnTop', 'setDrawHUDStatus',
@@ -1957,16 +1976,33 @@ if not g_adaptiveRenderer then
     }
 end
 
--- ===== g_map: arcos de vida/mana e limites de efeito (C++ futuro) =====
+-- ===== g_map: arcos de vida/mana =====
+--
+-- Os arcos sao o modulo game_healthcircle (arte nas medidas do cliente oficial,
+-- tools/healthcircle/make_arcs.py). O dataset do client_settings chama estes
+-- tres em g_map e o setShowArcs/setHarmonyLeftDraw no map panel (ponte em
+-- UIMap, mais abaixo).
 
 if not g_map.setArcDistance then
-    function g_map.setArcDistance()
+    function g_map.setArcDistance(fraction)
+        local hc = modules.game_healthcircle
+        if hc then
+            hc.setArcDistance(fraction)
+        end
     end
 
-    function g_map.setArcOpacity()
+    function g_map.setArcOpacity(fraction)
+        local hc = modules.game_healthcircle
+        if hc then
+            hc.setArcOpacity(fraction)
+        end
     end
 
-    function g_map.setArcStyle()
+    function g_map.setArcStyle(style)
+        local hc = modules.game_healthcircle
+        if hc then
+            hc.setArcStyle(style)
+        end
     end
 end
 

@@ -1,0 +1,82 @@
+HealthCircle < UIProgressBar
+  image-source: /data/images/game/healthcircle/left_empty
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+
+ManaCircle < UIProgressBar
+  image-source: /data/images/game/healthcircle/right_empty
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+
+ManaShieldCircle < UIProgressBar
+  image-source: /data/images/game/healthcircle/right_extra_empty
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+
+ExpCircle < UIProgressBar
+  image-source: /data/images/game/healthcircle/top_empty
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+
+SkillCircle < UIProgressBar
+  image-source: /data/images/game/healthcircle/bottom_empty
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+
+HealthCircleFront < UIProgressBar
+  image-source: /data/images/game/healthcircle/left_full
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+
+ManaCircleFront < UIProgressBar
+  image-source: /data/images/game/healthcircle/right_full
+  image-smooth: true
+  opacity: 0.75
+  image-color: #0000FF
+  phantom: true
+
+ManaShieldCircleFront < UIProgressBar
+  image-source: /data/images/game/healthcircle/right_extra_full
+  image-smooth: true
+  opacity: 0.75
+  image-color: #9800C1
+  phantom: true
+
+ExpCircleFront < UIProgressBar
+  image-source: /data/images/game/healthcircle/top_full
+  image-smooth: true
+  opacity: 0.75
+  image-color: #ecff57
+  phantom: true
+
+SkillCircleFront < UIProgressBar
+  image-source: /data/images/game/healthcircle/bottom_full
+  image-smooth: true
+  opacity: 0.75
+  image-color: #FC8CFF
+  phantom: true
+
+MonkCircleBackground < UIWidget
+  image-source: /data/images/game/healthcircle/left/default-bg-full-monk
+  opacity: 0.5
+  phantom: true
+
+MonkHealthCircle < UIProgressBar
+  image-source: /data/images/game/healthcircle/left/default-maximal-monk
+  opacity: 0.7
+  phantom: true
+
+MonkSereneCircle < UIWidget
+  image-source: /data/images/game/healthcircle/left/default-circle-purple-monk
+  opacity: 0.7
+  phantom: true
+
+MonkHarmonySlot < UIWidget
+  opacity: 0.7
+  phantom: true
