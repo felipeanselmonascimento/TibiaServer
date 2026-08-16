@@ -1304,6 +1304,39 @@ std::unordered_map<std::string, std::string> ResourceManager::decompressArchive(
 // arquivo de opcoes sumiu ou deixou de ser JSON valido, volta do .bak que o
 // corelib/options.lua grava no primeiro save de cada sessao -- sem isso um
 // arquivo truncado custa ao jogador as hotkeys e as action bars inteiras.
+// Botao "Export All Options" do painel Controls (client_settings). No client do
+// RubinOT ele grava uma copia compartilhavel do clientoptions.json; aqui faz o
+// mesmo: copia /settings/clientoptions.json para /clientoptions-export.json na
+// raiz do write-dir (a pasta do usuario), onde o jogador consegue achar o
+// arquivo para levar a outra maquina.
+bool ResourceManager::exportAllOptions()
+{
+    const std::string settingsFile = "/settings/clientoptions.json";
+    const std::string exportFile = "/clientoptions-export.json";
+
+    if (!fileExists(settingsFile)) {
+        g_logger.error("exportAllOptions: there are no saved options to export");
+        return false;
+    }
+
+    try {
+        const std::string contents = readFileContents(settingsFile);
+        if (contents.empty() || !nlohmann::json::accept(contents)) {
+            g_logger.error("exportAllOptions: clientoptions.json is empty or corrupted");
+            return false;
+        }
+
+        if (!writeFileContents(exportFile, contents))
+            return false;
+
+        g_logger.info(fmt::format("exportAllOptions: options exported to {}{}", getWriteDir(), exportFile));
+        return true;
+    } catch (const std::exception& e) {
+        g_logger.error(fmt::format("exportAllOptions failed: {}", e.what()));
+        return false;
+    }
+}
+
 bool ResourceManager::importConfigData()
 {
     const std::string settingsFile = "/settings/clientoptions.json";

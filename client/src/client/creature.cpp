@@ -246,24 +246,37 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
     if (backgroundRect.bottom() == parentRect.bottom())
         textRect.moveTop(backgroundRect.top() - offset);
 
-    // health rect is based on background rect, so no worries
-    Rect healthRect = backgroundRect.expanded(-1);
-    healthRect.setWidth((m_healthPercent / 100.0) * 29);
-
     Rect barsRect = backgroundRect;
 
     g_drawPool.select(DrawPoolType::CREATURE_INFORMATION);
     if (isScaled)
         g_drawPool.scale(g_app.getCreatureInformationScale());
 
-    if ((drawFlags & Otc::DrawBars) && (g_game.getClientVersion() >= 1100 ? !isNpc() : true)) {
-        g_drawPool.addFilledRect(backgroundRect, Color::black);
-        g_drawPool.addFilledRect(healthRect, fillColor);
+    // vida e mana desenham independentes (Options/HUD: showOwnHealth e
+    // showOwnMana sao toggles separados); cada barra ocupa a proxima linha
+    const bool drawHealthBar = (drawFlags & Otc::DrawBars) && (g_game.getClientVersion() >= 1100 ? !isNpc() : true);
+    const bool drawManaBars = (drawFlags & Otc::DrawManaBar) && isLocalPlayer();
+    if (drawHealthBar || drawManaBars) {
+        bool firstRow = true;
+        const auto nextRow = [&] {
+            if (!firstRow)
+                barsRect.moveTop(barsRect.bottom());
+            firstRow = false;
+        };
 
-        if (drawFlags & Otc::DrawManaBar && isLocalPlayer()) {
+        if (drawHealthBar) {
+            nextRow();
+            g_drawPool.addFilledRect(barsRect, Color::black);
+
+            Rect healthValueRect = barsRect.expanded(-1);
+            healthValueRect.setWidth((m_healthPercent / 100.0) * 29);
+            g_drawPool.addFilledRect(healthValueRect, fillColor);
+        }
+
+        if (drawManaBars) {
             if (const auto& player = g_game.getLocalPlayer()) {
-                if (player->isMage() && player->getMaxManaShield() > 0) {
-                    barsRect.moveTop(barsRect.bottom());
+                if ((drawFlags & Otc::DrawManaShield) && player->isMage() && player->getMaxManaShield() > 0) {
+                    nextRow();
                     g_drawPool.addFilledRect(barsRect, Color::black);
 
                     Rect manaShieldRect = barsRect.expanded(-1);
@@ -273,7 +286,7 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
                     g_drawPool.addFilledRect(manaShieldRect, Color::darkPink);
                 }
 
-                barsRect.moveTop(barsRect.bottom());
+                nextRow();
                 g_drawPool.addFilledRect(barsRect, Color::black);
 
                 Rect manaRect = barsRect.expanded(-1);

@@ -89,6 +89,24 @@ public:
     void setDrawHarmony(const bool enable) { m_drawHarmony = enable; }
     bool isDrawingHarmony() const { return m_drawHarmony; }
 
+    // toggles proprio vs. outros (Options do RubinOT, painel HUD): os globais
+    // (m_drawNames/m_drawHealthBars/m_drawManaBar) valem para os OUTROS; o
+    // proprio personagem obedece a estes.
+    void setDrawOwnName(const bool enable) { m_drawOwnName = enable; }
+    bool isDrawingOwnName() const { return m_drawOwnName; }
+
+    void setDrawOwnHealth(const bool enable) { m_drawOwnHealth = enable; }
+    bool isDrawingOwnHealth() const { return m_drawOwnHealth; }
+
+    void setDrawOwnManaBar(const bool enable) { m_drawOwnManaBar = enable; }
+    bool isDrawingOwnManaBar() const { return m_drawOwnManaBar; }
+
+    void setDrawOwnManaShieldBar(const bool enable) { m_drawOwnManaShieldBar = enable; }
+    bool isDrawingOwnManaShieldBar() const { return m_drawOwnManaShieldBar; }
+
+    void setDrawOwnBars(const bool enable) { m_drawOwnBars = enable; }
+    bool isDrawingOwnBars() const { return m_drawOwnBars; }
+
     void move(int32_t x, int32_t y);
 
     void setShader(std::string_view name, float fadein, float fadeout);
@@ -266,6 +284,11 @@ private:
     bool m_follow{ true };
     bool m_drawingLight{ true };
     bool m_drawHarmony{ true };
+    bool m_drawOwnName{ true };
+    bool m_drawOwnHealth{ true };
+    bool m_drawOwnManaBar{ true };
+    bool m_drawOwnManaShieldBar{ true };
+    bool m_drawOwnBars{ true };
 
     bool m_fadeFinish{ false };
     bool m_autoViewMode{ false };

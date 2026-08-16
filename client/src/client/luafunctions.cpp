@@ -1296,6 +1296,11 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UIMap>("setFloorFading", &UIMap::setFloorFading);
     g_lua.bindClassMemberFunction<UIMap>("clearTiles", &UIMap::clearTiles);
     g_lua.bindClassMemberFunction<UIMap>("setDrawHarmony", &UIMap::setDrawHarmony);
+    g_lua.bindClassMemberFunction<UIMap>("setDrawOwnName", &UIMap::setDrawOwnName);
+    g_lua.bindClassMemberFunction<UIMap>("setDrawOwnHealth", &UIMap::setDrawOwnHealth);
+    g_lua.bindClassMemberFunction<UIMap>("setDrawOwnManaBar", &UIMap::setDrawOwnManaBar);
+    g_lua.bindClassMemberFunction<UIMap>("setDrawOwnManaShieldBar", &UIMap::setDrawOwnManaShieldBar);
+    g_lua.bindClassMemberFunction<UIMap>("setDrawOwnBars", &UIMap::setDrawOwnBars);
 
     g_lua.registerClass<UIMinimap, UIWidget>();
     g_lua.bindClassStaticFunction<UIMinimap>("create", [] { return std::make_shared<UIMinimap>(); });

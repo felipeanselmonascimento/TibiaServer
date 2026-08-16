@@ -65,6 +65,7 @@ public:
     // repara o clientoptions.json a partir do .bak quando ele esta' corrompido;
     // devolve true se restaurou algo (a aba Import Config pede reinicio depois)
     bool importConfigData();
+    bool exportAllOptions();
 
     bool makeDir(const std::string& directory);
     std::list<std::string> listDirectoryFiles(const std::string& directoryPath = "", bool fullPath = false, bool raw = false, bool recursive = false);

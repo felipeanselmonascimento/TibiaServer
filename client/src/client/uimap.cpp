@@ -124,6 +124,16 @@ void UIMap::setDrawManaBar(const bool enable) { m_mapView->setDrawManaBar(enable
 
 void UIMap::setDrawHarmony(const bool enable) { m_mapView->setDrawHarmony(enable); }
 
+void UIMap::setDrawOwnName(const bool enable) { m_mapView->setDrawOwnName(enable); }
+
+void UIMap::setDrawOwnHealth(const bool enable) { m_mapView->setDrawOwnHealth(enable); }
+
+void UIMap::setDrawOwnManaBar(const bool enable) { m_mapView->setDrawOwnManaBar(enable); }
+
+void UIMap::setDrawOwnManaShieldBar(const bool enable) { m_mapView->setDrawOwnManaShieldBar(enable); }
+
+void UIMap::setDrawOwnBars(const bool enable) { m_mapView->setDrawOwnBars(enable); }
+
 void UIMap::setShader(std::string_view name, float fadein, float fadeout) { m_mapView->setShader(name, fadein, fadeout); }
 
 void UIMap::setMinimumAmbientLight(const float intensity) { m_mapView->setMinimumAmbientLight(intensity); }

@@ -717,6 +717,40 @@ if UIWidget and not UIWidget.setActionId then
     end
 end
 
+-- ===== UIWidget:setFont com $var-* =====
+--
+-- O parser OTML resolve $var-cip-font nos .otui, mas o engine deles tambem
+-- resolve no setFont chamado de Lua -- aqui o literal chegava no FontManager e
+-- dava "Font '$var-cip-font' not found" (topmenu, uimessagebox, store, helper,
+-- huntfinder, castle...). O shim le o 0-vars.otui uma vez e traduz.
+
+if UIWidget then
+    local realSetFont = UIWidget.setFont
+    local fontVars
+
+    local function resolveFontVar(name)
+        if not fontVars then
+            fontVars = {}
+            local ok, contents = pcall(g_resources.readFileContents, '/styles/0-vars.otui')
+            if ok and contents then
+                for var, value in contents:gmatch('(%$[%w%-]+):%s*([^\r\n]+)') do
+                    fontVars[var] = value:match('^%s*(.-)%s*$')
+                end
+            end
+        end
+
+        return fontVars[name]
+    end
+
+    function UIWidget:setFont(name)
+        if type(name) == 'string' and name:sub(1, 1) == '$' then
+            name = resolveFontVar(name) or name
+        end
+
+        return realSetFont(self, name)
+    end
+end
+
 -- ===== UIWidget:setRichText / setShadow =====
 --
 -- Rich text (markup de cor/imagem inline) e' C++ deles. O [color=#xxx]...[/color]

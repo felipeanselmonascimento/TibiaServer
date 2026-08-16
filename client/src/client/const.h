@@ -46,6 +46,7 @@ namespace Otc
         DrawManaBar = 1 << 4,
         DrawHarmony = 1 << 5,
         DrawIgnoreCreatures = 1 << 6, // pula criaturas no Tile::draw (minimapa HD: so o pino)
+        DrawManaShield = 1 << 7, // barra de mana shield do proprio (Options: showOwnMana)
         DrawThingsAndLights = DrawThings | DrawLights,
         DrawCreatureInfo = DrawBars | DrawNames | DrawManaBar | DrawHarmony,
     };

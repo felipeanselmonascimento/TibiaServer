@@ -1815,6 +1815,13 @@
 			return true
 		end
 	},
+	-- ausente no dataset do RubinOT (bug herdado): o checkbox "Keep Backlog..."
+	-- do painel Screenshot e' SettingsCheckBox, entao o onCheckChange chama
+	-- setTempOption('screenshotCombo') e estourava no getDataSet nil. O backlog
+	-- de 5s em si e' C++ deles (nao portado); a entrada guarda a preferencia.
+	screenshotCombo = {
+		value = false
+	},
 	screenshotLevelUp = {
 		value = true,
 		apply = function(arg_136_0)
