@@ -340,7 +340,11 @@ public:
     void setClientVersion(uint16_t version);
     int getClientVersion() { return m_clientVersion; }
 
-    void setCustomOs(const Otc::OperatingSystem_t os) { m_clientCustomOs = os; }
+    // O Lua chama setCustomOs(-1) para "voltar ao padrao da plataforma", mas o enum e
+    // uint16_t: o -1 virava 65535, o getOs() mandava isso no login e o Canary — que so
+    // liga o CHECKSUM_METHOD_SEQUENCE para os <= CLIENTOS_OTCLIENT_MAC — passava a
+    // enquadrar sem o u32 de sequencia que o client 1525 sempre le. Fora da faixa = reset.
+    void setCustomOs(const Otc::OperatingSystem_t os) { m_clientCustomOs = os > Otc::CLIENTOS_OTCLIENT_MAC ? Otc::CLIENTOS_NONE : os; }
     Otc::OperatingSystem_t getOs();
 
     bool canPerformGameAction() const;

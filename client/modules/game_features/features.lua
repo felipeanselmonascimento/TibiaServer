@@ -9,6 +9,17 @@ controller:registerEvents(g_game, {
 
         g_game.enableFeature(GameFormatCreatureName)
 
+        -- Auras (Customize Character): sem esta feature o entergame.lua disfarca o
+        -- client de cliente oficial (`setCustomOs(5)`), o Canary nao liga o isOTCR e
+        -- nenhuma aura chega — lista da janela de outfit, campo lookAura e o 0x34
+        -- (attached effect) sao todos guardados por isOTCR do lado dele. Com ela o
+        -- os vai como OTC (11), o servidor responde o 0x43 ligando 101/102/103/118
+        -- (OTCRFeatures do config.lua) e os dois lados falam o mesmo formato.
+        -- ARMADILHA (2026-08-16): isso so funciona com o fix do setCustomOs(-1) em
+        -- game.h — o -1 virava os=65535, o Canary deixava o checksum em NONE e o
+        -- framing dessincronizava (cliente 1525 sempre le [u16 blocos][u32 seq]).
+        g_game.enableFeature(GameExtendedOpcode)
+
         -- For Walk
         g_game.enableFeature(GameAllowPreWalk)
         g_game.enableFeature(GameMapCache)

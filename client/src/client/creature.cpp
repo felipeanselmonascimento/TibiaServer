@@ -955,6 +955,10 @@ void Creature::setOutfit(const Outfit& outfit, bool fireEvent)
     }
 
     if ((g_game.getFeature(Otc::GameWingsAurasEffectsShader))) {
+        // Zerar aqui e correto: o desenho da aura NAO sai do campo do outfit — o
+        // Canary empurra/remove a aura como attached effect (0x34/0x35, id do
+        // attachedeffects.xml) e o AddCreature ja traz a lista para quem entra na
+        // tela. O campo lookAura so alimenta a janela de outfit.
         m_outfit.setWing(0);
         m_outfit.setAura(0);
         m_outfit.setEffect(0);

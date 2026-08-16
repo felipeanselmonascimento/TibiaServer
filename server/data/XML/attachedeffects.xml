@@ -1,15 +1,18 @@
 <attachedeffects>
-	<!-- aura -->
-	<aura id="8" name="8 aura" />  
+	<!-- aura — arte portada do RubinOT (tools/auras/add_aura.py); o client casa
+	     o id com o registro de attached effect em mods/game_attachedeffects/auras.lua -->
+	<aura id="1" name="Ember Wisps" />
+	<aura id="2" name="Blazing Core" />
+	<aura id="3" name="Verdant Motes" />
+	<aura id="4" name="Pale Feather" />
+	<aura id="5" name="Golden Trail" />
+	<aura id="6" name="Crimson Swarm" />
+	<aura id="7" name="Frost Shards" />
+	<aura id="8" name="Arcane Bloom" />
 	<!-- shader -->
 	<shader id="1" name="Outfit - Rainbow" />
 	<shader id="2" name="Outfit - Ghost" />
 	<shader id="3" name="Outfit - Jelly" />
 	<shader id="4" name="Outfit - Fragmented" />
 	<shader id="5" name="Outfit - Outline" />
-	<!-- effect -->
-	<effect id="7" name="7 effect" />
-	<!-- wing -->
-	<wing id="2" name="2 wings" />
-	<wing id="11" name="11 wings" /> 
 </attachedeffects>
