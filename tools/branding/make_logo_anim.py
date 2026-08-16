@@ -14,9 +14,9 @@ OUT_ANIM = os.path.join(_ROOT, "client", "data", "images", "ui", "entergame", "l
 OUT_STATIC = os.path.join(_ROOT, "client", "data", "images", "ui", "entergame", "logo.png")
 
 CANVAS = 500
-CONTENT_H = 275          # o rotulo E-MAIL do form cai em ~y310 do canvas do logo;
-TOP_Y = 18               # terminar o brasao em ~293 deixa folga (RubinOT ia ate 338,
-                         # mas o pe deles era um chevron fino, nao uma faixa larga)
+CONTENT_H = 235          # o rotulo E-MAIL do form cai em ~y310 do canvas do logo;
+TOP_Y = 8                # brasao menor e mais alto (pedido 2026-08-17), termina
+                         # em ~243 — folga generosa do formulario
 ENTER_FRAMES = 28        # subida + giro 3D + encaixe (~1,3 s)
 FLASH_FRAMES = 5         # brilho do engate decaindo
 HOLD_FRAMES = 26         # parado com pulso leve no cristal (~6 s)

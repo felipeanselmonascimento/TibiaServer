@@ -104,7 +104,7 @@ end
 -- versao do pacote que o login/updater deles mandam no payload
 APP_VERSION = 1525
 
-g_app.setName("Elysera");
+g_app.setName("Elysera OtServer");
 g_app.setCompactName("otclient");
 g_app.setOrganizationName("otcr");
 
