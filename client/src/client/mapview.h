@@ -107,6 +107,9 @@ public:
     void setDrawOwnBars(const bool enable) { m_drawOwnBars = enable; }
     bool isDrawingOwnBars() const { return m_drawOwnBars; }
 
+    void setDrawNpcIcon(const bool enable) { m_drawNpcIcon = enable; }
+    bool isDrawingNpcIcon() const { return m_drawNpcIcon; }
+
     void move(int32_t x, int32_t y);
 
     void setShader(std::string_view name, float fadein, float fadeout);
@@ -289,6 +292,7 @@ private:
     bool m_drawOwnManaBar{ true };
     bool m_drawOwnManaShieldBar{ true };
     bool m_drawOwnBars{ true };
+    bool m_drawNpcIcon{ true };
 
     bool m_fadeFinish{ false };
     bool m_autoViewMode{ false };

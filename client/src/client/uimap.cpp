@@ -134,6 +134,8 @@ void UIMap::setDrawOwnManaShieldBar(const bool enable) { m_mapView->setDrawOwnMa
 
 void UIMap::setDrawOwnBars(const bool enable) { m_mapView->setDrawOwnBars(enable); }
 
+void UIMap::setDrawNpcIcon(const bool enable) { m_mapView->setDrawNpcIcon(enable); }
+
 void UIMap::setShader(std::string_view name, float fadein, float fadeout) { m_mapView->setShader(name, fadein, fadeout); }
 
 void UIMap::setMinimumAmbientLight(const float intensity) { m_mapView->setMinimumAmbientLight(intensity); }

@@ -123,6 +123,15 @@ public:
     void cleanDynamicThings();
     void cleanTexts() { m_animatedTexts.clear(); m_staticTexts.clear(); }
 
+    // Options do RubinOT (painel Effects): teto global de efeitos vivos e
+    // empilhamento de efeito repetido no mesmo tile (Tile::addThing consulta)
+    void setLimitEffects(const int limit) { m_effectsLimit = std::clamp(limit, 10, 1000); }
+    int getLimitEffects() { return m_effectsLimit; }
+    void setUnlimitEffects(const bool v) { m_effectsUnlimited = v; }
+    bool isUnlimitedEffects() const { return m_effectsUnlimited; }
+    void enableStackEffects(const bool v) { m_stackEffects = v; }
+    bool isStackEffectsEnabled() const { return m_stackEffects; }
+
     // thing related
     ThingPtr getThing(const Position& pos, int16_t stackPos);
     void addThing(const ThingPtr& thing, const Position& pos, int16_t stackPos = -1);
@@ -244,6 +253,10 @@ private:
     uint16_t getBlockIndex(const Position& pos) { return ((pos.y / BLOCK_SIZE) * (65536 / BLOCK_SIZE)) + (pos.x / BLOCK_SIZE); }
 
     std::vector<FloorData> m_floors;
+
+    int m_effectsLimit{ 400 };
+    bool m_effectsUnlimited{ false };
+    bool m_stackEffects{ true };
 
     std::vector<AnimatedTextPtr> m_animatedTexts;
     std::vector<StaticTextPtr> m_staticTexts;

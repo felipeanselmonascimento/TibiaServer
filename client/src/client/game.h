@@ -494,6 +494,17 @@ public:
     auto getWalkMaxSteps() { return m_walkMaxSteps; }
     void setWalkMaxSteps(uint8_t v) { m_walkMaxSteps = v; }
 
+    // timers de item do Options do RubinOT (aba Interface): duracao restante
+    // desenhada no canto do item (UIItem::drawSelf). "Unused" = item cujo decay
+    // nao comecou (mostra a duracao total). Os nomes dos binds seguem o dataset
+    // deles, com o typo "Invetory" e tudo.
+    void enableTimerInventory(const bool v) { m_timerInventory = v; }
+    bool isTimerInventoryEnabled() const { return m_timerInventory; }
+    void enableTimerContainer(const bool v) { m_timerContainer = v; }
+    bool isTimerContainerEnabled() const { return m_timerContainer; }
+    void enableTimerUnused(const bool v) { m_timerUnused = v; }
+    bool isTimerUnusedEnabled() const { return m_timerUnused; }
+
 private:
     void setAttackingCreature(const CreaturePtr& creature);
     void setFollowingCreature(const CreaturePtr& creature);
@@ -525,6 +536,9 @@ private:
     std::pair<uint16_t, Timer> m_mapUpdateTimer = { true, Timer{} };
 
     uint8_t m_walkMaxSteps{ 1 };
+    bool m_timerInventory{ true };
+    bool m_timerContainer{ true };
+    bool m_timerUnused{ true };
     uint8_t m_openPvpSituations{ 0 };
     uint16_t m_serverBeat{ 50 };
     uint16_t m_pingDelay{ 1000 };

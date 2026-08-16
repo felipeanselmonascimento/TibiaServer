@@ -365,7 +365,7 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
     if (m_type != Proto::CreatureTypeUnknown && m_typeTexture)
         g_drawPool.addTexturedPos(m_typeTexture, backgroundRect.x() + 15.5 + 12 + 12, backgroundRect.y() + 16);
 
-    if (m_icon != Otc::NpcIconNone && m_iconTexture)
+    if (m_icon != Otc::NpcIconNone && m_iconTexture && (drawFlags & Otc::DrawNpcIcon))
         g_drawPool.addTexturedPos(m_iconTexture, backgroundRect.x() + 15.5 + 12, backgroundRect.y() + 5);
 
     if (g_gameConfig.drawTyping() && getTyping() && m_typingIconTexture)

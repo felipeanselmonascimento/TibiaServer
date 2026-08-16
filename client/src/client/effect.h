@@ -28,6 +28,13 @@
 class Effect final : public Thing
 {
 public:
+    // contagem global de efeitos vivos, para o "Effects Limits" do Options.
+    // Par ctor/dtor: qualquer caminho de remocao (fim da animacao, clean do
+    // mapa, tile destruido no relog) decrementa junto com o shared_ptr.
+    Effect() { ++s_activeCount; }
+    ~Effect() override { --s_activeCount; }
+    static int getActiveCount() { return s_activeCount; }
+
     void draw(const Point& /*dest*/, bool drawThings = true, LightView* = nullptr) override;
     void setId(uint32_t id) override;
     void setPosition(const Position& position, uint8_t stackPos = 0) override;
@@ -51,4 +58,6 @@ private:
     uint16_t m_timeToStartDrawing{ 0 };
     Otc::MagicEffectSources m_source{ Otc::ME_SOURCE_DEFAULT };
     bool m_permanent{ false };
+
+    static inline int s_activeCount{ 0 };
 };

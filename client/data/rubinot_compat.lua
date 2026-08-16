@@ -1936,11 +1936,100 @@ if not g_app.onUpdateFinished then
     end
 end
 
+-- Antialiasing do painel Graphics: o engine tem o proprio combo de 3 modos
+-- (UIMap.setAntiAliasingMode: 0 None, 1 Antialiasing, 2 Smooth Retro — os
+-- MESMOS nomes do Options). O dataset/settings.lua deles so' repassa um bool
+-- (setSmooth(antialiasing == 2)); o shim recupera a opcao inteira para nao
+-- perder o Smooth Retro. setUpscaling segue no-op (sem equivalente).
 if not g_app.setSmooth then
-    function g_app.setSmooth()
+    function g_app.setSmooth(smooth)
+        local mode = smooth and 1 or 0
+
+        if not smooth then
+            local settings = modules.client_settings
+            local ok, v = pcall(function()
+                return settings and settings.getOption and settings.getOption('antialiasing')
+            end)
+            if ok and v == 3 then
+                mode = 2
+            end
+        end
+
+        local interface = modules.game_interface
+        local mapPanel = interface and interface.getMapPanel and interface.getMapPanel()
+        if mapPanel and mapPanel.setAntiAliasingMode then
+            mapPanel:setAntiAliasingMode(mode)
+        end
     end
 
     function g_app.setUpscaling()
+    end
+end
+
+-- Dash (painel Gameplay): o engine ja tem o teto de pre-walk configuravel
+if not g_game.setMaxPreWalkingSteps then
+    function g_game.setMaxPreWalkingSteps(steps)
+        g_game.setWalkMaxSteps(steps)
+    end
+end
+
+-- ===== Mark Target Visually (painel Game Window) =====
+--
+-- No engine deles frame/highlight do alvo sao C++. Aqui o frame e' o
+-- static square vermelho e o highlight e' o overlay do setMarked (Thing),
+-- aplicados no onAttackingCreatureChange. isMarked() e' "cor != white",
+-- entao limpar = voltar para white.
+
+do
+    local framing = true
+    local highlighting = true
+    local hooked = false
+
+    local function applyTargetMark(creature)
+        if not creature then
+            return
+        end
+        if framing then
+            creature:showStaticSquare('#FF0000')
+        else
+            creature:hideStaticSquare()
+        end
+        creature:setMarked(highlighting and '#FF000077' or 'white')
+    end
+
+    local function clearTargetMark(creature)
+        if not creature then
+            return
+        end
+        creature:hideStaticSquare()
+        creature:setMarked('white')
+    end
+
+    local function onAttackingCreatureChange(creature, oldCreature)
+        pcall(clearTargetMark, oldCreature)
+        pcall(applyTargetMark, creature)
+    end
+
+    local function ensureHook()
+        if hooked or not connect then
+            return
+        end
+        hooked = true
+        connect(g_game, { onAttackingCreatureChange = onAttackingCreatureChange })
+    end
+
+    if not g_game.setFramingTarget then
+        function g_game.setFramingTarget(enable)
+            framing = enable and true or false
+            ensureHook()
+            pcall(applyTargetMark, g_game.getAttackingCreature())
+        end
+
+        function g_game.setHighlightingTarget(enable)
+            highlighting = enable and true or false
+            ensureHook()
+            pcall(applyTargetMark, g_game.getAttackingCreature())
+        end
     end
 end
 
@@ -2006,6 +2095,8 @@ if not g_map.setArcDistance then
     end
 end
 
+-- limite/stack de efeitos viraram binds C++ (Map/Tile/Effect); os dois abaixo
+-- continuam stub (mensagens/efeito textual por categoria, recurso deles)
 if not g_map.setLimitEffects then
     function g_map.setLimitEffects()
     end
@@ -2015,7 +2106,9 @@ if not g_map.setLimitEffects then
 
     function g_map.enableStackEffects()
     end
+end
 
+if not g_map.setShowMessageEnabled then
     function g_map.setShowMessageEnabled()
     end
 

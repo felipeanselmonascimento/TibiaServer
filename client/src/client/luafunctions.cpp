@@ -164,6 +164,10 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_map", "clean", &Map::clean, &g_map);
     g_lua.bindSingletonFunction("g_map", "cleanTile", &Map::cleanTile, &g_map);
     g_lua.bindSingletonFunction("g_map", "cleanTexts", &Map::cleanTexts, &g_map);
+    g_lua.bindSingletonFunction("g_map", "setLimitEffects", &Map::setLimitEffects, &g_map);
+    g_lua.bindSingletonFunction("g_map", "getLimitEffects", &Map::getLimitEffects, &g_map);
+    g_lua.bindSingletonFunction("g_map", "setUnlimitEffects", &Map::setUnlimitEffects, &g_map);
+    g_lua.bindSingletonFunction("g_map", "enableStackEffects", &Map::enableStackEffects, &g_map);
     g_lua.bindSingletonFunction("g_map", "getTile", &Map::getTile, &g_map);
     g_lua.bindSingletonFunction("g_map", "getTiles", &Map::getTiles, &g_map);
     g_lua.bindSingletonFunction("g_map", "setCentralPosition", &Map::setCentralPosition, &g_map);
@@ -462,6 +466,13 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_game", "sendCyclopediaHouseAuction", &Game::requestSendCyclopediaHouseAuction, &g_game);
     g_lua.bindSingletonFunction("g_game", "getWalkMaxSteps", &Game::getWalkMaxSteps, &g_game);
     g_lua.bindSingletonFunction("g_game", "setWalkMaxSteps", &Game::setWalkMaxSteps, &g_game);
+    // timers de item do Options (nomes do dataset do RubinOT, typo incluso)
+    g_lua.bindSingletonFunction("g_game", "enableTimerInvetory", &Game::enableTimerInventory, &g_game);
+    g_lua.bindSingletonFunction("g_game", "enableTimerContainer", &Game::enableTimerContainer, &g_game);
+    g_lua.bindSingletonFunction("g_game", "enableTimerUnnused", &Game::enableTimerUnused, &g_game);
+    g_lua.bindSingletonFunction("g_game", "isTimerInventoryEnabled", &Game::isTimerInventoryEnabled, &g_game);
+    g_lua.bindSingletonFunction("g_game", "isTimerContainerEnabled", &Game::isTimerContainerEnabled, &g_game);
+    g_lua.bindSingletonFunction("g_game", "isTimerUnusedEnabled", &Game::isTimerUnusedEnabled, &g_game);
     g_lua.bindSingletonFunction("g_game", "sendOpenRewardWall", &Game::sendOpenRewardWall, &g_game);
     g_lua.bindSingletonFunction("g_game", "requestOpenRewardHistory", &Game::requestOpenRewardHistory, &g_game);
     g_lua.bindSingletonFunction("g_game", "requestGetRewardDaily", &Game::requestGetRewardDaily, &g_game);
@@ -1176,6 +1187,7 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UIItem>("setVirtual", &UIItem::setVirtual);
     g_lua.bindClassMemberFunction<UIItem>("setShowCount", &UIItem::setShowCount);
     g_lua.bindClassMemberFunction<UIItem>("setShowDuration", &UIItem::setShowDuration);
+    g_lua.bindClassMemberFunction<UIItem>("setDurationContext", &UIItem::setDurationContext);
     g_lua.bindClassMemberFunction<UIItem>("setShowCharges", &UIItem::setShowCharges);
     g_lua.bindClassMemberFunction<UIItem>("setDisplayCount", &UIItem::setDisplayCount);
     g_lua.bindClassMemberFunction<UIItem>("setVirtualCount", &UIItem::setVirtualCount);
@@ -1301,6 +1313,7 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UIMap>("setDrawOwnManaBar", &UIMap::setDrawOwnManaBar);
     g_lua.bindClassMemberFunction<UIMap>("setDrawOwnManaShieldBar", &UIMap::setDrawOwnManaShieldBar);
     g_lua.bindClassMemberFunction<UIMap>("setDrawOwnBars", &UIMap::setDrawOwnBars);
+    g_lua.bindClassMemberFunction<UIMap>("setDrawNpcIcon", &UIMap::setDrawNpcIcon);
 
     g_lua.registerClass<UIMinimap, UIWidget>();
     g_lua.bindClassStaticFunction<UIMinimap>("create", [] { return std::make_shared<UIMinimap>(); });

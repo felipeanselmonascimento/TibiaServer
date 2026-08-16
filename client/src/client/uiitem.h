@@ -38,6 +38,11 @@ public:
     void setItem(const ItemPtr& item);
     void setShowCount(const bool value) { m_alwaysShowCount = value; }
     void setShowDuration(const bool value) { m_showDuration = value; repaint(); }
+
+    // contexto para os timers do Options (Interface > Show Duration ...):
+    // "inventory"/"container" fazem o widget obedecer aos toggles globais do
+    // g_game em vez do m_showDuration por-widget
+    void setDurationContext(std::string_view context);
     void setShowCharges(const bool value) { m_showCharges = value; repaint(); }
     void setDisplayCount(int count) { m_displayCount = count; }
     // Rotulo LITERAL no canto do item, no lugar da contagem formatada. E' o
@@ -73,6 +78,7 @@ protected:
     bool m_alwaysShowCount{ true };
     bool m_showDuration{ false };
     bool m_showCharges{ false };
+    uint8_t m_durationContext{ 0 }; // 0 = por-widget, 1 = inventory, 2 = container
     int m_displayCount{ 0 };
     std::string m_virtualCount;
     uint8_t m_flipDirection{ 0 }; // 0 = none, 1 = horizontal, 2 = vertical

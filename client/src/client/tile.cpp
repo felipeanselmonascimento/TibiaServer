@@ -278,6 +278,12 @@ void Tile::addThing(const ThingPtr& thing, int stackPos)
         return;
 
     if (thing->isEffect()) {
+        // teto global de efeitos (Options > Effects > Effects Limits): o
+        // contador vive no proprio Effect (ctor/dtor), entao este que acabou
+        // de nascer ja conta — comparar com > e nao >=
+        if (!g_map.isUnlimitedEffects() && Effect::getActiveCount() > g_map.getLimitEffects())
+            return;
+
         if (!m_effects)
             m_effects = std::make_unique<std::vector<EffectPtr>>();
 
@@ -292,6 +298,11 @@ void Tile::addThing(const ThingPtr& thing, int stackPos)
             if (mustOptimize && newEffect->getSize() > prevEffect->getSize()) {
                 prevEffect->canDraw(false);
             } else if (mustOptimize || newEffect->getId() == prevEffect->getId()) {
+                // Stack Effects desligado: efeito repetido no tile e' descartado
+                // em vez de entrar na fila do waitFor
+                if (!g_map.isStackEffectsEnabled() && newEffect->getId() == prevEffect->getId())
+                    return;
+
                 if (!newEffect->waitFor(prevEffect))
                     return;
             }

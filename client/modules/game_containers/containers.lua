@@ -334,6 +334,13 @@ function onContainerOpen(arg_13_0, arg_13_1)
 			end
 		else
 			var_13_15 = g_ui.createWidget("Item", var_13_1)
+
+			-- timers do Options (Show Duration of Items in Containers): o estilo
+			-- "Item" e' generico, o contexto entra por widget. Guarda para
+			-- binario sem o bind (ordem de publish)
+			if var_13_15.setDurationContext then
+				var_13_15:setDurationContext("container")
+			end
 		end
 
 		var_13_15:setId("item" .. iter_13_2)

@@ -210,7 +210,16 @@ local function testStubs()
         { "UIMap.setDrawOwnName", UIMap and UIMap.setDrawOwnName },
         { "UIMap.setDrawOwnHealth", UIMap and UIMap.setDrawOwnHealth },
         { "UIMap.setDrawOwnManaBar", UIMap and UIMap.setDrawOwnManaBar },
-        { "UIMap.setDrawOwnBars", UIMap and UIMap.setDrawOwnBars }
+        { "UIMap.setDrawOwnBars", UIMap and UIMap.setDrawOwnBars },
+        { "UIMap.setDrawNpcIcon", UIMap and UIMap.setDrawNpcIcon },
+        { "UIItem.setDurationContext", UIItem and UIItem.setDurationContext },
+        { "g_game.enableTimerContainer", g_game.enableTimerContainer },
+        { "g_game.enableTimerUnnused", g_game.enableTimerUnnused },
+        { "g_map.setLimitEffects", g_map.setLimitEffects },
+        { "g_map.enableStackEffects", g_map.enableStackEffects },
+        { "g_game.setMaxPreWalkingSteps", g_game.setMaxPreWalkingSteps },
+        { "g_game.setFramingTarget", g_game.setFramingTarget },
+        { "g_app.setSmooth", g_app.setSmooth }
     }
     for _, pair in ipairs(fixed) do
         -- what == "C" e' bind de verdade; "Lua" e' stub/shim do rubinot_compat
@@ -388,6 +397,86 @@ local function pushArcsCheck()
     end, 300)
 end
 
+-- rodada de opcoes novas: exercita valores ALTERNATIVOS (nao so reaplicar o
+-- atual) e restaura
+local function pushFeaturesCheck()
+    local plan = {
+        { id = "dash", alt = true, back = false },
+        { id = "antialiasing", alt = 3, back = 3 },
+        { id = "markTargetVisually", alt = 2, back = 1 },
+        { id = "timeInventory", alt = false, back = true },
+        { id = "timeContainers", alt = false, back = true },
+        { id = "timeUnnused", alt = false, back = true },
+        { id = "stackEffects", alt = false, back = true },
+        { id = "maxEffects", alt = true, back = false },
+        { id = "limitEffects", alt = 100, back = 400 },
+        { id = "showNPC", alt = false, back = true }
+    }
+    push("features", function()
+        local GO = S().GameOptions
+        for _, p in ipairs(plan) do
+            local ok, err = pcall(function()
+                GO:setOption(p.id, p.alt)
+            end)
+            rec("feature", p.id .. "=" .. tostring(p.alt), ok, err)
+        end
+    end, 400)
+    push("features-restore", function()
+        local GO = S().GameOptions
+        for _, p in ipairs(plan) do
+            local ok, err = pcall(function()
+                GO:setOption(p.id, p.back)
+            end)
+            rec("feature", "restore " .. p.id, ok, err)
+        end
+        -- estado C++ refletiu?
+        rec("feature", "walkMaxSteps==1 (dash off)", g_game.getWalkMaxSteps() == 1,
+            tostring(g_game.getWalkMaxSteps()))
+        rec("feature", "limitEffects==400", g_map.getLimitEffects and g_map.getLimitEffects() == 400,
+            tostring(g_map.getLimitEffects and g_map.getLimitEffects()))
+        rec("feature", "timerInventory on", g_game.isTimerInventoryEnabled and g_game.isTimerInventoryEnabled() == true)
+    end, 400)
+end
+
+-- mark target: ataca a criatura mais proxima (se houver), screenshot do
+-- frame+highlight, cancela
+local function pushTargetMarkCheck()
+    push("target-close", function()
+        pcall(function() S().closeOptions() end)
+    end, 300)
+    push("target-attack", function()
+        local target
+        pcall(function()
+            local player = g_game.getLocalPlayer()
+            local mapPanel = modules.game_interface.getMapPanel()
+            local specs = mapPanel and mapPanel:getSpectators() or {}
+            for _, c in ipairs(specs) do
+                if not c:isLocalPlayer() and not c:isPlayer() and not c:isNpc() then
+                    target = c
+                    break
+                end
+            end
+        end)
+        if target then
+            local ok, err = pcall(function()
+                g_game.attack(target)
+            end)
+            rec("target", "attack " .. (target and target:getName() or "?"), ok, err)
+        else
+            rec("target", "attack", true, "sem criatura por perto (pulado)")
+        end
+    end, 700)
+    push("shot:target_mark", function()
+        shoot("target_mark")
+    end, 300)
+    push("target-cancel", function()
+        pcall(function() g_game.cancelAttack() end)
+    end, 200)
+    push("target-reopen", function()
+        pcall(function() S().toggle() end)
+    end, 300)
+end
+
 local function pushFinish()
     push("finish", function()
         finished = true
@@ -419,6 +508,8 @@ local function startTests()
     push("handlers", testHandlers, 100)
     pushHudVisualCheck()
     pushArcsCheck()
+    pushFeaturesCheck()
+    pushTargetMarkCheck()
     pushResetTests()
     pushWindowButtons()
     pushFinish()

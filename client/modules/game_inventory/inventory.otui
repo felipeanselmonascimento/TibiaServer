@@ -1,6 +1,7 @@
 InventoryItem < Item
   virtual: false
   draggable: true
+  duration-context: inventory
   $on:
     image-source: /images/ui/item-blessed
 

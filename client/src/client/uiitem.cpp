@@ -24,6 +24,7 @@
 
 #include "framework/graphics/drawpoolmanager.h"
 #include "framework/otml/otmlnode.h"
+#include "game.h"
 #include "gameconfig.h"
 #include "item.h"
 
@@ -81,7 +82,17 @@ void UIItem::drawSelf(const DrawPoolType drawPane)
             countFont->drawText(countText, Rect(m_rect.topLeft(), m_rect.bottomRight()), STACK_COLOR, Fw::AlignBottomRight);
         }
 
-        if (countFont && m_showDuration) {
+        // timers do Options: no contexto inventory/container quem manda sao os
+        // toggles globais; "unused" (decay ainda nao comecou) tem gate proprio
+        bool showDuration = m_showDuration;
+        if (m_durationContext == 1)
+            showDuration = g_game.isTimerInventoryEnabled();
+        else if (m_durationContext == 2)
+            showDuration = g_game.isTimerContainerEnabled();
+        if (showDuration && !m_item->isDecaying() && !g_game.isTimerUnusedEnabled())
+            showDuration = false;
+
+        if (countFont && showDuration) {
             const auto secs = m_item->getDurationTime();
             if (secs > 0) {
                 std::string durationText;
@@ -172,6 +183,8 @@ void UIItem::onStyleApply(const std::string_view styleName, const OTMLNodePtr& s
             m_alwaysShowCount = node->value<bool>();
         else if (node->tag() == "flip-direction")
             setFlipDirection(node->value<uint8_t>());
+        else if (node->tag() == "duration-context")
+            setDurationContext(node->value());
     }
 
     UIWidget::onStyleApply(styleName, styleNode);
@@ -181,6 +194,17 @@ int UIItem::getItemId() { return m_item ? m_item->getId() : 0; }
 int UIItem::getItemCount() { return m_item ? m_item->getCount() : 0; }
 int UIItem::getItemSubType() { return m_item ? m_item->getSubType() : 0; }
 int UIItem::getItemCountOrSubType() { return m_item ? m_item->getCountOrSubType() : 0; }
+
+void UIItem::setDurationContext(const std::string_view context)
+{
+    if (context == "inventory")
+        m_durationContext = 1;
+    else if (context == "container")
+        m_durationContext = 2;
+    else
+        m_durationContext = 0;
+    repaint();
+}
 
 void UIItem::setShader(std::string_view name) {
     m_shaderName = name;
