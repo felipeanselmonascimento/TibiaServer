@@ -6986,7 +6986,7 @@ function createHelperRules()
 	if var_272_0 then
 		var_272_0:destroyChildren()
 
-		local var_272_1 = "\n           Extended Terms of Conditions for Helper Services\n\n" .. " These Terms of Service establish the conditions under which D FATO GAMES LTDA provides 'Helper' and 'Additional Services' for the online RPG game 'RubinOT.' This document complements the 'RubinOT Service Agreement,' which all users must accept when creating an account.\n\n" .. "2 - Cheating\n\n" .. "2.H - Automations in RTC.\n If the player is using the RTC client and the ECaster function to attack monsters and/or cast spells is active, they will undergo a standard check by our team. If the player absence is confirmed, a ban will be applied to the player and their account."
+		local var_272_1 = "\n           Extended Terms of Conditions for Helper Services\n\n" .. " These Terms of Service establish the conditions under which the Elysera team provides the 'Helper' and 'Additional Services' for the online RPG game 'Elysera.' This document complements the 'Elysera Service Agreement,' which all users must accept when creating an account.\n\n" .. "2 - Cheating\n\n" .. "2.H - Automations in the Elysera client.\n If the player is using the Elysera client and the ECaster function to attack monsters and/or cast spells is active, they will undergo a standard check by our team. If the player absence is confirmed, a ban will be applied to the player and their account."
 		local var_272_2 = g_ui.createWidget("UILabel", var_272_0)
 
 		var_272_2:setText(var_272_1)
