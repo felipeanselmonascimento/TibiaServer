@@ -12,20 +12,22 @@ TaskBoardFrame < Panel
   image-source: /images/ui/2pixel-up-frame-borderimage
   image-border: 3
 
-// faixa de titulo rebaixada (borda escura 1px pra dentro, textura do pai
-// aparecendo), sangrando ate a moldura do painel — igual RubinOT
-TaskBoardHeaderFrame < TaskBoardFrame
+// painel com titulo: a t2pixel-up-frame-borderimage (a MESMA do RubinOT) ja
+// vem com a banda de titulo escura embutida no topo (linhas 0..16 da imagem);
+// image-border-top 17 mantem a banda sem esticar e o caption escreve sobre ela
+TaskBoardHeaderFrame < Panel
+  image-source: /images/ui/t2pixel-up-frame-borderimage
+  image-border: 3
+  image-border-top: 17
   UIWidget
     id: headerBar
-    height: 20
+    height: 15
     anchors.top: parent.top
     margin-top: 2
     anchors.left: parent.left
     margin-left: 2
     anchors.right: parent.right
     margin-right: 2
-    image-source: /images/ui/1pixel-down-frame
-    image-border: 1
     phantom: true
     Label
       id: caption
