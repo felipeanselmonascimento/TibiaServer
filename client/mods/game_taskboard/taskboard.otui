@@ -793,7 +793,7 @@ MainWindow
 
       TaskBoardHeaderFrame
         id: setupPanel
-        height: 82
+        height: 60
         anchors.top: parent.top
         margin-top: 8
         anchors.left: parent.left
@@ -801,12 +801,13 @@ MainWindow
         anchors.right: parent.right
         margin-right: 8
 
+        // filhos centralizados verticalmente no miolo (abaixo da banda de 17px)
         TaskBoardHelpIcon
           id: helpIcon
           anchors.left: parent.left
           margin-left: 14
           anchors.top: parent.top
-          margin-top: 45
+          margin-top: 32
 
         Label
           id: diffLabel
