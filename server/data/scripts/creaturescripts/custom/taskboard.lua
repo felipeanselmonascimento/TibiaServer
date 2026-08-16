@@ -562,25 +562,6 @@ end
 -- Snapshot
 -- ============================================================================
 
-local function poolList()
-	-- uniao dos pools (para a preferred list do client)
-	local seen, list = {}, {}
-	for _, diff in ipairs(DIFFICULTIES) do
-		for _, name in ipairs(POOLS[diff]) do
-			if not seen[name] then
-				seen[name] = true
-				list[#list + 1] = { name = name, look = monsterLook(name) }
-			end
-		end
-	end
-	table.sort(list, function(a, b)
-		return a.name < b.name
-	end)
-	return list
-end
-
-local cachedPool -- os pools sao estaticos: monta uma vez
-
 local function buildShopSnapshot(player)
 	local kv = kvScope(player)
 	local purchases = kv:get("shop") or {}
@@ -636,10 +617,6 @@ local function buildSnapshot(player)
 	local prefs = getPrefs(player)
 	local completed, base, killPts, delivPts, killsDone, delivDone = computeWeekPoints(weekly)
 	local shop, promoTotal = buildShopSnapshot(player)
-
-	if not cachedPool then
-		cachedPool = poolList()
-	end
 
 	local talOut = {}
 	for _, track in ipairs(TALISMAN_TRACKS) do
@@ -712,7 +689,6 @@ local function buildSnapshot(player)
 		},
 		shop = shop,
 		promoTotal = promoTotal,
-		pool = cachedPool,
 	}
 	return snapshot
 end
@@ -1241,6 +1217,10 @@ function taskBoardOpcode.onExtendedOpcode(player, opcode, buffer)
 	end
 
 	if buffer == "get" then
+		-- lista de criaturas (preferred list) vai numa mensagem propria:
+		-- com o bestiario inteiro ela nao cabe no snapshot JSON
+		ensurePools()
+		sendRaw(player, poolMessage)
 		-- getWeekly ja acerta semana virada
 		sendSnapshot(player)
 		return true

@@ -10,6 +10,7 @@ local OPCODE = 115
 
 local window = nil
 local data = nil -- ultimo snapshot
+local creaturePool = {} -- lista {name, look} da preferred list (mensagem "pool|")
 local currentTab = "bounty"
 local pendingConfirm = nil
 
@@ -89,6 +90,12 @@ function TaskBoard.onOpcode(protocol, opcode, buffer)
 		end
 		data = decoded
 		TaskBoard.render()
+	elseif kind == "pool" then
+		-- "Nome:look,Nome:look,..." (bestiario inteiro; fora do JSON)
+		creaturePool = {}
+		for name, look in payload:gmatch("([^:,]+):(%d+)") do
+			creaturePool[#creaturePool + 1] = { name = name, look = tonumber(look) }
+		end
 	elseif kind == "prog" then
 		TaskBoard.onProgress(payload)
 	end
@@ -635,7 +642,7 @@ local function selectedCreature()
 end
 
 local function lookByName(name)
-	for _, entry in ipairs(data.pool or {}) do
+	for _, entry in ipairs(creaturePool) do
 		if entry.name == name then
 			return entry.look
 		end
@@ -686,7 +693,7 @@ function TaskBoard.renderPreferred()
 	local list = pw.creatureListInset.creatureList
 	local focused = selectedCreature()
 	list:destroyChildren()
-	for _, entry in ipairs(data.pool or {}) do
+	for _, entry in ipairs(creaturePool) do
 		local label = g_ui.createWidget("Label", list)
 		label:setText(entry.name)
 		label:setFocusable(true)
