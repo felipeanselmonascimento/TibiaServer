@@ -192,20 +192,18 @@ MiniWindow
         tooltip-delayed: true  
 
     SkillButton
-      id: eventBonus
+      id: accountVip
       margin-top: 2
       height: 15
-      visible: true
+      visible: false
       SkillNameLabel
-        id: eventBonusLabel
-        !text: tr('Anniversary')
+        id: accountVipLabel
+        !text: tr('Account VIP')
         color: $var-text-cip-color-blue
-      CombatImage
-        id: boostIcon
-        size: 13 13
-        image-source: /images/game/anniversary-daily/cake-point
-        margin-top: 1
-        tooltip-delayed: true  
+      SkillValueLabel
+        id: accountVipValue
+        margin-top: 0
+        text: -
     HorizontalSeparator
       id: separator
       margin: 8 0 5 0

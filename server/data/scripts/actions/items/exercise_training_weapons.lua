@@ -137,6 +137,11 @@ local function exerciseTrainingEvent(playerId, tilePosition, weaponId, dummyId)
 		logger.debug("Fast exercise is enabled.")
 	end
 
+	-- VIP Account (loja): +10% de velocidade no exercise training
+	if player:isVip() then
+		eventSpeedMultiplier = eventSpeedMultiplier / 1.1
+	end
+
 	local vocation = player:getVocation()
 	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, (vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)) * eventSpeedMultiplier, playerId, tilePosition, weaponId, dummyId)
 	return true

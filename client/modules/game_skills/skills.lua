@@ -1505,7 +1505,12 @@ function onBattlePassBonusChange(arg_77_0, arg_77_1)
 end
 
 function onEventBonusChange(arg_78_0, arg_78_1)
+	-- a linha eventBonus virou accountVip (Account VIP); evento de bonus de
+	-- evento nao tem mais linha propria
 	local var_78_0 = skillsWindow:recursiveGetChildById("eventBonus")
+	if not var_78_0 then
+		return
+	end
 
 	if #arg_78_1 == 0 then
 		var_78_0:setVisible(false)
@@ -1577,4 +1582,68 @@ end
 
 function onMagicBoostChange(arg_80_0, arg_80_1)
 	setSkillBase("magiclevel", arg_80_0:getMagicLevel(), arg_80_0:getBaseMagicLevel(), arg_80_0:getMagicLoyalty())
+end
+
+-- ---- Account VIP (opcode 114 do servidor: segundos de VIP restantes) ----
+-- Linha "Account VIP" na janela de skills: mostra os dias restantes (atualiza a
+-- cada minuto) e o hover lista os bonus. Sem VIP fica "-".
+
+local ACCOUNT_VIP_OPCODE = 114
+local ACCOUNT_VIP_TOOLTIP = "Account VIP:\n+10% monster experience\n+10% exercise weapon speed\n+10 health each 3 seconds\n+20 mana each 3 seconds"
+local accountVipUntil = 0
+local accountVipEvent = nil
+
+local function updateAccountVip()
+	if not skillsWindow then
+		return
+	end
+
+	local row = skillsWindow:recursiveGetChildById("accountVip")
+	if not row then
+		return
+	end
+
+	-- a linha so aparece para quem TEM VIP
+	local remaining = accountVipUntil - os.time()
+	local wasVisible = row:isVisible()
+	if remaining > 0 then
+		local days = math.ceil(remaining / 86400)
+		row:getChildById("accountVipValue"):setText(days == 1 and "1 day" or (days .. " days"))
+		row:setTooltip(ACCOUNT_VIP_TOOLTIP)
+		row:setVisible(true)
+	else
+		row:removeTooltip()
+		row:setVisible(false)
+	end
+
+	if row:isVisible() ~= wasVisible then
+		refreshMaxHeight()
+	end
+end
+
+local function onAccountVipOpcode(protocol, opcode, buffer)
+	accountVipUntil = os.time() + (tonumber(buffer) or 0)
+	updateAccountVip()
+end
+
+-- registro de classe (sobrevive entre conexoes): registrar so' uma vez, no init,
+-- e desregistrar no terminate — mesma licao do game_levelreward
+local accountVipOldInit = init
+local accountVipOldTerminate = terminate
+
+function init()
+	accountVipOldInit()
+	ProtocolGame.registerExtendedOpcode(ACCOUNT_VIP_OPCODE, onAccountVipOpcode)
+	accountVipEvent = cycleEvent(updateAccountVip, 60000)
+end
+
+function terminate()
+	ProtocolGame.unregisterExtendedOpcode(ACCOUNT_VIP_OPCODE)
+
+	if accountVipEvent then
+		removeEvent(accountVipEvent)
+		accountVipEvent = nil
+	end
+
+	accountVipOldTerminate()
 end

@@ -67,9 +67,20 @@ staminaOrangeDelay = 3 -- +1 min a cada 3 min em PZ (stamina laranja/normal)
 staminaGreenDelay = 5 -- +1 min a cada 5 min em PZ (stamina verde, 39h+)
 staminaPzGain = 1
 
+-- === VIP Account (RubinOT) ================================================
+-- "VIP" da loja = premium time. O isVip() do engine exige dias COMPRADOS
+-- (getPremiumDays > 0 — o freePremium do local NAO conta), entao os bonus
+-- valem so para quem comprou VIP mesmo com todo mundo premium.
+-- Os outros dois bonus da loja moram no datapack: regen 10 hp/20 mana por 3 s
+-- (creaturescripts/custom/vip_bonus.lua) e +10% exercise speed
+-- (actions/items/exercise_training_weapons.lua).
+vipSystemEnabled = true
+vipBonusExp = 10 -- +10% monster experience
+
 -- === Game Store ===========================================================
 -- URL base das imagens da loja (o client baixa <url>13/<icone>, <url>64/<icone>
 -- e <url><banner>); serve do nginx de updates (compose monta server/store-images
 -- em /store). Em PRODUÇÃO trocar para https://updates.elysera.online/store/.
 coinImagesURL = "http://127.0.0.1:8090/store/"
 coinPacketSize = 25
+

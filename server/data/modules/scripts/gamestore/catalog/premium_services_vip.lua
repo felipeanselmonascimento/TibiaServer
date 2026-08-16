@@ -1,9 +1,12 @@
 -- Premium Services > VIP Account (precos dos prints da loja do RubinOT,
 -- 2026-08-15). "VIP" aqui = premium time do Canary (processPremiumPurchase:
--- dias = id - 3000). O "+ 1 Loyalty Point" do 30 dias deles ficou de fora:
--- nao temos sistema de loyalty.
+-- dias = id - 3000). Bonus (2026-08-16, print do RubinOT): +10% XP
+-- (vipBonusExp no config-overrides), +10% exercise speed
+-- (exercise_training_weapons.lua) e regen 10 hp/20 mana por 3 s
+-- (creaturescripts/custom/vip_bonus.lua). Ficaram de fora ate' os sistemas
+-- existirem: "+ 1 Loyalty Point" (sem loyalty) e benevolent mounts.
 local description =
-	"<i>Enhance your gaming experience by gaining additional abilities and advantages:</i>\n\n&#8226; access to Premium areas\n&#8226; use Tibia's transport system (ships, carpet)\n&#8226; more spells\n&#8226; rent houses\n&#8226; found guilds\n&#8226; offline training\n&#8226; larger depots\n&#8226; and many more\n\n{usablebyallicon} valid for all characters on this account\n{activated}"
+	"<i>Enhance your gaming experience by gaining additional abilities and advantages:</i>\n\n{info} +10% monster experience\n{info} +10% exercise weapon speed\n{info} 10 health each 3 seconds\n{info} 20 mana each 3 seconds\n{info} access to Premium areas, more spells, rent houses, found guilds, offline training and many more\n\n{usablebyallicon} valid for all characters on this account\n{activated}"
 
 return {
 	icons = { "Category_PremiumTime.png" },

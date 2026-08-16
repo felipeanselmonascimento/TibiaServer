@@ -91,7 +91,8 @@ function playerLoginGlobal.onLogin(player)
 			if vipBonusExp > 0 and player:isVip() then
 				vipBonusExp = (vipBonusExp > 100 and 100) or vipBonusExp
 				baseRate = baseRate * (1 + (vipBonusExp / 100))
-				player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, "Normal base xp is: " .. baseRate .. "%, because you are VIP, bonus of " .. vipBonusExp .. "%")
+				-- sem mensagem de login sobre VIP (o status vai na janela de skills
+				-- via opcode 114; ver creaturescripts/custom/vip_bonus.lua)
 			end
 		end
 
@@ -110,12 +111,10 @@ function playerLoginGlobal.onLogin(player)
 			if hadVipStatus then
 				player:onRemoveVip()
 			else
-				player:onAddVip(player:getVipDays())
+				-- silent: sem mensagem de login sobre VIP (o status vai na janela
+				-- de skills via opcode 114; a mensagem de compra fica no gamestore)
+				player:onAddVip(player:getVipDays(), true)
 			end
-		end
-
-		if isCurrentlyVip then
-			player:sendVipStatus()
 		end
 	end
 
