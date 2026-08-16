@@ -368,7 +368,7 @@ HudWindow < Panel
         self:addOption("Small Size")
         self:addOption("Default Size")
         self:addOption("Large Size")
-        self:setCurrentOption("Default Size")
+        self:setCurrentOption("Small Size")
       @onOptionChange: modules.client_settings.setTempOption(self:getId(), self.currentIndex)
 
     HorizontalScrollBar

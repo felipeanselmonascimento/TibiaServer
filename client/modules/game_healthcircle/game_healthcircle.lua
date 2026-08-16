@@ -23,8 +23,10 @@ arcImageThin = 0
 -- Proporcoes: altura do arco em fracao da altura do mapa (opcao Small/Default/
 -- Large; 0.35 e' o medido no oficial) e distancia da ponta ao centro (Distance).
 ARC_HEIGHT_PCTS = { 0.28, 0.35, 0.44 } -- Small, Default, Large
-arcHeightPct = ARC_HEIGHT_PCTS[2]
-arcTipPct = 0.15
+-- defaults = os do dataset do client_settings (ligado, Small, 10%, 100%);
+-- valem so ate o GameOptions:loadSettings() reaplicar no boot
+arcHeightPct = ARC_HEIGHT_PCTS[1]
+arcTipPct = 0.10
 
 -- O oficial centra o circulo no personagem, nao no meio da janela (-8,-14 px
 -- no tile de 32: deslocamento da criatura + verticalOffset do HUD).
@@ -54,11 +56,10 @@ manaShieldImageSizeThin = 0
 manaShieldCircleOffsetX = 0
 manaShieldCircleOffsetY = 0
 
--- defaults do dataset do RubinOT: arcos desligados, opacidade 70%
-isHealthCircle = false
-isManaCircle = false
+isHealthCircle = true
+isManaCircle = true
 harmonyLeft = true
-opacityCircle = 0.70
+opacityCircle = 1.0
 
 -- extras nossos (sem opcao no RubinOT; ficam dormentes, liga por terminal)
 isExpCircle = false

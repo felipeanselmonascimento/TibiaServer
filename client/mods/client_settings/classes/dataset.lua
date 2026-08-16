@@ -608,7 +608,7 @@
 		value = true
 	},
 	opacityArc = {
-		value = 70,
+		value = 100,
 		apply = function(arg_44_0)
 			g_map.setArcOpacity(arg_44_0 / 100)
 
@@ -806,7 +806,7 @@
 		value = 1
 	},
 	showHealthManaCircle = {
-		value = false,
+		value = true,
 		apply = function(arg_63_0)
 			m_interface.getMapPanel():setShowArcs(arg_63_0)
 
@@ -1323,7 +1323,7 @@
 		end
 	},
 	distanceArc = {
-		value = 15,
+		value = 10,
 		apply = function(arg_100_0)
 			g_map.setArcDistance(arg_100_0 / 100)
 

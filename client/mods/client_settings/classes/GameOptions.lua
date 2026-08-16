@@ -23,6 +23,18 @@ function GameOptions.setupStart(arg_3_0)
 end
 
 function GameOptions.loadSettings(arg_4_0)
+	-- padrao novo dos arcos (2026-08-16): ligado, Small, 10%, 100%. One-shot:
+	-- o loadSettings grava TODOS os defaults no primeiro boot, entao config
+	-- existente ja tem os valores velhos salvos — forca o padrao novo uma vez;
+	-- depois disso o que o jogador escolher sempre vence.
+	if not g_settings.exists("arcsDefaultApplied") then
+		g_settings.set("showHealthManaCircle", true)
+		g_settings.set("sizeBox", 1)
+		g_settings.set("distanceArc", 10)
+		g_settings.set("opacityArc", 100)
+		g_settings.set("arcsDefaultApplied", true)
+	end
+
 	for iter_4_0, iter_4_1 in pairs(arg_4_0.options) do
 		-- chave nunca salva: manter o default do dataset. No engine nosso,
 		-- getNumber/getBoolean de chave inexistente devolvem 0/false e isso
