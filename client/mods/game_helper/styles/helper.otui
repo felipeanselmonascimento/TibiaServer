@@ -2593,7 +2593,7 @@ ShooterPanel < Panel
       text-offset: 13 -3
       @onCheckChange: toggleStrictOrder(self)
       change-cursor-image: false
-      !tooltip: tr('When enabled, the RTCaster casts only one spell per cycle,\nfollowing the priority order strictly (1st, 2nd, 3rd...).')
+      !tooltip: tr('When enabled, the ECaster casts only one spell per cycle,\nfollowing the priority order strictly (1st, 2nd, 3rd...).')
       $hover !disabled:
       color: #c0c0c0
     CheckBox
@@ -2609,7 +2609,7 @@ ShooterPanel < Panel
       text-offset: 13 -3
       @onCheckChange: toggleHotkeyPriority(self)
       change-cursor-image: false
-      !tooltip: tr('When enabled, the RTCaster yields right after you press a\nhotkey or actionbar, so your manual cast always goes first.')
+      !tooltip: tr('When enabled, the ECaster yields right after you press a\nhotkey or actionbar, so your manual cast always goes first.')
       $hover !disabled:
       color: #c0c0c0
     CheckBox
@@ -2704,7 +2704,7 @@ ShooterPanel < Panel
       margin-left: 10
       margin-top: 1
       image-source: /images/skin/show-gui-help-grey
-      !tooltip: tr('Choose a hotkey to toggle RTCaster on/off.')
+      !tooltip: tr('Choose a hotkey to toggle ECaster on/off.')
     Button
       id: setKeyDisableButton
       height: 15
@@ -2725,7 +2725,7 @@ ShooterPanel < Panel
       margin-left: 10
       margin-top: 1
       image-source: /images/skin/show-gui-help-grey
-      !tooltip: tr('Choose a hotkey to toggle RTCaster and Target on/off.')
+      !tooltip: tr('Choose a hotkey to toggle ECaster and Target on/off.')
       
 NewHeadlessWindow
   id: helperWindow
@@ -2903,7 +2903,7 @@ ImportPresetWindow < NewHeadlessWindow
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
-      !text: tr('Import RTCaster code')
+      !text: tr('Import ECaster code')
       font: $var-cip-font
       color: $var-text-cip-color
       text-align: center

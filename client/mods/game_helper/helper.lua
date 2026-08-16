@@ -3346,7 +3346,7 @@ function toggleMagicShooter(arg_171_0, arg_171_1)
 
 	helperConfig.magicShooterEnabled = arg_171_0:isChecked()
 
-	helperStatusMessage(arg_171_1 and arg_171_1 or string.format("RTCaster is %s.", helperConfig.magicShooterEnabled and "enabled" or "disabled"))
+	helperStatusMessage(arg_171_1 and arg_171_1 or string.format("ECaster is %s.", helperConfig.magicShooterEnabled and "enabled" or "disabled"))
 	var_171_0:setText(helperConfig.magicShooterEnabled and "Active" or "Inactive")
 	var_171_0:setColor(helperConfig.magicShooterEnabled and "$var-text-cip-color-green" or "$var-text-cip-store-red")
 
@@ -3449,7 +3449,7 @@ function toggleShooterPreset(arg_175_0, arg_175_1)
 	end
 
 	if not arg_175_1 then
-		helperStatusMessage(string.format("RTCaster profile switched to %s.", var_175_0))
+		helperStatusMessage(string.format("ECaster profile switched to %s.", var_175_0))
 	end
 end
 
@@ -3996,7 +3996,7 @@ function checkMagicShooter()
 
 		if var_198_2 then
 			var_198_2:setChecked(false)
-			toggleMagicShooter(var_198_2, "Entering in a Protection Zone!\nRTCaster disabled.")
+			toggleMagicShooter(var_198_2, "Entering in a Protection Zone!\nECaster disabled.")
 
 			return
 		end
@@ -4007,7 +4007,7 @@ function checkMagicShooter()
 
 		if var_198_3 then
 			var_198_3:setChecked(false)
-			toggleMagicShooter(var_198_3, "RTCaster disabled! \nDue to no changes in your actions so far.")
+			toggleMagicShooter(var_198_3, "ECaster disabled! \nDue to no changes in your actions so far.")
 
 			return
 		end
@@ -4020,7 +4020,7 @@ function checkMagicShooter()
 
 		if var_198_4 then
 			var_198_4:setChecked(false)
-			toggleMagicShooter(var_198_4, "Follow detected!\nRTCaster disabled.")
+			toggleMagicShooter(var_198_4, "Follow detected!\nECaster disabled.")
 
 			return
 		end
@@ -5729,7 +5729,7 @@ local function var_0_96(arg_228_0)
 	end
 
 	if arg_228_0:sub(1, #var_0_84) ~= var_0_84 then
-		return nil, "Not an RTCaster code (must start with " .. var_0_84 .. ")."
+		return nil, "Not an ECaster code (must start with " .. var_0_84 .. ")."
 	end
 
 	local var_228_0, var_228_1, var_228_2 = arg_228_0:sub(#var_0_84 + 1):match("^(%d+)%.(%d+)%.(.+)$")
@@ -6585,7 +6585,7 @@ function botStatus()
 				end
 			end
 
-			var_252_3:setTooltip("Click to toggle RTCaster")
+			var_252_3:setTooltip("Click to toggle ECaster")
 		end
 
 		local var_252_4 = var_0_5:recursiveGetChildById("targetStatus")
@@ -6986,7 +6986,7 @@ function createHelperRules()
 	if var_272_0 then
 		var_272_0:destroyChildren()
 
-		local var_272_1 = "\n           Extended Terms of Conditions for Helper Services\n\n" .. " These Terms of Service establish the conditions under which D FATO GAMES LTDA provides 'Helper' and 'Additional Services' for the online RPG game 'RubinOT.' This document complements the 'RubinOT Service Agreement,' which all users must accept when creating an account.\n\n" .. "2 - Cheating\n\n" .. "2.H - Automations in RTC.\n If the player is using the RTC client and the RTCaster function to attack monsters and/or cast spells is active, they will undergo a standard check by our team. If the player absence is confirmed, a ban will be applied to the player and their account."
+		local var_272_1 = "\n           Extended Terms of Conditions for Helper Services\n\n" .. " These Terms of Service establish the conditions under which D FATO GAMES LTDA provides 'Helper' and 'Additional Services' for the online RPG game 'RubinOT.' This document complements the 'RubinOT Service Agreement,' which all users must accept when creating an account.\n\n" .. "2 - Cheating\n\n" .. "2.H - Automations in RTC.\n If the player is using the RTC client and the ECaster function to attack monsters and/or cast spells is active, they will undergo a standard check by our team. If the player absence is confirmed, a ban will be applied to the player and their account."
 		local var_272_2 = g_ui.createWidget("UILabel", var_272_0)
 
 		var_272_2:setText(var_272_1)
