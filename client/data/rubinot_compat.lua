@@ -890,6 +890,28 @@ if Creature then
         function Creature:removeHUDCondition()
         end
     end
+
+    -- game_helper (RTCaster): o coletor de monstros filtra summon a cada tick
+    -- (helper.lua var_0_45). Sem isto o checkMagicShooter/checkAutoTarget
+    -- morriam TODO tick ("nenhuma funcionalidade do RTCaster funciona") --
+    -- 5040 "Lua exception ... isSummon" num log de sessao. O engine ja parseia
+    -- o tipo (protocolcodes.h: 3 = SummonOwn, 4 = SummonOther).
+    if not Creature.isSummon then
+        function Creature:isSummon()
+            local creatureType = self.getType and self:getType()
+
+            return creatureType == 3 or creatureType == 4
+        end
+    end
+
+    -- "collision square" deles = quantos SQMs o monstro ocupa (custom do
+    -- RubinOT; o helper so usa para corrigir o alvo de spell com range em
+    -- monstro grande). Aqui toda criatura ocupa 1 tile.
+    if not Creature.getCollisionSquare then
+        function Creature:getCollisionSquare()
+            return 1
+        end
+    end
 end
 
 if LocalPlayer then

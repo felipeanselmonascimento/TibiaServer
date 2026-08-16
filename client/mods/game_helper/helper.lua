@@ -4967,6 +4967,13 @@ function removeAction(arg_209_0, arg_209_1, arg_209_2)
 			arg_209_1.potionItem:destroy()
 		end
 	end
+
+	-- slot vazio tambem precisa do menu de botao direito: o updateButton so'
+	-- instala o onMousePress, e sem esta chamada o primeiro clique direito num
+	-- slot recem-resetado nao abria o "Assign ..." (so' a partir do segundo)
+	if arg_209_1 then
+		updateButton(arg_209_1)
+	end
 end
 
 function loadProfileOptions()
