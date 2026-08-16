@@ -149,12 +149,45 @@ function close()
 	end
 end
 
+-- feed proprio: os JSON moram em client/data/changelog/ (versionados no repo e
+-- publicados junto com o client) e sao servidos pelo mesmo nginx do updater —
+-- local http://127.0.0.1:8090, producao updates.elysera.online. Editar o JSON
+-- e subir ja atualiza as notas de todo mundo, sem patch de client.
+local CHANGELOG_BASE = (TIBIASERVER_UPDATES_URL or "http://127.0.0.1:8090") .. "/data/changelog"
+
+-- os labels renderizam latin-1; JSON e' UTF-8 — sem isto acento vira "Ã¡"
+-- (era o bug visivel ate no feed original do RubinOT)
+local function utf8ToLatin1(arg_s_0)
+	local var_s_0 = {}
+	local var_s_1 = 1
+
+	while var_s_1 <= #arg_s_0 do
+		local var_s_2 = arg_s_0:byte(var_s_1)
+
+		if var_s_2 < 0x80 then
+			var_s_0[#var_s_0 + 1] = string.char(var_s_2)
+			var_s_1 = var_s_1 + 1
+		elseif var_s_2 == 0xC2 then
+			var_s_0[#var_s_0 + 1] = string.char(arg_s_0:byte(var_s_1 + 1) or 63)
+			var_s_1 = var_s_1 + 2
+		elseif var_s_2 == 0xC3 then
+			var_s_0[#var_s_0 + 1] = string.char((arg_s_0:byte(var_s_1 + 1) or 23) + 0x40)
+			var_s_1 = var_s_1 + 2
+		else
+			var_s_0[#var_s_0 + 1] = "?"
+			var_s_1 = var_s_1 + (var_s_2 >= 0xF0 and 4 or var_s_2 >= 0xE0 and 3 or 2)
+		end
+	end
+
+	return table.concat(var_s_0)
+end
+
 function loadPatchNotes()
-	HTTP.getJSON("https://static.rubinot.com/app/changelog/client.json", onDownloadClientJson)
+	HTTP.getJSON(CHANGELOG_BASE .. "/client.json", onDownloadClientJson)
 end
 
 function loadPatchNotesServer()
-	HTTP.getJSON("https://static.rubinot.com/app/changelog/server.json", onDownloadServerJson)
+	HTTP.getJSON(CHANGELOG_BASE .. "/server.json", onDownloadServerJson)
 end
 
 function hasSeenPatchNote()
@@ -183,7 +216,7 @@ end
 
 local function var_0_12(arg_15_0, arg_15_1, arg_15_2, arg_15_3)
 	for iter_15_0, iter_15_1 in ipairs(arg_15_1) do
-		local var_15_0 = iter_15_1.text:gsub("&#10;", "\n")
+		local var_15_0 = utf8ToLatin1(iter_15_1.text):gsub("&#10;", "\n")
 		local var_15_1 = g_ui.createWidget("PatchNote", arg_15_0)
 
 		var_15_1:recursiveGetChildById("noteIcon"):setImageSource(arg_15_2)
@@ -230,7 +263,7 @@ function rebuildPatchList()
 		var_16_4 = var_16_4 .. "  " .. var_16_3
 	end
 
-	var_0_11(var_16_0, "RubinOT Patch Notes", var_16_4)
+	var_0_11(var_16_0, "Elysera Patch Notes", var_16_4)
 
 	local var_16_5 = 0
 
