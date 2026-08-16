@@ -239,9 +239,14 @@ local function ensurePools()
 	end
 	POOLS = { beginner = {}, adept = {}, expert = {}, master = {} }
 	local parts = {}
-	for _, name in ipairs(Game.getBestiaryList(false, true)) do
-		local mType = MonsterType(name)
+	-- ATENCAO: Game.getBestiaryList empurra a tabela-resultado ANTES de checar
+	-- lua_gettop — com 2 argumentos cai no ramo de busca por nome e volta vazio.
+	-- Chamar com no maximo 1 argumento; o retorno pode ser raceId ou nome,
+	-- e o construtor MonsterType aceita os dois.
+	for _, entry in ipairs(Game.getBestiaryList(true)) do
+		local mType = MonsterType(entry)
 		if mType then
+			local name = mType:name()
 			local stars = mType:BestiaryStars() or 0
 			local occ = mType:BestiaryOccurrence() or 0
 			local used = false
@@ -335,6 +340,11 @@ local function rollBountyOffer(player, difficulty, exclude)
 	end
 	if #weighted == 0 then
 		weighted = pool -- tudo excluido: ignora as listas
+	end
+	if #weighted == 0 then
+		-- bestiario indisponivel: nao deixa o roll estourar
+		logger.error("[taskboard] pool de bounty vazio para " .. difficulty)
+		weighted = { "Troll" }
 	end
 
 	local name = weighted[math.random(#weighted)]
@@ -462,6 +472,11 @@ local function rollWeeklyKillTask(player, difficulty, forceAny, exclude)
 	end
 	if #pool == 0 then
 		pool = fullPool
+	end
+	if #pool == 0 then
+		-- bestiario indisponivel: cai numa task "Any Creature" em vez de estourar
+		logger.error("[taskboard] pool weekly vazio para " .. difficulty)
+		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
 	end
 	local name = pool[math.random(#pool)]
 	return { name = name, look = monsterLook(name), need = cfg.weeklyKills, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
