@@ -22,7 +22,9 @@
 
 #include "uicreature.h"
 
+#include "attachedeffectmanager.h"
 #include "creature.h"
+#include "game.h"
 #include "gameconfig.h"
 #include "framework/otml/otmlnode.h"
 
@@ -89,10 +91,36 @@ void UICreature::setOutfit(const Outfit& outfit)
     if (!m_creature)
         m_creature = std::make_shared<Creature>();
 
+    // Aura no PREVIEW (Customize Character, pódio...): o engine não desenha aura a
+    // partir do campo do outfit — em jogo ela chega como attached effect que o
+    // servidor empurra (0x34, id do attachedeffects.xml). Preview não tem servidor,
+    // então a ponte é aqui: o campo vira o attached effect registrado de mesmo id
+    // (mods/game_attachedeffects/auras.lua). O espelho local zera os campos como o
+    // Creature::setOutfit zera, senão o drawSelf via a diferença e re-aplicava o
+    // outfit a cada frame.
+    uint16_t aura = 0;
+    if (g_game.getFeature(Otc::GameWingsAurasEffectsShader)) {
+        aura = m_outfit.getAura();
+        m_outfit.setWing(0);
+        m_outfit.setAura(0);
+        m_outfit.setEffect(0);
+        m_outfit.setShader("Outfit - Default");
+    }
+
     m_creature->setDirection(m_direction);
-    m_creature->setOutfit(outfit);
-    if (m_creature)
-        m_creature->setShader(m_shaderName);
+    m_creature->setOutfit(m_outfit);
+
+    if (aura != m_auraEffectId) {
+        if (m_auraEffectId > 0)
+            m_creature->detachEffectById(m_auraEffectId);
+        if (aura > 0) {
+            if (const auto& effect = g_attachedEffects.getById(aura))
+                m_creature->attachEffect(effect);
+        }
+        m_auraEffectId = aura;
+    }
+
+    m_creature->setShader(m_shaderName);
 }
 
 Otc::Direction UICreature::getDirection() {

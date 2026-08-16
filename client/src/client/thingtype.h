@@ -254,7 +254,10 @@ private:
     Animator* m_animator{ nullptr };
     Animator* m_idleAnimator{ nullptr };
 
-    uint8_t m_animationPhases{ 0 };
+    // uint16: e a SOMA das fases de todos os frame groups — as auras do RubinOT
+    // (Frost Shards 232, Arcane Bloom 392) passam de 255 e em uint8 o valor
+    // transbordava, deixando o animator pedir fase alem do m_textureData
+    uint16_t m_animationPhases{ 0 };
     uint8_t m_realSize{ 0 };
     uint8_t m_numPatternX{ 0 };
     uint8_t m_numPatternY{ 0 };

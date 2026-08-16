@@ -68,9 +68,17 @@ AttachedEffectManager = {
 		local var_4_0 = var_0_0[arg_4_0]
 
 		if var_4_0 == nil then
-			g_logger.error("Invalid Static Effect ID(" .. arg_4_0 .. ")")
+			-- registrado direto no C++ (g_attachedEffects) — caso das AURAS, que o
+			-- add_aura.py registra com registerByThing + setOffset/setOnTop. Sem este
+			-- fallback o onSetEffects (lista reenviada pelo servidor quando a creature
+			-- reaparece) apagava a aura: limpava tudo e nao conseguia recriar.
+			local var_4_2 = g_attachedEffects.getById(arg_4_0)
 
-			return
+			if var_4_2 == nil then
+				g_logger.error("Invalid Static Effect ID(" .. arg_4_0 .. ")")
+			end
+
+			return var_4_2
 		end
 
 		local var_4_1 = AttachedEffect.create(var_4_0.id, var_4_0.thingId, var_4_0.thingCategory)
@@ -133,7 +141,9 @@ AttachedEffectManager = {
 			end
 		end
 
-		return var_0_0[arg_7_0].config
+		-- efeito registrado so no C++ (auras): nao ha config Lua, devolve vazio em
+		-- vez de indexar nil (matava o onAttach/onDetach do attachedeffects.lua)
+		return var_0_0[arg_7_0] and var_0_0[arg_7_0].config or {}
 	end,
 	executeThingConfig = function(arg_8_0, arg_8_1, arg_8_2)
 		var_0_2(arg_8_0, AttachedEffectManager.getConfig(arg_8_0:getId(), arg_8_1, arg_8_2))

@@ -110,12 +110,23 @@ class Reader:
         self.skip(self.u16())
 
 
+def _s16(v):
+    return v - 0x10000 if v >= 0x8000 else v
+
+
 def read_attributes(r):
-    """Mesma tabela do fetch_rubinot_exe (a lista termina em 0xFF)."""
+    """Mesma tabela do fetch_rubinot_exe (a lista termina em 0xFF).
+
+    Devolve o DISPLACEMENT (attr 25 cru) com sinal: as auras wisp do RubinOT
+    carregam valores NEGATIVOS (ex. 65529 = -7) que puxam o canvas para cima do
+    corpo — e o desenhador deles subtrai esse par do dest (conferido no binario,
+    Creature::internalDraw -> 0x140836060). Vira setOffset no registro do client.
+    """
+    disp = (0, 0)
     for _ in range(300):
         attr = r.u8()
         if attr == 0xFF:
-            return
+            return disp
         if attr == 43:                        # custom deles: [u32 id][string]
             r.skip(4)
             r.string()
@@ -128,7 +139,9 @@ def read_attributes(r):
             attr = 251
         elif attr > 16:
             attr -= 1
-        if attr in (21, 24):
+        if attr == 24:                        # Displacement
+            disp = (_s16(r.u16()), _s16(r.u16()))
+        elif attr == 21:                      # Light
             r.skip(4)
         elif attr == 33:
             r.skip(10)
@@ -140,7 +153,7 @@ def read_attributes(r):
 
 
 def read_creature(r):
-    read_attributes(r)
+    disp = read_attributes(r)
     groups = []
     count = r.u8()
     if not 1 <= count <= 4:
@@ -164,7 +177,8 @@ def read_creature(r):
         sprites = [r.u32() for _ in range(total)]
         groups.append({"type": group_type, "size": (w, h), "layers": layers,
                        "patterns": (px, py, pz), "phases": phases,
-                       "durations": durations, "sprites": sprites})
+                       "durations": durations, "sprites": sprites,
+                       "disp": disp})
     return groups
 
 
@@ -257,13 +271,22 @@ def write_lua(installed):
         "-- AddCreature) usando o id cru do XML — o campo lookAura do outfit so alimenta",
         "-- a janela. Por isso os ids 1..N ficam reservados para aura (os registros demo",
         "-- do mehah em effects.lua foram removidos).",
+        "--",
+        "-- setOnTop(true): no engine do RubinOT a aura do personagem e desenhada DEPOIS",
+        "-- do outfit (na frente) — lido do Creature::internalDraw do rubinot_dx.exe.",
+        "-- setOffset: o displacement (attr 25) do thing deles, com sinal — o desenhador",
+        "-- subtrai do dest, igualzinho ao offset do AttachedEffect daqui.",
         "",
     ]
     for aura in installed:
         lines.append(
-            f'g_attachedEffects.registerByThing({aura["id"]}, '
+            f'local aura{aura["id"]} = g_attachedEffects.registerByThing({aura["id"]}, '
             f'"{aura["name"]}", {aura["thing"]}, ThingCategoryCreature)'
         )
+        lines.append(f'aura{aura["id"]}:setOnTop(true)')
+        dx, dy = aura.get("offset", (0, 0))
+        if (dx, dy) != (0, 0):
+            lines.append(f'aura{aura["id"]}:setOffset({dx}, {dy})')
     lines.append("")
     open(path, "w", encoding="utf-8").write("\n".join(lines))
     print(f"  {os.path.relpath(path, REPO)}")
@@ -340,7 +363,35 @@ def main():
         cells = [cell(spr, group, phase, direction)
                  for phase in range(group["phases"])
                  for direction in range(4)]
-        durations = [(max(60, a), max(60, b)) for a, b in group["durations"]] or [(100, 100)]
+        # durações EXATAS do dat deles — sem clamp. Elas são desenhadas de
+        # proposito: a Frost Shards pausa 3-9 s (random) e dispara 115 quadros a
+        # 40 ms; a Golden Trail para 6 s e pisca. Clampar em 60 ms achatava isso.
+        durations = [(max(1, a), max(1, b)) for a, b in group["durations"]] or [(100, 100)]
+
+        # Posicionamento (lido do rubinot_dx.exe + medido da arte):
+        # - canvas 2x2: o proprio displacement do dat (com sinal) — e o ajuste
+        #   fino autoral deles (wisps: -7,-5 / -5,-5);
+        # - canvas maior: o engine deles CENTRA a aura no corpo (GameBigAurasCenter)
+        #   e ignora o displacement. No anchor do mehah um pixel (cx,cy) do canvas
+        #   cai em dest+(cx,cy)-(w-1)*32 e o corpo fica em ~dest+8, entao o offset
+        #   (que o AttachedEffect SUBTRAI) = centroDaArte - (w-1)*32 - 8.
+        if w > 2:
+            # centro ponderado por alfa, medido nas celulas ja compostas
+            sx = sy = sw = 0.0
+            for img in cells:
+                alpha = img.getchannel("A")
+                for y in range(0, img.height, 2):
+                    for x in range(0, img.width, 2):
+                        a_ = alpha.getpixel((x, y))
+                        if a_:
+                            sx += x * a_
+                            sy += y * a_
+                            sw += a_
+            cx, cy = (sx / sw, sy / sw) if sw else (w * 16, h * 16)
+            aura["offset"] = (round(cx - (w - 1) * SPRITE - 8),
+                              round(cy - (h - 1) * SPRITE - 8))
+        else:
+            aura["offset"] = group["disp"]
 
         first = next_id
         for start in range(0, len(cells), slots):

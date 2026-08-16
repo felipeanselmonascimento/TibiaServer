@@ -58,6 +58,7 @@ protected:
     Rect getFitRect();
 
     std::string m_shaderName;
+    uint16_t m_auraEffectId{ 0 };
     CreaturePtr m_creature;
     uint8_t m_creatureSize{ 0 };
     Otc::Direction m_direction{ Otc::South };

@@ -101,7 +101,14 @@ bool luavalue_cast(const int index, Outfit& outfit)
         g_lua.getField("effects", index);
         outfit.setEffect(g_lua.popInteger());
         g_lua.getField("auras", index);
-        outfit.setAura(g_lua.popInteger());
+        auto auraId = g_lua.popInteger();
+        if (auraId == 0) {
+            // a janela de outfit portada do RubinOT usa o campo "aura" (singular);
+            // sem o fallback o preview e o changeOutfit sairiam sempre com aura 0
+            g_lua.getField("aura", index);
+            auraId = g_lua.popInteger();
+        }
+        outfit.setAura(auraId);
         g_lua.getField("shaders", index);
         outfit.setShader(g_lua.popString());
     }

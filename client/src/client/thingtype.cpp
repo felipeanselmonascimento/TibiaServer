@@ -842,7 +842,11 @@ const TexturePtr& ThingType::getTexture(const int animationPhase)
         }
 
         auto action = [this] {
-            for (int_fast8_t i = -1; ++i < m_animationPhases;)
+            // int (nao int_fast8_t): com mais de 127 fases o contador de 8 bits
+            // estourava para -128 e o m_textureData[-128] derrubava o client — as
+            // auras portadas do RubinOT (Frost Shards 232, Arcane Bloom 392 fases
+            // somando idle+moving) foram as primeiras a passar desse teto.
+            for (int i = -1; ++i < m_animationPhases;)
                 loadTexture(i);
             m_loading.store(false, std::memory_order_release);
         };
