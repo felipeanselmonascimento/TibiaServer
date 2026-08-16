@@ -2732,13 +2732,6 @@ NewHeadlessWindow
   anchors.horizontalCenter: parent.horizontalCenter
   size: 840 443
   @onEscape: hide()
-  UIWidget
-    size: 192 109
-    anchors.top: parent.top
-    anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: -90
-    image-source: /images/ui/r-default
-    phantom: true
 
   Panel
     id: contentPanel
@@ -2878,6 +2871,16 @@ NewHeadlessWindow
       !text: tr('Helper Stats')
       size: 73 20
       @onClick: toggleHelperTracker()
+
+  // brasao Elysera: ULTIMO filho da janela de proposito — desenhado por cima
+  // da moldura/barra de titulo (senao a faixa escura corta o wordmark)
+  UIWidget
+    size: 135 138
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -100
+    image-source: /images/ui/e-default
+    phantom: true
 
 ImportPresetWindow < NewHeadlessWindow
   id: window
