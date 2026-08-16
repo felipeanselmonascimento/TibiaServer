@@ -73,57 +73,16 @@
     font-size: 11px; letter-spacing: 6px; color: #cdb677; text-transform: uppercase;
   }
 
-  /* ------------------------------------------------------------ login */
-  #loginView {
-    position: fixed; top: 34%; left: 50%; transform: translateX(-50%);
-    width: 320px; display: flex; flex-direction: column; align-items: center; gap: 10px;
-    transition: opacity .25s;
+  /* ------------------------------------------------------------- jogar */
+  #playView {
+    position: fixed; top: 44%; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
   }
-  #loginView::before {
-    content: ""; position: absolute; inset: -50px -110px;
+  #playView::before {
+    content: ""; position: absolute; inset: -60px -130px;
     background: radial-gradient(ellipse at center,
       rgba(4, 5, 9, .74) 0%, rgba(4, 5, 9, .48) 55%, transparent 78%);
     z-index: -1;
-  }
-  #loginView.locked { opacity: .45; pointer-events: none; }
-
-  .fieldlabel {
-    display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 6px;
-    font-family: "Cinzel", serif; font-weight: 700; font-size: 13px; letter-spacing: 3px;
-    color: #f0e6c8; text-shadow: 0 1px 3px #000;
-  }
-  .fieldlabel .diamond {
-    width: 6px; height: 6px; transform: rotate(45deg);
-    background: linear-gradient(135deg, #ffe9a8, #c8952d);
-    box-shadow: 0 0 6px rgba(255, 215, 122, .8);
-  }
-  .field { position: relative; width: 100%; }
-  .field input {
-    width: 100%; padding: 12px 40px 12px 14px; font-size: 14px; color: #f2ecd9;
-    background: rgba(8, 8, 12, .82);
-    border: 1px solid #4a3c22; border-radius: 3px; outline: none;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .06);
-    transition: border-color .15s, box-shadow .15s;
-  }
-  .field input:focus {
-    border-color: #c8952d;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .8), 0 0 10px rgba(200, 149, 45, .35);
-  }
-  .field .eye {
-    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-    background: none; border: 0; cursor: pointer; color: #8d8060; padding: 2px;
-    display: flex;
-  }
-  .field .eye:hover { color: #e6cf8f; }
-
-  #rememberRow {
-    display: flex; align-items: center; gap: 8px; margin-top: 4px; cursor: pointer;
-    font-size: 11px; letter-spacing: 2px; color: #cfc4a4; text-transform: uppercase;
-  }
-  #rememberRow .box {
-    width: 14px; height: 14px; border: 1px solid #6a5834; border-radius: 2px;
-    background: rgba(8, 8, 12, .85); display: flex; align-items: center; justify-content: center;
-    color: #ffd76a; font-size: 11px; line-height: 1;
   }
 
   button.gold {
@@ -139,130 +98,12 @@
   button.gold:hover { filter: brightness(1.1); }
   button.gold:active { transform: translateY(1px); }
   button.gold:disabled { filter: grayscale(.6) brightness(.75); cursor: wait; }
-  button.gold.small { width: 150px; padding: 11px 0 10px; font-size: 14px; }
-  button.gold.dim {
-    background: linear-gradient(180deg, #d9c491 0%, #b1902e 45%, #8a6516 100%);
-    box-shadow: 0 3px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .4);
-  }
-
-  .links { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-top: 14px; }
-  .links a {
-    font-family: "Cinzel", serif; font-weight: 700; font-size: 12px; letter-spacing: 3px;
-    color: #ded4b4; text-decoration: none; text-shadow: 0 1px 3px #000; cursor: pointer;
-  }
-  .links a:hover { color: #ffd76a; }
+  button.gold.big { width: 240px; padding: 17px 0 16px; font-size: 21px; letter-spacing: 4px; }
 
   #error {
     min-height: 20px; font-size: 12.5px; line-height: 1.4; color: #ff9d8a;
     text-align: center; text-shadow: 0 1px 3px #000; max-width: 320px;
   }
-
-  /* ------------------------------------------- seleção de personagem */
-  #charView { position: fixed; inset: 0; }
-  #charPanel {
-    position: absolute; top: 48px; bottom: 118px; left: 56px; width: 430px;
-    background: linear-gradient(180deg, rgba(10, 11, 16, .92), rgba(10, 11, 16, .86));
-    border: 1px solid rgba(200, 149, 45, .25); border-radius: 4px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, .7);
-    display: flex; flex-direction: column; padding: 22px 18px 16px;
-  }
-  #charPanel h2 {
-    font-family: "Cinzel", serif; font-weight: 800; font-size: 21px; letter-spacing: 3px;
-    color: #f0e6c8; text-align: center; text-shadow: 0 1px 4px #000;
-  }
-  #charPanel .rule {
-    height: 1px; margin: 12px 4px 12px;
-    background: linear-gradient(90deg, transparent, rgba(200, 149, 45, .6), transparent);
-  }
-  #charList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 6px; }
-  #charList::-webkit-scrollbar { width: 8px; }
-  #charList::-webkit-scrollbar-track { background: rgba(255, 255, 255, .04); border-radius: 4px; }
-  #charList::-webkit-scrollbar-thumb { background: rgba(200, 149, 45, .45); border-radius: 4px; }
-  .char {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 11px 14px; border-radius: 3px; cursor: pointer;
-    background: rgba(255, 255, 255, .035);
-    border: 1px solid transparent;
-    transition: border-color .12s, background .12s;
-  }
-  .char:hover { background: rgba(255, 255, 255, .07); }
-  .char.selected { border-color: #c8952d; background: rgba(200, 149, 45, .13); }
-  .char .name { font-size: 15px; font-weight: 600; color: #f2ecd9; }
-  .char .meta { font-size: 11.5px; color: #97906f; margin-top: 2px; }
-  .char .world {
-    text-align: right; font-family: "Cinzel", serif; font-weight: 700;
-    font-size: 12px; letter-spacing: 1.5px; color: #ffd76a;
-  }
-  .char .pvp { font-size: 9.5px; letter-spacing: 1px; color: #b99a4e; margin-top: 3px; text-transform: uppercase; }
-  #charEmpty { text-align: center; color: #97906f; font-size: 13px; padding: 22px 10px; line-height: 1.5; }
-  #charButtons {
-    position: absolute; bottom: 48px; left: 0; right: 0;
-    display: flex; justify-content: center; gap: 16px;
-  }
-
-  /* preview do personagem selecionado */
-  #charPreview {
-    position: absolute; left: 64%; top: 42%; transform: translate(-50%, -50%);
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-  }
-  #charPreview::before {
-    content: ""; position: absolute; inset: -70px -110px;
-    background: radial-gradient(ellipse at center,
-      rgba(4, 5, 9, .62) 0%, rgba(4, 5, 9, .35) 55%, transparent 78%);
-    z-index: 0;
-  }
-  #prevStage {
-    position: relative; width: 256px; height: 256px; z-index: 1;
-    display: flex; align-items: flex-end; justify-content: center;
-  }
-  #prevStage::before {
-    content: ""; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-    width: 200px; height: 52px;
-    background: radial-gradient(ellipse at center, rgba(200, 149, 45, .38), transparent 70%);
-  }
-  #prevCanvas, #prevImg {
-    width: 256px; height: 256px; image-rendering: pixelated;
-    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .65));
-    position: absolute; left: 0; top: 0; /* o JS centraliza via translate */
-  }
-  #prevNone {
-    align-self: center; font-family: "Cinzel", serif; font-weight: 800; font-size: 64px;
-    color: rgba(200, 149, 45, .5); text-shadow: 0 2px 8px #000;
-  }
-  #prevName {
-    z-index: 1; font-family: "Cinzel", serif; font-weight: 800; font-size: 20px;
-    letter-spacing: 2px; color: #ffd76a; text-shadow: 0 2px 5px #000; text-align: center;
-  }
-  #prevMeta { z-index: 1; font-size: 12.5px; color: #cfc4a4; text-shadow: 0 1px 3px #000; }
-
-  #charError {
-    position: absolute; bottom: 100px; left: 0; right: 0;
-    text-align: center; font-size: 12.5px; color: #ff9d8a; text-shadow: 0 1px 3px #000;
-  }
-
-  /* --------------------------------------------- aguarde (abrindo o jogo) */
-  #waitOverlay {
-    position: fixed; inset: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(3, 3, 6, .55); backdrop-filter: blur(2px);
-  }
-  #waitPanel {
-    width: 440px; padding: 30px 40px 26px;
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
-    background: linear-gradient(180deg, rgba(10, 11, 16, .97), rgba(10, 11, 16, .92));
-    border: 1px solid rgba(200, 149, 45, .4); border-radius: 4px;
-    box-shadow: 0 16px 70px rgba(0, 0, 0, .85);
-  }
-  #waitPanel h2 {
-    font-family: "Cinzel", serif; font-weight: 800; font-size: 22px; letter-spacing: 4px;
-    color: #f0e6c8; text-shadow: 0 1px 4px #000;
-  }
-  #waitPanel .diamond {
-    width: 7px; height: 7px; transform: rotate(45deg);
-    background: linear-gradient(135deg, #ffe9a8, #c8952d);
-    box-shadow: 0 0 7px rgba(255, 215, 122, .8);
-  }
-  #waitStatus { font-size: 13px; letter-spacing: 1px; color: #cfc4a4; min-height: 18px; }
 
   /* ------------------------------------------------------ barra inferior */
   #bottomBar {
@@ -300,62 +141,10 @@
     <div class="sub">Open PvP &middot; Client 15.25</div>
   </div>
 
-  <!-- ------------------------------------------------------- login -->
-  <div id="loginView" class="locked">
-    <div class="fieldlabel">E-MAIL<span class="diamond"></span></div>
-    <div class="field">
-      <input id="email" type="text" autocomplete="username" spellcheck="false">
-    </div>
-    <div class="fieldlabel">SENHA<span class="diamond"></span></div>
-    <div class="field">
-      <input id="password" type="password" autocomplete="current-password">
-      <button class="eye" id="eyeBtn" tabindex="-1" title="Mostrar senha">
-        <svg id="eyeOpen" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-        <svg id="eyeClosed" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-      </button>
-    </div>
-    <div id="rememberRow">
-      <span class="box" id="rememberBox"></span> Lembrar-me
-    </div>
-    <button id="loginBtn" class="gold">ENTRAR</button>
+  <!-- ------------------------------------------------------- jogar -->
+  <div id="playView">
+    <button id="playBtn" class="gold big" disabled>ATUALIZANDO&hellip;</button>
     <div id="error"></div>
-    <div class="links">
-      <a id="lostLink">ESQUECI A SENHA</a>
-      <a id="createLink">CRIAR CONTA</a>
-    </div>
-  </div>
-
-  <!-- ------------------------------------- seleção de personagem -->
-  <div id="charView" class="hidden">
-    <div id="charPanel">
-      <h2>SELECIONAR PERSONAGEM</h2>
-      <div class="rule"></div>
-      <div id="charList"></div>
-    </div>
-    <div id="charPreview" class="hidden">
-      <div id="prevStage">
-        <canvas id="prevCanvas" width="128" height="128" class="hidden"></canvas>
-        <img id="prevImg" class="hidden" alt="">
-        <div id="prevNone" class="hidden">?</div>
-      </div>
-      <div id="prevName"></div>
-      <div id="prevMeta"></div>
-    </div>
-    <div id="charError"></div>
-    <div id="charButtons">
-      <button id="playBtn" class="gold small">ENTRAR</button>
-      <button id="backBtn" class="gold small dim">VOLTAR</button>
-    </div>
-  </div>
-
-  <!-- ------------------------------------- aguarde (abrindo o jogo) -->
-  <div id="waitOverlay" class="hidden">
-    <div id="waitPanel">
-      <h2>AGUARDE</h2>
-      <div class="diamond"></div>
-      <div id="waitStatus"></div>
-      <button id="cancelBtn" class="gold small dim">CANCELAR</button>
-    </div>
   </div>
 
   <!-- ------------------------------------------------ barra inferior -->
@@ -377,64 +166,26 @@
 <script>
   const invoke = window.__TAURI__.core.invoke;
   const $ = (id) => document.getElementById(id);
-  let session = { email: "", password: "" };
-  let characters = [];
-  let selectedChar = -1;
-  let currentView = "login";
 
   const SITE = "https://elysera.online";
-  const PVP_NAMES = {
-    0: "Open PvP", 1: "Optional PvP", 2: "Hardcore PvP",
-    "pvp": "Open PvP", "no-pvp": "Optional PvP", "pvp-enforced": "Hardcore PvP",
-  };
-
   function openSite(path) { invoke("open_url", { url: SITE + (path || "") }); }
-
-  function showView(view) {
-    currentView = view;
-    $("loginView").classList.toggle("hidden", view !== "login");
-    $("charView").classList.toggle("hidden", view !== "chars");
-    $("logo").classList.toggle("hidden", view === "chars");
-    $("error").textContent = "";
-    $("charError").textContent = "";
-  }
-
-  // ------------------------------------------------------------ lembrar-me
-  let remember = false;
-  function setRemember(v) {
-    remember = v;
-    $("rememberBox").textContent = v ? "✓" : "";
-    if (!v) localStorage.removeItem("elysera.creds");
-  }
-  $("rememberRow").addEventListener("click", () => setRemember(!remember));
-  try {
-    const saved = JSON.parse(atob(localStorage.getItem("elysera.creds") || "") || "null");
-    if (saved && saved.e) {
-      $("email").value = saved.e;
-      $("password").value = saved.p || "";
-      setRemember(true);
-    }
-  } catch (e) { /* creds salvas corrompidas — ignora */ }
-
-  // olhinho da senha
-  $("eyeBtn").addEventListener("click", () => {
-    const inp = $("password");
-    const show = inp.type === "password";
-    inp.type = show ? "text" : "password";
-    $("eyeOpen").classList.toggle("hidden", show);
-    $("eyeClosed").classList.toggle("hidden", !show);
-  });
-
-  $("lostLink").addEventListener("click", () => openSite("/?account/lost"));
-  $("createLink").addEventListener("click", () => openSite("/?account/create"));
   $("siteLink").addEventListener("click", () => openSite(""));
+
+  // estado do botão JOGAR: espera o update terminar, e "abrindo" enquanto o
+  // client sobe (o Rust fecha o launcher quando a janela do jogo aparece)
+  let updating = true;
+  let opening = false;
+  function refreshPlay() {
+    const btn = $("playBtn");
+    btn.disabled = updating || opening;
+    btn.textContent = updating ? "ATUALIZANDO…" : opening ? "ABRINDO…" : "JOGAR";
+  }
 
   function fmtMB(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
 
-  // Confere/baixa atualizações do client antes de liberar o login. Se o
+  // Confere/baixa atualizações do client antes de liberar o JOGAR. Se o
   // servidor de updates estiver fora do ar, avisa mas deixa jogar.
   async function runUpdate() {
-    $("loginView").classList.add("locked");
     $("updStatus").textContent = "Verificando arquivos…";
     $("updBar").classList.remove("hidden");
     let dlStart = null;
@@ -479,366 +230,42 @@
       $("updBar").classList.add("hidden");
       $("updDetail").textContent = "";
     }
-    $("loginView").classList.remove("locked");
-    if (!$("email").value) $("email").focus();
+    updating = false;
+    refreshPlay();
   }
 
-  // ------------------------------------------------- preview do outfit
-  // Outfits customizados (instalados por tools/outfits) são pintados aqui
-  // mesmo, via canvas, a partir dos strips em outfits/ — o renderizador
-  // público não os conhece. Oficiais vêm prontos do outfit-images.ots.me.
-  const outfitIndexReady = fetch("outfits/index.json")
-    .then((r) => r.json()).catch(() => ({}));
-
-  // paleta de 133 cores do Tibia — porte de Outfit::getColor (client/src)
-  function outfitColor(c) {
-    c = Number(c) || 0;
-    if (c >= 19 * 7) c = 0;
-    let h = 0, s = 0, v = 0;
-    if (c % 19 !== 0) {
-      h = (c % 19) / 18;
-      s = 1; v = 1;
-      switch (Math.floor(c / 19)) {
-        case 0: s = .25;  v = 1;   break;
-        case 1: s = .25;  v = .75; break;
-        case 2: s = .5;   v = .75; break;
-        case 3: s = .667; v = .75; break;
-        case 4: s = 1;    v = 1;   break;
-        case 5: s = 1;    v = .75; break;
-        case 6: s = 1;    v = .5;  break;
-      }
-    } else {
-      v = 1 - (c / 19) / 7;
-    }
-    if (s === 0) { const g = Math.round(v * 255); return [g, g, g]; }
-    let r = 0, g = 0, b = 0;
-    if (h < 1 / 6)      { r = v; b = v * (1 - s); g = b + (v - b) * 6 * h; }
-    else if (h < 2 / 6) { g = v; b = v * (1 - s); r = g - (v - b) * (6 * h - 1); }
-    else if (h < 3 / 6) { g = v; r = v * (1 - s); b = r + (v - r) * (6 * h - 2); }
-    else if (h < 4 / 6) { b = v; r = v * (1 - s); g = b - (v - r) * (6 * h - 3); }
-    else if (h < 5 / 6) { b = v; g = v * (1 - s); r = g + (v - g) * (6 * h - 4); }
-    else                { r = v; g = v * (1 - s); b = r - (v - g) * (6 * h - 5); }
-    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
-  }
-
-  const stripCache = {};
-  function getStrip(name) {
-    if (!stripCache[name]) {
-      stripCache[name] = new Promise((res, rej) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = rej;
-        im.src = "outfits/" + name + ".png";
-      });
-    }
-    return stripCache[name];
-  }
-
-  // multiplica os pixels marcados da máscara pela cor da parte do corpo
-  // (amarelo=cabeça, vermelho=corpo, verde=pernas, azul=pés), como o client
-  function colorizeFrame(baseImg, maskImg, f, size, colors) {
-    const cv = document.createElement("canvas");
-    cv.width = size; cv.height = size;
-    const ctx = cv.getContext("2d");
-    ctx.drawImage(baseImg, f * size, 0, size, size, 0, 0, size, size);
-    const frame = ctx.getImageData(0, 0, size, size);
-
-    const mcv = document.createElement("canvas");
-    mcv.width = size; mcv.height = size;
-    const mctx = mcv.getContext("2d");
-    mctx.drawImage(maskImg, f * size, 0, size, size, 0, 0, size, size);
-    const mask = mctx.getImageData(0, 0, size, size).data;
-
-    const d = frame.data;
-    const PARTS = { "110": "head", "100": "body", "010": "legs", "001": "feet" };
-    for (let i = 0; i < d.length; i += 4) {
-      if (mask[i + 3] < 128) continue;
-      const key = (mask[i] > 127 ? "1" : "0") + (mask[i + 1] > 127 ? "1" : "0") +
-                  (mask[i + 2] > 127 ? "1" : "0");
-      const col = colors[PARTS[key]];
-      if (!col) continue;
-      d[i]     = d[i]     * col[0] / 255;
-      d[i + 1] = d[i + 1] * col[1] / 255;
-      d[i + 2] = d[i + 2] * col[2] / 255;
-    }
-    ctx.putImageData(frame, 0, 0);
-    return cv;
-  }
-
-  async function renderLocalOutfit(entry, c) {
-    const layers = [0];
-    if ((c.addonsflags || 0) & 1) layers.push(1);
-    if ((c.addonsflags || 0) & 2) layers.push(2);
-    const colors = {
-      head: outfitColor(c.headcolor), body: outfitColor(c.torsocolor),
-      legs: outfitColor(c.legscolor), feet: outfitColor(c.detailcolor),
-    };
-    const imgs = {};
-    for (const a of layers) {
-      imgs[a] = {
-        base: await getStrip(`${entry.slug}_a${a}`),
-        mask: await getStrip(`${entry.slug}_a${a}_m`),
-      };
-    }
-    const frames = [];
-    for (let f = 0; f < entry.frames; f++) {
-      const cv = document.createElement("canvas");
-      cv.width = entry.size; cv.height = entry.size;
-      const ctx = cv.getContext("2d");
-      for (const a of layers) {
-        ctx.drawImage(colorizeFrame(imgs[a].base, imgs[a].mask, f, entry.size, colors), 0, 0);
-      }
-      frames.push(cv);
-    }
-    return frames;
-  }
-
-  // bounding box dos pixels visíveis — os sprites são ancorados no canto
-  // inferior-direito do canvas, então sem isso o boneco fica torto no palco
-  function frameBBox(drawable, box) {
-    const cv = document.createElement("canvas");
-    cv.width = drawable.width; cv.height = drawable.height;
-    const ctx = cv.getContext("2d");
-    ctx.drawImage(drawable, 0, 0);
-    const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
-    for (let y = 0; y < cv.height; y++) {
-      for (let x = 0; x < cv.width; x++) {
-        if (d[(y * cv.width + x) * 4 + 3] > 8) {
-          if (x < box.x0) box.x0 = x;
-          if (x > box.x1) box.x1 = x;
-          if (y < box.y0) box.y0 = y;
-          if (y > box.y1) box.y1 = y;
-        }
-      }
-    }
-    return box;
-  }
-
-  // desloca o elemento (256x256 no palco) para o boneco ficar centralizado
-  // na horizontal e com os pés perto da luz do pedestal
-  function centerSprite(el, box, size) {
-    if (box.x1 < box.x0) { el.style.transform = ""; return; }
-    const scale = 256 / size;
-    const dx = 128 - ((box.x0 + box.x1 + 1) / 2) * scale;
-    const dy = (256 - 26) - (box.y1 + 1) * scale;
-    el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-  }
-
-  const newBox = () => ({ x0: Infinity, y0: Infinity, x1: -1, y1: -1 });
-
-  let previewAnim = null;
-  let previewToken = 0;
-  async function showPreview(c) {
-    const token = ++previewToken;
-    clearInterval(previewAnim);
-    $("charPreview").classList.remove("hidden");
-    $("prevName").textContent = c.name;
-    const voc = c.vocation && c.vocation !== "None" ? c.vocation : "Sem vocação";
-    $("prevMeta").textContent = `Level ${c.level} — ${voc}`;
-    const canvas = $("prevCanvas"), img = $("prevImg"), none = $("prevNone");
-    canvas.classList.add("hidden");
-    img.classList.add("hidden");
-    none.classList.add("hidden");
-
-    const entry = (await outfitIndexReady)[String(c.outfitid)];
-    if (token !== previewToken) return;
-    if (entry) {
-      try {
-        const frames = await renderLocalOutfit(entry, c);
-        if (token !== previewToken) return;
-        const box = newBox();
-        for (const f of frames) frameBBox(f, box);
-        centerSprite(canvas, box, entry.size);
-        canvas.width = entry.size; canvas.height = entry.size;
-        canvas.classList.remove("hidden");
-        const ctx = canvas.getContext("2d");
-        let i = 0;
-        const draw = () => {
-          ctx.clearRect(0, 0, entry.size, entry.size);
-          ctx.drawImage(frames[i], 0, 0);
-          i = (i + 1) % frames.length;
-        };
-        draw();
-        previewAnim = setInterval(draw, 100); // idle anda a ~100 ms por quadro
-        return;
-      } catch (e) { /* strip não carregou — tenta o renderizador público */ }
-    }
-
-    // outfit oficial: o Rust baixa o GIF (cross-origin não deixa ler pixels
-    // no webview) e daqui saem o <img> animado e a caixa para centralizar
-    try {
-      const url = "https://outfit-images.ots.me/latest/animoutfit.php" +
-        `?id=${c.outfitid || 128}&addons=${c.addonsflags || 0}` +
-        `&head=${c.headcolor || 0}&body=${c.torsocolor || 0}` +
-        `&legs=${c.legscolor || 0}&feet=${c.detailcolor || 0}&direction=3`;
-      const b64 = await invoke("fetch_outfit", { url });
-      if (token !== previewToken) return;
-      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-      const blobUrl = URL.createObjectURL(new Blob([bytes], { type: "image/gif" }));
-      const probe = await new Promise((res, rej) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = rej;
-        im.src = blobUrl;
-      });
-      if (token !== previewToken) { URL.revokeObjectURL(blobUrl); return; }
-      centerSprite(img, frameBBox(probe, newBox()), probe.width);
-      img.onload = null;
-      img.onerror = null;
-      img.src = blobUrl;
-      img.classList.remove("hidden");
-    } catch (e) {
-      if (token === previewToken) none.classList.remove("hidden");
-    }
-  }
-
-  // --------------------------------------------------------- personagens
-  function renderCharacters(playdata) {
-    characters = Array.isArray(playdata && playdata.characters) ? playdata.characters : [];
-    const worlds = Array.isArray(playdata && playdata.worlds) ? playdata.worlds : [];
-    const list = $("charList");
-    list.innerHTML = "";
-    selectedChar = -1;
-
-    if (characters.length === 0) {
-      const el = document.createElement("div");
-      el.id = "charEmpty";
-      el.textContent = "Nenhum personagem nesta conta. Crie um pelo site.";
-      list.appendChild(el);
-      $("charPreview").classList.add("hidden");
-      return;
-    }
-    characters.forEach((c, i) => {
-      const world = worlds.find((w) => w.id === c.worldid) || worlds[0] || {};
-      const voc = c.vocation && c.vocation !== "None" ? c.vocation : "Sem vocação";
-      const pvp = PVP_NAMES[world.pvptype] || "";
-
-      const el = document.createElement("div");
-      el.className = "char";
-      el.innerHTML = `<div><div class="name"></div><div class="meta"></div></div>` +
-                     `<div><div class="world"></div><div class="pvp"></div></div>`;
-      el.querySelector(".name").textContent = c.name;
-      el.querySelector(".meta").textContent = `Level ${c.level} — ${voc}`;
-      el.querySelector(".world").textContent = (world.name || "ELYSERA").toUpperCase();
-      el.querySelector(".pvp").textContent = pvp;
-      el.addEventListener("click", () => selectChar(i));
-      el.addEventListener("dblclick", () => { selectChar(i); play(); });
-      list.appendChild(el);
-    });
-    selectChar(0);
-  }
-
-  function selectChar(i) {
-    selectedChar = i;
-    document.querySelectorAll(".char").forEach((el, j) =>
-      el.classList.toggle("selected", j === i));
-    if (characters[i]) showPreview(characters[i]);
-  }
-
-  async function doLogin() {
-    const btn = $("loginBtn");
-    $("error").textContent = "";
-    btn.disabled = true;
-    btn.textContent = "CONECTANDO…";
-    try {
-      session.email = $("email").value.trim();
-      session.password = $("password").value;
-      const playdata = await invoke("login", { email: session.email, password: session.password });
-      if (remember) {
-        localStorage.setItem("elysera.creds",
-          btoa(JSON.stringify({ e: session.email, p: session.password })));
-      }
-      renderCharacters(playdata);
-      showView("chars");
-    } catch (e) {
-      $("error").textContent = String(e);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "ENTRAR";
-    }
-  }
-
-  // ------------------------------------------------- aguarde / abrir jogo
-  // O client abre com a janela escondida e ela só aparece quando o mundo
-  // carrega; enquanto isso o launcher fica neste overlay. O Rust avisa por
-  // "play-status": ingame (fecha o launcher) ou died (erro, volta à lista).
-  let waitDots = null;
-  function showWait() {
-    $("charError").textContent = "";
-    $("waitOverlay").classList.remove("hidden");
-    let dots = 0;
-    $("waitStatus").textContent = "Conectando ao mundo…";
-    clearInterval(waitDots);
-    waitDots = setInterval(() => {
-      dots = (dots % 3) + 1;
-      $("waitStatus").textContent = "Conectando ao mundo" + ".".repeat(dots);
-    }, 350);
-  }
-  function hideWait() {
-    clearInterval(waitDots);
-    waitDots = null;
-    $("waitOverlay").classList.add("hidden");
-  }
-
+  // ------------------------------------------------------- abrir o jogo
+  // O client abre com a propria tela de login (estilo RubinOT); o Rust avisa
+  // por "play-status": open (a janela apareceu -> ele mesmo fecha o launcher)
+  // ou died (o processo morreu antes da janela -> erro).
   window.__TAURI__.event.listen("play-status", (ev) => {
-    if (ev.payload.state === "ingame") {
-      clearInterval(waitDots);
-      $("waitStatus").textContent = "Bom jogo!";
-    } else if (ev.payload.state === "died") {
-      hideWait();
-      $("charError").textContent = "Não foi possível entrar no jogo. Tente novamente.";
+    if (ev.payload.state === "died") {
+      opening = false;
+      refreshPlay();
+      $("error").textContent = "Não foi possível abrir o jogo. Tente novamente.";
     }
   });
 
   async function play() {
-    if (selectedChar < 0 || !characters[selectedChar]) return;
-    if (!$("waitOverlay").classList.contains("hidden")) return;
-    const c = characters[selectedChar];
-    showWait();
+    if (updating || opening) return;
+    $("error").textContent = "";
+    opening = true;
+    refreshPlay();
     try {
-      await invoke("play", { email: session.email, password: session.password, character: c.name });
+      await invoke("play");
     } catch (e) {
-      hideWait();
-      $("charError").textContent = String(e);
+      opening = false;
+      refreshPlay();
+      $("error").textContent = String(e);
     }
   }
 
-  $("loginBtn").addEventListener("click", doLogin);
   $("playBtn").addEventListener("click", play);
-  $("backBtn").addEventListener("click", () => showView("login"));
-  $("cancelBtn").addEventListener("click", () => {
-    invoke("cancel_play");
-    hideWait();
-  });
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter") return;
-    if (currentView === "login" && !$("loginBtn").disabled &&
-        !$("loginView").classList.contains("locked")) doLogin();
-    else if (currentView === "chars" && !$("playBtn").disabled) play();
+    if (e.key === "Enter") play();
   });
 
-  // reopened by the client after a logout: credentials come via environment,
-  // skip the update (the client just ran) and go straight to character
-  // selection; on a fresh start, update first and then unlock the login form
-  (async () => {
-    try {
-      const creds = await invoke("initial_credentials");
-      if (creds) {
-        [session.email, session.password] = creds;
-        $("email").value = session.email;
-        $("password").value = session.password;
-        const playdata = await invoke("login", { email: session.email, password: session.password });
-        $("loginView").classList.remove("locked");
-        renderCharacters(playdata);
-        showView("chars");
-        return;
-      }
-    } catch (e) {
-      // fall back to the normal flow silently (e.g. server offline)
-      $("loginView").classList.remove("locked");
-    }
-    await runUpdate();
-  })();
+  runUpdate();
 </script>
 </body>
 </html>

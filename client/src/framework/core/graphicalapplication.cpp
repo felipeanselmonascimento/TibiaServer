@@ -179,34 +179,16 @@ bool GraphicalApplication::canDrawMap() const {
     return true;
 }
 
-// Modo launcher (TibiaServer): a janela nasce escondida e só aparece com o
-// mundo carregado (g_window.show() no Lua, em onGameStart). Durante essa fase
-// a renderização continua mesmo com a janela invisível, para que o primeiro
-// frame exibido já seja o jogo pronto — sem flash preto na transição. Depois
-// da primeira exibição, janela invisível volta a pausar a renderização.
-static bool shouldRenderHidden()
-{
-    static bool warmup = [] {
-        const char* launcherEmail = std::getenv("TIBIASERVER_EMAIL");
-        return launcherEmail && launcherEmail[0];
-    }();
-    if (warmup && g_window.isVisible())
-        warmup = false; // aqueceu: dali em diante comportamento normal
-    return warmup;
-}
-
 void GraphicalApplication::run()
 {
     // run the first poll
     mainPoll();
     poll();
 
-    // show window — em modo launcher (TibiaServer) a janela nasce escondida e
-    // só aparece quando o mundo termina de carregar (onGameStart mostra via
-    // g_window.show() no Lua); até lá quem fica na tela é o launcher
-    const char* launcherEmail = std::getenv("TIBIASERVER_EMAIL");
-    if (!(launcherEmail && launcherEmail[0]))
-        g_window.show();
+    // show window — o login é feito na tela de login do próprio client
+    // (client_login, estilo RubinOT), então a janela abre normal; o launcher
+    // só atualiza os arquivos e se fecha depois de abrir o jogo
+    g_window.show();
 
     // run the second poll
     mainPoll();
@@ -228,7 +210,7 @@ void GraphicalApplication::run()
         while (!m_stopping) {
             poll();
 
-            if (!g_window.isVisible() && !shouldRenderHidden()) {
+            if (!g_window.isVisible()) {
                 stdext::millisleep(10);
                 continue;
             }
@@ -282,7 +264,7 @@ void GraphicalApplication::run()
     while (!m_stopping) {
         mainPoll();
 
-        if (!g_window.isVisible() && !shouldRenderHidden()) {
+        if (!g_window.isVisible()) {
             stdext::millisleep(10);
             continue;
         }
@@ -325,7 +307,7 @@ void GraphicalApplication::poll()
 
     g_particles.poll();
 
-    if (!g_window.isVisible() && !shouldRenderHidden()) {
+    if (!g_window.isVisible()) {
         g_textDispatcher.poll();
     }
 }

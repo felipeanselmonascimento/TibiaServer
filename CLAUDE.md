@@ -59,7 +59,10 @@ cmake --build --preset windows-release
 
 ## Launcher (`launcher/`) e updates do client
 
-Launcher Tauri (login + seleção de personagem + updater; o client roda sem tela de login).
+Launcher Tauri **só de update** (estilo RubinOT, desde 2026-08-16): atualiza os arquivos,
+botão JOGAR abre o client e o launcher se fecha quando a janela do jogo aparece (EnumWindows).
+**Login e seleção de personagem são do próprio client** (módulo `client_login` portado do
+RubinOT — tela de login com e-mail/senha, contas salvas, character list com preview no altar).
 O updater baixa `manifest.json` do serviço `updates` da stack (nginx na porta 8090, servindo a
 pasta `client/` local) e busca só o que mudou — SHA256 por arquivo, download em `.tmp` com
 validação antes de substituir.
@@ -72,32 +75,22 @@ $env:TIBIASERVER_CLIENT_DIR = "<pasta>"; .\target\debug\tibiaserver-launcher.exe
 ```
 
 Env vars do launcher: `TIBIASERVER_LOGIN_URL` (padrão `http://127.0.0.1:8088/login`),
-`TIBIASERVER_UPDATE_URL` (padrão `http://127.0.0.1:8090`), `TIBIASERVER_CLIENT_DIR`.
-O manifest cobre o binário do jogo, `init.lua`, `otclientrc.lua`, `data/`, `modules/`, `mods/`
-(exclui `.log`/`.pdb`); `client/manifest.json` é gitignored. Na reabertura pós-logout o
-launcher pula o update. Downloads são paralelos (8) e o updater **apaga o que não está no
-manifest** (senão um binário antigo sem proteção sobrevive na pasta do player).
-
-**Fluxo de entrada (estilo RubinOT):** no ENTRAR o launcher abre o client com a janela
-**escondida** (modo launcher pula o `g_window.show()` inicial em `graphicalapplication.cpp`) e fica
-num overlay "AGUARDE". Escondida, ela **continua renderizando** (`shouldRenderHidden`) e só aparece
-~150 ms depois do `onGameStart` (`entergame.lua`) — assim o primeiro frame exibido já é o mundo
-pronto, sem flash preto (com um fade de revelação de 350 ms) — e o launcher percebe a janela visível
-(EnumWindows) e se fecha na hora. Falha pré-jogo → o client se encerra sozinho e o
-launcher mostra o erro na tela de personagens (timeout de 120 s mata client pendurado; só depois de
-logout é que o client reabre um launcher novo). **Queda de conexão em jogo** (server save, crash,
-internet) não volta ao launcher: o client entra em **auto-reconnect** (tela "Reconnecting", retry a
-cada 5 s por até 3 min, watchdog de 10 s cancela conexão pendurada — o docker-proxy aceita TCP
-enquanto o Canary sobe e a tentativa ficaria eterna sem evento). Logout deliberado é detectado
-interceptando `g_game.safeLogout`/`forceLogout` no `entergame.lua`. O preview de outfit da seleção usa strips locais em
-`launcher/ui/outfits/` para os customizados (regenerar com `tools/outfits/make_launcher_previews.py`
-após instalar outfit novo) e o outfit-images.ots.me para os oficiais (cobre até looktype ~1800).
+`TIBIASERVER_UPDATE_URL` (padrão `http://127.0.0.1:8090`), `TIBIASERVER_CLIENT_DIR` —
+as duas URLs são repassadas ao client no spawn (`init.lua` lê as envs; o Map View usa a de
+updates para o pacote de minimapa). O manifest cobre o binário do jogo, `init.lua`,
+`otclientrc.lua`, `data/`, `modules/`, `mods/` (exclui `.log`/`.pdb`); `client/manifest.json`
+é gitignored. Downloads são paralelos (8) e o updater **apaga o que não está no manifest**
+(senão um binário antigo sem proteção sobrevive na pasta do player). Queda de conexão/logout
+não voltam ao launcher: o client fica na própria tela de login. Os botões "Forgot password"/
+"Create account" da tela saem de `Services.recoveryPassword`/`.createAccount` no `init.lua`.
 
 **O jogo só roda pelo launcher.** `src/main.cpp` encerra em silêncio (antes de janela/assets) se
-`TIBIASERVER_EMAIL` não vier do launcher — `TIBIASERVER_DEV=1` libera o fluxo antigo em
-desenvolvimento. No pacote publicado o binário nem é `.exe`: `publish_client.ps1` renomeia para
-`Elysera.bin` **depois** do `--encrypt` (que pula `.exe` de propósito). A guarda tem que ser em
-C++: em Lua ela roda tarde e `EnterGame.firstShow()` reabria a tela de login por cima.
+`TIBIASERVER_LAUNCHER` não vier do launcher (marca `=1` posta no spawn) — `TIBIASERVER_DEV=1`
+libera em desenvolvimento. No pacote publicado o binário nem é `.exe`: `publish_client.ps1`
+renomeia para `Elysera.bin` **depois** do `--encrypt` (que pula `.exe` de propósito). A guarda
+tem que ser em C++: em Lua ela roda tarde e a tela de login reabria por cima. O antigo modo
+"janela escondida até o onGameStart" (`shouldRenderHidden`) foi removido junto com o login no
+launcher — a janela abre normal, direto na tela de login.
 
 ## Produção (VPS Hostinger — Elysera)
 

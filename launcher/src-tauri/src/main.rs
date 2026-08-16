@@ -1,5 +1,8 @@
-// TibiaServer Launcher — valida o login no login-server e abre o otclient
-// já autenticado (o client pula a tela de login via variáveis de ambiente).
+// TibiaServer Launcher — atualiza os arquivos do jogo e abre o otclient.
+// O login é feito na tela de login do próprio client (client_login, estilo
+// RubinOT); o launcher só se marca com TIBIASERVER_LAUNCHER=1 ao abrir o jogo
+// (a guarda em C++ do client encerra em silêncio sem essa marca) e se fecha
+// assim que a janela do jogo aparece.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde_json::{json, Value};
@@ -330,39 +333,6 @@ async fn update_client(app: tauri::AppHandle) -> Result<u32, String> {
     .await
 }
 
-async fn fetch_login(email: &str, password: &str) -> Result<Value, String> {
-    let http = reqwest::Client::new();
-    let resp = http
-        .post(login_url())
-        .json(&json!({ "type": "login", "email": email, "password": password }))
-        .send()
-        .await
-        .map_err(|e| format!("Não foi possível conectar ao servidor de login: {e}"))?;
-
-    let body: Value = resp
-        .json()
-        .await
-        .map_err(|e| format!("Resposta inválida do servidor de login: {e}"))?;
-
-    if let Some(msg) = body.get("errorMessage").and_then(Value::as_str) {
-        return Err(msg.to_string());
-    }
-    if body.get("playdata").is_none() {
-        return Err("Resposta inesperada do servidor de login.".into());
-    }
-    Ok(body)
-}
-
-/// Valida a conta e devolve o playdata (mundos + personagens) para o launcher.
-#[tauri::command]
-async fn login(email: String, password: String) -> Result<Value, String> {
-    if email.trim().is_empty() || password.is_empty() {
-        return Err("Preencha email e senha.".into());
-    }
-    let body = fetch_login(&email, &password).await?;
-    Ok(body["playdata"].clone())
-}
-
 /// Abre um link do site no navegador padrão (só https, por segurança).
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
@@ -376,12 +346,14 @@ fn open_url(url: String) -> Result<(), String> {
     Ok(())
 }
 
+// --------------------------------------------------------------- abrir jogo
+
 /// Processo do jogo em andamento (para o monitor e o cancelamento).
 #[derive(Default)]
 struct PlayState(std::sync::Arc<std::sync::Mutex<Option<std::process::Child>>>);
 
-/// A janela do client nasce escondida (modo launcher) e só aparece quando o
-/// mundo termina de carregar — então "tem janela visível" == "entrou no jogo".
+/// "Tem janela visível" == o client abriu de verdade (a janela dele aparece
+/// já na tela de login, logo depois de carregar os assets).
 #[cfg(windows)]
 fn has_visible_window(pid: u32) -> bool {
     use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
@@ -413,14 +385,13 @@ fn has_visible_window(pid: u32) -> bool {
 
 #[cfg(not(windows))]
 fn has_visible_window(_pid: u32) -> bool {
-    true // sem detecção fora do Windows: comporta como o fluxo antigo
+    true // sem detecção fora do Windows: fecha o launcher logo após o spawn
 }
 
-/// Acompanha o client até o mundo carregar: janela visível fecha o launcher;
-/// processo morto (erro de conexão etc.) devolve o player à tela de
-/// personagens com uma mensagem. Timeout mata o client pendurado.
+/// Acompanha o client até a janela dele aparecer: aí o launcher se fecha.
+/// Processo morto antes disso (client corrompido etc.) devolve o erro à UI.
 async fn monitor_play(app: tauri::AppHandle, slot: std::sync::Arc<std::sync::Mutex<Option<std::process::Child>>>, pid: u32) {
-    const TIMEOUT_MS: u64 = 120_000;
+    const TIMEOUT_MS: u64 = 60_000;
     const POLL_MS: u64 = 100; // resposta rápida: a troca launcher -> jogo deve ser imediata
     let mut elapsed = 0u64;
     loop {
@@ -442,9 +413,7 @@ async fn monitor_play(app: tauri::AppHandle, slot: std::sync::Arc<std::sync::Mut
         }
 
         if has_visible_window(pid) {
-            // a janela do client só aparece com o mundo já renderizado
-            // (shouldRenderHidden no client) — pode sumir na mesma hora
-            let _ = app.emit("play-status", json!({ "state": "ingame" }));
+            let _ = app.emit("play-status", json!({ "state": "open" }));
             app.exit(0);
             return;
         }
@@ -460,38 +429,23 @@ async fn monitor_play(app: tauri::AppHandle, slot: std::sync::Arc<std::sync::Mut
     }
 }
 
-/// Abre o client no personagem escolhido e fica de olho até o mundo carregar
-/// (eventos "play-status": ingame / died).
+/// Abre o client (que mostra a própria tela de login) e fecha o launcher
+/// quando a janela do jogo aparece (eventos "play-status": open / died).
 #[tauri::command]
-async fn play(
-    app: tauri::AppHandle,
-    state: tauri::State<'_, PlayState>,
-    email: String,
-    password: String,
-    character: String,
-) -> Result<(), String> {
-    if character.trim().is_empty() {
-        return Err("Escolha um personagem.".into());
-    }
-
+async fn play(app: tauri::AppHandle, state: tauri::State<'_, PlayState>) -> Result<(), String> {
     let exe = find_client_exe()
         .ok_or("Arquivos do jogo não encontrados — reabra o launcher para baixá-los.")?;
     let workdir = exe.parent().ok_or("Caminho do client inválido.")?.to_path_buf();
 
     let mut cmd = Command::new(&exe);
     cmd.current_dir(workdir)
-        .env("TIBIASERVER_EMAIL", &email)
-        .env("TIBIASERVER_PASSWORD", &password)
-        .env("TIBIASERVER_CHARACTER", &character)
+        // a marca que libera a guarda do client (main.cpp): o jogo só abre
+        // pelo launcher; login e seleção de personagem são do próprio client
+        .env("TIBIASERVER_LAUNCHER", "1")
         .env("TIBIASERVER_LOGIN_URL", login_url())
         // o Map View baixa o pacote de minimapa do mundo do mesmo servidor de
         // arquivos do updater; sem isto o client cairia no padrão local
         .env("TIBIASERVER_UPDATE_URL", update_url());
-
-    // the client uses this to reopen the launcher after a logout
-    if let Ok(launcher) = std::env::current_exe() {
-        cmd.env("TIBIASERVER_LAUNCHER_PATH", launcher);
-    }
 
     let child = cmd.spawn().map_err(|e| format!("Falha ao abrir o client: {e}"))?;
     let pid = child.id();
@@ -502,50 +456,13 @@ async fn play(
     Ok(())
 }
 
-/// Player desistiu na tela de "aguarde": derruba o client em carregamento.
+/// Player desistiu na espera: derruba o client em carregamento.
 #[tauri::command]
 fn cancel_play(state: tauri::State<'_, PlayState>) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
         let _ = child.kill();
         let _ = child.wait();
     }
-}
-
-/// Baixa o GIF do renderizador público de outfits e devolve em base64 — o
-/// webview não consegue ler os pixels de imagem cross-origin (canvas taint),
-/// e o launcher precisa deles para centralizar o boneco no preview.
-#[tauri::command]
-async fn fetch_outfit(url: String) -> Result<String, String> {
-    if !url.starts_with("https://outfit-images.ots.me/") {
-        return Err("URL não permitida.".into());
-    }
-    let bytes = reqwest::get(&url)
-        .await
-        .map_err(|e| e.to_string())?
-        .error_for_status()
-        .map_err(|e| e.to_string())?
-        .bytes()
-        .await
-        .map_err(|e| e.to_string())?;
-    // o serviço devolve 200 com texto ("Outfit does not exist...") quando não
-    // conhece o looktype — só GIF de verdade interessa
-    if !bytes.starts_with(b"GIF") {
-        return Err("Outfit sem preview.".into());
-    }
-    use base64::Engine;
-    Ok(base64::engine::general_purpose::STANDARD.encode(&bytes))
-}
-
-/// Credenciais herdadas quando o launcher é reaberto pelo client após um
-/// logout — permitem pular a tela de login e ir direto aos personagens.
-#[tauri::command]
-fn initial_credentials() -> Option<(String, String)> {
-    let email = std::env::var("TIBIASERVER_EMAIL").ok()?;
-    let password = std::env::var("TIBIASERVER_PASSWORD").ok()?;
-    if email.is_empty() {
-        return None;
-    }
-    Some((email, password))
 }
 
 #[tauri::command]
@@ -585,14 +502,11 @@ fn main() {
     tauri::Builder::default()
         .manage(PlayState::default())
         .invoke_handler(tauri::generate_handler![
-            login,
             play,
             cancel_play,
             quit,
-            initial_credentials,
             update_client,
-            open_url,
-            fetch_outfit
+            open_url
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o launcher");
