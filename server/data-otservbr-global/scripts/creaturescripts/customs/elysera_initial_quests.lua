@@ -8,6 +8,25 @@
 -- Targuna, The Craddle of Monsters, The Order of the Lions, Too Hot To Handle, Within The Tides.
 
 local KV_KEY = "initial-quests-v1"
+local ACHIEV_KV_KEY = "initial-achievements-v1"
+
+-- Achievements que o RubinOT entrega como "Accomplished" para personagem novo
+-- (prints de 2026-08-17). Sao os pares das questlines seedadas abaixo:
+-- Ape City -> Friend of the Apes; Explorer Society -> Explorer + Sea Scout;
+-- Travelling Trader -> Recognised Trader; Bigfoot's Burden -> Gnome Little
+-- Helper + Matchmaker; Oramond/Rathleton -> os quatro ranks da cidade.
+local initialAchievements = {
+	"Explorer",
+	"Recognised Trader",
+	"Friend of the Apes",
+	"Sea Scout",
+	"Matchmaker",
+	"Gnome Little Helper",
+	"Rathleton Squire",
+	"Rathleton Commoner",
+	"Rathleton Inhabitant",
+	"Rathleton Citizen",
+}
 
 -- Quests que no RubinOT aparecem 100% concluidas (check verde na lista):
 -- percorre o catalogo em runtime e seta cada missao no proprio endValue.
@@ -144,20 +163,33 @@ local initialQuests = CreatureEvent("ElyseraInitialQuests")
 
 function initialQuests.onLogin(player)
 	local kv = player:kv():scoped("elysera")
-	if kv:get(KV_KEY) then
-		return true
-	end
 
-	applyCompletedQuests(player)
-	for _, entry in ipairs(storagePlan) do
-		local storage, value = entry[1], entry[2]
-		if player:getStorageValue(storage) < value then
-			player:setStorageValue(storage, value)
+	if not kv:get(KV_KEY) then
+		applyCompletedQuests(player)
+		for _, entry in ipairs(storagePlan) do
+			local storage, value = entry[1], entry[2]
+			if player:getStorageValue(storage) < value then
+				player:setStorageValue(storage, value)
+			end
 		end
+
+		kv:set(KV_KEY, 1)
+		logger.info("[ElyseraInitialQuests] estado inicial de quests aplicado para " .. player:getName())
 	end
 
-	kv:set(KV_KEY, 1)
-	logger.info("[ElyseraInitialQuests] estado inicial de quests aplicado para " .. player:getName())
+	-- guarda separada da de quests: personagens que ja passaram pela seed
+	-- antiga tambem ganham os achievements no proximo login
+	if not kv:get(ACHIEV_KV_KEY) then
+		for _, name in ipairs(initialAchievements) do
+			if not player:hasAchievement(name) then
+				player:addAchievement(name, false) -- false = sem mensagem no login
+			end
+		end
+
+		kv:set(ACHIEV_KV_KEY, 1)
+		logger.info("[ElyseraInitialQuests] achievements iniciais aplicados para " .. player:getName())
+	end
+
 	return true
 end
 
