@@ -227,6 +227,13 @@ local function var_0_31(arg_14_0, arg_14_1)
 	if arg_14_0.viptime and arg_14_0.viptime > os.time() then
 		var_14_4.premDays = math.max(0, math.ceil((arg_14_0.viptime - os.time()) / 86400))
 		var_14_4.subStatus = SubscriptionStatus.Premium
+	elseif arg_14_0.premiumuntil and arg_14_0.premiumuntil > os.time() then
+		-- COMPAT Elysera: o login server do RubinOT manda 'viptime'; o nosso
+		-- (fork do opentibiabr) manda ispremium/premiumuntil (epoch = agora +
+		-- premdays*86400). Sem este ramo o else abaixo forcava FREE ACCOUNT
+		-- na tela de selecao mesmo com premium no banco.
+		var_14_4.premDays = math.max(0, math.ceil((arg_14_0.premiumuntil - os.time()) / 86400))
+		var_14_4.subStatus = SubscriptionStatus.Premium
 	else
 		var_14_4.subStatus = SubscriptionStatus.Free
 	end
