@@ -5206,10 +5206,12 @@ void ProtocolGame::sendCyclopediaCharacterInspection() {
 			} else if (slot->bonus == PreyBonus_Loot) {
 				desc.append(" (Improved Loot +");
 			}
-			desc.append(fmt::format("{}%, remaining", slot->bonusPercentage));
+			// faltavam o espaco antes do tempo e o ")" de fechamento: saia
+			// "(Improved Loot +40%, remaining2:00h" na inspection da Cyclopedia
+			desc.append(fmt::format("{}%, remaining ", slot->bonusPercentage));
 			uint8_t hours = slot->bonusTimeLeft / 3600;
 			uint8_t minutes = (slot->bonusTimeLeft - (hours * 3600)) / 60;
-			desc.append(fmt::format("{}:{}{}h", hours, (minutes < 10 ? "0" : ""), minutes));
+			desc.append(fmt::format("{}:{}{}h)", hours, (minutes < 10 ? "0" : ""), minutes));
 			msg.addString(desc);
 		}
 	}

@@ -74,7 +74,9 @@ void PlayerCyclopedia::loadDeathHistory(uint16_t page, uint16_t entriesPerPage) 
 				} else if (mostdamage_by != killed_by) {
 					cause.append(fmt::format(" and by {}", mostdamage_by));
 				} else {
-					cause.append(" <b>(soloed)</b>");
+					// sem markup HTML: o client nao renderiza rich text e mostrava
+				// "<b>(soloed)</b>" literal na lista de Recent Deaths
+				cause.append(" (soloed)");
 				}
 			}
 
