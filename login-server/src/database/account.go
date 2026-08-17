@@ -90,7 +90,7 @@ func (acc *Account) authenticateGToken(db *sql.DB) error {
 
 func (acc *Account) GetGrpcSession(sessionKey string) *login_proto_messages.Session {
 	return &login_proto_messages.Session{
-		IsPremium:    acc.PremDays > 0,
+		IsPremium:    acc.GetPremiumTime() > uint64(time.Now().Unix()),
 		PremiumUntil: acc.GetPremiumTime(),
 		SessionKey:   sessionKey,
 		LastLogin:    acc.LastLogin,
@@ -161,9 +161,19 @@ func (acc *Account) CreateSession(ctx context.Context, db *sql.DB) (string, erro
 	return sessionKey, nil
 }
 
+// GetPremiumTime espelha o game server (Canary, account_repository_db.cpp):
+// 'lastday' e' a ancora real do fim do premium; 'premdays' e' so o snapshot
+// arredondado que o server regrava a cada save. Calcular daqui por premdays
+// fazia a character list mostrar um dia a mais que a janela de skills.
+// premdays fica como fallback para conta sem ancora (lastday = 0, ex. seeds
+// ou premium concedido pelo site).
 func (acc *Account) GetPremiumTime() uint64 {
-	if acc.PremDays > 0 {
-		return uint64(time.Now().Unix()) + uint64(acc.PremDays*secondsInADay)
+	now := uint64(time.Now().Unix())
+	if uint64(acc.LastDay) > now {
+		return uint64(acc.LastDay)
+	}
+	if acc.LastDay == 0 && acc.PremDays > 0 {
+		return now + uint64(acc.PremDays)*secondsInADay
 	}
 	return 0
 }

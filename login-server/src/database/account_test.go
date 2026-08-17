@@ -108,7 +108,17 @@ func TestAccount_GetPremiumTime(t *testing.T) {
 	}, {
 		name:   "Remaining premium returns today + remaining seconds",
 		fields: fields{PremDays: 1},
-		want:   86400,
+		want:   1000000 + 86400,
+	}, {
+		// lastday e' a ancora (espelho do Canary) — vence o snapshot premdays
+		name:   "Lastday in the future wins over premdays",
+		fields: fields{PremDays: 30, LastDay: 2000000},
+		want:   2000000,
+	}, {
+		// lastday > 0 no passado = premium expirado, premdays e' snapshot velho
+		name:   "Lastday in the past means expired",
+		fields: fields{PremDays: 30, LastDay: 1},
+		want:   0,
 	}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -119,11 +129,10 @@ func TestAccount_GetPremiumTime(t *testing.T) {
 				PremDays: tt.fields.PremDays,
 				LastDay:  tt.fields.LastDay,
 			}
-			if tt.fields.PremDays > 0 {
-				monkey.Patch(time.Now, func() time.Time {
-					return time.Unix(0, 0)
-				})
-			}
+			monkey.Patch(time.Now, func() time.Time {
+				return time.Unix(1000000, 0)
+			})
+			defer monkey.Unpatch(time.Now)
 			assert.Equal(t, tt.want, acc.GetPremiumTime())
 		})
 	}
