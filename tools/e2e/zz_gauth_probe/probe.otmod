@@ -1,0 +1,8 @@
+Module
+  name: zz_gauth_probe
+  description: E2E probe do login (senha em modo session + Google via gauth). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -89,13 +89,26 @@ if ENABLE_SERVERS then
         }
     }
 
+    -- Base do login social (servico gauth/): o client abre o navegador em
+    -- <googleLogin>/webservices/gauth/login e polla o /check. Em producao o
+    -- gauth mora no MESMO host do login (Caddy roteia /webservices/gauth/*),
+    -- entao a base sai do loginUrl sem o sufixo /login; local, o gauth e um
+    -- container proprio na 8093. TIBIASERVER_GAUTH_URL vence se vier setada.
+    local gauthUrl = os.getenv('TIBIASERVER_GAUTH_URL')
+    if not gauthUrl or gauthUrl == '' then
+        gauthUrl = loginUrl:gsub('/login$', '')
+        if gauthUrl:match('^http://127%.0%.0%.1:8088') then
+            gauthUrl = 'http://127.0.0.1:8093'
+        end
+    end
+
     -- formato que o client_login do RubinOT consome (getSelectedServerInfo):
-    -- loginLink e' o POST JSON do login; googleLogin fica vazio (sem OAuth aqui)
+    -- loginLink e' o POST JSON do login; googleLogin e' a base do gauth
     Servers = {
         {
             name = 'Elysera',
             loginLink = loginUrl,
-            googleLogin = '',
+            googleLogin = gauthUrl,
             worldHost = ''
         }
     }

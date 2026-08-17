@@ -2055,8 +2055,14 @@ end
 -- ===== g_crypt =====
 
 if not g_crypt.md5Encode then
+    -- Usado pela tela de login para gerar o STATE do login social
+    -- ("google_<hex>" / "discord_<hex>", entergame.lua). Nao precisa ser md5
+    -- de verdade — e' um identificador opaco de sessao — mas devolver ''
+    -- quebrava o gauth em silencio (state "google_" vazio, polling morria em
+    -- "Invalid session."). O sha256 do engine da' um hex de 64 que o gauth
+    -- aceita.
     function g_crypt.md5Encode(s)
-        return ''
+        return g_crypt.sha256(s or '')
     end
 end
 

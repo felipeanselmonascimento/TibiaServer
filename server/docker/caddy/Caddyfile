@@ -94,7 +94,16 @@ Canonical: https://elysera.online/.well-known/security.txt
 
 login.elysera.online {
 	import seguranca
-	reverse_proxy login-server:8088
+
+	# Login social (Google): o client abre o navegador em /webservices/gauth/*
+	# e fica pollando o /check — tudo servido pelo container gauth.
+	handle /webservices/gauth/* {
+		reverse_proxy gauth:8093
+	}
+
+	handle {
+		reverse_proxy login-server:8088
+	}
 }
 
 updates.elysera.online {

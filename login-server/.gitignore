@@ -1,0 +1,9 @@
+*.exe
+*.rar
+.idea
+bin
+vendor
+.vscode
+.env
+*.log
+logs/

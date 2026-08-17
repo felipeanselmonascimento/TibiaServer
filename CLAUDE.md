@@ -5,6 +5,8 @@ https://github.com/felipeanselmonascimento/TibiaServer — toda modificação de
 
 - `client/` — baseado em [mehah/otclient](https://github.com/mehah/otclient) (C++20, CMake + vcpkg, Lua/OTUI para módulos)
 - `server/` — baseado em [opentibiabr/canary](https://github.com/opentibiabr/canary) (C++, CMake + vcpkg, MySQL, scripts em Lua)
+- `login-server/` — fork de [opentibiabr/login-server](https://github.com/opentibiabr/login-server) (Go; login HTTP do client)
+- `gauth/` — serviço próprio de login social (Google OAuth) para o client (Python/Flask)
 
 ## Proveniência (importante)
 
@@ -13,6 +15,7 @@ Os diretórios foram importados de clones dos projetos originais em 2026-08-02 e
 
 - client: mehah/otclient @ `9bfac7719fd5cd2d8a2cddf2ea6219e908e129f9`
 - server: opentibiabr/canary @ `f7ae4d17ed1eb58621a9bed3e0a7d912b9eb9c32` (release 3.6.1, client 15.25)
+- login-server: opentibiabr/login-server @ `2612930de4d97123a397f8f2cd0d5f784094af40` (importado 2026-08-17, sem `.git` interno)
 
 **Os forks são definitivos: não se puxa mais nada dos upstreams.** Os commits acima ficam só como
 registro de origem; toda mudança daqui pra frente sai deste repo.
@@ -52,7 +55,9 @@ cmake --build --preset windows-release
   declarar arquivo por arquivo no compose. `server/docker/config-overrides.lua` também é mount (bloco anexado
   ao fim do `config.lua` pelo entrypoint a cada boot — configs custom, ex. `toggleLearnSpells`, vão nesse
   arquivo). O mapa baixado fica em `server/data-otservbr-global/world/otservbr.otbm` (gitignored)
-- `otbr-login-server-1` — login HTTP em `http://127.0.0.1:8088/login` (e gRPC 9090)
+- `otbr-login-server-1` — login HTTP em `http://127.0.0.1:8088/login` (e gRPC 9090); imagem
+  `elysera/login-server` buildada do fork `login-server/` (`docker compose build login-server`)
+- `otbr-gauth-1` — login social Google em `http://127.0.0.1:8093` (serviço `gauth/`)
 - `otbr-myaac-1` — site/painel MyAAC em http://localhost:8081
 - `otbr-db-1` — MariaDB 11.4 (database `canary`)
 - Conta GM: email `@god`, senha `god`, personagem **GOD** (login no client é pelo email com arroba)
@@ -91,6 +96,39 @@ renomeia para `Elysera.bin` **depois** do `--encrypt` (que pula `.exe` de propó
 tem que ser em C++: em Lua ela roda tarde e a tela de login reabria por cima. O antigo modo
 "janela escondida até o onGameStart" (`shouldRenderHidden`) foi removido junto com o login no
 launcher — a janela abre normal, direto na tela de login.
+
+## Autenticação: `authType = "session"` + login Google (2026-08-17)
+
+O stack roda **`authType = "session"`** (config-overrides.lua): o login-server autentica a
+credencial UMA vez, cria sessão em `account_sessions` e devolve um sessionKey aleatório; o game
+server valida a SESSÃO (`loadBySession`, suportado pelo Canary 3.6.1 stock — **inclusive a
+imagem do VPS**, sem C++ novo). Efeito colateral: as portas legadas 7174/7175 (8.60/11.00,
+localhost/diagnóstico) não autenticam em modo session.
+
+**Login Google** (contrato herdado do client do RubinOT, tudo já portado no `client_login`):
+botão Gmail → `EnterGame.onGoogleClick()` abre o navegador em
+`<googleLogin>/webservices/gauth/login?state=google_<hex>` e polla `/check` a cada 1s. O serviço
+`gauth/` faz o OAuth (consent → callback → e-mail), acha/cria a conta e emite um token
+(`account_gtokens`, sha256+validade 30d, tabelas criadas pelo próprio gauth no boot); o `/check`
+devolve `{success, account:{email, ptoken, gtoken}}` UMA vez e o client faz o POST de login
+normal com `password=ptoken`. O fork do `login-server/` valida o token quando o sha1 da senha
+não casa (`database/account.go`); daí em diante é o fluxo de sessão normal. Conta nova via
+Google nasce com senha aleatória (o jogador define uma pelo site se quiser).
+
+- `googleLogin` do client sai do `init.lua`: base = loginUrl sem `/login` (prod, Caddy roteia
+  `/webservices/gauth/*` em login.elysera.online) ou `127.0.0.1:8093` (dev); env
+  `TIBIASERVER_GAUTH_URL` vence.
+- **Produção precisa do OAuth client do Felipe** no `.env`: `GAUTH_GOOGLE_CLIENT_ID/SECRET` +
+  `GAUTH_PUBLIC_URL=https://login.elysera.online` (redirect URI
+  `<url>/webservices/gauth/callback` no console do Google Cloud).
+- Teste E2E: `tools/e2e/run_gauth_probe.ps1` (gauth em modo dev fake: subir com
+  `GAUTH_DEV_FAKE_EMAIL='@test3'` — NUNCA em produção). Valida senha+sessão em jogo E o fluxo
+  Google inteiro.
+- Armadilhas que custaram a depuração: `g_crypt.md5Encode` era stub `''` no rubinot_compat (o
+  state saía `google_` vazio e o polling morria em "Invalid session") — hoje usa o
+  `g_crypt.sha256` do engine; o botão Discord usa os MESMOS endpoints com state `discord_...`
+  (o gauth responde "não disponível" com erro honesto); waitress não tem access log (o
+  `before_request` do app.py loga; sem ele o diagnóstico fica cego).
 
 ## Produção (VPS Hostinger — Elysera)
 

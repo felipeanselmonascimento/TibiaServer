@@ -2,9 +2,11 @@ name: Deploy server
 
 # Botão manual: Actions → Deploy server → Run workflow.
 # Atualiza o repo no VPS e reinicia o Canary (dados/scripts/config entram
-# por bind mount, então deploy = git pull + restart). Única imagem buildada
-# é a do MyAAC: entrypoint/bootstrap vivem dentro dela, e `up -d` sozinho
-# não rebuilda — sem o build explícito, mudança no site nunca chega ao ar.
+# por bind mount, então deploy = git pull + restart). Imagens buildadas:
+# MyAAC (entrypoint/bootstrap vivem dentro dela), login-server (fork Go) e
+# gauth (login Google) — `up -d` sozinho não rebuilda; sem o build explícito
+# a mudança nunca chega ao ar. A imagem do CANARY continua fora (2h de build
+# nos 2 vCPU — ver CLAUDE.md, "O binário do server no live").
 # Com o layer cache do Docker, rebuild sem mudança é questão de segundos.
 on:
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
             cd /opt/tibiaserver
             git pull --ff-only
             cd server/docker
-            docker compose build myaac
+            docker compose build myaac login-server gauth
             docker compose up -d
             # O Caddyfile entra por bind mount: o `up -d` nao ve mudanca na
             # spec do container e deixa o Caddy rodando com a config antiga.

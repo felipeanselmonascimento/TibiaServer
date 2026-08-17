@@ -77,6 +77,16 @@ staminaPzGain = 1
 vipSystemEnabled = true
 vipBonusExp = 10 -- +10% monster experience
 
+-- === Autenticação =========================================================
+-- "session": o login HTTP (login-server) cria uma sessão em account_sessions
+-- e o game server valida a SESSÃO, não a senha. É o que permite o login via
+-- Google (gauth/): o token só precisa ser validado no login-server — o game
+-- server aceita a sessão criada, sem C++ novo. Suportado pelo Canary 3.6.1
+-- stock (inclusive a imagem do VPS). Efeito colateral: login pelas portas
+-- legadas 7174/7175 (clients 8.60/11.00, localhost/diagnóstico) deixa de
+-- autenticar em modo session.
+authType = "session"
+
 -- === Game Store ===========================================================
 -- URL base das imagens da loja (o client baixa <url>13/<icone>, <url>64/<icone>
 -- e <url><banner>); serve do nginx de updates (compose monta server/store-images

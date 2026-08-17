@@ -1,0 +1,333 @@
+"""Elysera gauth — login social (Google OAuth) para o client do jogo.
+
+Fluxo (contrato herdado do client_login do RubinOT, ver
+client/modules/client_login/entergame.lua):
+
+  1. O client gera um state ("google_" + md5) e abre o navegador em
+     GET /webservices/gauth/login?state=S  -> redirect para o consent do Google
+  2. O client fica pollando GET /webservices/gauth/check?session=S a cada 1s;
+     enquanto o jogador nao termina, respondemos {"pending": true}
+  3. O Google volta em GET /webservices/gauth/callback?code&state; trocamos o
+     code pelo id_token, extraimos o e-mail, achamos/criamos a conta e geramos
+     um token de login (account_gtokens, hash sha256 no banco)
+  4. O check passa a responder {"success": true, "account": {email, ptoken,
+     gtoken}} (uma vez so; a linha e apagada). O client entao faz o POST de
+     login normal com password=ptoken — o NOSSO login-server (fork em
+     login-server/) valida o token na account_gtokens quando o sha1 da senha
+     nao casa.
+
+As tabelas sao criadas aqui mesmo no boot (CREATE TABLE IF NOT EXISTS) para
+nao mexer na numeracao de migrations do Canary — funciona igual no VPS.
+
+Modo dev (NUNCA ligar em producao): GAUTH_DEV_FAKE_EMAIL=<email> pula o Google
+e autentica esse e-mail direto — e' o que o teste E2E local usa.
+"""
+
+import base64
+import hashlib
+import json
+import logging
+import os
+import re
+import secrets
+import time
+
+import pymysql
+import requests
+from flask import Flask, jsonify, redirect, request
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [gauth] %(levelname)s %(message)s")
+log = logging.getLogger(__name__)
+
+app = Flask(__name__)
+
+DB = {
+    "host": os.environ.get("MYSQL_HOST", "127.0.0.1"),
+    "port": int(os.environ.get("MYSQL_PORT", "3306")),
+    "user": os.environ.get("MYSQL_USER", "canary"),
+    "password": os.environ.get("MYSQL_PASS", "canary"),
+    "database": os.environ.get("MYSQL_DBNAME", "canary"),
+}
+
+# URL publica deste servico (base dos redirects do OAuth). Em producao o Caddy
+# encaminha login.elysera.online/webservices/gauth/* para ca.
+PUBLIC_URL = os.environ.get("GAUTH_PUBLIC_URL", "http://127.0.0.1:8093").rstrip("/")
+GOOGLE_CLIENT_ID = os.environ.get("GAUTH_GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.environ.get("GAUTH_GOOGLE_CLIENT_SECRET", "")
+TOKEN_TTL_DAYS = int(os.environ.get("GAUTH_TOKEN_TTL_DAYS", "30"))
+AUTO_CREATE = os.environ.get("GAUTH_AUTO_CREATE", "1") not in ("0", "false", "")
+DEV_FAKE_EMAIL = os.environ.get("GAUTH_DEV_FAKE_EMAIL", "")
+
+SESSION_TTL_SECONDS = 900  # state pendente vale 15 min
+STATE_RE = re.compile(r"^[A-Za-z]+_[0-9a-fA-F]{16,64}$")
+
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+RESULT_PAGE = """<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Elysera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {{ background: #12100d; color: #e8dcc0; font-family: Georgia, serif;
+         display: flex; align-items: center; justify-content: center;
+         min-height: 100vh; margin: 0; text-align: center; }}
+  .card {{ background: #1d1a14; border: 1px solid #3a3225; border-radius: 8px;
+           padding: 40px 48px; max-width: 420px; }}
+  h1 {{ color: #d4af37; font-size: 1.5em; margin: 0 0 12px; }}
+  p {{ margin: 6px 0; line-height: 1.5; }}
+  .muted {{ color: #8d8064; font-size: 0.9em; }}
+</style></head><body><div class="card">
+<h1>{title}</h1><p>{message}</p>
+<p class="muted">{hint}</p>
+</div></body></html>"""
+
+
+def db():
+    return pymysql.connect(**DB, autocommit=True, charset="utf8mb4")
+
+
+def ensure_tables():
+    ddl = [
+        """CREATE TABLE IF NOT EXISTS `account_gtokens` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `account_id` INT UNSIGNED NOT NULL,
+            `token` CHAR(64) NOT NULL,
+            `provider` VARCHAR(16) NOT NULL DEFAULT 'google',
+            `created` BIGINT NOT NULL,
+            `expires` BIGINT NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `token` (`token`),
+            KEY `account_id` (`account_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
+        """CREATE TABLE IF NOT EXISTS `gauth_sessions` (
+            `state` VARCHAR(96) NOT NULL,
+            `status` VARCHAR(8) NOT NULL DEFAULT 'pending',
+            `email` VARCHAR(255) NULL,
+            `token` CHAR(64) NULL,
+            `error` VARCHAR(255) NULL,
+            `created` BIGINT NOT NULL,
+            PRIMARY KEY (`state`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
+    ]
+    for attempt in range(30):
+        try:
+            with db() as conn, conn.cursor() as cur:
+                for stmt in ddl:
+                    cur.execute(stmt)
+            log.info("tabelas account_gtokens/gauth_sessions ok")
+            return
+        except pymysql.err.OperationalError as exc:
+            log.warning("banco ainda nao respondeu (%s), tentativa %d/30", exc, attempt + 1)
+            time.sleep(2)
+    raise RuntimeError("banco indisponivel apos 60s")
+
+
+def cleanup(cur):
+    now = int(time.time())
+    cur.execute("DELETE FROM gauth_sessions WHERE created < %s", (now - SESSION_TTL_SECONDS,))
+    cur.execute("DELETE FROM account_gtokens WHERE expires < %s", (now,))
+
+
+def page(title, message, hint=""):
+    return RESULT_PAGE.format(title=title, message=message, hint=hint)
+
+
+def fail_session(cur, state, error):
+    cur.execute(
+        "UPDATE gauth_sessions SET status='error', error=%s WHERE state=%s",
+        (error[:255], state),
+    )
+
+
+def sanitize_account_name(email):
+    base = re.sub(r"[^a-z0-9]", "", email.split("@", 1)[0].lower())[:24] or "player"
+    return base
+
+
+def find_or_create_account(cur, email):
+    """Devolve (account_id, criada_agora) ou (None, False) se nao pode criar."""
+    cur.execute("SELECT id FROM accounts WHERE email = %s ORDER BY id LIMIT 1", (email,))
+    row = cur.fetchone()
+    if row:
+        return row[0], False
+    if not AUTO_CREATE:
+        return None, False
+    # Conta nova: senha aleatoria (o jogador entra via Google; pode definir uma
+    # senha depois pelo "esqueci a senha" do site, que valida pelo e-mail).
+    password_sha1 = hashlib.sha1(secrets.token_bytes(32)).hexdigest()
+    name = sanitize_account_name(email)
+    for attempt in range(20):
+        candidate = name if attempt == 0 else f"{name}{secrets.randbelow(10000)}"
+        cur.execute("SELECT 1 FROM accounts WHERE name = %s", (candidate,))
+        if cur.fetchone():
+            continue
+        cur.execute(
+            "INSERT INTO accounts (name, password, email, creation) VALUES (%s, %s, %s, %s)",
+            (candidate, password_sha1, email, int(time.time())),
+        )
+        log.info("conta criada via google: id=%s name=%s email=%s", cur.lastrowid, candidate, email)
+        return cur.lastrowid, True
+    return None, False
+
+
+def issue_token(cur, account_id):
+    token = secrets.token_hex(32)
+    now = int(time.time())
+    cur.execute(
+        "INSERT INTO account_gtokens (account_id, token, provider, created, expires) VALUES (%s, %s, 'google', %s, %s)",
+        (account_id, hashlib.sha256(token.encode()).hexdigest(), now, now + TOKEN_TTL_DAYS * 86400),
+    )
+    return token
+
+
+def complete_session(cur, state, email):
+    """Acha/cria a conta do e-mail, emite token e marca a sessao como ok."""
+    account_id, _created = find_or_create_account(cur, email)
+    if account_id is None:
+        fail_session(cur, state, "No account is registered for %s." % email)
+        return False
+    token = issue_token(cur, account_id)
+    cur.execute(
+        "UPDATE gauth_sessions SET status='ok', email=%s, token=%s WHERE state=%s",
+        (email, token, state),
+    )
+    return True
+
+
+@app.before_request
+def _log_request():
+    # o waitress nao tem access log; sem isto o diagnostico fica cego
+    log.info("%s %s", request.method, request.full_path)
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
+@app.get("/webservices/gauth/login")
+def gauth_login():
+    state = request.args.get("state", "")
+    if not STATE_RE.match(state):
+        return page("Algo deu errado", "Pedido de login invalido.", "Tente de novo pelo client."), 400
+    with db() as conn, conn.cursor() as cur:
+        cleanup(cur)
+        cur.execute(
+            "REPLACE INTO gauth_sessions (state, status, created) VALUES (%s, 'pending', %s)",
+            (state, int(time.time())),
+        )
+        # O botao Discord do client usa os MESMOS endpoints com state
+        # "discord_..." — enquanto so o Google existe, devolve um erro honesto
+        # (o polling do client mostra a mensagem) em vez de abrir o consent
+        # do provedor errado.
+        if not state.startswith("google_"):
+            fail_session(cur, state, "This sign-in method is not available yet.")
+            return page(
+                "Ainda nao disponivel",
+                "Esse metodo de login ainda nao esta disponivel no Elysera.",
+                "Use o login com Google ou e-mail e senha.",
+            ), 501
+        if DEV_FAKE_EMAIL:
+            log.warning("MODO DEV: autenticando %s sem Google (state=%s)", DEV_FAKE_EMAIL, state)
+            ok = complete_session(cur, state, DEV_FAKE_EMAIL)
+            return page(
+                "Autenticado (DEV)" if ok else "Falhou (DEV)",
+                f"{DEV_FAKE_EMAIL} — modo de desenvolvimento, sem Google.",
+                "Volte ao jogo.",
+            )
+    if not GOOGLE_CLIENT_ID:
+        return page(
+            "Login Google indisponivel",
+            "O servidor ainda nao esta configurado para login com Google.",
+            "Use e-mail e senha na tela de login.",
+        ), 503
+    params = {
+        "client_id": GOOGLE_CLIENT_ID,
+        "redirect_uri": f"{PUBLIC_URL}/webservices/gauth/callback",
+        "response_type": "code",
+        "scope": "openid email",
+        "state": state,
+        "prompt": request.args.get("prompt", "select_account"),
+    }
+    return redirect(GOOGLE_AUTH_URL + "?" + requests.compat.urlencode(params))
+
+
+@app.get("/webservices/gauth/callback")
+def gauth_callback():
+    state = request.args.get("state", "")
+    code = request.args.get("code", "")
+    oauth_error = request.args.get("error", "")
+    if not STATE_RE.match(state):
+        return page("Algo deu errado", "Resposta de login invalida."), 400
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT status, created FROM gauth_sessions WHERE state = %s", (state,)
+        )
+        row = cur.fetchone()
+        if not row or row[0] != "pending" or row[1] < time.time() - SESSION_TTL_SECONDS:
+            return page("Sessao expirada", "Este pedido de login nao vale mais.", "Tente de novo pelo client."), 410
+        if oauth_error:
+            fail_session(cur, state, "Google sign-in was cancelled.")
+            return page("Login cancelado", "Voce cancelou o login com Google.", "Pode fechar esta janela.")
+        try:
+            resp = requests.post(
+                GOOGLE_TOKEN_URL,
+                data={
+                    "code": code,
+                    "client_id": GOOGLE_CLIENT_ID,
+                    "client_secret": GOOGLE_CLIENT_SECRET,
+                    "redirect_uri": f"{PUBLIC_URL}/webservices/gauth/callback",
+                    "grant_type": "authorization_code",
+                },
+                timeout=15,
+            )
+            data = resp.json()
+            id_token = data["id_token"]
+            # payload do JWT: veio direto do endpoint do Google via TLS, entao
+            # basta decodificar (sem validar assinatura) e conferir aud/iss.
+            payload_b64 = id_token.split(".")[1]
+            payload = json.loads(base64.urlsafe_b64decode(payload_b64 + "=" * (-len(payload_b64) % 4)))
+            assert payload["aud"] == GOOGLE_CLIENT_ID, "aud mismatch"
+            assert payload["iss"] in ("https://accounts.google.com", "accounts.google.com"), "iss mismatch"
+            email = payload["email"].lower()
+            if not payload.get("email_verified", False):
+                fail_session(cur, state, "Google account e-mail is not verified.")
+                return page("E-mail nao verificado", "Sua conta Google nao tem e-mail verificado."), 403
+        except Exception as exc:  # noqa: BLE001 — qualquer falha vira erro de login
+            log.error("callback state=%s: %s", state, exc)
+            fail_session(cur, state, "Google authentication failed.")
+            return page("Algo deu errado", "Nao foi possivel completar o login com Google.", "Tente de novo pelo client."), 502
+        if complete_session(cur, state, email):
+            return page("Tudo certo!", f"Autenticado como {email}.", "Volte ao jogo — o login continua sozinho.")
+        return page("Conta nao encontrada", f"Nenhuma conta usa o e-mail {email}.", "Crie uma conta no site primeiro."), 404
+
+
+@app.get("/webservices/gauth/check")
+def gauth_check():
+    state = request.args.get("session", "")
+    if not STATE_RE.match(state):
+        return jsonify({"success": False, "error": "Invalid session."})
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT status, email, token, error, created FROM gauth_sessions WHERE state = %s",
+            (state,),
+        )
+        row = cur.fetchone()
+        if not row or row[4] < time.time() - SESSION_TTL_SECONDS:
+            return jsonify({"success": False, "error": "Unknown or expired session."})
+        status, email, token, error, _created = row
+        if status == "pending":
+            return jsonify({"pending": True})
+        cur.execute("DELETE FROM gauth_sessions WHERE state = %s", (state,))
+        if status == "ok":
+            return jsonify({
+                "success": True,
+                "account": {"email": email, "ptoken": token, "gtoken": token},
+            })
+        return jsonify({"success": False, "error": error or "Google authentication failed."})
+
+
+ensure_tables()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("GAUTH_PORT", "8093")))
