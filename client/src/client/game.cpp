@@ -159,6 +159,13 @@ void Game::processPendingGame()
 
 void Game::processEnterGame()
 {
+    // O servidor confirmou a entrada no mundo — se estavamos na tela de morte
+    // (respawn em sessao via 0x0F, parsePacketDead do Canary), voltamos a estar
+    // vivos. Sem isso o m_dead so' era limpo no disconnect e canPerformGameAction
+    // bloqueava walk/talk/openStore depois do respawn (o client do RubinOT
+    // expunha g_game.setDead para isso).
+    m_dead = false;
+
     g_dispatcher.addEvent([localPlayer = m_localPlayer] {
         localPlayer->setPendingGame(false);
     });

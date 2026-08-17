@@ -44,12 +44,17 @@ function onEnterGame()
 
 	RequestOpenStore = false
 
-	g_game.doThing(false)
-	g_game.openStore()
-	g_game.doThing(true)
-	g_game.doThing(false)
-	modules.game_store.Store:openHome()
-	g_game.doThing(true)
+	-- Abre o store fora do sinal (um erro aqui calaria os handlers de
+	-- onEnterGame dos modulos seguintes) e so depois do jogo montado.
+	-- Mesma receita do botao de store da sidebar.
+	scheduleEvent(function()
+		if not g_game.isOnline() then
+			return
+		end
+
+		g_game.openStore()
+		modules.game_store.Store:openHome()
+	end, 250)
 end
 
 function reset()
@@ -134,14 +139,35 @@ function openWindow(arg_7_0, arg_7_1)
 	local var_7_4 = deathWindow:getChildById("buttonCancel")
 	local var_7_5 = deathWindow:getChildById("buttonStore")
 
+	-- O client do RubinOT retomava com g_game.processPendingGame()/setDead()
+	-- (C++ do engine deles). Aqui essas funcoes caem no auto-stub do
+	-- rubinot_compat (no-op silencioso) e o jogador ficava morto no chao para
+	-- sempre. O Canary ja' suporta a retomada em sessao: com o player morto, um
+	-- 0x0F (enter game) do client chama player->spawn() e reenvia o pacote de
+	-- login inteiro — inclusive 0x0A+0x0F, entao o onEnterGame dispara no client
+	-- (parsePacketDead / sendAddCreature do server). Mandamos o byte cru;
+	-- Protocol:send cuida de sequencia/checksum/XTEA (mesma infra do
+	-- protocollogin em Lua).
+	local function var_7_9()
+		local var_8_0 = g_game.getProtocolGame()
+
+		if not var_8_0 then
+			return
+		end
+
+		local var_8_1 = OutputMessage.create()
+
+		var_8_1:addU8(15) -- ClientEnterGame (0x0F)
+		var_8_0:send(var_8_1)
+	end
+
 	local function var_7_6()
 		g_client.setInputLockWidget(nil)
 
 		if g_game.isOnline() then
-			g_game.processPendingGame()
-			g_game.setDead(false)
-
 			RequestOpenStore = true
+
+			var_7_9()
 		end
 
 		deathWindow:destroy()
@@ -153,8 +179,7 @@ function openWindow(arg_7_0, arg_7_1)
 		g_client.setInputLockWidget(nil)
 
 		if g_game.isOnline() then
-			g_game.processPendingGame()
-			g_game.setDead(false)
+			var_7_9()
 		end
 
 		var_7_3:getParent():destroy()
