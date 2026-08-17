@@ -25,7 +25,20 @@ function ImbuementItem.setup(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, arg_1_
 	end
 
 	var_0_0.availableImbuements = arg_1_4 or {}
-	var_0_0.needItems = arg_1_5 or {}
+
+	-- o engine entrega os "needed items" como LISTA de Items (com o count =
+	-- quanto o jogador tem); o mod indexa por id. Sem a conversao o
+	-- selectImbuementWidget estourava em needItems[id] .. "/" e o loop do
+	-- catalogo morria no primeiro widget
+	local var_1_1 = {}
+
+	for iter_1_2, iter_1_3 in ipairs(arg_1_5 or {}) do
+		if type(iter_1_3) == "userdata" then
+			var_1_1[iter_1_3:getId()] = iter_1_3:getCount()
+		end
+	end
+
+	var_0_0.needItems = var_1_1
 
 	for iter_1_1 = 0, 2 do
 		Imbuement.clearImbue:recursiveGetChildById("slot" .. iter_1_1):setBorderWidth(0)

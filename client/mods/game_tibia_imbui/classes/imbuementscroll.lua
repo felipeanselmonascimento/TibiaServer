@@ -12,7 +12,18 @@ local var_0_0 = ImbuementScroll
 
 function ImbuementScroll.setup(arg_1_0, arg_1_1)
 	var_0_0.availableImbuements = arg_1_0 or {}
-	var_0_0.needItems = arg_1_1 or {}
+
+	-- lista de Items -> mapa id->quantidade (mesma conversao do
+	-- imbuementitem.lua; sem ela o catalogo parava no primeiro widget)
+	local var_1_2 = {}
+
+	for iter_1_0, iter_1_1 in ipairs(arg_1_1 or {}) do
+		if type(iter_1_1) == "userdata" then
+			var_1_2[iter_1_1:getId()] = iter_1_1:getCount()
+		end
+	end
+
+	var_0_0.needItems = var_1_2
 	var_0_0.window = Imbuement.scrollImbue
 
 	local var_1_0 = var_0_0.window:recursiveGetChildById("itemScroll")

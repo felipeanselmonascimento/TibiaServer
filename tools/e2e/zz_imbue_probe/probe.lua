@@ -172,6 +172,12 @@ local function phaseScrollCreate()
                 string.format("intricate=%d powerful=%d", byType[1] or 0, byType[2] or 0))
             shoot("scroll_catalog")
 
+            -- RENDER: a aba default (powerful) tem que criar TODOS os widgets
+            local list = IS().window and IS().window:recursiveGetChildById("imbuementsList")
+            local children = list and list:getChildren() or {}
+            rec("scroll", "widgets-renderizados", #children == (byType[2] or 0),
+                string.format("widgets=%d esperado=%d", #children, byType[2] or 0))
+
             local powerful = findImbuement(IS().availableImbuements, 2, "Vampirism")
             if not powerful then
                 return fail("scroll-vampirism", "powerful vampirism nao esta' no catalogo")
@@ -289,6 +295,26 @@ local function phaseSelectItem(tries)
         if (byType[0] or 0) == 0 then
             return fail("item-catalogo", "catalogo basic vazio (campo type?)")
         end
+
+        -- RENDER: todos os widgets da aba basic tem que existir (o loop de
+        -- criacao morria no 1o widget quando needItems vinha como lista) e o
+        -- clique num widget tem que montar os materiais com contagem X/Y
+        local list = IM().selectImbue:recursiveGetChildById("imbuementsList")
+        local children = list and list:getChildren() or {}
+        rec("item", "widgets-renderizados", #children == (byType[0] or 0),
+            string.format("widgets=%d esperado=%d", #children, byType[0] or 0))
+
+        if children[1] then
+            local okClick, errClick = pcall(function()
+                children[1].onClick()
+            end)
+            local reqItem = IM().selectImbue:recursiveGetChildById("requiredItems")
+            local countTxt = reqItem and reqItem:getChildById("item1") and reqItem:getChildById("item1").count:getText() or "?"
+            rec("item", "clique-no-widget", okClick and countTxt:find("^%d+/%d+$") ~= nil,
+                string.format("err=%s materiais=%s", tostring(errClick), countTxt))
+            shoot("item_widget_click")
+        end
+
         phaseApply()
     end, 2500)
 end
