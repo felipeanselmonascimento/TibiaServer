@@ -285,11 +285,14 @@ UIWidget
       visible: false
     UIEffect
       id: previewEffect
-      size: 64 64
+      // mesmo centro do previewCreature (creature-center poe o boneco no meio
+      // do box), senao a fumaca sai deslocada do personagem; o UIEffect estica
+      // o efeito para o rect do widget, entao o size da' o tamanho da fumaca
+      size: 96 96
       anchors.horizontalCenter: previewAltar.horizontalCenter
       anchors.verticalCenter: previewAltar.verticalCenter
-      margin-top: -20
-      margin-left: -27
+      margin-top: -60
+      margin-left: -70
       phantom: true
       visible: false
 
