@@ -1627,8 +1627,9 @@ if UIWidget and not UIWidget.setIgnoreEqualFocus then
     end
 end
 
--- isOfflimit/isTextWraped (grafia deles): heuristicas de texto que nao cabe no
--- widget. Sem o dado do engine, medimos pelo tamanho do texto renderizado.
+-- isOfflimit/isTextWraped/getWrappedLinesCount (grafia deles): heuristicas de
+-- texto que nao cabe no widget. Sem o dado do engine, medimos pelo tamanho do
+-- texto renderizado.
 if UIWidget and not UIWidget.isOfflimit then
     function UIWidget:isOfflimit()
         local ok, result = pcall(function()
@@ -1637,13 +1638,69 @@ if UIWidget and not UIWidget.isOfflimit then
 
         return ok and result or false
     end
+end
 
-    function UIWidget:isTextWraped()
-        local ok, result = pcall(function()
-            return self:getTextSize().height > self:getHeight()
+-- A altura de UMA linha sai de um label-sonda por fonte (1 e 2 linhas, para
+-- capturar o espacamento entre linhas). Comparar getTextSize().height com a
+-- propria altura — o shim antigo — nunca acusa wrap em label text-auto-resize
+-- (a altura ja cresceu junto com o texto): era isso que deixava a 2a linha da
+-- inspection da Cyclopedia por baixo da linha seguinte.
+if UIWidget and not UIWidget.getWrappedLinesCount then
+    local fontMetricsCache = {}
+
+    local function getFontMetrics(fontName)
+        if not fontName or fontName == '' then
+            return nil
+        end
+
+        local cached = fontMetricsCache[fontName]
+        if cached ~= nil then
+            return cached or nil
+        end
+
+        local ok, metrics = pcall(function()
+            local probe = g_ui.createWidget('Label', g_ui.getRootWidget())
+            probe:setVisible(false)
+            probe:setFont(fontName)
+            probe:setText('Ag')
+
+            local oneLine = probe:getTextSize().height
+
+            probe:setText('Ag\nAg')
+
+            local twoLines = probe:getTextSize().height
+
+            probe:destroy()
+
+            return { first = oneLine, step = twoLines - oneLine }
         end)
 
-        return ok and result or false
+        if not ok or not metrics or metrics.first <= 0 or metrics.step <= 0 then
+            fontMetricsCache[fontName] = false
+            return nil
+        end
+
+        fontMetricsCache[fontName] = metrics
+        return metrics
+    end
+
+    function UIWidget:getWrappedLinesCount()
+        local ok, count = pcall(function()
+            local textHeight = self:getTextSize().height
+            local metrics = getFontMetrics(self:getFont())
+
+            if not metrics or textHeight <= 0 then
+                return 1
+            end
+
+            return math.max(1, math.floor((textHeight - metrics.first) / metrics.step + 0.5) + 1)
+        end)
+
+        return ok and count or 1
+    end
+
+    function UIWidget:isTextWraped()
+        return self:getWrappedLinesCount() > 1
     end
 end
 

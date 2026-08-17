@@ -5580,7 +5580,18 @@ void ProtocolGame::parseCyclopediaCharacterInfo(const InputMessagePtr& msg)
             const auto& playerName = msg->getString();
             const auto& vocationName = msg->getString();
             const uint16_t level = msg->getU16();
-            const auto& outfit = getOutfit(msg, false);
+            auto outfit = getOutfit(msg, false);
+
+            // o servidor (isOTCR) anexa o bloco custom em TODO AddOutfit, inclusive os
+            // addMount=false — sem ler estes bytes o resto do 0xDA dessincroniza e a
+            // aba Character fica vazia (mesma compensacao do readCyclopediaCharacterInspectionData)
+            if (g_game.getFeature(Otc::GameWingsAurasEffectsShader)) {
+                outfit.setWing(msg->getU16());
+                outfit.setAura(msg->getU16());
+                outfit.setEffect(msg->getU16());
+                outfit.setShader(msg->getString());
+            }
+
             msg->getU8(); // ???
             if (g_game.getFeature(Otc::GameTournamentPackets)) {
                 msg->getU8(); // ???

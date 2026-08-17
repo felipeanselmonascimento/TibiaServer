@@ -176,10 +176,18 @@ function Character.initMainWindow()
 		"Character Titles"
 	}
 
+	-- initMainWindow roda de novo a cada volta da inspecao (botao da bagzinha):
+	-- sem limpar, cada volta empilhava outro conjunto de 6 botoes por cima do
+	-- anterior — menu duplicado/sobreposto, e onChangeCharacterPanel achava os
+	-- botoes VELHOS pelo id
+	local var_2_7 = g_ui.getRootWidget():recursiveGetChildById("buttonsWindow")
+
+	var_2_7.buttonPanel:destroyChildren()
+
 	for iter_2_4, iter_2_5 in pairs(var_2_4) do
 		buttonspack[iter_2_4] = "off"
 
-		local var_2_5 = g_ui.getRootWidget():recursiveGetChildById("buttonsWindow")
+		local var_2_5 = var_2_7
 		local var_2_6 = g_ui.createWidget("OptionsPanel", var_2_5.buttonPanel)
 
 		var_2_6.buttons:setIcon("/game_cyclopedia/images/ui/icon/icon-character-" .. iter_2_4)
@@ -1491,7 +1499,9 @@ function Character.showRecentDeaths(arg_30_0, arg_30_1, arg_30_2)
 	for iter_30_0, iter_30_1 in pairs(arg_30_2) do
 		table.insert(var_30_0, {
 			timestamp = iter_30_0,
-			name = iter_30_1
+			-- o server (imagem atual) manda "<b>(soloed)</b>" na causa da morte;
+			-- nosso client nao renderiza rich text, entao removemos as tags
+			name = tostring(iter_30_1):gsub("<[^>]->", "")
 		})
 	end
 
