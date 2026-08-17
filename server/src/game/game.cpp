@@ -11208,7 +11208,9 @@ void Game::playerForgeFuseItems(uint32_t playerId, ForgeAction_t actionType, uin
 	auto finalRate = baseSuccess + coreSuccess;
 	auto roll = static_cast<uint8_t>(uniform_random(1, 100)) <= finalRate;
 
-	bool success = roll ? true : false;
+	// convergence nao rola dado (sempre sucede) — sem isso o history registrava
+	// "Unsuccessful (convergence)" numa fusao que upou o item normalmente
+	bool success = convergence || roll;
 
 	auto chance = uniform_random(0, 10000);
 	uint8_t bonus = convergence ? 0 : forgeBonus(chance);

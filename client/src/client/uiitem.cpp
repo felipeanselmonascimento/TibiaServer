@@ -23,6 +23,7 @@
 #include "uiitem.h"
 
 #include "framework/graphics/drawpoolmanager.h"
+#include "framework/graphics/texturemanager.h"
 #include "framework/otml/otmlnode.h"
 #include "game.h"
 #include "gameconfig.h"
@@ -109,6 +110,28 @@ void UIItem::drawSelf(const DrawPoolType drawPane)
 
         if (countFont && m_showCharges && m_item->getCharges() > 0) {
             countFont->drawText(std::to_string(m_item->getCharges()), Rect(m_rect.x() + 2, m_rect.y() + 2, m_rect.width(), m_rect.height()), Color::white, Fw::AlignTopLeft);
+        }
+
+        // badge de tier (o numerinho dourado do 13+, estilo RubinOT): canto
+        // inferior esquerdo do slot. So desenha quando o Item TEM tier — os
+        // widgets da forja que mostram tier ALVO usam flags proprias sobre
+        // itens sem tier, entao nao ha duplicidade.
+        if (m_item->getTier() > 0) {
+            static TexturePtr tierStrip, tierStripBig;
+            if (!tierStrip) {
+                tierStrip = g_textures.getTexture("/images/game/items/tiers-strip");
+                tierStripBig = g_textures.getTexture("/images/game/items/tiers-strip-big");
+            }
+            const bool big = m_rect.width() >= 48;
+            const auto& strip = big ? tierStripBig : tierStrip;
+            if (strip) {
+                const int w = big ? 18 : 9;
+                const int h = big ? 16 : 8;
+                const int tier = std::min<int>(m_item->getTier(), 10);
+                const Rect clip((tier - 1) * w, 0, w, h);
+                const Rect dest(m_rect.left() + 1, m_rect.bottom() - h, w, h);
+                g_drawPool.addTexturedRect(dest, strip, clip);
+            }
         }
 
 #ifdef FRAMEWORK_EDITOR

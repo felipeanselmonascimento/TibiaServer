@@ -1,0 +1,8 @@
+Module
+  name: zz_forge_probe
+  description: E2E probe da Exaltation Forge (ponte forgeData/onOpenForge/forgeResultData do rubinot_compat). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

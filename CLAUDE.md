@@ -194,6 +194,11 @@ correção de C++ do server existe só aqui, e a lista já não é curta:
   enviado mas o lance seguia sendo processado mesmo assim (`game.cpp` ~12825). Achado no
   port da aba Houses da Cyclopedia; sem o rebuild o leilão funciona, mas aceita lance de
   quem não podia
+- **forge: history com data de 1978 e convergence "Unsuccessful" (2026-08-17):** o
+  `sendForgeHistory` mandava `getTimeMsNow()` (ms) truncado em u32 sem dividir por 1000
+  (`protocolgame.cpp` ~7450) — a ponte do client tem heurística que corrige mesmo contra
+  imagem stock; e `playerForgeFuseItems` registrava o roll normal como resultado de
+  convergence fusion, que nunca rola dado (`game.cpp`: `success = convergence || roll`)
 - **sorteio das raids legadas invertido (2026-08-17):** o `Raids::checkRaids`
   (`src/lua/creature/raids.cpp` ~128) calculava `interval/CHECK` (fração invertida do
   TFS) e estourava o `uint32` — o dado sempre passava e quem mandava era só a margin:

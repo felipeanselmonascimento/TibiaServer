@@ -348,6 +348,12 @@ int push_luavalue(const Imbuement& i)
     g_lua.setField("description");
     g_lua.pushString(i.group);
     g_lua.setField("group");
+    // o mod do RubinOT (game_tibia_imbui) filtra o catalogo por .type
+    // (0=basic/1=intricate/2=powerful); sem o campo a lista ficava VAZIA
+    g_lua.pushInteger(i.tier);
+    g_lua.setField("tier");
+    g_lua.pushInteger(i.tier);
+    g_lua.setField("type");
     g_lua.pushInteger(i.imageId);
     g_lua.setField("imageId");
     g_lua.pushInteger(i.duration);

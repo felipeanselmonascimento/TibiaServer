@@ -1287,7 +1287,7 @@ void LuaInterface::pushNil()
     lua_pushnil(L);
 }
 
-void LuaInterface::pushInteger(const long v)
+void LuaInterface::pushInteger(const int64_t v)
 {
     checkStack();
     lua_pushinteger(L, v);

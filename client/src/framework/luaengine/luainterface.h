@@ -337,7 +337,9 @@ public:
     LuaObjectPtr popObject();
 
     void pushNil();
-    void pushInteger(long v);
+    // int64: "long" e' 32 bits no MSVC e truncava tudo acima de 4.29kkk --
+    // os precos de tier da forge (15kkk+) chegavam errados no Lua
+    void pushInteger(int64_t v);
     void pushNumber(double v);
     void pushBoolean(bool v);
     void pushString(std::string_view v);

@@ -595,6 +595,178 @@ if g_game and not g_game.doThing then
                    categoryMap, lastHighscoreRequest.category, page, totalPages, entries, entriesTs)
     end
 
+    -- ===== Exaltation Forge (mods/game_forge) =====
+    --
+    -- O engine parseia 0x86/0x87/0x8A/historia e dispara forgeData/onOpenForge/
+    -- forgeResultData/onBrowseForgeHistory com TABELAS; o mod deles escuta
+    -- onForgeInit/onForgeData/onForgeFusion/onForgeTransfer/onForgeHistory com
+    -- args POSICIONAIS. Sem a ponte a janela abria so' pelo side button, vazia,
+    -- e todo clique caia no auto-stub em silencio. Precisa ficar ANTES da
+    -- metatable, como o onSupplyStashEnter acima.
+
+    -- pedidos (mod -> engine): forgeRequest e' o bind C++ do 0xBF.
+    -- 2 = dust->slivers, 3 = slivers->core, 4 = aumentar o limite de dust
+    function g_game.sendForgeConverter(action)
+        g_game.forgeRequest(action, false, 0, 0, 0, false, false)
+    end
+
+    function g_game.sendForgeFusion(convergence, itemId, tier, secondItemId, improveChance, tierLoss)
+        g_game.forgeRequest(0, convergence and true or false, itemId, tier, secondItemId,
+                            improveChance and true or false, tierLoss and true or false)
+    end
+
+    function g_game.sendForgeTransfer(convergence, itemId, tier, secondItemId)
+        g_game.forgeRequest(1, convergence and true or false, itemId, tier, secondItemId, false, false)
+    end
+
+    function g_game.requestForgeHistory()
+        g_game.sendForgeBrowseHistoryRequest(0)
+    end
+
+    -- 0x86 (config): classPrice[classe][2][tier] = preco de fusao em gold -- o
+    -- server ja desloca o byte do tier em -1, que e' exatamente o indice que o
+    -- mod usa (tier ATUAL do item). transferMap[tier] = exalted cores por tier.
+    function g_game.forgeData(cfg)
+        local classPrice = {}
+
+        for _, class in ipairs(cfg.classPrices or {}) do
+            local priceMap = {}
+
+            for _, tierEntry in ipairs(class.tiers or {}) do
+                priceMap[tierEntry.tier] = tierEntry.price
+            end
+
+            classPrice[class.classId] = { class.classId, priceMap }
+        end
+
+        local transferMap = {}
+
+        for _, grade in ipairs(cfg.fusionGrades or {}) do
+            transferMap[grade.tier] = grade.exaltedCores
+        end
+
+        local fusionPrices = {}
+
+        for _, entry in ipairs(cfg.convergenceFusionPrices or {}) do
+            fusionPrices[entry.tier] = entry.price
+        end
+
+        local transferPrices = {}
+
+        for _, entry in ipairs(cfg.convergenceTransferPrices or {}) do
+            transferPrices[entry.tier] = entry.price
+        end
+
+        signalcall(g_game.onForgeInit, classPrice, transferMap, fusionPrices, transferPrices,
+                   cfg.dustPercent, cfg.dustToSliver, cfg.sliverToCore, cfg.dustPercentUpgrade,
+                   cfg.maxDustLevel, cfg.maxDustCap, cfg.normalDustFusion,
+                   cfg.convergenceDustFusion or 0, cfg.normalDustTransfer,
+                   cfg.convergenceDustTransfer or 0, cfg.fusionChanceBase,
+                   cfg.fusionChanceImproved, cfg.fusionReduceTierLoss)
+    end
+
+    -- 0x87 (abrir a forja): o mod quer listas planas {id, tier, count} e, nos
+    -- transfers, o 4o campo como mapa id->count dos receptores daquele doador
+    function g_game.onOpenForge(data)
+        local fusion = {}
+
+        for _, item in ipairs(data.fusionItems or {}) do
+            fusion[#fusion + 1] = { item.id, item.tier, item.count }
+        end
+
+        local convergenceFusion = {}
+
+        for _, slotItems in ipairs(data.convergenceFusion or {}) do
+            for _, item in ipairs(slotItems) do
+                convergenceFusion[#convergenceFusion + 1] = { item.id, item.tier, item.count }
+            end
+        end
+
+        local function flattenTransfers(transfers)
+            local list = {}
+
+            for _, transfer in ipairs(transfers or {}) do
+                local receivers = {}
+
+                for _, receiver in ipairs(transfer.receivers or {}) do
+                    receivers[receiver.id] = (receivers[receiver.id] or 0) + receiver.count
+                end
+
+                for _, donor in ipairs(transfer.donors or {}) do
+                    list[#list + 1] = { donor.id, donor.tier, donor.count, receivers }
+                end
+            end
+
+            return list
+        end
+
+        signalcall(g_game.onForgeData, fusion, convergenceFusion,
+                   flattenTransfers(data.transfers), flattenTransfers(data.convergenceTransfers),
+                   data.dustLevel)
+    end
+
+    -- 0x8A (resultado): fusion e transfer têm janelas separadas no mod. Para
+    -- bonus 4..8 o parse C++ ja poe o item bonus em leftItemId/leftTier.
+    function g_game.forgeResultData(result)
+        if result.actionType == 1 then
+            signalcall(g_game.onForgeTransfer, result.convergence, result.success,
+                       result.leftItemId, result.leftTier, result.rightItemId, result.rightTier)
+        else
+            signalcall(g_game.onForgeFusion, result.convergence, result.success,
+                       result.leftItemId, result.leftTier, result.rightItemId, result.rightTier,
+                       result.bonus, result.leftItemId, result.leftTier, result.coreCount)
+        end
+    end
+
+    -- historia: o mod so' quer a lista, como tuplas {timestamp, acao, texto}.
+    -- O Canary stock manda o createdAt como getTimeMsNow() truncado em u32
+    -- (data vira 1978); o fork ja manda segundos, mas a imagem do docker/VPS
+    -- ainda e' stock — escolhe a leitura (segundos vs ms enrolado) que cai
+    -- mais perto de agora. E a descricao vem com markup do client oficial
+    -- (<ul><li><br>), que o mod nao renderiza — vira texto plano.
+    local function forgeHistoryTimestamp(raw)
+        local now = os.time()
+        local wrap = 4294967296
+        local k = math.floor((now * 1000 - raw) / wrap + 0.5)
+        local fromMs = math.floor((k * wrap + raw) / 1000)
+
+        if math.abs(raw - now) <= math.abs(fromMs - now) then
+            return raw
+        end
+
+        return fromMs
+    end
+
+    function g_game.onBrowseForgeHistory(page, lastPage, historyCount, historyList)
+        local entries = {}
+
+        for index, entry in ipairs(historyList or {}) do
+            local text = (entry.description or ""):gsub("<[^>]*>", " "):gsub("%s+", " ")
+
+            text = text:match("^%s*(.-)%s*$") or text
+            entries[index] = { forgeHistoryTimestamp(entry.createdAt), entry.actionType, text, entry.bonus }
+        end
+
+        signalcall(g_game.onForgeHistory, entries)
+    end
+
+    -- ===== Imbuement (mods/game_tibia_imbui + game_trackers) =====
+    --
+    -- O tracker de imbuement deles pede por requestImbuementTracker; o nosso
+    -- bind e' imbuementDurations (mesmo pacote, 0xCD). Sem o shim o pedido
+    -- caia no auto-stub e o painel do item imbuido nunca atualizava.
+    function g_game.requestImbuementTracker(isOpen)
+        g_game.imbuementDurations(isOpen and true or false)
+    end
+
+    function g_game.onCloseForgeCloseWindows()
+        local forge = modules.game_forge
+
+        if forge and forge.offlineForge then
+            forge.offlineForge()
+        end
+    end
+
     -- todo o resto: no-op logado uma vez
     local warned = {}
     local mt = getmetatable(g_game)

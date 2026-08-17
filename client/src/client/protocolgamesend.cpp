@@ -1529,6 +1529,9 @@ void ProtocolGame::sendForgeRequest(Otc::ForgeAction_t actionType, bool converge
 void ProtocolGame::sendForgeBrowseHistoryRequest(uint16_t page) {
     const auto& msg = std::make_shared<OutputMessage>();
     msg->addU8(Proto::ClientForgeBrowseHistory);
+    // perfil "current payload" (15.25): o servidor le um u16 (descartado) antes
+    // do byte da pagina — mandando so o byte, a pagina chegava sempre 0
+    msg->addU16(0);
     msg->addU8(page);
     send(msg);
 }

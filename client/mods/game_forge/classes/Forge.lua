@@ -984,8 +984,10 @@ function ForgeSystem.openBonusFinish(arg_39_0, arg_39_1, arg_39_2, arg_39_3, arg
 	var_39_0.bonusItem:setItemShader("")
 
 	if arg_39_2 == 1 then
+		-- dustFusion e' o custo em dust da fusao (dustPrice e' o LIMITE de dust
+		-- do jogador -- o texto saia com o numero errado)
 		var_39_0.bonusItem:setItemId(37160)
-		var_39_0.resultLabel:setText("Near! The used " .. (not arg_39_0 and ForgeSystem.dustPrice or ForgeSystem.convergenceDustFusion) .. " where not consumed.")
+		var_39_0.resultLabel:setText("Near! The used " .. (not arg_39_0 and ForgeSystem.dustFusion or ForgeSystem.convergenceDustFusion) .. " dust was not consumed.")
 	elseif arg_39_2 == 2 then
 		var_39_0.bonusItem:setItemId(37110)
 		var_39_0.resultLabel:setText("Fantastic! The used " .. arg_39_5 .. " where not consumed.")
@@ -997,6 +999,35 @@ function ForgeSystem.openBonusFinish(arg_39_0, arg_39_1, arg_39_2, arg_39_3, arg
 		var_39_0.bonusItem.tierflags:setImageClip((arg_39_4 - 1) * 18 .. " 0 18 16")
 		var_39_0.bonusItem.tierflags:setVisible(true)
 		var_39_0.resultLabel:setText("What luck! Your item only lost one tier instead of being\n                                     consumed.")
+	elseif arg_39_2 == 5 then
+		-- Canary rola bonus 5..8 tambem (o RubinOT parava no 4): 5 = segundo
+		-- item sobrevive intacto
+		var_39_0.bonusItem:setItemId(arg_39_3)
+		if arg_39_4 > 0 then
+			var_39_0.bonusItem.tierflags:setImageClip(arg_39_4 * 18 .. " 0 18 16")
+			var_39_0.bonusItem.tierflags:setVisible(true)
+		end
+		var_39_0.resultLabel:setText("What luck! Your second item was not consumed.")
+	elseif arg_39_2 == 6 then
+		-- 6 = segundo item tambem sobe um tier
+		var_39_0.bonusItem:setItemId(arg_39_3)
+		var_39_0.bonusItem.tierflags:setImageClip((arg_39_4 + 1) * 18 .. " 0 18 16")
+		var_39_0.bonusItem.tierflags:setVisible(true)
+		var_39_0.resultLabel:setText("Fantastic! Your second item was upgraded as well.")
+	elseif arg_39_2 == 7 then
+		-- 7 = o item sobe DOIS tiers
+		var_39_0.bonusItem:setItemId(arg_39_3)
+		var_39_0.bonusItem.tierflags:setImageClip((arg_39_4 + 2) * 18 .. " 0 18 16")
+		var_39_0.bonusItem.tierflags:setVisible(true)
+		var_39_0.resultLabel:setText("Awesome! Your item was upgraded by two tiers.")
+	elseif arg_39_2 == 8 then
+		-- 8 = na falha, o segundo item nao perdeu tier
+		var_39_0.bonusItem:setItemId(arg_39_3)
+		if arg_39_4 > 0 then
+			var_39_0.bonusItem.tierflags:setImageClip(arg_39_4 * 18 .. " 0 18 16")
+			var_39_0.bonusItem.tierflags:setVisible(true)
+		end
+		var_39_0.resultLabel:setText("What luck! Your item did not lose its tier.")
 	end
 end
 
