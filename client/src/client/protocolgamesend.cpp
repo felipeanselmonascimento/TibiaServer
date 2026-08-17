@@ -1680,8 +1680,12 @@ void ProtocolGame::sendHighscoreInfo(const uint8_t action, const uint8_t categor
     msg->addString(world);
     msg->addU8(worldType);
     msg->addU8(battlEye);
-    msg->addU16(page);
-    msg->addU8(totalPages);
+    // HIGHSCORE_GETENTRIES (0): o servidor le a pagina; HIGHSCORE_OWN_ENTRY (1)
+    // nao tem pagina no protocolo — mandar os 2 bytes fazia o Canary ler o byte
+    // baixo dela como entriesPerPage (own rank vinha com 5 linhas em vez de 20)
+    if (action == 0)
+        msg->addU16(page);
+    msg->addU8(totalPages); // entradas por pagina
     send(msg);
 }
 

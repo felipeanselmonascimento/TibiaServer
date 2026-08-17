@@ -267,7 +267,8 @@ MainWindow
       !text: tr("Character")
       color: $var-text-cip-color
       margin-top: 1
-      text-offset: -152 0
+      text-align: left
+      text-offset: 5 0
 
     UIWidget
       anchors.left: prev.right
@@ -324,7 +325,9 @@ MainWindow
       anchors.left: prev.right
       anchors.right: parent.right
       !text: tr("Points")
-      text-offset: 120 2
+      margin-top: 1
+      text-align: right
+      text-offset: -3 0
       color: $var-text-cip-color
 
   TextList

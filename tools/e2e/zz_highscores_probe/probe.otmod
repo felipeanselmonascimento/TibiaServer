@@ -1,0 +1,8 @@
+Module
+  name: zz_highscores_probe
+  description: E2E probe da janela de Highscores (ponte g_game.highscore/onHighscores). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

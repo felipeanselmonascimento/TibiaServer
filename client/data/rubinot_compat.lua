@@ -521,6 +521,58 @@ if g_game and not g_game.doThing then
         end
     end
 
+    -- ===== Highscores (mods/game_highscores) =====
+    --
+    -- No engine deles o pedido e' g_game.highscore(action, category, vocation,
+    -- world, page, entriesPerPage[, worldTypes]) e a resposta dispara
+    -- onHighscores ja mastigado: vocations/categories como mapa id->nome,
+    -- entries SEM o loyalty title e selecao corrente junto. O nosso bind e'
+    -- requestHighscore (com worldType/battlEye, que o Canary pula) e o parse
+    -- do 0xB1 dispara onProcessHighscores com o layout cru -- e DESCARTA a
+    -- selecao que o servidor ecoa, entao a ponte lembra o ultimo pedido para
+    -- devolver categoria/vocacao selecionadas. Sem a ponte o botao abria a
+    -- janela e o g_game.highscore caia no auto-stub: vazia, sem erro nenhum.
+    local lastHighscoreRequest = { category = 0, vocation = 0xFFFFFFFF }
+
+    function g_game.highscore(action, category, vocation, world, page, entriesPerPage)
+        lastHighscoreRequest.category = tonumber(category) or 0
+        lastHighscoreRequest.vocation = tonumber(vocation) or 0xFFFFFFFF
+
+        g_game.requestHighscore(tonumber(action) or 0, lastHighscoreRequest.category,
+                                lastHighscoreRequest.vocation, world or '', 0, 0,
+                                tonumber(page) or 1, tonumber(entriesPerPage) or 20)
+    end
+
+    -- Direto no campo (connect ainda nao existe aqui -- e' do corelib): o
+    -- callGlobalField do engine chama o campo, e um connect posterior encadeia
+    -- por cima sem perder este handler. Precisa ficar ANTES da metatable pelo
+    -- mesmo motivo do onSupplyStashEnter acima.
+    function g_game.onProcessHighscores(serverName, world, worldType, battlEye, vocations, categories, page, totalPages, highscores, entriesTs)
+        local vocationMap = { [0xFFFFFFFF] = '(all)' }
+
+        for _, vocation in ipairs(vocations or {}) do
+            vocationMap[vocation[1]] = vocation[2]
+        end
+
+        local categoryMap = {}
+
+        for _, category in ipairs(categories or {}) do
+            categoryMap[category[1]] = category[2]
+        end
+
+        -- tupla crua do parse: rank, name, loyaltyTitle, vocation, world, level,
+        -- isPlayer, points -- o mod indexa sem o loyaltyTitle e testa o proprio
+        -- [6] como booleano (0 e' truthy em Lua, tem que converter)
+        local entries = {}
+
+        for index, entry in ipairs(highscores or {}) do
+            entries[index] = { entry[1], entry[2], entry[4], entry[5], entry[6], entry[7] == 1, entry[8] }
+        end
+
+        signalcall(g_game.onHighscores, { world }, world, vocationMap, lastHighscoreRequest.vocation,
+                   categoryMap, lastHighscoreRequest.category, page, totalPages, entries, entriesTs)
+    end
+
     -- todo o resto: no-op logado uma vez
     local warned = {}
     local mt = getmetatable(g_game)
