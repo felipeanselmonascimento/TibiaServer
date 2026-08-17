@@ -1,4 +1,4 @@
-﻿interfaceSaved = false
+interfaceSaved = false
 gameRootPanel = nil
 cleanBackground = nil
 gameMapPanel = nil
@@ -461,7 +461,7 @@ function tryLogout(arg_23_0)
 			end
 		end
 	else
-		var_23_1 = "Are you sure you want to leave RubinOT?"
+		var_23_1 = "Are you sure you want to leave Elysera?"
 
 		function var_23_2()
 			g_game.safeLogout()

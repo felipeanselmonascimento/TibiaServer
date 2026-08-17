@@ -1,4 +1,4 @@
-﻿markers = {
+markers = {
 	{
 		description = "",
 		icon = "down",
@@ -7227,7 +7227,7 @@
 		}
 	},
 	{
-		description = "Boat to RubinOT",
+		description = "Boat to Elysera",
 		icon = "flag",
 		pos = {
 			x = 32020,
@@ -7353,7 +7353,7 @@
 		}
 	},
 	{
-		description = "Boat to RubinOT",
+		description = "Boat to Elysera",
 		icon = "flag",
 		pos = {
 			x = 32045,
@@ -7767,7 +7767,7 @@
 		}
 	},
 	{
-		description = "Boat to RubinOT",
+		description = "Boat to Elysera",
 		icon = "flag",
 		pos = {
 			x = 32126,
@@ -9189,7 +9189,7 @@
 		}
 	},
 	{
-		description = "Towards Museum of RubinOTn Arts",
+		description = "Towards Museum of Elyseran Arts",
 		icon = "down",
 		pos = {
 			x = 32387,
@@ -19017,7 +19017,7 @@
 		}
 	},
 	{
-		description = "Museum of RubinOTn arts",
+		description = "Museum of Elyseran arts",
 		icon = "flag",
 		pos = {
 			x = 32394,
@@ -29925,7 +29925,7 @@
 		}
 	},
 	{
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		icon = "star",
 		pos = {
 			x = 33457,
@@ -29961,7 +29961,7 @@
 		}
 	},
 	{
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		icon = "star",
 		pos = {
 			x = 33469,
@@ -29970,7 +29970,7 @@
 		}
 	},
 	{
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		icon = "star",
 		pos = {
 			x = 33470,
@@ -29988,7 +29988,7 @@
 		}
 	},
 	{
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		icon = "star",
 		pos = {
 			x = 33474,
@@ -29997,7 +29997,7 @@
 		}
 	},
 	{
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		icon = "star",
 		pos = {
 			x = 33480,
@@ -30033,7 +30033,7 @@
 		}
 	},
 	{
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		icon = "star",
 		pos = {
 			x = 33496,

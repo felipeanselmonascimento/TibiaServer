@@ -1,4 +1,4 @@
-﻿local var_0_0 = {
+local var_0_0 = {
 	{
 		visibleHud = true,
 		visibleBar = true,
@@ -87,7 +87,7 @@
 		icon = Icons[PlayerStates.Drunk].path,
 		id = Icons[PlayerStates.Drunk].id,
 		tooltipBar = tr("You are drunk"),
-		tooltip = tr("Taverns in RubinOT are popular gathering places where many\nadventurers enjoy relaxing after their wearisome travels with a\npint of cool beer. However, RubinOT's beer is quite strong, so don't be\nsurprised if your character has trouble walking in a straight line for\na while.")
+		tooltip = tr("Taverns in Elysera are popular gathering places where many\nadventurers enjoy relaxing after their wearisome travels with a\npint of cool beer. However, Elysera's beer is quite strong, so don't be\nsurprised if your character has trouble walking in a straight line for\na while.")
 	},
 	{
 		visibleHud = true,
@@ -137,7 +137,7 @@
 		icon = Icons[PlayerStates.Drowning].path,
 		id = Icons[PlayerStates.Drowning].id,
 		tooltipBar = tr("You are drowning"),
-		tooltip = tr("RubinOT features a special underwater area. Since no one can survive\nwithout fresh air, characters will take damage if they walk\nunderwater without the proper equipment. The only way to survive\nis to leave the water quickly or equip a life-saving diving helmet.")
+		tooltip = tr("Elysera features a special underwater area. Since no one can survive\nwithout fresh air, characters will take damage if they walk\nunderwater without the proper equipment. The only way to survive\nis to leave the water quickly or equip a life-saving diving helmet.")
 	},
 	{
 		visibleHud = true,
@@ -347,7 +347,7 @@
 		icon = Icons[PlayerStates.Hungry].path,
 		id = Icons[PlayerStates.Hungry].id,
 		tooltipBar = tr("You are hungry"),
-		tooltip = tr("Characters who are hungry do not regenerate mana or health. To\nfill up your character's stomach, look for something edible, such as\nan apple, bread, or ham. There are plenty of things in RubinOT that\nyour character can eat. Check out stores, search bushes, bake your\nown bread or cake, or defeat creatures to find some delicacies.")
+		tooltip = tr("Characters who are hungry do not regenerate mana or health. To\nfill up your character's stomach, look for something edible, such as\nan apple, bread, or ham. There are plenty of things in Elysera that\nyour character can eat. Check out stores, search bushes, bake your\nown bread or cake, or defeat creatures to find some delicacies.")
 	}
 }
 

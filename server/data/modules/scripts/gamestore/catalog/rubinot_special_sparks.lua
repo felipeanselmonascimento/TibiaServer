@@ -39,7 +39,7 @@ end
 return {
 	icons = { "spark.png" },
 	name = "Sparks",
-	parent = "RubinOT Special",
+	parent = "Elysera Special",
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = offers,

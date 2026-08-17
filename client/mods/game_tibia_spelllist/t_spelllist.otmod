@@ -1,6 +1,6 @@
 Module
   name: game_spells
-  description: RubinOT Spell List
+  description: Elysera Spell List
   author: Christianlb && ..
   sandboxed: true
   scripts: [ t_spelllist ]

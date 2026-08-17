@@ -279,13 +279,13 @@ PixDonateWindow < UIWidget
             cursor: pointer
             @onClick: modules.game_pixdonate.openPrivacyURL()
 
-          // "of RubinOT."
+          // "of Elysera."
           Label
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 316
             margin-left: 158
-            text: of RubinOT.
+            text: of Elysera.
             font: rajdhani-semibold-14
             color: #c0c0c0
             text-auto-resize: true

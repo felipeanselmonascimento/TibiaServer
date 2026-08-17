@@ -1,4 +1,4 @@
-﻿Bazaar = {}
+Bazaar = {}
 Bazaar.__index = Bazaar
 Bazaar.name = ""
 Bazaar.level = 0
@@ -976,7 +976,7 @@ function Bazaar.openConfirmation(arg_52_0)
 	var_52_6:setColor("$var-text-cip-color")
 	var_52_6:setSize("715 45")
 
-	local var_52_7 = " By confirming the auction, an auction fee of " .. Bazaar.initialFee .. "<img src=\"/images/store/icon-rubinotcointransferable\" width=\"12\" height=\"12\" offset=\"0 2\" /> becomes due which will be deducted from your account's<p>RubinOT Coins balance. Further, 8% of the auction's sales revenue will be kept by RubinOT as commission.</p>"
+	local var_52_7 = " By confirming the auction, an auction fee of " .. Bazaar.initialFee .. "<img src=\"/images/store/icon-rubinotcointransferable\" width=\"12\" height=\"12\" offset=\"0 2\" /> becomes due which will be deducted from your account's<p>Elysera Coins balance. Further, 8% of the auction's sales revenue will be kept by Elysera as commission.</p>"
 
 	var_52_6:setHTML(string.format(var_52_1, "/images/store/icon-yes", var_52_7))
 

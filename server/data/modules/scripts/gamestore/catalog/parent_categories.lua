@@ -4,7 +4,7 @@
 return {
 	rubinot_special = {
 		icons = { "r_logo.png" },
-		name = "RubinOT Special",
+		name = "Elysera Special",
 		rookgaard = true,
 		subclasses = { "Items", "Others", "Sparks", "Tokens", "Tools" },
 	},

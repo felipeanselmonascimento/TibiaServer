@@ -249,7 +249,7 @@ GamesRulesWindow < NewHeadlessWindow
       padding: 5
       focusable: false
       Label
-        !text: tr("Important:\n\nThis feature is exclusive to players who are 18 years of age or older.\n\nBy proceeding, you declare and confirm that:\n\n- You are 18 years of age or older;\n- You are aware that the game contains content intended exclusively for an adult audience;\n- The date of birth provided at the time of registration is true, correct, and your sole responsibility;\n- You have read, understood, and fully agree with the RubinOT Terms.\n\nIf you do not meet any of these requirements, you must not proceed.\n\nTo continue, it is mandatory to check both options below, confirming your age and your agreement with the RubinOT Terms and Conditions.")
+        !text: tr("Important:\n\nThis feature is exclusive to players who are 18 years of age or older.\n\nBy proceeding, you declare and confirm that:\n\n- You are 18 years of age or older;\n- You are aware that the game contains content intended exclusively for an adult audience;\n- The date of birth provided at the time of registration is true, correct, and your sole responsibility;\n- You have read, understood, and fully agree with the Elysera Terms.\n\nIf you do not meet any of these requirements, you must not proceed.\n\nTo continue, it is mandatory to check both options below, confirming your age and your agreement with the Elysera Terms and Conditions.")
         font: $var-cip-font
         color: $var-text-cip-color
         text-align: leftCenter
@@ -296,8 +296,8 @@ GamesRulesWindow < NewHeadlessWindow
       anchors.top: prev.bottom
       anchors.left: parent.left
       text-offset: 16 -2
-      !text: tr('I agree with RubinOT Terms and Conditions.')
-      !tooltip: tr('I confirm that I have read and agree to the Extended RubinOT Service Agreement and the RubinOT Privacy Policy.')
+      !text: tr('I agree with Elysera Terms and Conditions.')
+      !tooltip: tr('I confirm that I have read and agree to the Extended Elysera Service Agreement and the Elysera Privacy Policy.')
       margin-top: 5
       font: $var-cip-font
       color: $var-text-cip-color
@@ -342,7 +342,7 @@ MuteWindow < NewHeadlessWindow
       anchors.top: nameLabel.bottom
       anchors.left: parent.left
       margin-top: 20
-      !text: tr('1. Anúncio indevido de compra ou venda')
+      !text: tr('1. Anï¿½ncio indevido de compra ou venda')
 
     MuteCheckBox
       id: reason_2
@@ -356,28 +356,28 @@ MuteWindow < NewHeadlessWindow
       anchors.top: reason_2.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('3. Anúncio de live em canal indevido')
+      !text: tr('3. Anï¿½ncio de live em canal indevido')
 
     MuteCheckBox
       id: reason_4
       anchors.top: reason_3.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('4. Discurso de ódio/ofensas ao jogador')
+      !text: tr('4. Discurso de ï¿½dio/ofensas ao jogador')
 
     MuteCheckBox
       id: reason_5
       anchors.top: reason_4.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('5. Spam em canais públicos')
+      !text: tr('5. Spam em canais pï¿½blicos')
 
     MuteCheckBox
       id: reason_6
       anchors.top: reason_5.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('6. Anúncio de links externos em canais públicos')
+      !text: tr('6. Anï¿½ncio de links externos em canais pï¿½blicos')
     
     MuteCheckBox
       id: reason_7
@@ -391,21 +391,21 @@ MuteWindow < NewHeadlessWindow
       anchors.top: reason_7.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('8. Ofensas à staff')
+      !text: tr('8. Ofensas ï¿½ staff')
 
     MuteCheckBox
       id: reason_9
       anchors.top: reason_8.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('9. Mensagem de conotação sexual em canais públicos')
+      !text: tr('9. Mensagem de conotaï¿½ï¿½o sexual em canais pï¿½blicos')
 
     MuteCheckBox
       id: reason_10
       anchors.top: reason_9.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('10. Divulgação de informações falsas')
+      !text: tr('10. Divulgaï¿½ï¿½o de informaï¿½ï¿½es falsas')
 
     MuteCheckBox
       id: reason_11
@@ -419,21 +419,21 @@ MuteWindow < NewHeadlessWindow
       anchors.top: reason_11.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('12. Anúncio de live offline ou de outro servidor/jogo')
+      !text: tr('12. Anï¿½ncio de live offline ou de outro servidor/jogo')
 
     MuteCheckBox
       id: reason_13
       anchors.top: reason_12.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr('13. Anúncio de personagem sem link do Bazaar')
+      !text: tr('13. Anï¿½ncio de personagem sem link do Bazaar')
     
     MuteCheckBox
       id: reason_14
       anchors.top: reason_13.bottom
       anchors.left: parent.left
       margin-top: 5
-      !text: tr("14. Anúncios de vendas envolvendo dinheiro real (RMT)")
+      !text: tr("14. Anï¿½ncios de vendas envolvendo dinheiro real (RMT)")
 
     MuteCheckBox
       id: reason_15

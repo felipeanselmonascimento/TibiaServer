@@ -1,5 +1,5 @@
 // ============================================================================
-//  RubinOT UI Showcase — Demonstrates all R* components from 10-rubinot.otui
+//  Elysera UI Showcase — Demonstrates all R* components from 10-rubinot.otui
 // ============================================================================
 
 UIWidget
@@ -39,7 +39,7 @@ UIWidget
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 18
-      text: RubinOT Design System
+      text: Elysera Design System
       text-auto-resize: true
 
     RLabelMuted

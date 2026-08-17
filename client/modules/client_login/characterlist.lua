@@ -1,4 +1,4 @@
-﻿CharacterList = {}
+CharacterList = {}
 CharacterList.message = ""
 CharacterList.waiting = false
 CharacterList.exitLagLoaded = true
@@ -528,7 +528,7 @@ function onGameLoginError(arg_22_0)
 		local function var_22_0()
 			var_0_47()
 
-			local var_23_0 = "%ProgramFiles(x86)%\\RubinOT 2.0\\RubinOT.exe"
+			local var_23_0 = "%ProgramFiles(x86)%\\Elysera 2.0\\Elysera.exe"
 			local var_23_1, var_23_2 = os.execute("start \"\" \"" .. var_23_0 .. "\"")
 
 			if not var_23_1 then
@@ -545,7 +545,7 @@ function onGameLoginError(arg_22_0)
 			g_app.exit()
 		end
 
-		var_0_49(tr("Info"), "Your client version is too old.\nRestart RubinOT to update your client.", {
+		var_0_49(tr("Info"), "Your client version is too old.\nRestart Elysera to update your client.", {
 			{
 				text = tr("Update"),
 				callback = var_22_0
@@ -680,7 +680,7 @@ function onGameConnectionError(arg_31_0, arg_31_1)
 	end
 
 	if arg_31_1 == 16654 then
-		var_0_49(tr("CONNECTION FAILED"), "Cannot connect to the game server.\n\nError: Connection refused.\n\nThe game server is offline. Check www.RubinOT.com\nfor more information.", {
+		var_0_49(tr("CONNECTION FAILED"), "Cannot connect to the game server.\n\nError: Connection refused.\n\nThe game server is offline. Check www.elysera.online\nfor more information.", {
 			{
 				text = tr("Ok"),
 				callback = var_0_48

@@ -1,6 +1,6 @@
 Module
   name: game_store
-  description: RubinOT Game Store
+  description: Elysera Game Store
   author: ZLukSrT#8740 && Christianlb and R!ck
   sandboxed: true
   call-name: store

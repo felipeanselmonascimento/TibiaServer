@@ -1,4 +1,4 @@
-﻿return {
+return {
 	layout = {
 		value = DEFAULT_LAYOUT
 	},
@@ -1815,7 +1815,7 @@
 			return true
 		end
 	},
-	-- ausente no dataset do RubinOT (bug herdado): o checkbox "Keep Backlog..."
+	-- ausente no dataset do Elysera (bug herdado): o checkbox "Keep Backlog..."
 	-- do painel Screenshot e' SettingsCheckBox, entao o onCheckChange chama
 	-- setTempOption('screenshotCombo') e estourava no getDataSet nil. O backlog
 	-- de 5s em si e' C++ deles (nao portado); a entrada guarda a preferencia.

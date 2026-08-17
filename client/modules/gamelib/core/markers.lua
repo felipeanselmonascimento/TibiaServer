@@ -1,4 +1,4 @@
-﻿RealMap.markers = {
+RealMap.markers = {
 	{
 		icon = "down",
 		description = "",
@@ -7228,7 +7228,7 @@
 	},
 	{
 		icon = "flag",
-		description = "Boat to RubinOT",
+		description = "Boat to Elysera",
 		pos = {
 			z = 7,
 			y = 31692,
@@ -7354,7 +7354,7 @@
 	},
 	{
 		icon = "flag",
-		description = "Boat to RubinOT",
+		description = "Boat to Elysera",
 		pos = {
 			z = 7,
 			y = 31579,
@@ -7768,7 +7768,7 @@
 	},
 	{
 		icon = "flag",
-		description = "Boat to RubinOT",
+		description = "Boat to Elysera",
 		pos = {
 			z = 7,
 			y = 31665,
@@ -9190,7 +9190,7 @@
 	},
 	{
 		icon = "down",
-		description = "Towards Museum of RubinOTn Arts",
+		description = "Towards Museum of Elyseran Arts",
 		pos = {
 			z = 7,
 			y = 32208,
@@ -19018,7 +19018,7 @@
 	},
 	{
 		icon = "flag",
-		description = "Museum of RubinOTn arts",
+		description = "Museum of Elyseran arts",
 		pos = {
 			z = 8,
 			y = 32192,
@@ -29926,7 +29926,7 @@
 	},
 	{
 		icon = "star",
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		pos = {
 			z = 9,
 			y = 31031,
@@ -29962,7 +29962,7 @@
 	},
 	{
 		icon = "star",
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		pos = {
 			z = 9,
 			y = 31046,
@@ -29971,7 +29971,7 @@
 	},
 	{
 		icon = "star",
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		pos = {
 			z = 9,
 			y = 30995,
@@ -29989,7 +29989,7 @@
 	},
 	{
 		icon = "star",
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		pos = {
 			z = 9,
 			y = 31011,
@@ -29998,7 +29998,7 @@
 	},
 	{
 		icon = "star",
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		pos = {
 			z = 9,
 			y = 30999,
@@ -30034,7 +30034,7 @@
 	},
 	{
 		icon = "star",
-		description = "RubinOT Coin",
+		description = "Elysera Coin",
 		pos = {
 			z = 9,
 			y = 31001,

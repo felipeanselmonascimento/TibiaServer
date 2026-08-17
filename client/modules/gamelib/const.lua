@@ -1,4 +1,4 @@
-﻿GOLD_COINS = 3031
+GOLD_COINS = 3031
 REWARD_CHEST = 19250
 ITEM_WILD_GROWTH = 2130
 HELP_CHANNEL = 7
@@ -715,7 +715,7 @@ ControlButtonTooltips = {
 	imbuementTrackerWidget = "%s imbuement tracker window",
 	bosstiaryDialog = "%s Bosstiary Dialog",
 	exaltationForgeDialog = "%s Exaltation Forge",
-	cyclopediaDialog = "%s RubinOT Cyclopedia",
+	cyclopediaDialog = "%s Elysera Cyclopedia",
 	friendsDialog = "%s Social dialog",
 	compendiumDialog = "%s compendium",
 	lenshelpFunction = "%s Minimap",

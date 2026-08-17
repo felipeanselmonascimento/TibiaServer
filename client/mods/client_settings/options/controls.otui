@@ -272,7 +272,7 @@ ControlsWindow < Panel
     Button
       id: importButton
       size: 128 20
-      !text: tr('Import Rubinot Config')
+      !text: tr('Import Elysera Config')
       anchors.top: parent.top
       anchors.left: parent.left
       margin-top: 5
@@ -286,7 +286,7 @@ ControlsWindow < Panel
       margin-right: 5
       margin-top: 5
       image-source: /images/skin/show-gui-help-grey
-      !tooltip: tr('Import all options from Rubinot config. This will overwrite\nall your current settings.')
+      !tooltip: tr('Import all options from Elysera config. This will overwrite\nall your current settings.')
 
     Button
       id: exportButton

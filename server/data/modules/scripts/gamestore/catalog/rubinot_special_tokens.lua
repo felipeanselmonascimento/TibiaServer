@@ -2,7 +2,7 @@
 return {
 	icons = { "Category_Token.png" },
 	name = "Tokens",
-	parent = "RubinOT Special",
+	parent = "Elysera Special",
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = {
