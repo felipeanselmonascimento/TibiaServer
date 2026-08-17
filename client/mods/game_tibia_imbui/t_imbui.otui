@@ -60,6 +60,9 @@ RequiredItem < UIWidget
     phantom: true
     image-source: /images/ui/item66
     draggable: false
+    // o UIItem estica o sprite para o rect todo; com o padding o material
+    // desenha em 32px nativo, centrado na moldura de 66
+    padding: 17
   FlatLabel
     id: count
     margin-top: 3
