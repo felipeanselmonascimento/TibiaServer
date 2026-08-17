@@ -85335,4 +85335,573 @@ Granted by TibiaGoals.com"/>
 	<item id="54285" name="mystic sparkles (red)">
 		<attribute key="weight" value="50"/>
 	</item>
+	<!-- RUBINOT HOUSE ITEMS: inicio (gerado por tools/store/gen_rubinot_house_items_xml.py) -->
+	<item id="54296" article="a" name="skeleton throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54299" article="a" name="cursed locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54300" article="a" name="draconic reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54301" article="a" name="dark imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54303" article="a" name="corrupted mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="54304" article="a" name="chaotic exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54310" article="a" name="chest of elder's">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54311" article="a" name="chest of elite's">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54312" article="a" name="chest of master's">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54313" article="a" name="chest of royal's">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54330" article="an" name="apollo imprisoned exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54331" article="an" name="illuminated locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54332" article="an" name="umbral locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54336" article="a" name="luminous pedestal">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54337" article="a" name="nightfall pedestal">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54339" article="a" name="luminary imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54341" article="a" name="sunlit reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54342" article="an" name="eclipse reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54343" article="a" name="radiant chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54373" article="an" name="elysara dustbin">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="trashholder"/>
+	</item>
+	<item id="54376" article="an" name="elysara reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54378" article="a" name="treeshade throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54380" article="a" name="voidcaster throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54381" article="an" name="elysara throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54382" article="a" name="voltbringer throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54403" article="a" name="corrupted locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54406" article="a" name="morgul's throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54411" article="a" name="possessed exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54412" article="a" name="rubinot's christmas tree">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54417" article="a" name="santa bath tub">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54419" article="a" name="christmas locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54420" article="a" name="chillspirit exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54423" article="a" name="christmas reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54805" article="a" name="flame reaper chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54806" article="a" name="flame reaper mirror">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54808" article="a" name="flame reaper exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54829" article="a" name="sol'zarith crown">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54830" article="a" name="flame reaper display male">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54831" article="a" name="flame reaper display female">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54835" article="a" name="depot locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54850" article="a" name="crimsonevil heart">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54855" article="a" name="sol'zarith locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54857" article="a" name="sol'zarith mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="54858" article="a" name="sol'zarith pedestal">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54860" article="a" name="sol'zarith head">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54862" article="a" name="sol'zarith reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54863" article="a" name="sol'zarith imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54864" article="a" name="sol'zarith reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54889" article="a" name="draconic chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54890" article="a" name="draconic exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54891" article="a" name="draconic lamp">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54905" article="a" name="cursed gargoyle">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54932" article="a" name="frozen reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54935" article="a" name="frozen imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54946" article="a" name="shieldbearer exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54947" article="a" name="dwarven forged chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54948" article="a" name="dwarven runed locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54953" article="a" name="mountain king's great axe">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54959" article="a" name="nocturnia crown">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54960" article="a" name="lunar pedestal">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54972" article="a" name="lunar reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54974" article="a" name="nebula reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54975" article="a" name="nightfall cabinet">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54976" article="a" name="celestial locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="54977" article="a" name="celestial throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54979" article="a" name="lunar mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="54980" article="a" name="cosmic dustbin">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="trashholder"/>
+	</item>
+	<item id="54981" article="a" name="spectral exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="54987" article="a" name="glacial chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54989" article="an" name="infernal chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="54991" article="a" name="frostflame imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="54993" article="a" name="twin lords exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="55000" article="a" name="frostflame effigy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55001" article="an" name="abyssal locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="55007" article="a" name="bright mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="55011" article="a" name="cosmic imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55031" article="a" name="dark mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="55066" article="a" name="sol'zarith piata">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55070" article="a" name="draconic prestige orb">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55100" article="a" name="rubini exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="55101" article="a" name="blood fountain">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55102" article="a" name="blood tub">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55103" article="an" name="obsidian imbuing shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55104" article="an" name="obscured chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="55105" article="a" name="rubinot balloon">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55106" article="a" name="tahm frog exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="55107" article="a" name="voidcaster dustbin">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="trashholder"/>
+	</item>
+	<item id="55108" article="a" name="voltbringer dustbin">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="trashholder"/>
+	</item>
+	<item id="55109" article="a" name="treeshade dustbin">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="trashholder"/>
+	</item>
+	<item id="55110" article="a" name="treeshade reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55111" article="a" name="voidcaster reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55112" article="a" name="voltbringer reward chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55113" article="a" name="dragon exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="55114" article="a" name="corrupted chest">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="55115" article="a" name="corrupted exercise dummy">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="description" value="You can train your skills by using training weapons with this exercise dummy."/>
+		<attribute key="type" value="dummy">
+			<attribute key="rate" value="110"/>
+		</attribute>
+	</item>
+	<item id="55116" article="a" name="n'zoth locker">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="55117" article="a" name="n'zoth mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="55118" article="a" name="n'zoth reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55119" article="a" name="hollowstalker mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="55120" article="a" name="hollowstalker lights">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55121" article="a" name="hollowstalker depot">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="30"/>
+	</item>
+	<item id="55122" article="a" name="hollowstalker scarecrow">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55123" article="a" name="christmas mailbox">
+		<attribute key="primarytype" value="utilities"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="type" value="mailbox"/>
+		<attribute key="usedbyhouseguests" value="1"/>
+	</item>
+	<item id="55124" article="a" name="sol'zarith cabinet">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+		<attribute key="containersize" value="18"/>
+	</item>
+	<item id="55125" article="a" name="sol'zarith balloon">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55126" article="a" name="rubini balloon">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55127" article="a" name="cursed pumpkin">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55128" article="a" name="shadow totem">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55129" article="a" name="purified totem">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55130" article="a" name="sacrification basin">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55131" article="a" name="crimsonevil prestige orb">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55132" article="a" name="crimsonevil pedestal">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55133" article="a" name="crimsonevil mirror">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55134" article="a" name="frozen throne">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55135" article="a" name="frozen reward shrine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55136" article="a" name="spectral prestige orb">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<item id="55137" article="an" name="astral birthday machine">
+		<attribute key="primarytype" value="furniture"/>
+		<attribute key="wrapableto" value="23398"/>
+	</item>
+	<!-- RUBINOT HOUSE ITEMS: fim -->
 </items>

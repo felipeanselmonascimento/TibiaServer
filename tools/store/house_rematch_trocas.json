@@ -1,0 +1,572 @@
+{
+ "containers/Chest of Elder's": {
+  "de": 61713,
+  "para": 61706,
+  "s_novo": 0.005,
+  "s_atual": 0.532
+ },
+ "containers/Chest of Elite's": {
+  "de": 61714,
+  "para": 61708,
+  "s_novo": 0.006,
+  "s_atual": 0.567
+ },
+ "containers/Chest of Master's": {
+  "de": 61715,
+  "para": 61710,
+  "s_novo": 0.005,
+  "s_atual": 0.573
+ },
+ "containers/Chest of Royal's": {
+  "de": 61716,
+  "para": 61712,
+  "s_novo": 0.005,
+  "s_atual": 0.477
+ },
+ "containers/Corrupted Chest": {
+  "de": 62203,
+  "para": 62188,
+  "s_novo": 0.0,
+  "s_atual": 0.318
+ },
+ "containers/Nightfall Cabinet": {
+  "de": 65652,
+  "para": 65617,
+  "s_novo": 0.0,
+  "s_atual": 0.503
+ },
+ "containers/Obscured Chest": {
+  "de": 61908,
+  "para": 61926,
+  "s_novo": 0.002,
+  "s_atual": 0.496
+ },
+ "containers/Radiant Chest": {
+  "de": 61907,
+  "para": 61924,
+  "s_novo": 0.003,
+  "s_atual": 0.518
+ },
+ "containers/Sol'zarith Cabinet": {
+  "de": 63243,
+  "para": 63287,
+  "s_novo": 0.001,
+  "s_atual": 0.54
+ },
+ "daily-rewards/Christmas Reward Shrine": {
+  "de": 62277,
+  "para": 62298,
+  "s_novo": 0.0,
+  "s_atual": 0.834
+ },
+ "daily-rewards/Draconic Reward Shrine": {
+  "de": 61679,
+  "para": 61689,
+  "s_novo": 0.0,
+  "s_atual": 0.689
+ },
+ "daily-rewards/Eclipse Reward Shrine": {
+  "de": 61902,
+  "para": 61922,
+  "s_novo": 0.0,
+  "s_atual": 0.779
+ },
+ "daily-rewards/Frozen Reward Shrine": {
+  "de": 65011,
+  "para": 64791,
+  "s_novo": 0.0,
+  "s_atual": 0.654
+ },
+ "daily-rewards/Lunar Reward Shrine": {
+  "de": 65650,
+  "para": 65609,
+  "s_novo": 0.0,
+  "s_atual": 0.674
+ },
+ "daily-rewards/N'zoth Reward Shrine": {
+  "de": 62206,
+  "para": 62198,
+  "s_novo": 0.0,
+  "s_atual": 0.783
+ },
+ "daily-rewards/Sol'zarith Reward Shrine": {
+  "de": 63574,
+  "para": 63558,
+  "s_novo": 0.0,
+  "s_atual": 0.771
+ },
+ "daily-rewards/Sunlit Reward Shrine": {
+  "de": 61901,
+  "para": 61920,
+  "s_novo": 0.0,
+  "s_atual": 0.818
+ },
+ "dummies/Apollo Imprisoned Exercise Dummy": {
+  "de": 65004,
+  "para": 61893,
+  "s_novo": 0.0,
+  "s_atual": 0.791
+ },
+ "dummies/Chaotic Exercise Dummy": {
+  "de": 61682,
+  "para": 61698,
+  "s_novo": 0.0,
+  "s_atual": 0.695
+ },
+ "dummies/Chillspirit Exercise Dummy": {
+  "de": 62275,
+  "para": 62294,
+  "s_novo": 0.0,
+  "s_atual": 0.714
+ },
+ "dummies/Corrupted Exercise Dummy": {
+  "de": 62204,
+  "para": 62192,
+  "s_novo": 0.0,
+  "s_atual": 0.813
+ },
+ "dummies/Dragon Exercise Dummy": {
+  "de": 62149,
+  "para": 62118,
+  "s_novo": 0.0,
+  "s_atual": 0.76
+ },
+ "dummies/Possessed Exercise Dummy": {
+  "de": 62233,
+  "para": 62229,
+  "s_novo": 0.0,
+  "s_atual": 0.634
+ },
+ "dummies/Rubini Exercise Dummy": {
+  "de": 65000,
+  "para": 61621,
+  "s_novo": 0.0,
+  "s_atual": 0.754
+ },
+ "dummies/Spectral Exercise Dummy": {
+  "de": 65655,
+  "para": 65629,
+  "s_novo": 0.004,
+  "s_atual": 0.77
+ },
+ "dummies/Tahm Frog Exercise Dummy": {
+  "de": 65005,
+  "para": 61975,
+  "s_novo": 0.0,
+  "s_atual": 0.523
+ },
+ "dustbins/Cosmic Dustbin": {
+  "de": 65647,
+  "para": 65627,
+  "s_novo": 0.0,
+  "s_atual": 0.592
+ },
+ "dustbins/Elysara Dustbin": {
+  "de": 62087,
+  "para": 62014,
+  "s_novo": 0.0,
+  "s_atual": 0.515
+ },
+ "dustbins/Treeshade Dustbin": {
+  "de": 62084,
+  "para": 62017,
+  "s_novo": 0.009,
+  "s_atual": 0.686
+ },
+ "dustbins/Voidcaster Dustbin": {
+  "de": 62081,
+  "para": 62015,
+  "s_novo": 0.0,
+  "s_atual": 0.503
+ },
+ "dustbins/Voltbringer Dustbin": {
+  "de": 62088,
+  "para": 62016,
+  "s_novo": 0.0,
+  "s_atual": 0.436
+ },
+ "house-others/Astral Birthday Machine": {
+  "de": 65644,
+  "para": 65621,
+  "s_novo": 0.0,
+  "s_atual": 0.487
+ },
+ "house-others/Blood Fountain": {
+  "de": 65001,
+  "para": 61723,
+  "s_novo": 0.002,
+  "s_atual": 0.461
+ },
+ "house-others/Blood Tub": {
+  "de": 65002,
+  "para": 61726,
+  "s_novo": 0.0,
+  "s_atual": 0.514
+ },
+ "house-others/Crimsonevil Heart": {
+  "de": 63516,
+  "para": 63517,
+  "s_novo": 0.062,
+  "s_atual": 0.722
+ },
+ "house-others/Crimsonevil Mirror": {
+  "de": 64325,
+  "para": 64326,
+  "s_novo": 0.018,
+  "s_atual": 0.666
+ },
+ "house-others/Cursed Gargoyle": {
+  "de": 64328,
+  "para": 64329,
+  "s_novo": 0.0,
+  "s_atual": 0.608
+ },
+ "house-others/Cursed Pumpkin": {
+  "de": 64304,
+  "para": 64301,
+  "s_novo": 0.002,
+  "s_atual": 0.345
+ },
+ "house-others/Hollowstalker Lights": {
+  "de": 62230,
+  "para": 62223,
+  "s_novo": 0.0,
+  "s_atual": 0.569
+ },
+ "house-others/Hollowstalker Scarecrow": {
+  "de": 62231,
+  "para": 62227,
+  "s_novo": 0.0,
+  "s_atual": 0.781
+ },
+ "house-others/Nocturnia Crown": {
+  "de": 65654,
+  "para": 65583,
+  "s_novo": 0.0,
+  "s_atual": 0.758
+ },
+ "house-others/Purified Totem": {
+  "de": 64331,
+  "para": 64308,
+  "s_novo": 0.004,
+  "s_atual": 0.581
+ },
+ "house-others/Rubini Balloon": {
+  "de": 63479,
+  "para": 63478,
+  "s_novo": 0.001,
+  "s_atual": 0.739
+ },
+ "house-others/Rubinot Balloon": {
+  "de": 61970,
+  "para": 61966,
+  "s_novo": 0.0,
+  "s_atual": 0.592
+ },
+ "house-others/Rubinot's Christmas Tree": {
+  "de": 62278,
+  "para": 62266,
+  "s_novo": 0.0,
+  "s_atual": 0.706
+ },
+ "house-others/Sacrification Basin": {
+  "de": 64318,
+  "para": 64309,
+  "s_novo": 0.126,
+  "s_atual": 0.601
+ },
+ "house-others/Santa Bath Tub": {
+  "de": 62280,
+  "para": 62283,
+  "s_novo": 0.0,
+  "s_atual": 0.729
+ },
+ "house-others/Shadow Totem": {
+  "de": 64333,
+  "para": 64307,
+  "s_novo": 0.002,
+  "s_atual": 0.583
+ },
+ "house-others/Sol'zarith Balloon": {
+  "de": 63480,
+  "para": 63356,
+  "s_novo": 0.0,
+  "s_atual": 0.66
+ },
+ "house-others/Sol'zarith Crown": {
+  "de": 63244,
+  "para": 63285,
+  "s_novo": 0.009,
+  "s_atual": 0.764
+ },
+ "house-others/Sol'zarith Head": {
+  "de": 63576,
+  "para": 63552,
+  "s_novo": 0.004,
+  "s_atual": 0.948
+ },
+ "imbuing-shrines/Cosmic Imbuing Shrine": {
+  "de": 65648,
+  "para": 65631,
+  "s_novo": 0.0,
+  "s_atual": 0.533
+ },
+ "imbuing-shrines/Dark Imbuing Shrine": {
+  "de": 61681,
+  "para": 61691,
+  "s_novo": 0.0,
+  "s_atual": 0.551
+ },
+ "imbuing-shrines/Frozen Imbuing Shrine": {
+  "de": 65009,
+  "para": 64787,
+  "s_novo": 0.0,
+  "s_atual": 0.464
+ },
+ "imbuing-shrines/Luminary Imbuing Shrine": {
+  "de": 61898,
+  "para": 61912,
+  "s_novo": 0.0,
+  "s_atual": 0.792
+ },
+ "imbuing-shrines/Obsidian Imbuing Shrine": {
+  "de": 61897,
+  "para": 61914,
+  "s_novo": 0.0,
+  "s_atual": 0.615
+ },
+ "imbuing-shrines/Sol'zarith Imbuing Shrine": {
+  "de": 63573,
+  "para": 63559,
+  "s_novo": 0.001,
+  "s_atual": 0.412
+ },
+ "lockers/Celestial Locker": {
+  "de": 65645,
+  "para": 65619,
+  "s_novo": 0.0,
+  "s_atual": 0.623
+ },
+ "lockers/Christmas Locker": {
+  "de": 62279,
+  "para": 62293,
+  "s_novo": 0.0,
+  "s_atual": 0.754
+ },
+ "lockers/Corrupted Locker": {
+  "de": 62202,
+  "para": 62190,
+  "s_novo": 0.0,
+  "s_atual": 0.742
+ },
+ "lockers/Cursed Locker": {
+  "de": 61677,
+  "para": 61688,
+  "s_novo": 0.0,
+  "s_atual": 0.691
+ },
+ "lockers/Hollowstalker Depot": {
+  "de": 62232,
+  "para": 62224,
+  "s_novo": 0.0,
+  "s_atual": 0.612
+ },
+ "lockers/Illuminated Locker": {
+  "de": 61905,
+  "para": 61894,
+  "s_novo": 0.0,
+  "s_atual": 0.329
+ },
+ "lockers/N'zoth Locker": {
+  "de": 62205,
+  "para": 62194,
+  "s_novo": 0.0,
+  "s_atual": 0.648
+ },
+ "lockers/Sol'zarith Locker": {
+  "de": 63578,
+  "para": 63542,
+  "s_novo": 0.0,
+  "s_atual": 0.433
+ },
+ "lockers/Umbral Locker": {
+  "de": 61906,
+  "para": 61895,
+  "s_novo": 0.0,
+  "s_atual": 0.313
+ },
+ "mailboxes/Bright Mailbox": {
+  "de": 61899,
+  "para": 61915,
+  "s_novo": 0.0,
+  "s_atual": 0.63
+ },
+ "mailboxes/Christmas Mailbox": {
+  "de": 62276,
+  "para": 62297,
+  "s_novo": 0.0,
+  "s_atual": 0.661
+ },
+ "mailboxes/Corrupted Mailbox": {
+  "de": 61678,
+  "para": 61694,
+  "s_novo": 0.0,
+  "s_atual": 0.834
+ },
+ "mailboxes/Hollowstalker Mailbox": {
+  "de": 62234,
+  "para": 62221,
+  "s_novo": 0.0,
+  "s_atual": 0.76
+ },
+ "mailboxes/Lunar Mailbox": {
+  "de": 65649,
+  "para": 65625,
+  "s_novo": 0.0,
+  "s_atual": 0.771
+ },
+ "mailboxes/N'zoth Mailbox": {
+  "de": 62201,
+  "para": 62195,
+  "s_novo": 0.0,
+  "s_atual": 0.786
+ },
+ "mailboxes/Sol'zarith Mailbox": {
+  "de": 63579,
+  "para": 63544,
+  "s_novo": 0.0,
+  "s_atual": 0.658
+ },
+ "orbs/Crimsonevil Prestige Orb": {
+  "de": 64320,
+  "para": 64321,
+  "s_novo": 0.01,
+  "s_atual": 0.56
+ },
+ "orbs/Spectral Prestige Orb": {
+  "de": 65657,
+  "para": 65613,
+  "s_novo": 0.0,
+  "s_atual": 0.748
+ },
+ "pedestals/Crimsonevil Pedestal": {
+  "de": 64323,
+  "para": 64324,
+  "s_novo": 0.009,
+  "s_atual": 0.767
+ },
+ "pedestals/Luminous Pedestal": {
+  "de": 61903,
+  "para": 61909,
+  "s_novo": 0.0,
+  "s_atual": 0.679
+ },
+ "pedestals/Lunar Pedestal": {
+  "de": 65602,
+  "para": 65585,
+  "s_novo": 0.0,
+  "s_atual": 0.522
+ },
+ "pedestals/Nightfall Pedestal": {
+  "de": 61904,
+  "para": 61910,
+  "s_novo": 0.0,
+  "s_atual": 0.746
+ },
+ "pedestals/Sol'zarith Pedestal": {
+  "de": 63577,
+  "para": 63546,
+  "s_novo": 0.002,
+  "s_atual": 0.87
+ },
+ "reward-chests/Elysara Reward Chest": {
+  "de": 62086,
+  "para": 62039,
+  "s_novo": 0.0,
+  "s_atual": 0.365
+ },
+ "reward-chests/Frozen Reward Chest": {
+  "de": 65007,
+  "para": 64781,
+  "s_novo": 0.0,
+  "s_atual": 0.33
+ },
+ "reward-chests/Nebula Reward Chest": {
+  "de": 65651,
+  "para": 65611,
+  "s_novo": 0.0,
+  "s_atual": 0.383
+ },
+ "reward-chests/Sol'zarith Reward Chest": {
+  "de": 63575,
+  "para": 63560,
+  "s_novo": 0.0,
+  "s_atual": 0.379
+ },
+ "reward-chests/Treeshade Reward Chest": {
+  "de": 62089,
+  "para": 62035,
+  "s_novo": 0.0,
+  "s_atual": 0.593
+ },
+ "reward-chests/Voidcaster Reward Chest": {
+  "de": 62080,
+  "para": 62037,
+  "s_novo": 0.0,
+  "s_atual": 0.36
+ },
+ "reward-chests/Voltbringer Reward Chest": {
+  "de": 62085,
+  "para": 62041,
+  "s_novo": 0.0,
+  "s_atual": 0.39
+ },
+ "thrones/Celestial Throne": {
+  "de": 65646,
+  "para": 65623,
+  "s_novo": 0.0,
+  "s_atual": 0.579
+ },
+ "thrones/Elysara Throne": {
+  "de": 62073,
+  "para": 62047,
+  "s_novo": 0.0,
+  "s_atual": 0.702
+ },
+ "thrones/Frozen Throne": {
+  "de": 65008,
+  "para": 64783,
+  "s_novo": 0.013,
+  "s_atual": 0.43
+ },
+ "thrones/Morgul's Throne": {
+  "de": 62207,
+  "para": 62200,
+  "s_novo": 0.0,
+  "s_atual": 0.563
+ },
+ "thrones/Skeleton Throne": {
+  "de": 61680,
+  "para": 61673,
+  "s_novo": 0.0,
+  "s_atual": 0.685
+ },
+ "thrones/Treeshade Throne": {
+  "de": 62070,
+  "para": 62043,
+  "s_novo": 0.0,
+  "s_atual": 0.632
+ },
+ "thrones/Voidcaster Throne": {
+  "de": 62072,
+  "para": 62045,
+  "s_novo": 0.0,
+  "s_atual": 0.566
+ },
+ "thrones/Voltbringer Throne": {
+  "de": 62071,
+  "para": 62049,
+  "s_novo": 0.0,
+  "s_atual": 0.669
+ }
+}
