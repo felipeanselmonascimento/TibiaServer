@@ -33,6 +33,13 @@ end
 
 function Creature:onChangeOutfit(outfit)
 	if self:isPlayer() then
+		-- espelho da aura para sobreviver ao relog (re-aplicada pelo AurasLogin de
+		-- data/scripts/creaturescripts/custom/auras_login.lua); outfit de condition
+		-- (chameleon etc.) vem sem aura e nao e escolha do jogador
+		if not self:hasCondition(CONDITION_OUTFIT) then
+			self:kv():set("aura-active", outfit.lookAura or 0)
+		end
+
 		local familiarLookType = self:getFamiliarLooktype()
 		if familiarLookType ~= 0 then
 			for _, summon in pairs(self:getSummons()) do
