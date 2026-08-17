@@ -155,6 +155,7 @@ protected:
     static void processUpdateBestiaryMonsterData(const BestiaryMonsterData& data);
     static void processUpdateBestiaryCharmsData(const BestiaryCharmsData& charmData);
     static void processBosstiaryInfo(const std::vector<BosstiaryData>& boss);
+    static void processBosstiaryData(const std::vector<std::vector<uint16_t>>& kills, const std::vector<std::vector<uint16_t>>& points);
     static void processBosstiarySlots(const BosstiarySlotsData& data);
 
     friend class ProtocolGame;

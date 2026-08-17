@@ -1,0 +1,8 @@
+Module
+  name: zz_bosstiary_probe
+  description: E2E probe das abas Bosstiary e Boss Slots (ponte do rubinot_compat_cyclopedia). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -353,6 +353,12 @@ local function var_0_7(arg_9_0)
 end
 
 function BosstiarySlot.showBoostedSlot(arg_10_0)
+	-- sem boosted boss no servidor (ou raca fora do staticdata) o slot 3 fica como
+	-- esta' -- sem o guard a aba inteira morria no indice nil
+	if not arg_10_0 or arg_10_0.raceID == 0 or not g_things.getMonsterList()[arg_10_0.raceID] then
+		return
+	end
+
 	local var_10_0 = g_things.getMonsterList()[arg_10_0.raceID]
 	local var_10_1 = baseKillData[arg_10_0.category + 1]
 

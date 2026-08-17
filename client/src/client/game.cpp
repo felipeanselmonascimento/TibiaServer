@@ -565,6 +565,11 @@ void Game::processBosstiaryInfo(const std::vector<BosstiaryData>& boss)
     g_lua.callGlobalField("g_game", "onParseSendBosstiary", boss);
 }
 
+void Game::processBosstiaryData(const std::vector<std::vector<uint16_t>>& kills, const std::vector<std::vector<uint16_t>>& points)
+{
+    g_lua.callGlobalField("g_game", "onParseBosstiaryData", kills, points);
+}
+
 void Game::processBosstiarySlots(const BosstiarySlotsData& data)
 {
     g_lua.callGlobalField("g_game", "onParseBosstiarySlots", data);

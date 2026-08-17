@@ -7062,29 +7062,23 @@ void ProtocolGame::parseMarketBrowse(const InputMessagePtr& msg)
 
 void ProtocolGame::parseBosstiaryData(const InputMessagePtr& msg)
 {
-    msg->getU16(); // Number of kills to achieve 'Bane Prowess'
-    msg->getU16(); // Number of kills to achieve 'Bane expertise'
-    msg->getU16(); // Number of kills to achieve 'Base Mastery'
+    // 3 categorias (Bane, Archfoe, Nemesis) x 3 estagios (Prowess, Expertise,
+    // Mastery): primeiro os kills necessarios, depois os pontos concedidos.
+    // O upstream descartava tudo; a Cyclopedia (rubinot_compat_cyclopedia)
+    // consome via onParseBosstiaryData para nao duplicar a tabela do servidor.
+    std::vector<std::vector<uint16_t>> kills(3, std::vector<uint16_t>(3));
+    for (auto& category : kills) {
+        for (auto& value : category)
+            value = msg->getU16();
+    }
 
-    msg->getU16(); // Number of kills to achieve 'Archfoe Prowess'
-    msg->getU16(); // Number of kills to achieve 'Archfoe Expertise'
-    msg->getU16(); // Number of kills to achieve 'Archfoe Mastery'
+    std::vector<std::vector<uint16_t>> points(3, std::vector<uint16_t>(3));
+    for (auto& category : points) {
+        for (auto& value : category)
+            value = msg->getU16();
+    }
 
-    msg->getU16(); // Number of kills to achieve 'Nemesis Prowess'
-    msg->getU16(); // Number of kills to achieve 'Nemesis Expertise'
-    msg->getU16(); // Number of kills to achieve 'Nemesis Mastery'
-
-    msg->getU16(); // Points will receive when reach 'Bane Prowess'
-    msg->getU16(); // Points will receive when reach 'Bane Expertise'
-    msg->getU16(); // Points will receive when reach 'Base Mastery'
-
-    msg->getU16(); // Points will receive when reach 'Archfoe Prowess'
-    msg->getU16(); // Points will receive when reach 'Archfoe Expertise'
-    msg->getU16(); // Points will receive when reach 'Archfoe Mastery'
-
-    msg->getU16(); // Points will receive when reach 'Nemesis Prowess'
-    msg->getU16(); // Points will receive when reach 'Nemesis Expertise'
-    msg->getU16(); // Points will receive when reach 'Nemesis Mastery'
+    g_game.processBosstiaryData(kills, points);
 }
 
 void ProtocolGame::parseBosstiarySlots(const InputMessagePtr& msg)

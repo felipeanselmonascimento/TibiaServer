@@ -37,6 +37,28 @@ if UIWidget and not UIWidget.setClickSound then
     end
 end
 
+-- No engine deles setChangeCursorImage e' de UIWidget; aqui so' UITextEdit tem
+-- (que continua ganhando pela ordem de lookup). O initSortFields da Bosstiary
+-- chama num checkbox -- sem o shim o handler do 0x73 morria no primeiro filtro
+-- e a aba ficava vazia.
+if UIWidget and not UIWidget.setChangeCursorImage then
+    function UIWidget:setChangeCursorImage()
+    end
+end
+
+-- O UICreature deles carrega o raceId da criatura mostrada (a Bosstiary grava no
+-- widget e o checkbox de tracker/select de boss slot le de volta). Aqui e' so'
+-- um campo no objeto -- LuaObject aceita campo arbitrario por instancia.
+if UICreature and not UICreature.setRaceID then
+    function UICreature:setRaceID(raceId)
+        self._rubinotRaceId = raceId
+    end
+
+    function UICreature:getRaceID()
+        return self._rubinotRaceId or 0
+    end
+end
+
 -- ===== UIWidget:setImageVisible =====
 --
 -- AGORA E' BIND DE VERDADE no C++ (PropImageHidden; drawImage retorna cedo). O

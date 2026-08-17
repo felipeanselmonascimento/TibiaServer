@@ -471,6 +471,118 @@ function g_game.onParseItemDetail(data)
         data.imbuements or {})
 end
 
+-- ===== Bosstiary (abas Bosstiary e Boss Slots) =====
+--
+-- Mesma doenca da Bestiary: o pedido deles e' openBosstiaryWindow/openBosstiarySlots
+-- (caiam no auto-stub -- a aba abria vazia, sem uma linha no log) e os eventos que o
+-- modulo conecta (onBosstiaryBaseData/onBosstiaryWindowData/onBosstiarySlotsData) nao
+-- sao os que o nosso C++ dispara (onParseSendBosstiary/onParseBosstiarySlots).
+
+function g_game.openBosstiaryWindow()
+    g_game.requestBosstiaryInfo() -- ClientBosstiaryRequestInfo 0xAE
+end
+
+function g_game.openBosstiarySlots()
+    g_game.requestBossSlootInfo() -- ClientBosstiaryRequestSlotInfo 0xAF
+end
+
+-- acao dos slots: o 1o arg deles e' o actionId do widget, que ja e' o numero do
+-- slot (1/2); raceId 0 = remover o boss do slot
+function g_game.sendBosstiarySlotAction(slot, raceId)
+    g_game.requestBossSlotAction(slot, raceId or 0)
+end
+
+-- Limiares e pontos por estagio (Prowess/Expertise/Mastery), na ordem
+-- Bane/Archfoe/Nemesis. A fonte da verdade e' o 0x61 do servidor: o nosso
+-- parseBosstiaryData emite onParseBosstiaryData e as tabelas abaixo sao
+-- SUBSTITUIDAS pelo que chega. Os literais sao so' fallback para binario
+-- anterior ao rebuild (que descartava o pacote) -- espelham o sendBosstiaryData
+-- do Canary. Emitidas antes de cada pacote de dados porque o modulo indexa
+-- baseKillData[categoria + 1] em ambas as abas.
+local BOSSTIARY_KILLS = { { 25, 100, 300 }, { 5, 20, 60 }, { 1, 3, 5 } }
+local BOSSTIARY_POINTS = { { 5, 15, 30 }, { 10, 30, 60 }, { 10, 30, 60 } }
+
+-- 0x61 -> chega SEMPRE antes do 0x73 (aba Bosstiary) e do 0x62 (Boss Slots),
+-- entao os handlers abaixo ja' repassam os valores atualizados.
+function g_game.onParseBosstiaryData(kills, points)
+    if kills and #kills == 3 then
+        BOSSTIARY_KILLS = kills
+    end
+
+    if points and #points == 3 then
+        BOSSTIARY_POINTS = points
+    end
+end
+
+-- 0x73 -> lista de bosses. O modulo le POSICIONALMENTE:
+-- [1] raceId, [2] categoria (0=Bane, 1=Archfoe, 2=Nemesis -- o RARITY_* do Canary
+-- ja e' 0-based, igual ao deles), [3] kills, [4] tracker ligado (0/1).
+function g_game.onParseSendBosstiary(bosses)
+    signalcall(g_game.onBosstiaryBaseData, BOSSTIARY_KILLS, BOSSTIARY_POINTS)
+
+    local list = {}
+
+    for index, boss in ipairs(bosses or {}) do
+        list[index] = { boss.raceId, boss.category, boss.kills, boss.isTrackerActived }
+    end
+
+    signalcall(g_game.onBosstiaryWindowData, list)
+end
+
+-- 0x62 -> slots. O nosso push entrega campos nomeados por slot (slotOneData etc.,
+-- ausentes quando o slot esta vazio); o modulo quer uma lista de 3 tabelas com
+-- state/raceID/category/kills/bonusLoot/bonusKill/removeGold/isBoosted.
+-- `state` deles e' 1/0 (comparam == 1) e o nosso isSlotXUnlocked vem como boolean.
+-- ATENCAO: com o slot 2 trancado o servidor manda os PONTOS necessarios (1500) no
+-- campo do raceId -- por isso o raceID so' e' copiado quando ha slotData.
+local function convertBossSlot(unlocked, raceId, slotData)
+    local slot = {
+        state = unlocked and 1 or 0,
+        raceID = 0,
+        category = 0,
+        kills = 0,
+        bonusLoot = 0,
+        bonusKill = 0,
+        removeGold = 0,
+        isBoosted = 0
+    }
+
+    if slotData then
+        slot.raceID = raceId
+        slot.category = slotData.bossRace
+        slot.kills = slotData.killCount
+        slot.bonusLoot = slotData.lootBonus
+        slot.bonusKill = slotData.killBonus
+        slot.removeGold = slotData.removePrice
+        slot.isBoosted = slotData.inactive
+    end
+
+    return slot
+end
+
+function g_game.onParseBosstiarySlots(data)
+    -- o Canary tambem manda o 0x61 junto deste pacote: a aba Boss Slots pode ser
+    -- aberta sem nunca ter passado pela Bosstiary, e ela tambem le baseKillData
+    signalcall(g_game.onBosstiaryBaseData, BOSSTIARY_KILLS, BOSSTIARY_POINTS)
+
+    local slots = {
+        convertBossSlot(data.isSlotOneUnlocked, data.bossIdSlotOne, data.slotOneData),
+        convertBossSlot(data.isSlotTwoUnlocked, data.bossIdSlotTwo, data.slotTwoData),
+        convertBossSlot(data.isTodaySlotUnlocked, data.boostedBossId, data.todaySlotData)
+    }
+
+    -- mapa raceId -> categoria: e' a lista de bosses desbloqueados que alimenta o
+    -- "Select Boss" dos slots
+    local unlockedBosses = {}
+
+    for _, boss in ipairs(data.bossesUnlockedData or {}) do
+        unlockedBosses[boss.bossId] = boss.bossRace
+    end
+
+    signalcall(g_game.onBosstiarySlotsData, data.playerPoints, data.totalPointsNextBonus,
+               data.currentBonus, data.nextBonus, slots, unlockedBosses)
+end
+
 -- ===== onResourceBalance =====
 --
 -- NINGUEM emitia este evento -- nem o C++, nem Lua -- e nove modulos conectam nele
