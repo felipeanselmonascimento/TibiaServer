@@ -281,15 +281,26 @@ def gauth_callback():
                 },
                 timeout=15,
             )
+            resp.raise_for_status()
             data = resp.json()
             id_token = data["id_token"]
-            # payload do JWT: veio direto do endpoint do Google via TLS, entao
-            # basta decodificar (sem validar assinatura) e conferir aud/iss.
+            # payload do JWT: veio direto do token endpoint do Google via TLS
+            # (com client_secret), entao a assinatura ja esta implicitamente
+            # garantida — a doc do Google dispensa reverificar nesse caso. Ainda
+            # assim conferimos aud/iss/exp/email_verified. Checagem por `if`
+            # explicito de proposito: com `assert` o Python em -O removeria a
+            # validacao inteira em silencio.
             payload_b64 = id_token.split(".")[1]
             payload = json.loads(base64.urlsafe_b64decode(payload_b64 + "=" * (-len(payload_b64) % 4)))
-            assert payload["aud"] == GOOGLE_CLIENT_ID, "aud mismatch"
-            assert payload["iss"] in ("https://accounts.google.com", "accounts.google.com"), "iss mismatch"
-            email = payload["email"].lower()
+            if payload.get("aud") != GOOGLE_CLIENT_ID:
+                raise ValueError("aud mismatch: %r" % payload.get("aud"))
+            if payload.get("iss") not in ("https://accounts.google.com", "accounts.google.com"):
+                raise ValueError("iss mismatch: %r" % payload.get("iss"))
+            if int(payload.get("exp", 0)) < int(time.time()):
+                raise ValueError("id_token expired")
+            email = str(payload.get("email", "")).lower()
+            if not email:
+                raise ValueError("no email claim")
             if not payload.get("email_verified", False):
                 fail_session(cur, state, "Google account e-mail is not verified.")
                 return page("E-mail nao verificado", "Sua conta Google nao tem e-mail verificado."), 403
