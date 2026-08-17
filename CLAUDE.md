@@ -194,6 +194,13 @@ correção de C++ do server existe só aqui, e a lista já não é curta:
   enviado mas o lance seguia sendo processado mesmo assim (`game.cpp` ~12825). Achado no
   port da aba Houses da Cyclopedia; sem o rebuild o leilão funciona, mas aceita lance de
   quem não podia
+- **sorteio das raids legadas invertido (2026-08-17):** o `Raids::checkRaids`
+  (`src/lua/creature/raids.cpp` ~128) calculava `interval/CHECK` (fração invertida do
+  TFS) e estourava o `uint32` — o dado sempre passava e quem mandava era só a margin:
+  a raid de menor margin (Gnarlhounds, 20 min) rodava em **loop eterno** e as de margin
+  maior (Orshabaal, Morgaroth, Ghazbaran, todas interval2=1440) **nunca** disparavam.
+  Corrigido para `CHECK/interval` (com u64); sem o rebuild o live continua no loop de
+  gnarlhound. Ferumbras segue comentado no `raids.xml` (herança do upstream)
 
 Para levar isso ao ar, duas coisas **além** do botão de deploy:
 

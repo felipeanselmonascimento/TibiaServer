@@ -126,7 +126,12 @@ void Raids::checkRaids() {
 			const auto &raid = *it;
 			if (now >= (getLastRaidEnd() + raid->getMargin())) {
 				const auto roll = static_cast<uint32_t>(uniform_random(0, MAX_RAND_RANGE));
-				const auto required = static_cast<uint32_t>(MAX_RAND_RANGE * raid->getInterval()) / CHECK_RAIDS_INTERVAL;
+				// Chance por check = CHECK_RAIDS_INTERVAL / interval (fracao do TFS).
+				// O upstream invertia a fracao (interval/CHECK) e estourava o uint32:
+				// o dado sempre passava e a raid de menor margin (Gnarlhounds, 20min)
+				// disparava em loop eterno enquanto as de margin maior nunca rodavam
+				// -- interval2 do raids.xml nao valia nada.
+				const auto required = static_cast<uint32_t>((static_cast<uint64_t>(MAX_RAND_RANGE) * CHECK_RAIDS_INTERVAL) / std::max<uint32_t>(raid->getInterval(), 1));
 				const auto shouldStart = required >= roll;
 				if (shouldStart) {
 					setRunning(raid);

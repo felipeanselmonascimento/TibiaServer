@@ -28,7 +28,7 @@
 	<raid name="GoEdron" file="edron/goblins.xml" interval2="500" margin="90" />
 	<raid name="Mad Mage" file="edron/mad_mage.xml" interval2="360" margin="30"/>
 	<raid name="Orcss" file="edron/orc.xml" interval2="500" margin="100" />
-	<raid name="Orshabaal" file="edron/orshabaal.xml" interval2="1440" margin="100" />
+	<raid name="Orshabaal" file="edron/orshabaal.xml" interval2="43200" margin="100" /> <!-- world boss: ~1/mes -->
 	<raid name="Warlock" file="edron/warlock.xml" interval2="500" margin="100" />
 	<!-- Farmine -->
 	<raid name="Beetles" file="farmine/beetles.xml" interval2="500" margin="70" />
@@ -39,8 +39,10 @@
 	<raid name="GoFemor" file="kazordoon/goblins.xml" interval2="500" margin="70" />
 	<raid name="Horned Fox" file="kazordoon/horned.xml" interval2="1440" margin="180" />
 	<!-- Liberty Bay -->
-	<!-- <raid name="Ferumbras" file="liberty_bay/ferumbras.xml" interval2="1440" margin="120" /> -->
-	<raid name="Morgaroth" file="liberty_bay/morgaroth.xml" interval2="1440" margin="90" />
+	<!-- Ferumbras: raridade de world boss — interval2 43200 = ~1 por mes em media
+	     (o default 1440 do upstream daria ~1 por dia; veio comentado de fabrica) -->
+	<raid name="Ferumbras" file="liberty_bay/ferumbras.xml" interval2="43200" margin="120" />
+	<raid name="Morgaroth" file="liberty_bay/morgaroth.xml" interval2="43200" margin="90" /> <!-- world boss: ~1/mes -->
 	<raid name="Quaras" file="liberty_bay/quaras.xml" interval2="500" margin="50" />
 	<raid name="Tigers" file="liberty_bay/tigers.xml" interval2="500" margin="100" />
 	<raid name="Tortoise" file="liberty_bay/tortoises.xml" interval2="500" margin="80" />
@@ -63,7 +65,7 @@
 	<raid name="BarbaBitter" file="svargrond/barba_bittermor.xml" interval2="500" margin="40" />
 	<raid name="BarbaSvar" file="svargrond/barba_svar.xml" interval2="500" margin="80" />
 	<raid name="Barbarian" file="svargrond/barbarian.xml" interval2="500" margin="70" />
-	<raid name="Ghazbaran" file="svargrond/ghazbaran.xml" interval2="1440" margin="100" />
+	<raid name="Ghazbaran" file="svargrond/ghazbaran.xml" interval2="43200" margin="100" /> <!-- world boss: ~1/mes -->
 	<raid name="IceGolems" file="svargrond/ice_golems.xml" interval2="500" margin="70" />
 	<raid name="Ocyakao" file="svargrond/ocyakao.xml" interval2="1440" margin="50" />
 	<raid name="Zushuka" file="svargrond/zushuka.xml" interval2="6000" margin="60"/>
