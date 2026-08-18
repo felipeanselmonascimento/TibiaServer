@@ -385,4 +385,162 @@ function UIItem.onItemChange(arg_11_0)
 	end
 
 	arg_11_0:setTooltip(var_11_0)
+
+	if arg_11_0.priceable then
+		applyLootValueFrame(arg_11_0, arg_11_0:getItem())
+	end
+end
+
+-- o tag "priceable" do OTUI e' o gate deles: o UIItem so' ganha moldura de loot
+-- value quando o estilo pede (BestiaryLootItem pede; o TooltipItem deles nega).
+-- O nosso C++ ignora o tag, entao ele chega aqui pelo onStyleApply.
+function UIItem.onStyleApply(arg_12_0, arg_12_1, arg_12_2)
+	-- a base do UIWidget e' quem trata tooltip/main-window-size; sem chamar aqui
+	-- ela fica sombreada para todo UIItem
+	UIWidget.onStyleApply(arg_12_0, arg_12_1, arg_12_2)
+
+	if arg_12_2.priceable ~= nil then
+		arg_12_0.priceable = toboolean(arg_12_2.priceable)
+	end
+end
+
+-- ===== Colourise Loot Value (Options > Interface) =====
+--
+-- Molduras coloridas por valor do item, iguais as do RubinOT: mesma arte
+-- (/images/ui/rarity_square_* e rarity_corner_*, tiradas do dump deles por
+-- tools/loot_rarity.py) e mesmas faixas, lidas do UIItem::draw do
+-- rubinot_dx.exe (a cadeia de comparacoes em 0x14075ebf0):
+--
+--     >= 1.000.000 gold   >= 100.000 purple   >= 10.000 blue
+--     >= 1.000 green      >= 1 white          0 = sem moldura
+--
+-- (o client deles testa "valor-1 <= 997" na primeira faixa, entao item de
+-- exatamente 999 gp fica sem cor la; aqui a faixa branca vai ate 999 mesmo.)
+--
+-- O valor sai do getItemPriceValue (gamelib/item.lua) vezes a pilha — a mesma
+-- fonte que pinta o nome do item na mensagem de loot.
+--
+-- A ordem de desenho tambem e' a deles: Frames entra ANTES do sprite do item e
+-- Corners DEPOIS. Como aqui todo filho de widget desenha depois do item, o
+-- Frames vai no image-source do proprio slot: no fundo de 34x34 dos containers
+-- ele entra pre-composto (item_rarity_<cor>.png = item.png com a moldura), e no
+-- slot sem fundo proprio (o do bestiario, 32x32) a moldura E' o image-source.
+-- So o Corners e' widget filho.
+--
+-- Quem pinta: os containers chamam applyLootValueFrame direto (cada refresh do
+-- painel), e todo UIItem com "priceable" no estilo se pinta sozinho no
+-- onItemChange. Estado em _G.ElyseraLootValueState (0 None, 1 Frames,
+-- 2 Corners), setado pelo shim g_game.setLootValueState do rubinot_compat.
+
+local LOOT_VALUE_TIERS = {
+	{ 1000000, "gold" },
+	{ 100000, "purple" },
+	{ 10000, "blue" },
+	{ 1000, "green" },
+	{ 1, "white" }
+}
+
+-- fundo de slot -> versao ja composta com a moldura
+local LOOT_VALUE_SLOT_BASES = {
+	["/images/ui/item"] = "/images/ui/item_rarity_"
+}
+
+local function lootValueColor(arg_lv_0)
+	if not arg_lv_0 or arg_lv_0:isContainer() then
+		return nil
+	end
+
+	-- pilha conta inteira (100x gold coin = 100 gp). O nome do item na mensagem
+	-- de loot usa o mesmo valor SEM a pilha (getItemColor cria o item com
+	-- count 1) — e' assim no RubinOT tambem.
+	local var_lv_0 = getItemPriceValue(arg_lv_0) * math.max(1, arg_lv_0:getCount() or 1)
+
+	for iter_lv_0, iter_lv_1 in ipairs(LOOT_VALUE_TIERS) do
+		if var_lv_0 >= iter_lv_1[1] then
+			return iter_lv_1[2]
+		end
+	end
+
+	return nil
+end
+
+-- moldura no proprio fundo do slot; nil = esse fundo nao tem versao composta e
+-- a moldura tem de entrar como filho (por cima, unico jeito em Lua)
+local function lootValueFramesImage(arg_fi_0, arg_fi_1)
+	if arg_fi_0 == "" then
+		return "/images/ui/rarity_square_" .. arg_fi_1
+	end
+
+	local var_fi_0 = LOOT_VALUE_SLOT_BASES[arg_fi_0]
+
+	return var_fi_0 and var_fi_0 .. arg_fi_1 or nil
+end
+
+function applyLootValueFrame(arg_lf_0, arg_lf_1)
+	if not arg_lf_0 or arg_lf_0:isDestroyed() then
+		return
+	end
+
+	local var_lf_0 = _G.ElyseraLootValueState or 1
+	local var_lf_1 = var_lf_0 > 0 and lootValueColor(arg_lf_1) or nil
+
+	if arg_lf_0.lootValueBaseImage == nil then
+		arg_lf_0.lootValueBaseImage = arg_lf_0:getImageSource() or ""
+	end
+
+	-- Frames: o fundo do slot vira a versao com moldura (fica debaixo do item)
+	local var_lf_2 = var_lf_0 == 1 and var_lf_1 and lootValueFramesImage(arg_lf_0.lootValueBaseImage, var_lf_1) or nil
+
+	arg_lf_0:setImageSource(var_lf_2 or arg_lf_0.lootValueBaseImage)
+
+	-- filho: os cantinhos do modo Corners, ou a moldura quando o fundo do slot
+	-- nao tem versao composta
+	local var_lf_3 = arg_lf_0:getChildById("lootValueFrame")
+	local var_lf_4
+
+	if var_lf_1 and var_lf_0 == 2 then
+		var_lf_4 = "/images/ui/rarity_corner_" .. var_lf_1
+	elseif var_lf_1 and var_lf_0 == 1 and not var_lf_2 then
+		var_lf_4 = "/images/ui/rarity_square_" .. var_lf_1
+	end
+
+	if not var_lf_4 then
+		if var_lf_3 then
+			var_lf_3:setVisible(false)
+		end
+
+		return
+	end
+
+	if not var_lf_3 then
+		var_lf_3 = g_ui.createWidget("UIWidget", arg_lf_0)
+
+		var_lf_3:setId("lootValueFrame")
+		var_lf_3:fill("parent")
+		var_lf_3:setMargin(arg_lf_0:getPaddingTop())
+		var_lf_3:setPhantom(true)
+	end
+
+	var_lf_3:setImageSource(var_lf_4)
+	var_lf_3:setVisible(true)
+end
+
+-- re-pinta tudo que ja' tem moldura (troca de modo no Options / precos novos):
+-- slots de container, bestiario, qualquer UIItem priceable
+local function refreshLootValueIn(arg_rw_0)
+	for iter_rw_0, iter_rw_1 in ipairs(arg_rw_0:getChildren()) do
+		if iter_rw_1.getItem and (iter_rw_1.priceable or iter_rw_1.lootValueBaseImage ~= nil) then
+			applyLootValueFrame(iter_rw_1, iter_rw_1:getItem())
+		else
+			refreshLootValueIn(iter_rw_1)
+		end
+	end
+end
+
+function refreshLootValueFrames()
+	local var_rf_0 = g_ui.getRootWidget()
+
+	if var_rf_0 then
+		refreshLootValueIn(var_rf_0)
+	end
 end

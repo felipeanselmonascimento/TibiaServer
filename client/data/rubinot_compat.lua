@@ -1655,8 +1655,13 @@ if Item and not Item.isInStash then
         return false
     end
 
+    -- Valor unitario do item: e' o que o getItemColor usa para pintar o nome
+    -- de cada item na mensagem de loot ({id|texto} que o Canary manda desde o
+    -- protocolo 1200) e o que o Loot/Drop Analyser soma. Mesma fonte das
+    -- molduras (getItemPriceValue do gamelib); era stub 0, entao o loot saia
+    -- todo branco.
     function Item:getPriceValue()
-        return 0
+        return getItemPriceValue and getItemPriceValue(self) or 0
     end
 
     -- id de oferta da store (uiitem cai no getId quando 0)
@@ -2294,7 +2299,7 @@ if rawget(g_game, "setMaxPreWalkingSteps") == nil then
     end
 end
 
--- Colourise Loot Value (painel Interface): implementacao no game_containers
+-- Colourise Loot Value (painel Interface): implementacao no gamelib/ui/uiitem
 -- (molduras por valor; dados do marketavg/cyclopedia). 0 None, 1 Frames,
 -- 2 Corners — o dataset manda combo-1.
 if rawget(g_game, "setLootValueState") == nil then
@@ -2303,9 +2308,8 @@ if rawget(g_game, "setLootValueState") == nil then
     function g_game.setLootValueState(state)
         _G.ElyseraLootValueState = tonumber(state) or 0
 
-        local containers = modules.game_containers
-        if containers and containers.refreshLootValueFrames then
-            pcall(containers.refreshLootValueFrames)
+        if refreshLootValueFrames then
+            pcall(refreshLootValueFrames)
         end
     end
 end

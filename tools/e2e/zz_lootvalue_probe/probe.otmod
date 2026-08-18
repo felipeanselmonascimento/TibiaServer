@@ -1,0 +1,8 @@
+Module
+  name: zz_lootvalue_probe
+  description: E2E do Colourise Loot Value (molduras rarity_square/rarity_corner do RubinOT). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

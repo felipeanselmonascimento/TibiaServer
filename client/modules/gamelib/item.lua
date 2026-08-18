@@ -82,6 +82,36 @@ function isCorpse(arg_6_0)
 	return var_6_0:isCorpse() and not var_6_0:isPlayerCorpse()
 end
 
+-- Valor UNITARIO do item, na mesma ordem que as molduras de loot value usam:
+-- preco custom do jogador (aba Items da Cyclopedia) -> media do market
+-- (opcode 112) -> melhor preco de NPC do appearances. E' o que o
+-- getItemColor (nome do item no loot) e o Item:getPriceValue do rubinot_compat
+-- consultam.
+function getItemPriceValue(arg_pv_0)
+	if not arg_pv_0 then
+		return 0
+	end
+
+	local var_pv_0 = g_game.getLocalPlayer()
+
+	if var_pv_0 and var_pv_0.getCyclopediaCustomPrice then
+		local var_pv_1 = var_pv_0:getCyclopediaCustomPrice()
+		local var_pv_2 = var_pv_1 and var_pv_1[arg_pv_0:getId()] or 0
+
+		if var_pv_2 > 0 then
+			return var_pv_2
+		end
+	end
+
+	local var_pv_3 = arg_pv_0.getAverageMarketValue and arg_pv_0:getAverageMarketValue() or 0
+
+	if var_pv_3 > 0 then
+		return var_pv_3
+	end
+
+	return arg_pv_0.getDefaultValue and arg_pv_0:getDefaultValue() or 0
+end
+
 function getItemColor(arg_7_0)
 	local var_7_0 = Item.create(arg_7_0, 1)
 
