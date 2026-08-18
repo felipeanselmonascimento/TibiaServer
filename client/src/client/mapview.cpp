@@ -130,6 +130,10 @@ void MapView::drawFloor()
     if (m_drawHealthBars) { flags |= Otc::DrawBars; }
     if (m_drawManaBar) { flags |= Otc::DrawManaBar; }
     if (m_drawHarmony) { flags |= Otc::DrawHarmony; }
+    // o info das criaturas sai daqui (Tile::draw), nao do drawCreatureInformation
+    // (desligado no UIMap::draw por causa do flicker) -- sem o bit aqui o balao
+    // de fala/trade dos NPCs nunca desenhava
+    if (m_drawNpcIcon) { flags |= Otc::DrawNpcIcon; }
 
     for (int_fast8_t z = m_floorMax; z >= m_floorMin; --z) {
         const float fadeLevel = getFadeLevel(z);

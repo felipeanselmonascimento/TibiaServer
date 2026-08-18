@@ -1,0 +1,8 @@
+Module
+  name: zz_npcicon_probe
+  description: Diagnostico dos icones de fala/trade sobre a cabeca dos NPCs. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
