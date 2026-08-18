@@ -1,0 +1,8 @@
+Module
+  name: zz_pouch_probe
+  description: E2E da Loot Pouch (gold pouch 23721) da loja -- compra, entrega, unicidade, moedas, quick loot. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
