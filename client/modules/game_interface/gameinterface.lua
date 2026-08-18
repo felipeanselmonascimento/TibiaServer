@@ -140,6 +140,9 @@ function init()
 	gameBottomPanel.onClick = toggleInternalFocus
 
 	gameMapPanel:insertLuaCall("onGeometryChange")
+	-- hover cursor do C++ (MapView::onMouseMove: attack/talk/container/
+	-- pointinghand/walk) desligado a pedido do Felipe — so' seta padrao no mapa
+	gameMapPanel:setCursorAnimations(false)
 	setupLeftActions()
 	refreshViewMode()
 
