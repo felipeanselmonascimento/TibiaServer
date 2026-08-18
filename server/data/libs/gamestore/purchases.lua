@@ -25,6 +25,26 @@ local function processItemPurchase(player, offerId, offerCount, movable, setOwne
 	if batchUpdate then
 		batchUpdate:delete()
 	end
+
+	-- A Loot Pouch e o interruptor da auto loot, e o menu de contexto dela so
+	-- aparece quando o cliente sabe o estado (extended opcode 116). Recem
+	-- comprada, ela cai na Store Inbox sem passar por equip nenhum -- sem este
+	-- aviso a opcao so surgiria no relog seguinte.
+	-- Ver scripts/creaturescripts/others/loot_pouch.lua.
+	--
+	-- ADIADO de proposito: mandar o extended opcode aqui dentro o enfia NO MEIO
+	-- dos pacotes da propria compra (BatchUpdate + entrega + "purchase
+	-- successful"). Sintoma disso: a Store Inbox chega dessincronizada e o
+	-- clique seguinte na pouch volta "Sorry, not possible." -- custou algumas
+	-- rodadas do E2E para achar. No proximo tick o fluxo da loja ja fechou.
+	if offerId == 23721 and LootPouchPushState then
+		addEvent(function(playerId)
+			local target = Player(playerId)
+			if target then
+				LootPouchPushState(target)
+			end
+		end, 200, player:getId())
+	end
 end
 
 local function processChargesPurchase(player, offerId, name, charges, movable, setOwner)

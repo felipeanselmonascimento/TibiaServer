@@ -39,14 +39,14 @@ teste).
 Qualquer outra falha é regressão de verdade.
 
 
-## Loot Pouch da loja (`run_pouch_probe.ps1`)
+## Loot Pouch (`run_pouch_probe.ps1`)
 
-E2E da mochila de 390 coins (gold pouch, item 23721) do `Elysera Special > Items`.
-Loga na @test2 e faz o ciclo inteiro na conta de teste:
+E2E da Loot Pouch de 390 coins (item 23721) do `Elysera Special > Items`, no
+modelo do RubinOT. Loga na @test2 e faz o ciclo inteiro na conta de teste:
 
 ```powershell
 powershell -File tools\e2e
-powershell -File tools\e2e\run_pouch_probe.ps1
+un_pouch_probe.ps1
 #   -SkipServerRestart   talkaction ja carregada de uma rodada anterior
 #   -KeepTalkAction      nao remover/reiniciar no final (para iterar)
 ```
@@ -55,33 +55,46 @@ O script instala `zz_pouch_e2e.lua` (talkaction `!pouchtest`, so responde a char
 de conta de teste) em `server/data/scripts/talkactions/player/`, reinicia o
 servidor, roda o probe e **remove tudo** no final. Requer a stack docker no ar.
 
-O que ele prova, em ordem: a oferta chega com preco 390 e itemId 23721 → a
-compra debita 390 e entrega na Store Inbox → a oferta vira "You already have a
-gold pouch." → a pouch abre (32 slots, paginada) → moeda entra e item comum e
-recusado (`You can only place gold, platinum and crystal coins...`) → quick loot
-**sem** configurar deixa o ouro na mochila comum → marcada como container da
-categoria Gold (0x90 acao 0, categoria 30), o quick loot manda o ouro para
-dentro dela → devolve o estado (pouch removida, coins repostos).
+### O que a Loot Pouch E' (e o que ela nao e)
 
-### Falhas esperadas hoje (achados reais, nao flakiness)
+**Nao e a "gold pouch" oficial.** No RubinOT ela e o **interruptor da auto loot**:
+clique direito nela e o menu oferece "Enable/Disable auto loot"
+(`gameinterface.lua` ~1328, codigo deles ja portado), e com isso o loot do que
+voce mata cai dentro dela. Por consequencia ela guarda LOOT, nao so as tres
+moedas -- e por isso a checagem `moedas/loot_entra` espera que uma rope ENTRE,
+ao contrario da regra oficial do Canary.
 
-- `[unica] sem_2a_pouch` — o servidor **entrega uma 2a pouch** (e cobra de novo)
-  se o pacote de compra chegar mesmo com a oferta desabilitada:
-  `parseBuyStoreOffer` (`server/data/libs/gamestore/parsers.lua`) nao recheca
-  `OFFER_TYPE_ITEM_UNIQUE` — quem checa e so o `player.lua`, que apenas pinta o
-  botao como desabilitado.
-- `[ui-gap] updateLootContainer` — `g_game.updateLootContainer` nao existe no
-  nosso engine e cai no auto-stub do `rubinot_compat`: o "Manage Loot
-  Containers" (`quickloot.lua:249`) e o "Enable/Disable auto loot" do menu de
-  contexto (`gameinterface.lua:1334`) **nao mandam nada ao servidor**. O bind
-  que serve e o `g_game.openContainerQuickLoot(action, category, pos, id,
-  stackpos, useMainAsFallback)` — e o probe prova que por ele funciona.
-- `[ui-gap] isLootPouch` — `Item:isLootPouch()` e stub `false` no
-  `rubinot_compat`, entao a opcao de auto loot no menu de contexto da pouch
-  nunca aparece (`gameinterface.lua:1328`).
+Implementacao: `server/data/scripts/creaturescripts/others/loot_pouch.lua`
+(extended opcode 116) + `client/mods/game_lootpouch/` + os shims
+`Item:isLootPouch` / `Item:getLootPouchState` / `g_game.updateLootContainer` no
+`rubinot_compat`. O motor da auto loot ja existia no Canary (`checkAutoLoot` +
+`playerQuickLootCorpse`), so estava desligado por config.
 
-Juntos, os dois ultimos significam que hoje o jogador **compra a pouch mas nao
-tem como arma-la pela UI** — o efeito automatico so liga pelo protocolo.
+### O que ele prova, em ordem
+
+1. **loja** — a oferta chega com preco 390 e itemId 23721; a compra debita 390 e
+   entrega na Store Inbox; a 2a compra e RECUSADA pelo servidor e nao cobra
+2. **container** — a pouch abre (32 slots, paginada) e aceita moeda E loot comum
+3. **quick loot** — sem marcar a pouch como container da categoria Gold o ouro
+   fica na mochila; marcando (0x90 acao 0, categoria 30) ele vai para a pouch
+4. **UI** — `Item:isLootPouch()` e' true e `g_game.updateLootContainer` e' bind
+   de verdade (nao o auto-stub), que sao as duas condicoes do menu de contexto
+5. **interruptor** — o estado chega do servidor (0/1, 255 = esconder a opcao); o
+   toggle do menu grava `features/autoloot`; o `!autoloot` mexe no MESMO KV e o
+   menu enxerga na hora; sem a pouch o estado volta 255
+6. **auto loot de verdade** — `!pouchtest kill` cria um rat com loot fixo e o
+   mata COM O JOGADOR como causador: desligada, o ouro na pouch nao muda e o
+   corpo fica cheio; ligada, o ouro da pouch sobe
+
+Fecha devolvendo o estado (pouch removida, coins repostos).
+
+### Comandos do `!pouchtest`
+
+`reset [coins]`, `state`, `seed`, `corpse`, `clean`, `autoloot [0|1|2]` e `kill`.
+O `kill` usa `MonsterType("Rat"):addLoot()` (o `Monster:setLoot` nao existe) e
+mata com `combat:execute(player, ...)` -- `monster:remove()` nao larga loot e
+`addHealth(-n)` sem atacante deixa o corpo sem dono, e nos dois casos o
+`Creature::onDeath` nem chega no `checkAutoLoot`.
 
 ### Armadilhas que este probe custou
 
@@ -97,3 +110,17 @@ tem como arma-la pela UI** — o efeito automatico so liga pelo protocolo.
 - **A Store Inbox fecha sozinha** quando a entrega da compra reordena os slots
   (o open com stackpos velho volta `Sorry, not possible`); o probe reabre pela
   bolsa a cada tentativa.
+- **Id de container do client x do servidor**: o `0x90` viaja com o container em
+  `pos.y & 0x0F` e o servidor resolve contra a PROPRIA tabela de containers
+  abertos. Depois de fechar tudo e reabrir, o backpack e a inbox correm pelo id
+  0 -- quando os dois lados numeram diferente, marcar o container de loot vai
+  para o container errado e **o servidor nao reclama**: o unico sintoma e o ouro
+  continuar caindo na mochila. O probe reabre a inbox do zero e re-tenta.
+- **Push de extended opcode no meio da compra corrompe a Store Inbox**: mandar o
+  estado da pouch de dentro do `processItemPurchase` enfia o pacote entre o
+  BatchUpdate e a entrega, e o clique seguinte na pouch volta `Sorry, not
+  possible`. Vai por `addEvent` no tick seguinte.
+- **MoveEvent de equip nesta bolsa quebra o abrir**: item com moveevent de equip
+  vira equipamento aos olhos do `playerUseItem` e o clique deixa de abrir o
+  container. Foi tentado (para empurrar o estado quando a pouch entra/sai) e
+  removido -- quem avisa e o login, o proprio toggle e a compra.

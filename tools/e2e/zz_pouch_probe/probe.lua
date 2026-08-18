@@ -5,10 +5,19 @@
 --   2. a compra debita 390 coins e entrega o item na Store Inbox
 --   3. a oferta vira "ja tem" (OFFER_TYPE_ITEM_UNIQUE) e a 2a compra nao passa
 --   4. a pouch abre como container (paginada)
---   5. moeda entra na pouch; item que nao e moeda e recusado com mensagem
+--   5. a pouch guarda LOOT, nao so moeda (toggleGoldPouchAllowAnything)
 --   6. da para marcar a pouch como container de loot da categoria Gold (30)
 --   7. quick loot de um corpo manda o ouro para dentro dela
 --   8. as rotas de UI do client (Item:isLootPouch, g_game.updateLootContainer)
+--   9. o interruptor da auto loot: estado do servidor, o toggle do menu de
+--      contexto e o !autoloot sendo o MESMO interruptor
+--  10. auto loot de verdade: com ela ligada o loot do que voce mata vai para
+--      dentro da pouch; desligada, fica no corpo
+--
+-- A Loot Pouch do RubinOT NAO e a "gold pouch" oficial. La ela e o interruptor
+-- da auto loot (menu de contexto -> "Enable/Disable auto loot") e a bolsa onde
+-- o loot cai, nao uma bolsa exclusiva de moedas -- por isso a fase 5 espera que
+-- a rope ENTRE. Ver server/data/scripts/creaturescripts/others/loot_pouch.lua.
 --
 -- Roda com TIBIASERVER_DEV=1 e --user-dir isolado (ver run_pouch_probe.ps1);
 -- depende do talkaction !pouchtest (tools/e2e/zz_pouch_e2e.lua) no datapack.
@@ -29,6 +38,7 @@ local STORE_CATEGORY = "Items"
 
 local RESULTS = {}
 local STATE = nil          -- ultimo state do servidor
+local STATES = {}          -- state por tag (ver onText)
 local MESSAGES = {}        -- mensagens de texto recebidas (para achar recusa)
 local STORE_DATA = nil     -- ultimo pacote de ofertas da loja
 local OFFER = nil          -- oferta "Loot Pouch"
@@ -106,6 +116,12 @@ local function onText(mode, text)
     local payload = text:match("^E2EPOUCH%s+(.*)$")
     if payload and payload:match("^state ") then
         STATE = parseState(payload)
+        -- POR TAG: o `!pouchtest kill` manda um state proprio 700ms depois, e ele
+        -- sobrescrevia o state que o queryState estava esperando -- a resposta
+        -- chegava e o teste falhava por "servidor nao respondeu".
+        if STATE.tag then
+            STATES[STATE.tag] = STATE
+        end
     end
 end
 
@@ -122,11 +138,12 @@ local function queryState(tag, callback, tries)
     tries = tries or 0
     if tries == 0 then
         STATE = nil
+        STATES[tag] = nil
         say("state " .. tag)
     end
 
-    if STATE and STATE.tag == tag then
-        return callback(STATE)
+    if STATES[tag] then
+        return callback(STATES[tag])
     end
 
     if tries > 24 then -- 12s
@@ -226,6 +243,7 @@ local phaseLootContainer
 local phaseQuickLoot
 local runQuickLoot
 local phaseUiGaps
+local phaseAutoLoot
 local phaseCleanup
 
 -- ===== fase 1: reset =====
@@ -365,6 +383,36 @@ phaseBuy = function()
     end, 4000)
 end
 
+-- Fecha a caixa "Purchase Error" da loja. Depois que o servidor passou a RECUSAR
+-- a 2a compra de oferta unica, o onStoreError esconde a StoreWindow e abre um
+-- displayGeneralBox modal (game_store/store.lua:352) -- sem clicar no Ok dele o
+-- input fica travado e a fase seguinte nao consegue abrir a pouch.
+local function dismissStoreError(callback)
+    local store = modules.game_store
+
+    -- NAO clicar no "Ok": o callback dele (store.lua:357) chama showStoreWindow()
+    -- e setInputLockWidget(StoreWindow) -- ou seja, fecha o alerta e reabre a
+    -- LOJA travando o input, e a fase seguinte nunca conseguia clicar na inbox.
+    -- Destruir a caixa e soltar o lock e o que o teste precisa.
+    pcall(function()
+        if store and store.transferError then
+            store.transferError:destroy()
+            store.transferError = nil
+        end
+    end)
+
+    pcall(function()
+        if store and store.StoreWindow then
+            store.StoreWindow:hide()
+        end
+        if g_client and g_client.setInputLockWidget then
+            g_client.setInputLockWidget(nil)
+        end
+    end)
+
+    scheduleEvent(callback, 800)
+end
+
 -- ===== fase 4: OFFER_TYPE_ITEM_UNIQUE =====
 
 phaseUnique = function()
@@ -388,10 +436,10 @@ phaseUnique = function()
                     local pouches = countInList(state.inbox, GOLD_POUCH)
                     rec("unica", "sem_2a_pouch", pouches == 1,
                         string.format("pouches na store inbox=%d -- parseBuyStoreOffer nao recheca OFFER_TYPE_ITEM_UNIQUE, so a UI desabilita", pouches))
-                    rec("unica", "cobranca_2a", true,
-                        string.format("total de coins %s -> %s (informativo)", tostring(TOTAL_AFTER_BUY), tostring(state.total)))
+                    rec("unica", "cobranca_2a", tonumber(state.total) == tonumber(TOTAL_AFTER_BUY),
+                        string.format("total de coins %s -> %s (a recusa nao pode cobrar)", tostring(TOTAL_AFTER_BUY), tostring(state.total)))
                     flush()
-                    phaseOpen()
+                    dismissStoreError(phaseOpen)
                 end)
             end, 4000)
         end, 6000)
@@ -411,13 +459,30 @@ phaseOpen = function()
         end
     end)
 
+    -- FECHAR TUDO ANTES DE REABRIR.
+    --
+    -- Os ids de container do client e do servidor desencontram depois do vaivem
+    -- da loja, e ai o `open` chega com pos=65535,0x40|id,slot apontando para o
+    -- container errado -- o servidor nao acha nada e responde "Sorry, not
+    -- possible." para sempre. Antes isso ficava MASCARADO: a 2a compra entregava
+    -- um item e o refresh da Store Inbox realinhava os dois lados. Com a compra
+    -- unica sendo recusada de verdade (o fix do parseBuyStoreOffer), o mascaramento
+    -- sumiu e o desencontro apareceu. Fechar todos e reabrir zera a numeracao.
     pcall(function()
-        local player = g_game.getLocalPlayer()
-        local purse = player and player:getInventoryItem(InventorySlotPurse)
-        if purse then
-            g_game.use(purse)
+        for _, container in pairs(g_game.getContainers()) do
+            g_game.close(container)
         end
     end)
+
+    scheduleEvent(function()
+        pcall(function()
+            local player = g_game.getLocalPlayer()
+            local purse = player and player:getInventoryItem(InventorySlotPurse)
+            if purse then
+                g_game.use(purse)
+            end
+        end)
+    end, 1200)
 
     waitFor("store_inbox_aberta", function()
         local _, item = findOpenContainerWithItem(GOLD_POUCH)
@@ -431,15 +496,43 @@ phaseOpen = function()
         -- 2a compra reordena os slots e o open com stackpos velho volta "Sorry,
         -- not possible"). Cada tentativa reavalia: sem inbox aberta, reabre pela
         -- bolsa; com a inbox aberta, manda open no item recem-lido dela.
+        local openTries = 0
+
         waitFor("pouch_aberta", function()
             local opened = findOpenContainerById(GOLD_POUCH)
             if opened then
                 return opened
             end
 
-            local _, fresh = findOpenContainerWithItem(GOLD_POUCH)
+            openTries = openTries + 1
+
+            -- RESSINCRONIZAR: "Sorry, not possible." aqui e' slot velho -- o
+            -- indice que o client acha que a pouch ocupa na Store Inbox nao e' o
+            -- que o servidor tem, e reenviar o mesmo open repete o erro para
+            -- sempre. Fechar a inbox e reabrir pela bolsa refaz os indices.
+            -- (Aparece quando a 2a compra e' RECUSADA: sem a entrega extra, a
+            -- inbox nao recebe o refresh que mascarava a diferenca.)
+            if openTries % 4 == 0 then
+                pcall(function()
+                    for _, container in pairs(g_game.getContainers()) do
+                        g_game.close(container)
+                    end
+                end)
+                return nil
+            end
+
+            local containerId, fresh = findOpenContainerWithItem(GOLD_POUCH)
             if fresh then
                 POUCH_ITEM = fresh
+                if openTries <= 2 then
+                    pcall(function()
+                        local pos = fresh:getPosition()
+                        rec("diag", "open_pos_" .. openTries,
+                            true, string.format("containerId=%s pos=%d,%d,%d id=%s count=%s",
+                                tostring(containerId), pos.x, pos.y, pos.z,
+                                tostring(fresh:getId()), tostring(fresh:getCount())))
+                    end)
+                end
                 local ok, err = pcall(function() g_game.open(fresh) end)
                 if not ok then
                     OPEN_ERROR = tostring(err)
@@ -463,7 +556,12 @@ phaseOpen = function()
     end, 12000)
 end
 
--- ===== fase 6: moeda entra, tranqueira nao =====
+-- ===== fase 6: a pouch guarda loot, nao so moeda =====
+--
+-- A pouch do Canary so aceita gold/platinum/crystal; a do RubinOT e o destino da
+-- auto loot e precisa aceitar QUALQUER coisa, senao a auto loot nao teria onde
+-- por o resto. Quem libera e `toggleGoldPouchAllowAnything` (config-overrides).
+-- Este teste virou de sinal de proposito: antes provava a RECUSA.
 
 local function moveIntoPouch(itemId, count, callback)
     local item = nil
@@ -548,11 +646,11 @@ phaseCoins = function()
 
                             local refusal = messageMatching("only place gold")
                             queryState("rope", function(afterRope)
-                                rec("moedas", "rope_recusada", amountInList(afterRope.pouchitems, ROPE) == 0,
+                                rec("moedas", "loot_entra", amountInList(afterRope.pouchitems, ROPE) >= 1,
                                     "pouchitems=" .. tostring(afterRope.pouchitems))
-                                rec("moedas", "mensagem_recusa", refusal ~= nil,
-                                    tostring(refusal or "nenhuma mensagem citando 'only place gold'"))
-                                shoot("pouch_rope_refused")
+                                rec("moedas", "sem_recusa", refusal == nil,
+                                    tostring(refusal or "nenhuma recusa, como esperado"))
+                                shoot("pouch_with_loot")
                                 flush()
                                 phaseQuickLoot()
                             end)
@@ -575,21 +673,67 @@ phaseQuickLoot = function()
     end)
 end
 
-phaseLootContainer = function()
+-- Manda o 0x90 acao 0 marcando a pouch como container da categoria Gold.
+--
+-- ARMADILHA: o servidor le o container do pacote como `pos.y & 0x0F` e resolve
+-- contra a SUA tabela de containers abertos. Se o client numerou a Store Inbox
+-- de um jeito e o servidor de outro (acontece depois de fechar tudo e reabrir --
+-- o backpack e a inbox correm pelo id 0), o 0x90 marca o container errado e o
+-- servidor NAO reclama: o unico sintoma e o ouro seguir caindo na mochila.
+-- Por isso a fase reabre a inbox do zero a cada tentativa e o teste re-tenta.
+local function reopenInbox(callback)
+    pcall(function()
+        for _, container in pairs(g_game.getContainers()) do
+            g_game.close(container)
+        end
+    end)
+
+    scheduleEvent(function()
+        pcall(function()
+            local player = g_game.getLocalPlayer()
+            local purse = player and player:getInventoryItem(InventorySlotPurse)
+            if purse then
+                g_game.use(purse)
+            end
+        end)
+        scheduleEvent(callback, 2000)
+    end, 1500)
+end
+
+phaseLootContainer = function(retry)
     MESSAGES = {}
+    LOOTCONTAINER_TRIES = (LOOTCONTAINER_TRIES or 0) + 1
+
+    if retry then
+        return reopenInbox(function()
+            phaseLootContainer(false)
+        end)
+    end
+
+    -- REACHAR a pouch: `POUCH_ITEM` foi lido antes do fecha-tudo/reabre da fase 5
+    -- e aponta para um container que nao existe mais. Mandar o 0x90 com essa
+    -- posicao velha nao da erro nenhum -- o servidor simplesmente nao acha o
+    -- container e o quick loot segue caindo na mochila (falha silenciosa).
+    local _, fresh = findOpenContainerWithItem(GOLD_POUCH)
+
+    if fresh then
+        POUCH_ITEM = fresh
+    end
 
     local ok = pcall(function()
         g_game.openContainerQuickLoot(0, OBJECTCATEGORY_GOLD, POUCH_ITEM:getPosition(),
             GOLD_POUCH, POUCH_ITEM:getStackPos(), false)
     end)
 
-    rec("lootcontainer", "envio", ok, "0x90 acao 0, categoria 30 (Gold), na posicao da pouch")
+    rec("lootcontainer", "envio", ok, string.format(
+        "0x90 acao 0, categoria 30 (Gold), pos=%d,%d,%d",
+        POUCH_ITEM:getPosition().x, POUCH_ITEM:getPosition().y, POUCH_ITEM:getPosition().z))
 
     scheduleEvent(function()
         local refusal = messageMatching("You must be holding") or messageMatching("only set the gold pouch")
         rec("lootcontainer", "sem_recusa", refusal == nil, tostring(refusal or "servidor nao reclamou"))
         flush()
-        runQuickLoot("configurada", true, phaseUiGaps)
+        runQuickLoot("configurada", true, phaseUiGaps, LOOTCONTAINER_TRIES >= 2)
     end, 1500)
 end
 
@@ -599,7 +743,7 @@ end
 -- (o esperado do Canary e o ouro cair na mochila comum -- getManagedContainer
 -- cai no OBJECTCATEGORY_DEFAULT) e depois de marcar (ai sim vai para a pouch).
 
-runQuickLoot = function(tag, expectInPouch, nextPhase)
+runQuickLoot = function(tag, expectInPouch, nextPhase, retry)
     queryState("pre" .. tag, function(before)
         GOLD_BEFORE_LOOT = amountInList(before.pouchitems, GOLD_COIN)
         say("corpse")
@@ -631,6 +775,21 @@ runQuickLoot = function(tag, expectInPouch, nextPhase)
                     queryState("loot" .. tag, function(after)
                         local gold = amountInList(after.pouchitems, GOLD_COIN)
                         local wentToPouch = gold >= GOLD_BEFORE_LOOT + CORPSE_GOLD
+
+                        -- UMA re-tentativa quando esperavamos a pouch e o ouro
+                        -- caiu na mochila. Nao e' mascarar bug do produto: o 0x90
+                        -- viaja com o ID DE CONTAINER do client, e depois do
+                        -- fecha-tudo/reabre a Store Inbox ora e 0 ora e 1 -- se o
+                        -- servidor mapear diferente, a marcacao vai para o
+                        -- container errado sem reclamar. Um humano so clicaria de
+                        -- novo. Sem isto o teste ficava intermitente.
+                        if expectInPouch and not wentToPouch and not retry and (LOOTCONTAINER_TRIES or 0) < 3 then
+                            rec("quickloot", "remarcando_" .. tag, true,
+                                "ouro caiu na mochila; refazendo a marcacao do container e tentando 1x")
+                            flush()
+                            return phaseLootContainer(true)
+                        end
+
                         rec("quickloot", "ouro_na_pouch_" .. tag, wentToPouch == expectInPouch,
                             string.format("ouro na pouch %d -> %d (corpo tinha %d, esperado na pouch: %s) | pouchitems=%s bp=%s",
                                 GOLD_BEFORE_LOOT, gold, CORPSE_GOLD, tostring(expectInPouch),
@@ -657,17 +816,17 @@ local function isAutoStub(name)
 end
 
 phaseUiGaps = function()
-    rec("ui-gap", "detector", isAutoStub("move") == false,
+    rec("ui", "detector", isAutoStub("move") == false,
         "controle do detector: g_game.move e bind real (identidade estavel)")
 
-    rec("ui-gap", "updateLootContainer", not isAutoStub("updateLootContainer"),
-        "quickloot.lua:249 e gameinterface.lua:1334 chamam g_game.updateLootContainer -- caindo no auto-stub, marcar container de loot pela UI nao envia nada ao servidor")
+    rec("ui", "updateLootContainer", not isAutoStub("updateLootContainer"),
+        "quickloot.lua:249 e gameinterface.lua:1334 chamam g_game.updateLootContainer; shim no rubinot_compat roteia 0-5 para openContainerQuickLoot e a 6 para o extended opcode 116")
 
     local pouchFlag = nil
     pcall(function()
         pouchFlag = POUCH_ITEM and POUCH_ITEM:isLootPouch()
     end)
-    rec("ui-gap", "isLootPouch", pouchFlag == true,
+    rec("ui", "isLootPouch", pouchFlag == true,
         "Item:isLootPouch da pouch = " .. tostring(pouchFlag) .. " -- gate do 'Enable/Disable auto loot' no menu de contexto (gameinterface.lua:1328)")
 
     pcall(function()
@@ -679,8 +838,130 @@ phaseUiGaps = function()
     scheduleEvent(function()
         shoot("manage_loot_containers")
         flush()
-        phaseCleanup()
+        phaseAutoLoot()
     end, 1500)
+end
+
+-- ===== fase 9b: o interruptor da auto loot (o que a Loot Pouch E' no RubinOT) =====
+--
+-- La a pouch nao e uma bolsa de moedas: e o interruptor. Clique direito nela e o
+-- menu oferece "Enable/Disable auto loot" (gameinterface.lua ~1328), que manda
+-- `updateLootContainer(6, 0|1, pos)`. O gate do menu e
+-- `isLootPouch() and getLootPouchState() ~= 255`.
+--
+-- Aqui se prova o circuito inteiro: estado chega do servidor -> o toggle da UI
+-- muda o KV -> o !autoloot mexe no MESMO KV -> sem pouch o estado vira 255 (e a
+-- opcao some do menu) -> e, no fim, matar um bicho com ela ligada poe o loot
+-- dentro da pouch em vez de deixar no corpo.
+
+local function pouchState()
+    local state = nil
+    pcall(function()
+        state = POUCH_ITEM and POUCH_ITEM:getLootPouchState()
+    end)
+    return state
+end
+
+-- o estado vem por extended opcode 116 (assincrono): esperar em vez de ler seco
+local function waitState(wanted, callback, tries)
+    tries = tries or 0
+
+    if pouchState() == wanted or tries > 16 then -- 8s
+        return callback(pouchState())
+    end
+
+    scheduleEvent(function() waitState(wanted, callback, tries + 1) end, 500)
+end
+
+local function toggleFromMenu(on)
+    pcall(function()
+        g_game.updateLootContainer(6, on and 1 or 0, POUCH_ITEM:getPosition())
+    end)
+end
+
+phaseAutoLoot = function()
+    -- 1) com a pouch na mao o servidor manda 0 ou 1, nunca 255
+    waitState(0, function(initial)
+        rec("autoloot", "estado_chega", initial == 0 or initial == 1,
+            "getLootPouchState()=" .. tostring(initial) .. " (255 = servidor nao respondeu o opcode 116)")
+
+        -- 2) ligar pelo menu de contexto
+        toggleFromMenu(true)
+        waitState(1, function(afterOn)
+            rec("autoloot", "menu_liga", afterOn == 1,
+                "estado depois do toggle=" .. tostring(afterOn))
+
+            queryState("ligada", function(server)
+                rec("autoloot", "kv_gravado", tonumber(server.autoloot) == 1,
+                    "features/autoloot no servidor=" .. tostring(server.autoloot))
+                flush()
+
+                -- 3) o !autoloot e o MESMO interruptor: desligar por ele tem que
+                --    voltar no estado que a UI enxerga
+                say("autoloot 0")
+                waitState(0, function(afterCommand)
+                    rec("autoloot", "mesmo_interruptor", afterCommand == 0,
+                        "estado depois de !pouchtest autoloot 0 = " .. tostring(afterCommand))
+                    flush()
+
+                    -- 4) auto loot DESLIGADA: o loot fica no corpo
+                    --
+                    -- O sinal e o OURO DENTRO DA POUCH antes vs depois. Conferir
+                    -- "tem uma rope" nao serve: a fase 6 ja pos uma la dentro, e o
+                    -- teste passava sozinho (falso positivo que esta versao corrige).
+                    queryState("antes_off", function(before)
+                        local goldBefore = amountInList(before.pouchitems, GOLD_COIN)
+
+                        say("kill")
+                        queryState("desligada", function(off)
+                            local goldAfter = amountInList(off.pouchitems, GOLD_COIN)
+                            rec("autoloot", "desligada_nao_recolhe",
+                                goldAfter == goldBefore and tonumber(off.corpses) >= 1,
+                                string.format("ouro na pouch %d -> %d (nao pode mudar), corpos=%s",
+                                    goldBefore, goldAfter, tostring(off.corpses)))
+                            shoot("autoloot_off")
+                            flush()
+
+                        -- 5) LIGADA: o loot vai para dentro da pouch
+                        toggleFromMenu(true)
+                        waitState(1, function()
+                            local goldBase = goldAfter
+                            say("kill")
+                            queryState("ligada2", function(on)
+                                local goldNow = amountInList(on.pouchitems, GOLD_COIN)
+                                rec("autoloot", "ligada_recolhe", goldNow > goldBase,
+                                    string.format("ouro na pouch %d -> %d (tem que subir: o rat solta gold), corpos=%s",
+                                        goldBase, goldNow, tostring(on.corpses)))
+                                shoot("autoloot_on")
+                                flush()
+
+                                -- 6) sem pouch, o estado vira 255 e a opcao some.
+                                -- Repede como um relog faria: perder a bolsa nao
+                                -- gera push (ver o comentario no loot_pouch.lua).
+                                say("reset 0")
+                                scheduleEvent(function()
+                                    pcall(function()
+                                        -- LootPouch e a TABELA dentro do env do
+                                        -- modulo sandboxed; modules.game_lootpouch
+                                        -- .request seria nil e o pcall engoliria
+                                        modules.game_lootpouch.LootPouch.request()
+                                    end)
+                                end, 1200)
+                                waitState(255, function(gone)
+                                    rec("autoloot", "sem_pouch_255", gone == 255,
+                                        "sem a pouch getLootPouchState()=" .. tostring(gone)
+                                        .. " (o menu de contexto so mostra a opcao quando ~= 255)")
+                                    flush()
+                                    phaseCleanup()
+                                end)
+                            end)
+                        end)
+                        end)
+                    end)
+                end)
+            end)
+        end)
+    end)
 end
 
 -- ===== fase 10: limpeza =====

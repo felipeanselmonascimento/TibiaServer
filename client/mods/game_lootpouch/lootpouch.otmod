@@ -1,0 +1,8 @@
+Module
+  name: game_lootpouch
+  description: Loot Pouch do RubinOT — estado da auto loot (extended opcode 116)
+  author: Elysera
+  sandboxed: true
+  scripts: [ lootpouch ]
+  @onLoad: LootPouch.init()
+  @onUnload: LootPouch.terminate()

@@ -30,6 +30,13 @@ function feature.onSay(player, words, param)
 		player:setFeature(Features.AutoLoot, 0)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "AutoLoot is now disabled.")
 	end
+
+	-- o menu de contexto da Loot Pouch le o MESMO KV: sem este push ele so
+	-- perceberia a mudanca no relog (creaturescripts/others/loot_pouch.lua)
+	if LootPouchPushState then
+		LootPouchPushState(player)
+	end
+
 	return true
 end
 

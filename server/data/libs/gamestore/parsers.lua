@@ -314,6 +314,19 @@ local function parseBuyStoreOffer(playerId, msg)
 		return queueSendStoreAlertToUser("You don't have enough coins. Your purchase has been cancelled.", 250, playerId)
 	end
 
+	-- OFFER_TYPE_ITEM_UNIQUE recusado NO SERVIDOR, nao so na UI.
+	--
+	-- Quem checava era apenas o player.lua (getDisabledReason), que so' pinta o
+	-- botao como desabilitado: o pacote de compra chegando assim mesmo era
+	-- processado, entregava a 2a copia e COBRAVA de novo. Achado pelo E2E da
+	-- Loot Pouch (tools/e2e/run_pouch_probe.ps1, checagem "unica/sem_2a_pouch"),
+	-- que compra duas vezes de proposito. Vale para a pouch e para qualquer
+	-- oferta unica (ex.: extras_usefull_things).
+	if offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE and player:getItemById(offer.itemtype, true) then
+		return queueSendStoreAlertToUser("You already have a " .. ItemType(offer.itemtype):getName() .. ".",
+			250, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+	end
+
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
 	-- Handled errors are thrown to indicate that the purchase has failed;
 	-- Handled errors have a code index and unhandled errors do not

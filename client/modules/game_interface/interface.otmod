@@ -81,6 +81,7 @@ Module
     - game_npcdialog
     - game_marketavg
     - game_taskboard
+    - game_lootpouch
 
   @onLoad: init()
   @onUnload: terminate()

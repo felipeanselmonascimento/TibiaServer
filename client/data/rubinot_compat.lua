@@ -782,6 +782,41 @@ if g_game and not g_game.doThing then
         end
     end
 
+    -- ===== updateLootContainer / removeLootContainer =====
+    --
+    -- A grafia deles para o pacote 0x90 (ClientLootContainer). Sem o shim os
+    -- DOIS caminhos de quick loot caiam no auto-stub e nao mandavam nada:
+    -- "Manage Loot containers" (mods/game_quickloot/quickloot.lua:249) e o
+    -- "Enable/Disable auto loot" da pouch (game_interface ~1334).
+    --
+    -- Acoes 0-5 sao as do Canary e vao direto no bind nosso
+    -- (openContainerQuickLoot). A 6 e' o ponto onde o server deles diverge: la'
+    -- ela liga/desliga a auto loot da pouch, mas no Canary a 6 JA E'
+    -- playerOpenManagedContainer (abrir o container de obtain). Tomar o numero
+    -- quebraria um recurso oficial que funciona, entao a pouch fala por extended
+    -- opcode 116 -- e assim tambem nao precisa de C++ novo.
+    function g_game.updateLootContainer(action, category, pos, itemId, stackPos)
+        if action == 6 then
+            local protocol = g_game.getProtocolGame()
+
+            if protocol then
+                protocol:sendExtendedOpcode(116,
+                    'set:' .. ((category or 0) > 0 and 1 or 0))
+            end
+
+            return
+        end
+
+        g_game.openContainerQuickLoot(action, category or 0, pos,
+            itemId or 0, stackPos or 0, false)
+    end
+
+    -- limpar o container de uma categoria: acao 1 (loot) do mesmo pacote
+    function g_game.removeLootContainer(category)
+        g_game.openContainerQuickLoot(1, category or 0, { x = 65535, y = 0, z = 0 },
+            0, 0, false)
+    end
+
     -- todo o resto: no-op logado uma vez
     local warned = {}
     local mt = getmetatable(g_game)
@@ -1365,9 +1400,12 @@ if LocalPlayer then
         end
     end
 
+    -- Nao e' usado por nenhuma tela (quem consulta e' o Item, no menu de
+    -- contexto), mas devolver `false` fixo aqui e' a semente de um bug futuro:
+    -- fica na MESMA fonte que o Item, o estado que o extended opcode 116 traz.
     if not LocalPlayer.getLootPouchState then
         function LocalPlayer:getLootPouchState()
-            return false
+            return (_G.ElyseraLootPouch or {}).state or 255
         end
     end
 
@@ -1631,8 +1669,28 @@ if Item and not Item.isInStash then
         return false
     end
 
+    -- ===== Loot Pouch =====
+    --
+    -- No RubinOT a pouch (23721) e' o interruptor da auto loot: o menu de
+    -- contexto oferece "Enable/Disable auto loot" quando isLootPouch() e'
+    -- verdadeiro E getLootPouchState() ~= 255 (gameinterface.lua ~1328, o
+    -- codigo deles). Com os dois em stub a opcao NUNCA aparecia.
+    --
+    -- O estado vem do servidor pelo extended opcode 116
+    -- (mods/game_lootpouch + scripts/creaturescripts/others/loot_pouch.lua):
+    -- 0 desligada, 1 ligada, 255 indisponivel (sem pouch, autoLoot off no
+    -- config, ou barrado pelo VIP). 255 e' o padrao ate' a resposta chegar,
+    -- entao a opcao so' aparece quando o servidor confirma que faz sentido.
+    _G.ElyseraLootPouch = _G.ElyseraLootPouch or { state = 255 }
+
+    LOOT_POUCH_ID = 23721
+
     function Item:isLootPouch()
-        return false
+        return self:getId() == LOOT_POUCH_ID
+    end
+
+    function Item:getLootPouchState()
+        return ElyseraLootPouch.state or 255
     end
 
     function Item:isStowable()

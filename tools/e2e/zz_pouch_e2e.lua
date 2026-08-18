@@ -10,6 +10,12 @@
 --   !pouchtest seed           coloca 100 gold + 5 platinum + 1 rope na mochila
 --   !pouchtest corpse         cria uma bag no chao com 77 gold + 1 rope
 --   !pouchtest clean          remove pouch, itens semeados, bag do chao e coins
+--   !pouchtest autoloot [0|1|2]  le/grava o KV features/autoloot (o mesmo do
+--                             !autoloot e do menu de contexto da pouch)
+--   !pouchtest kill           cria um rat colado no jogador e o mata COM O
+--                             JOGADOR como causador (senao nao ha dono do loot
+--                             e a auto loot nem e consultada), com 1 gold e 1
+--                             rope de loot garantidos
 --
 -- O canal de resposta e' MESSAGE_EVENT_ADVANCE com prefixo "E2EPOUCH " -- o
 -- probe do client le pelo onTextMessage. Formato key=value (SEM chaves: "{}"
@@ -85,6 +91,26 @@ local function groundBag(player)
 	return nil
 end
 
+-- corpos de monstro no chao do jogador: o teste de auto loot compara "loot ficou
+-- no corpo" contra "loot foi para a pouch", entao precisa enxergar o corpo.
+local function corpsesAt(player)
+	local tile = Tile(player:getPosition())
+	local found = {}
+
+	for _, item in ipairs(tile and tile:getItems() or {}) do
+		local container = item.getSize and item or (item.getContainer and item:getContainer())
+		if container and item:getId() ~= BAG then
+			found[#found + 1] = container
+		end
+	end
+
+	return found
+end
+
+local function countCorpses(player)
+	return #corpsesAt(player)
+end
+
 local function sendState(player, tag)
 	local pouch = findPouch(player)
 	local pouchContainer = asContainer(pouch)
@@ -100,7 +126,7 @@ local function sendState(player, tag)
 	local transferable = player:getTransferableCoins() or 0
 
 	reply(player, string.format(
-		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d",
+		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d",
 		tag or "-",
 		coins,
 		transferable,
@@ -113,7 +139,9 @@ local function sendState(player, tag)
 		dumpContainer(inbox),
 		dumpContainer(backpack),
 		bag and dumpContainer(bag) or "-",
-		player:getLootPouch() and 1 or 0
+		player:getLootPouch() and 1 or 0,
+		player:getFeature(Features.AutoLoot) or 0,
+		countCorpses(player)
 	))
 end
 
@@ -190,6 +218,85 @@ function pouchE2E.onSay(player, words, param)
 		end
 		reply(player, "seed added=" .. table.concat(added, ","))
 		sendState(player, "seed")
+	elseif command == "autoloot" then
+		local wanted = tonumber(args[2])
+
+		if wanted then
+			player:setFeature(Features.AutoLoot, wanted)
+
+			-- mesmo push que a talkaction !autoloot de verdade faz: sem ele o
+			-- menu de contexto fica com o estado velho ate' o relog
+			if LootPouchPushState then
+				LootPouchPushState(player)
+			end
+		end
+
+		reply(player, string.format("autoloot value=%d",
+			player:getFeature(Features.AutoLoot) or 0))
+		sendState(player, "autoloot")
+	elseif command == "kill" then
+		-- limpa corpo de rodada anterior para a contagem nao mentir
+		for _, corpse in ipairs(corpsesAt(player)) do
+			corpse:remove()
+		end
+
+		local monster = Game.createMonster("Rat", player:getPosition(), false, true)
+
+		if not monster then
+			reply(player, "kill error=nao criou o rat")
+			return true
+		end
+
+		-- LOOT DETERMINISTICO: o rat solta cheese/gold no dado, e um E2E nao pode
+		-- depender disso. `Monster:setLoot` NAO existe -- quem tem loot e o
+		-- MonsterType (addLoot com um objeto Loot). A mudanca e em memoria e o
+		-- runner reinicia o servidor no fim, entao nao vaza para o datapack.
+		local monsterType = MonsterType("Rat")
+
+		if monsterType and not LOOT_PATCHED then
+			for _, id in ipairs({ 3031, ROPE }) do
+				local loot = Loot()
+				loot:setId(id)
+				loot:setMinCount(1)
+				loot:setMaxCount(1)
+				loot:setChance(100000)   -- 100%
+				monsterType:addLoot(loot)
+			end
+
+			LOOT_PATCHED = true
+		end
+
+		monster:setMaxHealth(50)
+		monster:addHealth(50)
+
+		-- COM O JOGADOR COMO CAUSADOR: `monster:remove()` nao larga loot e
+		-- `addHealth(-n)` sem atacante deixa o corpo sem dono -- nos dois casos o
+		-- Creature::onDeath nem chega no checkAutoLoot. O combat:execute com o
+		-- player de caster resolve os dois.
+		--
+		-- Formula no formato dos spells de ataque do datapack: (mina, minb, maxa,
+		-- maxb) NEGATIVOS. Positivo vira CURA, e o bicho fica vivo -- foi o que
+		-- deixou corpses=0 na primeira versao deste teste.
+		local combat = Combat()
+		combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+		combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
+		combat:setFormula(COMBAT_FORMULA_DAMAGE, -9999, -9999, -9999, -9999)
+
+		local monsterId = monster:getId()
+		local executed = combat:execute(player, Variant(monsterId))
+		local survivor = Monster(monsterId)
+
+		reply(player, string.format("kill done=1 executed=%s alive=%s hp=%d",
+			tostring(executed), survivor and "1" or "0",
+			survivor and survivor:getHealth() or -1))
+		-- o loot cai no onDeath e a auto loot roda num addEvent do dispatcher:
+		-- o estado tem que ser lido DEPOIS, nao no mesmo tick
+		addEvent(function(playerId)
+			local target = Player(playerId)
+			if target then
+				sendState(target, "kill")
+			end
+		end, 700, player:getId())
 	elseif command == "corpse" then
 		removeGroundBag(player)
 

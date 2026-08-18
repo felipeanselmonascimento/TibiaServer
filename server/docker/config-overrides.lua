@@ -94,3 +94,22 @@ authType = "session"
 coinImagesURL = "http://127.0.0.1:8090/store/"
 coinPacketSize = 25
 
+
+-- === Loot Pouch / auto loot ==============================================
+-- No RubinOT a Loot Pouch (item 23721, 390 coins na loja) é o interruptor da
+-- auto loot: clique direito nela → "Enable/Disable auto loot", e o loot do que
+-- você mata cai direto lá dentro. O motor JÁ existe no Canary — o
+-- Player::checkAutoLoot lê o KV features/autoloot (o mesmo que a talkaction
+-- !autoloot grava) e o Creature::onDeath chama playerQuickLootCorpse — mas
+-- vinha desligado por config, então nada acontecia e o !autoloot gravava um
+-- valor que ninguém lia.
+autoLoot = true
+
+-- A pouch precisa segurar LOOT, não só as três moedas: sem isto a auto loot não
+-- teria onde pôr o resto e a bolsa recusaria tudo com "You can only place gold,
+-- platinum and crystal coins in your gold pouch."
+toggleGoldPouchAllowAnything = true
+
+-- A ponte do menu de contexto é o extended opcode 116
+-- (scripts/creaturescripts/others/loot_pouch.lua). NÃO se usa a ação 6 do 0x90,
+-- que o RubinOT reaproveitou: no Canary ela já é playerOpenManagedContainer.
