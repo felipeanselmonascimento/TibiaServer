@@ -569,7 +569,10 @@ function onFreeCapacityChange(arg_28_0, arg_28_1)
 
 	if arg_28_1 == 0 then
 		capLabel.label:setColor("$var-text-cip-store-red")
-	elseif arg_28_0 and arg_28_0:getTotalCapacity() ~= arg_28_0:getBaseCapacity() then
+	-- verde = cap com bonus (total > base). total/base 0 = "ainda nao veio no 0xA1",
+	-- nao e' bonus (o 0xA0 de protocolo novo nem traz total cap)
+	elseif arg_28_0 and arg_28_0:getTotalCapacity() > 0 and arg_28_0:getBaseCapacity() > 0
+		and arg_28_0:getTotalCapacity() ~= arg_28_0:getBaseCapacity() then
 		capLabel.label:setColor("#44ad25")
 	else
 		capLabel.label:setColor("$var-text-cip-color")

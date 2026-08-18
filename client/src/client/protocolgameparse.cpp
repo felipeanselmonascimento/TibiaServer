@@ -2587,8 +2587,12 @@ void ProtocolGame::parsePlayerStats(const InputMessagePtr& msg) const
         freeCapacity /= 100;
     }
 
+    // em >=1281 o total cap NAO vem no 0xA0 (vem no 0xA1 via GameCharacterSkillStats);
+    // aplicar 0 aqui zerava o total a cada stats e o inventario pintava o Cap de verde
+    // para sempre (total ~= base). So aplicar quando o campo foi realmente lido.
+    const bool hasTotalCapacity = g_game.getClientVersion() < 1281 && g_game.getFeature(Otc::GameTotalCapacity);
     uint32_t totalCapacity = 0;
-    if (g_game.getClientVersion() < 1281 && g_game.getFeature(Otc::GameTotalCapacity)) {
+    if (hasTotalCapacity) {
         totalCapacity = msg->getU32() / 100.f;
     }
 
@@ -2655,7 +2659,9 @@ void ProtocolGame::parsePlayerStats(const InputMessagePtr& msg) const
 
     m_localPlayer->setHealth(health, maxHealth);
     m_localPlayer->setFreeCapacity(freeCapacity);
-    m_localPlayer->setTotalCapacity(totalCapacity);
+    if (hasTotalCapacity) {
+        m_localPlayer->setTotalCapacity(totalCapacity);
+    }
     m_localPlayer->setExperience(experience);
     m_localPlayer->setLevel(level, levelPercent);
     m_localPlayer->setMana(mana, maxMana);

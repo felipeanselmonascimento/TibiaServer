@@ -577,7 +577,9 @@ function setSkillValue(arg_26_0, arg_26_1)
 
 		if arg_26_1 == 0 then
 			var_26_1:setColor("$var-text-cip-store-red")
-		elseif var_26_2 and var_26_2:getTotalCapacity() ~= var_26_2:getBaseCapacity() then
+		-- verde = cap com bonus (total > base); total/base 0 = "ainda nao veio no 0xA1"
+		elseif var_26_2 and var_26_2:getTotalCapacity() > 0 and var_26_2:getBaseCapacity() > 0
+			and var_26_2:getTotalCapacity() ~= var_26_2:getBaseCapacity() then
 			var_26_1:setColor("#44ad25")
 		else
 			var_26_1:setColor("#bbbbbb")
