@@ -183,7 +183,10 @@ SoulCapLabel < UIWidget
   font: verdana-cap-bold
   color: $var-text-cip-color
   margin-top: 4
-  text-offset: 0 6
+  // 3, nao os 6 do RubinOT: la o texto ancora no topo do widget; aqui o
+  // text-align center ja poe o bloco de 12px em y=4, e a caixa do valor do
+  // soulcap.png e' as linhas 7..18 (tinta dos digitos: linhas 2..9 do bloco)
+  text-offset: 0 3
 
 //open pvp
 PvPType < CombatType
@@ -282,7 +285,7 @@ NonClosableMiniWindow
       Label
         id: label
         anchors.fill: parent
-        text-offset: 0 7
+        text-offset: 0 3
         text-align: center
         font: verdana-cap-bold
         color: $var-text-cip-color

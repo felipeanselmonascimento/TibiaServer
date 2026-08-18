@@ -114,6 +114,21 @@ if not tovar then
     end
 end
 
+-- ===== tokformat =====
+--
+-- Bind deles registrado junto de torect/topoint (framework): formata numero
+-- grande em milhares. Implementacao lida do rubinot_dx.exe (0x140d29de0):
+-- divide por 1000.0 e formata "%.0fk" (arredonda, nao trunca). Usado pelo
+-- capLabel do inventario (cap > 100000 -- GM tem cap infinita e caia aqui
+-- toda sessao) e pelo HuntingAnalyser (formatMoney(tokformat(x), ",") --
+-- o formatMoney do gamelib aceita string e poe separador so nos digitos).
+
+if not tokformat then
+    function tokformat(v)
+        return string.format("%.0fk", v / 1000)
+    end
+end
+
 -- ===== g_extras =====
 --
 -- Flags de desenvolvimento do engine deles. API real (do bytecode do settings):
