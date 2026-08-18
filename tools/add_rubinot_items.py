@@ -23,11 +23,18 @@ sem isso o Canary recusa o id e o item some no jogo.
 - **Flags**: os bytes crus de atributo do dat deles viram campos do AppearanceFlags
   (tabela FLAG_PROTO). E o que faz a peca se comportar como parede (unpass/unmove),
   telhado (top), borda (clip) ou chao (bank).
-- **Idempotente**: guarda em tools/rubinot_items/ o blob protobuf e a lista de folhas da
-  ultima execucao; na proxima, remove aquilo antes de reinstalar.
+- **Idempotente**: as folhas da ultima execucao saem pelo `sheets.json`, e os objetos
+  saem do appearances por FAIXA DE ID (54.267 ate 59.999) — nunca por casar o blob no
+  fim do arquivo, que falhava calado assim que outro instalador anexava depois.
 - **Id estavel**: o `map.json` da execucao anterior e reaproveitado, e so item novo
   ganha id novo (no fim da faixa). Sem isso, acrescentar um item no meio empurrava
   todos os ids seguintes e qualquer mapa ja pintado passava a mostrar o item vizinho.
+- **Nao orfana**: tudo que ja esta no `map.json` volta para o blob, venha do bbox ou
+  nao. O `--id` so serve para ACRESCENTAR item novo; esquece-lo numa rodada seguinte
+  nao apaga mais nada. Sem essa regra o item avulso sumia do blob novo, sobrevivia no
+  velho (que nao era removido) e — como os sprite ids sao realocados do zero a cada
+  rodada — passava a desenhar a arte de OUTRO item: em 2026-08-17 o Mystic Bag virou
+  o Roulette Coin, e os sparkles verdes viraram vermelho/ciano/laranja.
 
 Faixa de sprite id: comeca em 500.000 para nao encostar na dos outfits
 (`add_outfit.py`, 289.768 ate ~401.143). O add_outfit.py so apaga folhas abaixo de
@@ -68,6 +75,8 @@ CACHE = os.environ.get("RUBINOT_MINIMAP",
 
 FIRST_OBJECT_ID = MAX_APPEARANCE_ID + 1        # 54267
 FIRST_SPRITE_ID = 500_000                      # acima da faixa dos outfits
+LAST_SPRITE_ID = 900_000                       # onde comeca a faixa das auras
+TWIN_FIRST_ID = 60_000                         # faixa do walkable_twin.py
 CELL = 32
 
 # celula (largura, altura em tiles) -> spritetype do catalog
@@ -219,39 +228,106 @@ def ids_da_regiao(bbox, zs):
 
 
 def limpar_instalacao_anterior(catalog):
-    """Remove folhas e blob da execucao passada. Devolve o blob antigo (ou b'')."""
+    """Tira do catalog e do disco as folhas da execucao passada.
+
+    A faixa e FECHADA dos dois lados: o `add_aura.py` comeca em 900.000 e o corte
+    antigo era so `>= FIRST_SPRITE_ID`, entao toda rodada de itens derrubava as 169
+    folhas das auras do catalog (os arquivos ficavam no disco, orfaos, e as auras
+    dependiam de alguem rodar o add_aura.py de novo).
+
+    E a lista de arquivos a apagar sai do PROPRIO catalog, nao do `sheets.json`: o
+    state file dessincronizava (222 nomes para 391 entradas em 2026-08-18) e o que
+    sobrava virava peso morto no manifest do publish.
+    """
     os.makedirs(STATE, exist_ok=True)
+    nossas = [e for e in catalog
+              if e.get("type") == "sprite"
+              and FIRST_SPRITE_ID <= e.get("firstspriteid", -1) < LAST_SPRITE_ID]
     folhas = os.path.join(STATE, "sheets.json")
+    nomes = {e["file"] for e in nossas}
     if os.path.exists(folhas):
-        for nome in json.load(open(folhas)):
-            p = os.path.join(THINGS, nome)
-            if os.path.exists(p):
-                os.remove(p)
-    catalog[:] = [e for e in catalog
-                  if e.get("firstspriteid", -1) < FIRST_SPRITE_ID]
+        nomes |= set(json.load(open(folhas)))
+    for nome in nomes:
+        p = os.path.join(THINGS, nome)
+        if os.path.exists(p):
+            os.remove(p)
+    catalog[:] = [e for e in catalog if e not in nossas]
     blob = os.path.join(STATE, "last_blob.bin")
     return open(blob, "rb").read() if os.path.exists(blob) else b""
 
 
-def anexar(path, antigo, novo, rotulo):
-    """Troca o blob desta ferramenta no fim do appearances, preservando o dos gemeos.
+def carregar_mapa():
+    """map.json da ultima execucao: id do RubinOT (str) -> id nosso."""
+    caminho = os.path.join(STATE, "map.json")
+    if not os.path.exists(caminho):
+        return {}
+    return json.load(open(caminho, encoding="utf-8"))
 
-    O `walkable_twin.py` tambem anexa (os gemeos andaveis, ids 60.000+). Se ele rodou
-    depois, o blob dele esta no fim e o nosso ficou no meio: retiramos os dois, trocamos
-    o nosso e recolocamos o dele por cima — assim os dois convivem em qualquer ordem.
+
+def varint(b, i):
+    r = s = 0
+    while True:
+        c = b[i]
+        i += 1
+        r |= (c & 0x7F) << s
+        s += 7
+        if not c & 0x80:
+            return r, i
+
+
+def remover_objetos(data, lo, hi):
+    """Corta do appearances todo `object` com lo <= id < hi. Devolve (bytes, quantos).
+
+    Só objetos (campo 1 do Appearances) entram na conta: outfit/effect/missile e os
+    blocos que os outros instaladores anexam passam intactos, byte a byte.
     """
-    gemeos = os.path.join(STATE, "twins_blob.bin")
-    cauda = open(gemeos, "rb").read() if os.path.exists(gemeos) else b""
+    out = bytearray()
+    i, n, cortados = 0, len(data), 0
+    while i < n:
+        ini = i
+        chave, i = varint(data, i)
+        campo, wire = chave >> 3, chave & 7
+        corpo = None
+        if wire == 2:
+            ln, i = varint(data, i)
+            corpo = data[i:i + ln]
+            i += ln
+        elif wire == 0:
+            _, i = varint(data, i)
+        elif wire == 5:
+            i += 4
+        elif wire == 1:
+            i += 8
+        else:
+            raise ValueError(f"wire type {wire} inesperado no offset {ini}")
+        if campo == 1 and corpo and corpo[0] == 0x08:      # object { id = ... }
+            oid, _ = varint(corpo, 1)
+            if lo <= oid < hi:
+                cortados += 1
+                continue
+        out += data[ini:i]
+    return bytes(out), cortados
+
+
+def anexar(path, novo, rotulo):
+    """Regrava o blob desta ferramenta cortando por FAIXA DE ID, nao por endswith().
+
+    O corte antigo casava o blob da rodada passada no FIM do arquivo. Bastava outro
+    instalador anexar depois para o casamento falhar — em silencio — e o blob velho
+    ficava no arquivo. Como os sprite ids sao realocados do zero a cada rodada, um id
+    que saisse do map.json sobrevivia no blob velho apontando para a alocacao ANTIGA,
+    ou seja, para a arte de OUTRO item: foi assim que o Mystic Bag virou Roulette Coin
+    (achado em 2026-08-18, 741 objetos zumbis no arquivo).
+
+    Os gemeos andaveis do `walkable_twin.py` (ids 60.000+) ficam fora da faixa e
+    sobrevivem onde estiverem; outfits/auras/monturias nem sao objetos.
+    """
     data = open(path, "rb").read()
-    if cauda and data.endswith(cauda):
-        data = data[:-len(cauda)]
-    else:
-        cauda = b""
-    if antigo and data.endswith(antigo):
-        data = data[:-len(antigo)]
+    limpo, cortados = remover_objetos(data, FIRST_OBJECT_ID, TWIN_FIRST_ID)
     with open(path, "wb") as f:
-        f.write(data + novo + cauda)
-    print(f"  {rotulo}: {os.path.getsize(path):,} bytes (+{len(novo):,})")
+        f.write(limpo + novo)
+    print(f"  {rotulo}: {os.path.getsize(path):,} bytes "
+          f"(-{cortados} objetos da rodada anterior, +{len(novo):,} bytes)")
 
 
 def main():
@@ -278,18 +354,33 @@ def main():
     print(f"  {len(alvos):,} itens custom em {sum(conta.values()):,} tiles"
           + (f" (+{len(a.id)} avulsos via --id)" if a.id else ""))
 
+    # NUNCA ORFANAR: quem ja tem id nosso continua no blob, venha do bbox ou nao.
+    # Sem isto, o item instalado por --id numa rodada sumia do blob da rodada seguinte
+    # (bastava esquecer o --id) e virava objeto zumbi apontando para arte alheia.
+    ja_instalados = {int(k) for k in carregar_mapa()}
+    faltando = sorted(i for i in ja_instalados - set(alvos) if i in tab)
+    if faltando:
+        alvos = sorted(set(alvos) | set(faltando))
+        print(f"  +{len(faltando)} ja instalados que o bbox/--id nao cobriu "
+              f"(vindos do map.json)")
+
     # PORTA: o cache so tem a versao FECHADA (o cliente nunca viu aberta), mas o
     # Canary abre transformando no par. No dat deles a aberta e o id seguinte, com
     # `usable` + `top`. Sem trazer o par, a porta fica travada no jogo.
     # Ver tools/rubinot_doors.py, que gera a tabela que o custom_door.lua consome.
     portas = 0
+    tem = set(alvos)
     for ident in list(alvos):
         it = tab[ident]
         viz = tab.get(ident + 1)
+        # `not in tem` (e nao so `not in conta`): a versao aberta de uma porta pode ser
+        # a FECHADA de outra, e sem isso ela entrava duas vezes na lista — dois objetos
+        # com o mesmo id no appearances.
         if (0xFE in it["attrs"] and 0x0C in it["attrs"] and 0x03 not in it["attrs"]
                 and viz and 0xFE in viz["attrs"] and 0x03 in viz["attrs"]
-                and ident + 1 not in conta):
+                and ident + 1 not in conta and ident + 1 not in tem):
             alvos.append(ident + 1)
+            tem.add(ident + 1)
             portas += 1
     if portas:
         alvos.sort()
@@ -315,7 +406,7 @@ def main():
 
     # 2) folhas por spritetype
     catalog = json.load(open(CATALOG, encoding="utf-8"))
-    blob_antigo = limpar_instalacao_anterior(catalog)
+    limpar_instalacao_anterior(catalog)
     template_name = next(n for n in sorted(os.listdir(THINGS))
                          if n.startswith("sprites-") and n.endswith(".bmp.lzma"))
     template = decompress_sheet(open(os.path.join(THINGS, template_name), "rb").read())
@@ -361,11 +452,7 @@ def main():
     # ID ESTAVEL: reaproveita o que ja foi atribuido em execucoes anteriores. Sem isto,
     # acrescentar um item no meio empurra todos os ids seguintes — e qualquer mapa ja
     # pintado passa a apontar para o item vizinho (o mapa inteiro sai trocado).
-    anterior = {}
-    caminho_mapa = os.path.join(STATE, "map.json")
-    if os.path.exists(caminho_mapa):
-        anterior = {int(k): v for k, v in
-                    json.load(open(caminho_mapa, encoding="utf-8")).items()}
+    anterior = {int(k): v for k, v in carregar_mapa().items()}
     mapa = {}
     texto = ""
     livre = max(anterior.values(), default=FIRST_OBJECT_ID - 1) + 1
@@ -402,9 +489,9 @@ def main():
               open(os.path.join(STATE, "map.json"), "w"), indent=1)
 
     print("appearances:")
-    anexar(find_client_appearances(), blob_antigo, blob, "client")
+    anexar(find_client_appearances(), blob, "client")
     if os.path.exists(SERVER_DAT):
-        anexar(SERVER_DAT, blob_antigo, blob, "server")
+        anexar(SERVER_DAT, blob, "server")
 
     if sem_arte:
         print(f"descartados {len(sem_arte)}: {sem_arte[:6]}")
