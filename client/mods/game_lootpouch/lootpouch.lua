@@ -25,6 +25,12 @@ function LootPouch.onOpcode(protocol, opcode, buffer)
     if holder then
         holder.state = tonumber(state)
     end
+
+    -- o C++ desenha a moldura verde/vermelha em volta da bolsa (uiitem.cpp);
+    -- so ele enxerga TODA tela que mostra o item, e reage ao toggle na hora
+    if g_game.setLootPouch then
+        g_game.setLootPouch(LOOT_POUCH_ID or 23721, tonumber(state))
+    end
 end
 
 -- Modelo pull, igual ao game_marketavg: push no login se perde no takeover de
@@ -61,5 +67,9 @@ function LootPouch.terminate()
 
     if ElyseraLootPouch then
         ElyseraLootPouch.state = 255
+    end
+
+    if g_game.setLootPouch then
+        g_game.setLootPouch(0, 255)
     end
 end

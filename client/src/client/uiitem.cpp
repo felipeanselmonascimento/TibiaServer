@@ -134,6 +134,25 @@ void UIItem::drawSelf(const DrawPoolType drawPane)
             }
         }
 
+        // Loot Pouch: moldura verde/vermelha em volta da bolsa (RubinOT). O
+        // estado vem do servidor pelo extended opcode 116 e fica no g_game;
+        // 255 = nao desenhar. Desenhar aqui, e nao no modulo, faz valer em TODA
+        // tela que mostra o item (container, inventario, loja, trade) e reagir
+        // ao toggle na hora, sem re-setar widget nenhum.
+        if (m_itemId == g_game.getLootPouchId() && g_game.getLootPouchId() != 0) {
+            const uint8_t pouchState = g_game.getLootPouchState();
+            if (pouchState != 255) {
+                static TexturePtr pouchOn, pouchOff;
+                if (!pouchOn) {
+                    pouchOn = g_textures.getTexture("/images/game/items/loot-pouch-enabled");
+                    pouchOff = g_textures.getTexture("/images/game/items/loot-pouch-disabled");
+                }
+                const auto& frame = pouchState == 0 ? pouchOff : pouchOn;
+                if (frame)
+                    g_drawPool.addTexturedRect(m_rect, frame);
+            }
+        }
+
 #ifdef FRAMEWORK_EDITOR
         if (m_showId)
             m_font->drawText(std::to_string(m_item->getServerId()), m_rect, Fw::AlignBottomRight);

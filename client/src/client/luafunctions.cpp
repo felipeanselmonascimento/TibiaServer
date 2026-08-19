@@ -473,6 +473,9 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_game", "isTimerInventoryEnabled", &Game::isTimerInventoryEnabled, &g_game);
     g_lua.bindSingletonFunction("g_game", "isTimerContainerEnabled", &Game::isTimerContainerEnabled, &g_game);
     g_lua.bindSingletonFunction("g_game", "isTimerUnusedEnabled", &Game::isTimerUnusedEnabled, &g_game);
+    g_lua.bindSingletonFunction("g_game", "setLootPouch", &Game::setLootPouch, &g_game);
+    g_lua.bindSingletonFunction("g_game", "getLootPouchId", &Game::getLootPouchId, &g_game);
+    g_lua.bindSingletonFunction("g_game", "getLootPouchState", &Game::getLootPouchState, &g_game);
     g_lua.bindSingletonFunction("g_game", "sendOpenRewardWall", &Game::sendOpenRewardWall, &g_game);
     g_lua.bindSingletonFunction("g_game", "requestOpenRewardHistory", &Game::requestOpenRewardHistory, &g_game);
     g_lua.bindSingletonFunction("g_game", "requestGetRewardDaily", &Game::requestGetRewardDaily, &g_game);

@@ -919,6 +919,18 @@ phaseAutoLoot = function()
             queryState("ligada", function(server)
                 rec("autoloot", "kv_gravado", tonumber(server.autoloot) == 1,
                     "features/autoloot no servidor=" .. tostring(server.autoloot))
+
+                -- a moldura verde/vermelha e' desenhada pelo C++ (uiitem.cpp), que
+                -- le o estado do g_game -- se o mod parar de alimentar, o desenho
+                -- congela no valor velho sem erro nenhum
+                local frameId, frameState = 0, 255
+                pcall(function()
+                    frameId = g_game.getLootPouchId()
+                    frameState = g_game.getLootPouchState()
+                end)
+                rec("autoloot", "moldura", frameId == GOLD_POUCH and frameState == 1,
+                    string.format("g_game: pouchId=%s state=%s (verde quando 1, vermelha quando 0)",
+                        tostring(frameId), tostring(frameState)))
                 flush()
 
                 -- 3) o !autoloot e o MESMO interruptor: desligar por ele tem que

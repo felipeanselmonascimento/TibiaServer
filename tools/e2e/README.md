@@ -88,6 +88,16 @@ Implementacao: `server/data/scripts/creaturescripts/others/loot_pouch.lua`
 
 Fecha devolvendo o estado (pouch removida, coins repostos).
 
+### A moldura verde/vermelha
+
+Ligada, a bolsa ganha um contorno **verde**; desligada, **vermelho**. E' arte deles
+(`/images/game/items/loot-pouch-enabled|disabled.png`, 32x32, contorno de 1 px),
+achada no binario: o engine deles compara o estado com 0xFF e monta o caminho
+`/data/images/game/items/loot-pouch-%s` com "enabled"/"disabled". Desenho no
+`UIItem::drawSelf` (C++), alimentado por `g_game.setLootPouch` -- assim vale em
+QUALQUER tela que mostre o item e muda junto com o toggle. A checagem
+`autoloot/moldura` prova que o mod segue alimentando o C++.
+
 ### Capacidade: 32 e' PAGINA, nao teto
 
 A janela mostra 32 slots e "Page 1 of 1", o que faz a pouch parecer uma bag comum.

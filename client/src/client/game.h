@@ -506,6 +506,15 @@ public:
     void enableTimerUnused(const bool v) { m_timerUnused = v; }
     bool isTimerUnusedEnabled() const { return m_timerUnused; }
 
+    // Loot Pouch: moldura verde (auto loot ligada) ou vermelha (desligada) em
+    // volta da bolsa, igual ao RubinOT -- a arte veio do pacote deles
+    // (/images/game/items/loot-pouch-enabled|disabled, 32x32, contorno de 1px).
+    // Quem alimenta e o mod game_lootpouch pelo extended opcode 116; 255 = nao
+    // desenhar (sem pouch, ou auto loot desligada no servidor).
+    void setLootPouch(const uint16_t itemId, const uint8_t state) { m_lootPouchId = itemId; m_lootPouchState = state; }
+    uint16_t getLootPouchId() const { return m_lootPouchId; }
+    uint8_t getLootPouchState() const { return m_lootPouchState; }
+
 private:
     void setAttackingCreature(const CreaturePtr& creature);
     void setFollowingCreature(const CreaturePtr& creature);
@@ -540,6 +549,8 @@ private:
     bool m_timerInventory{ true };
     bool m_timerContainer{ true };
     bool m_timerUnused{ true };
+    uint16_t m_lootPouchId{ 0 };
+    uint8_t m_lootPouchState{ 255 };
     uint8_t m_openPvpSituations{ 0 };
     uint16_t m_serverBeat{ 50 };
     uint16_t m_pingDelay{ 1000 };
