@@ -228,6 +228,9 @@ tags
 *.pic
 config.otml
 *.patch
+# ...mas os patches dos overlay-ports do vcpkg SÃO parte do fonte (ex.: o
+# bcperm.patch da camada 2b, que permuta os opcodes do LuaJIT).
+!overlay-ports/**/*.patch
 
 ## Cmake cache
 CMakeLists.txt.user

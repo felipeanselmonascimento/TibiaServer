@@ -1,0 +1,68 @@
+--- a/src/lj_bcwrite.c	2026-08-19 22:50:51.546267400 +0100
++++ b/src/lj_bcwrite.c	2026-08-19 22:50:51.657922400 +0100
+@@ -10,6 +10,7 @@
+ #include "lj_gc.h"
+ #include "lj_buf.h"
+ #include "lj_bc.h"
++#include "lj_bcperm.h"
+ #if LJ_HASFFI
+ #include "lj_ctype.h"
+ #endif
+@@ -314,6 +315,15 @@
+     }
+   }
+ #endif
++  /* Camada 2b: permuta o byte do opcode de cada instrucao do dump. Marcado no
++     header com BCDUMP_F_ELYPERM; lj_bcread desfaz so quando o flag esta presente
++     (bytecode stock pre-existente e libbc nao tem o flag e ficam intactos). */
++  {
++    uint8_t *ip = (uint8_t *)(p - nbc*(MSize)sizeof(BCIns));
++    MSize k;
++    for (k = 0; k < nbc; k++, ip += sizeof(BCIns))
++      ip[LJ_ENDIAN_SELECT(0, 3)] = LJ_BCPERM[ip[LJ_ENDIAN_SELECT(0, 3)]];
++  }
+   return p;
+ }
+ 
+@@ -395,7 +405,7 @@
+   *p++ = BCDUMP_HEAD2;
+   *p++ = BCDUMP_HEAD3;
+   *p++ = BCDUMP_VERSION;
+-  *p++ = (ctx->flags & (BCDUMP_F_STRIP | BCDUMP_F_FR2)) +
++  *p++ = BCDUMP_F_ELYPERM + (ctx->flags & (BCDUMP_F_STRIP | BCDUMP_F_FR2)) +
+ 	 LJ_BE*BCDUMP_F_BE +
+ 	 ((ctx->pt->flags & PROTO_FFI) ? BCDUMP_F_FFI : 0);
+   if (!(ctx->flags & BCDUMP_F_STRIP)) {
+--- a/src/lj_bcread.c	2026-08-19 22:50:51.594502900 +0100
++++ b/src/lj_bcread.c	2026-08-19 22:50:51.699082300 +0100
+@@ -13,6 +13,7 @@
+ #include "lj_str.h"
+ #include "lj_tab.h"
+ #include "lj_bc.h"
++#include "lj_bcperm.h"
+ #if LJ_HASFFI
+ #include "lj_ctype.h"
+ #include "lj_cdata.h"
+@@ -294,6 +295,13 @@
+     MSize i;
+     for (i = 1; i < sizebc; i++) bc[i] = lj_bswap(bc[i]);
+   }
++  /* Camada 2b: desfaz a permutacao de opcode SO em dumps marcados com
++     BCDUMP_F_ELYPERM. Bytecode stock (locales) e libbc nao tem o flag. */
++  if (bcread_flags(ls) & BCDUMP_F_ELYPERM) {
++    MSize i;
++    for (i = 1; i < sizebc; i++)
++      setbc_op(&bc[i], LJ_BCINVPERM[bc_op(bc[i])]);
++  }
+ }
+ 
+ /* Read upvalue refs. */
+@@ -399,7 +407,7 @@
+       bcread_byte(ls) != BCDUMP_HEAD3 ||
+       bcread_byte(ls) != BCDUMP_VERSION) return 0;
+   bcread_flags(ls) = flags = bcread_uleb128(ls);
+-  if ((flags & ~(BCDUMP_F_KNOWN)) != 0) return 0;
++  if ((flags & ~(BCDUMP_F_KNOWN|BCDUMP_F_ELYPERM)) != 0) return 0;
+   if ((flags & BCDUMP_F_FR2) != (uint32_t)ls->fr2*BCDUMP_F_FR2) return 0;
+   if ((flags & BCDUMP_F_FFI)) {
+ #if LJ_HASFFI

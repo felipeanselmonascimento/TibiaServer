@@ -1,0 +1,7 @@
+# Ports do vcpkg: patches e scripts precisam de LF (o git apply do vcpkg falha
+# com CRLF, e o Makefile.nmake/configure sao consumidos como texto Unix).
+*.patch text eol=lf
+*.cmake text eol=lf
+configure text eol=lf
+Makefile.nmake text eol=lf
+*.pc text eol=lf
