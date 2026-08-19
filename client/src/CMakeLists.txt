@@ -334,6 +334,7 @@ set(SOURCE_FILES
         framework/core/configmanager.cpp
         framework/core/event.cpp
         framework/core/eventdispatcher.cpp
+        framework/core/epkarchiver.cpp
         framework/core/filestream.cpp
         framework/core/logger.cpp
         framework/core/module.cpp
@@ -583,6 +584,14 @@ if(NOT WASM)
       SKIP_UNITY_BUILD_INCLUSION ON
   )
 endif()
+
+# O archiver do container .epk é autocontido; fora do unity build para não
+# interferir na ordem de includes das outras unidades (position.h e afins).
+set_source_files_properties(
+  framework/core/epkarchiver.cpp
+  PROPERTIES
+  SKIP_UNITY_BUILD_INCLUSION ON
+)
 
 if(SPEED_UP_BUILD_UNITY)
   set_target_properties(otclient_core PROPERTIES UNITY_BUILD ON)

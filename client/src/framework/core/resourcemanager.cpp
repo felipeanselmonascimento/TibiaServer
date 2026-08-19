@@ -25,6 +25,7 @@
 #include <physfs.h>
 #include <nlohmann/json.hpp>
 
+#include "epkarchiver.h"
 #include "filestream.h"
 #include "graphicalapplication.h"
 #include "framework/graphics/drawpoolmanager.h"
@@ -308,6 +309,11 @@ void ResourceManager::init(const char* argv0)
 {
     PHYSFS_init(argv0);
     PHYSFS_permitSymbolicLinks(1);
+#if ENABLE_ENCRYPTION_AEAD == 1
+    // Registra o container .epk (camada 1b) para que possa ser montado como
+    // search path — o índice de arquivos vem cifrado dentro dele.
+    epk::registerArchiver();
+#endif
 
 #if defined(WIN32)
     char fileName[255];

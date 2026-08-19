@@ -22,14 +22,21 @@
 
 #include "client/client.h"
 #include "client/gameconfig.h"
+#include "framework/core/epkarchiver.h"
+#include "framework/core/epkcontainer.h"
 #include "framework/core/graphicalapplication.h"
 #include "framework/core/resourcemanager.h"
 #include "framework/luaengine/luainterface.h"
 #include "framework/platform/platform.h"
 #include "framework/util/crypt.h"
 
+#include <physfs.h>
+
+#include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <vector>
 #ifdef ANDROID
 #include <android/log.h>
 #define ALOGD(...) __android_log_print(ANDROID_LOG_DEBUG, "OTClientMobile", __VA_ARGS__)
@@ -143,7 +150,9 @@ int main(const int argc, const char* argv[])
         const bool isDev = devMode != nullptr && devMode[0] != '\0' && devMode[0] != '0';
         const bool isEncryptRun = std::find(args.begin(), args.end(), "--encrypt") != args.end();
         const bool isVerifyRun = std::find(args.begin(), args.end(), "--verify-encryption") != args.end();
-        const bool isProbeRun = std::find(args.begin(), args.end(), "--verify-tree") != args.end();
+        const bool isProbeRun = std::find(args.begin(), args.end(), "--verify-tree") != args.end()
+                             || std::find(args.begin(), args.end(), "--pack") != args.end()
+                             || std::find(args.begin(), args.end(), "--epk-read") != args.end();
         if (!fromLauncher && !isDev && !isEncryptRun && !isVerifyRun && !isProbeRun)
             return 0;
     }
@@ -277,6 +286,129 @@ int main(const int argc, const char* argv[])
         std::printf("[verify-tree] total=%d sealed=%d failed=%d\n", total, sealed, failed);
         std::fflush(stdout);
         return failed ? 1 : 0;
+    }
+
+    // Pipeline: --pack <root> <out.epk>
+    // Empacota data/ (menos things/sounds), modules/ e mods/ do <root> — já
+    // cifrados pela camada 1 — num container .epk com índice cifrado. Cada
+    // arquivo é indexado pelo caminho completo ("data/x") E pelo strippado
+    // ("x"), reproduzindo os mounts data//modules//mods/ com um único mount.
+    if (auto it = std::find(args.begin(), args.end(), "--pack"); it != args.end()) {
+        const auto idx = std::distance(args.begin(), it);
+        if (idx + 2 >= static_cast<long>(args.size())) {
+            std::printf("uso: --pack <root> <out.epk>\n");
+            return 2;
+        }
+        const std::filesystem::path root = args[idx + 1];
+        const std::filesystem::path outPath = args[idx + 2];
+
+        auto le = [](uint64_t v, int bytes, std::string& s) {
+            for (int i = 0; i < bytes; ++i) s.push_back(static_cast<char>((v >> (8 * i)) & 0xFF));
+        };
+        auto lower = [](std::string s) {
+            std::transform(s.begin(), s.end(), s.begin(),
+                           [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return s;
+        };
+
+        std::string blobs;              // região de blobs
+        std::string indexBody;          // índice em texto puro
+        uint32_t entryCount = 0;
+        int packedFiles = 0;
+
+        for (const char* top : { "data", "modules", "mods" }) {
+            const std::filesystem::path base = root / top;
+            if (!std::filesystem::is_directory(base)) continue;
+            for (const auto& e : std::filesystem::recursive_directory_iterator(base)) {
+                if (!e.is_regular_file()) continue;
+                const std::string rel = lower(std::filesystem::relative(e.path(), root).generic_string());
+                // things/sounds ficam soltos (não são cifrados nem empacotados)
+                if (rel.starts_with("data/things/") || rel.starts_with("data/sounds/"))
+                    continue;
+
+                std::ifstream f(e.path(), std::ios::binary);
+                std::string data((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+
+                const uint64_t off = blobs.size();
+                blobs += data;
+                ++packedFiles;
+
+                // alias 1: caminho completo relativo ao root ("data/fonts/x")
+                // alias 2: sem o primeiro componente ("fonts/x") — o que o mount
+                //          de data//modules//mods/ servia strippado.
+                // keyPath = SEMPRE 'rel' (o que a camada 1 usou pra cifrar).
+                std::vector<std::string> aliases = { rel };
+                if (const auto slash = rel.find('/'); slash != std::string::npos)
+                    aliases.push_back(rel.substr(slash + 1));
+
+                for (const auto& a : aliases) {
+                    le(a.size(), 2, indexBody);
+                    indexBody += a;
+                    le(rel.size(), 2, indexBody);
+                    indexBody += rel;
+                    le(off, 8, indexBody);
+                    le(data.size(), 8, indexBody);
+                    ++entryCount;
+                }
+            }
+        }
+
+        std::string index;
+        le(entryCount, 4, index);
+        index += indexBody;
+
+        const std::string key = ResourceManager::deriveAssetKey(epk::INDEX_INFO);
+        const std::string sealed = g_crypt.chacha20Poly1305Encrypt(key, index);
+        if (sealed.empty()) { std::printf("[pack] falha ao cifrar indice\n"); return 1; }
+
+        std::string container(epk::MAGIC, epk::MAGIC_LEN);
+        le(sealed.size(), 8, container);
+        container += sealed;
+        container += blobs;
+
+        std::ofstream of(outPath, std::ios::binary | std::ios::trunc);
+        of.write(container.data(), static_cast<std::streamsize>(container.size()));
+        of.close();
+
+        std::printf("[pack] %d arquivos, %u entradas de indice, container=%zu bytes -> %s\n",
+                    packedFiles, entryCount, container.size(), outPath.string().c_str());
+        std::fflush(stdout);
+        return 0;
+    }
+
+    // Diagnóstico: --epk-read <container.epk> <path>
+    // Monta o .epk e lê um arquivo por dentro do PhysFS (valida o archiver).
+    if (auto it = std::find(args.begin(), args.end(), "--epk-read"); it != args.end()) {
+        const auto idx = std::distance(args.begin(), it);
+        if (idx + 2 >= static_cast<long>(args.size())) {
+            std::printf("uso: --epk-read <container.epk> <path>\n");
+            return 2;
+        }
+        epk::registerArchiver();
+        if (!PHYSFS_mount(args[idx + 1].c_str(), nullptr, 0)) {
+            std::printf("[epk-read] mount falhou: %s\n", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+            return 1;
+        }
+        const std::string path = args[idx + 2];
+        PHYSFS_File* f = PHYSFS_openRead(path.c_str());
+        if (!f) {
+            std::printf("[epk-read] openRead('%s') falhou: %s\n", path.c_str(),
+                        PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+            return 1;
+        }
+        const auto len = PHYSFS_fileLength(f);
+        std::string buf(static_cast<size_t>(len), 0);
+        PHYSFS_readBytes(f, buf.data(), len);
+        PHYSFS_close(f);
+        // O archiver já serve texto puro (sem header). Sucesso = leu algo que
+        // NÃO começa com o header de cifra.
+        const std::string hdr(ENCRYPTION_HEADER);
+        const bool stillEncrypted = buf.size() >= hdr.size() && buf.compare(0, hdr.size(), hdr) == 0;
+        std::printf("[epk-read] path='%s' plainSize=%lld stillEncrypted=%d ok=%d\n",
+                    path.c_str(), static_cast<long long>(len), stillEncrypted ? 1 : 0,
+                    (len > 0 && !stillEncrypted) ? 1 : 0);
+        std::fflush(stdout);
+        return (len > 0 && !stillEncrypted) ? 0 : 1;
     }
 #endif
 

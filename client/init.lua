@@ -142,21 +142,40 @@ else
     g_logger.debug("LUA debugger not started (not launched with VSCode local-lua).")
 end
 
--- add data directory to the search path
-if not g_resources.addSearchPath(g_resources.getWorkDir() .. 'data', true) then
-    g_logger.fatal('Unable to add data directory to the search path.')
-end
+-- Proteção camada 1b: em produção os assets vêm de um container único cifrado
+-- (assets.epk) com o índice de arquivos escondido. O archiver .epk decifra e
+-- serve cada arquivo pelos dois prefixos que os mounts de pasta davam
+-- (data/<x> E <x>), então nada muda pro resto do client. things/sounds ficam
+-- soltos em data/ (não cifrados) e init.lua/otclientrc.lua soltos na raiz.
+-- Sem o .epk (desenvolvimento), monta as pastas soltas como antes.
+local workDir = g_resources.getWorkDir()
+if g_resources.fileExists('/assets.epk') then
+    if not g_resources.addSearchPath(workDir .. 'assets.epk', true) then
+        g_logger.fatal('Unable to mount assets.epk')
+    end
+    -- things/sounds (e o que mais ficar solto em data/)
+    g_resources.addSearchPath(workDir .. 'data', true)
+    -- raiz de trabalho: init.lua, otclientrc.lua e /data/<x> == /<x>
+    if not g_resources.addSearchPath(workDir, true) then
+        g_logger.fatal('Unable to add work directory to the search path.')
+    end
+else
+    -- add data directory to the search path
+    if not g_resources.addSearchPath(workDir .. 'data', true) then
+        g_logger.fatal('Unable to add data directory to the search path.')
+    end
 
--- o client do RubinOT monta os assets em / E em /data (os modulos deles usam os dois
--- prefixos: listDirectoryFiles('/data/styles') + importStyle('/styles/...')). Montar a
--- raiz de trabalho como search path faz /data/<x> resolver igual /<x>
-if not g_resources.addSearchPath(g_resources.getWorkDir(), true) then
-    g_logger.fatal('Unable to add work directory to the search path.')
-end
+    -- o client do RubinOT monta os assets em / E em /data (os modulos deles usam os dois
+    -- prefixos: listDirectoryFiles('/data/styles') + importStyle('/styles/...')). Montar a
+    -- raiz de trabalho como search path faz /data/<x> resolver igual /<x>
+    if not g_resources.addSearchPath(workDir, true) then
+        g_logger.fatal('Unable to add work directory to the search path.')
+    end
 
--- add modules directory to the search path
-if not g_resources.addSearchPath(g_resources.getWorkDir() .. 'modules', true) then
-    g_logger.fatal('Unable to add modules directory to the search path.')
+    -- add modules directory to the search path
+    if not g_resources.addSearchPath(workDir .. 'modules', true) then
+        g_logger.fatal('Unable to add modules directory to the search path.')
+    end
 end
 
 g_html.addGlobalStyle('/data/styles/html.css')

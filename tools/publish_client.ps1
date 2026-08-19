@@ -54,6 +54,23 @@ if ($LASTEXITCODE -ne 0) { Write-Error "compile_bytecode falhou"; exit 1 }
 $p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt" -WorkingDirectory $staging -Wait -PassThru
 if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
 
+# CAMADA 1b: empacota data/ modules/ mods/ (cifrados, SEM things/sounds que estao
+# em hold) num container unico assets.epk com o indice de arquivos cifrado. O
+# atacante deixa de ver a arvore (nomes/tamanhos); o archiver .epk do client
+# decifra e serve cada arquivo pelos dois prefixos que os mounts davam. Depois
+# apaga as pastas empacotadas -- so o container e os arquivos soltos (init.lua,
+# otclientrc.lua) sobem. things/sounds voltam soltos em data/ (nao cifrados).
+Write-Host "== Empacotando assets no container .epk (camada 1b) =="
+$epk = Join-Path $staging "assets.epk"
+$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList @("--pack", $staging, $epk) -WorkingDirectory $staging -Wait -PassThru
+if ($p.ExitCode -ne 0) { Write-Error "pack falhou (exit $($p.ExitCode))"; exit 1 }
+if (-not (Test-Path $epk)) { Write-Error "assets.epk nao foi gerado"; exit 1 }
+
+foreach ($d in "data", "modules", "mods") {
+    $dir = Join-Path $staging $d
+    if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+}
+New-Item -ItemType Directory (Join-Path $staging "data") | Out-Null
 foreach ($a in "things", "sounds") {
     $src = Join-Path $hold $a
     if (Test-Path $src) { Move-Item $src (Join-Path $staging "data\$a") }
@@ -76,7 +93,8 @@ python (Join-Path $PSScriptRoot "make_manifest.py") --client $staging
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 Write-Host "== Empacotando =="
-tar -C $staging -cf $tar Elysera.bin init.lua otclientrc.lua data modules mods manifest.json
+# modules/ e mods/ agora vivem dentro do assets.epk; data/ so tem things/sounds.
+tar -C $staging -cf $tar Elysera.bin init.lua otclientrc.lua assets.epk data manifest.json
 if ($LASTEXITCODE -ne 0) { exit 1 }
 "{0:N0} MB" -f ((Get-Item $tar).Length / 1MB)
 
