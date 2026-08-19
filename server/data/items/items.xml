@@ -47041,8 +47041,12 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="wrapableto" value="23398"/>
 		<attribute key="weight" value="850"/>
 	</item>
-	<item id="23721" article="a" name="gold pouch">
-		<attribute key="description" value="A infinity bag where you can hold coins."/>
+	<!-- Loot Pouch (loja, 390 coins): no RubinOT ela e o interruptor da auto loot,
+	     nao a bolsa de moedas oficial. Nome e texto conforme a loja deles.
+	     A capacidade real vem do C++ (container.cpp: 2000 itens, 32 por pagina),
+	     nao do containersize daqui. Ver creaturescripts/others/loot_pouch.lua -->
+	<item id="23721" article="a" name="loot pouch">
+		<attribute key="description" value="A infinity bag where you can hold items from your auto loot system."/>
 		<attribute key="containersize" value="20"/>
 		<attribute key="movable" value="0"/>
 	</item>

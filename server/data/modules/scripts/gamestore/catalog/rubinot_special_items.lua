@@ -61,7 +61,7 @@ return {
 			price = 390,
 			itemtype = 23721,
 			count = 1,
-			description = "<i>Carries as many gold, platinum or crystal coins as your capacity allows, however, no other items.</i>\n\n{character}\n{storeinbox}\n{once}\n{useicon} use it to open it",
+			description = "{character}\n\n<i>A infinity bag where you can hold items from your auto loot system.</i>\n\nTo use this system, configure your Quick Loot list and enable the event through the item menu",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE,
 		},
 	},
