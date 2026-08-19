@@ -1234,12 +1234,43 @@ phaseAutoLoot = function()
                                     end
                                 end)
 
+                                -- CAMINHO REAL: o widget do mapa. Chamar o
+                                -- processClassicControl na mao pula o
+                                -- `getTopUseThing()` e tudo que o UIGameMap faz
+                                -- antes -- e era ali que podia estar a diferenca
+                                -- entre "passa no teste" e "nao funciona em jogo".
                                 MESSAGES = {}
-                                local okClique, errClique = pcall(function()
-                                    modules.game_interface.processClassicControl(nil,
-                                        topoint("400 300"), MouseRightButton, nil,
-                                        corpo, corpo, nil, nil, nil)
+                                local viaMapa, okClique, errClique = false, nil, nil
+
+                                pcall(function()
+                                    local mapa = modules.game_interface.getMapPanel()
+                                    local r = mapa:getRect()
+                                    local centro = topoint(string.format("%d %d",
+                                        r.x + math.floor(r.width / 2),
+                                        r.y + math.floor(r.height / 2)))
+
+                                    -- o que o mapa enxerga nessa posicao
+                                    local tile = mapa:getTile(centro)
+                                    local topUse = tile and tile:getTopUseThing()
+                                    rec("diag", "clique_alvo", true, string.format(
+                                        "tile=%s topUseThing=%s isCorpse=%s",
+                                        tostring(tile ~= nil),
+                                        tostring(topUse and topUse:getId()),
+                                        tostring(topUse and topUse.isCorpse and topUse:isCorpse())))
+
+                                    okClique, errClique = pcall(function()
+                                        mapa:onMouseRelease(centro, MouseRightButton)
+                                    end)
+                                    viaMapa = true
                                 end)
+
+                                if not viaMapa then
+                                    okClique, errClique = pcall(function()
+                                        modules.game_interface.processClassicControl(nil,
+                                            topoint("400 300"), MouseRightButton, nil,
+                                            corpo, corpo, nil, nil, nil)
+                                    end)
+                                end
 
                                 scheduleEvent(function()
                                     local msgLoot = messageMatching("looted") or messageMatching("No loot")
