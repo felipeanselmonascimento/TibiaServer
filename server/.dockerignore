@@ -32,6 +32,14 @@ logs/
 config.lua
 apply.patch
 
+# Segredos por-máquina — NUNCA podem entrar no build context (o COPY . /srv/
+# do Dockerfile.elysera levaria tudo). A key.pem real e o .env entram só por
+# bind mount/env em runtime; a key.pem da raiz (default do Canary) fica para o
+# COPY do estágio de runtime.
+docker/key.pem
+docker/asset-key.txt
+docker/.env
+
 # Keep the runtime image lighter. The entrypoint downloads this map on first run
 # through CANARY_MAP_URL when data-otservbr-global is selected.
 data-otservbr-global/world/otservbr.otbm

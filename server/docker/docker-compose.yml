@@ -29,8 +29,13 @@ services:
     # e a imagem oficial do opentibiabr rodava o binario deles, ignorando tudo.
     # Rebuild apos mudar C++: docker compose build server (o runtime e' identico
     # ao oficial: mesmo entrypoint/start.sh, mesmos caminhos e envs).
-    # A imagem antiga pinada (validada em producao 2026-08-04) segue disponivel
-    # via CANARY_IMAGE=ghcr.io/opentibiabr/canary@sha256:577eb17d31cfb547c1d049a3bcc16fc1542a99360d13fed9f9afd3d0942ac2ea
+    # PRODUCAO nao builda: o .env do VPS poe
+    #   CANARY_IMAGE=ghcr.io/felipeanselmonascimento/elysera-canary:latest
+    # (publicada pelo workflow "Build server image"; o deploy faz pull com o
+    # GITHUB_TOKEN efemero). Rollback: trocar :latest pela tag :<sha> de um
+    # build anterior. A imagem oficial pinada (validada em producao 2026-08-04)
+    # segue como ultimo recurso:
+    # CANARY_IMAGE=ghcr.io/opentibiabr/canary@sha256:577eb17d31cfb547c1d049a3bcc16fc1542a99360d13fed9f9afd3d0942ac2ea
     image: "${CANARY_IMAGE:-elysera/canary:latest}"
     build:
       context: ..
