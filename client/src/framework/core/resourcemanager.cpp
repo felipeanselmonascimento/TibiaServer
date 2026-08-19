@@ -541,7 +541,14 @@ std::string ResourceManager::readFileContents(const std::string& fileName)
     if (buffer.size() >= encHeader.size() &&
         buffer.compare(0, encHeader.size(), encHeader) == 0) {
         buffer = buffer.substr(encHeader.size());
+#if ENABLE_ENCRYPTION_AEAD == 1
+        std::string plain;
+        if (!aeadDecrypt(buffer, fullPath, plain))
+            throw Exception("unable to decrypt file '{}' (bad key or tampered data)", fullPath);
+        buffer = std::move(plain);
+#else
         buffer = decrypt(buffer);
+#endif
     }
 #endif
 
@@ -853,20 +860,84 @@ uint8_t* ResourceManager::decrypt(uint8_t* data, const int32_t size)
     return data;
 }
 
+#if ENABLE_ENCRYPTION_AEAD == 1
+std::string ResourceManager::assetKeyPath(const std::string& path)
+{
+    std::string p = path;
+    // Windows filesystem iterator yields backslashes; virtual paths use '/'.
+    std::ranges::replace(p, '\\', '/');
+    if (p.starts_with("./"))
+        p.erase(0, 2);
+    while (p.starts_with("/"))
+        p.erase(0, 1);
+    stdext::replace_all(p, "//", "/");
+    return p;
+}
+
+std::string ResourceManager::deriveAssetKey(const std::string& path)
+{
+    static const std::string master(ENCRYPTION_MASTER_KEY);
+    static const std::string salt(ENCRYPTION_HKDF_SALT);
+    return g_crypt.hkdfSha256(master, salt, assetKeyPath(path), 32);
+}
+
+std::string ResourceManager::aeadEncrypt(const std::string& plain, const std::string& path)
+{
+    const std::string key = deriveAssetKey(path);
+    if (key.size() != 32)
+        return "";
+    return g_crypt.chacha20Poly1305Encrypt(key, plain);
+}
+
+bool ResourceManager::aeadDecrypt(const std::string& sealed, const std::string& path, std::string& out)
+{
+    const std::string key = deriveAssetKey(path);
+    if (key.size() != 32)
+        return false;
+    return g_crypt.chacha20Poly1305Decrypt(key, sealed, out);
+}
+#endif
+
 void ResourceManager::runEncryption(const std::string& password)
 {
     std::vector<std::string> excludedExtensions = { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb" };
+    const std::string encHeader(ENCRYPTION_HEADER);
+
     for (const auto& entry : std::filesystem::recursive_directory_iterator("./")) {
+        if (!entry.is_regular_file())
+            continue;
+
         if (std::string ext = entry.path().extension().string();
             std::ranges::find(excludedExtensions, ext) != excludedExtensions.end())
             continue;
 
-        std::ifstream ifs(entry.path().string(), std::ios_base::binary);
+        const std::string filePath = entry.path().string();
+
+        std::ifstream ifs(filePath, std::ios_base::binary);
         std::string data((std::istreambuf_iterator(ifs)), std::istreambuf_iterator<char>());
         ifs.close();
+
+        // Skip what is already sealed: re-running --encrypt would otherwise
+        // stack a second header/cipher on top and make the file unreadable.
+        if (data.size() >= encHeader.size() && data.compare(0, encHeader.size(), encHeader) == 0) {
+            g_logger.info(fmt::format("skipping already encrypted file: {}", filePath));
+            continue;
+        }
+
+#if ENABLE_ENCRYPTION_AEAD == 1
+        // Key is derived from the asset path, so it MUST match what the runtime
+        // reader resolves (assetKeyPath normalizes both sides to "data/foo.lua").
+        data = aeadEncrypt(data, filePath);
+        if (data.empty() && entry.file_size() > 0) {
+            g_logger.error(fmt::format("failed to encrypt file: {}", filePath));
+            continue;
+        }
+#else
         data = encrypt(data, password);
-        std::string finalData = std::string(ENCRYPTION_HEADER) + data;
-        save_string_into_file(finalData, entry.path().string());
+#endif
+
+        std::string finalData = encHeader + data;
+        save_string_into_file(finalData, filePath);
     }
 }
 

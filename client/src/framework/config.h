@@ -44,6 +44,20 @@ static constexpr float DEFAULT_DISPLAY_DENSITY = 1.f;
 // do not insert special characters in the header (ONLY UPPERCASE LETTERS, LOWERCASE LETTERS AND NUMBERS) | example: #define ENCRYPTION_HEADER AY_OBFUSCATE("21UsO5ARfRnIScs415BNMab")
 #define ENCRYPTION_HEADER AY_OBFUSCATE("d7fgkWLymO8v5btS6M0YZIcF")
 
+// --- Elysera protection, camada 1: ChaCha20-Poly1305 + HKDF por arquivo -------
+// Enable AEAD encryption (ChaCha20-Poly1305) with a per-file key derived via
+// HKDF-SHA256(master, salt, info=asset virtual path). Mata known-plaintext (cada
+// arquivo tem chave e nonce proprios) e o tool generico de otclient (a cifra XOR
+// posicional some). Header proprio ("d7fgkW... " continua so p/ detectar arquivo
+// cifrado; o corpo depois do header agora e' nonce||ciphertext||tag).
+// 0 volta a cifra XOR legada (compat/rollback). Requer o builder recifrar.
+#define ENABLE_ENCRYPTION_AEAD 1
+// Master secret p/ derivar as chaves por arquivo. 100+ chars, sem casar com a
+// senha XOR legada. TROCAR antes do live e rotacionar a cada publish sensivel.
+#define ENCRYPTION_MASTER_KEY AY_OBFUSCATE("Xq7Rf2Kd9Lm4Vt8Ns6Pj3Wg5Bc1Hy0ZuAeQiToUrEwYsIdOaSpFgHjKlZxCvBnMq4W2e8R6t0Y5u9I3o7P1aS4dF8gH2jK6lZ0xC5vB9nM3qW7eR1tY5u")
+// Salt fixo do HKDF (nao e' segredo, mas amarra as chaves a este projeto).
+#define ENCRYPTION_HKDF_SALT AY_OBFUSCATE("elysera-asset-tier-v1")
+
 // DISCORD RPC (https://discord.com/developers/applications)
 // Enable Discord Rich Presence
 #ifndef ENABLE_DISCORD_RPC

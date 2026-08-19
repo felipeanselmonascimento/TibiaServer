@@ -40,6 +40,8 @@
 
 #include <cppcodec/base64_rfc4648.hpp>
 #include <openssl/evp.h>
+#include <openssl/kdf.h>
+#include <openssl/rand.h>
 
 #include "framework/core/graphicalapplication.h"
 #include "framework/core/resourcemanager.h"
@@ -331,4 +333,137 @@ std::string Crypt::sha256(const std::string& decoded_string)
         ss << std::setw(2) << static_cast<int>(digest[i]);
 
     return ss.str();
+}
+
+std::string Crypt::hkdfSha256(const std::string& master, const std::string& salt,
+                              const std::string& info, const size_t length)
+{
+    if (length == 0)
+        return "";
+
+    EVP_PKEY_CTX* pctx = EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF, nullptr);
+    if (!pctx)
+        return "";
+
+    std::string out(length, '\0');
+    size_t outLen = length;
+
+    const bool ok =
+        EVP_PKEY_derive_init(pctx) == 1 &&
+        EVP_PKEY_CTX_set_hkdf_md(pctx, EVP_sha256()) == 1 &&
+        EVP_PKEY_CTX_set1_hkdf_salt(pctx,
+            reinterpret_cast<const unsigned char*>(salt.data()),
+            static_cast<int>(salt.size())) == 1 &&
+        EVP_PKEY_CTX_set1_hkdf_key(pctx,
+            reinterpret_cast<const unsigned char*>(master.data()),
+            static_cast<int>(master.size())) == 1 &&
+        EVP_PKEY_CTX_add1_hkdf_info(pctx,
+            reinterpret_cast<const unsigned char*>(info.data()),
+            static_cast<int>(info.size())) == 1 &&
+        EVP_PKEY_derive(pctx,
+            reinterpret_cast<unsigned char*>(out.data()), &outLen) == 1;
+
+    EVP_PKEY_CTX_free(pctx);
+
+    if (!ok || outLen != length)
+        return "";
+
+    return out;
+}
+
+// Layout of a sealed blob: [12-byte nonce][ciphertext][16-byte Poly1305 tag].
+static constexpr int CHACHA_NONCE_LEN = 12;
+static constexpr int CHACHA_TAG_LEN = 16;
+
+std::string Crypt::chacha20Poly1305Encrypt(const std::string& key, const std::string& plaintext)
+{
+    if (key.size() != 32)
+        return "";
+
+    unsigned char nonce[CHACHA_NONCE_LEN];
+    if (RAND_bytes(nonce, CHACHA_NONCE_LEN) != 1)
+        return "";
+
+    EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
+    if (!ctx)
+        return "";
+
+    std::string cipher(plaintext.size(), '\0');
+    unsigned char tag[CHACHA_TAG_LEN];
+    int len = 0;
+    int cipherLen = 0;
+    bool ok =
+        EVP_EncryptInit_ex(ctx, EVP_chacha20_poly1305(), nullptr,
+            reinterpret_cast<const unsigned char*>(key.data()), nonce) == 1;
+
+    if (ok && !plaintext.empty()) {
+        ok = EVP_EncryptUpdate(ctx,
+            reinterpret_cast<unsigned char*>(cipher.data()), &len,
+            reinterpret_cast<const unsigned char*>(plaintext.data()),
+            static_cast<int>(plaintext.size())) == 1;
+        cipherLen = len;
+    }
+
+    ok = ok && EVP_EncryptFinal_ex(ctx,
+            reinterpret_cast<unsigned char*>(cipher.data()) + cipherLen, &len) == 1;
+    cipherLen += len;
+    ok = ok && EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_AEAD_GET_TAG, CHACHA_TAG_LEN, tag) == 1;
+
+    EVP_CIPHER_CTX_free(ctx);
+
+    if (!ok)
+        return "";
+
+    std::string sealed;
+    sealed.reserve(CHACHA_NONCE_LEN + cipherLen + CHACHA_TAG_LEN);
+    sealed.append(reinterpret_cast<const char*>(nonce), CHACHA_NONCE_LEN);
+    sealed.append(cipher.data(), cipherLen);
+    sealed.append(reinterpret_cast<const char*>(tag), CHACHA_TAG_LEN);
+    return sealed;
+}
+
+bool Crypt::chacha20Poly1305Decrypt(const std::string& key, const std::string& sealed, std::string& out)
+{
+    if (key.size() != 32 || sealed.size() < static_cast<size_t>(CHACHA_NONCE_LEN + CHACHA_TAG_LEN))
+        return false;
+
+    const auto* nonce = reinterpret_cast<const unsigned char*>(sealed.data());
+    const auto* cipher = reinterpret_cast<const unsigned char*>(sealed.data()) + CHACHA_NONCE_LEN;
+    const size_t cipherLen = sealed.size() - CHACHA_NONCE_LEN - CHACHA_TAG_LEN;
+    auto* tag = const_cast<unsigned char*>(
+        reinterpret_cast<const unsigned char*>(sealed.data()) + sealed.size() - CHACHA_TAG_LEN);
+
+    EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
+    if (!ctx)
+        return false;
+
+    std::string plain(cipherLen, '\0');
+    int len = 0;
+    int plainLen = 0;
+    bool ok =
+        EVP_DecryptInit_ex(ctx, EVP_chacha20_poly1305(), nullptr,
+            reinterpret_cast<const unsigned char*>(key.data()), nonce) == 1;
+
+    if (ok && cipherLen > 0) {
+        ok = EVP_DecryptUpdate(ctx,
+            reinterpret_cast<unsigned char*>(plain.data()), &len, cipher,
+            static_cast<int>(cipherLen)) == 1;
+        plainLen = len;
+    }
+
+    ok = ok && EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_AEAD_SET_TAG, CHACHA_TAG_LEN, tag) == 1;
+    // EVP_DecryptFinal_ex returns <= 0 when the Poly1305 tag fails to verify:
+    // this is where a tampered or wrong-key blob is rejected.
+    ok = ok && EVP_DecryptFinal_ex(ctx,
+            reinterpret_cast<unsigned char*>(plain.data()) + plainLen, &len) == 1;
+    plainLen += len;
+
+    EVP_CIPHER_CTX_free(ctx);
+
+    if (!ok)
+        return false;
+
+    plain.resize(plainLen);
+    out = std::move(plain);
+    return true;
 }

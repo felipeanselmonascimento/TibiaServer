@@ -71,6 +71,36 @@ public:
     std::string crc32(const std::string& decoded_string, bool upperCase);
     std::string sha256(const std::string& decoded_string);
 
+    /**
+     * @brief HKDF-SHA256 key derivation (RFC 5869).
+     * @param master The input keying material (master secret).
+     * @param salt Optional salt; may be empty.
+     * @param info Context/application-specific info (here: the asset's virtual path).
+     * @param length Number of bytes of output keying material to produce.
+     * @return Derived key of @p length bytes, or empty string on failure.
+     */
+    std::string hkdfSha256(const std::string& master, const std::string& salt,
+                           const std::string& info, size_t length);
+
+    /**
+     * @brief ChaCha20-Poly1305 AEAD encrypt. Prepends the 12-byte nonce and
+     *        appends the 16-byte auth tag: output = nonce || ciphertext || tag.
+     * @param key 32-byte key.
+     * @param plaintext Data to encrypt.
+     * @return Sealed blob, or empty string on failure.
+     */
+    std::string chacha20Poly1305Encrypt(const std::string& key, const std::string& plaintext);
+
+    /**
+     * @brief ChaCha20-Poly1305 AEAD decrypt of a blob produced by
+     *        chacha20Poly1305Encrypt (nonce || ciphertext || tag).
+     * @param key 32-byte key.
+     * @param sealed The sealed blob.
+     * @param out Receives the decrypted plaintext on success.
+     * @return true if the tag verified and decryption succeeded.
+     */
+    bool chacha20Poly1305Decrypt(const std::string& key, const std::string& sealed, std::string& out);
+
 private:
     std::string _encrypt(const std::string& decrypted_string, bool useMachineUUID);
     std::string _decrypt(const std::string& encrypted_string, bool useMachineUUID);

@@ -89,6 +89,18 @@ public:
     std::string decrypt(const std::string& data);
     static uint8_t* decrypt(uint8_t* data, int32_t size);
     void runEncryption(const std::string& password);
+
+#if ENABLE_ENCRYPTION_AEAD == 1
+    // Canonical asset path used as HKDF info: strips leading "./" or "/" and
+    // normalizes separators so the builder ("./data/x") and the runtime reader
+    // ("/data/x") derive the SAME per-file key. Case-sensitive on purpose.
+    static std::string assetKeyPath(const std::string& path);
+    // Per-file key = HKDF-SHA256(master, salt, info=assetKeyPath(path)), 32 bytes.
+    static std::string deriveAssetKey(const std::string& path);
+    // AEAD seal/unseal of one asset body (does NOT include the header).
+    static std::string aeadEncrypt(const std::string& plain, const std::string& path);
+    static bool aeadDecrypt(const std::string& sealed, const std::string& path, std::string& out);
+#endif
     void save_string_into_file(const std::string& contents, const std::string& name);
 
     std::string fileChecksum(const std::string& path);

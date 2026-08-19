@@ -138,7 +138,8 @@ int main(const int argc, const char* argv[])
         const bool fromLauncher = launcherMark != nullptr && launcherMark[0] != '\0' && launcherMark[0] != '0';
         const bool isDev = devMode != nullptr && devMode[0] != '\0' && devMode[0] != '0';
         const bool isEncryptRun = std::find(args.begin(), args.end(), "--encrypt") != args.end();
-        if (!fromLauncher && !isDev && !isEncryptRun)
+        const bool isVerifyRun = std::find(args.begin(), args.end(), "--verify-encryption") != args.end();
+        if (!fromLauncher && !isDev && !isEncryptRun && !isVerifyRun)
             return 0;
     }
 #endif
@@ -177,6 +178,49 @@ int main(const int argc, const char* argv[])
         MessageBoxA(NULL, "Encryption complete", "Success", 0);
 #endif
         return 0;
+    }
+#endif
+
+#if ENABLE_ENCRYPTION_AEAD == 1
+    // Self-test do round-trip da camada 1: prova que a chave derivada pelo
+    // BUILDER (caminho de disco "./data/x") bate com a do LEITOR (caminho
+    // virtual "/data/x") — o unico ponto onde o desenho quebra em silencio.
+    // Roda headless (sem janela/assets), imprime PASS/FAIL e sai. Faz parte do
+    // pipeline de publish: build -> --verify-encryption -> encrypt -> manifest.
+    if (std::find(args.begin(), args.end(), "--verify-encryption") != args.end()) {
+        const std::string sample = "return { foo = 42, bar = \"elysera\", n = 1337 }\n";
+        bool allOk = true;
+        const std::pair<std::string, std::string> cases[] = {
+            { "./data/test.lua", "/data/test.lua" },
+            { ".\\data\\things\\1525\\sample.dat", "/data/things/1525/sample.dat" },
+            { "./modules/game_things/things.lua", "modules/game_things/things.lua" },
+        };
+        for (const auto& [buildPath, readPath] : cases) {
+            const std::string sealed = ResourceManager::aeadEncrypt(sample, buildPath);
+            std::string plain;
+            const bool ok = !sealed.empty() &&
+                            ResourceManager::aeadDecrypt(sealed, readPath, plain) &&
+                            plain == sample;
+            allOk = allOk && ok;
+            std::printf("[verify-encryption] %-45s <-> %-35s : %s\n",
+                        buildPath.c_str(), readPath.c_str(), ok ? "PASS" : "FAIL");
+        }
+        // Chave errada / dado adulterado tem que FALHAR (tag Poly1305).
+        {
+            const std::string sealed = ResourceManager::aeadEncrypt(sample, "./data/a.lua");
+            std::string plain;
+            const bool rejectedWrongPath = !ResourceManager::aeadDecrypt(sealed, "/data/b.lua", plain);
+            std::string tampered = sealed;
+            if (!tampered.empty()) tampered[tampered.size() / 2] ^= 0x01;
+            const bool rejectedTamper = !ResourceManager::aeadDecrypt(tampered, "/data/a.lua", plain);
+            allOk = allOk && rejectedWrongPath && rejectedTamper;
+            std::printf("[verify-encryption] reject wrong-key:%s  reject-tamper:%s\n",
+                        rejectedWrongPath ? "PASS" : "FAIL",
+                        rejectedTamper ? "PASS" : "FAIL");
+        }
+        std::printf("[verify-encryption] RESULT: %s\n", allOk ? "ALL PASS" : "FAILURE");
+        std::fflush(stdout);
+        return allOk ? 0 : 1;
     }
 #endif
 

@@ -91,7 +91,17 @@ void FileStream::cache(bool
             if (m_data.size() >= encHeader.size() &&
                 std::memcmp(m_data.data(), encHeader.data(), encHeader.size()) == 0) {
                 m_data.erase(m_data.begin(), m_data.begin() + encHeader.size());
+#if ENABLE_ENCRYPTION_AEAD == 1
+                // AEAD output is nonce||ciphertext||tag, so the plaintext is
+                // 28 bytes shorter — decrypt out-of-place and swap the buffer.
+                const std::string sealed(reinterpret_cast<const char*>(m_data.data()), m_data.size());
+                std::string plain;
+                if (!ResourceManager::aeadDecrypt(sealed, m_name, plain))
+                    throwError("unable to decrypt file (bad key or tampered data)", false);
+                m_data.assign(plain.begin(), plain.end());
+#else
                 ResourceManager::decrypt(m_data.data(), m_data.size());
+#endif
             }
         }
 #endif
