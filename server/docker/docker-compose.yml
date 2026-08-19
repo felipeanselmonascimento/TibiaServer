@@ -89,6 +89,14 @@ services:
       - '../data:/canary/data'
       - '../data-otservbr-global:/canary/data-otservbr-global'
       - './config-overrides.lua:/canary/config-overrides.lua:ro'
+      # Chave RSA PRÓPRIA (a key.pem do repo/imagem é a default pública do
+      # Canary — qualquer um decifra o handshake XTEA com ela). O arquivo é
+      # gitignored e existe só em cada máquina (como o .env): local em
+      # server/docker/key.pem, no VPS em /opt/tibiaserver/server/docker/key.pem.
+      # Sem o arquivo o boot FALHA de propósito (o Docker cria um diretório no
+      # lugar) — nunca subir produção com a chave default. A pública correspondente
+      # está hardcoded no client (OTSERV_RSA em modules/gamelib/const.lua).
+      - './key.pem:/canary/key.pem:ro'
     # Reaplica os overrides de config.lua (idempotente) antes do start.sh.
     entrypoint:
       - /bin/bash

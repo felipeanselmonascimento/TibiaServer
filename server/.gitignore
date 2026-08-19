@@ -422,3 +422,7 @@ data-otservbr-global/world/*.otbm.bak*
 # imagens da Game Store (espelhadas do RubinOT; regenerar com tools/store/fetch_rubinot_store_images.py)
 store-images/
 docker/asset-key.txt
+
+# chave RSA de produção (a key.pem da raiz é a default do Canary, só para o COPY do build;
+# a real é montada por cima via compose e existe só em cada máquina)
+docker/key.pem
