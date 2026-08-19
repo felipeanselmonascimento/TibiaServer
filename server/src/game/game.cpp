@@ -3578,7 +3578,7 @@ ReturnValue Game::internalTeleport(const std::shared_ptr<Thing> &thing, const Po
 	return RETURNVALUE_NOTPOSSIBLE;
 }
 
-void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const std::shared_ptr<Container> &corpse, const Position &position) {
+void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const std::shared_ptr<Container> &corpse, const Position &position, bool remote /* = false */) {
 	if (!player || !corpse) {
 		return;
 	}
@@ -3599,6 +3599,22 @@ void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const st
 				missedAnyItem = true;
 			}
 			continue;
+		}
+
+		// LONGE: so' a Loot Pouch recolhe. O container comum continua exigindo
+		// que voce alcance o corpo -- e' a regra do RubinOT, e sem ela a bolsa
+		// viraria um "pega tudo de qualquer lugar" para o inventario inteiro.
+		if (remote) {
+			const auto &pouch = player->getLootPouch();
+			const auto &target = player->getManagedContainer(getObjectCategory(item), true);
+			if (!pouch || target != pouch) {
+				if (item->getWorth() != 0) {
+					missedAnyGold = true;
+				} else {
+					missedAnyItem = true;
+				}
+				continue;
+			}
 		}
 
 		itemList.push_back(item);

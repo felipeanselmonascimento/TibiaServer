@@ -14,6 +14,8 @@
 --                             !autoloot e do menu de contexto da pouch)
 --   !pouchtest fill [n]       poe n itens distintos na pouch (prova que ela passa
 --                             dos 32 slots de UMA pagina)
+--   !pouchtest killfar [n]    igual ao kill, mas com o rat a n SQMs (padrao 12) e
+--                             SEM caminho a pe -- prova que a pouch colhe longe
 --   !pouchtest kill           cria um rat colado no jogador e o mata COM O
 --                             JOGADOR como causador (senao nao ha dono do loot
 --                             e a auto loot nem e consultada), com 1 gold e 1
@@ -95,6 +97,32 @@ end
 
 -- corpos de monstro no chao do jogador: o teste de auto loot compara "loot ficou
 -- no corpo" contra "loot foi para a pouch", entao precisa enxergar o corpo.
+-- LOOT DETERMINISTICO no rat: `Monster:setLoot` NAO existe -- quem tem loot e o
+-- MonsterType (addLoot com um objeto Loot). A mudanca e' em memoria e o runner
+-- reinicia o servidor no fim, entao nao vaza para o datapack.
+-- ultimo `killfar`: o gate em C++ olha a posicao DO CORPO, entao e' isso que
+-- precisa constar do dump de estado (mensagem solta se perde: o `say` do
+-- queryState zera a caixa de mensagens do probe antes da leitura)
+local ULTIMO_CORPO_ALCANCAVEL = "-"
+local ULTIMO_KILLFAR = "-"
+
+local function patchRatLoot()
+	local monsterType = MonsterType("Rat")
+
+	if monsterType and not LOOT_PATCHED then
+		for _, id in ipairs({ 3031, ROPE }) do
+			local loot = Loot()
+			loot:setId(id)
+			loot:setMinCount(1)
+			loot:setMaxCount(1)
+			loot:setChance(100000)   -- 100%
+			monsterType:addLoot(loot)
+		end
+
+		LOOT_PATCHED = true
+	end
+end
+
 local function corpsesAt(player)
 	-- OS 9 TILES, nao so o do jogador: o `Game.createMonster(..., force)` pode
 	-- por o rat num tile vizinho, e ai o corpo cai la -- o teste dava corpos=0
@@ -137,7 +165,7 @@ local function sendState(player, tag)
 	local transferable = player:getTransferableCoins() or 0
 
 	reply(player, string.format(
-		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d",
+		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d corpoalcancavel=%s killfar=%s",
 		tag or "-",
 		coins,
 		transferable,
@@ -152,7 +180,9 @@ local function sendState(player, tag)
 		bag and dumpContainer(bag) or "-",
 		player:getLootPouch() and 1 or 0,
 		player:getFeature(Features.AutoLoot) or 0,
-		countCorpses(player)
+		countCorpses(player),
+		ULTIMO_CORPO_ALCANCAVEL,
+		ULTIMO_KILLFAR
 	))
 end
 
@@ -307,20 +337,7 @@ function pouchE2E.onSay(player, words, param)
 		-- depender disso. `Monster:setLoot` NAO existe -- quem tem loot e o
 		-- MonsterType (addLoot com um objeto Loot). A mudanca e em memoria e o
 		-- runner reinicia o servidor no fim, entao nao vaza para o datapack.
-		local monsterType = MonsterType("Rat")
-
-		if monsterType and not LOOT_PATCHED then
-			for _, id in ipairs({ 3031, ROPE }) do
-				local loot = Loot()
-				loot:setId(id)
-				loot:setMinCount(1)
-				loot:setMaxCount(1)
-				loot:setChance(100000)   -- 100%
-				monsterType:addLoot(loot)
-			end
-
-			LOOT_PATCHED = true
-		end
+		patchRatLoot()
 
 		monster:setMaxHealth(50)
 		monster:addHealth(50)
@@ -353,6 +370,86 @@ function pouchE2E.onSay(player, words, param)
 				sendState(target, "kill")
 			end
 		end, 700, player:getId())
+	elseif command == "killfar" then
+		-- CORPO INALCANCAVEL, encenado como acontece de verdade numa cacada: o
+		-- alvo morre no meio do bando e o jogador nao tem por onde chegar nele.
+		--
+		-- Tentou-se antes achar um tile "visivel e sem caminho" (agua, abismo,
+		-- outro andar): nao existe nenhum num raio de 45 do templo de Thais, e o
+		-- `force=true` ainda REALOCAVA o rat para um tile valido -- o corpo caia
+		-- perto, alcancavel, e o teste passava medindo o caminho ANTIGO. Cercar
+		-- e deterministico: o gate do C++ pede caminho ate 1 SQM do corpo
+		-- (maxTargetDist=1) e criatura bloqueia tile.
+		local dist = tonumber(args[2]) or 5
+		local origem = player:getPosition()
+		local alvoPos = Position(origem.x + dist, origem.y, origem.z)
+
+		for _, corpse in ipairs(corpsesAt(player)) do
+			corpse:remove()
+		end
+
+		patchRatLoot()
+
+		local monster = Game.createMonster("Rat", alvoPos, false, true)
+
+		if not monster then
+			reply(player, "killfar error=nao criou o alvo")
+			return true
+		end
+
+		alvoPos = monster:getPosition()
+
+		-- cerca: os 8 vizinhos do alvo
+		local cerca = {}
+		for dx = -1, 1 do
+			for dy = -1, 1 do
+				if dx ~= 0 or dy ~= 0 then
+					local m = Game.createMonster("Rat", Position(alvoPos.x + dx, alvoPos.y + dy, alvoPos.z), false, true)
+					if m then
+						cerca[#cerca + 1] = m:getId()
+					end
+				end
+			end
+		end
+
+		local semCaminho = player:getPathTo(alvoPos, 0, 1, true, true, 0) and 0 or 1
+
+		monster:setMaxHealth(50)
+		monster:addHealth(50)
+
+		local monsterId = monster:getId()
+		local combat = Combat()
+		combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+		combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
+		combat:setFormula(COMBAT_FORMULA_DAMAGE, -9999, -9999, -9999, -9999)
+		combat:execute(player, Variant(monsterId))
+
+		-- O C++ mede o caminho DEPOIS da morte (o tile do alvo fica livre). E' esse
+		-- o numero que decide o modo `remote`, nao o de antes.
+		local semCaminhoDepois = player:getPathTo(alvoPos, 0, 1, true, true, 0) and 0 or 1
+		local survivor = Monster(monsterId)
+
+		ULTIMO_KILLFAR = string.format("d%d_cerca%d_antes%d_depois%d_vivo%s",
+			dist, #cerca, semCaminho, semCaminhoDepois, survivor and "1" or "0")
+
+		addEvent(function(playerId, ids, corpoX, corpoY, corpoZ)
+			local target = Player(playerId)
+
+			ULTIMO_CORPO_ALCANCAVEL = target and target:getPathTo(Position(corpoX, corpoY, corpoZ), 0, 1, true, true, 0)
+				and 1 or 0
+
+			-- tira a cerca DEPOIS de medir, senao o mapa fica com 8 rats soltos
+			for _, id in ipairs(ids) do
+				local m = Monster(id)
+				if m then
+					m:remove()
+				end
+			end
+
+			if target then
+				sendState(target, "killfar")
+			end
+		end, 900, player:getId(), cerca, alvoPos.x, alvoPos.y, alvoPos.z)
 	elseif command == "corpse" then
 		removeGroundBag(player)
 

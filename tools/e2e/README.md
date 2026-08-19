@@ -117,6 +117,35 @@ Para abrir o menu no teste, dois detalhes que custaram rodada:
   ficar sem opcao, entao a janela de Quick Loot aberta da fase anterior tem que ser
   fechada antes
 
+### A pouch colhe A DISTANCIA (e so ela)
+
+O gate do Canary para a auto loot era `isReachable` -- caminho a pe ate' 1 SQM do
+corpo (`creature.cpp` ~808). Isso deixava **paladino e mago sem auto loot nenhuma**,
+porque eles matam longe. No RubinOT quem tem a pouch recolhe de onde estiver.
+
+A regra implementada: fora de alcance a auto loot dispara mesmo assim, mas em modo
+`remote` -- e ai **so' o que cai na Loot Pouch e' recolhido**. Container comum
+continua exigindo proximidade, senao a bolsa viraria um "pega tudo de qualquer
+lugar" para o inventario inteiro. O clique manual de quick loot nao muda
+(`playerQuickLoot` mantem o `areInRange<1,1,0>`).
+
+**Mas atencao ao que o gate original realmente media.** Ele chama
+`getPathMatching(startPos, ...)`, e essa sobrecarga repassa **`creature = nullptr`**
+(`map.hpp:159`): ela ignora criaturas e so olha a geometria estatica, com busca
+ilimitada. Em campo aberto SEMPRE ha caminho -- ou seja, o servidor ja recolhia a
+distancia antes desta mudanca; o `isReachable` so barrava corpo atras de parede,
+agua ou abismo.
+
+Consequencia para o teste: **o ramo `remote` nao e exercitavel aqui**. Cercar o
+corpo com 8 monstros o torna inalcancavel para o `creature:getPathTo` do Lua (que
+e baseado em criatura) mas NAO para o gate em C++ -- foi o que fez a primeira
+versao deste teste "passar" medindo o caminho antigo. E nao existe tile
+visivel-sem-caminho-que-aceite-monstro num raio de 45 do templo de Thais (buscado
+com `getPathTo` + `isSightClear`, inclusive nos andares vizinhos).
+
+Sobra `autoloot/colhe_longe`: mata a 5 SQMs no meio de um bando de 8 e confere que
+o ouro entra na pouch. O ramo `remote` fica coberto so por leitura de codigo.
+
 ### Capacidade: 32 e' PAGINA, nao teto
 
 A janela mostra 32 slots e "Page 1 of 1", o que faz a pouch parecer uma bag comum.

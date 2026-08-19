@@ -409,7 +409,11 @@ public:
 	void playerSetFightModes(uint32_t playerId, FightMode_t fightMode, bool chaseMode, bool secureMode);
 	void playerLookAt(uint32_t playerId, uint16_t itemId, const Position &pos, uint8_t stackPos);
 	void playerLookInBattleList(uint32_t playerId, uint32_t creatureId);
-	void playerQuickLootCorpse(const std::shared_ptr<Player> &player, const std::shared_ptr<Container> &corpse, const Position &position);
+	// `remote` = a auto loot disparou com o corpo FORA de alcance a pe. Nesse modo
+	// so' o que cai na Loot Pouch e' recolhido; container comum continua exigindo
+	// proximidade. E' o comportamento do RubinOT (a pouch e' o que colhe longe,
+	// o que importa para paladino e mago, que matam a distancia).
+	void playerQuickLootCorpse(const std::shared_ptr<Player> &player, const std::shared_ptr<Container> &corpse, const Position &position, bool remote = false);
 	void playerQuickLoot(uint32_t playerId, const Position &pos, uint16_t itemId, uint8_t stackPos, const std::shared_ptr<Item> &defaultItem = nullptr, bool lootAllCorpses = false, bool autoLoot = false);
 	void playerLootAllCorpses(const std::shared_ptr<Player> &player, const Position &pos, bool lootAllCorpses);
 	void playerLootNearby(uint32_t playerId);
