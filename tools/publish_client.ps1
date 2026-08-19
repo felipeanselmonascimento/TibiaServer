@@ -41,6 +41,16 @@ foreach ($a in "things", "sounds") {
     if (Test-Path $src) { Move-Item $src (Join-Path $hold $a) }
 }
 
+# CAMADA 2 da protecao: compila todo .lua do staging para BYTECODE LuaJIT ANTES
+# de cifrar. Distribui bytecode stripped (sem nomes de local/upvalue nem linha),
+# nunca fonte — unluac/luadec nem miram LuaJIT e os decompiladores dele sao
+# imaturos. O runtime carrega bytecode transparente (luaL_loadbuffer le o header
+# \x1bLJ). --strict: se QUALQUER arquivo falhar, aborta o publish (nada de fonte
+# vazando junto do bytecode em producao).
+Write-Host "== Compilando Lua -> bytecode (camada 2) =="
+python (Join-Path $PSScriptRoot "compile_bytecode.py") --staging $staging --strict
+if ($LASTEXITCODE -ne 0) { Write-Error "compile_bytecode falhou"; exit 1 }
+
 $p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt" -WorkingDirectory $staging -Wait -PassThru
 if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
 

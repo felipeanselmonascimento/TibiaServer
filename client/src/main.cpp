@@ -26,6 +26,10 @@
 #include "framework/core/resourcemanager.h"
 #include "framework/luaengine/luainterface.h"
 #include "framework/platform/platform.h"
+#include "framework/util/crypt.h"
+
+#include <fstream>
+#include <iterator>
 #ifdef ANDROID
 #include <android/log.h>
 #define ALOGD(...) __android_log_print(ANDROID_LOG_DEBUG, "OTClientMobile", __VA_ARGS__)
@@ -139,7 +143,8 @@ int main(const int argc, const char* argv[])
         const bool isDev = devMode != nullptr && devMode[0] != '\0' && devMode[0] != '0';
         const bool isEncryptRun = std::find(args.begin(), args.end(), "--encrypt") != args.end();
         const bool isVerifyRun = std::find(args.begin(), args.end(), "--verify-encryption") != args.end();
-        if (!fromLauncher && !isDev && !isEncryptRun && !isVerifyRun)
+        const bool isProbeRun = std::find(args.begin(), args.end(), "--verify-tree") != args.end();
+        if (!fromLauncher && !isDev && !isEncryptRun && !isVerifyRun && !isProbeRun)
             return 0;
     }
 #endif
@@ -174,8 +179,13 @@ int main(const int argc, const char* argv[])
         g_lua.init();
         g_resources.runEncryption(args.size() >= 3 ? args[2] : std::string(ENCRYPTION_PASSWORD));
         g_logger.info("Encryption complete");
+        std::printf("Encryption complete\n");
+        std::fflush(stdout);
 #ifdef WIN32
-        MessageBoxA(NULL, "Encryption complete", "Success", 0);
+        // MessageBox só no uso manual; em DEV/headless (publish scriptado) ele
+        // travaria o processo esperando um clique.
+        if (std::getenv("TIBIASERVER_DEV") == nullptr)
+            MessageBoxA(NULL, "Encryption complete", "Success", 0);
 #endif
         return 0;
     }
@@ -205,6 +215,21 @@ int main(const int argc, const char* argv[])
             std::printf("[verify-encryption] %-45s <-> %-35s : %s\n",
                         buildPath.c_str(), readPath.c_str(), ok ? "PASS" : "FAIL");
         }
+        // Buffer GRANDE (2 MB) — pega bug de cripto dependente de tamanho.
+        {
+            std::string big;
+            big.reserve(2 * 1024 * 1024);
+            for (size_t i = 0; i < 2u * 1024 * 1024; ++i)
+                big.push_back(static_cast<char>((i * 2654435761u) & 0xFF));
+            const std::string sealed = ResourceManager::aeadEncrypt(big, "./data/big.bin");
+            std::string plain;
+            const bool ok = !sealed.empty() &&
+                            ResourceManager::aeadDecrypt(sealed, "data/big.bin", plain) &&
+                            plain == big;
+            allOk = allOk && ok;
+            std::printf("[verify-encryption] large-buffer(2MB) round-trip : %s (sealed=%zu)\n",
+                        ok ? "PASS" : "FAIL", sealed.size());
+        }
         // Chave errada / dado adulterado tem que FALHAR (tag Poly1305).
         {
             const std::string sealed = ResourceManager::aeadEncrypt(sample, "./data/a.lua");
@@ -221,6 +246,37 @@ int main(const int argc, const char* argv[])
         std::printf("[verify-encryption] RESULT: %s\n", allOk ? "ALL PASS" : "FAILURE");
         std::fflush(stdout);
         return allOk ? 0 : 1;
+    }
+
+    // Pipeline: --verify-tree <dir>
+    // Anda o dir como o builder (caminhos de disco), decifra cada arquivo com
+    // header e reporta os que falham. Roda com CWD no <dir>.
+    if (auto it = std::find(args.begin(), args.end(), "--verify-tree"); it != args.end()) {
+        const auto idx = std::distance(args.begin(), it);
+        const std::string root = (idx + 1 < static_cast<long>(args.size())) ? args[idx + 1] : ".";
+        const std::string hdr(ENCRYPTION_HEADER);
+        int total = 0, sealed = 0, failed = 0;
+        for (const auto& e : std::filesystem::recursive_directory_iterator(root)) {
+            if (!e.is_regular_file()) continue;
+            const std::string fp = e.path().string();
+            std::ifstream f(fp, std::ios::binary);
+            std::string d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+            ++total;
+            if (d.size() < hdr.size() || d.compare(0, hdr.size(), hdr) != 0) continue;
+            ++sealed;
+            // keypath = caminho relativo ao root, normalizado como o builder
+            std::string rel = std::filesystem::relative(e.path(), root).string();
+            const std::string keypath = ResourceManager::assetKeyPath(rel);
+            std::string out;
+            if (!ResourceManager::aeadDecrypt(d.substr(hdr.size()), "/" + keypath, out)) {
+                // aeadDecrypt usa PhysFS; sem mount cai no fallback assetKeyPath("/"+keypath)=keypath
+                ++failed;
+                std::printf("[verify-tree] FAIL %s (keypath=%s size=%zu)\n", rel.c_str(), keypath.c_str(), d.size());
+            }
+        }
+        std::printf("[verify-tree] total=%d sealed=%d failed=%d\n", total, sealed, failed);
+        std::fflush(stdout);
+        return failed ? 1 : 0;
     }
 #endif
 

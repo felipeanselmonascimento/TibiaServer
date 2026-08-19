@@ -34,7 +34,9 @@
 
 #ifndef USE_PRECOMPILED_HEADERS
 #include <array>
+#include <cctype>
 #include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #endif
 
@@ -871,27 +873,66 @@ std::string ResourceManager::assetKeyPath(const std::string& path)
     while (p.starts_with("/"))
         p.erase(0, 1);
     stdext::replace_all(p, "//", "/");
+    // Windows filesystem is case-INSENSITIVE, so the same physical file can be
+    // walked by the builder as "fonts/ttf/Verdana.ttf" but requested at runtime
+    // as "fonts/ttf/verdana.ttf". HKDF is case-SENSITIVE, so without folding the
+    // case the two sides derive different keys and decryption fails. Fold to
+    // lowercase — safe because a Windows dir can't hold two names differing only
+    // by case anyway.
+    std::ranges::transform(p, p.begin(), [](const unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
     return p;
 }
 
-std::string ResourceManager::deriveAssetKey(const std::string& path)
+std::string ResourceManager::assetKeyPathFromVirtual(const std::string& virtualPath)
+{
+    // PHYSFS_getRealDir returns the mount root (a real dir) that serves the file,
+    // e.g. "<workDir>/modules" for a file addressed as "/client/x.otmod". Join it
+    // with the virtual path and strip the workDir prefix to recover the stable,
+    // workdir-relative path the builder walked ("modules/client/x.otmod").
+    if (const char* realDirC = PHYSFS_getRealDir(virtualPath.c_str())) {
+        std::string full = realDirC;
+        std::ranges::replace(full, '\\', '/');
+        if (!full.empty() && full.back() != '/')
+            full += '/';
+        full += virtualPath.starts_with("/") ? virtualPath.substr(1) : virtualPath;
+
+        std::string workDir = g_resources.getWorkDir();
+        std::ranges::replace(workDir, '\\', '/');
+        if (!workDir.empty() && !workDir.ends_with("/"))
+            workDir += '/';
+        if (!workDir.empty() && full.starts_with(workDir))
+            full.erase(0, workDir.size());
+
+        return assetKeyPath(full);
+    }
+    // No mount owns it (headless self-test, or a path opened by absolute name):
+    // best effort — normalize the virtual path directly.
+    return assetKeyPath(virtualPath);
+}
+
+std::string ResourceManager::deriveAssetKey(const std::string& keyPath)
 {
     static const std::string master(ENCRYPTION_MASTER_KEY);
     static const std::string salt(ENCRYPTION_HKDF_SALT);
-    return g_crypt.hkdfSha256(master, salt, assetKeyPath(path), 32);
+    return g_crypt.hkdfSha256(master, salt, keyPath, 32);
 }
 
-std::string ResourceManager::aeadEncrypt(const std::string& plain, const std::string& path)
+std::string ResourceManager::aeadEncrypt(const std::string& plain, const std::string& diskPath)
 {
-    const std::string key = deriveAssetKey(path);
+    // Builder: diskPath is workdir-relative already ("./modules/x").
+    const std::string key = deriveAssetKey(assetKeyPath(diskPath));
     if (key.size() != 32)
         return "";
     return g_crypt.chacha20Poly1305Encrypt(key, plain);
 }
 
-bool ResourceManager::aeadDecrypt(const std::string& sealed, const std::string& path, std::string& out)
+bool ResourceManager::aeadDecrypt(const std::string& sealed, const std::string& virtualPath, std::string& out)
 {
-    const std::string key = deriveAssetKey(path);
+    // Reader: rebuild the workdir-relative key path from the PhysFS virtual path.
+    const std::string keyPath = assetKeyPathFromVirtual(virtualPath);
+    const std::string key = deriveAssetKey(keyPath);
     if (key.size() != 32)
         return false;
     return g_crypt.chacha20Poly1305Decrypt(key, sealed, out);
@@ -900,45 +941,83 @@ bool ResourceManager::aeadDecrypt(const std::string& sealed, const std::string& 
 
 void ResourceManager::runEncryption(const std::string& password)
 {
-    std::vector<std::string> excludedExtensions = { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb" };
+    static const std::vector<std::string> excludedExtensions =
+        { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb" };
     const std::string encHeader(ENCRYPTION_HEADER);
 
+    // FASE 1: coletar TODOS os caminhos antes de escrever qualquer coisa.
+    // Defensivo: reescrever arquivos in-place enquanto o
+    // recursive_directory_iterator anda a MESMA árvore é comportamento não
+    // especificado (a escrita muda o diretório sob os pés do iterador). Fechar
+    // a lista antes elimina o risco.
+    std::vector<std::string> files;
     for (const auto& entry : std::filesystem::recursive_directory_iterator("./")) {
         if (!entry.is_regular_file())
             continue;
-
-        if (std::string ext = entry.path().extension().string();
+        if (const std::string ext = entry.path().extension().string();
             std::ranges::find(excludedExtensions, ext) != excludedExtensions.end())
             continue;
+        files.push_back(entry.path().string());
+    }
 
-        const std::string filePath = entry.path().string();
+    // FASE 2: cifrar cada arquivo da lista já fechada.
+    int failed = 0;
+    for (const auto& filePath : files) {
+        std::string data;
+        {
+            std::ifstream ifs(filePath, std::ios_base::binary);
+            data.assign(std::istreambuf_iterator<char>(ifs), std::istreambuf_iterator<char>());
+        }
 
-        std::ifstream ifs(filePath, std::ios_base::binary);
-        std::string data((std::istreambuf_iterator(ifs)), std::istreambuf_iterator<char>());
-        ifs.close();
-
-        // Skip what is already sealed: re-running --encrypt would otherwise
-        // stack a second header/cipher on top and make the file unreadable.
+        // Pula o que já está selado: rodar --encrypt 2x empilharia um segundo
+        // header/cifra e tornaria o arquivo ilegível.
         if (data.size() >= encHeader.size() && data.compare(0, encHeader.size(), encHeader) == 0) {
             g_logger.info(fmt::format("skipping already encrypted file: {}", filePath));
             continue;
         }
 
 #if ENABLE_ENCRYPTION_AEAD == 1
-        // Key is derived from the asset path, so it MUST match what the runtime
-        // reader resolves (assetKeyPath normalizes both sides to "data/foo.lua").
+        // Chave derivada do caminho do asset; assetKeyPath normaliza separador,
+        // prefixo e CASE (NTFS é case-insensitive, HKDF não) pro mesmo string
+        // que o leitor deriva em runtime.
+        const std::string plain = data;
+        const std::string keyPath = assetKeyPath(filePath);
         data = aeadEncrypt(data, filePath);
-        if (data.empty() && entry.file_size() > 0) {
+        if (data.empty() && !plain.empty()) {
             g_logger.error(fmt::format("failed to encrypt file: {}", filePath));
+            ++failed;
             continue;
         }
 #else
         data = encrypt(data, password);
 #endif
 
-        std::string finalData = encHeader + data;
-        save_string_into_file(finalData, filePath);
+        save_string_into_file(encHeader + data, filePath);
+
+#if ENABLE_ENCRYPTION_AEAD == 1
+        // Verificação pós-escrita: relê do disco e decifra. Pega divergência de
+        // chave OU corrupção de I/O ANTES de publicar — nada quebra em silêncio.
+        std::string disk;
+        {
+            std::ifstream vfs(filePath, std::ios_base::binary);
+            disk.assign(std::istreambuf_iterator<char>(vfs), std::istreambuf_iterator<char>());
+        }
+        std::string check;
+        const bool hdrOk = disk.size() >= encHeader.size() &&
+                           disk.compare(0, encHeader.size(), encHeader) == 0;
+        if (!hdrOk ||
+            !g_crypt.chacha20Poly1305Decrypt(deriveAssetKey(keyPath), disk.substr(encHeader.size()), check) ||
+            check != plain) {
+            g_logger.error(fmt::format("[encrypt-verify] FALHOU: {} (keypath='{}')", filePath, keyPath));
+            std::fputs(fmt::format("[encrypt-verify] FALHOU: {} (keypath='{}')\n", filePath, keyPath).c_str(), stdout);
+            ++failed;
+        }
+#endif
     }
+
+    std::fputs(fmt::format("[encrypt] {} arquivos, {} falha(s) de verificacao\n",
+                           files.size(), failed).c_str(), stdout);
+    std::fflush(stdout);
 }
 
 void ResourceManager::save_string_into_file(const std::string& contents, const std::string& name)

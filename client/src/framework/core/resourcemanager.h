@@ -91,15 +91,22 @@ public:
     void runEncryption(const std::string& password);
 
 #if ENABLE_ENCRYPTION_AEAD == 1
-    // Canonical asset path used as HKDF info: strips leading "./" or "/" and
-    // normalizes separators so the builder ("./data/x") and the runtime reader
-    // ("/data/x") derive the SAME per-file key. Case-sensitive on purpose.
+    // Canonical key path: strips leading "./" or "/" and normalizes separators.
+    // Case-sensitive. The builder feeds a disk-relative path ("./modules/x");
+    // the reader feeds a workdir-relative path rebuilt by assetKeyPathFromVirtual.
     static std::string assetKeyPath(const std::string& path);
-    // Per-file key = HKDF-SHA256(master, salt, info=assetKeyPath(path)), 32 bytes.
-    static std::string deriveAssetKey(const std::string& path);
-    // AEAD seal/unseal of one asset body (does NOT include the header).
-    static std::string aeadEncrypt(const std::string& plain, const std::string& path);
-    static bool aeadDecrypt(const std::string& sealed, const std::string& path, std::string& out);
+    // Reader side: a PhysFS virtual path ("/client/x.otmod") can be served by any
+    // of several mounts (data/, workdir, modules/, mods/ are all mounted at root),
+    // so it does NOT carry the workdir-relative prefix the builder used. Rebuild
+    // that prefix via PHYSFS_getRealDir(mount) + strip workDir, yielding the same
+    // "modules/x.otmod" the builder derived. Falls back to plain normalization
+    // when PhysFS has no mount for the path (e.g. the headless self-test).
+    static std::string assetKeyPathFromVirtual(const std::string& virtualPath);
+    // Per-file key = HKDF-SHA256(master, salt, info=keyPath), 32 bytes.
+    static std::string deriveAssetKey(const std::string& keyPath);
+    // AEAD seal (builder, disk path) / unseal (reader, virtual path) of one body.
+    static std::string aeadEncrypt(const std::string& plain, const std::string& diskPath);
+    static bool aeadDecrypt(const std::string& sealed, const std::string& virtualPath, std::string& out);
 #endif
     void save_string_into_file(const std::string& contents, const std::string& name);
 
