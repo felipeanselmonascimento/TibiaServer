@@ -63,9 +63,20 @@ void UIManager::setInputLockWidget(const UIWidgetPtr& widget)
     if (!m_inputLockWidget)
         return;
 
+    // SO' devolve o input se ele ainda era do widget travado. Resetar sempre
+    // roubava grab de terceiros: o `startChooseItem` do quick loot pega o mouse
+    // e duas linhas depois chama `hideQuickLoot()`, que faz
+    // `setInputLockWidget(nil)` -- o grab recem-feito era desfeito na hora e o
+    // clique seguinte nunca chegava ao modulo. Sintoma: os botoes de
+    // "selecionar container" da janela Manage Loot Containers nao faziam nada.
+    const auto lockWidget = m_inputLockWidget;
     m_inputLockWidget = nullptr;
-    resetMouseReceiver();
-    resetKeyboardReceiver();
+
+    if (m_mouseReceiver == lockWidget)
+        resetMouseReceiver();
+
+    if (m_keyboardReceiver == lockWidget)
+        resetKeyboardReceiver();
 }
 
 void UIManager::terminate()

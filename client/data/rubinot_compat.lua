@@ -811,10 +811,41 @@ if g_game and not g_game.doThing then
             itemId or 0, stackPos or 0, false)
     end
 
-    -- limpar o container de uma categoria: acao 1 (loot) do mesmo pacote
+    -- limpar o container de uma categoria: acao 1 (loot) e 5 (obtain) do mesmo
+    -- pacote. O `removeObtainContainer` era chamado pela janela
+    -- (quickloot.lua:140) e nao existia em lugar nenhum: caia no auto-stub, e o
+    -- X da coluna Obtain nao fazia nada -- sem erro, sem pacote.
     function g_game.removeLootContainer(category)
         g_game.openContainerQuickLoot(1, category or 0, { x = 65535, y = 0, z = 0 },
             0, 0, false)
+    end
+
+    function g_game.removeObtainContainer(category)
+        g_game.openContainerQuickLoot(5, category or 0, { x = 65535, y = 0, z = 0 },
+            0, 0, false)
+    end
+
+    -- ===== ponte onQuickLootContainers -> onParseLootContainers =====
+    --
+    -- O nosso C++ emite `onQuickLootContainers(fallback, lista)` com a lista de
+    -- triplas {categoria, containerDeLoot, containerDeObtain}; o modulo deles
+    -- escuta `onParseLootContainers(fallback, loot, obtain)` com DOIS MAPAS.
+    -- Nome diferente e formato diferente: o handler nunca disparava, entao a
+    -- janela Manage Loot Containers ficava CEGA -- voce marcava o container, o
+    -- servidor aceitava e mandava a atualizacao, e a tela nao mostrava nada.
+    -- Sintoma: "os botoes nao funcionam".
+    -- Campo direto, nao `connect`: o compat carrega ANTES da corelib e ali o
+    -- `connect` ainda nem existe (o client morria no boot). Ninguem mais escuta
+    -- esse sinal, entao ocupar o campo e suficiente.
+    function g_game.onQuickLootContainers(fallback, lista)
+        local loot, obtain = {}, {}
+
+        for _, entrada in ipairs(lista or {}) do
+            loot[entrada[1]] = entrada[2]
+            obtain[entrada[1]] = entrada[3]
+        end
+
+        signalcall(g_game.onParseLootContainers, fallback and 1 or 0, loot, obtain)
     end
 
     -- todo o resto: no-op logado uma vez

@@ -209,6 +209,14 @@ local function var_0_4()
 	end
 end
 
+-- `refreshList` e chamado nos dois botoes de limpar (~134 e ~144) e NAO existia em
+-- lugar nenhum: `addEvent(refreshList, 500)` virava `addEvent(nil)` e a lista nunca
+-- se redesenhava depois de limpar um container. Fica DEPOIS do var_0_4 -- antes
+-- dele, o `local` ainda nao esta em escopo e a chamada viraria um global nil.
+function refreshList()
+	var_0_4()
+end
+
 function showQuickLoot()
 	quickLootWindow.searchText:clearText()
 	scrollBar:setValue(0)

@@ -243,6 +243,7 @@ local phaseLootContainer
 local phaseQuickLoot
 local runQuickLoot
 local phaseUiGaps
+local phaseBotoesQuickLoot
 local phaseAutoLoot
 local phaseCleanup
 
@@ -882,8 +883,132 @@ phaseUiGaps = function()
     scheduleEvent(function()
         shoot("manage_loot_containers")
         flush()
-        phaseAutoLoot()
+        phaseBotoesQuickLoot()
     end, 1500)
+end
+
+-- ===== fase 9c: os 4 botoes da janela Manage Loot Containers =====
+--
+-- Sao dois pares (coluna Loot e coluna Obtain), cada um com "selecionar" e
+-- "limpar". Dirigidos aqui de verdade: clica no botao e depois entrega ao
+-- handler a posicao do widget da pouch, que e o que o mouse faria.
+
+local function acharWidgetDaPouch()
+    local achado = nil
+
+    local function varrer(widget)
+        if achado or not widget then
+            return
+        end
+
+        pcall(function()
+            if widget:getClassName() == "UIItem" and not widget:isVirtual()
+                and widget:getItemId() == GOLD_POUCH then
+                achado = widget
+            end
+        end)
+
+        for _, filho in ipairs(widget:getChildren() or {}) do
+            varrer(filho)
+        end
+    end
+
+    pcall(function() varrer(modules.game_interface.getRootPanel()) end)
+
+    return achado
+end
+
+local function linhaDaCategoria(categoria)
+    local painel = nil
+    pcall(function()
+        painel = modules.game_quickloot.quickLootContainersPanel
+    end)
+
+    return painel and painel:getChildById(tostring(categoria)) or nil
+end
+
+local function containerDaCategoria(categoria)
+    local lista = nil
+    pcall(function() lista = modules.game_quickloot.allContainers end)
+
+    return lista and lista[categoria] or 0
+end
+
+phaseBotoesQuickLoot = function()
+    pcall(function() modules.game_quickloot.showQuickLoot() end)
+
+    scheduleEvent(function()
+        local linha = linhaDaCategoria(OBJECTCATEGORY_GOLD)
+
+        if not linha then
+            rec("botoes", "linha_gold", false, "nao achei a linha da categoria Gold na janela")
+            return phaseAutoLoot()
+        end
+
+        -- 1) LIMPAR (coluna Loot): a pouch ja esta marcada nesta categoria pela
+        --    fase 7, entao o botao tem trabalho de verdade a fazer
+        pcall(function() linha:getChildById("buttonClear"):onClick() end)
+
+        scheduleEvent(function()
+            rec("botoes", "limpar_loot", containerDaCategoria(OBJECTCATEGORY_GOLD) == 0,
+                "container da categoria Gold depois do X: " .. tostring(containerDaCategoria(OBJECTCATEGORY_GOLD)))
+            flush()
+
+            -- 2) SELECIONAR (coluna Loot): clica no botao e entrega a posicao do
+            --    widget da pouch ao handler, que e' o que o mouse faria
+            -- clica no BOTAO de verdade (nao no startChooseItem direto)
+            pcall(function() linha:getChildById("buttonSelect"):onClick() end)
+
+            -- o `startChooseItem` pega o mouse; se o grab nao pegou, o clique
+            -- seguinte nunca chega ao modulo (foi o bug do setInputLockWidget)
+            rec("botoes", "selecionar_arma_o_grab", g_ui.isMouseGrabbed(),
+                "isMouseGrabbed depois de clicar em selecionar")
+
+            scheduleEvent(function()
+                local alvo = acharWidgetDaPouch()
+
+                if not alvo then
+                    rec("botoes", "selecionar_loot", false, "nao achei o widget da pouch na tela")
+                    return phaseAutoLoot()
+                end
+
+                local centro = alvo:getRect()
+                local pos = { x = centro.x + math.floor(centro.width / 2),
+                              y = centro.y + math.floor(centro.height / 2) }
+                -- entrega ao handler a posicao do widget da pouch, que e' o
+                -- que o mouse faria ao soltar o botao em cima dela
+                pcall(function()
+                    modules.game_quickloot.onChooseItemMouseRelease(nil, pos, MouseLeftButton)
+                end)
+
+                -- o que o handler enxergou na posicao entregue: se nao for o
+                -- UIItem da pouch, a falha e do teste, nao do botao
+                local viu = nil
+                pcall(function()
+                    local w = modules.game_interface.getRootPanel():recursiveGetChildByPos(pos, false)
+                    viu = w and (tostring(w:getClassName()) .. "/" .. tostring(w:getId())) or "nada"
+                end)
+
+                rec("diag", "simulacao_release", true, string.format(
+                    "handler=%s ok=%s err=%s | pos=%d,%d | recursiveGetChildByPos viu: %s",
+                    tostring(handler ~= nil), tostring(okSim), tostring(errSim),
+                    pos.x, pos.y, tostring(viu)))
+
+                scheduleEvent(function()
+                    rec("botoes", "selecionar_loot", containerDaCategoria(OBJECTCATEGORY_GOLD) ~= 0,
+                        "container da categoria Gold depois de selecionar: "
+                            .. tostring(containerDaCategoria(OBJECTCATEGORY_GOLD)))
+
+                    -- 3) o par da coluna Obtain
+                    rec("botoes", "limpar_obtain", not isAutoStub("removeObtainContainer"),
+                        "g_game.removeObtainContainer -- o X da coluna Obtain (quickloot.lua:140)")
+                    shoot("botoes_quickloot")
+                    flush()
+                    phaseAutoLoot()
+                end, 1500)
+            end, 800)
+        end, 1500)
+    end, 1200)
 end
 
 -- ===== fase 9b: o interruptor da auto loot (o que a Loot Pouch E' no RubinOT) =====

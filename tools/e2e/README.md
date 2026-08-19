@@ -154,6 +154,34 @@ E uma do harness: o dump de estado do `!pouchtest` tem limite pratico de tamanho
 -- acrescentar campo grande (o conteudo do corpo) fez o servidor parar de
 responder ao `state`, sem erro no log. Campo curto (contagem) resolve.
 
+### Os 4 botoes da janela Manage Loot Containers
+
+Sao dois pares (coluna **Loot** e coluna **Obtain**), cada um com *selecionar* e
+*limpar*. **Tres dos quatro estavam quebrados**, cada um por um motivo diferente --
+e nenhum deles dava erro visivel:
+
+1. **`setInputLockWidget(nil)` roubava o grab.** O `startChooseItem` pega o mouse e
+   duas linhas depois chama `hideQuickLoot()`, que faz `g_client.setInputLockWidget(nil)`;
+   o nosso `UIManager::setInputLockWidget` resetava os receivers SEMPRE, desfazendo o
+   grab recem-feito. O clique seguinte no container nunca chegava ao modulo. Corrigido
+   para so' resetar quando o receiver ainda era o widget travado.
+2. **O sinal tem nome e formato diferentes.** O C++ emite
+   `onQuickLootContainers(fallback, lista)` com triplas
+   `{categoria, containerLoot, containerObtain}`; o modulo escuta
+   `onParseLootContainers(fallback, loot, obtain)` com DOIS MAPAS. O handler nunca
+   disparava: a janela ficava CEGA -- voce marcava o container, o servidor aceitava e
+   mandava a atualizacao, e a tela nao mostrava nada. Ponte no `rubinot_compat`.
+3. **`g_game.removeObtainContainer` nao existia** -- caia no auto-stub, e o X da
+   coluna Obtain nao mandava pacote nenhum. Shim: acao 5 do 0x90.
+
+E um quarto, so cosmetico: **`refreshList` era chamado e nunca definido**
+(`addEvent(refreshList, 500)` virava `addEvent(nil)`), entao a lista nao se
+redesenhava depois de limpar.
+
+Cobertura: `botoes/limpar_loot`, `botoes/selecionar_arma_o_grab`,
+`botoes/selecionar_loot` e `botoes/limpar_obtain`. O teste clica no botao DE VERDADE
+e depois entrega ao handler a posicao do widget da pouch -- que e' o que o mouse faz.
+
 ### Capacidade: 32 e' PAGINA, nao teto
 
 A janela mostra 32 slots e "Page 1 of 1", o que faz a pouch parecer uma bag comum.
