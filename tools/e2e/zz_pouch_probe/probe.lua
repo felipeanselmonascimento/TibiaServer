@@ -898,6 +898,67 @@ end
 -- opcao some do menu) -> e, no fim, matar um bicho com ela ligada poe o loot
 -- dentro da pouch em vez de deixar no corpo.
 
+-- Abre o menu de contexto DA POUCH, le a opcao e fotografa. A checagem de markup
+-- (ui/menu_img_markup) prova o parse; esta aqui prova a TELA.
+-- ASSINATURA (conferida no fonte, nao chutada):
+--   createThingMenu(tile, posicaoDoMenu, lookThing, useThing, localPlayer)
+-- O 1o e' um TILE (gameinterface.lua:1215 chama tile:getTopWrapableThing()) e
+-- aceita nil; o 2o vai para o :display() (linha 1436); o 5o e' o jogador
+-- (linha 1221 usa :getPosition() dele). Passar widget no lugar do tile estourava
+-- a funcao inteira e o menu nunca nascia.
+local function abrirMenuDaPouch(callback)
+    -- O `UIPopupMenu:display` DESISTE em silencio (destroi o menu) quando o mouse
+    -- esta grabbed ou o menu ficou sem opcao -- e a fase anterior deixa a janela
+    -- de Quick Loot aberta, que segura o mouse. Sem fechar antes, o teste via
+    -- opcao=nil e parecia que a opcao nao existia.
+    pcall(function()
+        if modules.game_quickloot and modules.game_quickloot.hideQuickLoot then
+            modules.game_quickloot.hideQuickLoot()
+        end
+        -- quem solta o mouse e o WIDGET que o pegou (g_mouse nao tem ungrab)
+        local grabber = g_ui.getMouseGrabberWidget and g_ui.getMouseGrabberWidget()
+        if grabber then
+            grabber:ungrabMouse()
+        end
+    end)
+
+    local okMenu, errMenu = pcall(function()
+        modules.game_interface.createThingMenu(nil,
+            topoint("500 300"), POUCH_ITEM, POUCH_ITEM, g_game.getLocalPlayer())
+    end)
+
+    if not okMenu then
+        rec("diag", "menu_erro", false, tostring(errMenu))
+    end
+
+    scheduleEvent(function()
+        local opcao = nil
+        pcall(function()
+            for _, filho in ipairs(rootWidget:getChildren()) do
+                if filho:getClassName() == "UIPopupMenu" then
+                    for _, botao in ipairs(filho:getChildren()) do
+                        if (botao:getText() or ""):find("auto loot") then
+                            opcao = botao:getText()
+                        end
+                    end
+                end
+            end
+        end)
+
+        shoot("menu_contexto")
+
+        pcall(function()
+            for _, filho in ipairs(rootWidget:getChildren()) do
+                if filho:getClassName() == "UIPopupMenu" then
+                    filho:destroy()
+                end
+            end
+        end)
+
+        callback(opcao)
+    end, 1200)
+end
+
 local function pouchState()
     local state = nil
     pcall(function()
@@ -951,6 +1012,12 @@ phaseAutoLoot = function()
                     string.format("g_game: pouchId=%s state=%s (verde quando 1, vermelha quando 0)",
                         tostring(frameId), tostring(frameState)))
                 flush()
+
+                abrirMenuDaPouch(function(opcao)
+                    rec("autoloot", "opcao_no_menu",
+                        opcao ~= nil and not opcao:find("[img", 1, true),
+                        "opcao do menu de contexto: " .. tostring(opcao))
+                    flush()
 
                 -- 3) o !autoloot e o MESMO interruptor: desligar por ele tem que
                 --    voltar no estado que a UI enxerga
@@ -1014,6 +1081,7 @@ phaseAutoLoot = function()
                         end)
                         end)
                     end)
+                end)
                 end)
             end)
         end)

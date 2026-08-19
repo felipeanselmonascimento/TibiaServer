@@ -104,8 +104,18 @@ bolsa que voce TEM.
 
 O menu de contexto usa markup inline deles
 (`[img src='/images/store/icon-yes.png' ...] Enable auto loot`); sem tratar, a tag
-saia CRUA na opcao. O `setRichText` do rubinot_compat agora vira icone do widget --
-`ui/menu_img_markup` cobre isso.
+saia CRUA na opcao. O `setRichText` do rubinot_compat agora vira icone do widget.
+Duas checagens: `ui/menu_img_markup` prova o parse e `autoloot/opcao_no_menu` ABRE
+o menu de verdade e fotografa (`shots/menu_contexto.png`).
+
+Para abrir o menu no teste, dois detalhes que custaram rodada:
+
+- a assinatura e `createThingMenu(tile, posicaoDoMenu, lookThing, useThing,
+  localPlayer)` -- o 1o e um TILE (linha ~1215 chama `tile:getTopWrapableThing()`),
+  aceita nil; passar widget ali estoura a funcao e o menu nunca nasce
+- o `UIPopupMenu:display` DESISTE em silencio se o mouse estiver grabbed ou o menu
+  ficar sem opcao, entao a janela de Quick Loot aberta da fase anterior tem que ser
+  fechada antes
 
 ### Capacidade: 32 e' PAGINA, nao teto
 
