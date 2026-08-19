@@ -1202,6 +1202,52 @@ phaseAutoLoot = function()
                                     end
                                 end)
                                 rec("ui", "flag_corpse", corpoOk, corpoDetalhe)
+
+                                -- o gatilho do clique depende da opcao lootControl
+                                -- (1 = direito, 2 = shift+direito, 3 = esquerdo).
+                                -- Se ela vier nil, nenhum dos tres handlers de
+                                -- clique entra no ramo de corpo e o clique nao faz
+                                -- nada -- sem erro nenhum.
+                                local opcao, viaSettings = nil, nil
+                                pcall(function()
+                                    opcao = m_settings.getOption("lootControl")
+                                    viaSettings = modules.client_settings
+                                        and modules.client_settings.getOption
+                                        and modules.client_settings.getOption("lootControl")
+                                end)
+                                rec("ui", "opcao_lootControl", tonumber(opcao) ~= nil,
+                                    string.format("m_settings.getOption('lootControl')=%s | modules.client_settings=%s",
+                                        tostring(opcao), tostring(viaSettings)))
+
+                                -- CLIQUE DIREITO NO CORPO, pelo caminho real:
+                                -- processClassicControl(_, pos, botao, _, look,
+                                -- use, creature, ...) -- a mesma chamada que o
+                                -- uigamemap faz (uigamemap.lua:316).
+                                local corpo = nil
+                                pcall(function()
+                                    local jogador = g_game.getLocalPlayer()
+                                    local tile = jogador and g_map.getTile(jogador:getPosition())
+                                    for _, item in ipairs((tile and tile:getItems()) or {}) do
+                                        if item:isContainer() and item:isCorpse() then
+                                            corpo = item
+                                        end
+                                    end
+                                end)
+
+                                MESSAGES = {}
+                                local okClique, errClique = pcall(function()
+                                    modules.game_interface.processClassicControl(nil,
+                                        topoint("400 300"), MouseRightButton, nil,
+                                        corpo, corpo, nil, nil, nil)
+                                end)
+
+                                scheduleEvent(function()
+                                    local msgLoot = messageMatching("looted") or messageMatching("No loot")
+                                    rec("ui", "clique_direito_loota", msgLoot ~= nil,
+                                        string.format("mensagem apos o clique: %s | ok=%s err=%s",
+                                            tostring(msgLoot), tostring(okClique), tostring(errClique)))
+                                    flush()
+                                end, 1200)
                                 shoot("autoloot_on")
                                 flush()
 
