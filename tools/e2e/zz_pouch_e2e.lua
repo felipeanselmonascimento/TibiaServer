@@ -166,7 +166,7 @@ local function sendState(player, tag)
 	local transferable = player:getTransferableCoins() or 0
 
 	reply(player, string.format(
-		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d killfar=%s",
+		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d killfar=%s ropes=%d",
 		tag or "-",
 		coins,
 		transferable,
@@ -182,7 +182,8 @@ local function sendState(player, tag)
 		player:getLootPouch() and 1 or 0,
 		player:getFeature(Features.AutoLoot) or 0,
 		countCorpses(player),
-		ULTIMO_KILLFAR
+		ULTIMO_KILLFAR,
+		player:getItemCount(ROPE)
 	))
 end
 

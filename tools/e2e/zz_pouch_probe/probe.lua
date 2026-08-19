@@ -1058,24 +1058,44 @@ phaseAutoLoot = function()
                                 shoot("autoloot_on")
                                 flush()
 
-                                -- 5b) A DISTANCIA NAO IMPORTA -- e nunca importou.
+                                -- 5b) SO A LOOT POUCH COLHE DE LONGE.
                                 --
-                                -- O `isReachable` do Creature::onDeath parece exigir
-                                -- caminho a pe ate o corpo. Nao exige: ele chama
-                                -- `getPathMatching(startPos, ...)`, sobrecarga que
-                                -- passa creature=nullptr, e nesse modo o filtro de
-                                -- caminhabilidade e' PULADO (map.cpp ~1096) -- o A*
-                                -- atravessa parede. Nao ha regra a testar aqui.
+                                -- Longe do corpo entra so o que e roteado para a
+                                -- pouch; bag comum exige estar do lado, a mesma
+                                -- regra do quick loot manual (areInRange<1,1,0>).
                                 --
-                                -- A prova esta no comando `!pouchtest killfar`, que
-                                -- mura o corpo com 8 tiles BLOCKSOLID e loga o
-                                -- conteudo dele ("[e2e-pouch] corpo murado ...
-                                -- conteudo=-", ou seja vazio). Rodar a mao quando
-                                -- alguem duvidar -- automatizar exigiria um encaixe
-                                -- fragil de tempo com o queryState.
+                                -- O `!pouchtest killfar` encena isso: mata o rat,
+                                -- leva o corpo para 5 SQMs, MURA os 8 vizinhos com
+                                -- item bloqueante e zera as ropes do jogador antes
+                                -- de medir (o loot do kill anterior chega por
+                                -- addEvent e pousava no meio da janela).
+                                queryState("antes_longe", function(antesLonge)
+                                    local ouroAntes = amountInList(antesLonge.pouchitems, GOLD_COIN)
 
+                                    say("killfar")
+                                    scheduleEvent(function()
+                                    queryState("longe", function(longe)
+                                        rec("autoloot", "pouch_colhe_longe",
+                                            amountInList(longe.pouchitems, GOLD_COIN) > ouroAntes,
+                                            string.format("corpo MURADO a 5 SQMs: ouro na pouch %d -> %d (%s)",
+                                                ouroAntes, amountInList(longe.pouchitems, GOLD_COIN),
+                                                tostring(longe.killfar)))
+
+                                        -- a rope do rat vai para container comum:
+                                        -- de longe NAO pode entrar (o killfar zerou
+                                        -- as ropes, entao qualquer uma e do corpo)
+                                        rec("autoloot", "bag_comum_exige_perto",
+                                            tonumber(longe.ropes) == 0,
+                                            string.format("ropes com o jogador depois do kill murado: %s (tem que ser 0)",
+                                                tostring(longe.ropes)))
+                                        shoot("autoloot_longe")
+                                        flush()
 
                                 -- 6) sem pouch, o estado vira 255 e a opcao some.
+                                -- DENTRO do callback: o `reset 0` tira a pouch, e
+                                -- solto aqui fora ele disparava ANTES da leitura do
+                                -- passo 5b -- o estado chegava com pouch=0 e o ouro
+                                -- lido dava 0 sem a pouch ter feito nada de errado.
                                 -- Repede como um relog faria: perder a bolsa nao
                                 -- gera push (ver o comentario no loot_pouch.lua).
                                 say("reset 0")
@@ -1093,6 +1113,9 @@ phaseAutoLoot = function()
                                         .. " (o menu de contexto so mostra a opcao quando ~= 255)")
                                     flush()
                                     phaseCleanup()
+                                end)
+                                    end)
+                                    end, 2500)
                                 end)
                             end)
                         end)

@@ -117,35 +117,42 @@ Para abrir o menu no teste, dois detalhes que custaram rodada:
   ficar sem opcao, entao a janela de Quick Loot aberta da fase anterior tem que ser
   fechada antes
 
-### Distancia NAO importa para a auto loot (e nunca importou)
+### So a Loot Pouch colhe de longe
 
-Parece que importa: o `Creature::onDeath` so dispara a auto loot com `isReachable`,
-que le como "caminho a pe ate 1 SQM do corpo". **Nao e isso que ele mede.** A
-chamada e `getPathMatching(startPos, ...)`, e essa sobrecarga repassa
-`creature = nullptr` (`map.hpp:159`); nesse modo o A* pega o tile por
-`getTileWithFloorCursor` e **pula o filtro de caminhabilidade**
-(`getPathfindingTile`, `map.cpp` ~1096). Sem creature nao ha regra de bloqueio:
-o caminho atravessa parede, e `isReachable` da praticamente sempre true.
+Regra: **longe do corpo entra so o que e roteado para a Loot Pouch**; qualquer
+outro container exige estar do lado, a mesma condicao que o quick loot manual ja
+usa (`areInRange<1,1,0>`, mesmo andar). E o que faz a bolsa de 390 coins valer
+alguma coisa para paladino e mago -- eles matam longe.
 
-Ou seja: paladino e mago ja recolhiam de longe, e nao ha nada a corrigir. Uma
-tentativa de "liberar a distancia so para a pouch" foi escrita, medida e
-**revertida** por ser no-op -- em um projeto onde cada mudanca de C++ do server
-fica presa esperando troca de imagem no VPS, codigo morto tem custo.
+Mora no `playerQuickLootCorpse`, ITEM A ITEM (`game.cpp`): para cada peca compara
+o container resolvido da categoria com `player->getLootPouch()`.
 
-O `autoloot/corpo_murado_esvaziado` prova a leitura: `!pouchtest killfar` mata um
-rat, teleporta o corpo para 5 SQMs, **mura os 8 vizinhos com item bloqueante**
-(2187, conferido com `ItemType:isBlocking` e `Tile:hasProperty(BLOCKSOLID)`) e
-confere que o corpo fica VAZIO mesmo assim.
+**Nao se usa o `isReachable` do `Creature::onDeath` para isso, e ele foi
+removido.** Ele chamava `getPathMatching(startPos, ...)`, sobrecarga que repassa
+`creature = nullptr`; nesse modo o A* pega o tile por `getTileWithFloorCursor` e
+**pula o filtro de caminhabilidade** (`getPathfindingTile`, `map.cpp` ~1096) --
+atravessa parede e da sempre true. Medido: corpo murado por 8 tiles BLOCKSOLID e
+mesmo assim recolhido. Ou seja o gate nunca gateou, so gastava um A* por morte.
 
-Tres armadilhas de quem for medir alcance por aqui:
+Duas checagens, com `!pouchtest killfar` (mata o rat, leva o corpo para 5 SQMs e
+**mura os 8 vizinhos** com item bloqueante):
+`autoloot/pouch_colhe_longe` (o ouro, roteado para a pouch, entra) e
+`autoloot/bag_comum_exige_perto` (a rope, de container comum, NAO entra).
+
+Tres armadilhas de quem for medir alcance por aqui, todas custaram rodada:
 
 - `creature:getPathTo` (Lua) e **por criatura** e recusa tile OCUPADO: media o rat
   vivo em cima do tile, nao a mureta. Deu "sem caminho" tres vezes seguidas sem
-  que nada estivesse bloqueando.
+  que nada estivesse bloqueando, e quase fez o teste passar medindo o caminho
+  antigo.
 - `Game.createMonster` com `force=true` **realoca** o bicho para um tile valido --
   o corpo nem nascia onde o teste pediu.
-- o item 1025 e "earth", nao parede. Conferir com `ItemType(id):isBlocking()`
-  antes de confiar numa mureta improvisada.
+- o item 1025 e "earth", nao parede. Conferir com `ItemType(id):isBlocking()` e
+  `Tile:hasProperty(CONST_PROP_BLOCKSOLID)` antes de confiar numa mureta.
+
+E uma do harness: o dump de estado do `!pouchtest` tem limite pratico de tamanho
+-- acrescentar campo grande (o conteudo do corpo) fez o servidor parar de
+responder ao `state`, sem erro no log. Campo curto (contagem) resolve.
 
 ### Capacidade: 32 e' PAGINA, nao teto
 

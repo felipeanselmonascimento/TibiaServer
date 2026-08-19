@@ -795,17 +795,18 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 					player->sendLootMessage(fmt::format("{}.", lootMessage));
 				}
 
-				FindPathParams fpp;
-				fpp.minTargetDist = 0;
-				fpp.maxTargetDist = 1;
-				fpp.fullPathSearch = true;
-				fpp.clearSight = true;
-				fpp.maxSearchDist = 0;
-
-				std::vector<Direction> dirList;
-				auto isReachable = g_game().map.getPathMatching(player->getPosition(), dirList, FrozenPathingConditionCall(corpse->getPosition()), fpp);
-
-				if (player->checkAutoLoot(monster->isRewardBoss()) && isReachable) {
+				// SEM GATE DE ALCANCE AQUI. Havia um `isReachable` calculado com
+				// `getPathMatching(startPos, ...)`, mas essa sobrecarga passa
+				// creature=nullptr e nesse modo o A* pula o filtro de
+				// caminhabilidade (map.cpp ~1096): atravessa parede e da sempre
+				// true. Media-se um corpo murado por 8 tiles BLOCKSOLID e ele
+				// recolhia -- ou seja, o gate nunca gateou, so gastava um A* por
+				// morte.
+				//
+				// Quem decide distancia agora e o `playerQuickLootCorpse`, ITEM A
+				// ITEM: longe do corpo so entra o que vai para a Loot Pouch; bag
+				// comum exige estar do lado, como no quick loot manual.
+				if (player->checkAutoLoot(monster->isRewardBoss())) {
 					g_dispatcher().addEvent([player, corpseContainer, corpsePosition = corpse->getPosition()] {
 						g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition);
 					},

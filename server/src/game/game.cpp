@@ -3589,6 +3589,19 @@ void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const st
 	bool missedAnyGold = false;
 	bool missedAnyItem = false;
 
+	// A LOOT POUCH E A UNICA BOLSA QUE COLHE DE LONGE.
+	//
+	// Longe do corpo, so entra o que for roteado para a pouch; qualquer outro
+	// container exige estar do lado, como no quick loot manual. E a mesma regra
+	// de distancia que o `playerQuickLoot` ja usa (areInRange<1,1,0>) -- de
+	// proposito, para "perto" significar a mesma coisa nas duas rotas.
+	//
+	// NAO se usa o `isReachable` do Creature::onDeath para isso: ele chama
+	// `getPathMatching(startPos, ...)` com creature=nullptr, e nesse modo o A*
+	// pula o filtro de caminhabilidade (map.cpp ~1096) -- atravessa parede e da
+	// sempre true. Medido com o corpo murado por 8 tiles BLOCKSOLID: recolhia.
+	const bool nearCorpse = Position::areInRange<1, 1, 0>(player->getPosition(), position);
+
 	for (ContainerIterator it = corpse->iterator(); it.hasNext(); it.advance()) {
 		const auto &item = *it;
 		bool listed = player->isQuickLootListedItem(item);
@@ -3599,6 +3612,19 @@ void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const st
 				missedAnyItem = true;
 			}
 			continue;
+		}
+
+		if (!nearCorpse) {
+			const auto &pouch = player->getLootPouch();
+			const auto &target = player->getManagedContainer(getObjectCategory(item), true);
+			if (!pouch || target != pouch) {
+				if (item->getWorth() != 0) {
+					missedAnyGold = true;
+				} else {
+					missedAnyItem = true;
+				}
+				continue;
+			}
 		}
 
 		itemList.push_back(item);
