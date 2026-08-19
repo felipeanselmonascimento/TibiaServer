@@ -139,7 +139,12 @@ void UIItem::drawSelf(const DrawPoolType drawPane)
         // 255 = nao desenhar. Desenhar aqui, e nao no modulo, faz valer em TODA
         // tela que mostra o item (container, inventario, loja, trade) e reagir
         // ao toggle na hora, sem re-setar widget nenhum.
-        if (m_itemId == g_game.getLootPouchId() && g_game.getLootPouchId() != 0) {
+        // `!m_virtual` de proposito: a loja monta a vitrine com UIItem virtual
+        // (offers.otui/buypanel.otui marcam `virtual: true`), e a moldura ali nao
+        // diz nada -- a oferta nao esta ligada nem desligada. Ela e' estado da
+        // bolsa QUE VOCE TEM, entao so aparece onde ha item de verdade
+        // (container, inventario).
+        if (!m_virtual && m_itemId == g_game.getLootPouchId() && g_game.getLootPouchId() != 0) {
             const uint8_t pouchState = g_game.getLootPouchState();
             if (pouchState != 255) {
                 static TexturePtr pouchOn, pouchOff;

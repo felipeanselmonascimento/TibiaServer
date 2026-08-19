@@ -851,6 +851,25 @@ phaseUiGaps = function()
     pcall(function()
         pouchFlag = POUCH_ITEM and POUCH_ITEM:isLootPouch()
     end)
+    -- O menu de contexto da pouch usa markup inline deles:
+    --   [img src='/images/store/icon-yes.png' ...] Enable auto loot
+    -- Sem tratar o [img], a marcacao aparecia CRUA na opcao (o Felipe mandou
+    -- print). O shim do rubinot_compat tira a tag e vira icone do widget.
+    local menuText, menuOffset = nil, nil
+    pcall(function()
+        local probeWidget = g_ui.createWidget("PopupMenuButton", rootWidget)
+        probeWidget:setRichText("[img src='/images/store/icon-yes.png' offset='0 4' width='12' height='9'] Enable auto loot")
+        menuText = probeWidget:getText()
+        -- largura do icone: par coerente (setIconWidth/getIconWidth vivem os dois
+        -- em m_iconRect). O offset tinha getter lendo o membro errado no engine,
+        -- corrigido junto -- mas medir pela largura nao depende dessa correcao.
+        menuOffset = probeWidget:getIconWidth()
+        probeWidget:destroy()
+    end)
+    rec("ui", "menu_img_markup", menuText == "Enable auto loot" and menuOffset == 12,
+        string.format("texto=%s iconWidth=%s (a tag [img] tem que virar icone, nao texto)",
+            tostring(menuText), tostring(menuOffset)))
+
     rec("ui", "isLootPouch", pouchFlag == true,
         "Item:isLootPouch da pouch = " .. tostring(pouchFlag) .. " -- gate do 'Enable/Disable auto loot' no menu de contexto (gameinterface.lua:1328)")
 

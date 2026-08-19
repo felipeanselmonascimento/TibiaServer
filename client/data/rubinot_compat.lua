@@ -1076,6 +1076,42 @@ if UIWidget and not UIWidget.setRichText then
     function UIWidget:setRichText(text)
         self._rubinotRichText = text
         text = text or ''
+
+        -- [img src='...' offset='x y' width='W' height='H'] no INICIO vira o
+        -- icone do widget. E' o que o menu de contexto deles usa (o check verde
+        -- e o x vermelho do "Enable/Disable auto loot", gameinterface ~1334):
+        -- sem tratar, a marcacao aparecia CRUA na opcao do menu.
+        -- So o primeiro, e so no comeco: e o unico formato que os ports usam, e
+        -- o icone do UIWidget e' um so.
+        local tag = text:match('^%s*(%[img[^%]]*%])')
+
+        if tag then
+            local src = tag:match("src%s*=%s*['\"]([^'\"]+)['\"]")
+            local w = tonumber(tag:match("width%s*=%s*['\"](%d+)['\"]"))
+            local h = tonumber(tag:match("height%s*=%s*['\"](%d+)['\"]"))
+            local ox, oy = tag:match("offset%s*=%s*['\"](%-?%d+)%s+(%-?%d+)['\"]")
+
+            text = text:gsub('^%s*%[img[^%]]*%]%s*', '')
+
+            if src then
+                self:setIcon(src)
+                -- setters ESCALARES: o setIconSize/setIconOffset com tabela
+                -- {x=,y=} nao pega (o bind quer Point/Size de verdade) e falha
+                -- calado -- o offset saia 0 e o icone ficava desalinhado
+                if w and h then
+                    self:setIconWidth(w)
+                    self:setIconHeight(h)
+                end
+                if ox and oy then
+                    self:setIconOffsetX(tonumber(ox))
+                    self:setIconOffsetY(tonumber(oy))
+                end
+                self:setIconAlign(AlignLeftCenter)
+                -- abre espaco para o icone, senao o texto passa por cima
+                self:setTextOffset(topoint(((w or 12) + 6) .. ' 0'))
+            end
+        end
+
         if text:find('[color=', 1, true) then
             local converted = text:gsub('%[color=["\']?(#%x+)["\']?%]([^%[]*)%[/color%]', '{%2, %1}')
             self:setColoredText(converted)
@@ -1855,9 +1891,11 @@ if Container and not Container.hasDepotSearch then
         return false
     end
 
-    -- item "cara" do container (icone da janela); cair no getContainerItem
+    -- No engine deles e' o item-padrao dos containers gerenciados (fantasma no
+    -- slot 0); cair no getContainerItem fazia TODO container vazio desenhar a si
+    -- mesmo no primeiro slot (Store Inbox/Depot Box "com item" que nao existe)
     function Container:getDefaultItem()
-        return self:getContainerItem()
+        return nil
     end
 end
 

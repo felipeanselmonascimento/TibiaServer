@@ -98,6 +98,15 @@ achada no binario: o engine deles compara o estado com 0xFF e monta o caminho
 QUALQUER tela que mostre o item e muda junto com o toggle. A checagem
 `autoloot/moldura` prova que o mod segue alimentando o C++.
 
+A moldura **nao** aparece na loja: os UIItem da vitrine sao `virtual: true`, e ali
+o contorno nao diria nada (a oferta nao esta ligada nem desligada). E' estado da
+bolsa que voce TEM.
+
+O menu de contexto usa markup inline deles
+(`[img src='/images/store/icon-yes.png' ...] Enable auto loot`); sem tratar, a tag
+saia CRUA na opcao. O `setRichText` do rubinot_compat agora vira icone do widget --
+`ui/menu_img_markup` cobre isso.
+
 ### Capacidade: 32 e' PAGINA, nao teto
 
 A janela mostra 32 slots e "Page 1 of 1", o que faz a pouch parecer uma bag comum.

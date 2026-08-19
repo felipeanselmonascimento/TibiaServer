@@ -96,13 +96,22 @@ end
 -- corpos de monstro no chao do jogador: o teste de auto loot compara "loot ficou
 -- no corpo" contra "loot foi para a pouch", entao precisa enxergar o corpo.
 local function corpsesAt(player)
-	local tile = Tile(player:getPosition())
+	-- OS 9 TILES, nao so o do jogador: o `Game.createMonster(..., force)` pode
+	-- por o rat num tile vizinho, e ai o corpo cai la -- o teste dava corpos=0
+	-- de vez em quando so por isso.
+	local origem = player:getPosition()
 	local found = {}
 
-	for _, item in ipairs(tile and tile:getItems() or {}) do
-		local container = item.getSize and item or (item.getContainer and item:getContainer())
-		if container and item:getId() ~= BAG then
-			found[#found + 1] = container
+	for dx = -1, 1 do
+		for dy = -1, 1 do
+			local tile = Tile(Position(origem.x + dx, origem.y + dy, origem.z))
+
+			for _, item in ipairs(tile and tile:getItems() or {}) do
+				local container = item.getSize and item or (item.getContainer and item:getContainer())
+				if container and item:getId() ~= BAG then
+					found[#found + 1] = container
+				end
+			end
 		end
 	end
 
