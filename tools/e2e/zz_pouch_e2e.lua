@@ -12,6 +12,8 @@
 --   !pouchtest clean          remove pouch, itens semeados, bag do chao e coins
 --   !pouchtest autoloot [0|1|2]  le/grava o KV features/autoloot (o mesmo do
 --                             !autoloot e do menu de contexto da pouch)
+--   !pouchtest fill [n]       poe n itens distintos na pouch (prova que ela passa
+--                             dos 32 slots de UMA pagina)
 --   !pouchtest kill           cria um rat colado no jogador e o mata COM O
 --                             JOGADOR como causador (senao nao ha dono do loot
 --                             e a auto loot nem e consultada), com 1 gold e 1
@@ -218,6 +220,51 @@ function pouchE2E.onSay(player, words, param)
 		end
 		reply(player, "seed added=" .. table.concat(added, ","))
 		sendState(player, "seed")
+	elseif command == "fill" then
+		-- Prova que a pouch NAO e uma bag de 32: o `size() >= capacity()` do
+		-- container.cpp e' pulado quando `hasPagination()`, entao ela cresce e
+		-- pagina; o teto de verdade e o lootPouchMaxLimit (2000 itens no total).
+		local wanted = tonumber(args[2]) or 40
+		local pouch = asContainer(findPouch(player))
+
+		if not pouch then
+			reply(player, "fill error=sem pouch")
+			return true
+		end
+
+		-- ISOLAR A VARIAVEL: item dentro da pouch continua pesando na CAPACIDADE
+		-- do personagem. Sem levantar a cap, o teste parava em 16 ropes e parecia
+		-- que o limite era do container -- que e' justamente o que se quer medir.
+		local capBefore = player:getCapacity()
+		player:setCapacity(1000000)
+
+		local added = 0
+		for _ = 1, wanted do
+			-- `container:addItem(itemId, ...)` recebe o ID, nao um item criado
+			-- (Game.createItem devolve userdata e o addItem o rejeita em silencio).
+			-- Rope nao empilha, entao cada uma ocupa um slot proprio.
+			if pouch:addItem(ROPE, 1) then
+				added = added + 1
+			end
+		end
+
+		local peak = pouch:getSize()
+
+		-- DESFAZ a medicao: as ropes ficariam pesando na capacidade do char e as
+		-- fases seguintes (quick loot / auto loot) nao conseguiriam mais recolher
+		-- nada. O numero que interessa e o `peak`, medido com elas dentro.
+		for index = pouch:getSize() - 1, 0, -1 do
+			local item = pouch:getItem(index)
+			if item and item:getId() == ROPE then
+				item:remove()
+			end
+		end
+
+		player:setCapacity(capBefore)
+
+		reply(player, string.format("fill added=%d size=%d capacity=%d sobrou=%d",
+			added, peak, pouch:getCapacity(), pouch:getSize()))
+		sendState(player, "fill")
 	elseif command == "autoloot" then
 		local wanted = tonumber(args[2])
 

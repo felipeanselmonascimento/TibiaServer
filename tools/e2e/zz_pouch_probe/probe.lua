@@ -652,7 +652,32 @@ phaseCoins = function()
                                     tostring(refusal or "nenhuma recusa, como esperado"))
                                 shoot("pouch_with_loot")
                                 flush()
-                                phaseQuickLoot()
+
+                                -- A pouch NAO e uma bag de 32. A janela mostra 32
+                                -- por PAGINA ("Page 1 of 1" com pouca coisa
+                                -- dentro), mas o container.cpp pula o teste de
+                                -- lotado quando ha paginacao -- o teto real e o
+                                -- lootPouchMaxLimit (2000 itens). Aqui isso e'
+                                -- provado enchendo alem de 32.
+                                say("fill 40")
+
+                                scheduleEvent(function()
+                                    -- o pico e' lido da RESPOSTA do comando: ele
+                                    -- desfaz o enchimento em seguida (as ropes
+                                    -- pesariam na cap e travariam o quick loot)
+                                    local reply = messageMatching("fill added=")
+                                    local peak = tonumber((reply or ""):match("size=(%d+)")) or 0
+                                    local container = findOpenContainerById(GOLD_POUCH)
+
+                                    rec("capacidade", "passa_de_32", peak > 32,
+                                        string.format("%s -- capacity() e' slots por PAGINA, nao o teto",
+                                            tostring(reply)))
+                                    rec("capacidade", "pagina", container ~= nil and container:hasPages(),
+                                        "a janela pagina em vez de recusar")
+                                    shoot("pouch_paginada")
+                                    flush()
+                                    phaseQuickLoot()
+                                end, 2500)
                             end)
                         end)
                     end)

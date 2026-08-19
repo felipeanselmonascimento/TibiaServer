@@ -88,9 +88,24 @@ Implementacao: `server/data/scripts/creaturescripts/others/loot_pouch.lua`
 
 Fecha devolvendo o estado (pouch removida, coins repostos).
 
+### Capacidade: 32 e' PAGINA, nao teto
+
+A janela mostra 32 slots e "Page 1 of 1", o que faz a pouch parecer uma bag comum.
+Nao e: o `size() >= capacity()` do `container.cpp` (~590) e' pulado quando
+`hasPagination()`, e a pouch tem paginacao ligada. O teto real e o
+`lootPouchMaxLimit` (2000 itens, contando o que estiver dentro de sub-containers).
+O `capacidade/passa_de_32` prova enchendo alem disso -- mediu **42 itens** com
+`getCapacity()` respondendo 32.
+
+Para medir e' preciso levantar a **capacidade de peso do personagem** antes: item
+dentro da pouch continua pesando, e sem isso o enchimento parava em 16 ropes e
+parecia limite de container. O comando desfaz o enchimento depois de medir --
+senao o peso sobra e as fases de quick loot / auto loot nao recolhem mais nada.
+
 ### Comandos do `!pouchtest`
 
-`reset [coins]`, `state`, `seed`, `corpse`, `clean`, `autoloot [0|1|2]` e `kill`.
+`reset [coins]`, `state`, `seed`, `corpse`, `clean`, `autoloot [0|1|2]`, `fill [n]`
+e `kill`.
 O `kill` usa `MonsterType("Rat"):addLoot()` (o `Monster:setLoot` nao existe) e
 mata com `combat:execute(player, ...)` -- `monster:remove()` nao larga loot e
 `addHealth(-n)` sem atacante deixa o corpo sem dono, e nos dois casos o
