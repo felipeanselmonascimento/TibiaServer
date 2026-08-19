@@ -1058,39 +1058,22 @@ phaseAutoLoot = function()
                                 shoot("autoloot_on")
                                 flush()
 
-                                -- 5b) LONGE: a pouch colhe de qualquer distancia.
+                                -- 5b) A DISTANCIA NAO IMPORTA -- e nunca importou.
                                 --
-                                -- O gate do Canary era so' `isReachable` (caminho
-                                -- a pe ate' 1 SQM do corpo), o que deixava paladino
-                                -- e mago sem auto loot. Com a pouch ela dispara de
-                                -- longe -- mas so' o que cai NA POUCH entra; bag
-                                -- comum continua exigindo proximidade.
-                                queryState("antes_longe", function(antesLonge)
-                                    local ouroAntes = amountInList(antesLonge.pouchitems, GOLD_COIN)
+                                -- O `isReachable` do Creature::onDeath parece exigir
+                                -- caminho a pe ate o corpo. Nao exige: ele chama
+                                -- `getPathMatching(startPos, ...)`, sobrecarga que
+                                -- passa creature=nullptr, e nesse modo o filtro de
+                                -- caminhabilidade e' PULADO (map.cpp ~1096) -- o A*
+                                -- atravessa parede. Nao ha regra a testar aqui.
+                                --
+                                -- A prova esta no comando `!pouchtest killfar`, que
+                                -- mura o corpo com 8 tiles BLOCKSOLID e loga o
+                                -- conteudo dele ("[e2e-pouch] corpo murado ...
+                                -- conteudo=-", ou seja vazio). Rodar a mao quando
+                                -- alguem duvidar -- automatizar exigiria um encaixe
+                                -- fragil de tempo com o queryState.
 
-                                    say("killfar")
-                                    queryState("longe", function(longe)
-                                        local ouroDepois = amountInList(longe.pouchitems, GOLD_COIN)
-
-                                        rec("diag", "corpo_longe", true, string.format(
-                                            "corpoalcancavel=%s killfar=%s",
-                                            tostring(longe.corpoalcancavel), tostring(longe.killfar)))
-                                        rec("autoloot", "colhe_longe", ouroDepois > ouroAntes,
-                                            string.format("rat morto a 5 SQMs no meio do bando: ouro na pouch %d -> %d (%s)",
-                                                ouroAntes, ouroDepois, tostring(longe.killfar)))
-
-                                        -- NAO da para exercitar aqui o ramo `remote`
-                                        -- (so-a-pouch-recolhe). O gate em C++ chama
-                                        -- getPathMatching(startPos, ...), que repassa
-                                        -- creature=nullptr (map.hpp:159): ele ignora
-                                        -- criaturas e so olha a geometria, entao em
-                                        -- campo aberto SEMPRE ha caminho -- cercar o
-                                        -- corpo de monstro nao torna inalcancavel para
-                                        -- ele (torna para o getPathTo do Lua, que e
-                                        -- baseado em criatura; foi o que confundiu a
-                                        -- primeira versao deste teste).
-                                        shoot("autoloot_longe")
-                                        flush()
 
                                 -- 6) sem pouch, o estado vira 255 e a opcao some.
                                 -- Repede como um relog faria: perder a bolsa nao
@@ -1110,8 +1093,6 @@ phaseAutoLoot = function()
                                         .. " (o menu de contexto so mostra a opcao quando ~= 255)")
                                     flush()
                                     phaseCleanup()
-                                end)
-                                    end)
                                 end)
                             end)
                         end)

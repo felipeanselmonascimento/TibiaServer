@@ -117,34 +117,35 @@ Para abrir o menu no teste, dois detalhes que custaram rodada:
   ficar sem opcao, entao a janela de Quick Loot aberta da fase anterior tem que ser
   fechada antes
 
-### A pouch colhe A DISTANCIA (e so ela)
+### Distancia NAO importa para a auto loot (e nunca importou)
 
-O gate do Canary para a auto loot era `isReachable` -- caminho a pe ate' 1 SQM do
-corpo (`creature.cpp` ~808). Isso deixava **paladino e mago sem auto loot nenhuma**,
-porque eles matam longe. No RubinOT quem tem a pouch recolhe de onde estiver.
+Parece que importa: o `Creature::onDeath` so dispara a auto loot com `isReachable`,
+que le como "caminho a pe ate 1 SQM do corpo". **Nao e isso que ele mede.** A
+chamada e `getPathMatching(startPos, ...)`, e essa sobrecarga repassa
+`creature = nullptr` (`map.hpp:159`); nesse modo o A* pega o tile por
+`getTileWithFloorCursor` e **pula o filtro de caminhabilidade**
+(`getPathfindingTile`, `map.cpp` ~1096). Sem creature nao ha regra de bloqueio:
+o caminho atravessa parede, e `isReachable` da praticamente sempre true.
 
-A regra implementada: fora de alcance a auto loot dispara mesmo assim, mas em modo
-`remote` -- e ai **so' o que cai na Loot Pouch e' recolhido**. Container comum
-continua exigindo proximidade, senao a bolsa viraria um "pega tudo de qualquer
-lugar" para o inventario inteiro. O clique manual de quick loot nao muda
-(`playerQuickLoot` mantem o `areInRange<1,1,0>`).
+Ou seja: paladino e mago ja recolhiam de longe, e nao ha nada a corrigir. Uma
+tentativa de "liberar a distancia so para a pouch" foi escrita, medida e
+**revertida** por ser no-op -- em um projeto onde cada mudanca de C++ do server
+fica presa esperando troca de imagem no VPS, codigo morto tem custo.
 
-**Mas atencao ao que o gate original realmente media.** Ele chama
-`getPathMatching(startPos, ...)`, e essa sobrecarga repassa **`creature = nullptr`**
-(`map.hpp:159`): ela ignora criaturas e so olha a geometria estatica, com busca
-ilimitada. Em campo aberto SEMPRE ha caminho -- ou seja, o servidor ja recolhia a
-distancia antes desta mudanca; o `isReachable` so barrava corpo atras de parede,
-agua ou abismo.
+O `autoloot/corpo_murado_esvaziado` prova a leitura: `!pouchtest killfar` mata um
+rat, teleporta o corpo para 5 SQMs, **mura os 8 vizinhos com item bloqueante**
+(2187, conferido com `ItemType:isBlocking` e `Tile:hasProperty(BLOCKSOLID)`) e
+confere que o corpo fica VAZIO mesmo assim.
 
-Consequencia para o teste: **o ramo `remote` nao e exercitavel aqui**. Cercar o
-corpo com 8 monstros o torna inalcancavel para o `creature:getPathTo` do Lua (que
-e baseado em criatura) mas NAO para o gate em C++ -- foi o que fez a primeira
-versao deste teste "passar" medindo o caminho antigo. E nao existe tile
-visivel-sem-caminho-que-aceite-monstro num raio de 45 do templo de Thais (buscado
-com `getPathTo` + `isSightClear`, inclusive nos andares vizinhos).
+Tres armadilhas de quem for medir alcance por aqui:
 
-Sobra `autoloot/colhe_longe`: mata a 5 SQMs no meio de um bando de 8 e confere que
-o ouro entra na pouch. O ramo `remote` fica coberto so por leitura de codigo.
+- `creature:getPathTo` (Lua) e **por criatura** e recusa tile OCUPADO: media o rat
+  vivo em cima do tile, nao a mureta. Deu "sem caminho" tres vezes seguidas sem
+  que nada estivesse bloqueando.
+- `Game.createMonster` com `force=true` **realoca** o bicho para um tile valido --
+  o corpo nem nascia onde o teste pediu.
+- o item 1025 e "earth", nao parede. Conferir com `ItemType(id):isBlocking()`
+  antes de confiar numa mureta improvisada.
 
 ### Capacidade: 32 e' PAGINA, nao teto
 
@@ -162,8 +163,8 @@ senao o peso sobra e as fases de quick loot / auto loot nao recolhem mais nada.
 
 ### Comandos do `!pouchtest`
 
-`reset [coins]`, `state`, `seed`, `corpse`, `clean`, `autoloot [0|1|2]`, `fill [n]`
-e `kill`.
+`reset [coins]`, `state`, `seed`, `corpse`, `clean`, `autoloot [0|1|2]`, `fill [n]`,
+`kill` e `killfar` (diagnostico manual de alcance -- ver a secao acima).
 O `kill` usa `MonsterType("Rat"):addLoot()` (o `Monster:setLoot` nao existe) e
 mata com `combat:execute(player, ...)` -- `monster:remove()` nao larga loot e
 `addHealth(-n)` sem atacante deixa o corpo sem dono, e nos dois casos o

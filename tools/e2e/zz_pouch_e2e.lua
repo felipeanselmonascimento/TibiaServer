@@ -105,6 +105,7 @@ end
 -- queryState zera a caixa de mensagens do probe antes da leitura)
 local ULTIMO_CORPO_ALCANCAVEL = "-"
 local ULTIMO_KILLFAR = "-"
+local ULTIMO_CORPO_CONTEUDO = "-"
 
 local function patchRatLoot()
 	local monsterType = MonsterType("Rat")
@@ -165,7 +166,7 @@ local function sendState(player, tag)
 	local transferable = player:getTransferableCoins() or 0
 
 	reply(player, string.format(
-		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d corpoalcancavel=%s killfar=%s",
+		"state tag=%s coins=%d tcoins=%d total=%d premium=%d pouch=%d pouchsize=%d pouchcap=%d pouchitems=%s inbox=%s bp=%s bag=%s lootpouch=%d autoloot=%d corpses=%d killfar=%s",
 		tag or "-",
 		coins,
 		transferable,
@@ -181,7 +182,6 @@ local function sendState(player, tag)
 		player:getLootPouch() and 1 or 0,
 		player:getFeature(Features.AutoLoot) or 0,
 		countCorpses(player),
-		ULTIMO_CORPO_ALCANCAVEL,
 		ULTIMO_KILLFAR
 	))
 end
@@ -371,85 +371,143 @@ function pouchE2E.onSay(player, words, param)
 			end
 		end, 700, player:getId())
 	elseif command == "killfar" then
-		-- CORPO INALCANCAVEL, encenado como acontece de verdade numa cacada: o
-		-- alvo morre no meio do bando e o jogador nao tem por onde chegar nele.
+		-- CORPO REALMENTE INALCANCAVEL, sem depender do mapa: constroi-se a parede.
 		--
-		-- Tentou-se antes achar um tile "visivel e sem caminho" (agua, abismo,
-		-- outro andar): nao existe nenhum num raio de 45 do templo de Thais, e o
-		-- `force=true` ainda REALOCAVA o rat para um tile valido -- o corpo caia
-		-- perto, alcancavel, e o teste passava medindo o caminho ANTIGO. Cercar
-		-- e deterministico: o gate do C++ pede caminho ate 1 SQM do corpo
-		-- (maxTargetDist=1) e criatura bloqueia tile.
+		-- O gate em C++ usa `getPathMatching(startPos, ...)`, sobrecarga que passa
+		-- creature=nullptr (map.hpp:159): so geometria ESTATICA conta. Por isso
+		-- cercar de monstro nao adianta (bloqueia o getPathTo do Lua, que e por
+		-- criatura, e nao o gate) -- e por isso ITEM bloqueante adianta.
+		--
+		-- Receita: bate no rat de perto (entra no damage map, vira dono do loot),
+		-- teleporta o rat para 5 SQMs, mura os 8 vizinhos, confere que nao ha
+		-- caminho, mata sem atacante (o dono ja esta no damage map) e desmonta.
+		-- 2187 e bloqueio de verdade (o CLAUDE.md registra que ele aparece 27.695
+		-- vezes no mapa COMO bloqueio). O 1025 que estava aqui e "earth" -- nao
+		-- bloqueia nada, e foi por isso que a mureta nao mudou nada.
+		PAREDE = 2187
 		local dist = tonumber(args[2]) or 5
 		local origem = player:getPosition()
-		local alvoPos = Position(origem.x + dist, origem.y, origem.z)
+		local destino = Position(origem.x + dist, origem.y, origem.z)
 
 		for _, corpse in ipairs(corpsesAt(player)) do
 			corpse:remove()
 		end
 
+		-- ZERA AS ROPES antes de medir: o loot do kill ANTERIOR chega por
+		-- addEvent e pode pousar no meio da janela de medicao, e ai a rope
+		-- aparecia na mochila sem ter vindo do corpo murado (falso negativo do
+		-- `bag_comum_exige_perto`).
+		local ropesAntes = player:getItemCount(ROPE)
+		if ropesAntes > 0 then
+			player:removeItem(ROPE, ropesAntes)
+		end
+
 		patchRatLoot()
 
-		local monster = Game.createMonster("Rat", alvoPos, false, true)
+		local monster = Game.createMonster("Rat", origem, false, true)
 
 		if not monster then
-			reply(player, "killfar error=nao criou o alvo")
+			reply(player, "killfar error=nao criou o rat")
 			return true
 		end
 
-		alvoPos = monster:getPosition()
+		monster:setMaxHealth(500)
+		monster:addHealth(500)
 
-		-- cerca: os 8 vizinhos do alvo
-		local cerca = {}
+		-- 1) dano do JOGADOR de perto: e o que o poe no damage map, e o damage map
+		--    e quem decide o dono do corpo no onDeath
+		local monsterId = monster:getId()
+		local combat = Combat()
+		combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+		combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
+		combat:setFormula(COMBAT_FORMULA_DAMAGE, -100, -100, -100, -100)
+		combat:execute(player, Variant(monsterId))
+
+		monster = Monster(monsterId)
+
+		if not monster then
+			reply(player, "killfar error=o rat morreu perto demais")
+			return true
+		end
+
+		-- 2) leva para longe e mura
+		monster:teleportTo(destino)
+		destino = monster:getPosition()
+
+		local paredes = {}
 		for dx = -1, 1 do
 			for dy = -1, 1 do
 				if dx ~= 0 or dy ~= 0 then
-					local m = Game.createMonster("Rat", Position(alvoPos.x + dx, alvoPos.y + dy, alvoPos.z), false, true)
-					if m then
-						cerca[#cerca + 1] = m:getId()
+					local pos = Position(destino.x + dx, destino.y + dy, destino.z)
+					local w = Game.createItem(PAREDE, 1, pos)
+					if w then
+						paredes[#paredes + 1] = pos
 					end
 				end
 			end
 		end
 
-		local semCaminho = player:getPathTo(alvoPos, 0, 1, true, true, 0) and 0 or 1
+		-- PROVA ESTATICA, independente de criatura: quantos dos 8 vizinhos ficaram
+		-- BLOCKSOLID. O `getPathTo` do Lua nao serve de prova aqui -- ele e por
+		-- criatura e recusa tile OCUPADO, entao dava "sem caminho" so por causa do
+		-- rat vivo em cima, mesmo com a mureta sem efeito nenhum.
+		local murados = 0
+		for _, pos in ipairs(paredes) do
+			local tile = Tile(pos)
+			if tile and tile:hasProperty(CONST_PROP_BLOCKSOLID) then
+				murados = murados + 1
+			end
+		end
 
-		monster:setMaxHealth(50)
-		monster:addHealth(50)
+		local bloqueia = ItemType(PAREDE):isBlocking() and 1 or 0
 
-		local monsterId = monster:getId()
-		local combat = Combat()
-		combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
-		combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
-		combat:setFormula(COMBAT_FORMULA_DAMAGE, -9999, -9999, -9999, -9999)
-		combat:execute(player, Variant(monsterId))
+		-- 3) mata SEM atacante: o dono do loot ja saiu do damage map do passo 1
+		monster:addHealth(-99999)
 
-		-- O C++ mede o caminho DEPOIS da morte (o tile do alvo fica livre). E' esse
-		-- o numero que decide o modo `remote`, nao o de antes.
-		local semCaminhoDepois = player:getPathTo(alvoPos, 0, 1, true, true, 0) and 0 or 1
-		local survivor = Monster(monsterId)
+		ULTIMO_KILLFAR = string.format("d%d_paredes%d_murados%d_bloqueia%d_ropeszeradas%d",
+			dist, #paredes, murados, bloqueia, ropesAntes)
 
-		ULTIMO_KILLFAR = string.format("d%d_cerca%d_antes%d_depois%d_vivo%s",
-			dist, #cerca, semCaminho, semCaminhoDepois, survivor and "1" or "0")
-
-		addEvent(function(playerId, ids, corpoX, corpoY, corpoZ)
+		addEvent(function(playerId, muros, corpoX, corpoY, corpoZ)
 			local target = Player(playerId)
 
-			ULTIMO_CORPO_ALCANCAVEL = target and target:getPathTo(Position(corpoX, corpoY, corpoZ), 0, 1, true, true, 0)
-				and 1 or 0
+			ULTIMO_CORPO_ALCANCAVEL = target
+				and (target:getPathTo(Position(corpoX, corpoY, corpoZ), 0, 1, true, true, 0) and 1 or 0)
+				or "-"
 
-			-- tira a cerca DEPOIS de medir, senao o mapa fica com 8 rats soltos
-			for _, id in ipairs(ids) do
-				local m = Monster(id)
-				if m then
-					m:remove()
+			-- PROVA DECISIVA do modo `remote`: o que sobrou DENTRO do corpo. Com o
+			-- filtro funcionando o ouro sai (vai para a pouch) e a rope FICA (o
+			-- container dela e comum, e de longe nao pode ser recolhida).
+			ULTIMO_CORPO_CONTEUDO = "vazio"
+			local tileCorpo = Tile(Position(corpoX, corpoY, corpoZ))
+
+			for _, item in ipairs(tileCorpo and tileCorpo:getItems() or {}) do
+				local c = item.getSize and item or (item.getContainer and item:getContainer())
+				if c and item:getId() ~= PAREDE then
+					ULTIMO_CORPO_CONTEUDO = dumpContainer(c)
 				end
 			end
+
+			-- LOG DIRETO: o caminho pelo probe depende de encaixe de tempo com o
+			-- queryState; o log nao depende de nada e e' o que decide se o modo
+			-- `remote` filtrou (a rope tem que FICAR no corpo).
+			logger.info("[e2e-pouch] corpo murado em {},{},{} -> conteudo={} | pouch={}",
+				corpoX, corpoY, corpoZ, ULTIMO_CORPO_CONTEUDO,
+				target and dumpContainer(asContainer(findPouch(target))) or "-")
 
 			if target then
 				sendState(target, "killfar")
 			end
-		end, 900, player:getId(), cerca, alvoPos.x, alvoPos.y, alvoPos.z)
+
+			-- desmonta a parede DEPOIS de medir; senao o mapa fica murado
+			for _, pos in ipairs(muros) do
+				local tile = Tile(pos)
+				for _, item in ipairs(tile and tile:getItems() or {}) do
+					if item:getId() == PAREDE then
+						item:remove()
+					end
+				end
+			end
+		end, 900, player:getId(), paredes, destino.x, destino.y, destino.z)
 	elseif command == "corpse" then
 		removeGroundBag(player)
 

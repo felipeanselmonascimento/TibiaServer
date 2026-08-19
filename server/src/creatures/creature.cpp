@@ -805,19 +805,9 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 				std::vector<Direction> dirList;
 				auto isReachable = g_game().map.getPathMatching(player->getPosition(), dirList, FrozenPathingConditionCall(corpse->getPosition()), fpp);
 
-				// A LOOT POUCH COLHE A DISTANCIA. O gate original era so
-				// `isReachable` (caminho a pe ate' 1 SQM do corpo), o que deixava
-				// paladino e mago -- que matam longe -- sem auto loot nenhuma. No
-				// RubinOT quem tem a pouch recolhe de onde estiver.
-				//
-				// Fora de alcance, `remote` faz o playerQuickLootCorpse aceitar
-				// SO' o que cai na pouch: container comum continua exigindo
-				// proximidade, senao a bolsa viraria um "pega tudo de qualquer
-				// lugar" para o inventario inteiro.
-				const bool hasLootPouch = player->getLootPouch() != nullptr;
-				if (player->checkAutoLoot(monster->isRewardBoss()) && (isReachable || hasLootPouch)) {
-					g_dispatcher().addEvent([player, corpseContainer, corpsePosition = corpse->getPosition(), remote = !isReachable] {
-						g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition, remote);
+				if (player->checkAutoLoot(monster->isRewardBoss()) && isReachable) {
+					g_dispatcher().addEvent([player, corpseContainer, corpsePosition = corpse->getPosition()] {
+						g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition);
 					},
 					                        "Game::playerQuickLootCorpse");
 				}
