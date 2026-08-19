@@ -8,6 +8,12 @@
 # .lua em texto puro por cima dos cifrados.
 #
 #   powershell -File tools\publish_client.ps1
+#
+# -SkipKeyRotate: NAO injeta a chave nova do asset-tier no .env do VPS nem recria
+# o login-server. Use so se for gerir a rotacao a mao (o client publicado fica
+# INDECIFRAVEL no asset-tier ate a chave certa chegar no login-server).
+
+param([switch]$SkipKeyRotate)
 
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot -Parent
@@ -100,14 +106,13 @@ $p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt"
 if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
 
 # A chave do asset-tier precisa chegar ao login server. Grava num arquivo local
-# (gitignored) pra voce injetar no server/docker/.env de producao como
-# TIBIASERVER_ASSET_KEY antes de reiniciar o login-server.
+# (gitignored) como registro/fallback; a injecao no VPS e' automatica mais abaixo
+# (a menos de -SkipKeyRotate), depois que o dist novo ja estiver instalado.
 $keyFile = Join-Path $repo "server\docker\asset-key.txt"
 Set-Content -Path $keyFile -Value $assetKey -Encoding ascii -NoNewline
 Write-Host "== CHAVE DO ASSET-TIER (camada 3) =="
 Write-Host "   $assetKey"
 Write-Host "   -> gravada em $keyFile"
-Write-Host "   INJETE no login-server: TIBIASERVER_ASSET_KEY=$assetKey (server/docker/.env) e reinicie otbr-login-server-1"
 
 # sanidade: o init.lua cifrado precisa comecar com o header (nao ser texto)
 $firstBytes = [System.IO.File]::ReadAllText((Join-Path $staging "init.lua")).Substring(0, 20)
@@ -144,5 +149,37 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 ssh $vps "tar -C /opt/tibiaserver/client-dist -xf /root/client-dist.tar && rm /root/client-dist.tar && python3 /root/prune_dist.py /opt/tibiaserver/client-dist && du -sh /opt/tibiaserver/client-dist"
 if ($LASTEXITCODE -ne 0) { Write-Error "instalacao no VPS falhou"; exit 1 }
 Remove-Item $tar
+
+# CAMADA 3 — rotacao da chave do asset-tier (automatica). O dist novo (com o
+# assets.epk cifrado por ESTA chave) ja esta instalado; agora injetamos a mesma
+# chave no login-server para que ele a entregue ao client apos autenticar. Sem
+# isso o asset-tier do client novo fica INDECIFRAVEL (store/wheel/forge nao
+# abrem). Feito por ULTIMO de proposito: minimiza a janela em que o login-server
+# entrega a chave nova enquanto um client ainda baixa o assets.epk antigo.
+#
+# Idempotente: remove qualquer linha TIBIASERVER_ASSET_KEY= do .env e re-anexa a
+# nova. `up -d --no-deps login-server` RECRIA so o login-server com a env nova
+# (um `docker restart` NAO recarrega variaveis de ambiente).
+if ($SkipKeyRotate) {
+    Write-Host "== -SkipKeyRotate: injete a chave a mao =="
+    Write-Host "   ssh $vps `"cd /opt/tibiaserver/server/docker && sed -i '/^TIBIASERVER_ASSET_KEY=/d' .env && echo TIBIASERVER_ASSET_KEY=$assetKey >> .env && docker compose up -d --no-deps login-server`""
+} else {
+    Write-Host "== Rotacionando a chave do asset-tier no login-server (VPS) =="
+    $envPath = "/opt/tibiaserver/server/docker/.env"
+    $remote = "set -e; cd /opt/tibiaserver/server/docker; touch '$envPath'; " +
+              "sed -i '/^TIBIASERVER_ASSET_KEY=/d' '$envPath'; " +
+              "printf 'TIBIASERVER_ASSET_KEY=%s\n' '$assetKey' >> '$envPath'; " +
+              "docker compose up -d --no-deps login-server; " +
+              "echo ASSET_KEY_ROTATED_OK"
+    $out = ssh $vps $remote
+    if ($LASTEXITCODE -ne 0 -or ($out -notcontains "ASSET_KEY_ROTATED_OK")) {
+        Write-Error ("rotacao da chave do asset-tier FALHOU. O login-server ainda entrega a " +
+                     "chave ANTIGA e o client novo nao decifra o asset-tier. Injete a mao:`n" +
+                     "  ssh $vps `"cd /opt/tibiaserver/server/docker && sed -i '/^TIBIASERVER_ASSET_KEY=/d' .env && echo TIBIASERVER_ASSET_KEY=$assetKey >> .env && docker compose up -d --no-deps login-server`"")
+        exit 1
+    }
+    Write-Host "   login-server recriado com a chave nova."
+}
+
 Remove-Item -Recurse -Force $staging
 Write-Host "== Publicado (dist cifrado) =="
