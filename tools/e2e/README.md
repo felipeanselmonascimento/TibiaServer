@@ -182,6 +182,26 @@ Cobertura: `botoes/limpar_loot`, `botoes/selecionar_arma_o_grab`,
 `botoes/selecionar_loot` e `botoes/limpar_obtain`. O teste clica no botao DE VERDADE
 e depois entrega ao handler a posicao do widget da pouch -- que e' o que o mouse faz.
 
+### Clicar no corpo faz QUICK LOOT (nao abre)
+
+E o que o Felipe viu no RubinOT: clicar no corpo nao abre o container, tenta
+recolher -- e se nada estiver configurado no loot manager vem a mensagem
+"You looted none of the dropped gold and none of the items."
+
+A logica ja estava portada (`game_interface` ~1446) com a opcao **`lootControl`**
+(1 = botao direito, que e o padrao; 2 = SHIFT+direito; 3 = botao esquerdo), mas
+ficava MORTA: `Item:isCorpse()` era stub `false` no rubinot_compat, com um
+comentario dizendo "portar a flag em C++ fica para depois".
+
+As flags existiam o tempo todo no appearances (`corpse = 42`, `player_corpse = 43`)
+e o nosso parser as pulava -- estavam literalmente comentadas em `thingtype.cpp`
+("// corpse / // player_corpse"). Agora sao lidas, viram
+`ThingFlagAttrCorpse/PlayerCorpse` e sao bind em Thing e ThingType. O `inCorpse`
+(item DENTRO de um corpo aberto) nao tem flag: sai do container pai, em Lua.
+
+`ui/flag_corpse` cobre isso -- num corpo DE VERDADE (o rat recem-morto), nao na
+bag do `!pouchtest corpse`, que e id 1987 e nao e corpo nenhum.
+
 ### Capacidade: 32 e' PAGINA, nao teto
 
 A janela mostra 32 slots e "Page 1 of 1", o que faz a pouch parecer uma bag comum.

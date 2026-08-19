@@ -1600,20 +1600,21 @@ end
 
 -- ===== Thing: flags de corpo (loot por clique) =====
 --
--- isCorpse e' flag de ThingType deles; sem ela, o clique degrada para o menu
--- padrao (sem auto-abrir corpo). Portar a flag em C++ fica para depois.
+-- `isCorpse`/`isPlayerCorpse` AGORA SAO BIND DE VERDADE (Thing::isCorpse, das
+-- flags `corpse`/`player_corpse` do appearances, campos 42 e 43). Enquanto eram
+-- stub `false`, toda a logica de "clicar no corpo faz quick loot em vez de
+-- abrir" ficava morta: ela ja estava portada no game_interface (~1446, opcao
+-- `lootControl`), mas a guarda nunca passava.
+--
+-- `inCorpse` = o item esta DENTRO de um corpo aberto (clicar nele tambem deve
+-- lootar). Nao ha flag para isso: sai do container pai.
 
-if Item and not Item.isCorpse then
-    function Item:isCorpse()
-        return false
-    end
-
-    function Item:isPlayerCorpse()
-        return false
-    end
-
+if Item and not Item.inCorpse then
     function Item:inCorpse()
-        return false
+        local parent = self:getParentContainer()
+        local containerItem = parent and parent:getContainerItem()
+
+        return containerItem ~= nil and containerItem:isCorpse()
     end
 end
 

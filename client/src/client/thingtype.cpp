@@ -391,8 +391,16 @@ void ThingType::applyAppearanceFlags(const appearances::AppearanceFlags& flags)
     }
 
     // charged to expire
-    // corpse
-    // player_corpse
+
+    // corpse / player_corpse: o clique em corpo faz quick loot em vez de abrir
+    // (game_interface ~1446, opcao lootControl). Estavam so comentados aqui, e
+    // por isso `Item:isCorpse()` vivia como stub `false` no rubinot_compat.
+    if (flags.corpse())
+        m_flags |= ThingFlagAttrCorpse;
+
+    if (flags.player_corpse())
+        m_flags |= ThingFlagAttrPlayerCorpse;
+
     if (flags.has_cyclopediaitem()) {
         m_cyclopediaType = flags.cyclopediaitem().cyclopedia_type();
     }

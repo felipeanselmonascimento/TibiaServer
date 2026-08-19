@@ -133,6 +133,8 @@ public:
     bool isDontHide();
     bool isTranslucent();
     bool isLyingCorpse();
+    bool isCorpse();
+    bool isPlayerCorpse();
     bool isAnimateAlways();
     bool isFullGround();
     bool isIgnoreLook();

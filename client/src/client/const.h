@@ -1292,6 +1292,12 @@ enum ThingFlagAttr :uint64_t
     ThingFlagAttrSkillWheelGem = static_cast<uint64_t>(1) << 50,
     ThingFlagAttrProficiency = static_cast<uint64_t>(1) << 51,
     ThingFlagAttrImbueable = static_cast<uint64_t>(1) << 52,
+    // corpse/player_corpse do appearances (campos 42 e 43). Sao o que liga o
+    // "clique no corpo faz quick loot em vez de abrir" -- a logica ja estava
+    // portada em game_interface, mas Item:isCorpse era stub false e nunca
+    // disparava.
+    ThingFlagAttrCorpse = static_cast<uint64_t>(1) << 53,
+    ThingFlagAttrPlayerCorpse = static_cast<uint64_t>(1) << 54,
 };
 
 enum STACK_PRIORITY : uint8_t

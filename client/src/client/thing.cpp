@@ -418,6 +418,18 @@ bool Thing::isTranslucent() {
         return t->isTranslucent();
     return false;
 }
+bool Thing::isCorpse() {
+    if (const auto t = getThingType(); t)
+        return t->isCorpse();
+    return false;
+}
+
+bool Thing::isPlayerCorpse() {
+    if (const auto t = getThingType(); t)
+        return t->isPlayerCorpse();
+    return false;
+}
+
 bool Thing::isLyingCorpse() {
     if (const auto t = getThingType(); t)
         return t->isLyingCorpse();

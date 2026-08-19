@@ -1180,6 +1180,28 @@ phaseAutoLoot = function()
                                 rec("autoloot", "ligada_recolhe", goldNow > goldBase,
                                     string.format("ouro na pouch %d -> %d (tem que subir: o rat solta gold), corpos=%s",
                                         goldBase, goldNow, tostring(on.corpses)))
+
+                                -- FLAGS DE CORPO, num corpo DE VERDADE (o rat que
+                                -- acabou de morrer). Enquanto `isCorpse` era stub
+                                -- false, a logica de "clicar no corpo faz quick loot
+                                -- em vez de abrir" (game_interface ~1446, opcao
+                                -- lootControl) ficava morta. Agora sao bind, das
+                                -- flags corpse/player_corpse do appearances.
+                                local corpoOk, corpoDetalhe = false, "nenhum corpo no tile"
+                                pcall(function()
+                                    local jogador = g_game.getLocalPlayer()
+                                    local tile = jogador and g_map.getTile(jogador:getPosition())
+
+                                    for _, item in ipairs((tile and tile:getItems()) or {}) do
+                                        if item:isContainer() and item:isCorpse() then
+                                            corpoOk = not item:isPlayerCorpse()
+                                            corpoDetalhe = string.format("id=%s isCorpse=%s isPlayerCorpse=%s",
+                                                tostring(item:getId()), tostring(item:isCorpse()),
+                                                tostring(item:isPlayerCorpse()))
+                                        end
+                                    end
+                                end)
+                                rec("ui", "flag_corpse", corpoOk, corpoDetalhe)
                                 shoot("autoloot_on")
                                 flush()
 
