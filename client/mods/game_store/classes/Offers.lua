@@ -24,6 +24,40 @@ Offers.coinCheck = nil
 Offers.loadOffersEvent = nil
 Offers.clientOffers = {}
 
+-- ===== escala do item: tamanho NATIVO =====
+--
+-- O UIItem desenha o item num framebuffer e blita no retangulo de PADDING
+-- (uiitem.cpp ~58, `releaseFrameBuffer(getPaddingRect())`), ou seja: estica para
+-- caber, seja qual for o sprite. Com os tamanhos do .otui deles isso dava tres
+-- escalas diferentes para o MESMO item na mesma loja:
+--
+--   lista de ofertas  64 - 2*14 = 36 px  (1,1x num item 1x1)
+--   painel de detalhe 128 - 2*28 = 72 px (2,25x)
+--   janela de compra  64 sem padding     (2x)
+--
+-- E ainda variava por item: um 2x2 (sprite de 64) saia MENOR que um 1x1 no mesmo
+-- quadro. O engine deles nao estica -- desenha no tamanho nativo, medido no
+-- print da loja do RubinOT: a Loot Pouch ocupa 31 px no quadro de 130, 1:1.
+--
+-- Aqui o mesmo efeito sai calculando o padding a partir do proprio item.
+local function fitItemNative(widget)
+	if not widget then
+		return
+	end
+
+	local item = widget:getItem()
+	local exact = item and item:getExactSize() or 32
+
+	if exact < 32 then
+		exact = 32
+	end
+
+	local size = math.min(widget:getWidth(), widget:getHeight())
+	local padding = math.max(0, math.floor((size - exact) / 2))
+
+	widget:setPadding(padding)
+end
+
 function Offers.stopAllEvents(arg_1_0)
 	if HomeOffer.event then
 		HomeOffer.event:cancel()
@@ -209,6 +243,7 @@ function Offers.refreshOffers(arg_9_0, arg_9_1, arg_9_2, arg_9_3)
 					Store:downloadImage(var_10_4.currentImageRequest, "64/" .. iter_10_1.icon)
 				elseif iter_10_1.itemId ~= 0 then
 					var_10_2.item:setItemId(iter_10_1.itemId)
+					fitItemNative(var_10_2.item)
 					var_10_2.item:hook()
 				elseif iter_10_1.offerType == CATEGORY_MOUNT then
 					local var_10_5 = {
@@ -530,6 +565,7 @@ function Offers.onSelectionOffer(arg_18_0, arg_18_1, arg_18_2, arg_18_3)
 		local var_18_3 = Offers.displayPanel.infopanel.item
 
 		var_18_3:setItemId(var_18_1.itemId)
+		fitItemNative(var_18_3)
 		var_18_3:hook()
 	elseif var_18_1.offerType == CATEGORY_MOUNT then
 		local var_18_4 = {
@@ -914,6 +950,7 @@ function buyStoreOffer(arg_28_0, arg_28_1, arg_28_2)
 		Store:downloadImage(var_28_2.currentImageRequest, "64/" .. arg_28_0.icon)
 	elseif arg_28_0.itemId ~= 0 then
 		buyOfferWindow.icon.item:setItemId(arg_28_0.itemId)
+		fitItemNative(buyOfferWindow.icon.item)
 	elseif arg_28_0.offerType == 1 then
 		local var_28_3 = {
 			type = arg_28_0.mountId
