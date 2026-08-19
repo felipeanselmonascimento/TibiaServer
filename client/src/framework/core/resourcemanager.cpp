@@ -38,6 +38,7 @@
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #endif
 
@@ -918,11 +919,41 @@ std::string ResourceManager::assetKeyPathFromVirtual(const std::string& virtualP
     return assetKeyPath(virtualPath);
 }
 
+std::string ResourceManager::deriveKey(const std::string& keyPath, const bool assetTier)
+{
+    static const std::string salt(ENCRYPTION_HKDF_SALT);
+    if (assetTier) {
+        // Camada 3: master vem do login server (runtime). Sem ela, nao ha chave.
+        if (g_resources.m_assetTierKey.empty())
+            return "";
+        return g_crypt.hkdfSha256(g_resources.m_assetTierKey, salt, keyPath, 32);
+    }
+    static const std::string bootMaster(ENCRYPTION_MASTER_KEY);
+    return g_crypt.hkdfSha256(bootMaster, salt, keyPath, 32);
+}
+
 std::string ResourceManager::deriveAssetKey(const std::string& keyPath)
 {
-    static const std::string master(ENCRYPTION_MASTER_KEY);
-    static const std::string salt(ENCRYPTION_HKDF_SALT);
-    return g_crypt.hkdfSha256(master, salt, keyPath, 32);
+    return deriveKey(keyPath, /*assetTier*/ false);
+}
+
+void ResourceManager::setAssetTierKey(const std::string& key)
+{
+    // Aceita hex de 64 chars (o login server manda hex) ou 32 bytes crus.
+    if (key.size() == 64) {
+        std::string raw;
+        raw.reserve(32);
+        bool ok = true;
+        for (size_t i = 0; i < 64 && ok; i += 2) {
+            const auto hex = key.substr(i, 2);
+            char* end = nullptr;
+            const long v = std::strtol(hex.c_str(), &end, 16);
+            if (end != hex.c_str() + 2) { ok = false; break; }
+            raw.push_back(static_cast<char>(v));
+        }
+        if (ok) { m_assetTierKey = raw; return; }
+    }
+    m_assetTierKey = key; // 32 bytes crus (ou o que vier — quem monta o container decide)
 }
 
 std::string ResourceManager::aeadEncrypt(const std::string& plain, const std::string& diskPath)
@@ -948,7 +979,8 @@ bool ResourceManager::aeadDecrypt(const std::string& sealed, const std::string& 
 void ResourceManager::runEncryption(const std::string& password)
 {
     static const std::vector<std::string> excludedExtensions =
-        { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb" };
+        // .epk = containers ja auto-cifrados (camada 1b/3); nao re-cifrar por cima.
+        { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb",".epk" };
     const std::string encHeader(ENCRYPTION_HEADER);
 
     // FASE 1: coletar TODOS os caminhos antes de escrever qualquer coisa.

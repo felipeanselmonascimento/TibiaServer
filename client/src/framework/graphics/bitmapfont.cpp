@@ -28,6 +28,7 @@
 #include "texture.h"
 #include "textureatlas.h"
 #include "texturemanager.h"
+#include <cstdio>
 #include "framework/otml/otmlnode.h"
 
 static thread_local std::vector<Point> s_glyphsPositions(1);
@@ -395,6 +396,17 @@ void BitmapFont::calculateGlyphsWidthsAutomatically(const ImagePtr& image, const
 
     const auto& imageSize = image->getSize();
     const auto& texturePixels = image->getPixels();
+    // Guard: sem isto, um PNG cujo buffer de pixels nao bate com o tamanho
+    // reportado (ou glyph-size 0) indexa fora dos limites e crasha. Melhor pular
+    // o calculo automatico do que derrubar o client.
+    if (glyphSize.width() <= 0 || glyphSize.height() <= 0 || imageSize.width() <= 0 ||
+        texturePixels.size() < static_cast<size_t>(imageSize.area()) * 4) {
+        std::fprintf(stderr, "[bitmapfont] pulando '%s': imageSize=%dx%d pixels=%zu glyph=%dx%d\n",
+                     m_name.c_str(), imageSize.width(), imageSize.height(), texturePixels.size(),
+                     glyphSize.width(), glyphSize.height());
+        std::fflush(stderr);
+        return;
+    }
     const int numHorizontalGlyphs = imageSize.width() / glyphSize.width();
 
     for (int glyph = m_firstGlyph; glyph < 256; ++glyph) {

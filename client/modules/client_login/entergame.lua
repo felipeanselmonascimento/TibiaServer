@@ -401,6 +401,13 @@ local function var_0_32(arg_18_0, arg_18_1)
 		return EnterGame.onLoginError(arg_18_0.errorMessage)
 	end
 
+	-- Camada 3 da protecao: login OK -> o server entregou a chave do asset-tier.
+	-- Monta assets.epk (mods game_* de valor) e carrega os mods adiados no boot,
+	-- ANTES de entrar no jogo (eles engancham no onGameStart). Idempotente.
+	if mountAssetTier and arg_18_0.assetkey and arg_18_0.assetkey ~= '' then
+		mountAssetTier(arg_18_0.assetkey)
+	end
+
 	if type(arg_18_0.session) == "table" and type(arg_18_0.playdata) == "table" then
 		return var_0_31(arg_18_0.session, arg_18_0.playdata)
 	end

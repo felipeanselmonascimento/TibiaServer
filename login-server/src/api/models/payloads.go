@@ -24,6 +24,10 @@ type ResponsePayload struct {
 	LoginEmail string `json:"loginemail"`
 	PlayData PlayData `json:"playdata"`
 	Session Session `json:"session"`
+	// AssetKey: chave do asset-tier (camada 3 da protecao do client). Entregue
+	// SO apos autenticar; o client a usa pra montar assets.epk (mods game_* de
+	// valor). Hex de 64 chars, por versao do client. Vazia = sem protecao asset.
+	AssetKey string `json:"assetkey,omitempty"`
 }
 
 type LoginErrorPayload struct {

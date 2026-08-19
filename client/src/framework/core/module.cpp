@@ -109,7 +109,10 @@ bool Module::load()
     for (const auto& modName : m_loadLaterModules) {
         const auto& dep = g_modules.getModule(modName);
         if (!dep)
-            g_logger.error("Unable to find module '{}' required by '{}'", modName, m_name);
+            // 'load-later' e' ordem SOFT (nao-fatal). Modulos do asset-tier
+            // (camada 3) ainda nao estao montados no boot -- serao carregados
+            // depois do login por mountAssetTier. Debug, nao erro.
+            g_logger.debug("load-later module '{}' not present yet (required by '{}')", modName, m_name);
         else if (!dep->isLoaded())
             dep->load();
     }

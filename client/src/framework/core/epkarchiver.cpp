@@ -30,15 +30,16 @@ namespace {
 
 struct Entry
 {
-    uint64_t offset;      // blob (header+AEAD) relativo ao início da blobRegion
-    uint64_t size;
-    std::string keyPath;  // keyPath canônica com que a camada 1 cifrou o blob
+    uint64_t offset;      // blob AEAD relativo ao início da blobRegion
+    uint64_t size;        // tamanho do blob SELADO (nonce||cipher||tag)
+    std::string keyPath;  // keyPath canônica com que o blob foi selado
 };
 
 struct EpkArchive
 {
     std::vector<uint8_t> data;   // container inteiro em RAM
     uint64_t blobRegion = 0;     // offset absoluto onde a blobRegion começa
+    bool assetTier = false;      // false=boot (chave embutida), true=asset (chave remota)
     std::unordered_map<std::string, Entry> files;              // path de lookup → blob
     std::unordered_map<std::string, std::set<std::string>> dirs; // dir → nomes imediatos
 };
@@ -176,7 +177,7 @@ void* epkOpenArchive(PHYSFS_Io* io, const char* name, int forWrite, int* claimed
         return nullptr;
 
     const PHYSFS_sint64 total = io->length(io);
-    if (total < epk::MAGIC_LEN + 8)
+    if (total < epk::MAGIC_LEN + 1 + 8)
         return nullptr;
 
     std::vector<uint8_t> buf(static_cast<size_t>(total));
@@ -197,21 +198,28 @@ void* epkOpenArchive(PHYSFS_Io* io, const char* name, int forWrite, int* claimed
     // A partir daqui é (provavelmente) nosso container — reivindica.
     *claimed = 1;
 
-    const uint64_t indexSealedLen = readLE64(buf.data() + epk::MAGIC_LEN);
-    const uint64_t headerLen = epk::MAGIC_LEN + 8;
+    // [MAGIC][tierByte][indexSealedLen u64][indexSealed][blobRegion]
+    const uint8_t tierByte = buf[epk::MAGIC_LEN];
+    const bool assetTier = (tierByte == epk::TIER_ASSET);
+    const uint64_t indexSealedLen = readLE64(buf.data() + epk::MAGIC_LEN + 1);
+    const uint64_t headerLen = epk::MAGIC_LEN + 1 + 8;
     if (headerLen + indexSealedLen > static_cast<uint64_t>(total))
         return nullptr;
 
     const std::string sealed(reinterpret_cast<const char*>(buf.data() + headerLen),
                              static_cast<size_t>(indexSealedLen));
-    const std::string key = ResourceManager::deriveAssetKey(epk::INDEX_INFO);
+    // Chave do ÍNDICE depende do tier. No asset-tier, se o login ainda não
+    // entregou a chave remota, deriveKey devolve "" e o mount falha (esperado —
+    // o container só monta depois do login).
+    const std::string key = ResourceManager::deriveKey(epk::INDEX_INFO, assetTier);
     std::string index;
     if (key.size() != 32 || !g_crypt.chacha20Poly1305Decrypt(key, sealed, index))
-        return nullptr; // chave errada / container adulterado
+        return nullptr; // sem chave / chave errada / container adulterado
 
     auto* a = new EpkArchive();
     a->data = std::move(buf);
     a->blobRegion = headerLen + indexSealedLen;
+    a->assetTier = assetTier;
     a->dirs[""]; // garante a raiz
 
     // parse do índice
@@ -262,23 +270,18 @@ PHYSFS_Io* epkOpenRead(void* opaque, const char* fnm)
         return nullptr;
     }
 
-    // blob = header (camada 1) + AEAD. Decifra AQUI com a keyPath canônica do
-    // índice e serve texto puro — o ResourceManager não vê o container.
+    // blob = AEAD(HKDF(masterDoTier, salt, keyPath), texto_puro). Decifra AQUI
+    // com a keyPath do índice e serve texto puro — o ResourceManager não vê o
+    // container. O master vem do tier (boot=embutido, asset=remoto).
     const uint8_t* blob = a->data.data() + a->blobRegion + it->second.offset;
     const std::string sealed(reinterpret_cast<const char*>(blob), static_cast<size_t>(it->second.size));
 
 #if ENABLE_ENCRYPTION_AEAD == 1
-    const std::string encHeader(ENCRYPTION_HEADER);
+    const std::string key = ResourceManager::deriveKey(it->second.keyPath, a->assetTier);
     std::string plain;
-    if (sealed.size() >= encHeader.size() && sealed.compare(0, encHeader.size(), encHeader) == 0) {
-        const std::string key = ResourceManager::deriveAssetKey(it->second.keyPath);
-        if (key.size() != 32 ||
-            !g_crypt.chacha20Poly1305Decrypt(key, sealed.substr(encHeader.size()), plain)) {
-            PHYSFS_setErrorCode(PHYSFS_ERR_CORRUPT);
-            return nullptr;
-        }
-    } else {
-        plain = sealed; // não cifrado (não deveria acontecer no container)
+    if (key.size() != 32 || !g_crypt.chacha20Poly1305Decrypt(key, sealed, plain)) {
+        PHYSFS_setErrorCode(PHYSFS_ERR_CORRUPT);
+        return nullptr;
     }
     return makeIo(std::make_shared<const std::string>(std::move(plain)), 0);
 #else
@@ -303,10 +306,10 @@ int epkStat(void* opaque, const char* fn, PHYSFS_Stat* stat)
     stat->readonly = 1;
 
     if (const auto it = a->files.find(path); it != a->files.end()) {
-        // openRead serve o PLAINTEXT (blob menos header+nonce+tag). Reporta o
+        // openRead serve o PLAINTEXT (blob menos nonce+tag do AEAD). Reporta o
         // tamanho decifrado pra bater com o que o leitor de fato recebe.
 #if ENABLE_ENCRYPTION_AEAD == 1
-        const uint64_t overhead = std::string(ENCRYPTION_HEADER).size() + 12 + 16;
+        constexpr uint64_t overhead = 12 + 16; // nonce + tag ChaCha20-Poly1305
         stat->filesize = static_cast<PHYSFS_sint64>(
             it->second.size >= overhead ? it->second.size - overhead : it->second.size);
 #else

@@ -142,16 +142,21 @@ else
     g_logger.debug("LUA debugger not started (not launched with VSCode local-lua).")
 end
 
--- Proteção camada 1b: em produção os assets vêm de um container único cifrado
--- (assets.epk) com o índice de arquivos escondido. O archiver .epk decifra e
--- serve cada arquivo pelos dois prefixos que os mounts de pasta davam
--- (data/<x> E <x>), então nada muda pro resto do client. things/sounds ficam
--- soltos em data/ (não cifrados) e init.lua/otclientrc.lua soltos na raiz.
--- Sem o .epk (desenvolvimento), monta as pastas soltas como antes.
+-- Proteção camadas 1b/3: em produção os assets vêm de containers cifrados com o
+-- índice de arquivos escondido. Dois tiers:
+--   boot.epk   (chave EMBUTIDA)  — corelib, client_*, game_* core, data/ (UI):
+--              o que a tela de login precisa. Montado AGORA.
+--   assets.epk (chave REMOTA)    — os mods game_* de valor (store, wheel, forge,
+--              cyclopedia...). A chave vem do login server; montado só APÓS o
+--              login, via mountAssetTier(). No boot ele NÃO é montado, então os
+--              mods de asset-tier simplesmente não carregam ainda.
+-- O archiver serve cada arquivo pelos dois prefixos que os mounts de pasta davam
+-- (data/<x> E <x>). things/sounds ficam soltos; init.lua/otclientrc.lua soltos.
+-- Sem os .epk (desenvolvimento), monta as pastas soltas como antes.
 local workDir = g_resources.getWorkDir()
-if g_resources.fileExists('/assets.epk') then
-    if not g_resources.addSearchPath(workDir .. 'assets.epk', true) then
-        g_logger.fatal('Unable to mount assets.epk')
+if g_resources.fileExists('/boot.epk') then
+    if not g_resources.addSearchPath(workDir .. 'boot.epk', true) then
+        g_logger.fatal('Unable to mount boot.epk')
     end
     -- things/sounds (e o que mais ficar solto em data/)
     g_resources.addSearchPath(workDir .. 'data', true)
@@ -183,6 +188,47 @@ g_html.addGlobalStyle('/data/styles/custom.css')
 
 -- try to add mods path too
 g_resources.addSearchPath(g_resources.getWorkDir() .. 'mods', true)
+
+-- Camada 3: monta o asset-tier (assets.epk) com a chave que o login server
+-- entregou e carrega os mods game_* de valor que foram adiados no boot. Chamada
+-- pelo fluxo de login (client_login) assim que a chave chega, antes de entrar no
+-- jogo. Idempotente. Em desenvolvimento (sem assets.epk, mods soltos) so guarda
+-- a chave — os mods ja carregaram das pastas.
+function mountAssetTier(assetKeyHex)
+    if not g_resources.setAssetTierKey then return true end -- build sem AEAD
+    if g_resources.hasAssetTierKey() then return true end   -- ja montado
+    if not assetKeyHex or assetKeyHex == '' then return false end
+    g_resources.setAssetTierKey(assetKeyHex)
+
+    local workDir = g_resources.getWorkDir()
+    if not g_resources.fileExists('/assets.epk') then
+        -- dev: sem container; os mods asset-tier ja vieram das pastas soltas
+        return true
+    end
+    if not g_resources.addSearchPath(workDir .. 'assets.epk', true) then
+        g_logger.error('mountAssetTier: falha ao montar assets.epk (chave errada?)')
+        g_resources.clearAssetTierKey()
+        return false
+    end
+    -- carrega SO os modulos que apareceram agora (os do asset-tier). Snapshot dos
+    -- ja conhecidos antes de re-descobrir; os novos sao os do assets.epk. Assim
+    -- nao mexemos em modulos boot-tier que ficaram sem carregar de proposito
+    -- (ex.: os que tem condicao propria). Os asset-mods sao 'load-later' do
+    -- game_interface (que ja rodou sem eles); carregar aqui, antes de entrar no
+    -- jogo, e' no tempo certo (eles engancham no onGameStart).
+    local before = {}
+    for _, m in ipairs(g_modules.getModules()) do before[m:getName()] = true end
+    g_modules.discoverModules()
+    local loaded = 0
+    for _, mod in ipairs(g_modules.getModules()) do
+        if not before[mod:getName()] and not mod:isLoaded() then
+            pcall(function() mod:load() end)
+            if mod:isLoaded() then loaded = loaded + 1 end
+        end
+    end
+    g_logger.info('mountAssetTier: asset-tier montado, ' .. loaded .. ' modulos novos carregados')
+    return true
+end
 
 -- setup directory for saving configurations
 g_resources.setupUserWriteDir(('%s/'):format(g_app.getCompactName()))
@@ -258,6 +304,14 @@ local function loadModules()
     -- mods 1000-9999
     g_modules.autoLoadModules(9999)
     g_modules.ensureModuleLoaded('client_mods')
+
+    -- Camada 3 (dev/teste): se a chave do asset-tier vier no ambiente, monta o
+    -- asset-tier e carrega os mods adiados JA no boot. Em produção quem chama
+    -- mountAssetTier é o fluxo de login (client_login), com a chave do server.
+    local ak = os.getenv('TIBIASERVER_ASSET_KEY')
+    if ak and ak ~= '' then
+        mountAssetTier(ak)
+    end
 
     local script = '/' .. g_app.getCompactName() .. 'rc.lua'
 

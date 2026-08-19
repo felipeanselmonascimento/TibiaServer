@@ -421,3 +421,4 @@ data-otservbr-global/world/*.otbm.bak*
 
 # imagens da Game Store (espelhadas do RubinOT; regenerar com tools/store/fetch_rubinot_store_images.py)
 store-images/
+docker/asset-key.txt

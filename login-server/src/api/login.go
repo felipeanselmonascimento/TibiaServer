@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/opentibiabr/login-server/src/api/models"
@@ -70,6 +71,10 @@ func (_api *Api) login(c *gin.Context) {
 
 		response := buildPayloadFromMessage(res, payload)
 		response.Session.SessionKey = buildSessionKey(response.Session.SessionKey, _api.authTypeIsPassword(), payload.Email, payload.Password)
+		// Camada 3: entrega a chave do asset-tier APOS autenticar. Vem do
+		// ambiente (o publish do client gera aleatoria por versao e a injeta no
+		// .env da stack). Vazia = client sem protecao asset-tier (ok em dev).
+		response.AssetKey = os.Getenv("TIBIASERVER_ASSET_KEY")
 		c.JSON(http.StatusOK, response)
 	default:
 		writePublicError(c, serviceerrors.LoginService(

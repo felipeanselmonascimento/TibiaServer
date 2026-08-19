@@ -18,3 +18,4 @@ tools/rubinot_items/sheets.json
 
 # dumps do tile_store (backup de banco, regeravel — nao versionar)
 tools/rubinot_items/tile_store*.sql
+server/docker/asset-key.txt

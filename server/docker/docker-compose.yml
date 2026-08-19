@@ -215,6 +215,10 @@ services:
       SERVER_LOCATION: "${CANARY_SERVER_LOCATION:-BRA}"
       RATE_LIMITER_RATE: "${LOGIN_RATE_LIMITER_RATE:-2}"
       RATE_LIMITER_BURST: "${LOGIN_RATE_LIMITER_BURST:-5}"
+      # Camada 3 da protecao do client: chave do asset-tier entregue ao client
+      # APOS autenticar (o publish gera aleatoria por versao e a poe no .env).
+      # Vazia em dev = client sem protecao asset-tier.
+      TIBIASERVER_ASSET_KEY: "${TIBIASERVER_ASSET_KEY:-}"
     ports:
       # So no localhost: em producao o acesso publico e via Caddy
       # (https://login.elysera.online); no dev local tudo e localhost mesmo.

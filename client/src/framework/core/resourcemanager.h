@@ -102,11 +102,24 @@ public:
     // "modules/x.otmod" the builder derived. Falls back to plain normalization
     // when PhysFS has no mount for the path (e.g. the headless self-test).
     static std::string assetKeyPathFromVirtual(const std::string& virtualPath);
-    // Per-file key = HKDF-SHA256(master, salt, info=keyPath), 32 bytes.
-    static std::string deriveAssetKey(const std::string& keyPath);
-    // AEAD seal (builder, disk path) / unseal (reader, virtual path) of one body.
+    // Per-file key = HKDF-SHA256(master, salt, info=keyPath), 32 bytes. O master
+    // depende do TIER (camada 3): boot-tier usa a chave EMBUTIDA (ENCRYPTION_
+    // MASTER_KEY); asset-tier usa a chave REMOTA entregue pelo login server e
+    // guardada em runtime (setAssetTierKey). Sem a chave remota, deriveKey do
+    // asset-tier devolve "" e o asset-tier fica indecifravel — o objetivo da
+    // camada 3: a pasta baixada, sozinha, nao abre o conteudo de valor.
+    static std::string deriveAssetKey(const std::string& keyPath);          // boot-tier
+    static std::string deriveKey(const std::string& keyPath, bool assetTier);
+    // AEAD seal (builder, disk path) / unseal (reader, virtual path) de um corpo
+    // no BOOT-tier (arquivos soltos: init.lua, otclientrc.lua).
     static std::string aeadEncrypt(const std::string& plain, const std::string& diskPath);
     static bool aeadDecrypt(const std::string& sealed, const std::string& virtualPath, std::string& out);
+
+    // Chave do asset-tier (camada 3), setada em runtime pelo fluxo de login.
+    // Aceita hex (64 chars) ou 32 bytes crus. Vazia ate o login entregar.
+    void setAssetTierKey(const std::string& key);
+    bool hasAssetTierKey() const { return !m_assetTierKey.empty(); }
+    void clearAssetTierKey() { m_assetTierKey.clear(); }
 #endif
     void save_string_into_file(const std::string& contents, const std::string& name);
 
@@ -137,6 +150,9 @@ private:
     std::string m_writeDir;
     std::string m_userDirOverride;
     std::filesystem::path m_binaryPath;
+#if ENABLE_ENCRYPTION_AEAD == 1
+    std::string m_assetTierKey;  // chave remota do asset-tier (camada 3), 32 bytes crus
+#endif
     std::deque<std::string> m_searchPaths;
 };
 

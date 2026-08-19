@@ -253,6 +253,12 @@ void Application::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_resources", "setWriteDir", &ResourceManager::setWriteDir, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "searchAndAddPackages", &ResourceManager::searchAndAddPackages, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "removeSearchPath", &ResourceManager::removeSearchPath, &g_resources);
+#if ENABLE_ENCRYPTION_AEAD == 1
+    // Camada 3: chave do asset-tier entregue pelo login server, setada em runtime.
+    g_lua.bindSingletonFunction("g_resources", "setAssetTierKey", &ResourceManager::setAssetTierKey, &g_resources);
+    g_lua.bindSingletonFunction("g_resources", "hasAssetTierKey", &ResourceManager::hasAssetTierKey, &g_resources);
+    g_lua.bindSingletonFunction("g_resources", "clearAssetTierKey", &ResourceManager::clearAssetTierKey, &g_resources);
+#endif
     g_lua.bindSingletonFunction("g_resources", "fileExists", &ResourceManager::fileExists, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "fileExistsInWorkDir", &ResourceManager::fileExistsInWorkDir, &g_resources);
     g_lua.bindSingletonFunction("g_resources", "directoryExists", &ResourceManager::directoryExists, &g_resources);

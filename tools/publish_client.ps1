@@ -51,21 +51,37 @@ Write-Host "== Compilando Lua -> bytecode (camada 2) =="
 python (Join-Path $PSScriptRoot "compile_bytecode.py") --staging $staging --strict
 if ($LASTEXITCODE -ne 0) { Write-Error "compile_bytecode falhou"; exit 1 }
 
-$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt" -WorkingDirectory $staging -Wait -PassThru
-if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
+# CAMADAS 1b/3: dois containers cifrados com o indice de arquivos escondido.
+#   boot.epk   (chave EMBUTIDA)  — tudo que a tela de login precisa. Monta no boot.
+#   assets.epk (chave REMOTA)    — os mods game_* de valor (as joias do RubinOT).
+#     Cifrado com uma chave ALEATORIA por publish que NAO vai no pacote; o login
+#     server a entrega apos autenticar (camada 3). Sem ela, indecifravel.
+# Pack ANTES do --encrypt (os blobs sao selados a partir do PLAINTEXT); depois
+# --encrypt so cifra os arquivos soltos (init.lua, otclientrc.lua). O atacante
+# deixa de ver a arvore; o archiver decifra e serve pelos dois prefixos de mount.
 
-# CAMADA 1b: empacota data/ modules/ mods/ (cifrados, SEM things/sounds que estao
-# em hold) num container unico assets.epk com o indice de arquivos cifrado. O
-# atacante deixa de ver a arvore (nomes/tamanhos); o archiver .epk do client
-# decifra e serve cada arquivo pelos dois prefixos que os mounts davam. Depois
-# apaga as pastas empacotadas -- so o container e os arquivos soltos (init.lua,
-# otclientrc.lua) sobem. things/sounds voltam soltos em data/ (nao cifrados).
-Write-Host "== Empacotando assets no container .epk (camada 1b) =="
-$epk = Join-Path $staging "assets.epk"
-$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList @("--pack", $staging, $epk) -WorkingDirectory $staging -Wait -PassThru
-if ($p.ExitCode -ne 0) { Write-Error "pack falhou (exit $($p.ExitCode))"; exit 1 }
-if (-not (Test-Path $epk)) { Write-Error "assets.epk nao foi gerado"; exit 1 }
+# Modulos que vao pro asset-tier (chave remota). Os que game_sidebuttons
+# referencia por icone no boot (cyclopedia, highscores) ficam no boot-tier.
+$assetMods = "game_store,game_wheel,game_forge,game_taskboard,game_tibia_market,game_huntfinder"
 
+# Chave aleatoria do asset-tier (32 bytes -> hex 64 chars).
+$akBytes = New-Object byte[] 32
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($akBytes)
+$assetKey = ($akBytes | ForEach-Object { $_.ToString('x2') }) -join ''
+
+Write-Host "== Empacotando boot.epk (camada 1b, chave embutida) =="
+$bootEpk = Join-Path $staging "boot.epk"
+$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList @("--pack", $staging, $bootEpk, "boot", $assetMods) -WorkingDirectory $staging -Wait -PassThru
+if ($p.ExitCode -ne 0 -or -not (Test-Path $bootEpk)) { Write-Error "pack boot falhou"; exit 1 }
+
+Write-Host "== Empacotando assets.epk (camada 3, chave remota) =="
+$assetEpk = Join-Path $staging "assets.epk"
+$env:TIBIASERVER_ASSET_KEY = $assetKey
+$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList @("--pack", $staging, $assetEpk, "asset", $assetMods) -WorkingDirectory $staging -Wait -PassThru -Environment @{ TIBIASERVER_ASSET_KEY = $assetKey }
+Remove-Item Env:\TIBIASERVER_ASSET_KEY -ErrorAction SilentlyContinue
+if ($p.ExitCode -ne 0 -or -not (Test-Path $assetEpk)) { Write-Error "pack asset falhou"; exit 1 }
+
+# apaga as pastas empacotadas; things/sounds voltam soltos em data/
 foreach ($d in "data", "modules", "mods") {
     $dir = Join-Path $staging $d
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
@@ -76,6 +92,22 @@ foreach ($a in "things", "sounds") {
     if (Test-Path $src) { Move-Item $src (Join-Path $staging "data\$a") }
 }
 Remove-Item -Recurse -Force $hold
+
+# --encrypt agora so pega os arquivos soltos (init.lua, otclientrc.lua); os .epk
+# sao pulados (extensao excluida) por ja serem auto-cifrados.
+Write-Host "== Cifrando arquivos soltos (init.lua, otclientrc.lua) =="
+$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList "--encrypt" -WorkingDirectory $staging -Wait -PassThru
+if ($p.ExitCode -ne 0) { Write-Error "encrypt falhou (exit $($p.ExitCode))"; exit 1 }
+
+# A chave do asset-tier precisa chegar ao login server. Grava num arquivo local
+# (gitignored) pra voce injetar no server/docker/.env de producao como
+# TIBIASERVER_ASSET_KEY antes de reiniciar o login-server.
+$keyFile = Join-Path $repo "server\docker\asset-key.txt"
+Set-Content -Path $keyFile -Value $assetKey -Encoding ascii -NoNewline
+Write-Host "== CHAVE DO ASSET-TIER (camada 3) =="
+Write-Host "   $assetKey"
+Write-Host "   -> gravada em $keyFile"
+Write-Host "   INJETE no login-server: TIBIASERVER_ASSET_KEY=$assetKey (server/docker/.env) e reinicie otbr-login-server-1"
 
 # sanidade: o init.lua cifrado precisa comecar com o header (nao ser texto)
 $firstBytes = [System.IO.File]::ReadAllText((Join-Path $staging "init.lua")).Substring(0, 20)
@@ -93,8 +125,8 @@ python (Join-Path $PSScriptRoot "make_manifest.py") --client $staging
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 Write-Host "== Empacotando =="
-# modules/ e mods/ agora vivem dentro do assets.epk; data/ so tem things/sounds.
-tar -C $staging -cf $tar Elysera.bin init.lua otclientrc.lua assets.epk data manifest.json
+# modules/ e mods/ vivem dentro dos containers; data/ so tem things/sounds.
+tar -C $staging -cf $tar Elysera.bin init.lua otclientrc.lua boot.epk assets.epk data manifest.json
 if ($LASTEXITCODE -ne 0) { exit 1 }
 "{0:N0} MB" -f ((Get-Item $tar).Length / 1MB)
 

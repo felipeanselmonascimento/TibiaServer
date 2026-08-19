@@ -288,19 +288,37 @@ int main(const int argc, const char* argv[])
         return failed ? 1 : 0;
     }
 
-    // Pipeline: --pack <root> <out.epk>
-    // Empacota data/ (menos things/sounds), modules/ e mods/ do <root> — já
-    // cifrados pela camada 1 — num container .epk com índice cifrado. Cada
-    // arquivo é indexado pelo caminho completo ("data/x") E pelo strippado
-    // ("x"), reproduzindo os mounts data//modules//mods/ com um único mount.
+    // Pipeline: --pack <root> <out.epk> <tier> <assetModulesCsv>
+    // Empacota arquivos PLANOS (bytecode, nao cifrados) num container .epk com
+    // indice cifrado, selando cada blob com a chave do TIER.
+    //   tier=boot : data/ (menos things/sounds) + mods/ + modules/ EXCETO os
+    //               modulos asset-tier. Chave embutida. Monta no boot.
+    //   tier=asset: SO os modulos asset-tier (game_* de valor). Chave remota
+    //               (setAssetTierKey deve estar setada). Monta apos o login.
+    // <assetModulesCsv> = lista de nomes de modulo asset-tier (ex "game_store,
+    // game_wheel"). No boot pula modules/<m>/; no asset inclui so eles.
     if (auto it = std::find(args.begin(), args.end(), "--pack"); it != args.end()) {
         const auto idx = std::distance(args.begin(), it);
-        if (idx + 2 >= static_cast<long>(args.size())) {
-            std::printf("uso: --pack <root> <out.epk>\n");
+        if (idx + 3 >= static_cast<long>(args.size())) {
+            std::printf("uso: --pack <root> <out.epk> <boot|asset> <assetModulesCsv>\n");
             return 2;
         }
         const std::filesystem::path root = args[idx + 1];
         const std::filesystem::path outPath = args[idx + 2];
+        const std::string tierArg = args[idx + 3];
+        const std::string assetCsv = (idx + 4 < static_cast<long>(args.size())) ? args[idx + 4] : "";
+        const bool assetTier = (tierArg == "asset");
+
+        // Chave do asset-tier vem do ambiente (o publish gera aleatoria e a
+        // registra pro login server). Sem ela nao da pra selar o asset-tier.
+        if (assetTier) {
+            const char* ak = std::getenv("TIBIASERVER_ASSET_KEY");
+            if (!ak || ak[0] == '\0') {
+                std::printf("[pack] TIBIASERVER_ASSET_KEY nao setada (asset-tier)\n");
+                return 2;
+            }
+            g_resources.setAssetTierKey(ak);
+        }
 
         auto le = [](uint64_t v, int bytes, std::string& s) {
             for (int i = 0; i < bytes; ++i) s.push_back(static_cast<char>((v >> (8 * i)) & 0xFF));
@@ -310,9 +328,29 @@ int main(const int argc, const char* argv[])
                            [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
             return s;
         };
+        // conjunto de modulos asset-tier (lowercase)
+        std::vector<std::string> assetMods;
+        for (size_t p = 0; p < assetCsv.size();) {
+            const auto c = assetCsv.find(',', p);
+            const auto tok = lower(assetCsv.substr(p, c == std::string::npos ? std::string::npos : c - p));
+            if (!tok.empty()) assetMods.push_back(tok);
+            if (c == std::string::npos) break;
+            p = c + 1;
+        }
+        auto isAssetModulePath = [&](const std::string& rel) {
+            // asset-tier: os modulos de feature do RubinOT vivem em mods/ (e alguns
+            // em modules/). Casa o nome do modulo (1o componente apos modules//mods/).
+            std::string after;
+            if (rel.starts_with("modules/")) after = rel.substr(std::string("modules/").size());
+            else if (rel.starts_with("mods/")) after = rel.substr(std::string("mods/").size());
+            else return false;
+            const auto slash = after.find('/');
+            const auto mod = (slash == std::string::npos) ? after : after.substr(0, slash);
+            for (const auto& m : assetMods) if (m == mod) return true;
+            return false;
+        };
 
-        std::string blobs;              // região de blobs
-        std::string indexBody;          // índice em texto puro
+        std::string blobs, indexBody;
         uint32_t entryCount = 0;
         int packedFiles = 0;
 
@@ -322,32 +360,41 @@ int main(const int argc, const char* argv[])
             for (const auto& e : std::filesystem::recursive_directory_iterator(base)) {
                 if (!e.is_regular_file()) continue;
                 const std::string rel = lower(std::filesystem::relative(e.path(), root).generic_string());
-                // things/sounds ficam soltos (não são cifrados nem empacotados)
                 if (rel.starts_with("data/things/") || rel.starts_with("data/sounds/"))
+                    continue; // things/sounds ficam soltos
+
+                // roteia por tier: asset-tier pega SO os modulos asset; boot pega o resto.
+                const bool belongsToAsset = isAssetModulePath(rel);
+                if (assetTier != belongsToAsset)
                     continue;
 
                 std::ifstream f(e.path(), std::ios::binary);
                 std::string data((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
 
+                // sela o blob com a chave do tier (keyPath = rel)
+                const std::string key = ResourceManager::deriveKey(rel, assetTier);
+                if (key.size() != 32) {
+                    std::printf("[pack] sem chave para o tier %s (rel=%s)\n", tierArg.c_str(), rel.c_str());
+                    return 1;
+                }
+                const std::string sealedBlob = g_crypt.chacha20Poly1305Encrypt(key, data);
+                if (sealedBlob.empty() && !data.empty()) {
+                    std::printf("[pack] falha ao selar blob %s\n", rel.c_str());
+                    return 1;
+                }
                 const uint64_t off = blobs.size();
-                blobs += data;
+                blobs += sealedBlob;
                 ++packedFiles;
 
-                // alias 1: caminho completo relativo ao root ("data/fonts/x")
-                // alias 2: sem o primeiro componente ("fonts/x") — o que o mount
-                //          de data//modules//mods/ servia strippado.
-                // keyPath = SEMPRE 'rel' (o que a camada 1 usou pra cifrar).
+                // aliases: caminho completo + strippado (reproduz mounts de pasta)
                 std::vector<std::string> aliases = { rel };
                 if (const auto slash = rel.find('/'); slash != std::string::npos)
                     aliases.push_back(rel.substr(slash + 1));
-
                 for (const auto& a : aliases) {
-                    le(a.size(), 2, indexBody);
-                    indexBody += a;
-                    le(rel.size(), 2, indexBody);
-                    indexBody += rel;
+                    le(a.size(), 2, indexBody);         indexBody += a;
+                    le(rel.size(), 2, indexBody);       indexBody += rel;
                     le(off, 8, indexBody);
-                    le(data.size(), 8, indexBody);
+                    le(sealedBlob.size(), 8, indexBody);
                     ++entryCount;
                 }
             }
@@ -357,21 +404,22 @@ int main(const int argc, const char* argv[])
         le(entryCount, 4, index);
         index += indexBody;
 
-        const std::string key = ResourceManager::deriveAssetKey(epk::INDEX_INFO);
-        const std::string sealed = g_crypt.chacha20Poly1305Encrypt(key, index);
-        if (sealed.empty()) { std::printf("[pack] falha ao cifrar indice\n"); return 1; }
+        const std::string ikey = ResourceManager::deriveKey(epk::INDEX_INFO, assetTier);
+        const std::string sealedIndex = g_crypt.chacha20Poly1305Encrypt(ikey, index);
+        if (sealedIndex.empty()) { std::printf("[pack] falha ao cifrar indice\n"); return 1; }
 
         std::string container(epk::MAGIC, epk::MAGIC_LEN);
-        le(sealed.size(), 8, container);
-        container += sealed;
+        container.push_back(static_cast<char>(assetTier ? epk::TIER_ASSET : epk::TIER_BOOT));
+        le(sealedIndex.size(), 8, container);
+        container += sealedIndex;
         container += blobs;
 
         std::ofstream of(outPath, std::ios::binary | std::ios::trunc);
         of.write(container.data(), static_cast<std::streamsize>(container.size()));
         of.close();
 
-        std::printf("[pack] %d arquivos, %u entradas de indice, container=%zu bytes -> %s\n",
-                    packedFiles, entryCount, container.size(), outPath.string().c_str());
+        std::printf("[pack] tier=%s %d arquivos, %u entradas, container=%zu bytes -> %s\n",
+                    tierArg.c_str(), packedFiles, entryCount, container.size(), outPath.string().c_str());
         std::fflush(stdout);
         return 0;
     }
@@ -385,6 +433,9 @@ int main(const int argc, const char* argv[])
             return 2;
         }
         epk::registerArchiver();
+        // asset-tier precisa da chave remota (via env) pra montar
+        if (const char* ak = std::getenv("TIBIASERVER_ASSET_KEY"); ak && ak[0] != '\0')
+            g_resources.setAssetTierKey(ak);
         if (!PHYSFS_mount(args[idx + 1].c_str(), nullptr, 0)) {
             std::printf("[epk-read] mount falhou: %s\n", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
             return 1;

@@ -19,9 +19,11 @@ from pathlib import Path
 
 # O que o player precisa para rodar o jogo. Tudo fora desta lista (src/,
 # build/, vcpkg_installed/...) e coisa de desenvolvimento e fica de fora.
-# assets.epk = container cifrado (camada 1b) que substitui modules/, mods/ e a
-# maior parte de data/ na publicacao; modules/mods so existem em dev.
-INCLUDE = ["otclient.exe", "Elysera.bin", "init.lua", "otclientrc.lua", "assets.epk", "data", "modules", "mods"]
+# boot.epk/assets.epk = containers cifrados (camadas 1b/3) que substituem
+# modules/, mods/ e a maior parte de data/ na publicacao; modules/mods so
+# existem em dev. assets.epk so abre com a chave remota do login server.
+INCLUDE = ["otclient.exe", "Elysera.bin", "init.lua", "otclientrc.lua",
+           "boot.epk", "assets.epk", "data", "modules", "mods"]
 
 # Nunca distribuir: logs, simbolos de debug e o proprio manifest.
 EXCLUDE_SUFFIXES = {".log", ".pdb"}
