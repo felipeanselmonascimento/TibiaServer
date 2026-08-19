@@ -919,6 +919,85 @@ std::string ResourceManager::assetKeyPathFromVirtual(const std::string& virtualP
     return assetKeyPath(virtualPath);
 }
 
+std::string ResourceManager::textSectionHash()
+{
+    // Camada 4: sha256 hex da secao .text do PROPRIO binario, lida do arquivo em
+    // disco (deterministico, sem depender de ASLR/relocacao em memoria). Cache: o
+    // arquivo nao muda em runtime. Fora do Windows devolve "" (o release
+    // protegido e' Windows; dev/Linux nao cifra assets).
+    static const std::string cached = []() -> std::string {
+#ifdef WIN32
+        std::string buf;
+        {
+            std::ifstream file(g_resources.m_binaryPath.string(), std::ios::binary);
+            if (!file.is_open())
+                return "";
+            buf.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+        }
+        const auto* data = reinterpret_cast<const uint8_t*>(buf.data());
+        const size_t size = buf.size();
+        const auto u16 = [&](const size_t off) -> uint32_t {
+            return (off + 2 <= size) ? (data[off] | (data[off + 1] << 8)) : 0u;
+        };
+        const auto u32 = [&](const size_t off) -> uint32_t {
+            return (off + 4 <= size)
+                ? (data[off] | (data[off + 1] << 8) | (data[off + 2] << 16) | (static_cast<uint32_t>(data[off + 3]) << 24))
+                : 0u;
+        };
+        if (size < 0x40 || u16(0) != 0x5A4D)  // 'MZ'
+            return "";
+        const uint32_t peOff = u32(0x3C);
+        if (static_cast<uint64_t>(peOff) + 24 > size ||
+            data[peOff] != 'P' || data[peOff + 1] != 'E' || data[peOff + 2] != 0 || data[peOff + 3] != 0)
+            return "";
+        // COFF File Header em peOff+4: NumberOfSections (+2), SizeOfOptionalHeader (+16).
+        const uint32_t numSections = u16(peOff + 6);
+        const uint32_t sizeOptHdr = u16(peOff + 20);
+        const uint64_t secTable = static_cast<uint64_t>(peOff) + 24 + sizeOptHdr;
+        for (uint32_t i = 0; i < numSections; ++i) {
+            const uint64_t sh = secTable + static_cast<uint64_t>(i) * 40;
+            if (sh + 40 > size)
+                break;
+            // Name[8], null-padded. ".text\0" distingue de ".textbss" etc.
+            if (data[sh] == '.' && data[sh + 1] == 't' && data[sh + 2] == 'e' &&
+                data[sh + 3] == 'x' && data[sh + 4] == 't' && data[sh + 5] == 0) {
+                const uint32_t rawSize = u32(sh + 16);  // SizeOfRawData
+                const uint32_t rawPtr = u32(sh + 20);   // PointerToRawData
+                if (rawPtr == 0 || rawSize == 0 || static_cast<uint64_t>(rawPtr) + rawSize > size)
+                    return "";
+                return g_crypt.sha256(buf.substr(rawPtr, rawSize));
+            }
+        }
+        return "";
+#else
+        return "";
+#endif
+    }();
+    return cached;
+}
+
+std::string ResourceManager::bootMasterKey()
+{
+    // Camada 4: master do boot-tier montado em runtime das 3 partes espalhadas
+    // (nunca um literal unico em memoria) e FUNDIDO com o hash do .text. Cache.
+    static const std::string cached = []() -> std::string {
+        const std::string secret =
+            std::string(ENCRYPTION_MASTER_KEY_A) +
+            std::string(ENCRYPTION_MASTER_KEY_B) +
+            std::string(ENCRYPTION_MASTER_KEY_C);
+        static const std::string salt(ENCRYPTION_HKDF_SALT);
+        const std::string textHash = textSectionHash();
+#ifdef WIN32
+        if (textHash.empty())
+            g_logger.error("Camada 4: falha ao hashear a secao .text — boot-tier SEM anti-tamper");
+#endif
+        // O textHash entra no info do HKDF: patchar o codigo muda o info -> chave
+        // diferente -> nada decifra. Auto-consistente builder<->leitor (mesmo binario).
+        return g_crypt.hkdfSha256(secret, salt, "elysera-boot-master-v2:" + textHash, 32);
+    }();
+    return cached;
+}
+
 std::string ResourceManager::deriveKey(const std::string& keyPath, const bool assetTier)
 {
     static const std::string salt(ENCRYPTION_HKDF_SALT);
@@ -928,8 +1007,8 @@ std::string ResourceManager::deriveKey(const std::string& keyPath, const bool as
             return "";
         return g_crypt.hkdfSha256(g_resources.m_assetTierKey, salt, keyPath, 32);
     }
-    static const std::string bootMaster(ENCRYPTION_MASTER_KEY);
-    return g_crypt.hkdfSha256(bootMaster, salt, keyPath, 32);
+    // Camada 4: boot master amarrado ao .text do binario (bootMasterKey).
+    return g_crypt.hkdfSha256(bootMasterKey(), salt, keyPath, 32);
 }
 
 std::string ResourceManager::deriveAssetKey(const std::string& keyPath)

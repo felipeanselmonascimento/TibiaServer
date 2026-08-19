@@ -110,6 +110,13 @@ public:
     // camada 3: a pasta baixada, sozinha, nao abre o conteudo de valor.
     static std::string deriveAssetKey(const std::string& keyPath);          // boot-tier
     static std::string deriveKey(const std::string& keyPath, bool assetTier);
+    // Camada 4 (anti-tamper): master do boot-tier = HKDF(segredo espalhado +
+    // hash do .text do binario). textSectionHash() faz o parse do PE em disco e
+    // devolve o sha256 hex da secao .text ("" fora do Windows / se o parse
+    // falhar). bootMasterKey() monta o segredo das 3 partes, funde o textHash e
+    // faz cache. Patchou o codigo -> textHash muda -> master muda -> nao decifra.
+    static std::string textSectionHash();
+    static std::string bootMasterKey();
     // AEAD seal (builder, disk path) / unseal (reader, virtual path) de um corpo
     // no BOOT-tier (arquivos soltos: init.lua, otclientrc.lua).
     static std::string aeadEncrypt(const std::string& plain, const std::string& diskPath);

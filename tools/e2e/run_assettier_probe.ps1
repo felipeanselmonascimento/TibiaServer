@@ -26,9 +26,13 @@ $testKey = "a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00"
 $assetMods = "game_store,game_wheel,game_forge,game_taskboard,game_tibia_market,game_huntfinder"
 
 function Recreate-LoginServer {
+    # docker compose escreve progresso no stderr; no PS 5.1 isso vira ErrorRecord
+    # e tripa o ErrorActionPreference=Stop. Isola com Continue + merge/descarte.
     Push-Location $dockerDir
-    try { docker compose up -d --no-deps login-server | Out-Null }
-    finally { Pop-Location }
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { docker compose up -d --no-deps login-server 2>&1 | Out-Null }
+    finally { $ErrorActionPreference = $old; Pop-Location }
 }
 
 # ------------------------------------------------------------------ salva .env

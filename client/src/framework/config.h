@@ -52,9 +52,20 @@ static constexpr float DEFAULT_DISPLAY_DENSITY = 1.f;
 // cifrado; o corpo depois do header agora e' nonce||ciphertext||tag).
 // 0 volta a cifra XOR legada (compat/rollback). Requer o builder recifrar.
 #define ENABLE_ENCRYPTION_AEAD 1
-// Master secret p/ derivar as chaves por arquivo. 100+ chars, sem casar com a
-// senha XOR legada. TROCAR antes do live e rotacionar a cada publish sensivel.
-#define ENCRYPTION_MASTER_KEY AY_OBFUSCATE("Xq7Rf2Kd9Lm4Vt8Ns6Pj3Wg5Bc1Hy0ZuAeQiToUrEwYsIdOaSpFgHjKlZxCvBnMq4W2e8R6t0Y5u9I3o7P1aS4dF8gH2jK6lZ0xC5vB9nM3qW7eR1tY5u")
+// Master secret p/ derivar as chaves por arquivo (boot-tier). 100+ chars, sem
+// casar com a senha XOR legada. TROCAR antes do live e rotacionar a cada publish
+// sensivel.
+//
+// CAMADA 4 (anti-tamper): o segredo NAO fica num literal unico — vem em tres
+// partes montadas em runtime (bootMasterKey), e o resultado ainda e' amarrado ao
+// HASH DA SECAO .text do proprio binario (textSectionHash). Patchar um byte de
+// codigo -> hash diferente -> master diferente -> NADA decifra. Nao e' um `if`
+// que se NOPa: a chave E' funcao dos bytes do codigo. Auto-consistente: o MESMO
+// binario sela (--pack/--encrypt) e abre os assets, e o .text e' byte-identico
+// depois do rename p/ Elysera.bin (o --encrypt pula .exe; rename nao muda bytes).
+#define ENCRYPTION_MASTER_KEY_A AY_OBFUSCATE("Zk8Rq2Wm5Xb7Ty1Pn4Vc6Ld9Hf0Js3Ga5Ke2Mo")
+#define ENCRYPTION_MASTER_KEY_B AY_OBFUSCATE("Uw7Ir4Ol1Ap8Sd5Fg2Hj9Kx6Zc3Vb0Nm4Qw7Er")
+#define ENCRYPTION_MASTER_KEY_C AY_OBFUSCATE("Ty0Ui5Op2As8Df4Gh1Jk6Lz9Xc3Vb7Nm5Qa2Ws")
 // Salt fixo do HKDF (nao e' segredo, mas amarra as chaves a este projeto).
 #define ENCRYPTION_HKDF_SALT AY_OBFUSCATE("elysera-asset-tier-v1")
 
