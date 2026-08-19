@@ -2,10 +2,6 @@
     "title": "Version: 1.0.0 Date: 17/08/2026",
     "patchNote": "1.0.0",
     "notes": [
-        { "text": "Bem-vindo ao Elysera! Esta é a primeira versão pública do cliente." },
-        { "text": "O launcher agora só atualiza os arquivos - o login é feito aqui, na tela do próprio jogo." },
-        { "text": "Novo visual da tela de login, com o brasão do Elysera." },
-        { "text": "A action bar agora se ajusta sozinha à largura da janela." },
-        { "text": "A barra de volume da tela de login voltou a aparecer." }
+        { "text": "Bem-vindo ao Elysera! Esta é a primeira versão pública do cliente." }
     ]
 }

@@ -1,0 +1,102 @@
+-- ==== pecas avulsas ====
+		{
+			icons = { "Hrodmiran_Chair.png" },
+			name = "Hrodmiran Chair",
+			price = 50,
+			itemtype = 31691,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Hrodmiran_Chest.png" },
+			name = "Hrodmiran Chest",
+			price = 90,
+			itemtype = 31687,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Hrodmiran_Cupboard.png" },
+			name = "Hrodmiran Cupboard",
+			price = 100,
+			itemtype = 31705,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Hrodmiran_Table.png" },
+			name = "Hrodmiran Table",
+			price = 80,
+			itemtype = 31679,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Bone_Bed.png" },
+			name = "Bone Bed",
+			price = 250,
+			itemtype = 32799,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Barrel_And_Anchor_Lamp.png" },
+			name = "Barrel And Anchor Lamp",
+			price = 70,
+			itemtype = 31937,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Skull_Lamp.png" },
+			name = "Skull Lamp",
+			price = 70,
+			itemtype = 24434,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Depot_Chest.png" },
+			name = "Depot Chest",
+			price = 90,
+			itemtype = 3502,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+-- ==== tapetes (versao enrolada) ====
+-- ==== bundles (itemtype em TABELA: o processHouseRelatedPurchase entrega todas) ====
+		{
+			icons = { "Hrodmir_Furniture_Bundle.png" },
+			name = "Hrodmir Furniture Bundle",
+			price = 270,
+			itemtype = { 31691, 31687, 31705, 31679 },
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{info} contains the whole set\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},
+
+		{
+			icons = { "Skeletal_Furniture_Bundle.png" },
+			name = "Skeletal Furniture Bundle",
+			price = 270,
+			itemtype = { 28686, 28676, 28682, 28680 },
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{info} contains the whole set\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},

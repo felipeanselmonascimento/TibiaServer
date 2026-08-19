@@ -1,0 +1,9 @@
+		{
+			icons = { "Bone_Bed.png" },
+			name = "Bone Bed",
+			price = 250,
+			itemtype = 32799,
+			count = 1,
+			description = "{house}\n{box}\n{storeinbox}\n{backtoinbox}",
+			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+		},

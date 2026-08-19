@@ -825,6 +825,53 @@ if g_game and not g_game.doThing then
             0, 0, false)
     end
 
+    -- ===== quickLoot / quickLootArea =====
+    --
+    -- O clique no corpo (game_interface ~1446), as opcoes "Loot Corpse"/"Loot"
+    -- do menu de contexto e o atalho "Quick Loot Nearby Corpses"
+    -- (corelib/keybinds.lua:542) chamam g_game.quickLoot(pos, itemId,
+    -- stackPos, ...) e g_game.quickLootArea() -- binds C++ do engine deles.
+    -- Aqui nao existiam e caiam no auto-stub: o clique no corpo nao fazia
+    -- NADA (nem o "You looted none..." do servidor), sem erro nenhum -- o
+    -- pacote 0x8F nunca saia. Foi o que sobrou depois da flag corpse: a
+    -- guarda isCorpse passou a acender, mas o destino dela era um no-op.
+    --
+    -- O nosso bind e g_game.sendQuickLoot(variant, item) e deriva
+    -- pos/id/stackpos do proprio Item, entao o shim recupera o Item: no chao
+    -- via g_map.getThing; dentro de container aberto (pos.x == 0xffff) via
+    -- g_game.getContainer -- y = containerId|0x40, z = slot, a mesma
+    -- codificacao do Container::getSlotPosition que os itens ja carregam.
+    -- Se o stackPos apontar para outra coisa (a grafia deles e
+    -- getStackPos(true), que aqui ignora o argumento), varre o tile pelo id.
+    function g_game.quickLoot(pos, itemId, stackPos)
+        local thing
+        if pos and pos.x == 0xffff then
+            local container = g_game.getContainer(pos.y % 64)
+            thing = container and container:getItem(pos.z)
+        elseif pos then
+            thing = g_map.getThing(pos, stackPos)
+            if not thing or thing:getId() ~= itemId then
+                local tile = g_map.getTile(pos)
+                for _, item in ipairs((tile and tile:getItems()) or {}) do
+                    if item:getId() == itemId then
+                        thing = item
+                        break
+                    end
+                end
+            end
+        end
+
+        if thing then
+            g_game.sendQuickLoot(0, thing)
+        end
+    end
+
+    -- variante 2 = "loot nearby": o servidor nem le posicao/item
+    -- (parseQuickLoot desvia para playerLootNearby antes de ler o resto).
+    function g_game.quickLootArea()
+        g_game.sendQuickLoot(2, nil)
+    end
+
     -- ===== ponte onQuickLootContainers -> onParseLootContainers =====
     --
     -- O nosso C++ emite `onQuickLootContainers(fallback, lista)` com a lista de
