@@ -164,11 +164,17 @@ Sintoma: build "completo" em ~2 min, `COPY . /srv/` e `RUN cmake` CACHED no `--p
 mounts do vcpkg sobrevivem; só o estágio de build recompila). Sempre conferir que o
 `RUN cmake` não veio CACHED antes de confiar no binário.
 
-### O binário do server no live — pendência que cresce a cada fix de C++
+### O binário do server no live — RESOLVIDO em 2026-08-20 (GHCR privado)
 
 **Local roda `elysera/canary:latest`** (compilada de `server/docker/Dockerfile.elysera`);
-**o VPS ainda roda `ghcr.io/opentibiabr/canary`** (conferido por SSH em 2026-08-13). Toda
-correção de C++ do server existe só aqui, e a lista já não é curta:
+**o VPS roda `ghcr.io/felipeanselmonascimento/elysera-canary:latest`** — publicada pelo
+workflow **"Build server image"** (botão no Actions: builda no runner com `BUILD_JOBS=2`
+e faz push com o `GITHUB_TOKEN`; pacote privado, herdado do repo). O botão "Deploy server"
+faz `docker compose pull server` com token efêmero (`docker logout` no fim — nenhum PAT no
+VPS; `CANARY_IMAGE` no `.env` do VPS aponta pro GHCR). **Ordem com C++ novo: Build server
+image → Deploy server** (o pull falha alto se a tag não existir). Rollback: `CANARY_IMAGE`
+com a tag `:<sha>` de um build anterior. Primeira leva (2026-08-20, build de ad9c4f6a,
+"Elysera server online!" conferido por SSH) subiu com todos os fixes de C++ acumulados:
 
 - crítico base somado no `0xA1` (2026-08-10)
 - clamp do `nextFreeReroll` da prey (2026-08-13): o `std::max<uint32_t>(static_cast<uint32_t>
@@ -207,16 +213,14 @@ correção de C++ do server existe só aqui, e a lista já não é curta:
   Corrigido para `CHECK/interval` (com u64); sem o rebuild o live continua no loop de
   gnarlhound. Ferumbras segue comentado no `raids.xml` (herança do upstream)
 
-Para levar isso ao ar, duas coisas **além** do botão de deploy:
+(As ressalvas "sem o rebuild..." nos itens acima eram da era pré-GHCR — tudo já está no ar.)
 
-1. Trocar a imagem no VPS. Na primeira `docker compose up` ele **builda na hora**: ~2 h nos
-   2 vCPU/8 GB, e com `BUILD_JOBS` (ARG do Dockerfile, default 6) precisa ser 2–3 senão dá OOM
-   — local, com 22 cores/16 GB, o daemon do Docker inteiro caiu antes de capar os jobs.
-   Alternativa mais saudável, ainda não decidida: workflow publicando no GHCR privado e o VPS
-   só dando `pull`. Rollback documentado no próprio compose (`CANARY_IMAGE=` + digest antigo).
-2. **O botão "Deploy server" não rebuilda o `server`** — só faz `build myaac` + `up -d` +
-   `restart server`, e `up -d` não reconstrói imagem. Enquanto o workflow não ganhar um
-   `docker compose build server`, mudança de C++ não sobe pelo botão nem depois da troca.
+**Chave RSA própria desde 2026-08-20** (a default do Canary tem a privada pública no GitHub):
+par em `server/docker/key.pem` (gitignored + `.dockerignore`; existe local e no VPS com
+chmod 600 — backup da privada fica com o Felipe junto das senhas), montada pelo compose em
+`/canary/key.pem:ro` — **sem o arquivo o boot falha de propósito**. A pública casada está no
+`OTSERV_RSA` de `client/modules/gamelib/const.lua`: client publicado com chave antiga NÃO
+conecta — rotação futura = trocar os dois lados + `publish_client.ps1` no mesmo corte.
 
 ### Thais do RubinOT — o que falta para o live (pronto em local)
 
