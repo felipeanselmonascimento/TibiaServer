@@ -4,7 +4,8 @@
    account_country=false — os campos de account name/país/personagem nem
    existem aqui de proposito. __GAUTH_SIGNUP_URL__ e' trocado pelo entrypoint
    no boot (mesma receita da lost.php). #}
-{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_FORM') }}
+{# sem hook BEFORE_FORM de proposito: o plugin account-create-hint do MyAAC
+   renderiza por ele aquele paragrafo "To play on ... you need an account" #}
 <style>
 	.elyca-grid { display: flex; gap: 16px; }
 	.elyca-grid > div { flex: 1; }
