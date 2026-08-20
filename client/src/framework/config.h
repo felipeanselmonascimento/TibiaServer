@@ -63,11 +63,11 @@ static constexpr float DEFAULT_DISPLAY_DENSITY = 1.f;
 // que se NOPa: a chave E' funcao dos bytes do codigo. Auto-consistente: o MESMO
 // binario sela (--pack/--encrypt) e abre os assets, e o .text e' byte-identico
 // depois do rename p/ Elysera.bin (o --encrypt pula .exe; rename nao muda bytes).
-#define ENCRYPTION_MASTER_KEY_A AY_OBFUSCATE("Zk8Rq2Wm5Xb7Ty1Pn4Vc6Ld9Hf0Js3Ga5Ke2Mo")
-#define ENCRYPTION_MASTER_KEY_B AY_OBFUSCATE("Uw7Ir4Ol1Ap8Sd5Fg2Hj9Kx6Zc3Vb0Nm4Qw7Er")
-#define ENCRYPTION_MASTER_KEY_C AY_OBFUSCATE("Ty0Ui5Op2As8Df4Gh1Jk6Lz9Xc3Vb7Nm5Qa2Ws")
+#define ENCRYPTION_MASTER_KEY_A AY_OBFUSCATE("vHNdWs02wO65HVmTjic6w7HAlHJCotKKyNlmaqPE")
+#define ENCRYPTION_MASTER_KEY_B AY_OBFUSCATE("2drz8RrgO3L37gUGDHVgdLiYvxWz0WCxrI0VZnoR")
+#define ENCRYPTION_MASTER_KEY_C AY_OBFUSCATE("EbDq5hd6wPYADL0Nnlr7PNTQbrVnrTccDk1xIbVS")
 // Salt fixo do HKDF (nao e' segredo, mas amarra as chaves a este projeto).
-#define ENCRYPTION_HKDF_SALT AY_OBFUSCATE("elysera-asset-tier-v1")
+#define ENCRYPTION_HKDF_SALT AY_OBFUSCATE("elysera-uAdjkogHLBeBrN6Ok9XS2VKP-v2")
 
 // DISCORD RPC (https://discord.com/developers/applications)
 // Enable Discord Rich Presence
