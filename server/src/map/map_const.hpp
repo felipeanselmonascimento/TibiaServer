@@ -9,8 +9,12 @@
 
 #pragma once
 
-static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_X = 8;
-static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_Y = 6;
+// Elysera (2026-08-20): +2 por eixo (18x14 -> 22x18) para o New Walking — a
+// predição de até 2 passos do client precisa de mapa além do viewport visível,
+// senão a borda fica sem dados ao correr rápido. LOCKSTEP com o client
+// (data/setup.otml map.viewport: 10 8) — os dois lados têm que casar.
+static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_X = 10;
+static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_Y = 8;
 static constexpr int32_t MAP_MAX_VIEW_PORT_X = MAP_MAX_CLIENT_VIEW_PORT_X + 3; // min value: maxClientViewportX + 1
 static constexpr int32_t MAP_MAX_VIEW_PORT_Y = MAP_MAX_CLIENT_VIEW_PORT_Y + 5; // min value: maxClientViewportY + 1
 

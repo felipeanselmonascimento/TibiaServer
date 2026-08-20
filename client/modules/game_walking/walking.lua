@@ -709,15 +709,16 @@ function walk(arg_33_0, arg_33_1)
 			return
 		end
 
-		-- predicao limitada ao mapa conhecido: a central position e' a posicao do
-		-- SERVIDOR e o mapa recebido e' ancorado nela. A folga do awareness na
-		-- direcao do movimento e' de UMA row alem do viewport -- ja com 2 tiles de
-		-- previsao a borda fica sem dados (a faixa AZUL na borda ao andar rapido /
-		-- emendar diagonal em reto). Teto: 1 passo a frente do servidor.
+		-- predicao limitada: no maximo 2 tiles a frente da posicao do SERVIDOR
+		-- (central position). Com 1 o passo vira confirm-a-confirm e char rapido
+		-- anda em rajadas ("2 em 2"); com 2 a fluidez fica e a unica sequela e'
+		-- a borda do viewport tocar 1 row alem do mapa conhecido em velocidade
+		-- extrema -- que agora e' um void PRETO discreto (fundo do gameMapPanel),
+		-- o mesmo artefato padrao do OTCv8/oficial.
 		local var_33_12 = g_map.getCentralPosition()
 		local var_33_13 = var_33_1:getPosition()
 
-		if var_33_12 and var_33_13 and var_33_12.z == var_33_13.z and math.max(math.abs(var_33_13.x - var_33_12.x), math.abs(var_33_13.y - var_33_12.y)) >= 1 then
+		if var_33_12 and var_33_13 and var_33_12.z == var_33_13.z and math.max(math.abs(var_33_13.x - var_33_12.x), math.abs(var_33_13.y - var_33_12.y)) >= 2 then
 			nextWalkDir = arg_33_0
 
 			wdbg("ret:map-ahead")

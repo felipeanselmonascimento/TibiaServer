@@ -125,6 +125,11 @@ void MapView::drawFloor()
 {
     const auto& cameraPosition = m_posInfo.camera;
 
+    // fundo PRETO sob os tiles: a borda alem do mapa conhecido (previsao correndo
+    // a frente do servidor em velocidade extrema) ficava AZUL -- o framebuffer
+    // transparente vazava a arte de fundo da UI. Preto e' o void padrao de OT.
+    g_drawPool.addFilledRect(m_rectDimension, Color::black);
+
     uint32_t flags = Otc::DrawThings;
     if (m_drawNames) { flags |= Otc::DrawNames; }
     if (m_drawHealthBars) { flags |= Otc::DrawBars; }
