@@ -49,6 +49,18 @@ try { $elyBoostCreature = $db->query('SELECT `boostname` FROM `boosted_creature`
 try { $elyBoostBoss = $db->query('SELECT `boostname` FROM `boosted_boss` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}
 try { $elyRecord = $db->query("SELECT `value` FROM `server_config` WHERE `config` = 'players_record'")->fetchColumn(); } catch (Throwable $e) {}
 
+// gif do bicho no acervo do MyAAC (images/monsters/, nome minusculo sem
+// espacos: "Energy Elemental" -> energyelemental.gif). Nem todo boss tem gif
+// (ex.: Deathstrike) — sem arquivo, o slot cai no icone SVG.
+function ely_monster_gif($name) {
+	if (!$name) return null;
+	$file = preg_replace('/[^a-z]/', '', strtolower($name)) . '.gif';
+	$root = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '/var/www/html', '/');
+	return is_file($root . '/images/monsters/' . $file) ? 'images/monsters/' . $file : null;
+}
+$elyBoostBossGif = ely_monster_gif($elyBoostBoss);
+$elyBoostCreatureGif = ely_monster_gif($elyBoostCreature);
+
 function ely_box_head($title) {
 	echo '<div class="ely-box-head"><span class="t">' . $title . '</span><i class="d"></i><i class="e"></i></div>';
 }
@@ -158,12 +170,12 @@ function ely_box_head($title) {
 				<?php ely_box_head('Boosted'); ?>
 				<div class="ely-boost">
 					<div class="slot">
-						<div class="frame"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="16" r="9" fill="#5a4326"/><path d="M11 15 L6 8 M29 15 L34 8" stroke="#5a4326" stroke-width="3" stroke-linecap="round"/><circle cx="16.5" cy="15" r="2" fill="#ffb72d"/><circle cx="23.5" cy="15" r="2" fill="#ffb72d"/><path d="M12 28 C14 24 26 24 28 28 L27 34 H13 Z" fill="#5a4326"/></svg></div>
+						<div class="frame"><?php if ($elyBoostBossGif): ?><img src="<?php echo BASE_URL . $elyBoostBossGif; ?>" alt="<?php echo escapeHtml($elyBoostBoss); ?>" style="max-width: 64px; max-height: 64px; image-rendering: pixelated;"><?php else: ?><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="16" r="9" fill="#5a4326"/><path d="M11 15 L6 8 M29 15 L34 8" stroke="#5a4326" stroke-width="3" stroke-linecap="round"/><circle cx="16.5" cy="15" r="2" fill="#ffb72d"/><circle cx="23.5" cy="15" r="2" fill="#ffb72d"/><path d="M12 28 C14 24 26 24 28 28 L27 34 H13 Z" fill="#5a4326"/></svg><?php endif; ?></div>
 						<b>BOSS</b>
 						<span class="nm"><?php echo $elyBoostBoss ? escapeHtml($elyBoostBoss) : 'do dia'; ?></span>
 					</div>
 					<div class="slot">
-						<div class="frame"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 6 C28 6 32 14 30 22 C29 28 25 33 20 34 C15 33 11 28 10 22 C8 14 12 6 20 6 Z" fill="#4a6a3a"/><circle cx="16" cy="17" r="2" fill="#ffb72d"/><circle cx="24" cy="17" r="2" fill="#ffb72d"/><path d="M15 25 C17 27 23 27 25 25" stroke="#2c3f22" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+						<div class="frame"><?php if ($elyBoostCreatureGif): ?><img src="<?php echo BASE_URL . $elyBoostCreatureGif; ?>" alt="<?php echo escapeHtml($elyBoostCreature); ?>" style="max-width: 64px; max-height: 64px; image-rendering: pixelated;"><?php else: ?><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 6 C28 6 32 14 30 22 C29 28 25 33 20 34 C15 33 11 28 10 22 C8 14 12 6 20 6 Z" fill="#4a6a3a"/><circle cx="16" cy="17" r="2" fill="#ffb72d"/><circle cx="24" cy="17" r="2" fill="#ffb72d"/><path d="M15 25 C17 27 23 27 25 25" stroke="#2c3f22" stroke-width="2" fill="none" stroke-linecap="round"/></svg><?php endif; ?></div>
 						<b>CRIATURA</b>
 						<span class="nm"><?php echo $elyBoostCreature ? escapeHtml($elyBoostCreature) : 'do dia'; ?></span>
 					</div>
