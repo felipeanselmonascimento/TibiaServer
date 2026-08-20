@@ -200,7 +200,9 @@ function ely_box_head($title) {
 					<div class="row"><span class="k">Mundo</span><b>Elysera &middot; Optional PVP</b></div>
 					<?php if ($elyOnline !== null): ?><div class="row"><span class="k">Jogadores</span><b><?php echo $elyOnline; ?></b></div><?php endif; ?>
 					<?php if ($elyRecord): ?><div class="row"><span class="k">Recorde</span><b><?php echo (int)$elyRecord; ?></b></div><?php endif; ?>
-					<div class="row"><span class="k">Server save</span><b>10h00</b></div>
+					<?php // globalServerSaveTime do config.lua do jogo = 06:00 UTC
+					      // (container em UTC) = 03h00 de Brasília. Se mudar lá, mudar aqui. ?>
+					<div class="row"><span class="k">Server save</span><b>03h00</b></div>
 				</div>
 			</div>
 
