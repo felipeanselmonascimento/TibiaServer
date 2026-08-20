@@ -522,7 +522,15 @@ function isWalkKeyPressed()
 end
 
 function walk(arg_33_0, arg_33_1)
+	local function wdbg(tag)
+		if _WDBG then
+			_WDBG(tag, arg_33_0, arg_33_1)
+		end
+	end
+
 	if g_ui.getCustomInputWidget() or g_game.isInCinematicView() then
+		wdbg("ret:input-widget")
+
 		return
 	end
 
@@ -533,6 +541,8 @@ function walk(arg_33_0, arg_33_1)
 	}
 
 	if table.contains(var_33_0, g_keyboard.getModifiers()) then
+		wdbg("ret:modifier")
+
 		return
 	end
 
@@ -545,19 +555,32 @@ function walk(arg_33_0, arg_33_1)
 			var_33_1:stopAutoWalk()
 		end
 
-		g_game.stop()
+		-- New Walking (OTCv8): soltar a tecla NAO manda stop (0x69) com passo predito em
+		-- voo -- o servidor cancelaria o passo (rubber-band) e o cancelWalk trava o walk
+		-- por 250ms, comendo os taps seguintes (o "engasga mudando de direcao rapido").
+		-- O passo ja enviado termina sozinho no servidor; stop so quando ha autowalk ou
+		-- server walk de verdade a parar. Ver tools/newwalk/PROTOCOL.md.
+		if not g_game.getFeature(GameNewWalking) or var_33_1 and (var_33_1:isAutoWalking() or var_33_1:isServerWalking()) then
+			g_game.stop()
+		end
 
 		nextWalkDir = nil
+
+		wdbg("ret:key-released-stop")
 
 		return
 	end
 
 	if not var_33_1 or g_game.isDead() or var_33_1:isDead() then
+		wdbg("ret:dead")
+
 		return
 	end
 
 	if var_33_1:isWalkLocked() or var_33_1:isRooted() then
 		nextWalkDir = nil
+
+		wdbg("ret:walklocked")
 
 		return
 	end
@@ -574,6 +597,8 @@ function walk(arg_33_0, arg_33_1)
 	end
 
 	if var_33_1:isWalking() and (var_33_1:isParalyzed() or var_33_1:getPreWalkLockedDelay() >= g_clock.millis()) then
+		wdbg("ret:paralyzed-prewalklock")
+
 		return
 	end
 
@@ -597,6 +622,8 @@ function walk(arg_33_0, arg_33_1)
 			if var_33_4 < 30 and lastFinishedStep + 400 > g_clock.millis() and nextWalkDir == nil then
 				nextWalkDir = arg_33_0
 			end
+
+			wdbg("ret:cannot-walk stl=" .. tostring(var_33_4) .. " next=" .. tostring(nextWalkDir))
 
 			return
 		end
@@ -643,6 +670,8 @@ function walk(arg_33_0, arg_33_1)
 	if walkLock >= g_clock.millis() and lastWalkDir == arg_33_0 or var_33_6 and var_33_6:getCollisionCreatureId() > 0 and var_33_1:getGroupType() < 4 then
 		nextWalkDir = nil
 
+		wdbg("ret:walklock-or-collision wl=" .. tostring(walkLock))
+
 		return
 	end
 
@@ -650,10 +679,14 @@ function walk(arg_33_0, arg_33_1)
 		firstStep = false
 		walkLock = lastWalk + walkFirstStepDelay
 
+		wdbg("ret:first-step-delay")
+
 		return
 	end
 
 	if var_33_2 and lastWalkDir == arg_33_0 and lastWalk + 50 > g_clock.millis() then
+		wdbg("ret:dash-throttle")
+
 		return
 	end
 
@@ -694,6 +727,8 @@ function walk(arg_33_0, arg_33_1)
 		elseif var_33_1:isServerWalking() then
 			g_game.stop()
 
+			wdbg("ret:blocked-serverwalking")
+
 			return
 		elseif not var_33_6 or var_33_6:getTopCreature() and not var_33_6:getTopCreature():isPassable() then
 			modules.game_textmessage.displayFailureMessage(tr("Sorry, not possible."))
@@ -710,6 +745,8 @@ function walk(arg_33_0, arg_33_1)
 				var_33_1:lockWalk(100)
 			end
 
+			wdbg("ret:not-possible-creature")
+
 			return
 		else
 			if g_app.isMobile() and arg_33_0 <= Directions.West then
@@ -721,6 +758,8 @@ function walk(arg_33_0, arg_33_1)
 			if m_settings.getOption("alwaysTurnTowardsMoveDirection") and arg_33_0 ~= var_33_1:getDirection() then
 				g_game.turn(arg_33_0)
 			end
+
+			wdbg("ret:not-possible-blocked")
 
 			return
 		end
@@ -737,9 +776,12 @@ function walk(arg_33_0, arg_33_1)
 	local var_33_11 = var_33_6 and var_33_6:getGroundSpeed() or 0
 
 	if var_33_10 < 10 and not firstStep and lastTileSpeed == var_33_11 and var_33_10 < var_33_1:getStepDuration() then
+		wdbg("ret:rate-throttle")
+
 		return
 	end
 
+	wdbg("go")
 	g_game.walk(arg_33_0, var_33_7)
 
 	if not firstStep and lastWalkDir ~= arg_33_0 then

@@ -119,6 +119,33 @@ Se um lado subir sem o outro: client novo (só 0x45) contra server velho = não 
 novo é retrocompatível (mantém 0x65-0x68), então um client velho segue andando no clássico.
 Ainda NÃO commitado.
 
+## Armadilha achada em jogo (2026-08-20): soltar a tecla matava o passo predito
+
+Sintoma do Felipe: "mudando de direção rapidamente ele para um instante e continua", em
+qualquer char, local E live. Reproduzido com injeção de teclado real (PostMessage de
+WM_KEYDOWN/UP com timing humano: taps de 90-280ms + gaps aleatórios — taps perfeitos de
+robô NÃO reproduzem). Ciclo do bug, medido com o hook `_WDBG` do walking.lua:
+
+1. tap curto envia o 0x45 predito e a tecla é solta ANTES da animação acabar;
+2. no fim do passo o `onWalkFinish` chama `walk(nextWalkDir)` com a tecla já solta →
+   caía no ramo "mesma direção sem tecla" → `g_game.stop()` (0x69);
+3. o servidor recebe o stop com o passo em voo → `playerStopAutoWalk` → cancel;
+4. o client leva o cancel → `cancelWalk()` → `lockWalk()` de **250ms**;
+5. os taps seguintes caem em `isWalkLocked()` e são ENGOLIDOS → "para um instante".
+
+Na sessão de teste: 16 stops → 6 cancels → 20+ taps engolidos em 15s de dancinha N/S.
+
+**Fix (só Lua, client/modules/game_walking/walking.lua):** sob `GameNewWalking`, o ramo
+de tecla-solta só manda `g_game.stop()` se há `isAutoWalking()` ou `isServerWalking()`
+de verdade a parar — walk manual predito termina sozinho no servidor. Depois do fix, a
+mesma sequência: 0 stops, 0 cancels, 0 taps engolidos; E2E 11/0 com onCancelWalk=0.
+
+Debug futuro: `walk()` chama `_WDBG(tag, dir, ticks)` (global, no-op quando ausente) em
+cada early-return — um mod pode setar `rawset(_G, "_WDBG", fn)` e ver por que um passo
+não saiu. Atenção: escrever em `modules.game_walking.<fn>` NÃO substitui a função vista
+por dentro do módulo (o proxy `modules` não escreve no env) — para simular tecla em
+teste, o patch tem que ser em `g_keyboard.isKeyPressed`.
+
 ## Riscos
 - Anti-cheat/validação de movimento do Canary pode rejeitar passos preditos → sendNewCancelWalk
   em loop. Testar exaustivo antes do live.
