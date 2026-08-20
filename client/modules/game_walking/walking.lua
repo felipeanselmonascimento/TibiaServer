@@ -708,6 +708,22 @@ function walk(arg_33_0, arg_33_1)
 
 			return
 		end
+
+		-- predicao limitada ao mapa conhecido: a central position e' a posicao do
+		-- SERVIDOR e o mapa recebido e' ancorado nela. Correr 3+ tiles a frente
+		-- (ex.: saindo de diagonal, cujo custo 3x segura o servidor) poe a camera
+		-- alem das rows ja recebidas -- e' a faixa AZUL no topo ao emendar Q -> W.
+		-- 2 em voo e' o teto que nao fura o awareness range.
+		local var_33_12 = g_map.getCentralPosition()
+		local var_33_13 = var_33_1:getPosition()
+
+		if var_33_12 and var_33_13 and var_33_12.z == var_33_13.z and math.max(math.abs(var_33_13.x - var_33_12.x), math.abs(var_33_13.y - var_33_12.y)) >= 2 then
+			nextWalkDir = arg_33_0
+
+			wdbg("ret:map-ahead")
+
+			return
+		end
 	end
 
 	if var_33_1 and not var_33_1:canWalk(arg_33_0) then
