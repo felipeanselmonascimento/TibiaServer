@@ -403,6 +403,25 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		['core', 'character_towns', '8'],
 		// Vocacoes na criacao: as 4 classicas + Monk (voc 9, client 15.25).
 		['core', 'character_samples', "1=Sorcerer Sample\n2=Druid Sample\n3=Paladin Sample\n4=Knight Sample\n9=Monk Sample"],
+		// Mailing: liga a via classica do Account Lost (codigo por e-mail) para
+		// conta cujo e-mail nao e Google — o reset via gauth nao passa por aqui.
+		// Desligado por padrao; producao liga no .env do VPS com SMTP real
+		// (Gmail = senha de app de https://myaccount.google.com/apppasswords;
+		// com Gmail o mail_address DEVE ser o proprio endereco autenticado,
+		// senao o Google reescreve/derruba por DMARC).
+		['core', 'mail_enabled', env_value('MYAAC_MAIL_ENABLED', 'false')],
+		['core', 'mail_address', env_value('MYAAC_MAIL_ADDRESS', 'no-reply@elysera.online')],
+		// 1 = SMTP; 0 = mail() do PHP, que nao existe neste container
+		['core', 'mail_option', env_value('MYAAC_MAIL_OPTION', '1')],
+		['core', 'smtp_host', env_value('MYAAC_SMTP_HOST', '')],
+		['core', 'smtp_port', env_value('MYAAC_SMTP_PORT', '587')],
+		['core', 'smtp_auth', env_value('MYAAC_SMTP_AUTH', 'true')],
+		['core', 'smtp_user', env_value('MYAAC_SMTP_USER', '')],
+		['core', 'smtp_pass', env_value('MYAAC_SMTP_PASS', '')],
+		// 0 = none / 1 = ssl / 2 = tls (Gmail na 587 = tls)
+		['core', 'smtp_security', env_value('MYAAC_SMTP_SECURITY', '2')],
+		['core', 'mail_signature_plain', "--\nElysera\nhttps://elysera.online"],
+		['core', 'mail_signature_html', 'Elysera<br/><a href="https://elysera.online">elysera.online</a>'],
 	];
 
 	$select = $pdo->prepare('SELECT id FROM myaac_settings WHERE `name` = ? AND `key` = ? LIMIT 1');

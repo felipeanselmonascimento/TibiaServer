@@ -132,8 +132,15 @@ Google nasce com senha aleatória (o jogador define uma pelo site se quiser).
   entrypoint apontando pra lá (`GAUTH_RECOVER_URL`; produção =
   `https://login.elysera.online/webservices/gauth/recover` no `.env` do VPS) e o
   `Services.recoveryPassword` do `init.lua` idem. E2E: `tools/e2e/run_gauth_recover_probe.ps1`
-  (11 checks, mesmo modo dev fake). Conta cujo e-mail não é Google continua sem via de reset
-  (pendência: SMTP no MyAAC, se um dia importar).
+  (11 checks, mesmo modo dev fake).
+- **Via clássica por e-mail também existe** (2026-08-20, para conta cujo e-mail não é Google):
+  a `lost.php` reescrita mostra os DOIS caminhos — Google + o fluxo stock do MyAAC (código por
+  e-mail/recovery key) quando `core.mail_enabled` está on. O bootstrap.php aplica
+  `MYAAC_MAIL_*`/`MYAAC_SMTP_*` do env em `myaac_settings` a cada boot (o `.env` é a fonte da
+  verdade). Produção: Gmail com senha de app (chaves documentadas no `.env.dist`;
+  `MYAAC_MAIL_ADDRESS` TEM que ser o próprio gmail autenticado, senão DMARC derruba). Teste
+  local: `docker compose --profile dev up -d mailpit` (SMTP `mailpit:1025`, UI 8025) — fluxo
+  inteiro validado fim a fim em 2026-08-20 (código no mailpit, sha1 trocado, code consumido).
 - Armadilhas que custaram a depuração: `g_crypt.md5Encode` era stub `''` no rubinot_compat (o
   state saía `google_` vazio e o polling morria em "Invalid session") — hoje usa o
   `g_crypt.sha256` do engine; o botão Discord usa os MESMOS endpoints com state `discord_...`

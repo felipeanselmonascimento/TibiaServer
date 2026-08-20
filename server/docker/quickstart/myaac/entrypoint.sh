@@ -92,28 +92,36 @@ TIBIACOM=/var/www/html/templates/tibiacom
 sed -i '/id="LogoLink"/ s/ onClick="[^"]*"//' "${TIBIACOM}/index.php"
 sed -i '/#LeftArtwork #LogoLink {/,/}/{/cursor: pointer;/d}' "${TIBIACOM}/basic.css"
 
-# "Account Lost" sem SMTP: a pagina stock exige core.mail_enabled e sem isso
-# so mostra "Contact with admin". A recuperacao do Elysera prova a posse do
-# e-mail no proprio Google (gauth /recover), entao a pagina vira um
-# encaminhamento — reescrita a cada boot, igual aos ajustes acima.
+# "Account Lost" com DUAS vias: a stock exige core.mail_enabled e sem isso so
+# mostra "Contact with admin". A versao do Elysera oferece (1) reset via Google
+# (gauth /recover — prova a posse do e-mail no proprio Google, sem SMTP) e
+# (2) o fluxo classico por e-mail/recovery key do MyAAC quando o mailing esta
+# configurado (bootstrap.php aplica MYAAC_MAIL_*/MYAAC_SMTP_* do env).
+# Reescrita a cada boot, igual aos ajustes acima.
 : "${GAUTH_RECOVER_URL:=http://127.0.0.1:8093/webservices/gauth/recover}"
 cat > /var/www/html/system/pages/account/lost.php <<'EOF'
 <?php
 /**
- * Lost account — Elysera: recuperacao de senha via Google (gauth).
- * Substituida pelo entrypoint do container; a original exigia SMTP.
+ * Lost account — Elysera: reset via Google (gauth) + fluxo classico do MyAAC.
+ * Substituida pelo entrypoint do container; a original so tinha a via SMTP.
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Lost Account';
 $url = htmlspecialchars('__GAUTH_RECOVER_URL__', ENT_QUOTES);
-echo '<div class="TableContainer" style="padding: 10px 15px;">
-<p>A recupera&ccedil;&atilde;o de conta do Elysera &eacute; feita pela sua conta
-<b>Google</b>: voc&ecirc; entra com o e-mail da conta do jogo e define uma senha
-nova na hora &mdash; sem e-mail de confirma&ccedil;&atilde;o.</p>
-<p style="margin-top: 10px;"><a href="' . $url . '"><b>&raquo; Recuperar minha senha</b></a></p>
-<p style="margin-top: 10px; font-size: 9pt; color: #777;">Se o e-mail da sua conta
-n&atilde;o for uma conta Google, fale com o suporte.</p>
+echo '<div class="TableContainer" style="padding: 10px 15px; margin-bottom: 10px;">
+<p><b>Sua conta usa um e-mail do Google (Gmail)?</b> Recupere na hora: voc&ecirc;
+entra com a conta Google do e-mail cadastrado e define uma senha nova &mdash;
+sem esperar e-mail de confirma&ccedil;&atilde;o.</p>
+<p style="margin-top: 10px;"><a href="' . $url . '"><b>&raquo; Recuperar com Google</b></a></p>
 </div>';
+if (setting('core.mail_enabled')) {
+	echo '<p style="margin: 10px 0;"><b>Ou use o m&eacute;todo cl&aacute;ssico</b>
+	(c&oacute;digo enviado ao seu e-mail, ou recovery key):</p>';
+	$twig->display('account/lost/form.html.twig');
+} else {
+	echo '<p style="font-size: 9pt; color: #777;">Se o e-mail da sua conta
+	n&atilde;o for uma conta Google, fale com o suporte.</p>';
+}
 EOF
 sed -i "s|__GAUTH_RECOVER_URL__|${GAUTH_RECOVER_URL}|" /var/www/html/system/pages/account/lost.php
 
