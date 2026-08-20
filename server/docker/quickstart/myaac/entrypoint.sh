@@ -108,7 +108,9 @@ cat > /var/www/html/system/pages/account/lost.php <<'EOF'
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Lost Account';
 $url = htmlspecialchars('__GAUTH_RECOVER_URL__', ENT_QUOTES);
-echo '<div class="TableContainer" style="padding: 10px 15px; margin-bottom: 10px;">
+// NAO usar class="TableContainer" aqui: no CSS do tibiacom ela e' feita para
+// tabelas e zera o font-size — o texto ficava ilegivel (visto no live 2026-08-20)
+echo '<div style="padding: 12px 15px; margin-bottom: 12px; border: 1px solid #5a2800; border-radius: 3px; background-color: rgba(255, 255, 255, 0.35); font-size: 10pt; color: #5a2800;">
 <p><b>Sua conta usa um e-mail do Google (Gmail)?</b> Recupere na hora: voc&ecirc;
 entra com a conta Google do e-mail cadastrado e define uma senha nova &mdash;
 sem esperar e-mail de confirma&ccedil;&atilde;o.</p>
