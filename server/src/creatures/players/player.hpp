@@ -1054,6 +1054,8 @@ public:
 	void sendCancelMessage(ReturnValue message) const;
 	void sendCancelTarget() const;
 	void sendCancelWalk() const;
+	// New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+	void sendNewCancelWalk() const;
 	void sendChangeSpeed(const std::shared_ptr<Creature> &creature, uint16_t newSpeed) const;
 	void sendCreatureHealth(const std::shared_ptr<Creature> &creature) const;
 	void sendPartyCreatureUpdate(const std::shared_ptr<Creature> &creature) const;

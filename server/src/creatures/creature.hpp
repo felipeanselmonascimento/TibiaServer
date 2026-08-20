@@ -409,6 +409,16 @@ public:
 	void stopEventWalk();
 	void resetMovementState();
 
+	// New Walking (OTCv8 predictive walk): leitura da fila de direções (consumida do
+	// back) e enfileiramento de um passo na execução-fim (front). Ver tools/newwalk/PROTOCOL.md.
+	const std::vector<Direction> &getWalkDirectionList() const {
+		return listWalkDir;
+	}
+	void queueWalkDirection(Direction dir) {
+		listWalkDir.insert(listWalkDir.begin(), dir);
+		addEventWalk();
+	}
+
 	void updateCreatureWalk() {
 		goToFollowCreature_async();
 	}

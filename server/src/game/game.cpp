@@ -4493,6 +4493,49 @@ void Game::playerAutoWalk(uint32_t playerId, const std::vector<Direction> &listD
 	player->startAutoWalk(listDir, false, startPolicy);
 }
 
+// New Walking (OTCv8 predictive walk): o client anda por previsão e envia, a cada passo,
+// a posição de onde o passo parte + a direção. O servidor valida essa posição contra a
+// sua própria fila de walk (até 3 passos à frente) e, batendo, enfileira o passo na
+// execução-fim -- sem esperar confirmação passo-a-passo (fim da engasgada na virada).
+// Desync ou fila cheia -> sendNewCancelWalk (client desfaz a previsão e reconcilia o
+// walkId). Só trata walk MANUAL (0x45); o autowalk continua no 0x64. Ver tools/newwalk/PROTOCOL.md.
+void Game::playerNewWalk(uint32_t playerId, Position pos, uint8_t flags, const std::vector<Direction> &listDir) {
+	const auto &player = getPlayerByID(playerId);
+	if (!player) {
+		return;
+	}
+
+	player->resetLoginProtection();
+	player->resetIdleTime();
+	player->setNextWalkTask(nullptr);
+	player->setNextWalkActionTask(nullptr);
+
+	// projeta a posição do servidor após a fila de walk atual (até 3 passos à frente).
+	// A fila é consumida do back -> a ordem de execução vai de rbegin() a rend().
+	const auto &dirs = player->getWalkDirectionList();
+	Position nextpos = player->getPosition();
+	int limit = 3;
+	for (auto it = dirs.rbegin(); it != dirs.rend(); ++it) {
+		nextpos = getNextPosition(*it, nextpos);
+		if (--limit == 0) {
+			break;
+		}
+	}
+
+	// desync (posição predita não bate) ou fila cheia (3+) -> cancela e reconcilia
+	const bool hasPos = pos.x != 0 && pos.y != 0;
+	if (limit == 0 || (hasPos && nextpos != pos)) {
+		player->sendNewCancelWalk();
+		return;
+	}
+
+	// enfileira o(s) passo(s) predito(s) na execução-fim (queueWalkDirection insere no
+	// front porque a fila é consumida do back)
+	for (const auto &dir : listDir) {
+		player->queueWalkDirection(dir);
+	}
+}
+
 bool Game::queuePlayerAutoWalk(uint32_t playerId, std::vector<Direction> listDir) {
 	const bool accepted = g_dispatcher().addWalkEvent([this, playerId, listDir = std::move(listDir)] {
 		playerAutoWalk(playerId, listDir);

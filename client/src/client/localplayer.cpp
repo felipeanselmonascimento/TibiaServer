@@ -55,7 +55,18 @@ bool LocalPlayer::canWalk(const bool ignoreLock)
     // Handle ongoing movement cases
     if (isWalking()) {
         if (isAutoWalking()) return true;  // Allow auto-walking
-        if (isPreWalking()) return false;  // Prevent pre-walk interruptions
+        if (isPreWalking()) {
+            // New Walking (OTCv8): não espera a confirmação do servidor entre passos. Libera
+            // o próximo passo assim que a ANIMAÇÃO do passo atual termina (m_walkTimer) e a
+            // fila de prewalk ainda tem espaço -- é isso que mata a engasgada na virada, que
+            // no protocolo clássico vinha do round-trip de confirmação. Ver tools/newwalk/PROTOCOL.md.
+            if (g_game.isNewWalkingEnabled()) {
+                if (m_preWalks.size() > g_game.getWalkMaxSteps())
+                    return false;
+                return m_walkTimer.ticksElapsed() >= getStepDuration();
+            }
+            return false;  // Prevent pre-walk interruptions (protocolo clássico)
+        }
     }
 
     // allow only if walk done, ex. diagonals may need additional ticks before taking another step

@@ -206,6 +206,34 @@ void ProtocolGame::sendAutoWalk(const std::vector<Otc::Direction>& path)
     send(msg);
 }
 
+// New Walking (OTCv8): pacote 0x45 preditivo. Ver tools/newwalk/PROTOCOL.md.
+void ProtocolGame::sendNewWalk(uint32_t walkId, int32_t predictionId, const Position& pos, uint8_t flags, const std::vector<Otc::Direction>& path)
+{
+    const auto& msg = std::make_shared<OutputMessage>();
+    msg->addU8(Proto::ClientNewWalk);
+    msg->addU32(walkId);
+    msg->addU32(static_cast<uint32_t>(predictionId));
+    addPosition(msg, pos);
+    msg->addU8(flags);
+    msg->addU16(static_cast<uint16_t>(path.size()));
+    for (const Otc::Direction dir : path) {
+        uint8_t byte;
+        switch (dir) {
+            case Otc::East:      byte = 1; break;
+            case Otc::NorthEast: byte = 2; break;
+            case Otc::North:     byte = 3; break;
+            case Otc::NorthWest: byte = 4; break;
+            case Otc::West:      byte = 5; break;
+            case Otc::SouthWest: byte = 6; break;
+            case Otc::South:     byte = 7; break;
+            case Otc::SouthEast: byte = 8; break;
+            default:             byte = 0; break;
+        }
+        msg->addU8(byte);
+    }
+    send(msg);
+}
+
 void ProtocolGame::sendWalkNorth()
 {
     const auto& msg = std::make_shared<OutputMessage>();

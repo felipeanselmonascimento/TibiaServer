@@ -145,6 +145,9 @@ GameNpcWindowRedesign = 133
 GameTaskboard = 134
 GameProficiency = 135
 GameTacticsWithoutFightMode = 136
+-- New Walking (OTCv8 predictive walk): agora é bit C++ real (const.h GameNewWalking=137),
+-- não mais Lua-routed. Ver tools/newwalk/PROTOCOL.md.
+GameNewWalking = 137
 
 -- ===== nomes so do RubinOT: registro Lua (id >= 1000) =====
 
@@ -157,7 +160,7 @@ GameDoubleSoul = 1005
 GameCreatureWalkthrough = 1006
 GameDoubleTradeMoney = 1007
 GameTibia12Protocol = 1008
-GameNewWalking = 1009
+-- GameNewWalking movido para bit C++ real (=137), acima. Ver tools/newwalk/PROTOCOL.md.
 GameSlowerManualWalking = 1010
 GameItemTooltip = 1011
 GameBot = 1012

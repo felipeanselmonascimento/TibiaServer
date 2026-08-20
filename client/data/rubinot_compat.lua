@@ -1484,6 +1484,17 @@ if LocalPlayer then
         end
     end
 
+    -- game_walking (New Walking OTCv8): setWalkProtection/cancelNextWalk são helpers do
+    -- engine deles. Com o New Walking ligado (bit C++ 137) o dash e o smartWalk-protection
+    -- viram bypass -- a fila de prewalk + walkId cuidam da suavidade. Stubs seguros para
+    -- os caminhos de smartWalk/dash do walking.lua não estourarem. Ver tools/newwalk/PROTOCOL.md.
+    if not g_game.setWalkProtection then
+        function g_game.setWalkProtection(_) end
+    end
+    if not g_game.cancelNextWalk then
+        function g_game.cancelNextWalk() end
+    end
+
     -- taxas de exp / skill especial / loot pouch (so exibicao)
     if not LocalPlayer.getBaseExpRate then
         function LocalPlayer:getBaseExpRate()

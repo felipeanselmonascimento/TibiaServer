@@ -72,6 +72,12 @@ namespace Proto
         // all in game opcodes must be greater than 50
         GameServerFirstGameOpcode = 50,
 
+        // New Walking (OTCv8 predictive walk) — reconciliação por walkId.
+        // Servidor -> client. Ver tools/newwalk/PROTOCOL.md.
+        GameServerNewCancelWalk = 69,       // 0x45: cancela o walk e vira p/ a direção dada
+        GameServerPredictiveWalkCancel = 70, // 0x46: tile virou intransitável (pos+dir)
+        GameServerWalkId = 71,              // 0x47: walkId autoritativo do servidor
+
         // otclient ONLY
         GameServerExtendedOpcode = 50,
 
@@ -274,6 +280,10 @@ namespace Proto
 
         // NOTE: add any custom opcodes in this range
         // 51 - 94
+
+        // New Walking (OTCv8 predictive walk) — client -> servidor. 0x45.
+        // Ver tools/newwalk/PROTOCOL.md.
+        ClientNewWalk = 69,
 
         // original tibia ONLY
         ClientTaskBoardAction = 95,

@@ -669,6 +669,9 @@ namespace Otc
         GameTaskboard = 134,
         GameProficiency = 135,
         GameTacticsWithoutFightMode = 136,
+        // New Walking (OTCv8 predictive walk). Id próprio (o do OTCv8 é 90, que no
+        // nosso id-space é GameSequencedPackets — não reusar). Ver tools/newwalk/PROTOCOL.md.
+        GameNewWalking = 137,
         LastGameFeature
     };
 

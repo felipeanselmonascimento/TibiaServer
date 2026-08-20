@@ -144,6 +144,15 @@ void ProtocolGame::parseMessage(const InputMessagePtr& msg)
                 case Proto::GameServerChangeMapAwareRange:
                     parseChangeMapAwareRange(msg);
                     break;
+                case Proto::GameServerNewCancelWalk: // New Walking (OTCv8): 0x45
+                    parseNewCancelWalk(msg);
+                    break;
+                case Proto::GameServerPredictiveWalkCancel: // 0x46
+                    parsePredictiveWalkCancel(msg);
+                    break;
+                case Proto::GameServerWalkId: // 0x47
+                    parseWalkId(msg);
+                    break;
                 case Proto::GameServerAttchedEffect:
                     parseAttachedEffect(msg);
                     break;
@@ -3850,6 +3859,30 @@ void ProtocolGame::parseChangeMapAwareRange(const InputMessagePtr& msg)
                         });
 
     g_lua.callGlobalField("g_game", "onMapChangeAwareRange", xRange, yRange);
+}
+
+// New Walking (OTCv8): 0x45 (in) — o servidor rejeitou o walk predito. Desfaz as
+// previsões e vira o jogador para a direção informada. Ver tools/newwalk/PROTOCOL.md.
+void ProtocolGame::parseNewCancelWalk(const InputMessagePtr& msg)
+{
+    const auto direction = static_cast<Otc::Direction>(msg->getU8());
+    g_game.processNewCancelWalk(direction);
+}
+
+// New Walking (OTCv8): 0x46 (in) — um tile no raio virou intransitável. Marca a matriz
+// preditiva para não reprever ali; se estávamos prevendo esse tile, cancela.
+void ProtocolGame::parsePredictiveWalkCancel(const InputMessagePtr& msg)
+{
+    const Position pos = getPosition(msg);
+    const auto direction = static_cast<Otc::Direction>(msg->getU8());
+    g_game.processPredictiveWalkCancel(pos, direction);
+}
+
+// New Walking (OTCv8): 0x47 (in) — walkId autoritativo do servidor.
+void ProtocolGame::parseWalkId(const InputMessagePtr& msg)
+{
+    const uint32_t serverWalkId = msg->getU32();
+    g_game.processWalkId(serverWalkId);
 }
 
 void ProtocolGame::parseCreaturesMark(const InputMessagePtr& msg)

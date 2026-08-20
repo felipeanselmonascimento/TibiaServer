@@ -301,6 +301,14 @@ controller:registerEvents(g_game, {
 
         if version >= 1525 then
             g_game.enableFeature(GameTacticsWithoutFightMode)
+            -- New Walking (OTCv8 predictive walk): acaba com a engasgada na troca de
+            -- direção. EXIGE o servidor com suporte (Canary com parseNewWalking, 0x45/
+            -- 0x47) -- publish do client e deploy do server no MESMO corte.
+            -- Ver tools/newwalk/PROTOCOL.md.
+            g_game.enableFeature(GameNewWalking)
+            -- permite até ~2 passos preditos na fila (esconde 1 RTT sem a engasgada);
+            -- o canWalk sob New Walking pacota pelo timer da animação, não pela confirmação.
+            g_game.setWalkMaxSteps(2)
         end
         
     end

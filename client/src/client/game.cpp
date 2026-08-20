@@ -680,16 +680,89 @@ void Game::safeLogout()
     m_protocolGame->sendLogout();
 }
 
-bool Game::walk(const Otc::Direction direction)
+bool Game::walk(const Otc::Direction direction, const bool preWalked)
 {
     if (!canPerformGameAction() || direction == Otc::InvalidDirection)
         return false;
 
     g_lua.callGlobalField("g_game", "onWalk", direction);
 
+    if (isNewWalkingEnabled())
+        return newWalk(direction, preWalked);
+
     forceWalk(direction);
 
     return true;
+}
+
+// New Walking (OTCv8): monta o pacote 0x45 preditivo. Ver tools/newwalk/PROTOCOL.md.
+//
+// walking.lua já fez (ou não) o LocalPlayer::preWalk deste passo antes de chamar aqui
+// (preWalked). O pacote leva a posição de ONDE o passo parte -- se este passo foi
+// prevemos agora, é a penúltima entrada da fila de prewalk (ou a posição real, se for
+// a única); se não houve prewalk, é a ponta atual da fila (getPosition).
+bool Game::newWalk(const Otc::Direction direction, const bool preWalked)
+{
+    Position fromPos;
+    uint8_t flags = 0;
+
+    if (preWalked && m_localPlayer->isPreWalking()) {
+        flags |= 0x01; // prewalk manual
+        const auto size = m_localPlayer->m_preWalks.size();
+        fromPos = size >= 2 ? m_localPlayer->m_preWalks[size - 2] : m_localPlayer->getServerPosition();
+    } else {
+        // sem prewalk: parte da ponta prevista atual (ou da posição real)
+        fromPos = m_localPlayer->getPosition();
+    }
+
+    const Position destination = fromPos.translatedToDirection(direction);
+    const int32_t predictionId = m_walkMatrix.get(destination);
+
+    // paridade com forceWalk: reinicia o timer de latência de mapa no 1º passo da fila
+    if (m_mapUpdateTimer.first || m_localPlayer->m_preWalks.size() == 1) {
+        m_mapUpdateTimer.second.restart();
+        m_mapUpdateTimer.first = false;
+    }
+
+    // walkId é uma GERAÇÃO, não um contador por-passo: o client manda sempre a geração
+    // atual; o servidor a incrementa ao rejeitar um walk e devolve via 0x47. Walks em voo
+    // com geração antiga (enviados antes do cancel chegar) são descartados pelo servidor.
+    const std::vector<Otc::Direction> dirs{ direction };
+    m_protocolGame->sendNewWalk(m_walkId, predictionId, fromPos, flags, dirs);
+
+    return true;
+}
+
+// New Walking (OTCv8): 0x47 (in) -- walkId autoritativo do servidor.
+void Game::processWalkId(const uint32_t serverWalkId)
+{
+    // Adota a geração autoritativa do servidor. A partir daqui os walks do client
+    // carregam essa geração; os que ainda estavam em voo com a geração antiga são
+    // rejeitados pelo servidor (playerWalkId < walkId).
+    m_walkId = serverWalkId;
+}
+
+// New Walking (OTCv8): 0x45 (in) -- o servidor rejeitou o walk predito. Desfaz a
+// previsão e vira o jogador para a direção informada.
+void Game::processNewCancelWalk(const Otc::Direction direction)
+{
+    if (!m_localPlayer)
+        return;
+    m_localPlayer->cancelWalk(direction);
+}
+
+// New Walking (OTCv8): 0x46 (in) -- um tile ficou intransitável. Marca a matriz
+// preditiva para não reprever ali.
+void Game::processPredictiveWalkCancel(const Position& pos, const Otc::Direction direction)
+{
+    m_walkMatrix.update(pos);
+
+    if (!m_localPlayer)
+        return;
+
+    // se estávamos prevendo justamente esse tile, cancela a previsão e vira
+    if (m_localPlayer->isPreWalking() && m_localPlayer->getPosition() == pos)
+        m_localPlayer->cancelWalk(direction);
 }
 
 void Game::autoWalk(const std::vector<Otc::Direction>& dirs, const Position& startPos)

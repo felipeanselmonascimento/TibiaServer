@@ -13,6 +13,7 @@
 #include "server/network/protocol/protocol_profile.hpp"
 #include "server/network/protocol/protocol_session_hint.hpp"
 #include "game/movement/position.hpp"
+#include "game/movement/walkmatrix.hpp"
 #include "utils/utils_definitions.hpp"
 #include "creatures/players/stash_definitions.hpp"
 
@@ -156,6 +157,8 @@ private:
 
 	// Parse methods
 	void parseAutoWalk(NetworkMessage &msg);
+	// New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+	void parseNewWalking(NetworkMessage &msg);
 	void parseSetOutfit(NetworkMessage &msg);
 	void parseSay(NetworkMessage &msg);
 	void parseLookAt(NetworkMessage &msg);
@@ -375,6 +378,11 @@ private:
 	void sendOpenPvpSituations(uint8_t openPvpSituations);
 
 	void sendCancelWalk();
+	// New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+	void sendWalkId();
+	void sendNewCancelWalk();
+	void sendPredictiveCancel(const Position &pos, int32_t value);
+	void checkPredictiveWalking(const Position &pos);
 	void sendChangeSpeed(const std::shared_ptr<Creature> &creature, uint16_t speed);
 	void sendCancelTarget();
 	void sendCreatureOutfit(const std::shared_ptr<Creature> &creature, const Outfit_t &outfit);
@@ -635,6 +643,10 @@ private:
 	bool isOTCR = false;
 
 	uint16_t otclientV8 = 0;
+
+	// New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+	uint32_t walkId = 0;
+	WalkMatrix walkMatrix;
 	bool m_isLivestreamBroadcaster = false;
 	bool m_isLivestreamViewer = false;
 	int64_t m_livestreamMessageCooldownTime = 0;

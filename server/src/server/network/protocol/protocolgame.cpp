@@ -1687,6 +1687,9 @@ void ProtocolGame::parsePacketFromDispatcher(NetworkMessage &msg, uint8_t recvby
 		case 0x63:
 			parseClientCheck(msg);
 			break;
+		case 0x45: // New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+			parseNewWalking(msg);
+			break;
 		case 0x64:
 			parseAutoWalk(msg);
 			break;
@@ -2422,6 +2425,50 @@ void ProtocolGame::parseAutoWalk(NetworkMessage &msg) {
 	}
 
 	g_game().playerAutoWalk(player->getID(), path);
+}
+
+// New Walking (OTCv8 predictive walk): pacote 0x45. walkId + posição predita + lista de
+// direções. Ver tools/newwalk/PROTOCOL.md.
+void ProtocolGame::parseNewWalking(NetworkMessage &msg) {
+	const uint32_t playerWalkId = msg.get<uint32_t>();
+	const int32_t predictiveWalkId = static_cast<int32_t>(msg.get<uint32_t>());
+	const Position playerPosition = msg.getPosition(); // posição do jogador antes de mover, já com o prewalk
+	const uint8_t flags = msg.getByte(); // 0x01 = prewalk
+
+	const uint16_t numdirs = msg.get<uint16_t>();
+	if (numdirs == 0 || numdirs > 4096) {
+		return;
+	}
+
+	std::vector<Direction> path;
+	path.reserve(numdirs);
+	for (uint16_t i = 0; i < numdirs; ++i) {
+		const uint8_t rawdir = msg.getByte();
+		if (const auto direction = translateAutoWalkDirection(rawdir)) {
+			path.push_back(*direction);
+		}
+	}
+
+	if (path.empty() || !player) {
+		return;
+	}
+
+	// carimbo preditivo: se o servidor já sabe que o destino ficou intransitável
+	// (walkMatrix mais nova que a do client), o passo é obsoleto -> reconcilia o walkId
+	const bool preWalk = (flags & 0x01) != 0;
+	const Position destination = getNextPosition(path.front(), playerPosition);
+	if (preWalk && predictiveWalkId < walkMatrix.get(destination)) {
+		++walkId;
+		sendWalkId();
+		return;
+	}
+
+	// walk enviado antes do último cancel chegar ao client -> inválido, ignora
+	if (playerWalkId < walkId) {
+		return;
+	}
+
+	g_game().playerNewWalk(player->getID(), playerPosition, flags, path);
 }
 
 void ProtocolGame::parseSetOutfit(NetworkMessage &msg) {
@@ -8091,6 +8138,55 @@ void ProtocolGame::sendCancelWalk() {
 		msg.addByte(0xB5);
 		msg.addByte(player->getDirection());
 		writeToOutputBuffer(msg);
+	}
+}
+
+// New Walking (OTCv8): 0x47 -- walkId autoritativo do servidor. Ver tools/newwalk/PROTOCOL.md.
+void ProtocolGame::sendWalkId() {
+	if (!isOTCR) {
+		return;
+	}
+	NetworkMessage msg;
+	msg.addByte(0x47);
+	msg.add<uint32_t>(walkId);
+	writeToOutputBuffer(msg);
+}
+
+// New Walking (OTCv8): 0x45 (out) -- rejeita o walk predito; o client desfaz a previsão e
+// vira para a direção atual. Sobe o walkId e reenvia para o client reconciliar.
+void ProtocolGame::sendNewCancelWalk() {
+	if (!isOTCR || !player) {
+		return;
+	}
+	NetworkMessage msg;
+	msg.addByte(0x45);
+	msg.addByte(player->getDirection());
+	writeToOutputBuffer(msg);
+	++walkId;
+	sendWalkId();
+}
+
+// New Walking (OTCv8): 0x46 -- avisa o client que um tile ficou intransitável.
+void ProtocolGame::sendPredictiveCancel(const Position &pos, int32_t /*value*/) {
+	if (!isOTCR || !player) {
+		return;
+	}
+	NetworkMessage msg;
+	msg.addByte(0x46);
+	msg.addPosition(pos);
+	msg.addByte(player->getDirection());
+	writeToOutputBuffer(msg);
+}
+
+// New Walking (OTCv8): se um tile no raio do jogador virou intransitável, carimba a matriz
+// e avisa o client (evita reprever o passo). Chamado quando um tile muda perto do jogador.
+void ProtocolGame::checkPredictiveWalking(const Position &pos) {
+	if (!isOTCR || !player) {
+		return;
+	}
+	if (walkMatrix.inRange(pos) && !g_game().map.canWalkTo(player, pos)) {
+		const int32_t newValue = walkMatrix.update(pos);
+		sendPredictiveCancel(pos, newValue);
 	}
 }
 

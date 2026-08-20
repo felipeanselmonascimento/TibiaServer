@@ -25,6 +25,7 @@
 #include "declarations.h"
 #include "protocolgame.h"
 #include "staticdata.h"
+#include "walkmatrix.h"
 
 #include "framework/core/declarations.h"
 
@@ -170,11 +171,27 @@ public:
     void safeLogout();
 
     // walk related
-    bool walk(Otc::Direction direction);
+    // preWalked = walking.lua já chamou LocalPlayer::preWalk para este passo (2º arg do
+    // bind, herdado do RubinOT). Usado pelo New Walking para montar o pacote 0x45.
+    bool walk(Otc::Direction direction, bool preWalked = false);
     void autoWalk(const std::vector<Otc::Direction>& dirs, const Position& startPos);
     void forceWalk(Otc::Direction direction);
+    // New Walking (OTCv8): envia o pacote 0x45 preditivo em vez de 0x65-0x68.
+    bool newWalk(Otc::Direction direction, bool preWalked);
     void turn(Otc::Direction direction);
     void stop();
+
+    // New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+    bool isNewWalkingEnabled() { return getFeature(Otc::GameNewWalking); }
+    WalkMatrix& getWalkMatrix() { return m_walkMatrix; }
+    // walkId = geração de walk (não um contador por-passo). Ver tools/newwalk/PROTOCOL.md.
+    uint32_t getWalkId() { return m_walkId; }
+    // recebe a geração autoritativa do servidor (0x47) e a adota
+    void processWalkId(uint32_t serverWalkId);
+    // 0x45 (in): servidor cancelou o walk predito e mandou virar p/ direction
+    void processNewCancelWalk(Otc::Direction direction);
+    // 0x46 (in): servidor avisa que um tile ficou intransitável
+    void processPredictiveWalkCancel(const Position& pos, Otc::Direction direction);
 
     // item related
     void look(const ThingPtr& thing, bool isBattleList = false);
@@ -546,6 +563,8 @@ private:
     std::pair<uint16_t, Timer> m_mapUpdateTimer = { true, Timer{} };
 
     uint8_t m_walkMaxSteps{ 1 };
+    uint32_t m_walkId{ 0 };  // New Walking: contador de walks enviados
+    WalkMatrix m_walkMatrix; // New Walking: matriz preditiva (espelho do servidor)
     bool m_timerInventory{ true };
     bool m_timerContainer{ true };
     bool m_timerUnused{ true };

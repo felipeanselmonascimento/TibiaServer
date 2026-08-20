@@ -38,6 +38,8 @@ public:
     void sendPing();
     void sendPingBack();
     void sendAutoWalk(const std::vector<Otc::Direction>& path);
+    // New Walking (OTCv8): pacote 0x45 com walkId + posição predita + lista de direções.
+    void sendNewWalk(uint32_t walkId, int32_t predictionId, const Position& pos, uint8_t flags, const std::vector<Otc::Direction>& path);
     void sendWalkNorth();
     void sendWalkEast();
     void sendWalkSouth();
@@ -338,6 +340,11 @@ private:
     void parseModalDialog(const InputMessagePtr& msg);
     void parseExtendedOpcode(const InputMessagePtr& msg);
     void parseChangeMapAwareRange(const InputMessagePtr& msg);
+
+    // New Walking (OTCv8): reconciliação por walkId. Ver tools/newwalk/PROTOCOL.md.
+    void parseNewCancelWalk(const InputMessagePtr& msg);       // 0x45
+    void parsePredictiveWalkCancel(const InputMessagePtr& msg); // 0x46
+    void parseWalkId(const InputMessagePtr& msg);              // 0x47
 
     /**
      * @brief Parses and applies the creature mark (square) received from the server.

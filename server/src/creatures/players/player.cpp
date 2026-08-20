@@ -2088,6 +2088,13 @@ void Player::sendCancelWalk() const {
 	}
 }
 
+// New Walking (OTCv8 predictive walk). Ver tools/newwalk/PROTOCOL.md.
+void Player::sendNewCancelWalk() const {
+	if (client) {
+		client->sendNewCancelWalk();
+	}
+}
+
 void Player::sendChangeSpeed(const std::shared_ptr<Creature> &creature, uint16_t newSpeed) const {
 	if (client) {
 		client->sendChangeSpeed(creature, newSpeed);

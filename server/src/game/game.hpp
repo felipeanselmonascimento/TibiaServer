@@ -379,6 +379,9 @@ public:
 		std::function<void(const std::shared_ptr<Player> &, const Position &, uint8_t)> &&afterPickup
 	);
 	void playerAutoWalk(uint32_t playerId, const std::vector<Direction> &listDir);
+	// New Walking (OTCv8 predictive walk): enfileira passo(s) preditos do client, validando
+	// a posição predita contra a fila atual. Ver tools/newwalk/PROTOCOL.md.
+	void playerNewWalk(uint32_t playerId, Position pos, uint8_t flags, const std::vector<Direction> &listDir);
 	void forcePlayerAutoWalk(uint32_t playerId, const std::vector<Direction> &listDir);
 	void playerStopAutoWalk(uint32_t playerId);
 	void playerUseItemEx(uint32_t playerId, const Position &fromPos, uint8_t fromStackPos, uint16_t fromItemId, const Position &toPos, uint8_t toStackPos, uint16_t toItemId);
