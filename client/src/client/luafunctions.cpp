@@ -489,6 +489,12 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_game", "sendTutorialChangeVocation", &Game::sendTutorialChangeVocation, &g_game);
 
     g_lua.registerSingletonClass("g_gameConfig");
+    // reload = re-executar o init(): o init() do boot roda ANTES do init.lua montar o
+    // boot.epk, então no pacote publicado o /data/setup.otml (que vive DENTRO do epk)
+    // não existe ainda e tudo fica nos defaults — viewport 8x6 contra o aware 22x18
+    // do servidor desalinhava o parse do mapa inteiro. O init.lua chama isto logo
+    // após montar o container.
+    g_lua.bindSingletonFunction("g_gameConfig", "reload", &GameConfig::init, &g_gameConfig);
     g_lua.bindSingletonFunction("g_gameConfig", "loadFonts", &GameConfig::loadFonts, &g_gameConfig);
     g_lua.bindSingletonFunction("g_gameConfig", "getSpriteSize", &GameConfig::getSpriteSize, &g_gameConfig);
     g_lua.bindSingletonFunction("g_gameConfig", "isDrawingInformationByWidget", &GameConfig::isDrawingInformationByWidget, &g_gameConfig);

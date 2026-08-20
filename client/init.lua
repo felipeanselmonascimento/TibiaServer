@@ -200,6 +200,13 @@ if g_resources.fileExists('/boot.epk') then
     if not g_resources.addSearchPath(workDir, true) then
         g_logger.fatal('Unable to add work directory to the search path.')
     end
+    -- O g_gameConfig.init() do C++ rodou ANTES deste mount e não achou o
+    -- /data/setup.otml (ele vive DENTRO do boot.epk) — ficava tudo nos defaults,
+    -- e o viewport 8x6 contra o aware range 22x18 do servidor desalinhava o
+    -- parse do mapa inteiro (Thais "escorrendo" em diagonal no live). Relê agora
+    -- que o container está montado. (guarda: binário antigo sem o bind não pode
+    -- virar fatal do init.lua — sem o reload ele só fica como estava)
+    if g_gameConfig.reload then g_gameConfig.reload() end
 else
     -- add data directory to the search path
     if not g_resources.addSearchPath(workDir .. 'data', true) then
