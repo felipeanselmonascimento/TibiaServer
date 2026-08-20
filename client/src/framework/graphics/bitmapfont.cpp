@@ -409,6 +409,14 @@ void BitmapFont::calculateGlyphsWidthsAutomatically(const ImagePtr& image, const
     }
     const int numHorizontalGlyphs = imageSize.width() / glyphSize.width();
 
+    // Clamp da varredura aos limites REAIS da imagem: fonte cujo PNG tem menos
+    // linhas do que os 256-firstGlyph glyphs pedem (ex.: verdana-8px-rounded com
+    // 192x144 para um grid que vai ate y=167) lia fora do buffer -- crash
+    // intermitente no boot conforme o layout do heap (AV so quando o buffer cai
+    // na beira da pagina). Glyph fora da imagem fica com a largura padrao.
+    const int maxX = imageSize.width() - 1;
+    const int maxY = imageSize.height() - 1;
+
     for (int glyph = m_firstGlyph; glyph < 256; ++glyph) {
         Rect glyphCoords(((glyph - m_firstGlyph) % numHorizontalGlyphs) * glyphSize.width(),
                          ((glyph - m_firstGlyph) / numHorizontalGlyphs) * glyphSize.height(),
@@ -416,10 +424,12 @@ void BitmapFont::calculateGlyphsWidthsAutomatically(const ImagePtr& image, const
                          m_glyphHeight);
 
         int width = glyphSize.width();
-        for (int x = glyphCoords.left(); x <= glyphCoords.right(); ++x) {
+        const int right = std::min<int>(glyphCoords.right(), maxX);
+        const int bottom = std::min<int>(glyphCoords.bottom(), maxY);
+        for (int x = glyphCoords.left(); x <= right; ++x) {
             bool anyFilled = false;
             const int base = x * 4;
-            for (int y = glyphCoords.top(); y <= glyphCoords.bottom(); ++y) {
+            for (int y = glyphCoords.top(); y <= bottom; ++y) {
                 if (texturePixels[(y * imageSize.width() * 4) + base + 3] != 0) {
                     anyFilled = true;
                     break;
