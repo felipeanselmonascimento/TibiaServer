@@ -42,7 +42,10 @@ loginProtocolPort = ${CANARY_LOGIN_PORT}
 gameProtocolPort = ${CANARY_GAME_PORT}
 statusProtocolPort = ${CANARY_STATUS_PORT}
 statusTimeout = ${CANARY_STATUS_TIMEOUT}
-worldType = "pvp"
+-- Igual ao jogo de verdade: o config-overrides.lua do game server poe
+-- worldType = "no-pvp" (Optional PVP) por cima do default — o site tem
+-- que mostrar o mesmo.
+worldType = "no-pvp"
 dataPackDirectory = "$(escape_lua "$CANARY_DATA_PACK")"
 mysqlHost = "$(escape_lua "$CANARY_DB_HOST")"
 mysqlPort = ${CANARY_DB_PORT}

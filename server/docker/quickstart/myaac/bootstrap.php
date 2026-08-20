@@ -398,6 +398,11 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		// porta que nao fala o protocolo de status, e mostra "OFFLINE" com o
 		// servidor no ar. Fixar aqui deixa as duas pontas concordando.
 		['core', 'status_port', env_value('CANARY_STATUS_PORT', '7173')],
+		// Pagina "quem esta online": datacenter real (default do MyAAC era
+		// Poland - Warsaw) e sem a legenda de skulls/frags (mundo Optional
+		// PVP nao tem frag count na pratica).
+		['core', 'online_datacenter', 'Brasil - São Paulo'],
+		['core', 'online_skulls', 'false'],
 		// Visitante nao pode trocar o template via URL (?template=...). Ja
 		// estava assim em producao (setado no admin panel); fixado pra paridade.
 		['core', 'template_allow_change', 'false'],
