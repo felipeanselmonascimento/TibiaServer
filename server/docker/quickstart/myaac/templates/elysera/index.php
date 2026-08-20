@@ -76,6 +76,8 @@ function ely_box_head($title) {
 	<meta name="viewport" content="width=1280">
 	<title><?php echo isset($title) ? escapeHtml($title) . ' - ' : ''; ?>Elysera</title>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&display=swap">
+	<link rel="shortcut icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon">
+	<link rel="icon" href="<?php echo $template_path; ?>/images/favicon-32.png" type="image/png" sizes="32x32">
 	<link href="<?php echo $template_path; ?>/elysera.css" rel="stylesheet" type="text/css">
 	<?php echo template_place_holder('head_end'); ?>
 </head>
@@ -101,10 +103,10 @@ function ely_box_head($title) {
 
 <div class="ely-page">
 
-	<!-- logo central -->
+	<!-- logo central: o brasao oficial (tools/branding/elysera_crest.png) ja
+	     traz o nome — dispensa o texto ELYSERA que existia aqui -->
 	<div class="ely-logo" onclick="window.location='<?php echo getLink('news'); ?>'">
-		<svg width="86" height="94" viewBox="0 0 40 44"><path d="M20 2 L37 9 V24 C37 33 29 40 20 43 C11 40 3 33 3 24 V9 Z" fill="#1d3f6b" stroke="#0d1f35" stroke-width="1.6"/><path d="M20 3.5 L35.5 10 V24 C35.5 32 28.5 38.6 20 41.4 C11.5 38.6 4.5 32 4.5 24 V10 Z" fill="none" stroke="#ffb72d" stroke-width="1.6"/><circle cx="20" cy="20" r="6" fill="#ffb72d"/><path d="M20 12 V28 M14 20 H26" stroke="#1d3f6b" stroke-width="2.4"/></svg>
-		<div class="ely-logo-text">ELYSERA</div>
+		<img src="<?php echo $template_path; ?>/images/logo.png" alt="Elysera" style="width: 196px; height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));">
 	</div>
 
 	<div class="ely-cols">
