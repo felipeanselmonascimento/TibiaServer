@@ -33,8 +33,11 @@ SoundFilePtr SoundFile::loadSoundFile(const std::string& filename)
     if (!file)
         throw Exception("unable to open {}", filename);
 
-    // cache file buffer to avoid lags from hard drive
-    file->cache();
+    // cache file buffer to avoid lags from hard drive. cache(true): os .ogg
+    // agora sao cifrados no publish (camada 1c) — sem o decrypt aqui o parser
+    // le bytes cifrados e cai em "unknown sound file format". Arquivo em texto
+    // (dev) nao tem o header e passa intacto.
+    file->cache(true);
 
     char magic[4]{ 0 };
     file->read(magic, 4);

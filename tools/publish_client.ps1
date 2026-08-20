@@ -34,10 +34,14 @@ foreach ($d in "data", "modules", "mods") {
 # nunca publicar logs/simbolos que vierem junto
 Get-ChildItem $staging -Recurse -Include *.log, *.pdb | Remove-Item -Force
 
-# Os assets do jogo (data/things, data/sounds) NAO podem ser cifrados: eles sao
-# lidos por caminhos de streaming que nao passam pelo decrypt, e o client acusa
-# "Assets for client 15.25 are not installed". O que interessa proteger e o
-# codigo (Lua/OTUI) e a UI — esses sim vao cifrados.
+# CAMADA 1c (2026-08-20): things/sounds TAMBEM sao cifrados. things (sprites .lzma,
+# appearances/staticdata .dat) ja saiam cifrados porque sao restaurados ao staging
+# ANTES do --encrypt (abaixo); os sons (.ogg) passaram a ser cifrados ao tirar .ogg
+# da exclusao do runEncryption + soundfile.cpp lendo com cache(true). O detector de
+# "assets instalados" (client_assets.lua) e por EXISTENCIA, entao o tamanho maior do
+# arquivo cifrado nao quebra a deteccao; a leitura decifra via readFileContents/cache.
+# O $hold abaixo so tira things/sounds pra fora durante o PACK dos .epk (eles nao vao
+# nos containers); voltam ao staging antes do --encrypt e sao cifrados soltos.
 Write-Host "== Cifrando (otclient --encrypt) =="
 $hold = Join-Path $env:TEMP "elysera-assets-hold"
 if (Test-Path $hold) { Remove-Item -Recurse -Force $hold }

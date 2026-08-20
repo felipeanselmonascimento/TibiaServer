@@ -1059,7 +1059,9 @@ void ResourceManager::runEncryption(const std::string& password)
 {
     static const std::vector<std::string> excludedExtensions =
         // .epk = containers ja auto-cifrados (camada 1b/3); nao re-cifrar por cima.
-        { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb",".epk" };
+        // .ogg SAIU da lista (camada 1c): os sons agora sao cifrados como o resto
+        // dos assets — o soundfile.cpp le com cache(true) pra decifrar.
+        { ".rar",".xml",".dll",".exe", ".log",".otb",".epk" };
     const std::string encHeader(ENCRYPTION_HEADER);
 
     // FASE 1: coletar TODOS os caminhos antes de escrever qualquer coisa.
