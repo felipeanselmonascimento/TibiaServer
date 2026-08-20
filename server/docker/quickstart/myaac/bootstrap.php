@@ -401,6 +401,14 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		// Visitante nao pode trocar o template via URL (?template=...). Ja
 		// estava assim em producao (setado no admin panel); fixado pra paridade.
 		['core', 'template_allow_change', 'false'],
+		// Create Account estilo RubinOT (2026-08-20): a conta E' o e-mail
+		// (o game login ja autentica por e-mail; o client tambem), sem campo
+		// de pais e sem criar personagem no cadastro — o personagem nasce
+		// depois, no gerenciamento da conta (as settings de town/vocation
+		// abaixo continuam valendo la).
+		['core', 'account_login_by_email', 'true'],
+		['core', 'account_create_character_create', 'false'],
+		['core', 'account_country', 'false'],
 		// Personagem novo nasce no templo de Thais (town 8), nao em Dawnport.
 		// O MyAAC sobrescreve o town_id do sample com essa setting na criacao.
 		['core', 'character_towns', '8'],

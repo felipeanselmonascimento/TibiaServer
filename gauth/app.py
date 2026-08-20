@@ -291,6 +291,23 @@ def issue_recover_token(cur, account_id, email):
     return token
 
 
+def start_signup(cur, email):
+    """Pos-Google do "Criar com Google" do site: acha OU cria a conta do
+    e-mail provado e rende o mesmo formulario de definir senha. Para e-mail
+    que ja tem conta o fluxo degrada para o reset — inofensivo, o dono provou
+    a posse do e-mail no Google do mesmo jeito."""
+    account_id, created = find_or_create_account(cur, email)
+    if account_id is None:
+        return html_response(page(
+            "Cadastro indisponivel",
+            "A criacao de contas via Google esta desligada neste servidor.",
+            "Crie a conta pelo formulario do site.",
+        ), 503)
+    token = issue_recover_token(cur, account_id, email)
+    log.info("signup: account_id=%s (%s) criada_agora=%s", account_id, email, created)
+    return render_recover_form(email, token)
+
+
 def start_recovery(cur, email):
     """Pos-Google do reset: acha a conta (NUNCA cria) e rende o formulario."""
     account_id = find_account(cur, email)
@@ -385,12 +402,16 @@ def gauth_recover():
     client). O state e' gerado AQUI — nao se aceita state de fora, entao nao
     existe fixacao: ninguem consegue registrar um pedido de reset pendente com
     um valor que ja conheca."""
-    state = "recover_" + secrets.token_hex(16)
+    # ?mode=signup = "Criar com Google" do site: mesmo consent, mas o pos-Google
+    # cria a conta se o e-mail ainda nao tem uma (find_or_create, igual ao login
+    # do client). O modo viaja no PREFIXO do state — que continua gerado aqui.
+    signup = request.args.get("mode", "") == "signup"
+    state = ("signup_" if signup else "recover_") + secrets.token_hex(16)
     with db() as conn, conn.cursor() as cur:
         cleanup(cur)
         if DEV_FAKE_EMAIL:
-            log.warning("MODO DEV: reset de senha de %s sem Google", DEV_FAKE_EMAIL)
-            return start_recovery(cur, DEV_FAKE_EMAIL)
+            log.warning("MODO DEV: %s de %s sem Google", "signup" if signup else "reset de senha", DEV_FAKE_EMAIL)
+            return start_signup(cur, DEV_FAKE_EMAIL) if signup else start_recovery(cur, DEV_FAKE_EMAIL)
         if not GOOGLE_CLIENT_ID:
             return html_response(page(
                 "Recuperacao indisponivel",
@@ -468,11 +489,11 @@ def gauth_callback():
             log.error("callback state=%s: %s", state, exc)
             fail_session(cur, state, "Google authentication failed.")
             return page("Algo deu errado", "Nao foi possivel completar o login com Google.", "Tente de novo pelo client."), 502
-        if state.startswith("recover_"):
-            # reset de senha: ninguem polla este state — a sessao ja cumpriu
-            # o papel (amarrar o consent ao pedido) e morre aqui
+        if state.startswith(("recover_", "signup_")):
+            # reset de senha / signup do site: ninguem polla estes states — a
+            # sessao ja cumpriu o papel (amarrar o consent ao pedido) e morre aqui
             cur.execute("DELETE FROM gauth_sessions WHERE state = %s", (state,))
-            return start_recovery(cur, email)
+            return start_signup(cur, email) if state.startswith("signup_") else start_recovery(cur, email)
         if complete_session(cur, state, email):
             return page("Tudo certo!", f"Autenticado como {html.escape(email)}.", "Volte ao jogo — o login continua sozinho.")
         return page("Conta nao encontrada", f"Nenhuma conta usa o e-mail {html.escape(email)}.", "Crie uma conta no site primeiro."), 404

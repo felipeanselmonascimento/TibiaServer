@@ -142,6 +142,13 @@ if (setting('core.mail_enabled')) {
 EOF
 sed -i "s|__GAUTH_RECOVER_URL__|${GAUTH_RECOVER_URL}|" /var/www/html/system/pages/account/lost.php
 
+# "Criar com Google" do Create Account (template elysera): mesmo endpoint do
+# recover com ?mode=signup — o gauth cria a conta se o e-mail nao tiver uma.
+ELY_CREATE_TWIG=/var/www/html/templates/elysera/account.create.html.twig
+if [ -f "$ELY_CREATE_TWIG" ]; then
+	sed -i "s|__GAUTH_SIGNUP_URL__|${GAUTH_RECOVER_URL}?mode=signup|" "$ELY_CREATE_TWIG"
+fi
+
 php /usr/local/bin/myaac-bootstrap.php
 chown -R www-data:www-data /var/www/html/config.local.php /var/www/html/system/cache /var/www/html/system/logs /var/www/html/system/php_sessions
 
