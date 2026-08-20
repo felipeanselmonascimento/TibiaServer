@@ -381,8 +381,11 @@ function apply_tibiaserver_settings(PDO $pdo): void
 	$overrides = [
 		// Layout do site. Producao ja rodava no tibiacom (trocado a mao no admin
 		// panel) enquanto o local ficava no kathrine, o default do MyAAC — dava
-		// pra mexer no site local sem ver o que o jogador ve. Fixado aqui.
-		['core', 'template', 'tibiacom'],
+		// pra mexer no site local sem ver o que o jogador ve. Env-driven desde
+		// 2026-08-20: o template novo "elysera" entra primeiro no local
+		// (MYAAC_TEMPLATE=elysera no .env local); o VPS segue no tibiacom ate
+		// o corte do redesign.
+		['core', 'template', env_value('MYAAC_TEMPLATE', 'tibiacom')],
 		// Onde o site bate pra ler o status do servidor. Sem isso ele cai no
 		// `ip` do config.lua, que e o IP *publico* (CANARY_SERVER_IP) — e no
 		// local isso e 127.0.0.1, ou seja o proprio container do MyAAC: status

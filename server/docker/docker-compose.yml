@@ -146,6 +146,10 @@ services:
       MYAAC_ADMIN_PLAYER: "${MYAAC_ADMIN_PLAYER:-ADM1}"
       MYAAC_CLIENT_VERSION: "${MYAAC_CLIENT_VERSION:-1513}"
       MYAAC_TIMEZONE: "${MYAAC_TIMEZONE:-America/Fortaleza}"
+      # Layout do site: "elysera" (redesign 2026-08-20) ou "tibiacom" (antigo).
+      # Default tibiacom de proposito: o VPS so troca quando o redesign for
+      # aprovado la; o local ativa com MYAAC_TEMPLATE=elysera no .env.
+      MYAAC_TEMPLATE: "${MYAAC_TEMPLATE:-tibiacom}"
       # "Account Lost" do site oferece o reset de senha via Google (gauth)...
       # Producao (no .env do VPS):
       # https://login.elysera.online/webservices/gauth/recover

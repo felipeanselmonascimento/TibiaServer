@@ -65,6 +65,8 @@ COPY --from=npmdeps --chown=www-data:www-data /src/tools/ext /var/www/html/tools
 # (as paginas guardadas no banco, como downloads, tambem linkam ele).
 COPY --chown=www-data:www-data quickstart/myaac/pages/ots-info.php /var/www/html/system/pages/ots-info.php
 COPY --chown=www-data:www-data quickstart/myaac/pages/elysera-ui.css /var/www/html/elysera-ui.css
+# Template proprio (redesign 2026-08-20); ativado por MYAAC_TEMPLATE=elysera
+COPY --chown=www-data:www-data quickstart/myaac/templates/elysera /var/www/html/templates/elysera
 
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php

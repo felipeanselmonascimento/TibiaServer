@@ -1,0 +1,164 @@
+/*
+ * Template Elysera — skin aprovada em 2026-08-20 (canvas "Site Elysera").
+ * Esqueleto de portal OT (3 colunas, caixas pergaminho com cabecalho azul/ouro
+ * ornamentado, fundo ilustrado) com a marca Elysera. Paleta:
+ *   pergaminho #f0e6d2 / #e9dcc0 / #e6d8b8   ouro #c4a24d / #a89358 / #6b4d10
+ *   navy #2a5a8f -> #1e3a5f -> #152a45        tinta #3d2f18 / #2f2308 / #8b7355
+ */
+
+body {
+	margin: 0;
+	font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
+	font-size: 13px;
+	color: #3d2f18;
+	background: linear-gradient(180deg, #8fc0e8 0%, #b8d9f0 30%, #cfe6f4 55%, #a8c8a0 78%, #7ba86e 100%);
+	background-attachment: fixed;
+	min-height: 100vh;
+}
+a { color: #1e5799; text-decoration: none; }
+a:hover { color: #2a6db5; }
+
+/* ===== moldura geral ===== */
+.ely-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.ely-page { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+.ely-logo { margin: 26px 0 18px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.ely-logo-text {
+	font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 44px; letter-spacing: 8px;
+	color: #ffb72d; -webkit-text-stroke: 1.5px #4a2f06;
+	text-shadow: 0 2px 0 #7a4a08, 0 4px 10px rgba(0,0,0,.55), 0 0 26px rgba(255,183,45,.5);
+}
+.ely-cols { display: flex; gap: 22px; align-items: flex-start; padding: 0 30px 40px 30px; max-width: 1560px; box-sizing: border-box; }
+.ely-left  { flex: 0 0 250px; display: flex; flex-direction: column; gap: 18px; }
+.ely-center{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.ely-right { flex: 0 0 280px; display: flex; flex-direction: column; gap: 18px; }
+
+/* ===== caixa pergaminho com cabecalho ornamentado ===== */
+.ely-box {
+	border: 2px solid #c4a24d; border-radius: 7px; background: #f0e6d2;
+	box-shadow: 0 6px 18px rgba(0,0,0,.4), inset 0 0 0 2px #e6d6b4;
+}
+.ely-box-head {
+	position: relative; margin: -2px -2px 0 -2px;
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #152a45 100%);
+	border: 2px solid #c4a24d; border-radius: 7px 7px 0 0; padding: 8px 12px;
+	text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.ely-box-head span.t {
+	font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: 3px;
+	color: #f0e6d2; text-shadow: 0 1px 2px rgba(0,0,0,.7); text-transform: uppercase;
+}
+.ely-box-head i.d, .ely-box-head i.e {
+	position: absolute; top: 50%; margin-top: -5px; width: 10px; height: 10px;
+	background: #c4a24d; border: 1px solid #6b4d10; transform: rotate(45deg);
+}
+.ely-box-head i.d { left: -5px; } .ely-box-head i.e { right: -5px; }
+
+/* ===== menu lateral ===== */
+.ely-menu { padding: 6px 0; }
+.ely-menu a { display: block; padding: 9px 14px; color: #3d2f18; }
+.ely-menu a:hover { background: #e9dcc0; color: #2f2308; }
+.ely-menu a.on { background: #e6d8b8; border-left: 3px solid #8fae5a; font-weight: bold; color: #2f2308; }
+
+/* ===== botoes ===== */
+.ely-btn-blue {
+	display: block; text-align: center;
+	background: linear-gradient(180deg, #3a7dc5 0%, #1e5799 100%);
+	border: 1px solid #0d2f54; border-radius: 5px; padding: 10px 16px;
+	color: #fff !important; font-weight: bold; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+	cursor: pointer;
+}
+.ely-btn-tan {
+	display: block; text-align: center;
+	background: linear-gradient(180deg, #cbb98a 0%, #a89358 100%);
+	border: 1px solid #6b5a2e; border-radius: 5px; padding: 10px 16px;
+	color: #2f2308 !important; font-weight: bold; font-size: 13px; cursor: pointer;
+}
+.ely-btn-blue:hover, .ely-btn-tan:hover, .ely-download:hover { filter: brightness(1.12); }
+.ely-download {
+	display: flex; align-items: center; justify-content: center; gap: 8px;
+	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
+	border: 2px solid #c4a24d; border-radius: 7px; padding: 12px; text-align: center;
+	box-shadow: 0 6px 18px rgba(0,0,0,.4);
+	color: #fff !important; font-weight: bold; font-size: 14px; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+
+/* ===== barra do topo da coluna central ===== */
+.ely-topbar {
+	border: 2px solid #c4a24d; border-radius: 7px;
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #152a45 100%);
+	box-shadow: 0 6px 18px rgba(0,0,0,.4); padding: 10px 20px;
+	display: flex; align-items: center; gap: 26px;
+	color: #dce8f5; font-weight: bold; font-size: 13px;
+}
+.ely-topbar a { color: #dce8f5; display: inline-flex; align-items: center; gap: 8px; }
+.ely-topbar a:hover { color: #ffb72d; }
+.ely-topbar .num { color: #7ec46a; }
+
+/* ===== conteudo ===== */
+.ely-content-body { padding: 16px 20px; line-height: 1.6; overflow-x: auto; }
+.ely-content-body h1:first-child, .ely-content-body h2:first-child { margin-top: 0; }
+
+/* ===== rail direito ===== */
+.ely-kv { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; font-size: 12px; }
+.ely-kv .row { display: flex; justify-content: space-between; }
+.ely-kv .k { color: #8b7355; }
+.ely-kv .on { color: #2a6f3a; font-weight: bold; }
+.ely-top5 { padding: 6px 0; font-size: 12px; }
+.ely-top5 .row { display: flex; justify-content: space-between; padding: 8px 14px; }
+.ely-top5 .row:nth-child(odd) { background: #ece1c8; }
+.ely-top5 .row:first-child { background: #e9dcc0; }
+.ely-top5 .n1 { color: #b8860b; font-weight: bold; }
+.ely-top5 .lvl { color: #8b7355; }
+.ely-boost { padding: 14px; display: flex; gap: 12px; justify-content: center; }
+.ely-boost .slot { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; }
+.ely-boost .frame { width: 72px; height: 72px; border: 2px solid #a89358; border-radius: 6px; background: #e9dcc0; display: flex; align-items: center; justify-content: center; }
+.ely-boost b { font-size: 11px; color: #2f2308; }
+.ely-boost .nm { font-size: 10px; color: #8b7355; text-align: center; line-height: 1.35; word-break: break-word; }
+
+/* ===== rodape ===== */
+.ely-footer {
+	width: 100%; background: linear-gradient(180deg, #2c4c78 0%, #23406a 100%);
+	border-top: 2px solid #c4a24d; box-sizing: border-box;
+	padding: 34px 60px 0 60px; color: #b9cbe4; font-size: 13px; margin-top: auto;
+}
+.ely-footer-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; max-width: 1480px; margin: 0 auto; }
+.ely-footer-grid .col { display: flex; flex-direction: column; gap: 11px; }
+.ely-footer-grid .h { color: #fff; font-weight: bold; font-size: 12px; letter-spacing: 1.5px; }
+.ely-footer-grid a { color: #b9cbe4; }
+.ely-footer-grid a:hover { color: #ffb72d; }
+.ely-footer-strip {
+	max-width: 1480px; margin: 30px auto 0 auto; border-top: 1px solid rgba(255,255,255,.16);
+	padding: 16px 0; display: flex; align-items: center; justify-content: space-between;
+	font-size: 12px; color: #8fa6c8;
+}
+.ely-footer-strip a { color: #b9cbe4; }
+.ely-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 7px; vertical-align: baseline; }
+
+/* ===== re-estilo das tabelas/forms stock do MyAAC ===== */
+.ely-content-body .myaac-table { border-collapse: collapse !important; border-spacing: 0 !important; background: #ece1c8; width: 100%; }
+.ely-content-body .myaac-table > thead > tr > th,
+.ely-content-body .myaac-table > thead > tr > td {
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 100%) !important;
+	color: #f0e6d2 !important; border: 1px solid #152a45; text-align: left; padding: 7px 10px !important;
+}
+.ely-content-body .myaac-table td { border: 1px solid #cbb98a; padding: 7px 10px !important; }
+.ely-content-body .myaac-table > tbody > tr:nth-child(even) { background: #e9dcc0 !important; }
+.ely-content-body .myaac-table > tbody > tr:nth-child(odd) { background: #f0e6d2 !important; }
+.ely-content-body input[type="text"], .ely-content-body input[type="password"],
+.ely-content-body input[type="email"], .ely-content-body select, .ely-content-body textarea {
+	padding: 7px 10px; border: 1px solid #a89358; border-radius: 4px;
+	background: #fffdf5; color: #3d2f18; font: inherit;
+}
+.ely-content-body input[type="text"]:focus { outline: 2px solid rgba(196,162,77,.45); }
+.ely-content-body input[type="submit"], .ely-content-body button[type="submit"], .ely-content-body .BigButtonText {
+	position: static !important; width: auto !important; height: auto !important;
+	display: inline-block; padding: 10px 24px; border-radius: 5px;
+	background: linear-gradient(180deg, #3a7dc5 0%, #1e5799 100%);
+	border: 1px solid #0d2f54; color: #fff !important; font-weight: bold; font-size: 13px;
+	font-family: inherit; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.ely-content-body .BigButton { background-image: none !important; width: auto !important; height: auto !important; text-align: center; }
+.ely-content-body .BigButtonOver { display: none !important; }
+.ely-content-body input[type="submit"]:hover, .ely-content-body .BigButtonText:hover { filter: brightness(1.12); }
+/* caixa de noticia do MyAAC */
+.ely-content-body .news-headline, .ely-content-body .NewsHeadline { background: #e6d8b8; border: 1px solid #cbb98a; border-radius: 5px; padding: 8px 12px; }

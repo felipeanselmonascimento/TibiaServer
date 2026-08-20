@@ -1,0 +1,216 @@
+<?php
+/**
+ * Template Elysera — layout aprovado no canvas "Site Elysera" (2026-08-20).
+ * Esqueleto de portal OT: fundo ilustrado, logo central, 3 colunas
+ * (menu pergaminho / conteudo / boosted+status+top5) e rodape mapa do site.
+ * So paginas que EXISTEM no nosso MyAAC entram no menu.
+ */
+defined('MYAAC') or die('Direct access not allowed!');
+
+global $db;
+
+// ===== menu (estatico de proposito: e a lista do que temos) =====
+$elyMenus = [
+	'News' => [
+		['Últimas notícias', 'news'],
+	],
+	'Conta' => [
+		['Gerenciar conta', 'account/manage'],
+		['Criar conta', 'account/create'],
+		['Recuperar conta', 'account/lost'],
+	],
+	'Biblioteca' => [
+		['Server Info', 'ots-info'],
+		['Downloads', 'downloads'],
+		['Regras', 'rules'],
+	],
+	'Comunidade' => [
+		['Personagens', 'characters'],
+		['Quem está online', 'online'],
+		['Highscores', 'highscores'],
+		['Últimas mortes', 'last-kills'],
+		['Guilds', 'guilds'],
+		['Casas', 'houses'],
+	],
+	'Suporte' => [
+		['Equipe', 'team'],
+	],
+];
+
+$elyActive = defined('PAGE') ? PAGE : '';
+
+// ===== dados do rail (todas guardadas: sem banco, o layout sobrevive) =====
+$elyOnline = null; $elyTop5 = []; $elyBoostCreature = null; $elyBoostBoss = null; $elyRecord = null;
+try { $elyOnline = (int)$db->query('SELECT COUNT(*) FROM `players_online`')->fetchColumn(); } catch (Throwable $e) {}
+try {
+	$elyTop5 = $db->query('SELECT `name`, `level` FROM `players` WHERE `deletion` = 0 AND `group_id` < 2 ORDER BY `level` DESC, `experience` DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {}
+try { $elyBoostCreature = $db->query('SELECT `boostname` FROM `boosted_creature` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}
+try { $elyBoostBoss = $db->query('SELECT `boostname` FROM `boosted_boss` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}
+try { $elyRecord = $db->query("SELECT `value` FROM `server_config` WHERE `config` = 'players_record'")->fetchColumn(); } catch (Throwable $e) {}
+
+function ely_box_head($title) {
+	echo '<div class="ely-box-head"><span class="t">' . $title . '</span><i class="d"></i><i class="e"></i></div>';
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<?php echo template_place_holder('head_start'); ?>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=1280">
+	<title><?php echo isset($title) ? escapeHtml($title) . ' - ' : ''; ?>Elysera</title>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&display=swap">
+	<link href="<?php echo $template_path; ?>/elysera.css" rel="stylesheet" type="text/css">
+	<?php echo template_place_holder('head_end'); ?>
+</head>
+<body>
+<?php echo template_place_holder('body_start'); ?>
+
+<!-- fundo ilustrado (rascunho vetorial; a arte final entra aqui) -->
+<svg class="ely-scene" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+	<ellipse cx="240" cy="120" rx="150" ry="38" fill="#ffffff" opacity=".55"/>
+	<ellipse cx="360" cy="150" rx="110" ry="30" fill="#ffffff" opacity=".45"/>
+	<ellipse cx="1320" cy="90" rx="170" ry="40" fill="#ffffff" opacity=".5"/>
+	<ellipse cx="1180" cy="130" rx="110" ry="28" fill="#ffffff" opacity=".4"/>
+	<path d="M0 560 L180 380 L320 520 L470 340 L640 560 L800 420 L980 570 L1160 360 L1330 540 L1480 400 L1600 540 L1600 700 L0 700 Z" fill="#6f8fae" opacity=".5"/>
+	<path d="M0 640 L220 480 L400 620 L610 460 L820 650 L1040 500 L1260 640 L1440 520 L1600 630 L1600 780 L0 780 Z" fill="#5a7a96" opacity=".55"/>
+	<path d="M0 760 C 300 700 500 740 800 760 C 1100 780 1350 720 1600 760 L1600 900 L0 900 Z" fill="#5f8a52" opacity=".6"/>
+	<path d="M120 760 L200 620 L280 760 Z" fill="#2e4f8a" opacity=".75"/>
+	<rect x="196" y="600" width="8" height="60" fill="#5a4326" opacity=".8"/>
+	<path d="M204 604 L258 616 L204 630 Z" fill="#b33a2e" opacity=".9"/>
+	<path d="M1330 760 L1410 620 L1490 760 Z" fill="#2e4f8a" opacity=".75"/>
+	<rect x="1406" y="600" width="8" height="60" fill="#5a4326" opacity=".8"/>
+	<path d="M1414 604 L1468 616 L1414 630 Z" fill="#b33a2e" opacity=".9"/>
+</svg>
+
+<div class="ely-page">
+
+	<!-- logo central -->
+	<div class="ely-logo" onclick="window.location='<?php echo getLink('news'); ?>'">
+		<svg width="86" height="94" viewBox="0 0 40 44"><path d="M20 2 L37 9 V24 C37 33 29 40 20 43 C11 40 3 33 3 24 V9 Z" fill="#1d3f6b" stroke="#0d1f35" stroke-width="1.6"/><path d="M20 3.5 L35.5 10 V24 C35.5 32 28.5 38.6 20 41.4 C11.5 38.6 4.5 32 4.5 24 V10 Z" fill="none" stroke="#ffb72d" stroke-width="1.6"/><circle cx="20" cy="20" r="6" fill="#ffb72d"/><path d="M20 12 V28 M14 20 H26" stroke="#1d3f6b" stroke-width="2.4"/></svg>
+		<div class="ely-logo-text">ELYSERA</div>
+	</div>
+
+	<div class="ely-cols">
+
+		<!-- ==== coluna esquerda ==== -->
+		<div class="ely-left">
+
+			<div class="ely-box">
+				<?php ely_box_head($logged ? 'Minha conta' : 'Login'); ?>
+				<div style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+					<?php if ($logged): ?>
+						<a class="ely-btn-blue" href="<?php echo getLink('account/manage'); ?>">Gerenciar conta</a>
+						<a class="ely-btn-tan" href="<?php echo getLink('account/logout'); ?>">Sair</a>
+					<?php else: ?>
+						<a class="ely-btn-blue" href="<?php echo getLink('account/manage'); ?>">Entrar</a>
+						<a class="ely-btn-tan" href="<?php echo getLink('account/create'); ?>">Criar conta</a>
+					<?php endif; ?>
+				</div>
+			</div>
+
+			<a class="ely-download" href="<?php echo getLink('downloads'); ?>">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 3v12M6 11l6 5 6-5"/><path d="M4 20h16"/></svg>
+				Baixar o launcher
+			</a>
+
+			<?php foreach ($elyMenus as $catName => $items): ?>
+			<div class="ely-box">
+				<?php ely_box_head($catName); ?>
+				<div class="ely-menu">
+					<?php foreach ($items as $it):
+						$on = ($elyActive === $it[1]) || ($it[1] === 'news' && $elyActive === 'news')
+							|| ($it[1] !== 'news' && strpos($it[1], '/') === false && strpos($elyActive, $it[1] . '/') === 0)
+							|| ($it[1] === 'account/manage' && strpos($elyActive, 'account/') === 0 && !in_array($elyActive, ['account/create', 'account/lost']));
+					?>
+					<a href="<?php echo getLink($it[1]); ?>"<?php echo $on ? ' class="on"' : ''; ?>>&#8250; &nbsp;<?php echo $it[0]; ?></a>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<?php endforeach; ?>
+		</div>
+
+		<!-- ==== coluna central ==== -->
+		<div class="ely-center">
+
+			<div class="ely-topbar">
+				<a href="<?php echo getLink('downloads'); ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffb72d" stroke-width="2.2"><path d="M12 3v12M6 11l6 5 6-5"/><path d="M4 20h16"/></svg> Download</a>
+				<a href="<?php echo getLink('online'); ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7ec46a" stroke-width="2.2"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.4c2.3.2 4 1.7 4.5 4.1"/></svg>
+					<?php if ($elyOnline !== null): ?><span class="num"><?php echo $elyOnline; ?></span>&nbsp;Online<?php else: ?>Quem está online<?php endif; ?></a>
+				<span style="margin-left: auto; display: inline-flex; align-items: center;">
+					<span style="width: 26px; height: 17px; border-radius: 2px; overflow: hidden; display: inline-block; border: 1px solid rgba(255,255,255,.35);"><svg width="26" height="17" viewBox="0 0 26 17"><rect width="26" height="17" fill="#009c3b"/><path d="M13 2 L24 8.5 L13 15 L2 8.5 Z" fill="#ffdf00"/><circle cx="13" cy="8.5" r="3.4" fill="#002776"/></svg></span>
+				</span>
+			</div>
+
+			<div class="ely-box">
+				<?php ely_box_head(isset($title) && $title !== '' ? escapeHtml($title) : 'Notícias'); ?>
+				<div class="ely-content-body">
+					<?php echo template_place_holder('center_top') . $content; ?>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==== coluna direita ==== -->
+		<div class="ely-right">
+
+			<div class="ely-box">
+				<?php ely_box_head('Boosted'); ?>
+				<div class="ely-boost">
+					<div class="slot">
+						<div class="frame"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="16" r="9" fill="#5a4326"/><path d="M11 15 L6 8 M29 15 L34 8" stroke="#5a4326" stroke-width="3" stroke-linecap="round"/><circle cx="16.5" cy="15" r="2" fill="#ffb72d"/><circle cx="23.5" cy="15" r="2" fill="#ffb72d"/><path d="M12 28 C14 24 26 24 28 28 L27 34 H13 Z" fill="#5a4326"/></svg></div>
+						<b>BOSS</b>
+						<span class="nm"><?php echo $elyBoostBoss ? escapeHtml($elyBoostBoss) : 'do dia'; ?></span>
+					</div>
+					<div class="slot">
+						<div class="frame"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 6 C28 6 32 14 30 22 C29 28 25 33 20 34 C15 33 11 28 10 22 C8 14 12 6 20 6 Z" fill="#4a6a3a"/><circle cx="16" cy="17" r="2" fill="#ffb72d"/><circle cx="24" cy="17" r="2" fill="#ffb72d"/><path d="M15 25 C17 27 23 27 25 25" stroke="#2c3f22" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+						<b>CRIATURA</b>
+						<span class="nm"><?php echo $elyBoostCreature ? escapeHtml($elyBoostCreature) : 'do dia'; ?></span>
+					</div>
+				</div>
+			</div>
+
+			<div class="ely-box">
+				<?php ely_box_head('Status'); ?>
+				<div class="ely-kv">
+					<div class="row"><span class="k">Servidor</span><?php if (isset($status['online']) && $status['online']): ?><span class="on">&#9679; Online</span><?php elseif (isset($status['online'])): ?><span style="color: #a33; font-weight: bold;">&#9679; Offline</span><?php else: ?><span class="on">&#9679; Online</span><?php endif; ?></div>
+					<div class="row"><span class="k">Mundo</span><b>Elysera &middot; Optional PVP</b></div>
+					<?php if ($elyOnline !== null): ?><div class="row"><span class="k">Jogadores</span><b><?php echo $elyOnline; ?></b></div><?php endif; ?>
+					<?php if ($elyRecord): ?><div class="row"><span class="k">Recorde</span><b><?php echo (int)$elyRecord; ?></b></div><?php endif; ?>
+					<div class="row"><span class="k">Server save</span><b>10h00</b></div>
+				</div>
+			</div>
+
+			<?php if (!empty($elyTop5)): ?>
+			<div class="ely-box">
+				<?php ely_box_head('Top 5'); ?>
+				<div class="ely-top5">
+					<?php $i = 0; foreach ($elyTop5 as $p): $i++; ?>
+					<div class="row"><span><b class="<?php echo $i === 1 ? 'n1' : ''; ?>" style="<?php echo $i > 1 ? 'color:#8b7355;' : ''; ?>"><?php echo $i; ?>.</b> <a href="<?php echo getLink('characters'); ?>/<?php echo urlencode($p['name']); ?>"><?php echo escapeHtml($p['name']); ?></a></span><span class="lvl"><?php echo (int)$p['level']; ?></span></div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<?php endif; ?>
+		</div>
+	</div>
+
+	<!-- ==== rodape ==== -->
+	<div class="ely-footer">
+		<div class="ely-footer-grid">
+			<?php foreach ($elyMenus as $catName => $items): ?>
+			<div class="col">
+				<div class="h"><?php echo mb_strtoupper($catName); ?></div>
+				<?php foreach ($items as $it): ?><a href="<?php echo getLink($it[1]); ?>"><?php echo $it[0]; ?></a><?php endforeach; ?>
+			</div>
+			<?php endforeach; ?>
+		</div>
+		<div class="ely-footer-strip">
+			<span>Elysera <?php echo date('Y'); ?> &copy;</span>
+			<span><span class="ely-dot"></span><?php echo template_footer(); ?></span>
+		</div>
+	</div>
+</div>
+
+<?php echo template_place_holder('body_end'); ?>
+</body>
+</html>
