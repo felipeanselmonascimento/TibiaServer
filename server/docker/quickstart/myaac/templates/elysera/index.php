@@ -131,6 +131,7 @@ function ely_box_head($title) {
 			</a>
 
 			<?php foreach ($elyMenus as $catName => $items): ?>
+			<?php if ($catName === 'Conta') continue; // a caixa de LOGIN acima ja cobre (Entrar/Gerenciar + Criar conta); a categoria segue no rodape ?>
 			<div class="ely-box">
 				<?php ely_box_head($catName); ?>
 				<div class="ely-menu">
