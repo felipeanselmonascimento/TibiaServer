@@ -27,7 +27,9 @@ a:hover { color: #2a6db5; }
 	color: #ffb72d; -webkit-text-stroke: 1.5px #4a2f06;
 	text-shadow: 0 2px 0 #7a4a08, 0 4px 10px rgba(0,0,0,.55), 0 0 26px rgba(255,183,45,.5);
 }
-.ely-cols { display: flex; gap: 22px; align-items: flex-start; padding: 0 30px 40px 30px; max-width: 1560px; box-sizing: border-box; }
+/* width: 100% e' o que trava a largura do layout: sem isso o flex encolhe pro
+ * conteudo da pagina e o site "respira" (aumenta/diminui) a cada aba. */
+.ely-cols { display: flex; gap: 22px; align-items: flex-start; padding: 0 30px 40px 30px; width: 100%; max-width: 1560px; box-sizing: border-box; }
 .ely-left  { flex: 0 0 250px; display: flex; flex-direction: column; gap: 18px; }
 .ely-center{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .ely-right { flex: 0 0 280px; display: flex; flex-direction: column; gap: 18px; }
@@ -160,5 +162,9 @@ a:hover { color: #2a6db5; }
 .ely-content-body .BigButton { background-image: none !important; width: auto !important; height: auto !important; text-align: center; }
 .ely-content-body .BigButtonOver { display: none !important; }
 .ely-content-body input[type="submit"]:hover, .ely-content-body .BigButtonText:hover { filter: brightness(1.12); }
+/* classes utilitarias que as paginas stock herdam do basic.css do tibiacom */
+.ely-content-body .white, .ely-content-body .white a { color: #f0e6d2 !important; }
+.ely-content-body .red { color: #b3372a; }
+.ely-content-body .green { color: #1e7a2e; }
 /* caixa de noticia do MyAAC */
 .ely-content-body .news-headline, .ely-content-body .NewsHeadline { background: #e6d8b8; border: 1px solid #cbb98a; border-radius: 5px; padding: 8px 12px; }
