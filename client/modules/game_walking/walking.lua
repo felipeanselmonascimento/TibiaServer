@@ -24,6 +24,7 @@ serverWalkAnimLock = 0
 holdStart = 0
 holdContinueEvent = nil
 activeWalkDir = nil
+nextWalkDirTap = false
 walkTeleportDelay = 100
 walkStairsDelay = 50
 walkFirstStepDelay = 50
@@ -483,6 +484,7 @@ end
 function onCancelWalk(arg_30_0)
 	pendingServerWalk = 0
 	serverWalkAnimLock = 0
+	nextWalkDirTap = false
 
 	arg_30_0:lockWalk(50)
 end
@@ -628,24 +630,30 @@ function walk(arg_33_0, arg_33_1)
 	local var_33_1 = g_game.getLocalPlayer()
 
 	if arg_33_0 == lastWalkDir and not isWalkKeyPressed() then
-		if var_33_1 then
-			var_33_1:stopAutoWalk()
+		-- excecao: um TAP enfileirado durante passo server-paced (Q,Q) chega aqui
+		-- com a tecla ja solta -- consome a marca e deixa o passo sair
+		if nextWalkDirTap and nextWalkDir == arg_33_0 then
+			nextWalkDirTap = false
+		else
+			if var_33_1 then
+				var_33_1:stopAutoWalk()
+			end
+
+			-- New Walking (OTCv8): soltar a tecla NAO manda stop (0x69) com passo predito em
+			-- voo -- o servidor cancelaria o passo (rubber-band) e o cancelWalk trava o walk
+			-- por 250ms, comendo os taps seguintes (o "engasga mudando de direcao rapido").
+			-- O passo ja enviado termina sozinho no servidor; stop so quando ha autowalk ou
+			-- server walk de verdade a parar. Ver tools/newwalk/PROTOCOL.md.
+			if not g_game.getFeature(GameNewWalking) or var_33_1 and (var_33_1:isAutoWalking() or var_33_1:isServerWalking()) then
+				g_game.stop()
+			end
+
+			nextWalkDir = nil
+
+			wdbg("ret:key-released-stop")
+
+			return
 		end
-
-		-- New Walking (OTCv8): soltar a tecla NAO manda stop (0x69) com passo predito em
-		-- voo -- o servidor cancelaria o passo (rubber-band) e o cancelWalk trava o walk
-		-- por 250ms, comendo os taps seguintes (o "engasga mudando de direcao rapido").
-		-- O passo ja enviado termina sozinho no servidor; stop so quando ha autowalk ou
-		-- server walk de verdade a parar. Ver tools/newwalk/PROTOCOL.md.
-		if not g_game.getFeature(GameNewWalking) or var_33_1 and (var_33_1:isAutoWalking() or var_33_1:isServerWalking()) then
-			g_game.stop()
-		end
-
-		nextWalkDir = nil
-
-		wdbg("ret:key-released-stop")
-
-		return
 	end
 
 	if not var_33_1 or g_game.isDead() or var_33_1:isDead() then
@@ -703,6 +711,13 @@ function walk(arg_33_0, arg_33_1)
 		-- era o cancel + nome piscando ao segurar D+E juntos)
 		if pendingServerWalk > 0 or serverWalkAnimLock > g_clock.millis() then
 			nextWalkDir = arg_33_0
+
+			-- keyDOWN fisico enfileirado aqui e' um TAP: tem que virar passo mesmo
+			-- que a tecla ja tenha soltado quando o servidor liberar (Q,Q dava 1
+			-- passo so -- o 2o morria no descarte de "mesma direcao sem tecla")
+			if arg_33_1 == nil then
+				nextWalkDirTap = true
+			end
 
 			wdbg("ret:pending-server-walk")
 
@@ -817,6 +832,7 @@ function walk(arg_33_0, arg_33_1)
 	end
 
 	nextWalkDir = nil
+	nextWalkDirTap = false
 
 	removeEvent(autoWalkEvent)
 
@@ -901,7 +917,7 @@ function walk(arg_33_0, arg_33_1)
 		return
 	end
 
-	wdbg("go")
+	wdbg(var_33_7 and "go:pre" or "go:srv")
 	g_game.walk(arg_33_0, var_33_7)
 
 	-- sem prewalk = passo server-paced: marca o voo para nao re-enviar (ver acima)

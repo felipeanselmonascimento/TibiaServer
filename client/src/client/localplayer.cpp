@@ -116,11 +116,17 @@ void LocalPlayer::onWalking() {
 
 void LocalPlayer::registerAdjustInvalidPosEvent() {
     cancelAdjustInvalidPosEvent();
+    // 3x: o servidor cobra o custo do passo ANTERIOR antes de confirmar o proximo --
+    // depois de uma diagonal (custo 3x) o confirm legitimamente demora ~3 passos.
+    // Com o timeout curto (1x+100) o failsafe limpava a previsao no meio, o
+    // walking re-enviava o mesmo passo e o servidor respondia com cancel (o
+    // solavanco do "Q,Q + hold D"). O cancel do servidor continua sendo a
+    // correcao primaria de desync real; isto e' so o failsafe de previsao orfa.
     m_adjustInvalidPosEvent = g_dispatcher.scheduleEvent([this, self = asLocalPlayer()] {
         m_preWalks.clear();
         g_game.resetMapUpdatedAt();
         m_adjustInvalidPosEvent = nullptr;
-    }, std::min<int>(std::max<int>(getStepDuration(), g_game.getPing()) + 100, 1000));
+    }, std::min<int>(std::max<int>(getStepDuration() * 3, g_game.getPing()) + 150, 1500));
 }
 
 void LocalPlayer::cancelAdjustInvalidPosEvent() {
