@@ -83,7 +83,9 @@ if ($p.ExitCode -ne 0 -or -not (Test-Path $bootEpk)) { Write-Error "pack boot fa
 Write-Host "== Empacotando assets.epk (camada 3, chave remota) =="
 $assetEpk = Join-Path $staging "assets.epk"
 $env:TIBIASERVER_ASSET_KEY = $assetKey
-$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList @("--pack", $staging, $assetEpk, "asset", $assetMods) -WorkingDirectory $staging -Wait -PassThru -Environment @{ TIBIASERVER_ASSET_KEY = $assetKey }
+# (sem -Environment: e' PowerShell 7.3+; o 5.1 nao tem. O $env: acima ja e'
+# herdado pelo filho — e o Remove-Item abaixo limpa depois do pack.)
+$p = Start-Process (Join-Path $staging "otclient.exe") -ArgumentList @("--pack", $staging, $assetEpk, "asset", $assetMods) -WorkingDirectory $staging -Wait -PassThru
 Remove-Item Env:\TIBIASERVER_ASSET_KEY -ErrorAction SilentlyContinue
 if ($p.ExitCode -ne 0 -or -not (Test-Path $assetEpk)) { Write-Error "pack asset falhou"; exit 1 }
 
@@ -171,7 +173,15 @@ if ($SkipKeyRotate) {
               "printf 'TIBIASERVER_ASSET_KEY=%s\n' '$assetKey' >> '$envPath'; " +
               "docker compose up -d --no-deps login-server; " +
               "echo ASSET_KEY_ROTATED_OK"
-    $out = ssh $vps $remote
+    # 2>&1 + EAP Continue: o docker compose escreve progresso no STDERR e o
+    # PowerShell 5.1 com ErrorActionPreference=Stop transforma a 1a linha de
+    # stderr de comando nativo em excecao — matou a rotacao no meio em
+    # 2026-08-20 (container removido e nao recriado). O veredito e' pelo
+    # $LASTEXITCODE + marcador, nao pelo stderr.
+    $eapBackup = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $out = ssh $vps $remote 2>&1 | ForEach-Object { "$_" }
+    $ErrorActionPreference = $eapBackup
     if ($LASTEXITCODE -ne 0 -or ($out -notcontains "ASSET_KEY_ROTATED_OK")) {
         Write-Error ("rotacao da chave do asset-tier FALHOU. O login-server ainda entrega a " +
                      "chave ANTIGA e o client novo nao decifra o asset-tier. Injete a mao:`n" +

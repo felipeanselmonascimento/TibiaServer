@@ -34,7 +34,15 @@ def main() -> int:
                 os.remove(path)
                 removed.append(os.path.relpath(path, root))
 
-    print(f"removidos {len(removed)} arquivo(s) fora do manifest")
+    # diretórios que ficaram vazios também saem (bottom-up): sem isso a árvore
+    # de modules/mods sobrevive como esqueleto e vaza a estrutura do client
+    pruned_dirs = 0
+    for dirpath, dirnames, names in os.walk(root, topdown=False):
+        if dirpath != root and not os.listdir(dirpath):
+            os.rmdir(dirpath)
+            pruned_dirs += 1
+
+    print(f"removidos {len(removed)} arquivo(s) fora do manifest, {pruned_dirs} dir(s) vazio(s)")
     for r in removed[:10]:
         print(f"  {r}")
     return 0
