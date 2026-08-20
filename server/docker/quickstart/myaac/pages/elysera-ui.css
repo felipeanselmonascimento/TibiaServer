@@ -57,3 +57,35 @@
 	text-shadow: 0 1px 2px rgba(0,0,0,.6); box-shadow: 0 2px 5px rgba(60,40,10,.35);
 }
 .si-btn:hover { filter: brightness(1.18); }
+
+/*
+ * .si-classic — re-estiliza formularios stock do MyAAC (tabela .myaac-table,
+ * botao BigButton do tibiacom) quando embrulhados num painel nosso. Usado no
+ * Lost Account (form do twig account/lost/form.html.twig sob o painel).
+ */
+.si-classic .myaac-table { border-collapse: collapse !important; border-spacing: 0 !important; background: #f3e9cf; }
+.si-classic .myaac-table > thead > tr > th,
+.si-classic .myaac-table > thead > tr > td {
+	background: #d9cbaa !important; color: #33291a !important;
+	border: 1px solid #c9ba93; text-align: left; padding: 6px 10px !important;
+}
+.si-classic .myaac-table td { border: 1px solid #c9ba93; padding: 8px 10px !important; background: #f1e5c9 !important; }
+.si-classic .myaac-table tr { background: transparent !important; }
+.si-classic input[type="text"], .si-classic input[type="password"], .si-classic input[type="email"] {
+	padding: 6px 9px; border: 1px solid #b8963f; border-radius: 4px;
+	background: #fffdf5; color: #3b2f1d; font: inherit; min-width: 240px;
+}
+.si-classic input[type="text"]:focus { outline: 2px solid rgba(184,150,63,.45); }
+.si-classic td label { line-height: 2; }
+/* BigButton do tibiacom (imagem) vira o botao padrao .si-btn */
+.si-classic .BigButton { background-image: none !important; width: auto !important; height: auto !important; text-align: center; }
+.si-classic .BigButtonOver { display: none !important; }
+.si-classic .BigButtonText {
+	position: static !important; width: auto !important; height: auto !important;
+	display: inline-block; padding: 11px 28px; border-radius: 6px;
+	background: linear-gradient(180deg, #2e5f96 0%, #1d3f6b 55%, #16304f 100%);
+	border: 2px solid #b8963f; color: #fff !important; font-weight: bold;
+	font-size: 14px; font-family: inherit; cursor: pointer;
+	text-shadow: 0 1px 2px rgba(0,0,0,.6); box-shadow: 0 2px 5px rgba(60,40,10,.35);
+}
+.si-classic .BigButtonText:hover { filter: brightness(1.18); }

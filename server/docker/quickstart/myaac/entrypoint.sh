@@ -125,10 +125,14 @@ echo '<link rel="stylesheet" href="/elysera-ui.css">
   </div>
 </div>';
 if (setting('core.mail_enabled')) {
-	echo '<p class="si-sub" style="margin: 0 0 8px 2px;">Ou use o m&eacute;todo cl&aacute;ssico
-	<span style="font-weight: normal;">(c&oacute;digo enviado ao seu e-mail, ou recovery key):</span></p>
-</div>';
+	echo '<div class="si-panel">
+  <div class="si-head">Ou use o m&eacute;todo cl&aacute;ssico</div>
+  <div class="si-body si-classic">
+    <p style="margin: 0 0 10px 0;">C&oacute;digo enviado ao e-mail da conta, ou recovery key:</p>';
 	$twig->display('account/lost/form.html.twig');
+	echo '</div>
+</div>
+</div>';
 } else {
 	echo '<p class="si-muted">Se o e-mail da sua conta
 	n&atilde;o for uma conta Google, fale com o suporte.</p>
