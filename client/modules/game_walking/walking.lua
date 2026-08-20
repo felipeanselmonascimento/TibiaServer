@@ -20,6 +20,10 @@ autoWalkAttempts = 0
 nextAutoWalkAttempt = 0
 previousStoppedAutoWalkPos = nil
 pendingServerWalk = 0
+serverWalkAnimLock = 0
+holdStart = 0
+holdContinueEvent = nil
+activeWalkDir = nil
 walkTeleportDelay = 100
 walkStairsDelay = 50
 walkFirstStepDelay = 50
@@ -307,6 +311,11 @@ function stopSmartWalk()
 end
 
 function changeWalkDir(arg_20_0, arg_20_1)
+	-- keyUp da tecla ativa: libera para outra tecla ainda segurada assumir
+	if arg_20_1 and arg_20_0 == activeWalkDir then
+		activeWalkDir = nil
+	end
+
 	while table.removevalue(smartWalkDirs, arg_20_0) do
 		-- block empty
 	end
@@ -384,7 +393,25 @@ function canChangeFloorUp(arg_25_0)
 end
 
 function onWalk(arg_26_0, arg_26_1, arg_26_2)
-	pendingServerWalk = 0
+	-- so o move do PROPRIO passo server-paced libera o pending (isServerWalking):
+	-- um confirm atrasado de prewalk anterior chegando no meio liberava o proximo
+	-- prewalk cedo demais e o servidor cancelava (ainda dava cancel no D+E)
+	if arg_26_0:isServerWalking() then
+		pendingServerWalk = 0
+
+		-- e trava walk manual ate o fim da animacao do server walk
+		if g_game.getFeature(GameNewWalking) then
+			local var_26_0 = 0
+
+			pcall(function()
+				var_26_0 = arg_26_0:getStepTicksLeft()
+			end)
+
+			if var_26_0 and var_26_0 > 0 then
+				serverWalkAnimLock = g_clock.millis() + math.min(var_26_0, 1000)
+			end
+		end
+	end
 
 	if autoFinishNextServerWalk + 200 > g_clock.millis() then
 		arg_26_0:finishServerWalking()
@@ -414,6 +441,31 @@ end
 function onWalkFinish(arg_28_0)
 	lastFinishedStep = g_clock.millis()
 
+	-- New Walking: continuacao de HOLD sem depender do auto-repeat do teclado
+	-- (o gate de 250ms do gameRootPanel engolia os repeats no comeco do hold).
+	-- Tecla ainda pressionada no fim do passo: se o apertar ja dura >=150ms e'
+	-- hold de verdade -> encadeia ja; senao re-checa quando amadurecer -- um TAP
+	-- (solta antes disso) fica em exatamente 1 sqm mesmo em char rapido.
+	if nextWalkDir == nil and g_game.getFeature(GameNewWalking) and lastWalkDir ~= nil and isWalkKeyPressed() then
+		local var_28_0 = g_clock.millis() - holdStart
+
+		if var_28_0 >= 150 then
+			nextWalkDir = lastWalkDir
+		else
+			removeEvent(holdContinueEvent)
+
+			holdContinueEvent = scheduleEvent(function()
+				holdContinueEvent = nil
+
+				local var_28_1 = g_game.getLocalPlayer()
+
+				if isWalkKeyPressed() and var_28_1 and not var_28_1:isWalking() then
+					walk(lastWalkDir, 0)
+				end
+			end, 155 - var_28_0)
+		end
+	end
+
 	if nextWalkDir ~= nil then
 		removeEvent(autoWalkEvent)
 		g_game.setWalkProtection(true)
@@ -430,6 +482,7 @@ end
 
 function onCancelWalk(arg_30_0)
 	pendingServerWalk = 0
+	serverWalkAnimLock = 0
 
 	arg_30_0:lockWalk(50)
 end
@@ -539,6 +592,25 @@ function walk(arg_33_0, arg_33_1)
 		return
 	end
 
+	-- ticks nil = keyDOWN fisico: marca o inicio deste apertar (tap vs hold) e a
+	-- tecla ATIVA. Com duas teclas de walk seguradas (ex.: D+E), o engine do RubinOT
+	-- solta a anterior via g_window.releaseKey -- que aqui e' stub: sem este gate as
+	-- duas alternavam (East/NE misturando prewalk e server walk = nome piscando).
+	-- Regra: a ultima pressionada vence; repeats (ticks>0) de outra tecla sao
+	-- ignorados ate a ativa soltar (keyUp limpa em changeWalkDir).
+	if arg_33_1 == nil then
+		holdStart = g_clock.millis()
+		activeWalkDir = arg_33_0
+	elseif arg_33_1 > 0 then
+		if activeWalkDir == nil then
+			activeWalkDir = arg_33_0
+		elseif arg_33_0 ~= activeWalkDir then
+			wdbg("ret:not-active-key")
+
+			return
+		end
+	end
+
 	local var_33_0 = {
 		KeyboardCtrlModifier,
 		KeyboardAltModifier,
@@ -621,23 +693,32 @@ function walk(arg_33_0, arg_33_1)
 	-- vira cancel + lockWalk(250ms) a cada passo (anda-trava-anda na diagonal, boneco
 	-- virando de lado, "pulo" de 2 sqm). Segura os repeats ate o servidor mover ou
 	-- cancelar (limpo nos handlers onWalk/onCancelWalk) e so enfileira a direcao.
-	if g_game.getFeature(GameNewWalking) and pendingServerWalk > 0 then
-		if g_clock.millis() - pendingServerWalk < 1000 then
+	if g_game.getFeature(GameNewWalking) then
+		if pendingServerWalk > 0 and g_clock.millis() - pendingServerWalk >= 1000 then
+			pendingServerWalk = 0
+		end
+
+		-- alem do 0x45 em voo, segura tambem DURANTE a animacao do server walk
+		-- (senao um prewalk de outra tecla sai de posicao que o servidor rejeita --
+		-- era o cancel + nome piscando ao segurar D+E juntos)
+		if pendingServerWalk > 0 or serverWalkAnimLock > g_clock.millis() then
 			nextWalkDir = arg_33_0
 
 			wdbg("ret:pending-server-walk")
 
 			return
 		end
-
-		pendingServerWalk = 0
 	end
 
 	if var_33_1 and not var_33_1:canWalk(arg_33_0) then
 		if var_33_2 then
 			var_33_3 = true
 		else
-			if var_33_4 < 500 and (lastWalkDir ~= arg_33_0 or arg_33_1 == 0) then
+			-- New Walking: o keyPress sintetico (ticks==0) que vem COLADO no keyDown que
+			-- acabou de iniciar o passo e' o MESMO apertar -- enfileirar aqui fazia um
+			-- tap render 2 sqm em char rapido (o 2o passo saia da fila no onWalkFinish).
+			-- A guarda de 50ms preserva o double-tap real (2o keyDown durante o passo).
+			if var_33_4 < 500 and (lastWalkDir ~= arg_33_0 or arg_33_1 == 0 and (not g_game.getFeature(GameNewWalking) or g_clock.millis() - lastWalk > 50)) then
 				nextWalkDir = arg_33_0
 			end
 
