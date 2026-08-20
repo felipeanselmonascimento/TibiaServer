@@ -82,7 +82,8 @@ function ely_box_head($title) {
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&display=swap">
 	<link rel="shortcut icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon">
 	<link rel="icon" href="<?php echo $template_path; ?>/images/favicon-32.png" type="image/png" sizes="32x32">
-	<link href="<?php echo $template_path; ?>/elysera.css" rel="stylesheet" type="text/css">
+	<?php // ?v=filemtime: Cloudflare cacheia .css por horas (mesma armadilha do elysera-ui.css) ?>
+	<link href="<?php echo $template_path; ?>/elysera.css?v=<?php echo @filemtime(__DIR__ . '/elysera.css'); ?>" rel="stylesheet" type="text/css">
 	<?php echo template_place_holder('head_end'); ?>
 </head>
 <body>
