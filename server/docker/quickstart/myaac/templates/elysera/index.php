@@ -59,7 +59,11 @@ function ely_monster_gif($name) {
 	if (!$name) return null;
 	$file = preg_replace('/[^a-z]/', '', strtolower($name)) . '.gif';
 	$root = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '/var/www/html', '/');
-	return is_file($root . '/images/monsters/' . $file) ? 'images/monsters/' . $file : null;
+	$path = $root . '/images/monsters/' . $file;
+	if (!is_file($path)) return null;
+	// ?v=filemtime: o Cloudflare cacheia imagem por horas — sem isso a troca
+	// de um gif (ex.: os animados de 2026-08-20) fica presa no edge
+	return 'images/monsters/' . $file . '?v=' . @filemtime($path);
 }
 $elyBoostBossGif = ely_monster_gif($elyBoostBoss);
 $elyBoostCreatureGif = ely_monster_gif($elyBoostCreature);
