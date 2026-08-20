@@ -25,9 +25,11 @@ from pathlib import Path
 INCLUDE = ["otclient.exe", "Elysera.bin", "init.lua", "otclientrc.lua",
            "boot.epk", "assets.epk", "data", "modules", "mods"]
 
-# Nunca distribuir: logs, simbolos de debug e o proprio manifest.
+# Nunca distribuir: logs, simbolos de debug, o proprio manifest e os arquivos
+# de repo que documentam pastas de assets nao-versionadas (data/things e
+# data/sounds tem .gitignore/README.md que pegavam carona no pacote).
 EXCLUDE_SUFFIXES = {".log", ".pdb"}
-EXCLUDE_NAMES = {"manifest.json"}
+EXCLUDE_NAMES = {"manifest.json", ".gitignore", "README.md"}
 
 # Pastas que existem so para ferramenta local. `things/rme` e uma junction para
 # things/1525 (o editor de mapas le os assets por ela) — sem esta excecao o rglob

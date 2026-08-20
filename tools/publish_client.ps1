@@ -31,8 +31,9 @@ Copy-Item (Join-Path $client "otclientrc.lua") $staging
 foreach ($d in "data", "modules", "mods") {
     Copy-Item -Recurse (Join-Path $client $d) (Join-Path $staging $d)
 }
-# nunca publicar logs/simbolos que vierem junto
-Get-ChildItem $staging -Recurse -Include *.log, *.pdb | Remove-Item -Force
+# nunca publicar logs/simbolos nem os arquivos de repo (.gitignore/README.md
+# de data/things e data/sounds) que vierem junto
+Get-ChildItem $staging -Recurse -Force -Include *.log, *.pdb, .gitignore, README.md | Remove-Item -Force
 
 # CAMADA 1c (2026-08-20): things/sounds TAMBEM sao cifrados. things (sprites .lzma,
 # appearances/staticdata .dat) ja saiam cifrados porque sao restaurados ao staging
