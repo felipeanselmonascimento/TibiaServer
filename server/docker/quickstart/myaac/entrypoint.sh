@@ -92,6 +92,31 @@ TIBIACOM=/var/www/html/templates/tibiacom
 sed -i '/id="LogoLink"/ s/ onClick="[^"]*"//' "${TIBIACOM}/index.php"
 sed -i '/#LeftArtwork #LogoLink {/,/}/{/cursor: pointer;/d}' "${TIBIACOM}/basic.css"
 
+# "Account Lost" sem SMTP: a pagina stock exige core.mail_enabled e sem isso
+# so mostra "Contact with admin". A recuperacao do Elysera prova a posse do
+# e-mail no proprio Google (gauth /recover), entao a pagina vira um
+# encaminhamento — reescrita a cada boot, igual aos ajustes acima.
+: "${GAUTH_RECOVER_URL:=http://127.0.0.1:8093/webservices/gauth/recover}"
+cat > /var/www/html/system/pages/account/lost.php <<'EOF'
+<?php
+/**
+ * Lost account — Elysera: recuperacao de senha via Google (gauth).
+ * Substituida pelo entrypoint do container; a original exigia SMTP.
+ */
+defined('MYAAC') or die('Direct access not allowed!');
+$title = 'Lost Account';
+$url = htmlspecialchars('__GAUTH_RECOVER_URL__', ENT_QUOTES);
+echo '<div class="TableContainer" style="padding: 10px 15px;">
+<p>A recupera&ccedil;&atilde;o de conta do Elysera &eacute; feita pela sua conta
+<b>Google</b>: voc&ecirc; entra com o e-mail da conta do jogo e define uma senha
+nova na hora &mdash; sem e-mail de confirma&ccedil;&atilde;o.</p>
+<p style="margin-top: 10px;"><a href="' . $url . '"><b>&raquo; Recuperar minha senha</b></a></p>
+<p style="margin-top: 10px; font-size: 9pt; color: #777;">Se o e-mail da sua conta
+n&atilde;o for uma conta Google, fale com o suporte.</p>
+</div>';
+EOF
+sed -i "s|__GAUTH_RECOVER_URL__|${GAUTH_RECOVER_URL}|" /var/www/html/system/pages/account/lost.php
+
 php /usr/local/bin/myaac-bootstrap.php
 chown -R www-data:www-data /var/www/html/config.local.php /var/www/html/system/cache /var/www/html/system/logs /var/www/html/system/php_sessions
 

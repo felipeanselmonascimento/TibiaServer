@@ -16,6 +16,20 @@ client/modules/client_login/entergame.lua):
      login-server/) valida o token na account_gtokens quando o sha1 da senha
      nao casa.
 
+Recuperacao de senha (o "Account Lost" do site aponta para ca — sem SMTP):
+
+  GET  /webservices/gauth/recover      -> state gerado AQUI (nao vem de fora),
+                                          redirect para o consent do Google
+  GET  /webservices/gauth/callback     -> state "recover_*": acha a conta do
+                                          e-mail verificado (NUNCA cria), emite
+                                          um token de reset de uso unico (so o
+                                          sha256 vai pro banco, TTL 10 min) e
+                                          rende o formulario de senha nova
+  POST /webservices/gauth/recover/set  -> valida token+senha, grava sha1 na
+                                          accounts e DERRUBA account_sessions e
+                                          account_gtokens da conta (sessoes e
+                                          tokens antigos morrem na hora)
+
 As tabelas sao criadas aqui mesmo no boot (CREATE TABLE IF NOT EXISTS) para
 nao mexer na numeracao de migrations do Canary — funciona igual no VPS.
 
@@ -25,6 +39,7 @@ e autentica esse e-mail direto — e' o que o teste E2E local usa.
 
 import base64
 import hashlib
+import html
 import json
 import logging
 import os
@@ -61,6 +76,12 @@ DEV_FAKE_EMAIL = os.environ.get("GAUTH_DEV_FAKE_EMAIL", "")
 SESSION_TTL_SECONDS = 900  # state pendente vale 15 min
 STATE_RE = re.compile(r"^[A-Za-z]+_[0-9a-fA-F]{16,64}$")
 
+# Reset de senha: token de uso unico, vida curta de proposito (o jogador acabou
+# de sair do consent do Google — 10 min e' folga de sobra).
+RECOVER_TTL_SECONDS = 600
+RECOVER_TOKEN_RE = re.compile(r"^[0-9a-f]{64}$")
+PASSWORD_MIN, PASSWORD_MAX = 8, 64
+
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 
@@ -79,6 +100,44 @@ RESULT_PAGE = """<!doctype html>
 </style></head><body><div class="card">
 <h1>{title}</h1><p>{message}</p>
 <p class="muted">{hint}</p>
+</div></body></html>"""
+
+# Formulario de senha nova. O token de reset vai so no campo hidden (nunca em
+# URL — nao vaza por Referer nem historico) e tambem faz o papel do CSRF: e'
+# imprevisivel, de uso unico e amarrado a UMA conta.
+RECOVER_FORM_PAGE = """<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Elysera — nova senha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {{ background: #12100d; color: #e8dcc0; font-family: Georgia, serif;
+         display: flex; align-items: center; justify-content: center;
+         min-height: 100vh; margin: 0; text-align: center; }}
+  .card {{ background: #1d1a14; border: 1px solid #3a3225; border-radius: 8px;
+           padding: 40px 48px; max-width: 420px; }}
+  h1 {{ color: #d4af37; font-size: 1.5em; margin: 0 0 12px; }}
+  p {{ margin: 6px 0; line-height: 1.5; }}
+  .muted {{ color: #8d8064; font-size: 0.9em; }}
+  .error {{ color: #d9534f; margin: 10px 0; }}
+  input[type=password] {{ display: block; width: 100%; box-sizing: border-box;
+    margin: 8px 0; padding: 10px; background: #12100d; color: #e8dcc0;
+    border: 1px solid #3a3225; border-radius: 4px; font-size: 1em; }}
+  button {{ margin-top: 12px; padding: 10px 28px; background: #d4af37;
+    color: #12100d; border: 0; border-radius: 4px; font-size: 1em;
+    font-family: inherit; cursor: pointer; }}
+</style></head><body><div class="card">
+<h1>Definir nova senha</h1>
+<p>Conta de <b>{email}</b></p>
+{error}
+<form method="post" action="/webservices/gauth/recover/set" autocomplete="off">
+  <input type="hidden" name="token" value="{token}">
+  <input type="password" name="password" placeholder="Nova senha"
+         minlength="{pw_min}" maxlength="{pw_max}" required autocomplete="new-password" autofocus>
+  <input type="password" name="confirm" placeholder="Repita a senha"
+         minlength="{pw_min}" maxlength="{pw_max}" required autocomplete="new-password">
+  <button type="submit">Salvar senha</button>
+</form>
+<p class="muted">Minimo de {pw_min} caracteres. Ao salvar, as sessoes antigas
+da conta sao desconectadas.</p>
 </div></body></html>"""
 
 
@@ -108,6 +167,16 @@ def ensure_tables():
             `created` BIGINT NOT NULL,
             PRIMARY KEY (`state`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
+        # tokens de reset de senha — `token` guarda o sha256 do valor real, que
+        # so existe no formulario do jogador (vazamento do banco nao da reset)
+        """CREATE TABLE IF NOT EXISTS `gauth_recover` (
+            `token` CHAR(64) NOT NULL,
+            `account_id` INT UNSIGNED NOT NULL,
+            `email` VARCHAR(255) NOT NULL,
+            `created` BIGINT NOT NULL,
+            PRIMARY KEY (`token`),
+            KEY `account_id` (`account_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
     ]
     for attempt in range(30):
         try:
@@ -126,10 +195,38 @@ def cleanup(cur):
     now = int(time.time())
     cur.execute("DELETE FROM gauth_sessions WHERE created < %s", (now - SESSION_TTL_SECONDS,))
     cur.execute("DELETE FROM account_gtokens WHERE expires < %s", (now,))
+    cur.execute("DELETE FROM gauth_recover WHERE created < %s", (now - RECOVER_TTL_SECONDS,))
 
 
 def page(title, message, hint=""):
     return RESULT_PAGE.format(title=title, message=message, hint=hint)
+
+
+def html_response(body, status=200):
+    """Resposta HTML do fluxo de recuperacao: nada em cache (o formulario
+    carrega um token de uso unico), sem Referer, sem frame e CSP fechada —
+    as paginas nao tem script nenhum, entao default-src 'none' custa zero."""
+    resp = app.make_response((body, status))
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'none'; style-src 'unsafe-inline'; "
+        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    )
+    return resp
+
+
+def render_recover_form(email, token, error=""):
+    body = RECOVER_FORM_PAGE.format(
+        email=html.escape(email),
+        token=html.escape(token),
+        error=f'<p class="error">{html.escape(error)}</p>' if error else "",
+        pw_min=PASSWORD_MIN,
+        pw_max=PASSWORD_MAX,
+    )
+    return html_response(body)
 
 
 def fail_session(cur, state, error):
@@ -144,16 +241,21 @@ def sanitize_account_name(email):
     return base
 
 
-def find_or_create_account(cur, email):
-    """Devolve (account_id, criada_agora) ou (None, False) se nao pode criar."""
+def find_account(cur, email):
     cur.execute("SELECT id FROM accounts WHERE email = %s ORDER BY id LIMIT 1", (email,))
     row = cur.fetchone()
-    if row:
-        return row[0], False
+    return row[0] if row else None
+
+
+def find_or_create_account(cur, email):
+    """Devolve (account_id, criada_agora) ou (None, False) se nao pode criar."""
+    account_id = find_account(cur, email)
+    if account_id is not None:
+        return account_id, False
     if not AUTO_CREATE:
         return None, False
     # Conta nova: senha aleatoria (o jogador entra via Google; pode definir uma
-    # senha depois pelo "esqueci a senha" do site, que valida pelo e-mail).
+    # senha depois pelo /recover, que valida a posse do e-mail no Google).
     password_sha1 = hashlib.sha1(secrets.token_bytes(32)).hexdigest()
     name = sanitize_account_name(email)
     for attempt in range(20):
@@ -178,6 +280,31 @@ def issue_token(cur, account_id):
         (account_id, hashlib.sha256(token.encode()).hexdigest(), now, now + TOKEN_TTL_DAYS * 86400),
     )
     return token
+
+
+def issue_recover_token(cur, account_id, email):
+    token = secrets.token_hex(32)
+    cur.execute(
+        "INSERT INTO gauth_recover (token, account_id, email, created) VALUES (%s, %s, %s, %s)",
+        (hashlib.sha256(token.encode()).hexdigest(), account_id, email, int(time.time())),
+    )
+    return token
+
+
+def start_recovery(cur, email):
+    """Pos-Google do reset: acha a conta (NUNCA cria) e rende o formulario."""
+    account_id = find_account(cur, email)
+    if account_id is None:
+        # aqui pode dizer a verdade: quem chegou provou no Google que e' o
+        # dono DESTE e-mail — nao e' oraculo de enumeracao de contas
+        return html_response(page(
+            "Conta nao encontrada",
+            f"Nenhuma conta usa o e-mail {html.escape(email)}.",
+            "Confira se logou com a conta Google certa.",
+        ), 404)
+    token = issue_recover_token(cur, account_id, email)
+    log.info("recover: token de reset emitido para account_id=%s (%s)", account_id, email)
+    return render_recover_form(email, token)
 
 
 def complete_session(cur, state, email):
@@ -252,6 +379,39 @@ def gauth_login():
     return redirect(GOOGLE_AUTH_URL + "?" + requests.compat.urlencode(params))
 
 
+@app.get("/webservices/gauth/recover")
+def gauth_recover():
+    """Recuperacao de senha ("Account Lost" do site e "Forgot password" do
+    client). O state e' gerado AQUI — nao se aceita state de fora, entao nao
+    existe fixacao: ninguem consegue registrar um pedido de reset pendente com
+    um valor que ja conheca."""
+    state = "recover_" + secrets.token_hex(16)
+    with db() as conn, conn.cursor() as cur:
+        cleanup(cur)
+        if DEV_FAKE_EMAIL:
+            log.warning("MODO DEV: reset de senha de %s sem Google", DEV_FAKE_EMAIL)
+            return start_recovery(cur, DEV_FAKE_EMAIL)
+        if not GOOGLE_CLIENT_ID:
+            return html_response(page(
+                "Recuperacao indisponivel",
+                "O servidor ainda nao esta configurado para login com Google.",
+                "Fale com o suporte do Elysera.",
+            ), 503)
+        cur.execute(
+            "INSERT INTO gauth_sessions (state, status, created) VALUES (%s, 'pending', %s)",
+            (state, int(time.time())),
+        )
+    params = {
+        "client_id": GOOGLE_CLIENT_ID,
+        "redirect_uri": f"{PUBLIC_URL}/webservices/gauth/callback",
+        "response_type": "code",
+        "scope": "openid email",
+        "state": state,
+        "prompt": "select_account",
+    }
+    return redirect(GOOGLE_AUTH_URL + "?" + requests.compat.urlencode(params))
+
+
 @app.get("/webservices/gauth/callback")
 def gauth_callback():
     state = request.args.get("state", "")
@@ -308,9 +468,76 @@ def gauth_callback():
             log.error("callback state=%s: %s", state, exc)
             fail_session(cur, state, "Google authentication failed.")
             return page("Algo deu errado", "Nao foi possivel completar o login com Google.", "Tente de novo pelo client."), 502
+        if state.startswith("recover_"):
+            # reset de senha: ninguem polla este state — a sessao ja cumpriu
+            # o papel (amarrar o consent ao pedido) e morre aqui
+            cur.execute("DELETE FROM gauth_sessions WHERE state = %s", (state,))
+            return start_recovery(cur, email)
         if complete_session(cur, state, email):
-            return page("Tudo certo!", f"Autenticado como {email}.", "Volte ao jogo — o login continua sozinho.")
-        return page("Conta nao encontrada", f"Nenhuma conta usa o e-mail {email}.", "Crie uma conta no site primeiro."), 404
+            return page("Tudo certo!", f"Autenticado como {html.escape(email)}.", "Volte ao jogo — o login continua sozinho.")
+        return page("Conta nao encontrada", f"Nenhuma conta usa o e-mail {html.escape(email)}.", "Crie uma conta no site primeiro."), 404
+
+
+def password_problem(password, confirm, email):
+    """Devolve a mensagem de erro, ou None se a senha serve."""
+    if len(password) < PASSWORD_MIN:
+        return f"A senha precisa de pelo menos {PASSWORD_MIN} caracteres."
+    if len(password) > PASSWORD_MAX:
+        return f"A senha pode ter no maximo {PASSWORD_MAX} caracteres."
+    if any(ord(c) < 32 or ord(c) == 127 for c in password):
+        return "A senha tem caracteres invalidos."
+    if password.lower() == email.lower():
+        return "A senha nao pode ser o proprio e-mail."
+    if password != confirm:
+        return "As senhas nao conferem."
+    return None
+
+
+@app.post("/webservices/gauth/recover/set")
+def gauth_recover_set():
+    raw_token = request.form.get("token", "")
+    password = request.form.get("password", "")
+    confirm = request.form.get("confirm", "")
+    if not RECOVER_TOKEN_RE.match(raw_token):
+        return html_response(page("Pedido invalido", "Este pedido de troca de senha nao vale."), 400)
+    token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
+    with db() as conn, conn.cursor() as cur:
+        cleanup(cur)  # tambem expira tokens de reset velhos — dai o SELECT ja nao acha
+        cur.execute(
+            "SELECT account_id, email FROM gauth_recover WHERE token = %s", (token_hash,)
+        )
+        row = cur.fetchone()
+        if not row:
+            return html_response(page(
+                "Pedido expirado",
+                "Este pedido de troca de senha expirou ou ja foi usado.",
+                "Comece de novo pelo Account Lost do site.",
+            ), 410)
+        account_id, email = row
+        problem = password_problem(password, confirm, email)
+        if problem:
+            # o token continua valido (dentro do TTL) para o jogador corrigir
+            return render_recover_form(email, raw_token, problem)
+        cur.execute(
+            "UPDATE accounts SET password = %s WHERE id = %s",
+            (hashlib.sha1(password.encode("utf-8")).hexdigest(), account_id),
+        )
+        # invalida TUDO que dava acesso com a credencial antiga: os outros
+        # pedidos de reset pendentes, os tokens Google e as sessoes do jogo
+        cur.execute("DELETE FROM gauth_recover WHERE account_id = %s", (account_id,))
+        cur.execute("DELETE FROM account_gtokens WHERE account_id = %s", (account_id,))
+        try:
+            cur.execute("DELETE FROM account_sessions WHERE account_id = %s", (account_id,))
+        except pymysql.err.ProgrammingError as exc:
+            # tabela so nasce no primeiro login em modo session — sem ela nao
+            # ha sessao nenhuma para derrubar
+            log.warning("account_sessions indisponivel no reset de %s: %s", account_id, exc)
+        log.info("recover: senha redefinida para account_id=%s (%s)", account_id, email)
+    return html_response(page(
+        "Senha alterada!",
+        "Sua nova senha ja vale no jogo e no site.",
+        "As sessoes antigas da conta foram desconectadas. Pode fechar esta janela.",
+    ))
 
 
 @app.get("/webservices/gauth/check")

@@ -5,7 +5,9 @@
 Services = {
     -- usados pela tela de login (client_login do RubinOT): botoes
     -- "Forgot password" e "Create account" abrem o site no navegador
-    recoveryPassword = "https://elysera.online/index.php/account/lost",
+    -- reset de senha via Google (gauth /recover) — o Account Lost do site
+    -- encaminha para o mesmo lugar
+    recoveryPassword = "https://login.elysera.online/webservices/gauth/recover",
     createAccount = "https://elysera.online/index.php/account/create",
     --updater = "http://localhost/api/updater.php", --./updater
     --status = "http://localhost/login.php", --./client_entergame | ./client_topmenu

@@ -124,6 +124,16 @@ Google nasce com senha aleatória (o jogador define uma pelo site se quiser).
 - Teste E2E: `tools/e2e/run_gauth_probe.ps1` (gauth em modo dev fake: subir com
   `GAUTH_DEV_FAKE_EMAIL='@test3'` — NUNCA em produção). Valida senha+sessão em jogo E o fluxo
   Google inteiro.
+- **Reset de senha ("Account Lost") também é pelo gauth** (2026-08-20, sem SMTP): o jogador
+  prova a posse do e-mail no Google e define a senha nova na hora. `GET /webservices/gauth/recover`
+  (state gerado no servidor — sem fixação) → consent → callback rende formulário com token de
+  uso único (sha256 no banco, TTL 10 min) → `POST /recover/set` grava sha1 e **derruba
+  `account_sessions` + `account_gtokens`** da conta. A `lost.php` do MyAAC é reescrita pelo
+  entrypoint apontando pra lá (`GAUTH_RECOVER_URL`; produção =
+  `https://login.elysera.online/webservices/gauth/recover` no `.env` do VPS) e o
+  `Services.recoveryPassword` do `init.lua` idem. E2E: `tools/e2e/run_gauth_recover_probe.ps1`
+  (11 checks, mesmo modo dev fake). Conta cujo e-mail não é Google continua sem via de reset
+  (pendência: SMTP no MyAAC, se um dia importar).
 - Armadilhas que custaram a depuração: `g_crypt.md5Encode` era stub `''` no rubinot_compat (o
   state saía `google_` vazio e o polling morria em "Invalid session") — hoje usa o
   `g_crypt.sha256` do engine; o botão Discord usa os MESMOS endpoints com state `discord_...`

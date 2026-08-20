@@ -146,6 +146,10 @@ services:
       MYAAC_ADMIN_PLAYER: "${MYAAC_ADMIN_PLAYER:-ADM1}"
       MYAAC_CLIENT_VERSION: "${MYAAC_CLIENT_VERSION:-1513}"
       MYAAC_TIMEZONE: "${MYAAC_TIMEZONE:-America/Fortaleza}"
+      # "Account Lost" do site encaminha pro reset de senha via Google (gauth)
+      # — nao ha SMTP. Producao (no .env do VPS):
+      # https://login.elysera.online/webservices/gauth/recover
+      GAUTH_RECOVER_URL: "${GAUTH_RECOVER_URL:-http://127.0.0.1:8093/webservices/gauth/recover}"
     ports:
       - '${MYAAC_HTTP_PORT:-8080}:80'
     networks:
