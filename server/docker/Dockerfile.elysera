@@ -62,6 +62,15 @@ FROM dependencies AS build
 # do Docker no meio da build ("rpc error ... EOF", nem mensagem de OOM sobra).
 ARG BUILD_JOBS=6
 
+# Cache-bust do estagio de BUILD (nao do vcpkg): com cache-from/to type=gha o
+# BuildKit ja deu cache-hit indevido no `COPY . /srv/` + `RUN cmake` com fonte
+# VELHA (imagem com label do SHA novo mas binario de um commit anterior -- foi
+# o "mapa rasga ao mover" do 0x6D sem u16). O workflow passa CACHEBUST=<sha>,
+# entao qualquer commit novo invalida daqui pra baixo. vcpkg (estagio acima)
+# continua cacheado -- so o compile do canary refaz.
+ARG CACHEBUST=0
+RUN echo "cachebust=${CACHEBUST}" > /tmp/.cachebust
+
 COPY . /srv/
 WORKDIR /srv
 
