@@ -827,11 +827,10 @@ void Creature::nextWalkUpdate()
 
 void Creature::updateWalk()
 {
-    // duracao REAL do passo (diagonal = 3x): o mehah animava a diagonal em 1x e o
-    // boneco ficava PARADO os 2/3 restantes do cooldown -- desliza-congela-desliza.
-    // O oficial/OTCv8 deslizam a diagonal continua na duracao inteira, e o passo
-    // seguinte emenda no fim. Mesma fisica, sem congelamento visual.
-    const float walkTicksPerPixel = getStepDuration() / static_cast<float>(g_gameConfig.getSpriteSize());
+    // animacao do passo em 1x MESMO na diagonal (o cooldown 3x e' esperado parado)
+    // -- igual ao OTCv8/RubinOT (updateWalk deles usa getStepDuration(true));
+    // animar a diagonal na duracao 3x vira um arrastado insuportavel em char lento
+    const float walkTicksPerPixel = getStepDuration(true) / static_cast<float>(g_gameConfig.getSpriteSize());
 
     const int totalPixelsWalked = std::min<int>(m_walkTimer.ticksElapsed() / walkTicksPerPixel, g_gameConfig.getSpriteSize());
 
