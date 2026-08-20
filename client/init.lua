@@ -128,7 +128,41 @@ g_app.hasUpdater = function()
 end
 
 -- setup logger
-g_logger.setLogFile(g_resources.getWorkDir() .. g_app.getCompactName() .. '.log')
+-- No PACOTE PUBLICADO (tem boot.epk) o log muda de lugar e de nivel:
+--   * sai da pasta do jogo -> %LOCALAPPDATA%/Elysera/client.log. Em texto puro ao
+--     lado do client ele contradizia o container cifrado: vazava caminho de
+--     modulo (/game_memorial/memorial.lua...), que e' justo o que o .epk esconde.
+--   * so error/fatal. O warning "Attempt to destroy widget ... two times" sozinho
+--     encheu 2,4 MB / 60 mil linhas num unico boot.
+-- Build com ENABLE_ENCRYPTION ja descarta info/debug (s_ignoreLogs no logger.cpp),
+-- entao o log sempre foi warning+error; aqui cai so mais um degrau.
+-- TIBIASERVER_LOG_VERBOSE=1 devolve os warnings no pacote (suporte).
+-- Em desenvolvimento nada muda: otclient.log ao lado do binario.
+local isPackagedClient = g_resources.fileExists('/boot.epk')
+local verboseLog = os.getenv('TIBIASERVER_LOG_VERBOSE') == '1'
+local logFile = g_resources.getWorkDir() .. g_app.getCompactName() .. '.log'
+if isPackagedClient then
+    local localAppData = os.getenv('LOCALAPPDATA')
+    if localAppData and localAppData ~= '' then
+        -- string.char(92) = barra invertida (evita escape na fonte); o spdlog cria
+        -- a pasta Elysera sozinho (os::create_dir e' recursivo)
+        logFile = localAppData:gsub(string.char(92), '/') .. '/Elysera/client.log'
+    else
+        -- fora do Windows: perfil do usuario que o PhysFS ja resolve
+        logFile = g_resources.getUserDir() .. 'client.log'
+    end
+end
+g_logger.setLogFile(logFile)
+if isPackagedClient then
+    -- apaga o log que as versoes anteriores deixavam na pasta do jogo: o updater
+    -- preserva .log de proposito, entao sem isso ele ficaria la pra sempre com a
+    -- arvore de modulos em texto puro
+    pcall(os.remove, g_resources.getWorkDir() .. g_app.getCompactName() .. '.log')
+    if not verboseLog then
+        -- numero cru: corelib/const.lua ainda nao carregou (Fw::LogError == 4)
+        g_logger.setLevel(4)
+    end
+end
 g_logger.info("Operating system: " .. g_platform.getOSName())
 
 -- print first terminal message

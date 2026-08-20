@@ -2,7 +2,8 @@
 	[LogDebug] = "pink",
 	[LogInfo] = "white",
 	[LogWarning] = "yellow",
-	[LogError] = "red"
+	[LogError] = "red",
+	[LogFatal] = "red"
 }
 local var_0_1 = 128
 local var_0_2 = 1000

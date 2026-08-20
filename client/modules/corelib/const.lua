@@ -5,11 +5,15 @@ AnchorLeft = 3
 AnchorRight = 4
 AnchorVerticalCenter = 5
 AnchorHorizontalCenter = 6
-LogDebug = 0
-LogInfo = 1
-LogWarning = 2
-LogError = 3
-LogFatal = 4
+-- Fw::LogLevel (src/framework/const.h) - o C++ tem LogFine em 0, entao a
+-- tabela antiga estava deslocada em 1: perror() virava warning no C++ e o
+-- terminal pintava a cor do nivel errado
+LogFine = 0
+LogDebug = 1
+LogInfo = 2
+LogWarning = 3
+LogError = 4
+LogFatal = 5
 MouseFocusReason = 0
 KeyboardFocusReason = 1
 ActiveFocusReason = 2
