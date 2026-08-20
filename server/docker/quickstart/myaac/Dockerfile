@@ -69,6 +69,10 @@ COPY --chown=www-data:www-data quickstart/myaac/pages/elysera-ui.css /var/www/ht
 COPY --chown=www-data:www-data quickstart/myaac/pages/gauth-login.php /var/www/html/system/pages/gauth-login.php
 # Template proprio (redesign 2026-08-20); ativado por MYAAC_TEMPLATE=elysera
 COPY --chown=www-data:www-data quickstart/myaac/templates/elysera /var/www/html/templates/elysera
+# Gifs de monstro que faltavam no acervo do MyAAC (bosses do bosstiary etc.),
+# baixados da TibiaWiki por tools/site/fetch_monster_gifs.py — o box Boosted
+# do template usa images/monsters/<nome>.gif
+COPY --chown=www-data:www-data quickstart/myaac/monsters/ /var/www/html/images/monsters/
 
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php
