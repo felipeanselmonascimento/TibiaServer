@@ -1,0 +1,55 @@
+{# Login estilo RubinOT (2026-08-20): email + senha + botao na mesma linha,
+   Forgot password, divisor OU e Sign in with Google (gauth ?mode=sitelogin —
+   __GAUTH_SITELOGIN_URL__ trocado pelo entrypoint no boot). #}
+<style>
+	.elyli-row { display: flex; gap: 16px; align-items: flex-end; }
+	.elyli-field { flex: 1; }
+	.elyli-label { display: block; font-weight: bold; color: #2f2308; margin: 0 0 6px 0; }
+	.elyli-input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #a89358; border-radius: 5px; background: #fffdf5; color: #3d2f18; font: inherit; }
+	.elyli-btn { flex: 0 0 auto; padding: 11px 26px; border-radius: 6px; background: linear-gradient(180deg, #3a7dc5 0%, #1e5799 100%); border: 1px solid #0d2f54; color: #fff; font-weight: bold; font-size: 14px; font-family: inherit; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+	.elyli-btn:hover { filter: brightness(1.12); }
+	.elyli-aux { display: flex; align-items: center; gap: 18px; margin-top: 12px; font-size: 12px; }
+	.elyli-err { background: #f3ded9; border: 1px solid #c98b7a; border-radius: 5px; color: #8b3a2a; padding: 10px 14px; margin: 0 0 14px 0; }
+	.elyli-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: #8b7355; font-weight: bold; font-size: 12px; letter-spacing: 2px; }
+	.elyli-or::before, .elyli-or::after { content: ""; flex: 1; border-top: 1px solid #cbb98a; }
+	.elyli-google { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 380px; margin: 0 auto; padding: 12px 20px; border: 1px solid #cbb98a; border-radius: 6px; background: #fff; color: #3d2f18 !important; font-weight: bold; font-size: 14px; box-shadow: 0 2px 6px rgba(60,40,10,.2); }
+	.elyli-google:hover { filter: brightness(.97); }
+</style>
+<form action="{{ getLink('account/manage') }}" method="post">
+	{{ csrf() }}
+	<div style="max-width: 760px; margin: 0 auto;">
+		<p style="margin: 0 0 14px 0;">Entre na sua conta para gerenciar seus personagens.</p>
+
+		{% if error is defined and error is not null %}
+			<div class="elyli-err">{{ error|raw }}</div>
+		{% endif %}
+
+		<div class="elyli-row">
+			<div class="elyli-field">
+				<label class="elyli-label" for="account_login">E-mail</label>
+				<input class="elyli-input" type="text" name="account_login" id="account_login" maxlength="255" autofocus placeholder="voce@exemplo.com">
+			</div>
+			<div class="elyli-field">
+				<label class="elyli-label" for="password_login">Senha</label>
+				<input class="elyli-input" type="password" name="password_login" id="password_login" maxlength="29" placeholder="Sua senha">
+			</div>
+			<button class="elyli-btn" type="submit">Entrar</button>
+		</div>
+
+		<div class="elyli-aux">
+			<a href="{{ getLink('account/lost') }}">Esqueceu a senha?</a>
+			<label style="display: inline-flex; align-items: center; gap: 7px; color: #8b7355;">
+				<input type="checkbox" id="remember_me" name="remember_me" value="true" style="accent-color: #1e5799;"> Manter conectado
+			</label>
+			<a href="{{ getLink('account/create') }}" style="margin-left: auto;">Criar conta</a>
+		</div>
+
+		<div class="elyli-or">OU</div>
+
+		<a class="elyli-google" href="__GAUTH_SITELOGIN_URL__">
+			<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+			Entrar com Google
+		</a>
+		<p style="text-align: center; color: #8b7355; font-size: 12px; margin: 8px 0 0 0;">Sem conta ainda? O Google cria uma na hora.</p>
+	</div>
+</form>

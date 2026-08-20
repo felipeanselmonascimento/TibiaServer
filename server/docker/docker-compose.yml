@@ -296,6 +296,10 @@ services:
       MYSQL_USER: "${CANARY_DB_USER:-canary}"
       MYSQL_PASS: "${CANARY_DB_PASSWORD:-canary}"
       GAUTH_PUBLIC_URL: "${GAUTH_PUBLIC_URL:-http://127.0.0.1:8093}"
+      # Volta do "Entrar com Google" do site (pagina que consome o token e
+      # cria a sessao do MyAAC). Producao (no .env do VPS):
+      # https://elysera.online/?subtopic=gauth-login
+      GAUTH_SITE_LOGIN_URL: "${GAUTH_SITE_LOGIN_URL:-http://127.0.0.1:8080/?subtopic=gauth-login}"
       GAUTH_GOOGLE_CLIENT_ID: "${GAUTH_GOOGLE_CLIENT_ID:-}"
       GAUTH_GOOGLE_CLIENT_SECRET: "${GAUTH_GOOGLE_CLIENT_SECRET:-}"
       GAUTH_AUTO_CREATE: "${GAUTH_AUTO_CREATE:-1}"

@@ -80,6 +80,16 @@ STATE_RE = re.compile(r"^[A-Za-z]+_[0-9a-fA-F]{16,64}$")
 # de sair do consent do Google — 10 min e' folga de sobra).
 RECOVER_TTL_SECONDS = 600
 RECOVER_TOKEN_RE = re.compile(r"^[0-9a-f]{64}$")
+
+# Login do SITE via Google ("Sign in with Google" da pagina de login do MyAAC):
+# apos o consent, o gauth emite um token de uso unico e devolve o navegador
+# para esta URL do site (pagina gauth-login.php, que valida o token direto no
+# banco compartilhado e cria a sessao do MyAAC). Vida curtissima: o redirect
+# e' imediato.
+SITE_LOGIN_URL = os.environ.get(
+    "GAUTH_SITE_LOGIN_URL", "http://127.0.0.1:8080/?subtopic=gauth-login"
+)
+SITE_LOGIN_TTL_SECONDS = 120
 PASSWORD_MIN, PASSWORD_MAX = 8, 64
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -177,6 +187,14 @@ def ensure_tables():
             PRIMARY KEY (`token`),
             KEY `account_id` (`account_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
+        # tokens do login do site via Google — mesmo modelo do gauth_recover
+        # (sha256 no banco), consumidos pela pagina gauth-login.php do MyAAC
+        """CREATE TABLE IF NOT EXISTS `gauth_sitelogin` (
+            `token` CHAR(64) NOT NULL,
+            `account_id` INT UNSIGNED NOT NULL,
+            `created` BIGINT NOT NULL,
+            PRIMARY KEY (`token`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
     ]
     for attempt in range(30):
         try:
@@ -196,6 +214,10 @@ def cleanup(cur):
     cur.execute("DELETE FROM gauth_sessions WHERE created < %s", (now - SESSION_TTL_SECONDS,))
     cur.execute("DELETE FROM account_gtokens WHERE expires < %s", (now,))
     cur.execute("DELETE FROM gauth_recover WHERE created < %s", (now - RECOVER_TTL_SECONDS,))
+    try:
+        cur.execute("DELETE FROM gauth_sitelogin WHERE created < %s", (now - SITE_LOGIN_TTL_SECONDS,))
+    except pymysql.err.ProgrammingError:
+        pass  # tabela nasce no ensure_tables do proximo boot
 
 
 def page(title, message, hint=""):
@@ -289,6 +311,27 @@ def issue_recover_token(cur, account_id, email):
         (hashlib.sha256(token.encode()).hexdigest(), account_id, email, int(time.time())),
     )
     return token
+
+
+def start_sitelogin(cur, email):
+    """Pos-Google do "Sign in with Google" do site: acha/cria a conta, emite
+    token de uso unico e manda o navegador de volta ao site — a pagina
+    gauth-login.php valida o token no banco compartilhado e cria a sessao."""
+    account_id, created = find_or_create_account(cur, email)
+    if account_id is None:
+        return html_response(page(
+            "Login indisponivel",
+            "O login via Google esta desligado neste servidor.",
+            "Entre com e-mail e senha pelo site.",
+        ), 503)
+    raw = secrets.token_hex(32)
+    cur.execute(
+        "INSERT INTO gauth_sitelogin (token, account_id, created) VALUES (%s, %s, %s)",
+        (hashlib.sha256(raw.encode()).hexdigest(), account_id, int(time.time())),
+    )
+    log.info("sitelogin: account_id=%s (%s) criada_agora=%s", account_id, email, created)
+    sep = "&" if "?" in SITE_LOGIN_URL else "?"
+    return redirect(f"{SITE_LOGIN_URL}{sep}token={raw}")
 
 
 def start_signup(cur, email):
@@ -405,13 +448,16 @@ def gauth_recover():
     # ?mode=signup = "Criar com Google" do site: mesmo consent, mas o pos-Google
     # cria a conta se o e-mail ainda nao tem uma (find_or_create, igual ao login
     # do client). O modo viaja no PREFIXO do state — que continua gerado aqui.
-    signup = request.args.get("mode", "") == "signup"
-    state = ("signup_" if signup else "recover_") + secrets.token_hex(16)
+    mode = request.args.get("mode", "")
+    if mode not in ("signup", "sitelogin"):
+        mode = "recover"
+    state = mode + "_" + secrets.token_hex(16)
+    starters = {"signup": start_signup, "sitelogin": start_sitelogin, "recover": start_recovery}
     with db() as conn, conn.cursor() as cur:
         cleanup(cur)
         if DEV_FAKE_EMAIL:
-            log.warning("MODO DEV: %s de %s sem Google", "signup" if signup else "reset de senha", DEV_FAKE_EMAIL)
-            return start_signup(cur, DEV_FAKE_EMAIL) if signup else start_recovery(cur, DEV_FAKE_EMAIL)
+            log.warning("MODO DEV: %s de %s sem Google", mode, DEV_FAKE_EMAIL)
+            return starters[mode](cur, DEV_FAKE_EMAIL)
         if not GOOGLE_CLIENT_ID:
             return html_response(page(
                 "Recuperacao indisponivel",
@@ -489,11 +535,16 @@ def gauth_callback():
             log.error("callback state=%s: %s", state, exc)
             fail_session(cur, state, "Google authentication failed.")
             return page("Algo deu errado", "Nao foi possivel completar o login com Google.", "Tente de novo pelo client."), 502
-        if state.startswith(("recover_", "signup_")):
-            # reset de senha / signup do site: ninguem polla estes states — a
-            # sessao ja cumpriu o papel (amarrar o consent ao pedido) e morre aqui
+        if state.startswith(("recover_", "signup_", "sitelogin_")):
+            # reset de senha / signup / login do site: ninguem polla estes
+            # states — a sessao ja cumpriu o papel (amarrar o consent ao
+            # pedido) e morre aqui
             cur.execute("DELETE FROM gauth_sessions WHERE state = %s", (state,))
-            return start_signup(cur, email) if state.startswith("signup_") else start_recovery(cur, email)
+            if state.startswith("signup_"):
+                return start_signup(cur, email)
+            if state.startswith("sitelogin_"):
+                return start_sitelogin(cur, email)
+            return start_recovery(cur, email)
         if complete_session(cur, state, email):
             return page("Tudo certo!", f"Autenticado como {html.escape(email)}.", "Volte ao jogo — o login continua sozinho.")
         return page("Conta nao encontrada", f"Nenhuma conta usa o e-mail {html.escape(email)}.", "Crie uma conta no site primeiro."), 404

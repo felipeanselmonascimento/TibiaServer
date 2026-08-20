@@ -149,6 +149,13 @@ if [ -f "$ELY_CREATE_TWIG" ]; then
 	sed -i "s|__GAUTH_SIGNUP_URL__|${GAUTH_RECOVER_URL}?mode=signup|" "$ELY_CREATE_TWIG"
 fi
 
+# "Entrar com Google" do login do site: mesmo endpoint com ?mode=sitelogin —
+# o gauth volta com token de uso unico pro gauth-login.php criar a sessao.
+ELY_LOGIN_TWIG=/var/www/html/templates/elysera/account.login.html.twig
+if [ -f "$ELY_LOGIN_TWIG" ]; then
+	sed -i "s|__GAUTH_SITELOGIN_URL__|${GAUTH_RECOVER_URL}?mode=sitelogin|" "$ELY_LOGIN_TWIG"
+fi
+
 php /usr/local/bin/myaac-bootstrap.php
 chown -R www-data:www-data /var/www/html/config.local.php /var/www/html/system/cache /var/www/html/system/logs /var/www/html/system/php_sessions
 

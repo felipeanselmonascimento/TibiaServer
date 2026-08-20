@@ -65,6 +65,8 @@ COPY --from=npmdeps --chown=www-data:www-data /src/tools/ext /var/www/html/tools
 # (as paginas guardadas no banco, como downloads, tambem linkam ele).
 COPY --chown=www-data:www-data quickstart/myaac/pages/ots-info.php /var/www/html/system/pages/ots-info.php
 COPY --chown=www-data:www-data quickstart/myaac/pages/elysera-ui.css /var/www/html/elysera-ui.css
+# desembarque do "Sign in with Google" (token do gauth -> sessao do MyAAC)
+COPY --chown=www-data:www-data quickstart/myaac/pages/gauth-login.php /var/www/html/system/pages/gauth-login.php
 # Template proprio (redesign 2026-08-20); ativado por MYAAC_TEMPLATE=elysera
 COPY --chown=www-data:www-data quickstart/myaac/templates/elysera /var/www/html/templates/elysera
 
