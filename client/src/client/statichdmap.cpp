@@ -51,6 +51,13 @@ bool StaticHdMap::load(const std::string& path)
     if (!file)
         return false;
 
+    // cache(true): o publish cifra o hdmap.bin junto dos outros assets (camada
+    // 1c) — sem o decrypt aqui o magic "EHDM" nao bate e o live fica sem o HD
+    // estatico (embaçado fora da area viva). Arquivo em texto (dev) nao tem o
+    // header de cifra e passa intacto. Custo: o arquivo (~47 MB) fica em
+    // memoria — inevitavel, a cifra e' do arquivo inteiro (nao ha seek parcial).
+    file->cache(true);
+
     try {
         char magic[4];
         file->read(magic, 4);
