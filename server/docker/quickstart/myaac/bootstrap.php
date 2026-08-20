@@ -398,6 +398,10 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		// porta que nao fala o protocolo de status, e mostra "OFFLINE" com o
 		// servidor no ar. Fixar aqui deixa as duas pontas concordando.
 		['core', 'status_port', env_value('CANARY_STATUS_PORT', '7173')],
+		// Forum embutido DESLIGADO (default do MyAAC e' "site"): nao usamos, e
+		// com ele ligado toda noticia ganha um "Comment on this news" que cai
+		// em "Thread with this ID does not exists".
+		['core', 'forum', ''],
 		// Pagina "quem esta online": datacenter real (default do MyAAC era
 		// Poland - Warsaw) e sem a legenda de skulls/frags (mundo Optional
 		// PVP nao tem frag count na pratica).
