@@ -40,6 +40,7 @@
 
 #include <cppcodec/base64_rfc4648.hpp>
 #include <openssl/evp.h>
+#include <openssl/hmac.h>
 #include <openssl/kdf.h>
 #include <openssl/rand.h>
 
@@ -380,9 +381,27 @@ std::string Crypt::chacha20Poly1305Encrypt(const std::string& key, const std::st
     if (key.size() != 32)
         return "";
 
+    // Nonce DETERMINISTICO (estilo SIV): HMAC-SHA256(key||dominio, plaintext)
+    // truncado em 12 bytes, em vez de RAND_bytes. Mesmo (chave, conteudo) =>
+    // mesmo ciphertext => o SHA256 do manifest so muda quando o ARQUIVO muda.
+    // Com nonce aleatorio, cada publish re-cifrava os 12.701 arquivos com
+    // bytes novos e o updater rebaixava os ~675 MB inteiros em todo update.
+    // Nonce so repete com plaintext identico — que da ciphertext identico,
+    // vazando apenas "nao mudou", que o manifest ja expoe de graca. Encrypt
+    // roda so no builder (--encrypt/--pack); o leitor tira o nonce do proprio
+    // blob, entao clients ja publicados continuam decifrando normalmente.
     unsigned char nonce[CHACHA_NONCE_LEN];
-    if (RAND_bytes(nonce, CHACHA_NONCE_LEN) != 1)
-        return "";
+    {
+        const std::string nonceKey = key + "elysera-det-nonce-v1";
+        unsigned char mac[EVP_MAX_MD_SIZE];
+        unsigned int macLen = 0;
+        if (!HMAC(EVP_sha256(),
+                  nonceKey.data(), static_cast<int>(nonceKey.size()),
+                  reinterpret_cast<const unsigned char*>(plaintext.data()), plaintext.size(),
+                  mac, &macLen) || macLen < CHACHA_NONCE_LEN)
+            return "";
+        std::memcpy(nonce, mac, CHACHA_NONCE_LEN);
+    }
 
     EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
     if (!ctx)
