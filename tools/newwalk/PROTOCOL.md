@@ -140,11 +140,24 @@ de tecla-solta só manda `g_game.stop()` se há `isAutoWalking()` ou `isServerWa
 de verdade a parar — walk manual predito termina sozinho no servidor. Depois do fix, a
 mesma sequência: 0 stops, 0 cancels, 0 taps engolidos; E2E 11/0 com onCancelWalk=0.
 
+**Segunda armadilha (GOD/WASD, mesma sessão): diagonal re-enviava o mesmo 0x45.**
+Diagonais NUNCA fazem prewalk (walking.lua exclui dirs 4-7), então o passo é
+server-paced: o client manda o 0x45 e fica parado esperando o servidor mover. Só que o
+keyPress repete (~30ms) e o walking.lua re-enviava o MESMO passo da MESMA posição —
+`playerNewWalk` valida a pos contra a fila e trata como desync → sendNewCancelWalk.
+Com GOD (passo ~50ms) na diagonal: cancel a CADA passo (31 em 30s), boneco virando de
+lado (o cancel seta direction), lockWalk comendo 5 passos por vez, e a sensação de
+"pula 2 sqm" (para no cancel + server move de 60ms logo atrás). Fix (walking.lua):
+`pendingServerWalk` — depois de `g_game.walk(dir, false)` (sem prewalk) os repeats só
+enfileiram `nextWalkDir` até o servidor mover/cancelar (limpo em onWalk/onCancelWalk,
+timeout 1s). Depois: 0 cancels, diagonal server-paced regular (~335ms/passo no GOD).
+
 Debug futuro: `walk()` chama `_WDBG(tag, dir, ticks)` (global, no-op quando ausente) em
 cada early-return — um mod pode setar `rawset(_G, "_WDBG", fn)` e ver por que um passo
 não saiu. Atenção: escrever em `modules.game_walking.<fn>` NÃO substitui a função vista
 por dentro do módulo (o proxy `modules` não escreve no env) — para simular tecla em
-teste, o patch tem que ser em `g_keyboard.isKeyPressed`.
+teste, o patch tem que ser em `g_keyboard.isKeyPressed`. Simular WASD exige Chat Off de
+verdade: `modules.game_console.toggleChat()` (disableChat sozinho não basta).
 
 ## Riscos
 - Anti-cheat/validação de movimento do Canary pode rejeitar passos preditos → sendNewCancelWalk

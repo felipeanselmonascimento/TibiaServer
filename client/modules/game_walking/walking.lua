@@ -19,6 +19,7 @@ turnKeys = {}
 autoWalkAttempts = 0
 nextAutoWalkAttempt = 0
 previousStoppedAutoWalkPos = nil
+pendingServerWalk = 0
 walkTeleportDelay = 100
 walkStairsDelay = 50
 walkFirstStepDelay = 50
@@ -383,6 +384,8 @@ function canChangeFloorUp(arg_25_0)
 end
 
 function onWalk(arg_26_0, arg_26_1, arg_26_2)
+	pendingServerWalk = 0
+
 	if autoFinishNextServerWalk + 200 > g_clock.millis() then
 		arg_26_0:finishServerWalking()
 	end
@@ -426,6 +429,8 @@ function onWalkFinish(arg_28_0)
 end
 
 function onCancelWalk(arg_30_0)
+	pendingServerWalk = 0
+
 	arg_30_0:lockWalk(50)
 end
 
@@ -611,6 +616,23 @@ function walk(arg_33_0, arg_33_1)
 
 	local var_33_4 = var_33_1:getStepTicksLeft()
 
+	-- New Walking (OTCv8): passo SEM prewalk (diagonal) em voo -- o servidor ainda nao
+	-- moveu o boneco, e re-enviar o mesmo 0x45 conta como desync no playerNewWalk:
+	-- vira cancel + lockWalk(250ms) a cada passo (anda-trava-anda na diagonal, boneco
+	-- virando de lado, "pulo" de 2 sqm). Segura os repeats ate o servidor mover ou
+	-- cancelar (limpo nos handlers onWalk/onCancelWalk) e so enfileira a direcao.
+	if g_game.getFeature(GameNewWalking) and pendingServerWalk > 0 then
+		if g_clock.millis() - pendingServerWalk < 1000 then
+			nextWalkDir = arg_33_0
+
+			wdbg("ret:pending-server-walk")
+
+			return
+		end
+
+		pendingServerWalk = 0
+	end
+
 	if var_33_1 and not var_33_1:canWalk(arg_33_0) then
 		if var_33_2 then
 			var_33_3 = true
@@ -783,6 +805,11 @@ function walk(arg_33_0, arg_33_1)
 
 	wdbg("go")
 	g_game.walk(arg_33_0, var_33_7)
+
+	-- sem prewalk = passo server-paced: marca o voo para nao re-enviar (ver acima)
+	if g_game.getFeature(GameNewWalking) and not var_33_7 then
+		pendingServerWalk = g_clock.millis()
+	end
 
 	if not firstStep and lastWalkDir ~= arg_33_0 then
 		walkLock = g_clock.millis() + walkTurnDelay
