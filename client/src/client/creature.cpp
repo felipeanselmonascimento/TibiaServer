@@ -1164,7 +1164,9 @@ uint16_t Creature::getStepDuration(const bool ignoreDiagonal, const Otc::Directi
             stepDuration /= m_calculatedStepSpeed;
         } else stepDuration /= m_speed;
 
-        if (g_gameConfig.isForcingNewWalkingFormula() || g_game.getClientVersion() >= 860) {
+        // OTCv8: com New Walking o client NAO arredonda para o beat -- usa a duracao
+        // crua, igual ao servidor (o fork deles tambem nao arredonda no back end)
+        if ((g_gameConfig.isForcingNewWalkingFormula() || g_game.getClientVersion() >= 860) && !g_game.getFeature(Otc::GameNewWalking)) {
             stepDuration = ((stepDuration + serverBeat - 1) / serverBeat) * serverBeat;
         }
 
@@ -1179,6 +1181,25 @@ uint16_t Creature::getStepDuration(const bool ignoreDiagonal, const Otc::Directi
     }
 
     auto duration = ignoreDiagonal ? m_stepCache.duration : m_stepCache.getDuration(m_lastStepDirection);
+
+    // OTCv8 (New Walking): (a) server walk anima EXATAMENTE no tempo que o servidor
+    // mandou no 0x6D ("just use server value"); (b) walk manual do local player leva
+    // +25ms -- o servidor fica sempre ~25ms A FRENTE e os confirms chegam antes do
+    // fim da animacao (o buffer anti-jitter do GameSlowerManualWalking deles)
+    if (g_game.getFeature(Otc::GameNewWalking)) {
+        if (isLocalPlayer()) {
+            const auto& localPlayer = static_self_cast<LocalPlayer>();
+            if (localPlayer->isServerWalking() && m_serverStepDuration > 0) {
+                duration = m_serverStepDuration;
+            } else if (!localPlayer->isServerWalking()) {
+                duration += 25;
+            }
+        } else if (m_serverStepDuration > 0) {
+            duration = m_serverStepDuration;
+        }
+
+        return duration;
+    }
 
     if (isCameraFollowing() && isLocalPlayer()) {
         const auto& localPlayer = static_self_cast<LocalPlayer>();

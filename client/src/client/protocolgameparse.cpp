@@ -1577,6 +1577,13 @@ void ProtocolGame::parseCreatureMove(const InputMessagePtr& msg)
     const auto& thing = getMappedThing(msg);
     const auto& newPos = getPosition(msg);
 
+    // New Walking (OTCv8): o servidor manda a duracao crua do passo junto do 0x6D;
+    // o client anima o server walk exatamente nesse tempo ("just use server value")
+    uint16_t stepDuration = 0;
+    if (g_game.getFeature(Otc::GameNewWalking)) {
+        stepDuration = msg->getU16();
+    }
+
     if (!thing || !thing->isCreature()) {
         g_logger.traceError("ProtocolGame::parseCreatureMove: no creature found to move");
         return;
@@ -1589,6 +1596,7 @@ void ProtocolGame::parseCreatureMove(const InputMessagePtr& msg)
 
     const auto& creature = thing->static_self_cast<Creature>();
     creature->allowAppearWalk();
+    creature->setServerStepDuration(stepDuration);
 
     g_map.addThing(thing, newPos, -1);
 }

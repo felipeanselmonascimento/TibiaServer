@@ -255,6 +255,12 @@ public:
 	 */
 	int64_t getEventStepTicks(WalkStartPolicy startPolicy = WalkStartPolicy::RespectDelay);
 	uint16_t getStepDuration(Direction dir = DIRECTION_NONE);
+	// duracao CRUA do passo (sem fator diagonal/monstro) para o u16 do 0x6D do
+	// New Walking -- equivalente ao getStepDuration(true) do fork OTCv8
+	uint16_t getStepAnimationDuration() {
+		getStepDuration(DIRECTION_NONE);
+		return walk.duration;
+	}
 	virtual uint16_t getStepSpeed() const {
 		return getSpeed();
 	}
@@ -416,7 +422,11 @@ public:
 	}
 	void queueWalkDirection(Direction dir) {
 		listWalkDir.insert(listWalkDir.begin(), dir);
-		addEventWalk();
+		// ImmediateWhenReady = igual ao fork OTCv8 (getEventStepTicks deles devolve 1
+		// quando o cooldown ja venceu): passo predito com o custo pago executa JA.
+		// Com RespectDelay o Canary agendava +stepDuration*lastStepCost inteiro --
+		// pos-diagonal (custo 3) isso dava ~540ms de atraso extra por passo.
+		addEventWalk(WalkStartPolicy::ImmediateWhenReady);
 	}
 
 	void updateCreatureWalk() {

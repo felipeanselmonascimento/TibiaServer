@@ -93,6 +93,7 @@ public:
     void turn(Otc::Direction direction);
     void jump(int height, int duration);
     void allowAppearWalk() { m_allowAppearWalk = true; }
+    void setServerStepDuration(const uint16_t duration) { m_serverStepDuration = duration; }
     virtual void walk(const Position& oldPos, const Position& newPos);
     virtual void stopWalk();
 
@@ -304,6 +305,9 @@ private:
     CachedText m_name;
     std::string m_nameShader;
     CachedStep m_stepCache;
+
+    // New Walking (OTCv8): duracao do passo mandada pelo servidor no 0x6D
+    uint16_t m_serverStepDuration{ 0 };
 
     Position m_lastStepToPosition;
     Position m_lastStepFromPosition;

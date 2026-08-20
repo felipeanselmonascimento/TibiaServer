@@ -4510,30 +4510,40 @@ void Game::playerNewWalk(uint32_t playerId, Position pos, uint8_t flags, const s
 	player->setNextWalkTask(nullptr);
 	player->setNextWalkActionTask(nullptr);
 
-	// projeta a posição do servidor após a fila de walk atual (até 3 passos à frente).
-	// A fila é consumida do back -> a ordem de execução vai de rbegin() a rend().
-	const auto &dirs = player->getWalkDirectionList();
-	Position nextpos = player->getPosition();
-	int limit = 3;
-	for (auto it = dirs.rbegin(); it != dirs.rend(); ++it) {
-		nextpos = getNextPosition(*it, nextpos);
-		if (--limit == 0) {
-			break;
-		}
-	}
-
-	// desync (posição predita não bate) ou fila cheia (3+) -> cancela e reconcilia
+	// IDENTICO ao fork OTCv8 (RubinOT): a validação da posição predita só roda
+	// quando o client NÃO está na posição do servidor (há passos em voo) — e aí
+	// os novos passos são APPEND na fila. Client partindo da posição exata do
+	// servidor = fila SUBSTITUÍDA (startAutoWalk), o que autocorrige fila com
+	// restos velhos em vez de cancelar.
 	const bool hasPos = pos.x != 0 && pos.y != 0;
-	if (limit == 0 || (hasPos && nextpos != pos)) {
-		player->sendNewCancelWalk();
+	if (hasPos && pos != player->getPosition()) {
+		// projeta a posição do servidor após a fila atual (até 3 passos à frente).
+		// A fila é consumida do back -> a ordem de execução vai de rbegin() a rend().
+		const auto &dirs = player->getWalkDirectionList();
+		Position nextpos = player->getPosition();
+		int limit = 3;
+		for (auto it = dirs.rbegin(); it != dirs.rend(); ++it) {
+			nextpos = getNextPosition(*it, nextpos);
+			if (--limit == 0) {
+				break;
+			}
+		}
+
+		// desync (posição predita não bate) ou fila cheia (3+) -> cancela e reconcilia
+		if (limit == 0 || nextpos != pos) {
+			player->sendNewCancelWalk();
+			return;
+		}
+
+		// enfileira o(s) passo(s) predito(s) na execução-fim (queueWalkDirection
+		// insere no front porque a fila é consumida do back)
+		for (const auto &dir : listDir) {
+			player->queueWalkDirection(dir);
+		}
 		return;
 	}
 
-	// enfileira o(s) passo(s) predito(s) na execução-fim (queueWalkDirection insere no
-	// front porque a fila é consumida do back)
-	for (const auto &dir : listDir) {
-		player->queueWalkDirection(dir);
-	}
+	player->startAutoWalk(listDir, false, Creature::WalkStartPolicy::ImmediateWhenReady);
 }
 
 bool Game::queuePlayerAutoWalk(uint32_t playerId, std::vector<Direction> listDir) {

@@ -8849,6 +8849,11 @@ void ProtocolGame::sendMoveCreature(const std::shared_ptr<Creature> &creature, c
 				msg.addPosition(oldPos);
 				msg.addByte(static_cast<uint8_t>(oldStackPos));
 				msg.addPosition(newPos);
+				// New Walking (OTCv8): duracao crua do passo junto do move -- o client
+				// anima o server walk exatamente nesse tempo ("just use server value")
+				if (isOTCR) {
+					msg.add<uint16_t>(creature->getStepAnimationDuration());
+				}
 			}
 
 			if (newPos.z > oldPos.z) {
@@ -8884,6 +8889,10 @@ void ProtocolGame::sendMoveCreature(const std::shared_ptr<Creature> &creature, c
 			msg.addPosition(oldPos);
 			msg.addByte(static_cast<uint8_t>(oldStackPos));
 			msg.addPosition(newPos);
+			// New Walking (OTCv8): duracao crua do passo junto do move (ver acima)
+			if (isOTCR) {
+				msg.add<uint16_t>(creature->getStepAnimationDuration());
+			}
 			writeToOutputBuffer(msg);
 		}
 	} else if (canSee(oldPos)) {

@@ -1611,8 +1611,10 @@ uint16_t Creature::getStepDuration(Direction dir) {
 	}
 
 	if (walk.needRecache()) {
-		auto duration = std::floor(1000 * walk.groundSpeed / walk.calculatedStepSpeed);
-		walk.duration = static_cast<uint16_t>(std::ceil(duration / SERVER_BEAT) * SERVER_BEAT);
+		// floor puro, SEM arredondar para multiplos de SERVER_BEAT -- igual ao fork
+		// OTCv8 (RubinOT): o ceil de beat somava ate 49ms por passo e desalinhava a
+		// cadencia do New Walking (client preve pela mesma formula crua)
+		walk.duration = static_cast<uint16_t>(std::floor(1000 * walk.groundSpeed / walk.calculatedStepSpeed));
 	}
 
 	auto duration = walk.duration;
