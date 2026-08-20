@@ -98,6 +98,9 @@ a:hover { color: #2a6db5; }
 
 /* ===== conteudo ===== */
 .ely-content-body { padding: 16px 20px; line-height: 1.6; overflow-x: auto; }
+/* paginas stock separam secoes com fileiras de <br/> (e secao desligada, como
+ * skulls/vocations do online, deixa os dela orfaos) — colapsa pra um so */
+.ely-content-body br + br { display: none; }
 .ely-content-body h1:first-child, .ely-content-body h2:first-child { margin-top: 0; }
 
 /* ===== rail direito ===== */
