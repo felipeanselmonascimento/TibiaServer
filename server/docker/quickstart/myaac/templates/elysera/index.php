@@ -17,7 +17,10 @@ $elyMenus = [
 	'Conta' => [
 		['Gerenciar conta', 'account/manage'],
 		['Criar conta', 'account/create'],
-		['Recuperar conta', 'account/lost'],
+		// 'footer': fora do menu lateral (a caixa de LOGIN acima ja cobre — o
+		// "Esqueceu a senha?" mora no form de entrar), mas segue no mapa do
+		// site do rodape, como no RubinOT.
+		['Recuperar conta', 'account/lost', 'footer'],
 	],
 	'Biblioteca' => [
 		['Server Info', 'ots-info'],
@@ -132,6 +135,7 @@ function ely_box_head($title) {
 				<?php ely_box_head($catName); ?>
 				<div class="ely-menu">
 					<?php foreach ($items as $it):
+						if (isset($it[2]) && $it[2] === 'footer') continue; // so no rodape
 						$on = ($elyActive === $it[1]) || ($it[1] === 'news' && $elyActive === 'news')
 							|| ($it[1] !== 'news' && strpos($it[1], '/') === false && strpos($elyActive, $it[1] . '/') === 0)
 							|| ($it[1] === 'account/manage' && strpos($elyActive, 'account/') === 0 && !in_array($elyActive, ['account/create', 'account/lost']));
