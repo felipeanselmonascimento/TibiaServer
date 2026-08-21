@@ -1,5 +1,6 @@
--- Categoria custom (port RubinOT): outfits/mounts exclusivos ja instalados no
--- nosso appearances (ver tools/outfits/ e tools/mounts/).
+-- Categoria custom (port RubinOT): os outfits exclusivos ja instalados no nosso
+-- appearances (ver tools/outfits/). As montarias exclusivas moram na irma
+-- `exclusives_mounts.lua` -- as duas abas foram separadas a pedido do Felipe.
 --
 -- ATENCAO: os PRECOS sao placeholder no padrao oficial (870) ate o Felipe
 -- passar os valores reais da loja do RubinOT. Os icons dos offers nao sao
@@ -7,11 +8,10 @@
 -- catalog_loader exige a lista nao-vazia.
 
 local description = "{character}\n{info} colours can be changed using the Outfit dialog\n{info} includes basic outfit and 2 addons which can be selected individually"
-local mountDescription = "{character}\n{speedboost}"
 
 return {
 	icons = { "Category_Cosmetics.png" },
-	name = "Exclusives",
+	name = "Exclusive Outfits",
 	parent = "Cosmetics",
 	rookgaard = true,
 	state = GameStore.States.STATE_NEW,
@@ -117,16 +117,6 @@ return {
 			addon = 3,
 			description = description,
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
-		},
-		{
-			icons = { "Frozen_Vulpes.png" },
-			name = "Frozen Vulpes",
-			price = 870,
-			id = 300, -- mounts.xml
-			description = mountDescription,
-			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
-			state = GameStore.States.STATE_NEW,
-			home = true,
 		},
 	},
 }

@@ -24,7 +24,7 @@ return {
 		icons = { "Category_Cosmetics.png" },
 		name = "Cosmetics",
 		rookgaard = true,
-		subclasses = { "Exclusives", "Mounts", "Outfits" },
+		subclasses = { "Exclusive Outfits", "Exclusive Mounts", "Mounts", "Outfits" },
 	},
 	house = {
 		icons = { "Category_HouseTools.png" },
