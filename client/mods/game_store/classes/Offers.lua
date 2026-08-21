@@ -58,6 +58,42 @@ local function fitItemNative(widget)
 	widget:setPadding(padding)
 end
 
+-- ===== escala do icone PNG: tambem NATIVO =====
+--
+-- Mesma historia do item, do outro lado: o codigo deles fixava
+-- `setImageSize("126 126")` no preview e o PNG do icone (Dust.png e' 32x32)
+-- saia esticado 4x -- gigante ao lado de um Exalted Core, que o fitItemNative
+-- desenha nos 32 px nativos. Aqui o PNG e' desenhado no tamanho da textura,
+-- centralizado na moldura (e so' encolhe se for MAIOR que ela).
+function Offers.fitImageNative(widget)
+	if not widget then
+		return
+	end
+
+	local texW, texH = widget:getImageTextureWidth(), widget:getImageTextureHeight()
+
+	if not texW or texW <= 0 or texH <= 0 then
+		return
+	end
+
+	local boxW, boxH = widget:getWidth(), widget:getHeight()
+	local w, h = texW, texH
+
+	if boxW > 0 and boxH > 0 and (w > boxW or h > boxH) then
+		local scale = math.min(boxW / w, boxH / h)
+
+		w = math.max(1, math.floor(w * scale))
+		h = math.max(1, math.floor(h * scale))
+	end
+
+	widget:setImageRect({
+		x = math.max(0, math.floor((boxW - w) / 2)),
+		y = math.max(0, math.floor((boxH - h) / 2)),
+		width = w,
+		height = h
+	})
+end
+
 function Offers.stopAllEvents(arg_1_0)
 	if HomeOffer.event then
 		HomeOffer.event:cancel()
@@ -301,7 +337,7 @@ function Offers.refreshOffers(arg_9_0, arg_9_1, arg_9_2, arg_9_3)
 					local var_10_13 = #Offers.reasons
 
 					if var_10_11.coinType == COIN_TYPE_DEFAULT then
-						if Store.coins < var_10_11.price then
+						if not Store.canPayOffer(COIN_TYPE_DEFAULT, var_10_11.price) then
 							var_10_11.disabledReasons[#var_10_11.disabledReasons + 1] = {
 								reasonId = #Offers.reasons
 							}
@@ -311,7 +347,7 @@ function Offers.refreshOffers(arg_9_0, arg_9_1, arg_9_2, arg_9_3)
 							var_10_2.coinCheck = true
 						end
 					elseif var_10_11.coinType == COIN_TYPE_TRANSFERABLE then
-						if Store.transferableCoins < var_10_11.price then
+						if not Store.canPayOffer(COIN_TYPE_TRANSFERABLE, var_10_11.price) then
 							var_10_11.disabledReasons[#var_10_11.disabledReasons + 1] = {
 								reasonId = #Offers.reasons
 							}
@@ -555,9 +591,9 @@ function Offers.onSelectionOffer(arg_18_0, arg_18_1, arg_18_2, arg_18_3)
 		end
 
 		if arg_18_2.image.imagePath then
-			var_18_2:setImageSize("126 126")
 			var_18_2:setImageSmooth(false)
 			var_18_2:setImageSource(arg_18_2.image.imagePath)
+			Offers.fitImageNative(var_18_2)
 		else
 			Store:downloadImage(var_18_2.currentImageRequest, "64/" .. var_18_1.icon)
 		end
@@ -1093,7 +1129,7 @@ function Offers.checkOfferValue(arg_38_0)
 			local var_38_2 = var_38_1.offers[iter_38_2]
 
 			if var_38_2.coinType == COIN_TYPE_DEFAULT then
-				if Store.coins < var_38_2.price then
+				if not Store.canPayOffer(COIN_TYPE_DEFAULT, var_38_2.price) then
 					var_38_2.disabledReasons[#var_38_2.disabledReasons + 1] = {
 						reasonId = #Offers.reasons
 					}
@@ -1109,7 +1145,7 @@ function Offers.checkOfferValue(arg_38_0)
 					iter_38_1.coinCheck = true
 				end
 			elseif var_38_2.coinType == COIN_TYPE_TRANSFERABLE then
-				if Store.transferableCoins < var_38_2.price then
+				if not Store.canPayOffer(COIN_TYPE_TRANSFERABLE, var_38_2.price) then
 					var_38_2.disabledReasons[#var_38_2.disabledReasons + 1] = {
 						reasonId = #Offers.reasons
 					}

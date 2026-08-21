@@ -1,4 +1,4 @@
-StoreWindow = nil
+﻿StoreWindow = nil
 offerCheckBox = nil
 buyOfferWindow = nil
 SucessOfferWindow = nil
@@ -293,15 +293,27 @@ function onStoreCategories(arg_8_0)
 end
 
 function onCoinBalance(arg_9_0, arg_9_1, arg_9_2)
-	if SucessOfferWindow and SucessOfferWindow:isVisible() or StoreWindow:isVisible() then
-		StoreWindow.coinsPanel.coinPanel.tibiacointransferable:setText(formatMoney(arg_9_1, ","))
+	-- SEM guarda de visibilidade (o codigo deles so' aplicava com a loja ou a
+	-- janela de sucesso na tela): o pacote de saldo chega logo DEPOIS do pacote
+	-- de compra, e nesse instante nenhuma das duas esta' visivel -- o dialogo de
+	-- confirmacao escondeu o StoreWindow (buyStoreOffer -> StoreWindow:hide()) e
+	-- a janela de sucesso so' aparece 650 ms depois. O saldo novo era jogado
+	-- fora e a loja so' se acertava quando o jogador FECHAVA E REABRIA (e' o
+	-- openStore que reenvia o saldo). Escrever nos widgets escondidos e' inocuo.
+	if StoreWindow then
+		-- O painel mostra o que da' para GASTAR: o 1o campo do 0xDF, que ja' e' o
+		-- TOTAL (normal + transferivel) -- ver Store.canPayOffer. O codigo deles
+		-- exibia o 2o campo (so' o transferivel), entao quem tem coin so' na
+		-- carteira normal via 0 de saldo com a loja cheia de ofertas. O detalhe
+		-- de quanto e' transferivel fica no tooltip.
+		StoreWindow.coinsPanel.coinPanel.tibiacointransferable:setText(formatMoney(arg_9_0 or 0, ","))
 
 		Store.coins = arg_9_0
 		Store.transferableCoins = arg_9_1
 
 		local var_9_0 = GameInfo.CoinName or "Rubini Coins"
 
-		StoreWindow.coinsPanel.coinPanel:setTooltip(string.format("Transferable %s", var_9_0))
+		StoreWindow.coinsPanel.coinPanel:setTooltip(string.format("%s: %s (%s transferable)", var_9_0, formatMoney(arg_9_0 or 0, ","), formatMoney(arg_9_1 or 0, ",")))
 		StoreWindow.coinsPanel.streamerPanel:setVisible(Store.isStreamer)
 		StoreWindow.coinsPanel.coinPanel:setMarginLeft(Store.isStreamer and 5 or 0)
 

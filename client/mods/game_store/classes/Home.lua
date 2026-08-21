@@ -266,13 +266,13 @@ function HomeOffer.createOffers(arg_11_0)
 			local var_11_9 = iter_11_1.offers[iter_11_2]
 
 			if var_11_9.coinType == COIN_TYPE_DEFAULT then
-				if Store.coins < var_11_9.price then
+				if not Store.canPayOffer(COIN_TYPE_DEFAULT, var_11_9.price) then
 					var_11_9.disabledReasons[#var_11_9.disabledReasons + 1] = {
 						reasonId = #Offers.reasons
 					}
 				end
 			elseif var_11_9.coinType == COIN_TYPE_TRANSFERABLE then
-				if Store.transferableCoins < var_11_9.price then
+				if not Store.canPayOffer(COIN_TYPE_TRANSFERABLE, var_11_9.price) then
 					var_11_9.disabledReasons[#var_11_9.disabledReasons + 1] = {
 						reasonId = #Offers.reasons
 					}
@@ -461,12 +461,12 @@ function HomeOffer.createDailyOffers(arg_15_0)
 			local var_15_8 = iter_15_1.offers[iter_15_2]
 
 			if var_15_8.coinType == COIN_TYPE_DEFAULT then
-				if Store.coins < iter_15_1.discountPrice then
+				if not Store.canPayOffer(COIN_TYPE_DEFAULT, iter_15_1.discountPrice) then
 					var_15_8.disabledReasons[#var_15_8.disabledReasons + 1] = {
 						reasonId = #Offers.reasons
 					}
 				end
-			elseif var_15_8.coinType == COIN_TYPE_TRANSFERABLE and Store.transferableCoins < iter_15_1.discountPrice then
+			elseif var_15_8.coinType == COIN_TYPE_TRANSFERABLE and not Store.canPayOffer(COIN_TYPE_TRANSFERABLE, iter_15_1.discountPrice) then
 				var_15_8.disabledReasons[#var_15_8.disabledReasons + 1] = {
 					reasonId = #Offers.reasons
 				}

@@ -90,6 +90,13 @@ function Store.downloadImage(_, requestId, path, showDisabled)
         -- (id "image" filho direto do box de oferta, que tem >= 200 de largura)
         local parent = widget:getParent()
 
+        -- preview da direita (infopanel): desenha no tamanho NATIVO, igual ao
+        -- que o fitItemNative faz com o item -- senao o PNG estica na moldura
+        -- inteira (126x126) e um icone de 32 px fica 4x maior que um item
+        if parent and parent:getId() == "infopanel" then
+            Offers.fitImageNative(widget)
+        end
+
         if widget:getId() == "image" and parent and parent:getWidth() >= 200 then
             local w, h = widget:getWidth(), widget:getHeight()
 

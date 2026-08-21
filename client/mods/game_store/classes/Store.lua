@@ -46,6 +46,37 @@ COIN_TYPE_TRANSFERABLE = 1
 COIN_TYPE_TOURNAMENT = 2
 COIN_TYPE_RESERVED = 3
 
+-- ===== quem paga a oferta =====
+--
+-- ATENCAO ao significado dos dois numeros do pacote 0xDF: o PRIMEIRO campo
+-- (Store.coins) ja' e' o TOTAL gastavel na loja -- o sender do Canary manda
+-- `regularCoins + transferableCoins` ali (gamestore/senders.lua,
+-- sendUpdatedStoreBalances, que fecha o openStore e roda de novo a cada
+-- compra). O segundo campo (Store.transferableCoins) e' o SUBCONJUNTO
+-- transferivel. Somar os dois conta a parte transferivel duas vezes.
+--
+-- Oferta transferable (coinType 1, o default do Canary quando o catalogo nao
+-- diz nada) e' paga com as duas carteiras somadas no servidor
+-- (gamestore/player.lua, canPayForOffer) -- ou seja, contra o TOTAL. O codigo
+-- deles comparava so' os transferable: quem tivesse coin so' na carteira
+-- normal via a loja INTEIRA cinza com "You don't have money" e o servidor
+-- teria aceitado a compra.
+function Store.canPayOffer(coinType, price)
+	price = price or 0
+
+	if coinType == COIN_TYPE_TOURNAMENT then
+		return (Store.tournamentCoins or 0) >= price
+	end
+
+	if coinType == COIN_TYPE_TRANSFERABLE then
+		return (Store.coins or 0) >= price
+	end
+
+	-- oferta de coin normal: o servidor cobra so' da carteira normal
+	-- (canRemoveCoins), que aqui e' total - transferivel
+	return math.max(0, (Store.coins or 0) - (Store.transferableCoins or 0)) >= price
+end
+
 function Store.downloadImage(arg_1_0, arg_1_1, arg_1_2, arg_1_3)
 	HTTP.downloadImage(Store.url .. arg_1_2, function(arg_2_0, arg_2_1)
 		if arg_2_1 then
