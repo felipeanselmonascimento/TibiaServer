@@ -31,6 +31,12 @@ for _, sparkle in ipairs(sparkles) do
 		price = price,
 		itemtype = sparkle[2],
 		count = 1,
+		-- Sem isto o addItemStoreInbox carimba ITEM_ATTRIBUTE_STORE + dono no
+		-- item, e o checkMoveItemToCylinder so deixa ele sair da Store Inbox
+		-- para depot ou para o chao de uma casa PROPRIA -- na mochila, nunca.
+		-- Sparkle e enfeite solto (flag `take` no appearances, sem `unmove`):
+		-- tem que andar como qualquer item.
+		movable = true,
 		description = description,
 		type = GameStore.OfferTypes.OFFER_TYPE_ITEM,
 	}

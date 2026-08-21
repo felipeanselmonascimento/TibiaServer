@@ -39,14 +39,35 @@ teste).
 Qualquer outra falha é regressão de verdade.
 
 
+## Sparks da loja (`run_sparkle_probe.ps1`)
+
+E2E da aba `Elysera Special > Sparks`: o sparkle comprado cai na purse (Store
+Inbox) e **sai de la para a mochila como qualquer item**. Loga na @test2, esvazia
+os sparkles que sobraram de rodadas anteriores, compra um "Special Sparkles
+(green)" e arrasta da purse para a bag.
+
+```powershell
+powershell -File tools\e2e\run_sparkle_probe.ps1
+$env:SPARKLE_PROBE_NOBUY = '1'   # pula a compra e move o que JA esta na purse
+```
+
+O modo `NOBUY` existe para testar o creaturescript `SparklesUnlock`, que no login
+destrava o sparkle comprado ANTES do fix de 2026-08-21 (offer sem
+`movable = true` -> `ITEM_ATTRIBUTE_STORE` + dono -> o servidor so liberava depot
+ou chao de casa propria, e a mochila respondia *"This item cannot be moved
+there."*). Sem o `movable = true` o probe reproduz exatamente essa mensagem.
+
+Precisa de 160+ coins na @test2, e a purse **tem** que ser esvaziada antes da
+compra: se sobrar sparkle de rodada anterior (ja destravado) o teste move ele e
+passa por engano.
+
 ## Loot Pouch (`run_pouch_probe.ps1`)
 
 E2E da Loot Pouch de 390 coins (item 23721) do `Elysera Special > Items`, no
 modelo do RubinOT. Loga na @test2 e faz o ciclo inteiro na conta de teste:
 
 ```powershell
-powershell -File tools\e2e
-un_pouch_probe.ps1
+powershell -File tools\e2e\run_pouch_probe.ps1
 #   -SkipServerRestart   talkaction ja carregada de uma rodada anterior
 #   -KeepTalkAction      nao remover/reiniciar no final (para iterar)
 ```

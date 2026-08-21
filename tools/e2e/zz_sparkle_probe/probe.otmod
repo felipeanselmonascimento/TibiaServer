@@ -1,0 +1,9 @@
+Module
+  name: zz_sparkle_probe
+  description: E2E da aba Sparks da loja (o sparkle sai da purse como qualquer item). Temporario, nao publicar
+  author: Elysera
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ probe ]
+  @onLoad: init()
