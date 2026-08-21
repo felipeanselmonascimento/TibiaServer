@@ -200,7 +200,7 @@
 
   // a barra e o rotulo de porcentagem andam juntos
   function setPct(pct) {
-    setPct(pct);
+    $("updFill").style.width = pct.toFixed(1) + "%";
     $("updPct").textContent = Math.round(pct) + "%";
   }
 
