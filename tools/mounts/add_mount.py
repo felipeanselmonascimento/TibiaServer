@@ -60,9 +60,10 @@ FIRST_SPRITE_ID = 400000
 
 # --- o que instalar -------------------------------------------------------
 # looktype = o id do RubinOT; "mount" e o id interno do mounts.xml (segue o
-# ultimo oficial, 236)
+# ultimo oficial, 236). O Canary le esse id como uint8_t,
+# entao o teto e 255: acima disso ele trunca e vira OUTRA montaria.
 MOUNTS = [
-    {"name": "frozen_vulpes", "looktype": 2660, "mount": 300,
+    {"name": "frozen_vulpes", "looktype": 2660, "mount": 237,
      "label": "Frozen Vulpes", "speed": 10},
 ]
 

@@ -47,6 +47,21 @@ function UICreature.setOutfitColors(arg_10_0, arg_10_1, arg_10_2, arg_10_3, arg_
 	arg_10_0:setOutfit(var_10_0)
 end
 
+-- A loja deles escala o preview da montaria por fator (`setScaleToFit`) ou volta
+-- ao padrao (`setScale(1)`). Aqui a UICreature nao tem escala livre: ela desenha
+-- no rect inteiro (setFit) ou no padding rect. Sem estes dois a Offers.lua
+-- ESTOURAVA no meio do painel de detalhe de QUALQUER oferta de montaria -- a arte
+-- ja estava aplicada, mas o botao Buy ficava sem texto e o preco parava no '0'
+-- que vem do proprio .otui (styles/offers.otui, price1).
+function UICreature.setScaleToFit(arg_11_0, arg_11_1)
+	arg_11_0:setFit(true)
+end
+
+function UICreature.setScale(arg_12_0, arg_12_1)
+	-- so existe o padrao: qualquer valor volta ao desenho normal
+	arg_12_0:setFit(false)
+end
+
 function UICreature.setForceCenter(arg_3_0, arg_3_1)
 	arg_3_0:setCenter(arg_3_1)
 end

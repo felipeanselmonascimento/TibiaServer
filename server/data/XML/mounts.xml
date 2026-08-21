@@ -237,5 +237,5 @@
 	<mount id="235" clientid="1835" name="Pearl Locust" speed="10" premium="no" type="store" />
 	<mount id="236" clientid="1866" name="Gloom Maw" speed="10" premium="yes" type="quest" />
 	<!-- TibiaServer custom mounts (ver tools/mounts/) -->
-	<mount id="300" clientid="2660" name="Frozen Vulpes" speed="10" premium="no" type="custom" />
+	<mount id="237" clientid="2660" name="Frozen Vulpes" speed="10" premium="no" type="custom" />
 </mounts>
