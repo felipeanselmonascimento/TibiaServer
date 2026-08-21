@@ -97,6 +97,23 @@ tem que ser em C++: em Lua ela roda tarde e a tela de login reabria por cima. O 
 "janela escondida até o onGameStart" (`shouldRenderHidden`) foi removido junto com o login no
 launcher — a janela abre normal, direto na tela de login.
 
+**ARMADILHA do pacote publicado (2026-08-21, a "Thais embaralhada"):** arquivo que o C++ lê
+ANTES do `init.lua` montar o `boot.epk` **não existe** no client publicado — em dev ele está
+solto no disco e funciona, então o pacote quebra em silêncio caindo nos defaults do C++. Foi o
+`data/setup.otml`: o `GameConfig::init()` roda no `Client::init` (main.cpp) e o mount é no
+init.lua, então o publicado rodou desde a estreia do epk no viewport default `8x6` (invisível
+enquanto setup==default) e explodiu quando o aware range virou 22x18 — mapa parseado desalinhado,
+Thais "escorrendo" em diagonal. Fix `697b7823`: bind `g_gameConfig.reload` chamado pelo init.lua
+logo após o mount. **Qualquer leitura nova de `data/` em código de boot C++ precisa do mesmo
+tratamento** — e "funciona em dev" não valida o pacote: para isso existe o
+`tools/e2e/run_assettier_probe.ps1` (monta staging empacotado real e loga in-game; o log do
+pacote sai em `%LOCALAPPDATA%\Elysera\client.log`, não no `otclient.log`). Assinatura de
+desync de aware range no log: `no creature found to move` + `no thing at pos` contínuos em jogo.
+No mesmo episódio, a outra metade do sintoma era a imagem GHCR com binário parcial por cache-hit
+do BuildKit no runner (label do SHA novo, código velho) — curada com o `ARG CACHEBUST` no
+`Dockerfile.elysera` (`bfd5fb73`); vale a mesma regra do rebuild local: build rápido demais no
+"Build server image" = desconfiar.
+
 ## Autenticação: `authType = "session"` + login Google (2026-08-17)
 
 O stack roda **`authType = "session"`** (config-overrides.lua): o login-server autentica a
