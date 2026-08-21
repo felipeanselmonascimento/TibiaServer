@@ -77,6 +77,15 @@ staminaPzGain = 1
 vipSystemEnabled = true
 vipBonusExp = 10 -- +10% monster experience
 
+-- === Anti-flood de pacotes ================================================
+-- O default do Canary (25/s, média por janela de ~2s no Connection::parseHeader)
+-- derrubava o GOD depois do fix do New Walking (6645a6a3): sem os +25ms por
+-- passo, char com speed de staff anda a ~30+ passos/s e cada passo é um 0x45 —
+-- "disconnected for exceeding packet per second limit" a cada ~20s de seta
+-- segurada (visto 2026-08-21, 4 quedas seguidas). Char normal (~7 passos/s)
+-- nem chega perto. 100/s segue barrando flood de verdade.
+maxPacketsPerSecond = 100
+
 -- === Autenticação =========================================================
 -- "session": o login HTTP (login-server) cria uma sessão em account_sessions
 -- e o game server valida a SESSÃO, não a senha. É o que permite o login via
