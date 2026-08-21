@@ -1,4 +1,10 @@
 -- RubinOT Special > Tokens (precos dos prints da loja deles, 2026-08-15).
+-- `movable = true` em todos: sem isso o Player:addItemStoreInbox carimba
+-- ITEM_ATTRIBUTE_STORE + dono e o item fica preso na Store Inbox (so sai para
+-- depot ou chao de casa propria). Pior que o incomodo de arrastar: pilha
+-- carimbada NAO empilha com a que voce loota (Item::equals compara isStoreItem
+-- e ownerId), nao pode ser anunciada no Market e nao pode ser trocada com outro
+-- jogador -- justamente o que se faz com token e ferramenta.
 return {
 	icons = { "Category_Token.png" },
 	name = "Tokens",
@@ -12,6 +18,7 @@ return {
 			price = 10,
 			itemtype = 16128,
 			count = 1,
+			movable = true,
 			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -21,6 +28,7 @@ return {
 			price = 50,
 			itemtype = 16128,
 			count = 5,
+			movable = true,
 			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -30,6 +38,7 @@ return {
 			price = 12,
 			itemtype = 16129,
 			count = 1,
+			movable = true,
 			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -39,6 +48,7 @@ return {
 			price = 60,
 			itemtype = 16129,
 			count = 5,
+			movable = true,
 			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -48,6 +58,7 @@ return {
 			price = 40,
 			itemtype = 20062,
 			count = 10,
+			movable = true,
 			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -57,6 +68,7 @@ return {
 			price = 100,
 			itemtype = 20062,
 			count = 25,
+			movable = true,
 			description = "{character}\n{storeinbox}",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -66,6 +78,7 @@ return {
 			price = 18,
 			itemtype = 22721,
 			count = 1,
+			movable = true,
 			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -75,6 +88,7 @@ return {
 			price = 90,
 			itemtype = 22721,
 			count = 5,
+			movable = true,
 			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -84,6 +98,7 @@ return {
 			price = 12,
 			itemtype = 22516,
 			count = 1,
+			movable = true,
 			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
@@ -93,6 +108,7 @@ return {
 			price = 60,
 			itemtype = 22516,
 			count = 5,
+			movable = true,
 			description = "{character}\n{storeinbox}\n{info} used to obtain imbuement ingredients",
 			type = GameStore.OfferTypes.OFFER_TYPE_STACKABLE,
 		},
