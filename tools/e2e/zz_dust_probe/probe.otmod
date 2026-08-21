@@ -1,0 +1,9 @@
+Module
+  name: zz_dust_probe
+  description: E2E da oferta Exalted Dust da loja (credito de dust do forge + escala do preview). Temporario, nao publicar
+  author: Elysera
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ probe ]
+  @onLoad: init()

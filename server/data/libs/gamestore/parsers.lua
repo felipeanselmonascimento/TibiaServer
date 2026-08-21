@@ -418,6 +418,15 @@ local function parseBuyStoreOffer(playerId, msg)
 
 		local message = string.format("You have purchased %s for %d coins.", offer.name, offerPrice)
 		sendUpdatedStoreBalances(playerId)
+		-- Item de forja (Exalted Core/Sliver) entregue na store inbox nao mexe em
+		-- contador nenhum sozinho: o numero que a forja mostra e' recontado dos
+		-- itens (getForgeSliversAndCores) e so' dois pacotes do servidor faziam
+		-- isso (abrir a forja e o do bosstiary). Sem este empurrao o core so'
+		-- aparecia depois de reabrir a forja ou relogar.
+		-- A guarda cobre imagem de servidor antiga, sem o bind.
+		if player.updateForgeResources then
+			player:updateForgeResources()
+		end
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, playerId, message)
 	end
 

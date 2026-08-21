@@ -6578,7 +6578,11 @@ void ProtocolGame::sendGameNews() {
 	writeToOutputBuffer(msg);
 }
 
-void ProtocolGame::sendResourcesBalance(uint64_t money /*= 0*/, uint64_t bank /*= 0*/, uint64_t preyCards /*= 0*/, uint64_t taskHunting /*= 0*/, uint64_t forgeDust /*= 0*/, uint64_t forgeSliver /*= 0*/, uint64_t forgeCores /*= 0*/) {
+// So' envia o que o chamador informou: cada recurso e' um pacote proprio e
+// mandar o default (0) para o que nao mudou APAGAVA o valor no client -- era o
+// que zerava dust/sliver/core da forja a cada moeda que entrava na mochila
+// (todos os chamadores de dinheiro/bank param no 4o argumento).
+void ProtocolGame::sendResourcesBalance(std::optional<uint64_t> money, std::optional<uint64_t> bank, std::optional<uint64_t> preyCards, std::optional<uint64_t> taskHunting, std::optional<uint64_t> forgeDust, std::optional<uint64_t> forgeSliver, std::optional<uint64_t> forgeCores) {
 	if (m_isLivestreamViewer) {
 		return;
 	}
@@ -6587,13 +6591,19 @@ void ProtocolGame::sendResourcesBalance(uint64_t money /*= 0*/, uint64_t bank /*
 		return;
 	}
 
-	sendResourceBalance(RESOURCE_BANK, bank);
-	sendResourceBalance(RESOURCE_INVENTORY_MONEY, money);
-	sendResourceBalance(RESOURCE_PREY_CARDS, preyCards);
-	sendResourceBalance(RESOURCE_TASK_HUNTING, taskHunting);
-	sendResourceBalance(RESOURCE_FORGE_DUST, forgeDust);
-	sendResourceBalance(RESOURCE_FORGE_SLIVER, forgeSliver);
-	sendResourceBalance(RESOURCE_FORGE_CORES, forgeCores);
+	const auto sendIfSet = [this](Resource_t resourceType, const std::optional<uint64_t> &value) {
+		if (value.has_value()) {
+			sendResourceBalance(resourceType, value.value());
+		}
+	};
+
+	sendIfSet(RESOURCE_BANK, bank);
+	sendIfSet(RESOURCE_INVENTORY_MONEY, money);
+	sendIfSet(RESOURCE_PREY_CARDS, preyCards);
+	sendIfSet(RESOURCE_TASK_HUNTING, taskHunting);
+	sendIfSet(RESOURCE_FORGE_DUST, forgeDust);
+	sendIfSet(RESOURCE_FORGE_SLIVER, forgeSliver);
+	sendIfSet(RESOURCE_FORGE_CORES, forgeCores);
 }
 
 void ProtocolGame::sendResourceBalance(Resource_t resourceType, uint64_t value) {
@@ -6789,7 +6799,13 @@ void ProtocolGame::sendCoinBalance() {
 	msg.addByte(0xDF);
 	msg.addByte(0x01);
 
-	msg.add<uint32_t>(player->coinBalance); // Normal Coins
+	// O 1o campo e' o TOTAL gastavel na loja, nao a carteira normal: e' assim que
+	// o datapack manda (gamestore/senders.lua, sendUpdatedStoreBalances soma
+	// regular + transferable) e assim que o client le' (o 2o campo e' o
+	// SUBCONJUNTO transferivel). Mandando so' o coinBalance aqui, um pacote do
+	// mercado (o unico caminho que ainda usa este sender) trocava o significado
+	// do campo por baixo da loja aberta e o saldo aparecia menor do que e'.
+	msg.add<uint32_t>(player->coinBalance + player->coinTransferableBalance); // Total spendable
 	msg.add<uint32_t>(player->coinTransferableBalance); // Transferable Coins
 
 	if (!oldProtocol) {

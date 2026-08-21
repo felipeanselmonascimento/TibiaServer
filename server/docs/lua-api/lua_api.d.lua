@@ -3029,6 +3029,11 @@ function Player:addForgeDustLevel(amount) end
 
 ---@param amount number
 ---@return boolean
+---Reenvia o saldo de recursos do jogador com sliver/core da forja recontados
+---dos itens (inclui o store inbox). Use depois de entregar/consumir core ou
+---sliver fora da forja -- nada mais empurra esse contador.
+function Player:updateForgeResources() end
+
 function Player:addForgeDusts(amount) end
 
 ---@param itemId number|string

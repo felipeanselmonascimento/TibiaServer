@@ -426,7 +426,10 @@ private:
 	void sendCloseShop();
 	void sendClientCheck();
 	void sendGameNews();
-	void sendResourcesBalance(uint64_t money = 0, uint64_t bank = 0, uint64_t preyCards = 0, uint64_t taskHunting = 0, uint64_t forgeDust = 0, uint64_t forgeSliver = 0, uint64_t forgeCores = 0);
+	// Recurso NAO informado nao e' enviado (era mandado como 0 e ZERAVA o valor
+	// no client: qualquer troco de gold apagava o contador de dust/sliver/core
+	// da forja, porque estes vinham do default). Ver a definicao no .cpp.
+	void sendResourcesBalance(std::optional<uint64_t> money = std::nullopt, std::optional<uint64_t> bank = std::nullopt, std::optional<uint64_t> preyCards = std::nullopt, std::optional<uint64_t> taskHunting = std::nullopt, std::optional<uint64_t> forgeDust = std::nullopt, std::optional<uint64_t> forgeSliver = std::nullopt, std::optional<uint64_t> forgeCores = std::nullopt);
 	void sendResourceBalance(Resource_t resourceType, uint64_t value);
 	void sendCharmResourcesBalance(uint32_t charm = 0, uint32_t minorCharm = 0, uint32_t maxCharm = 0, uint32_t maxMinorCharm = 0);
 	void sendCharmResourceBalance(CharmResource_t resourceType, uint32_t value);

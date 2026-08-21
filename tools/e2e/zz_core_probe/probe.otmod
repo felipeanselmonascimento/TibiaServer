@@ -1,0 +1,9 @@
+Module
+  name: zz_core_probe
+  description: E2E da oferta Exalted Core da loja (item na purse contando na forja). Temporario, nao publicar
+  author: Elysera
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ probe ]
+  @onLoad: init()

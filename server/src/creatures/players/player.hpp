@@ -1404,6 +1404,7 @@ public:
 	void sendForgeResult(ForgeAction_t actionType, uint16_t leftItemId, uint8_t leftTier, uint16_t rightItemId, uint8_t rightTier, bool success, uint8_t bonus, uint8_t coreCount, bool convergence) const;
 	void sendForgeHistory(uint8_t page) const;
 	void closeForgeWindow() const;
+	void sendForgeResources() const;
 
 	void setForgeDusts(uint64_t amount);
 	void addForgeDusts(uint64_t amount);

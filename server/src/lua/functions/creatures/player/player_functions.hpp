@@ -316,6 +316,7 @@ class PlayerFunctions {
 	static int luaPlayerCloseForge(lua_State* L);
 	static int luaPlayerSendForgeError(lua_State* L);
 
+	static int luaPlayerUpdateForgeResources(lua_State* L);
 	static int luaPlayerAddForgeDusts(lua_State* L);
 	static int luaPlayerRemoveForgeDusts(lua_State* L);
 	static int luaPlayerGetForgeDusts(lua_State* L);

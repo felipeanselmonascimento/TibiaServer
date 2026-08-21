@@ -11611,6 +11611,18 @@ void Player::closeForgeWindow() const {
 	}
 }
 
+// Reenvia os recursos COM sliver/core recontados. O contador dos dois e'
+// derivado dos itens (getForgeSliversAndCores), e nada empurra isso quando um
+// item entra na mochila/store inbox -- so' o pacote de abrir a forja e o do
+// bosstiary recalculavam. Sem isto, core comprado na loja so' aparecia na forja
+// depois de reabrir a janela (ou relogar).
+void Player::sendForgeResources() const {
+	if (client) {
+		const auto [sliverCount, coreCount] = getForgeSliversAndCores();
+		client->sendResourcesBalance(getMoney(), getBankBalance(), getPreyCards(), getTaskHuntingPoints(), getForgeDusts(), sliverCount, coreCount);
+	}
+}
+
 void Player::setForgeDusts(uint64_t amount) {
 	forgeDusts = amount;
 	if (client) {

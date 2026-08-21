@@ -408,6 +408,7 @@ void PlayerFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Player", "openForge", PlayerFunctions::luaPlayerOpenForge);
 	Lua::registerMethod(L, "Player", "closeForge", PlayerFunctions::luaPlayerCloseForge);
 
+	Lua::registerMethod(L, "Player", "updateForgeResources", PlayerFunctions::luaPlayerUpdateForgeResources);
 	Lua::registerMethod(L, "Player", "addForgeDusts", PlayerFunctions::luaPlayerAddForgeDusts);
 	Lua::registerMethod(L, "Player", "removeForgeDusts", PlayerFunctions::luaPlayerRemoveForgeDusts);
 	Lua::registerMethod(L, "Player", "getForgeDusts", PlayerFunctions::luaPlayerGetForgeDusts);
@@ -4085,6 +4086,20 @@ int PlayerFunctions::luaPlayerCloseForge(lua_State* L) {
 	}
 
 	player->closeForgeWindow();
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerUpdateForgeResources(lua_State* L) {
+	// player:updateForgeResources()
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		lua_pushnil(L);
+		return 1;
+	}
+
+	player->sendForgeResources();
 	Lua::pushBoolean(L, true);
 	return 1;
 }
