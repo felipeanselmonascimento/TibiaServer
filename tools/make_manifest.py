@@ -35,7 +35,10 @@ EXCLUDE_NAMES = {"manifest.json", ".gitignore", "README.md"}
 # things/1525 (o editor de mapas le os assets por ela) — sem esta excecao o rglob
 # entra pela junction e o manifest sai com TODOS os assets duplicados: medido,
 # 18.299 arquivos / 478 MB no lugar de 11.512 / 350 MB.
-EXCLUDE_DIRS = {"data/things/rme"}
+# `data/changelog` e o feed das patch notes: o mod busca por HTTP do proprio
+# updates server e o JSON e editavel no VPS sem publish — se entrar no manifest,
+# editar la quebra o SHA256 do updater (download em loop de validacao).
+EXCLUDE_DIRS = {"data/things/rme", "data/changelog"}
 
 
 def sha256_of(path: Path) -> str:

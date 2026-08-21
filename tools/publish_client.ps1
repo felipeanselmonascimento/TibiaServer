@@ -132,6 +132,15 @@ Write-Host "init.lua cifrado OK"
 Write-Host "== Renomeando binario do jogo =="
 Rename-Item (Join-Path $staging "otclient.exe") "Elysera.bin"
 
+# Feed das patch notes: o mod game_patch_notes busca data/changelog/*.json por
+# HTTP do updates server. Entra DEPOIS do --encrypt (o .json nao esta na lista
+# de exclusao do cifrador) e fica FORA do manifest (make_manifest exclui a
+# pasta; prune_dist a preserva) — assim da para editar o JSON direto no VPS e
+# atualizar as notas de todo mundo sem publish.
+Write-Host "== Copiando feed das patch notes (em claro) =="
+New-Item -ItemType Directory (Join-Path $staging "data\changelog") -Force | Out-Null
+Copy-Item (Join-Path $client "data\changelog\*.json") (Join-Path $staging "data\changelog")
+
 Write-Host "== Gerando manifest (dos arquivos cifrados) =="
 python (Join-Path $PSScriptRoot "make_manifest.py") --client $staging
 if ($LASTEXITCODE -ne 0) { exit 1 }
