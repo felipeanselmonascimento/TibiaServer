@@ -55,6 +55,11 @@ end
 -- que vem do proprio .otui (styles/offers.otui, price1).
 function UICreature.setScaleToFit(arg_11_0, arg_11_1)
 	arg_11_0:setFit(true)
+	-- a loja deles desliga o centro antes de chamar isto (setForceCenter(false)).
+	-- O nosso getFitRect ja centra o RECT, mas o Creature::draw precisa do centro
+	-- ligado para por o CONTEUDO no meio do framebuffer -- sem ele o canvas grande
+	-- (Frozen Vulpes, 4x4) sai encolhido e colado no canto.
+	arg_11_0:setCenter(true)
 end
 
 function UICreature.setScale(arg_12_0, arg_12_1)

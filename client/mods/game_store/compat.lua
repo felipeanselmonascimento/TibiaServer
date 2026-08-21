@@ -357,6 +357,17 @@ local bridgeEvents = {
     onRequestPurchaseData = bridgePurchaseData
 }
 
+-- ===== escala do preview de montaria =====
+
+-- O `Offers.mountScales` do mod e a lista de montarias cujo canvas nao cabe no
+-- desenho padrao: para elas a loja pede fit + caixa maior, no lugar do padding
+-- rect. Eles so tinham a 2716; o Frozen Vulpes (2660) e 4x4 e cai no mesmo caso
+-- -- sem a entrada ele sai com metade do tamanho das outras montarias, porque o
+-- Creature::draw encaixa um framebuffer de 128 px dentro do quadrado de 64.
+local BIG_MOUNTS = {
+    [2660] = { widgetSize = "128 128", scale = 1 }, -- Frozen Vulpes
+}
+
 -- ===== acoplamento no ciclo de vida do modulo =====
 
 local baseInit = init
@@ -364,6 +375,10 @@ local baseTerminate = terminate
 
 function init()
     baseInit()
+
+    for mountId, escala in pairs(BIG_MOUNTS) do
+        Offers.mountScales[mountId] = escala
+    end
     connect(g_game, bridgeEvents)
 
     -- Character Bazaar depende de opcodes proprios do RubinOT que nao existem
