@@ -12,8 +12,7 @@
 -- sparkle de rodada anterior (ja destravado) e passa por engano.
 --
 -- SPARKLE_PROBE_NOBUY=1 pula a compra e move o sparkle que JA esta na purse --
--- e assim que se testa o creaturescript SparklesUnlock, que destrava no login
--- o que foi comprado antes do fix.
+-- util para repetir so o passo do arrasto, sem gastar coin.
 --
 -- Roda com TIBIASERVER_DEV=1 e --user-dir isolado (run_sparkle_probe.ps1).
 -- Conta @test2 (Knight 2), precisa de 160+ coins.

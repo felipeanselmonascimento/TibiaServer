@@ -51,11 +51,11 @@ powershell -File tools\e2e\run_sparkle_probe.ps1
 $env:SPARKLE_PROBE_NOBUY = '1'   # pula a compra e move o que JA esta na purse
 ```
 
-O modo `NOBUY` existe para testar o creaturescript `SparklesUnlock`, que no login
-destrava o sparkle comprado ANTES do fix de 2026-08-21 (offer sem
-`movable = true` -> `ITEM_ATTRIBUTE_STORE` + dono -> o servidor so liberava depot
-ou chao de casa propria, e a mochila respondia *"This item cannot be moved
-there."*). Sem o `movable = true` o probe reproduz exatamente essa mensagem.
+O modo `NOBUY` move o sparkle que ja esta na purse, sem gastar coin -- util para
+repetir so o passo do arrasto. Sem o `movable = true` no offer o probe reproduz
+exatamente o sintoma do fix de 2026-08-21: `ITEM_ATTRIBUTE_STORE` + dono no item,
+o servidor so libera depot ou chao de casa propria, e a mochila responde
+*"This item cannot be moved there."*
 
 Precisa de 160+ coins na @test2, e a purse **tem** que ser esvaziada antes da
 compra: se sobrar sparkle de rodada anterior (ja destravado) o teste move ele e
