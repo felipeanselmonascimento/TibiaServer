@@ -352,6 +352,41 @@ fn open_url(url: String) -> Result<(), String> {
 #[derive(Default)]
 struct PlayState(std::sync::Arc<std::sync::Mutex<Option<std::process::Child>>>);
 
+/// A barra de titulo pede o icone no tamanho de SM_CXSMICON — 32 px numa tela a
+/// 200%. Sem isso o Windows estica o quadro de 16 do .ico e o brasao sai borrado.
+/// LoadImageW escolhe o quadro certo do grupo de icones do proprio .exe.
+#[cfg(windows)]
+fn set_crisp_icons(hwnd: windows_sys::Win32::Foundation::HWND) {
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetSystemMetrics, LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON,
+        LR_DEFAULTCOLOR, SM_CXICON, SM_CXSMICON, SM_CYICON, SM_CYSMICON, WM_SETICON,
+    };
+
+    // id que o tauri-build escreve no resource.rc ("32512 ICON ...")
+    const ICON_RES_ID: usize = 32512;
+
+    unsafe {
+        let hinst = GetModuleHandleW(std::ptr::null());
+        for (which, cx, cy) in [
+            (ICON_SMALL, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON)),
+            (ICON_BIG, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON)),
+        ] {
+            let icon = LoadImageW(
+                hinst as _,
+                ICON_RES_ID as *const u16,
+                IMAGE_ICON,
+                cx,
+                cy,
+                LR_DEFAULTCOLOR,
+            );
+            if !icon.is_null() {
+                SendMessageW(hwnd, WM_SETICON, which as usize, icon as isize);
+            }
+        }
+    }
+}
+
 /// "Tem janela visível" == o client abriu de verdade (a janela dele aparece
 /// já na tela de login, logo depois de carregar os assets).
 #[cfg(windows)]
@@ -500,6 +535,18 @@ fn main() {
     }
 
     tauri::Builder::default()
+        .setup(|_app| {
+            #[cfg(windows)]
+            {
+                use tauri::Manager;
+                if let Some(win) = _app.get_webview_window("main") {
+                    if let Ok(hwnd) = win.hwnd() {
+                        set_crisp_icons(hwnd.0 as _);
+                    }
+                }
+            }
+            Ok(())
+        })
         .manage(PlayState::default())
         .invoke_handler(tauri::generate_handler![
             play,
