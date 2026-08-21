@@ -159,6 +159,22 @@ por dentro do módulo (o proxy `modules` não escreve no env) — para simular t
 teste, o patch tem que ser em `g_keyboard.isKeyPressed`. Simular WASD exige Chat Off de
 verdade: `modules.game_console.toggleChat()` (disableChat sozinho não basta).
 
+## +25ms por passo manual: NÃO é do New Walking (corrigido 2026-08-21)
+
+O port original somava +25ms em todo passo manual do local player sob GameNewWalking
+("buffer anti-jitter"). Conferido no fonte do OTCv8 (otcv8-dev, creature.cpp:931): o +25
+é a feature SEPARADA `GameSlowerManualWalking` (id 91) — e o `sendFeatures()` do
+OTCv8/forgottenserver de referência liga GameNewWalking mas **não** liga essa. Efeito do
++25 indevido: todo passo de seta ~17% mais lento que o fork (lvl 500: 174ms vs 149ms/tile;
+medido com tools/e2e/run_mount_probe.ps1). Fix: feature C++ própria
+`GameSlowerManualWalking = 138` (const.h), o `duration += 25` gateado nela e ninguém a
+liga — comportamento idêntico ao fork. A matemática de velocidade em si é IGUAL nos dois
+pares (fork: interno `220+2*(lvl-1)`, manda `/2` ao client e usa `log(speed/2+B)`;
+Canary: interno `110+(lvl-1)` direto e `log(speed+B)` — mesma curva; lvl 500 = 609
+"displayed" = ~149ms/tile em chão 150 nos dois). Mount: +10 no mounts.xml do Canary é
+escala displayed (o +10 do TFS vale metade) — montado ~1,5ms/tile mais rápido, nunca
+mais lento (probe: 148 vs 148 autoWalk, 174 vs 176 manual pré-fix).
+
 ## Riscos
 - Anti-cheat/validação de movimento do Canary pode rejeitar passos preditos → sendNewCancelWalk
   em loop. Testar exaustivo antes do live.

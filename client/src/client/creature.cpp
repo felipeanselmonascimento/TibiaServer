@@ -1183,15 +1183,16 @@ uint16_t Creature::getStepDuration(const bool ignoreDiagonal, const Otc::Directi
     auto duration = ignoreDiagonal ? m_stepCache.duration : m_stepCache.getDuration(m_lastStepDirection);
 
     // OTCv8 (New Walking): (a) server walk anima EXATAMENTE no tempo que o servidor
-    // mandou no 0x6D ("just use server value"); (b) walk manual do local player leva
-    // +25ms -- o servidor fica sempre ~25ms A FRENTE e os confirms chegam antes do
-    // fim da animacao (o buffer anti-jitter do GameSlowerManualWalking deles)
+    // mandou no 0x6D ("just use server value"); (b) o buffer de +25ms por passo manual
+    // e' a feature GameSlowerManualWalking do OTCv8 -- que o fork de referencia NAO
+    // liga no sendFeatures(): somar sempre deixava todo passo de seta ~17% mais lento
+    // que o fork (lvl 500: 174ms vs 149ms por tile)
     if (g_game.getFeature(Otc::GameNewWalking)) {
         if (isLocalPlayer()) {
             const auto& localPlayer = static_self_cast<LocalPlayer>();
             if (localPlayer->isServerWalking() && m_serverStepDuration > 0) {
                 duration = m_serverStepDuration;
-            } else if (!localPlayer->isServerWalking()) {
+            } else if (!localPlayer->isServerWalking() && g_game.getFeature(Otc::GameSlowerManualWalking)) {
                 duration += 25;
             }
         } else if (m_serverStepDuration > 0) {

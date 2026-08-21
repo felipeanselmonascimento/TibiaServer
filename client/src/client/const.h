@@ -672,6 +672,9 @@ namespace Otc
         // New Walking (OTCv8 predictive walk). Id próprio (o do OTCv8 é 90, que no
         // nosso id-space é GameSequencedPackets — não reusar). Ver tools/newwalk/PROTOCOL.md.
         GameNewWalking = 137,
+        // +25ms por passo manual (OTCv8 id 91). O fork de referência NÃO liga essa
+        // feature no sendFeatures() — fica registrada mas desligada, igual lá.
+        GameSlowerManualWalking = 138,
         LastGameFeature
     };
 

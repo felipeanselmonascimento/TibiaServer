@@ -1,0 +1,9 @@
+Module
+  name: zz_mount_probe
+  description: E2E - velocidade montado vs desmontado
+  author: TibiaServer
+  sandboxed: false
+  scripts: [ probe ]
+  autoload: true
+  autoload-priority: 1000
+  @onLoad: init()
