@@ -37,7 +37,7 @@ sem isso o Canary recusa o id e o item some no jogo.
   o Roulette Coin, e os sparkles verdes viraram vermelho/ciano/laranja.
 
 Faixa de sprite id: comeca em 500.000 para nao encostar na dos outfits
-(`add_outfit.py`, 289.768 ate ~401.143). O add_outfit.py so apaga folhas abaixo de
+(`add_outfit.py`, 289.768 ate 417.471 com os 80 outfits de 2026-08-22). O add_outfit.py so apaga folhas abaixo de
 500.000, entao os dois convivem — mas se voce reinstalar os outfits, rode este de novo
 (ele reescreve o appearances a partir do backup dele).
 """

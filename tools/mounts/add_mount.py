@@ -54,9 +54,12 @@ SHEET_SIZE = 384
 # tamanho da célula -> spritetype (SpriteSheet::getSpriteSize, spriteappearances.cpp)
 SPRITE_TYPE = {64: 3, 128: 21}
 
-# faixa de sprite id das montarias: bem acima da dos outfits (289768+) para as
-# duas instalacoes nunca disputarem id
-FIRST_SPRITE_ID = 400000
+# Faixa de sprite id das montarias. Ficava em 400.000 e ISSO COLIDIU em 2026-08-22:
+# a leva de 69 outfits do RubinOT levou o add_outfit.py ate 417.471, entao as folhas
+# das montarias caiam por cima das dele (e o filtro abaixo apagava as do outfit).
+# Agora a faixa mora acima de TODO mundo: outfits 289.768..499.999, itens custom
+# 500.000..~890 mil, auras 900.000+, montarias 1.000.000+, pegadas 1.100.000+.
+FIRST_SPRITE_ID = 1_000_000
 
 # --- o que instalar -------------------------------------------------------
 # looktype = o id do RubinOT; "mount" e o id interno do mounts.xml (segue o
@@ -76,7 +79,7 @@ MOUNTS = [
 # assumiu N,N,S,S,E,E,W,W). Conferido pelos dedos das patas: 402/403 apontam
 # LESTE, 404/405 apontam SUL. O TRAILS do mods/game_mount_trails ja compensa;
 # se um dia renomear as pastas, corrija la tambem (senao desfaz o conserto).
-FIRST_EFFECT_SPRITE_ID = 401000
+FIRST_EFFECT_SPRITE_ID = 1_100_000
 EFFECTS = [
     {"name": f"frozen_vulpes_pegada_{lado}", "effect": 400 + i}
     for i, lado in enumerate(("norte_a", "norte_b", "sul_a", "sul_b",
@@ -290,7 +293,11 @@ def main():
                  "rode tools/outfits/add_outfit.py primeiro")
 
     catalog = json.load(open(CATALOG, encoding="utf-8"))
-    for entry in [e for e in catalog if e.get("firstspriteid", -1) >= min(FIRST_SPRITE_ID, FIRST_EFFECT_SPRITE_ID)]:
+    # so as folhas DESTE instalador: o >= cru apagava tambem as dos itens custom
+    # (500.000+) e as das auras (900.000+), que so voltavam se voce lembrasse de
+    # rodar os outros dois logo depois
+    for entry in [e for e in catalog
+                  if e.get("firstspriteid", -1) >= min(FIRST_SPRITE_ID, FIRST_EFFECT_SPRITE_ID)]:
         stale = os.path.join(THINGS, entry["file"])
         if os.path.exists(stale):
             os.remove(stale)

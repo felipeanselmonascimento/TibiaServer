@@ -69,6 +69,25 @@ LAYOUT = {64: 3, 96: 14, 128: 21}
 
 # id da aura (o que vai no lookAura e no attachedeffects.xml) -> thing do RubinOT.
 # O nome e o que aparece na Customize Character.
+# Id do APPEARANCE da aura no nosso arquivo. Era o proprio `thing` do RubinOT, e isso
+# COLIDIU em 2026-08-22: a leva de 69 outfits deles trouxe looktype 2557 (Brino's
+# Magician) e 2764 (Oriental Fire femea) — os mesmos numeros de duas auras — e o client
+# ficava com um dos dois blocos (a aura, 4x1x1), deixando o outfit sem camada de cor.
+#
+# O id daqui e' interno: o jogador guarda a aura por `id` (1..8, o que vai no
+# attachedeffects.xml e no lookAura), e o registro do client casa por esse mesmo id. Entao
+# o appearance mora agora em 3000+, acima de tudo que o catalogo do RubinOT usa.
+#
+# (O `thing` continua sendo o indice na secao de creature DELES, contado a partir de 1 —
+# um a menos que o looktype real, que e' como a fetch_rubinot_exe.py calibra. Era essa
+# diferenca de um que fazia os numeros baterem com outfit de verdade.)
+LOOK_BASE = 3000
+
+
+def look_id(aura):
+    return LOOK_BASE + aura["id"]
+
+
 AURAS = [
     {"id": 1, "name": "Ember Wisps",     "thing": 2764},
     {"id": 2, "name": "Blazing Core",    "thing": 2765},
@@ -281,7 +300,7 @@ def write_lua(installed):
     for aura in installed:
         lines.append(
             f'local aura{aura["id"]} = g_attachedEffects.registerByThing({aura["id"]}, '
-            f'"{aura["name"]}", {aura["thing"]}, ThingCategoryCreature)'
+            f'"{aura["name"]}", {look_id(aura)}, ThingCategoryCreature)'
         )
         lines.append(f'aura{aura["id"]}:setOnTop(true)')
         dx, dy = aura.get("offset", (0, 0))
@@ -410,10 +429,10 @@ def main():
             sheets.append(sheet_name)
 
         ids = [first + i for i in range(len(cells))]
-        text += outfit_block(aura["thing"], ids, durations)
+        text += outfit_block(look_id(aura), ids, durations)
         next_id = first + -(-len(cells) // slots) * slots      # folha inteira por aura
         installed.append(aura)
-        print(f'{aura["id"]:2d} {aura["name"]:16s} looktype {aura["thing"]} '
+        print(f'{aura["id"]:2d} {aura["name"]:16s} appearance {look_id(aura)} '
               f'{size}x{size} {group["phases"]} fases, sprites {first}-{first + len(cells) - 1}')
 
     enc = subprocess.run(
