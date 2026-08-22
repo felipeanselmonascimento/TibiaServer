@@ -41,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SOURCE = os.path.join(HERE, "source")
 BACKUP = os.path.join(HERE, "backup")
+BLOB = os.path.join(HERE, "last_blob.bin")
 
 THINGS = os.path.join(REPO, "client", "data", "things", "1525")
 CATALOG = os.path.join(THINGS, "catalog-content.json")
@@ -54,12 +55,14 @@ SHEET_SIZE = 384
 # tamanho da célula -> spritetype (SpriteSheet::getSpriteSize, spriteappearances.cpp)
 SPRITE_TYPE = {64: 3, 128: 21}
 
-# Faixa de sprite id das montarias. Ficava em 400.000 e ISSO COLIDIU em 2026-08-22:
-# a leva de 69 outfits do RubinOT levou o add_outfit.py ate 417.471, entao as folhas
-# das montarias caiam por cima das dele (e o filtro abaixo apagava as do outfit).
-# Agora a faixa mora acima de TODO mundo: outfits 289.768..499.999, itens custom
-# 500.000..~890 mil, auras 900.000+, montarias 1.000.000+, pegadas 1.100.000+.
-FIRST_SPRITE_ID = 1_000_000
+# Faixa de sprite id das montarias. Ficava em 400.000 e COLIDIU em 2026-08-22 com a
+# leva de 69 outfits (o add_outfit.py foi ate 417.471); mudou para 1.000.000 e colidiu
+# DE NOVO, agora com o repaint_rubinot_item.py, que e dono do que esta acima de
+# 1.000.000 e apaga do catalog tudo naquela faixa — foi o que sumiu com a arte da
+# Loot Pouch. Mapa atual, sem encostar: outfits 289.768..499.999, itens custom
+# 500.000..~890 mil, auras 900.000+, repinturas 1.000.000+, montarias 2.000.000+ e
+# pegadas 2.100.000+.
+FIRST_SPRITE_ID = 2_000_000
 
 # --- o que instalar -------------------------------------------------------
 # looktype = o id do RubinOT; "mount" e o id interno do mounts.xml (segue o
@@ -79,7 +82,7 @@ MOUNTS = [
 # assumiu N,N,S,S,E,E,W,W). Conferido pelos dedos das patas: 402/403 apontam
 # LESTE, 404/405 apontam SUL. O TRAILS do mods/game_mount_trails ja compensa;
 # se um dia renomear as pastas, corrija la tambem (senao desfaz o conserto).
-FIRST_EFFECT_SPRITE_ID = 1_100_000
+FIRST_EFFECT_SPRITE_ID = 2_100_000
 EFFECTS = [
     {"name": f"frozen_vulpes_pegada_{lado}", "effect": 400 + i}
     for i, lado in enumerate(("norte_a", "norte_b", "sul_a", "sul_b",
@@ -251,20 +254,24 @@ def has_mounts(path):
     return achados == alvo
 
 
-def baseline(path, label):
-    """Linha de base para reinstalar: o arquivo de antes das montarias.
+def baseline(path, _label=None):
+    """O arquivo ATUAL sem o blob que esta ferramenta anexou da ultima vez.
 
-    Se o arquivo atual ainda não tem as montarias, ele É a linha de base (o
-    instalador de outfit acabou de reescrevê-lo) e vira o novo backup.
+    Antes isto guardava um snapshot do appearances "de antes das montarias" e
+    reinstalava a partir dele — e o snapshot envelhecia: em 2026-08-22 ele era
+    de antes dos itens custom, do gemeo andavel e da repintura da Loot Pouch, e
+    cada rodada das montarias apagava os tres. Agora e o mesmo padrao do
+    add_aura.py: guarda-se o proprio blob (last_blob.bin) e so ele sai do
+    arquivo, deixando intacto o que os outros instaladores anexaram depois.
     """
-    os.makedirs(BACKUP, exist_ok=True)
-    dst = os.path.join(BACKUP, label)
-    limpo = not has_mounts(path) if label.endswith(".dat") else not os.path.exists(dst)
-    if limpo:
-        with open(dst, "wb") as f:
-            f.write(open(path, "rb").read())
-        print(f"  linha de base atualizada: {label}")
-    return open(dst, "rb").read()
+    data = open(path, "rb").read()
+    if os.path.exists(BLOB):
+        antigo = open(BLOB, "rb").read()
+        if antigo and data.endswith(antigo):
+            return data[:-len(antigo)]
+        if antigo and antigo in data:
+            return data.replace(antigo, b"", 1)
+    return data
 
 
 def load_frames(slug):
@@ -402,6 +409,8 @@ def main():
         with open(path, "wb") as f:
             f.write(base + enc.stdout)
         print(f"{label}: appearances.dat = {os.path.getsize(path)} bytes (+{len(enc.stdout)})")
+    with open(BLOB, "wb") as f:                # o que sair daqui na proxima rodada
+        f.write(enc.stdout)
 
     print("\nfalta colar em server/data/XML/mounts.xml:")
     for linha in linhas_xml:

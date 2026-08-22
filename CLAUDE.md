@@ -339,16 +339,37 @@ placeholder 870). Detalhes e receita completa em `tools/outfits/README.md`; aqui
 e as armadilhas.
 
 **Faixas de sprite id — não deixe encostar uma na outra** (cada instalador apaga do catalog a
-faixa dele): outfits `289.768..499.999` (`add_outfit.py`, hoje em 417.471), itens custom
-`500.000+` (`add_rubinot_items.py`), auras `900.000+` (`auras/add_aura.py`), montarias
-`1.000.000+` e pegadas `1.100.000+` (`mounts/add_mount.py`). As duas últimas moraram em 400.000
-até 2026-08-22, quando a leva de 69 outfits passou desse número e as folhas se atropelaram.
+faixa DELE, e só a dele):
 
-**Ordem ao reinstalar outfit:** `add_outfit.py` reescreve o appearances a partir do backup dele,
-então derruba o que os outros anexaram — depois dele rode sempre `mounts/add_mount.py`,
-`auras/add_aura.py`, `add_rubinot_items.py --bbox 32256 32000 32511 32511` e
-`walkable_twin.py --id 2187`. Sem isso o boot do server enche de `Item with id '546xx' … not
-exists in the appearances.dat` (foi o que aconteceu na leva de 2026-08-22).
+| faixa | dono |
+|---|---|
+| `289.768..499.999` | outfits (`outfits/add_outfit.py`, hoje em 417.471) |
+| `500.000..~890 mil` | itens custom (`add_rubinot_items.py`) |
+| `900.000..999.999` | auras (`auras/add_aura.py`) |
+| `1.000.000..1.999.999` | repintura de item oficial (`repaint_rubinot_item.py`) |
+| `2.000.000+` | montarias e pegadas (`mounts/add_mount.py`) |
+
+As montarias moraram em 400.000 até 2026-08-22 (a leva de 69 outfits passou disso e as folhas
+se atropelaram), foram para 1.000.000 e colidiram com a repintura — que é dona de tudo acima de
+1 milhão e apagou as folhas delas, sumindo com a arte da Loot Pouch. Daí o teto explícito nas
+duas ferramentas.
+
+**Ordem ao reinstalar outfit** — `add_outfit.py` reescreve o appearances a partir do backup dele
+e derruba TUDO que os outros anexaram, então depois dele vem a cadeia inteira, nesta ordem:
+
+```powershell
+python tools/outfits/add_outfit.py
+python tools/mounts/add_mount.py
+python tools/auras/add_aura.py
+python tools/add_rubinot_items.py --bbox 32256 32000 32511 32511
+python tools/walkable_twin.py --id 2187
+python tools/repaint_rubinot_item.py --id 23721      # arte da Loot Pouch
+```
+
+Sem isso o boot enche de `Item with id '546xx' … not exists in the appearances.dat`, o gêmeo
+andável some e a Loot Pouch volta a ser a gold pouch oficial. Os outros instaladores agora
+tiram só o PRÓPRIO blob do arquivo atual (`last_blob.bin`) em vez de reconstruir de um snapshot
+— o do `add_mount.py` envelhecia e apagava itens/gêmeo/repintura a cada rodada.
 
 **Id de aura ≠ looktype de outfit:** as auras moram em `3001..3008` no nosso appearances desde
 2026-08-22. Antes usavam o próprio id do RubinOT e dois deles (2557 e 2764) são outfits de

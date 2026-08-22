@@ -62,6 +62,10 @@ from add_outfit import (compress_sheet, decompress_sheet,             # noqa: E4
                         find_client_appearances, to_cip_bmp)
 
 FIRST_SPRITE_ID = 1_000_000       # banda so desta ferramenta (ver docstring)
+LAST_SPRITE_ID = 1_999_999        # teto da banda: de 2.000.000 pra cima e das
+                                  # montarias/pegadas (tools/mounts/add_mount.py).
+                                  # Sem esse teto a limpeza daqui levava as folhas
+                                  # delas junto — foi o que aconteceu em 2026-08-22
 CUSTOM_ART_FROM = 1_169_000       # no .spr DELES, onde comeca o bloco repintado
 ESTADO = os.path.join(STATE, "repaint.json")
 
@@ -284,7 +288,7 @@ def limpar_folhas(estado, catalog):
     antigas = set(estado.get("sheets", []))
     catalog[:] = [e for e in catalog
                   if e.get("file") not in antigas
-                  and e.get("firstspriteid", -1) < FIRST_SPRITE_ID]
+                  and not (FIRST_SPRITE_ID <= e.get("firstspriteid", -1) <= LAST_SPRITE_ID)]
 
 
 def gravar(path, data, rotulo):
