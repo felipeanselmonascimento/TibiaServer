@@ -171,15 +171,6 @@ return {
 			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
 		},
 		{
-			icons = { "Rubinot_Balloon.png" },
-			name = "Rubinot Balloon",
-			price = 150,
-			itemtype = 55105,
-			count = 1,
-			description = "<i>Part of the 2025 Birthday event.</i>\n\n{house}\n{box}\n{storeinbox}\n{backtoinbox}",
-			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
-		},
-		{
 			icons = { "Rubinots_Christmas_Tree.png" },
 			name = "Rubinot's Christmas Tree",
 			price = 150,
