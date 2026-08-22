@@ -342,7 +342,7 @@
 	<house name="Snake Tower" houseid="3011" entryx="32435" entryy="32359" entryz="7" rent="500000" guildhall="true" townid="8" size="627" clientid="10002" beds="21" />
 	<house name="Southern Thais Guildhall" houseid="3012" entryx="32401" entryy="32254" entryz="7" rent="1000000" guildhall="true" townid="8" size="348" clientid="10406" beds="16" />
 	<house name="Spiritkeep" houseid="3013" entryx="32265" entryy="32316" entryz="7" rent="500000" guildhall="true" townid="8" size="306" clientid="10001" beds="23" />
-	<house name="Thais Clanhall" houseid="3014" entryx="32326" entryy="32272" entryz="7" rent="500000" guildhall="true" townid="8" size="196" clientid="10601" beds="10" />
+	<house name="Thais Clanhall" houseid="3014" entryx="32326" entryy="32272" entryz="7" rent="500000" guildhall="true" townid="8" size="195" clientid="10601" beds="10" />
 	<house name="The Lair" houseid="3015" entryx="32993" entryy="32152" entryz="7" rent="200000" townid="9" size="259" clientid="35065" beds="3" />
 	<house name="Silver Street 4" houseid="3016" entryx="32997" entryy="32077" entryz="6" rent="300000" townid="9" size="119" clientid="35055" beds="2" />
 	<house name="Dream Street 1 (Shop)" houseid="3017" entryx="32897" entryy="32107" entryz="6" rent="600000" townid="9" size="149" clientid="35009" beds="2" />
