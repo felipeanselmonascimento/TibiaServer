@@ -33,7 +33,9 @@
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM_BED,
 		},
 		{
-			icons = { "Knightly_Bed.png" },
+			-- o espelho do RubinOT nao tem "Knightly_Bed.png"; a arte da cama
+			-- knightly la se chama assim (oferta some sem imagem, ver 2026-08-22)
+			icons = { "Product_HouseEquipment_KnightlySetBed_Bundle.png" },
 			name = "Knightly Bed",
 			price = 180,
 			itemtype = { 39437, 39438 },
@@ -96,7 +98,7 @@
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM_BED,
 		},
 		{
-			icons = { "Sleeping_Mat.png" },
+			icons = { "Product_HouseEquipment_SleepingMat.png" },
 			name = "Sleeping Mat",
 			price = 120,
 			itemtype = { 37793, 37794 },
