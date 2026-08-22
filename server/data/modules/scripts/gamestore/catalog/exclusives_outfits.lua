@@ -124,9 +124,7 @@ return {
 			price = 870,
 			sexId = { male = 2502, female = 2501 },
 			addon = 3,
-			description = description .. "
-
-<i>The male outfit is the Demonic Kid; the female counterpart is the Angelical Kid.</i>",
+			description = description .. "\n\n<i>The male outfit is the Demonic Kid; the female counterpart is the Angelical Kid.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
 		},
 		{
@@ -153,9 +151,7 @@ return {
 			price = 870,
 			sexId = { male = 2517, female = 2522 },
 			addon = 3,
-			description = description .. "
-
-<i>The male outfit is the Nightshade Shaman; the female counterpart is the Divine Dawn.</i>",
+			description = description .. "\n\n<i>The male outfit is the Nightshade Shaman; the female counterpart is the Divine Dawn.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
 		},
 		{
@@ -164,9 +160,7 @@ return {
 			price = 870,
 			sexId = { male = 2519, female = 2525 },
 			addon = 3,
-			description = description .. "
-
-<i>The male outfit is the Darklight Guardian (Axe); the female counterpart is the Twilight Guardian (Axe).</i>",
+			description = description .. "\n\n<i>The male outfit is the Darklight Guardian (Axe); the female counterpart is the Twilight Guardian (Axe).</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
 		},
 		{
@@ -175,9 +169,7 @@ return {
 			price = 870,
 			sexId = { male = 2520, female = 2526 },
 			addon = 3,
-			description = description .. "
-
-<i>The male outfit is the Darklight Guardian (Club); the female counterpart is the Twilight Guardian (Club).</i>",
+			description = description .. "\n\n<i>The male outfit is the Darklight Guardian (Club); the female counterpart is the Twilight Guardian (Club).</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
 		},
 		{
@@ -186,9 +178,7 @@ return {
 			price = 870,
 			sexId = { male = 2521, female = 2527 },
 			addon = 3,
-			description = description .. "
-
-<i>The male outfit is the Darklight Guardian (Sword); the female counterpart is the Twilight Guardian (Sword).</i>",
+			description = description .. "\n\n<i>The male outfit is the Darklight Guardian (Sword); the female counterpart is the Twilight Guardian (Sword).</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
 		},
 		{
@@ -503,9 +493,7 @@ return {
 			price = 870,
 			sexId = { male = 2675, female = 2676 },
 			addon = 3,
-			description = description .. "
-
-<i>The male outfit is the King Highlord; the female counterpart is the Queen Highlady.</i>",
+			description = description .. "\n\n<i>The male outfit is the King Highlord; the female counterpart is the Queen Highlady.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
 		},
 		{
