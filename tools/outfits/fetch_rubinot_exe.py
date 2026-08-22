@@ -474,15 +474,21 @@ def write_outfit(dat, spr, look_type, slug, shift, start, check_wiki=True):
         if (px, py, pz, group["layers"]) != (DIRECTIONS, ADDONS, DEPTH, LAYERS):
             sys.exit(f"looktype {look_type} ({name}): padrões inesperados "
                      f"{px}x{py}x{pz} layers {group['layers']}")
+    # grupo com UMA fase não traz animator no dat (durations vazio) — é estático,
+    # e a duração vai no default do add_outfit.py. Acontece de verdade: o Special
+    # Warrior (2578) tem o grupo parado com 1 fase só.
+    def duration(group, default):
+        return group["durations"][0][0] if group["durations"] else default
+
     print(f"  looktype {look_type}: parado {idle['phases']} fases "
-          f"({idle['durations'][0][0]} ms), andando {moving['phases']} fases "
-          f"({moving['durations'][0][0]} ms)")
+          f"({duration(idle, 100)} ms), andando {moving['phases']} fases "
+          f"({duration(moving, 300)} ms)")
     # o add_outfit.py lê isto: fase e duração variam por outfit (o Flamebringer
     # anda a 100 ms, o Assassin Fire a 300) e os defaults dele não serviriam
     os.makedirs(os.path.join(SOURCE, slug), exist_ok=True)
     with open(os.path.join(SOURCE, slug, "frames.json"), "w", encoding="utf-8") as f:
-        json.dump({"idle": {"phases": idle["phases"], "duration": idle["durations"][0][0]},
-                   "walk": {"phases": moving["phases"], "duration": moving["durations"][0][0]}},
+        json.dump({"idle": {"phases": idle["phases"], "duration": duration(idle, 100)},
+                   "walk": {"phases": moving["phases"], "duration": duration(moving, 300)}},
                   f, indent=2)
     if check_wiki:
         check_against_wiki(spr, moving, look_type)

@@ -278,4 +278,142 @@
 	<outfit type="0" looktype="2725" name="Eclipse Priestess (Monk)" premium="no" unlocked="no" enabled="yes" from="store" />
 	<outfit type="1" looktype="2604" name="Frostbringer" premium="no" unlocked="no" enabled="yes" from="store" />
 	<outfit type="0" looktype="2605" name="Frostbringer" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2502" name="Demonic Kid" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2501" name="Angelical Kid" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2504" name="Gladiator" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2503" name="Gladiator" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2512" name="Dukoth's Physique" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2538" name="Dukoth's Physique" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2517" name="Nightshade Shaman" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2522" name="Divine Dawn" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2519" name="Darklight Guardian (Axe)" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2525" name="Twilight Guardian (Axe)" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2520" name="Darklight Guardian (Club)" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2526" name="Twilight Guardian (Club)" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2521" name="Darklight Guardian (Sword)" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2527" name="Twilight Guardian (Sword)" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2536" name="Buozzi" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2537" name="Buozzi" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2555" name="Nordic Santa" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2556" name="Nordic Santa" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2557" name="Brino's Magician" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2557" name="Brino's Magician" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2560" name="Flame Reaper" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2561" name="Flame Reaper" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2564" name="Special Citizen" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2565" name="Special Citizen" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2566" name="Special Citizen Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2567" name="Special Citizen Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2568" name="Special Citizen Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2569" name="Special Citizen Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2570" name="Special Citizen Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2571" name="Special Citizen Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2572" name="Special Citizen Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2573" name="Special Citizen Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2574" name="Special Citizen Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2575" name="Special Citizen Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2576" name="Special Citizen Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2577" name="Special Citizen Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2578" name="Special Warrior" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2579" name="Special Warrior" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2580" name="Special Warrior Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2581" name="Special Warrior Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2582" name="Special Warrior Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2583" name="Special Warrior Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2584" name="Special Warrior Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2585" name="Special Warrior Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2586" name="Special Warrior Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2587" name="Special Warrior Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2588" name="Special Warrior Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2589" name="Special Warrior Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2590" name="Special Warrior Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2591" name="Special Warrior Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2608" name="Draconic" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2609" name="Draconic" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2610" name="Special Wizard" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2611" name="Special Wizard" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2612" name="Special Wizard Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2613" name="Special Wizard Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2614" name="Special Wizard Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2615" name="Special Wizard Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2616" name="Special Wizard Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2617" name="Special Wizard Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2618" name="Special Wizard Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2619" name="Special Wizard Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2620" name="Special Wizard Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2621" name="Special Wizard Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2622" name="Special Wizard Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2623" name="Special Wizard Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2624" name="Special Hunter" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2625" name="Special Hunter" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2626" name="Special Hunter Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2627" name="Special Hunter Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2630" name="Special Hunter Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2631" name="Special Hunter Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2632" name="Special Hunter Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2633" name="Special Hunter Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2634" name="Special Hunter Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2635" name="Special Hunter Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2636" name="Special Hunter Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2637" name="Special Hunter Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2638" name="Bloodbreaker" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2639" name="Bloodbreaker" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2673" name="Royal Vanguard" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2674" name="Royal Vanguard" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2675" name="King Highlord" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2676" name="Queen Highlady" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2677" name="Special Assassin" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2678" name="Special Assassin" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2679" name="Assassin Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2680" name="Assassin Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2681" name="Assassin Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2682" name="Assassin Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2683" name="Assassin Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2684" name="Assassin Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2685" name="Assassin Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2686" name="Assassin Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2687" name="Assassin Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2688" name="Assassin Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2691" name="Special Barbarian" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2692" name="Special Barbarian" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2693" name="Barbarian Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2694" name="Barbarian Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2695" name="Barbarian Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2696" name="Barbarian Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2697" name="Barbarian Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2698" name="Barbarian Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2699" name="Barbarian Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2700" name="Barbarian Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2701" name="Barbarian Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2702" name="Barbarian Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2703" name="Barbarian Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2704" name="Barbarian Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2737" name="Special Knight" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2738" name="Special Knight" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2739" name="Knight Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2740" name="Knight Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2741" name="Knight Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2742" name="Knight Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2743" name="Knight Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2744" name="Knight Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2745" name="Knight Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2746" name="Knight Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2747" name="Knight Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2748" name="Knight Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2749" name="Knight Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2750" name="Knight Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2751" name="Special Oriental" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2752" name="Special Oriental" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2753" name="Oriental Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2754" name="Oriental Death" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2755" name="Oriental Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2756" name="Oriental Energy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2757" name="Oriental Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2758" name="Oriental Holy" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2759" name="Oriental Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2760" name="Oriental Ice" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2761" name="Oriental Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2762" name="Oriental Earth" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="1" looktype="2763" name="Oriental Fire" premium="no" unlocked="no" enabled="yes" from="store" />
+	<outfit type="0" looktype="2764" name="Oriental Fire" premium="no" unlocked="no" enabled="yes" from="store" />
 </outfits>

@@ -1,0 +1,10 @@
+{
+  "idle": {
+    "phases": 1,
+    "duration": 100
+  },
+  "walk": {
+    "phases": 8,
+    "duration": 300
+  }
+}

@@ -115,6 +115,77 @@ OUTFITS = [
     _exe("eclipse_priest_knight", 2722, 2723),
     _exe("eclipse_priest_monk", 2724, 2725),
     _exe("frostbringer", 2604, 2605),
+    # --- leva de 2026-08-22: todo o resto do catálogo deles menos
+    # o King (2506/2505), que tem a capa com o "R" do RubinOT.
+    _exe("demonic_kid", 2502, 2501),                      # fêmea: Angelical Kid
+    _exe("gladiator", 2504, 2503),
+    _exe("dukoth_s_physique", 2512, 2538),
+    _exe("nightshade_shaman", 2517, 2522),                # fêmea: Divine Dawn
+    _exe("darklight_guardian_axe", 2519, 2525),           # fêmea: Twilight Guardian (Axe)
+    _exe("darklight_guardian_club", 2520, 2526),          # fêmea: Twilight Guardian (Club)
+    _exe("darklight_guardian_sword", 2521, 2527),         # fêmea: Twilight Guardian (Sword)
+    _exe("buozzi", 2536, 2537),
+    _exe("nordic_santa", 2555, 2556),
+    {"name": "brino_s_magician_male", "male": 2557, "female": 2557},   # o mesmo looktype serve os dois sexos
+    _exe("flame_reaper", 2560, 2561),
+    _exe("special_citizen", 2564, 2565),
+    _exe("special_citizen_death", 2566, 2567),
+    _exe("special_citizen_energy", 2568, 2569),
+    _exe("special_citizen_holy", 2570, 2571),
+    _exe("special_citizen_ice", 2572, 2573),
+    _exe("special_citizen_earth", 2574, 2575),
+    _exe("special_citizen_fire", 2576, 2577),
+    _exe("special_warrior", 2578, 2579),
+    _exe("special_warrior_death", 2580, 2581),
+    _exe("special_warrior_energy", 2582, 2583),
+    _exe("special_warrior_holy", 2584, 2585),
+    _exe("special_warrior_ice", 2586, 2587),
+    _exe("special_warrior_earth", 2588, 2589),
+    _exe("special_warrior_fire", 2590, 2591),
+    _exe("draconic", 2608, 2609),
+    _exe("special_wizard", 2610, 2611),
+    _exe("special_wizard_death", 2612, 2613),
+    _exe("special_wizard_energy", 2614, 2615),
+    _exe("special_wizard_holy", 2616, 2617),
+    _exe("special_wizard_ice", 2618, 2619),
+    _exe("special_wizard_earth", 2620, 2621),
+    _exe("special_wizard_fire", 2622, 2623),
+    _exe("special_hunter", 2624, 2625),
+    _exe("special_hunter_death", 2626, 2627),
+    _exe("special_hunter_holy", 2630, 2631),
+    _exe("special_hunter_ice", 2632, 2633),
+    _exe("special_hunter_earth", 2634, 2635),
+    _exe("special_hunter_fire", 2636, 2637),
+    _exe("bloodbreaker", 2638, 2639),
+    _exe("royal_vanguard", 2673, 2674),
+    _exe("king_highlord", 2675, 2676),                    # fêmea: Queen Highlady
+    _exe("special_assassin", 2677, 2678),
+    _exe("assassin_death", 2679, 2680),
+    _exe("assassin_energy", 2681, 2682),
+    _exe("assassin_holy", 2683, 2684),
+    _exe("assassin_ice", 2685, 2686),
+    _exe("assassin_earth", 2687, 2688),
+    _exe("special_barbarian", 2691, 2692),
+    _exe("barbarian_death", 2693, 2694),
+    _exe("barbarian_energy", 2695, 2696),
+    _exe("barbarian_holy", 2697, 2698),
+    _exe("barbarian_ice", 2699, 2700),
+    _exe("barbarian_earth", 2701, 2702),
+    _exe("barbarian_fire", 2703, 2704),
+    _exe("special_knight", 2737, 2738),
+    _exe("knight_death", 2739, 2740),
+    _exe("knight_energy", 2741, 2742),
+    _exe("knight_holy", 2743, 2744),
+    _exe("knight_ice", 2745, 2746),
+    _exe("knight_earth", 2747, 2748),
+    _exe("knight_fire", 2749, 2750),
+    _exe("special_oriental", 2751, 2752),
+    _exe("oriental_death", 2753, 2754),
+    _exe("oriental_energy", 2755, 2756),
+    _exe("oriental_holy", 2757, 2758),
+    _exe("oriental_ice", 2759, 2760),
+    _exe("oriental_earth", 2761, 2762),
+    _exe("oriental_fire", 2763, 2764),
 ]
 FIRST_SPRITE_ID = 289768                      # primeiro id livre depois dos assets 15.25
 ITEM_SPRITE_LIMIT = 500_000                   # daqui pra cima e do add_rubinot_items.py
@@ -430,7 +501,9 @@ def main():
         # sprite_ids na ordem de emissão; idle vem antes do walking
         ids = [first_id + i for i in range(len(order))]
         idle_ids, moving_ids = ids[:idle_count], ids[idle_count:]
-        for look_type in look_types:
+        # dict.fromkeys: o Brino's Magician usa o MESMO looktype (2557) para os dois
+        # sexos e o bloco não pode sair duplicado no appearances
+        for look_type in dict.fromkeys(look_types):
             text += outfit_block(look_type, idle_ids, moving_ids, spec)
         installed.append((name, look_types, first_id, first_id + len(order) - 1))
         # cada conjunto reserva sheets inteiros, senão o próximo começaria no meio de um
