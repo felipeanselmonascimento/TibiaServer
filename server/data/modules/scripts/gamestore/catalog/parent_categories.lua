@@ -3,7 +3,8 @@
 -- Cosmetics | House | Extras
 return {
 	rubinot_special = {
-		icons = { "r_logo.png" },
+		-- o "R" deles virou o "E" da Elysera (tools/branding/make_store_logo.py)
+		icons = { "e_logo.png" },
 		name = "Elysera Special",
 		rookgaard = true,
 		subclasses = { "Items", "Others", "Sparks", "Tokens", "Tools" },

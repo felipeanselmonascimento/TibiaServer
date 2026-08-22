@@ -1531,7 +1531,7 @@ MarketMainWindow < Panel
     margin-left: 5
     image-source: /images/store/get-up
     image-clip: 0 0 64 20
-    !tooltip: tr('Get Rubini Coins')
+    !tooltip: tr('Get Elysera Coins')
     $hover !pressed:
       image-clip: 0 0 64 20
     $pressed:
@@ -2081,7 +2081,7 @@ MarketHistory < Panel
       margin-left: 5
       image-source: /images/store/get-up
       image-clip: 0 0 64 20
-      !tooltip: tr('Get Rubini Coins')
+      !tooltip: tr('Get Elysera Coins')
       $hover !pressed:
         image-clip: 0 0 64 20
       $pressed:
@@ -2250,7 +2250,7 @@ MarketHistory < Panel
       margin-left: 5
       image-source: /images/store/get-up
       image-clip: 0 0 64 20
-      !tooltip: tr('Get Rubini Coins')
+      !tooltip: tr('Get Elysera Coins')
       $hover !pressed:
         image-clip: 0 0 64 20
       $pressed:

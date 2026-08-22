@@ -987,7 +987,7 @@ function Bazaar.openConfirmation(arg_52_0)
 	var_52_8:setSize("715 15")
 
 	local var_52_9 = "<table><tbody><tr><td style=\"padding-right: 5px;\"><img src=\"%s\" width=\"4\" height=\"9\" offset=\"2 2\" /></td><td>%s</td></tr></tbody></table>"
-	local var_52_10 = "  Important: Note that the Rubini Coins you receive for selling your character may be partly or completely non-transferable up to 120 days after the auction has ended. Non-transferable Rubini Coins cannot be sold in the Market or gifted to other accounts.\n"
+	local var_52_10 = "  Important: Note that the Elysera Coins you receive for selling your character may be partly or completely non-transferable up to 120 days after the auction has ended. Non-transferable Elysera Coins cannot be sold in the Market or gifted to other accounts.\n"
 
 	var_52_8:setHTML(string.format(var_52_9, "/images/store/icon-exclamationmark", var_52_10))
 

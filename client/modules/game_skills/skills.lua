@@ -1223,7 +1223,7 @@ function instantlyBuyBoost()
 		end
 	end
 
-	local var_65_4 = tr("Do you want to buy a XP boost for %s Rubini Coins?", var_65_1)
+	local var_65_4 = tr("Do you want to buy a XP boost for %s Elysera Coins?", var_65_1)
 
 	confirmBoostWindow = displayGeneralBox(tr("Warning"), tr(var_65_4), {
 		{

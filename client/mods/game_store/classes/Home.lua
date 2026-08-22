@@ -100,7 +100,7 @@ function HomeOffer.configure(arg_3_0, arg_3_1, arg_3_2, arg_3_3, arg_3_4, arg_3_
 	end
 
 	var_3_1:setEnabled(arg_3_6 <= Store.transferableCoins)
-	var_3_1:setTooltip(string.format("Reroll offers for %d Rubini Coins", arg_3_6))
+	var_3_1:setTooltip(string.format("Reroll offers for %d Elysera Coins", arg_3_6))
 end
 
 local function var_0_1(arg_7_0)
@@ -140,7 +140,7 @@ function HomeOffer.onRerollDailyOffer(arg_8_0, arg_8_1)
 		g_client.setInputLockWidget(StoreWindow)
 	end
 
-	local var_8_2 = string.format("Are you sure you want to reroll the daily offer for %d Rubini Coins?", HomeOffer.dailyReroll)
+	local var_8_2 = string.format("Are you sure you want to reroll the daily offer for %d Elysera Coins?", HomeOffer.dailyReroll)
 
 	HomeOffer.dailyRerollWindow = displayGeneralBox(tr("Confirm reroll"), tr(var_8_2), {
 		{

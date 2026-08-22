@@ -317,9 +317,9 @@ function onCoinBalance(arg_12_0, arg_12_1)
 
 	local var_12_0 = {}
 
-	setStringColor(var_12_0, "Total Rubini Coins: " .. comma_value(arg_12_0 + arg_12_1), "#3f3f3f")
+	setStringColor(var_12_0, "Total Elysera Coins: " .. comma_value(arg_12_0 + arg_12_1), "#3f3f3f")
 	setStringColor(var_12_0, " \xA3", "#f7e6fe")
-	setStringColor(var_12_0, "\nIncluded transferable Rubini Coins: " .. comma_value(arg_12_1), "#3f3f3f")
+	setStringColor(var_12_0, "\nIncluded transferable Elysera Coins: " .. comma_value(arg_12_1), "#3f3f3f")
 	setStringColor(var_12_0, " \xA2", "#f7e6fe")
 	marketWindow.contentPanel.coinPanel.gold:setText(comma_value(arg_12_1))
 	marketWindow.contentPanel.coinPanel.gold:setTooltip(var_12_0)
@@ -360,9 +360,9 @@ function onCoinBalanceUpdate(arg_13_0)
 
 	local var_13_0 = {}
 
-	setStringColor(var_13_0, "Total Rubini Coins: Updating...", "#3f3f3f")
+	setStringColor(var_13_0, "Total Elysera Coins: Updating...", "#3f3f3f")
 	setStringColor(var_13_0, " \xA3", "#f7e6fe")
-	setStringColor(var_13_0, "\nIncluded transferable Rubini Coins: Updating...", "#3f3f3f")
+	setStringColor(var_13_0, "\nIncluded transferable Elysera Coins: Updating...", "#3f3f3f")
 	setStringColor(var_13_0, " \xA2", "#f7e6fe")
 	marketWindow.contentPanel.coinPanel.gold:setText("Updating...")
 	marketWindow.contentPanel.coinPanel.gold:setTooltip(var_13_0)

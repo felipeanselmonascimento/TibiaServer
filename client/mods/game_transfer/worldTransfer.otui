@@ -125,7 +125,7 @@ StepOne < Panel
     anchors.left: prev.right
     margin-top: 4
     margin-left: 4
-    !text: tr('You do not have any Rubini Coin auctions in the market.')
+    !text: tr('You do not have any Elysera Coin auctions in the market.')
     font: $var-cip-font
     color: #c0c0c0
     text-auto-resize: true
@@ -171,7 +171,7 @@ StepOne < Panel
     anchors.top: cooldownLabel.bottom
     anchors.left: parent.left
     margin-top: 4
-    !text: 'This transfer will debit %s Rubini Coins of your balance.'
+    !text: 'This transfer will debit %s Elysera Coins of your balance.'
     font: $var-cip-font
     color: #c0c0c0
     text-auto-resize: true

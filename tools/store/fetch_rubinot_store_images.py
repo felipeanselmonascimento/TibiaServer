@@ -47,6 +47,7 @@ STORE_PREFIX = "/R/store/"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEST = REPO_ROOT / "server" / "store-images"
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+OVERRIDES = REPO_ROOT / "tools" / "store" / "overrides"
 
 
 def baixar_tarball() -> bytes:
@@ -76,6 +77,28 @@ def normalizar(pasta: Path) -> int:
         print(f"  {caminho.relative_to(pasta)}: {formato} -> PNG")
         convertidos += 1
     return convertidos
+
+
+def aplicar_overrides() -> int:
+    """Copia tools/store/overrides/ por cima do espelho.
+
+    E onde mora arte NOSSA que precisa conviver com o espelho deles — hoje o
+    e_logo.png, o "E" da Elysera que substituiu o "R" do RubinOT no icone da
+    categoria Elysera Special (tools/branding/make_store_logo.py). Sem esta
+    copia, espelhar de novo apagaria o arquivo e a categoria ficaria sem icone.
+    """
+    if not OVERRIDES.is_dir():
+        return 0
+    copiados = 0
+    for origem in sorted(OVERRIDES.rglob("*")):
+        if not origem.is_file():
+            continue
+        destino = DEST / origem.relative_to(OVERRIDES)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(origem.read_bytes())
+        print(f"  {destino.relative_to(DEST)}")
+        copiados += 1
+    return copiados
 
 
 def main() -> int:
@@ -113,6 +136,8 @@ def main() -> int:
 
     print("normalizando formato:")
     print(f"{normalizar(DEST)} arquivo(s) convertido(s) para PNG")
+    print("arte nossa por cima:")
+    print(f"{aplicar_overrides()} arquivo(s) copiado(s) de {OVERRIDES}")
     return 0
 
 

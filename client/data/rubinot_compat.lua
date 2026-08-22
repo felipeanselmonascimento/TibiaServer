@@ -160,7 +160,7 @@ if not GameInfo then
     GameInfo = {
         version = 1525,
         strVersion = '15.25',
-        CoinName = 'Tibia Coins'
+        CoinName = 'Elysera Coins'
     }
 end
 

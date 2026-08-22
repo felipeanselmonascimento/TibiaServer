@@ -306,7 +306,7 @@ function updateSelectedInfo()
 	end
 
 	if var_0_11 then
-		var_0_11:setText(formatCoins(var_14_0.coins) .. " Rubini Coins")
+		var_0_11:setText(formatCoins(var_14_0.coins) .. " Elysera Coins")
 	end
 
 	if var_0_12 then
