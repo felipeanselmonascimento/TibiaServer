@@ -330,10 +330,33 @@ cmake --build --preset windows-release --target canary
 
 ## Outfits customizados (`tools/outfits/`)
 
-Instalados: **Draconic** (2608/2609), **Abyssal Archmage** (2516/2524),
-**Special Hunter Energy** (2628/2629) e **Assassin Fire** (2689/2690) — arte vinda do
-RubinOT. Detalhes e receita completa em `tools/outfits/README.md`; aqui fica só o mapa e
-as armadilhas.
+Instalados: **80 dos 81** outfits do catálogo do RubinOT (`tools/outfits/rubinot_outfits.json`),
+ou seja o catálogo inteiro **menos o King (2506/2505)**, que tem a capa com o "R" deles — a
+lista viva é o `OUTFITS` do `add_outfit.py`. São 158 conjuntos de arte (macho e fêmea separados;
+só o Brino's Magician usa o mesmo looktype nos dois), 3.548 folhas de sprite e as entradas
+correspondentes em `server/data/XML/outfits.xml` e na aba **Exclusive Outfits** da loja (preço
+placeholder 870). Detalhes e receita completa em `tools/outfits/README.md`; aqui fica só o mapa
+e as armadilhas.
+
+**Faixas de sprite id — não deixe encostar uma na outra** (cada instalador apaga do catalog a
+faixa dele): outfits `289.768..499.999` (`add_outfit.py`, hoje em 417.471), itens custom
+`500.000+` (`add_rubinot_items.py`), auras `900.000+` (`auras/add_aura.py`), montarias
+`1.000.000+` e pegadas `1.100.000+` (`mounts/add_mount.py`). As duas últimas moraram em 400.000
+até 2026-08-22, quando a leva de 69 outfits passou desse número e as folhas se atropelaram.
+
+**Ordem ao reinstalar outfit:** `add_outfit.py` reescreve o appearances a partir do backup dele,
+então derruba o que os outros anexaram — depois dele rode sempre `mounts/add_mount.py`,
+`auras/add_aura.py`, `add_rubinot_items.py --bbox 32256 32000 32511 32511` e
+`walkable_twin.py --id 2187`. Sem isso o boot do server enche de `Item with id '546xx' … not
+exists in the appearances.dat` (foi o que aconteceu na leva de 2026-08-22).
+
+**Id de aura ≠ looktype de outfit:** as auras moram em `3001..3008` no nosso appearances desde
+2026-08-22. Antes usavam o próprio id do RubinOT e dois deles (2557 e 2764) são outfits de
+verdade — o client ficava com um bloco só e o outfit perdia a camada de cor. O id do
+`attachedeffects.xml`/`lookAura` continua 1..8, então mover foi de graça.
+
+Conferência sem abrir o jogo: `tools/e2e/run_outfit_probe.ps1` (thingtype e padrões de cada
+looktype pelo próprio client, sem login).
 
 **Duas rotas para a arte, e a do `.exe` é a melhor:**
 

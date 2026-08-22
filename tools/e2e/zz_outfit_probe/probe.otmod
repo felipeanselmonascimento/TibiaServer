@@ -1,0 +1,9 @@
+Module
+  name: zz_outfit_probe
+  description: E2E - os 69 outfits do RubinOT portados em 2026-08-22
+  author: TibiaServer
+  sandboxed: false
+  scripts: [ probe ]
+  autoload: true
+  autoload-priority: 1000
+  @onLoad: init()
