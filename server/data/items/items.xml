@@ -85347,7 +85347,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54299" article="a" name="cursed locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54300" article="a" name="draconic reward shrine">
 		<attribute key="primarytype" value="furniture"/>
@@ -85402,12 +85404,16 @@ Granted by TibiaGoals.com"/>
 	<item id="54331" article="an" name="illuminated locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54332" article="an" name="umbral locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54336" article="a" name="luminous pedestal">
 		<attribute key="primarytype" value="furniture"/>
@@ -85462,7 +85468,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54403" article="a" name="corrupted locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54406" article="a" name="morgul's throne">
 		<attribute key="primarytype" value="furniture"/>
@@ -85487,7 +85495,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54419" article="a" name="christmas locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54420" article="a" name="chillspirit exercise dummy">
 		<attribute key="primarytype" value="furniture"/>
@@ -85533,7 +85543,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54835" article="a" name="depot locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54850" article="a" name="crimsonevil heart">
 		<attribute key="primarytype" value="furniture"/>
@@ -85542,7 +85554,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54855" article="a" name="sol'zarith locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54857" article="a" name="sol'zarith mailbox">
 		<attribute key="primarytype" value="utilities"/>
@@ -85615,7 +85629,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54948" article="a" name="dwarven runed locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54953" article="a" name="mountain king's great axe">
 		<attribute key="primarytype" value="furniture"/>
@@ -85645,7 +85661,9 @@ Granted by TibiaGoals.com"/>
 	<item id="54976" article="a" name="celestial locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="54977" article="a" name="celestial throne">
 		<attribute key="primarytype" value="furniture"/>
@@ -85699,7 +85717,9 @@ Granted by TibiaGoals.com"/>
 	<item id="55001" article="an" name="abyssal locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="55007" article="a" name="bright mailbox">
 		<attribute key="primarytype" value="utilities"/>
@@ -85813,7 +85833,9 @@ Granted by TibiaGoals.com"/>
 	<item id="55116" article="a" name="n'zoth locker">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="55117" article="a" name="n'zoth mailbox">
 		<attribute key="primarytype" value="utilities"/>
@@ -85838,7 +85860,9 @@ Granted by TibiaGoals.com"/>
 	<item id="55121" article="a" name="hollowstalker depot">
 		<attribute key="primarytype" value="furniture"/>
 		<attribute key="wrapableto" value="23398"/>
-		<attribute key="containersize" value="30"/>
+		<attribute key="containersize" value="6" />
+		<attribute key="type" value="depot" />
+		<attribute key="usedbyhouseguests" value="1" />
 	</item>
 	<item id="55122" article="a" name="hollowstalker scarecrow">
 		<attribute key="primarytype" value="furniture"/>
