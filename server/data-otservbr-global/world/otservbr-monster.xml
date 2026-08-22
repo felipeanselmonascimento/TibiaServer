@@ -18152,6 +18152,9 @@
 	<monster centerx="33001" centery="32420" centerz="6" radius="3">
 		<monster name="Demon Skeleton" x="1" y="-3" z="6" spawntime="90" />
 	</monster>
+	<monster centerx="32595" centery="32427" centerz="6" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="6" spawntime="60" />
+	</monster>
 	<monster centerx="33022" centery="32427" centerz="6" radius="3">
 		<monster name="Demon Skeleton" x="-3" y="1" z="6" spawntime="90" />
 	</monster>
@@ -41983,6 +41986,12 @@
 	<monster centerx="33643" centery="32409" centerz="7" radius="1">
 		<monster name="Silencer" x="0" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32543" centery="32410" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32587" centery="32410" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="32145" centery="32411" centerz="7" radius="2">
 		<monster name="Wolf" x="-1" y="-1" z="7" spawntime="90" />
 	</monster>
@@ -41996,6 +42005,9 @@
 		<monster name="Demon Skeleton" x="1" y="-3" z="7" spawntime="90" />
 		<monster name="Demon Skeleton" x="0" y="3" z="7" spawntime="90" />
 		<monster name="Demon Skeleton" x="2" y="3" z="7" spawntime="90" />
+	</monster>
+	<monster centerx="32598" centery="32412" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
 	</monster>
 	<monster centerx="32986" centery="32412" centerz="7" radius="3">
 		<monster name="White Shade" x="-2" y="-2" z="7" spawntime="90" />
@@ -42040,6 +42052,9 @@
 	<monster centerx="32305" centery="32414" centerz="7" radius="1">
 		<monster name="Minotaur Guard" x="1" y="1" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32530" centery="32414" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33009" centery="32414" centerz="7" radius="3">
 		<monster name="Ghost" x="-1" y="1" z="7" spawntime="90" />
 	</monster>
@@ -42052,11 +42067,23 @@
 	<monster centerx="33174" centery="32415" centerz="7" radius="2">
 		<monster name="Sandcrawler" x="1" y="2" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32561" centery="32416" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32581" centery="32416" centerz="7" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33109" centery="32417" centerz="7" radius="2">
 		<monster name="Sandcrawler" x="1" y="1" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="33534" centery="32417" centerz="7" radius="1">
 		<monster name="Retching Horror" x="0" y="0" z="7" spawntime="90" />
+	</monster>
+	<monster centerx="32536" centery="32418" centerz="7" radius="2">
+		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32586" centery="32418" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
 	</monster>
 	<monster centerx="32977" centery="32418" centerz="7" radius="3">
 		<monster name="Sandcrawler" x="1" y="0" z="7" spawntime="90" />
@@ -42076,6 +42103,9 @@
 	</monster>
 	<monster centerx="32371" centery="32420" centerz="7" radius="3">
 		<monster name="Seagull" x="2" y="1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32526" centery="32420" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
 	</monster>
 	<monster centerx="33010" centery="32420" centerz="7" radius="3">
 		<monster name="Tarnished Spirit" x="1" y="3" z="7" spawntime="90" />
@@ -42128,6 +42158,12 @@
 		<monster name="Wolf" x="-1" y="2" z="7" spawntime="90" />
 		<monster name="Wolf" x="3" y="2" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32591" centery="32422" centerz="7" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32614" centery="32422" centerz="7" radius="2">
+		<monster name="The Corruptor" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33677" centery="32422" centerz="7" radius="1">
 		<monster name="Choking Fear" x="0" y="0" z="7" spawntime="90" />
 	</monster>
@@ -42135,12 +42171,23 @@
 		<monster name="Chicken" x="-2" y="0" z="7" spawntime="90" />
 		<monster name="Chicken" x="2" y="1" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32610" centery="32423" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Corrupted Skeleton" x="1" y="1" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33001" centery="32423" centerz="7" radius="3">
 		<monster name="Tarnished Spirit" x="1" y="3" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="33636" centery="32423" centerz="7" radius="1">
 		<monster name="Retching Horror" x="-1" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32548" centery="32424" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32596" centery="32424" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32611" centery="32424" centerz="7" radius="2" />
 	<monster centerx="33155" centery="32424" centerz="7" radius="1">
 		<monster name="Dromedary" x="0" y="0" z="7" spawntime="90" />
 	</monster>
@@ -42150,9 +42197,23 @@
 	<monster centerx="33655" centery="32425" centerz="7" radius="1">
 		<monster name="Retching Horror" x="0" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32524" centery="32426" centerz="7" radius="2">
+		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32599" centery="32426" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32602" centery="32426" centerz="7" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="32975" centery="32426" centerz="7" radius="3">
 		<monster name="Sandcrawler" x="1" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32607" centery="32427" centerz="7" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Corrupted Skeleton" x="1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32608" centery="32427" centerz="7" radius="2" />
 	<monster centerx="32966" centery="32427" centerz="7" radius="3">
 		<monster name="Pirate Skeleton" x="0" y="1" z="7" spawntime="90" />
 	</monster>
@@ -42224,6 +42285,9 @@
 	<monster centerx="32222" centery="32430" centerz="7" radius="2">
 		<monster name="Wolf" x="0" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32516" centery="32430" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33024" centery="32430" centerz="7" radius="3">
 		<monster name="Sandcrawler" x="1" y="0" z="7" spawntime="90" />
 	</monster>
@@ -42236,8 +42300,14 @@
 	<monster centerx="33096" centery="32431" centerz="7" radius="2">
 		<monster name="Nomad" x="0" y="-1" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32548" centery="32432" centerz="7" radius="2">
+		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33602" centery="32432" centerz="7" radius="1">
 		<monster name="Silencer" x="0" y="0" z="7" spawntime="90" />
+	</monster>
+	<monster centerx="32623" centery="32433" centerz="7" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
 	</monster>
 	<monster centerx="32992" centery="32433" centerz="7" radius="3">
 		<monster name="Ghoul" x="-2" y="1" z="7" spawntime="90" />
@@ -42298,11 +42368,17 @@
 	<monster centerx="33646" centery="32437" centerz="7" radius="1">
 		<monster name="Retching Horror" x="0" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32538" centery="32438" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="32150" centery="32439" centerz="7" radius="2">
 		<monster name="Wolf" x="-1" y="1" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="32996" centery="32439" centerz="7" radius="3">
 		<monster name="Demon Skeleton" x="1" y="-3" z="7" spawntime="90" />
+	</monster>
+	<monster centerx="32551" centery="32440" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
 	</monster>
 	<monster centerx="32986" centery="32440" centerz="7" radius="3">
 		<monster name="Tarnished Spirit" x="1" y="3" z="7" spawntime="90" />
@@ -42391,11 +42467,17 @@
 		<monster name="Wolf" x="-2" y="-2" z="7" spawntime="90" />
 		<monster name="Wolf" x="2" y="2" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32625" centery="32450" centerz="7" radius="2">
+		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="32148" centery="32451" centerz="7" radius="2">
 		<monster name="Seagull" x="0" y="1" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="32442" centery="32451" centerz="7" radius="1">
 		<monster name="Ancient Lion Archer" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32610" centery="32451" centerz="7" radius="2">
+		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
 	</monster>
 	<monster centerx="32971" centery="32451" centerz="7" radius="3">
 		<monster name="Pirate Ghost" x="3" y="-1" z="7" spawntime="90" />
@@ -42467,6 +42549,12 @@
 	<monster centerx="32436" centery="32457" centerz="7" radius="1">
 		<monster name="Deer" x="0" y="0" z="7" spawntime="60" />
 	</monster>
+	<monster centerx="32620" centery="32457" centerz="7" radius="2">
+		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Muglex Clan Footman" x="1" y="0" z="7" spawntime="60" />
+		<monster name="Muglex Clan Footman" x="0" y="1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32621" centery="32457" centerz="7" radius="2" />
 	<monster centerx="32982" centery="32457" centerz="7" radius="3">
 		<monster name="Pirate Skeleton" x="1" y="0" z="7" spawntime="90" />
 	</monster>
@@ -42482,6 +42570,7 @@
 	<monster centerx="32362" centery="32458" centerz="7" radius="1">
 		<monster name="Deer" x="0" y="0" z="7" spawntime="60" />
 	</monster>
+	<monster centerx="32620" centery="32458" centerz="7" radius="2" />
 	<monster centerx="33159" centery="32458" centerz="7" radius="3">
 		<monster name="Wasp" x="1" y="0" z="7" spawntime="90" />
 	</monster>
@@ -42569,6 +42658,11 @@
 	<monster centerx="32439" centery="32467" centerz="7" radius="1">
 		<monster name="Deer" x="0" y="0" z="7" spawntime="60" />
 	</monster>
+	<monster centerx="32614" centery="32467" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Muglex Clan Footman" x="2" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="32616" centery="32467" centerz="7" radius="2" />
 	<monster centerx="33131" centery="32467" centerz="7" radius="2">
 		<monster name="Sandcrawler" x="2" y="1" z="7" spawntime="90" />
 	</monster>
@@ -42662,6 +42756,9 @@
 	<monster centerx="32406" centery="32473" centerz="7" radius="1">
 		<monster name="Skeleton" x="0" y="0" z="7" spawntime="60" />
 	</monster>
+	<monster centerx="32572" centery="32474" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33061" centery="32474" centerz="7" radius="3">
 		<monster name="Hyaena" x="-2" y="0" z="7" spawntime="90" />
 		<monster name="Hyaena" x="0" y="0" z="7" spawntime="90" />
@@ -42746,6 +42843,10 @@
 	<monster centerx="33503" centery="32479" centerz="7" radius="1">
 		<monster name="Silencer" x="0" y="0" z="7" spawntime="90" />
 	</monster>
+	<monster centerx="32560" centery="32480" centerz="7" radius="2">
+		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Muglex Clan Footman" x="1" y="1" z="7" spawntime="60" />
+	</monster>
 	<monster centerx="33116" centery="32480" centerz="7" radius="1">
 		<monster name="Terramite" x="0" y="0" z="7" spawntime="90" />
 	</monster>
@@ -42755,6 +42856,7 @@
 	<monster centerx="32447" centery="32481" centerz="7" radius="1">
 		<monster name="Usurper Knight" x="0" y="0" z="7" spawntime="60" />
 	</monster>
+	<monster centerx="32561" centery="32481" centerz="7" radius="2" />
 	<monster centerx="32925" centery="32481" centerz="7" radius="1">
 		<monster name="Crab" x="0" y="1" z="7" spawntime="90" />
 	</monster>
@@ -93069,6 +93171,9 @@
 	<monster centerx="33765" centery="32513" centerz="9" radius="1">
 		<monster name="Liodile" x="0" y="0" z="9" spawntime="60" />
 	</monster>
+	<monster centerx="32542" centery="32514" centerz="9" radius="2">
+		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
+	</monster>
 	<monster centerx="33692" centery="32514" centerz="9" radius="1">
 		<monster name="Crape Man" x="0" y="0" z="9" spawntime="60" />
 	</monster>
@@ -93098,6 +93203,21 @@
 	<monster centerx="33775" centery="32515" centerz="9" radius="1">
 		<monster name="Harpy" x="0" y="0" z="9" spawntime="60" />
 	</monster>
+	<monster centerx="32521" centery="32516" centerz="9" radius="2">
+		<monster name="Hawk Hopper" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32524" centery="32516" centerz="9" radius="2">
+		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
+		<monster name="Bramble Wyrmling" x="2" y="0" z="9" spawntime="90" />
+		<monster name="Bramble Wyrmling" x="1" y="2" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32526" centery="32516" centerz="9" radius="2">
+		<monster name="Bramble Wyrmling" x="2" y="1" z="9" spawntime="90" />
+		<monster name="Hawk Hopper" x="2" y="2" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32539" centery="32516" centerz="9" radius="2">
+		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
+	</monster>
 	<monster centerx="32776" centery="32516" centerz="9" radius="3">
 		<monster name="Sibang" x="-1" y="-2" z="9" spawntime="90" />
 		<monster name="Sibang" x="-2" y="3" z="9" spawntime="90" />
@@ -93109,6 +93229,11 @@
 	<monster centerx="33680" centery="32516" centerz="9" radius="1">
 		<monster name="Rhindeer" x="0" y="0" z="9" spawntime="60" />
 	</monster>
+	<monster centerx="32528" centery="32517" centerz="9" radius="2">
+		<monster name="Bramble Wyrmling" x="1" y="2" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32525" centery="32518" centerz="9" radius="2" />
+	<monster centerx="32528" centery="32518" centerz="9" radius="2" />
 	<monster centerx="33016" centery="32518" centerz="9" radius="1">
 		<monster name="Behemoth" x="0" y="0" z="9" spawntime="90" />
 	</monster>
@@ -93117,6 +93242,13 @@
 	</monster>
 	<monster centerx="33706" centery="32518" centerz="9" radius="1">
 		<monster name="Harpy" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="32529" centery="32519" centerz="9" radius="2" />
+	<monster centerx="32539" centery="32519" centerz="9" radius="2">
+		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
+		<monster name="Bramble Wyrmling" x="-1" y="1" z="9" spawntime="90" />
+		<monster name="Bramble Wyrmling" x="-1" y="2" z="9" spawntime="90" />
+		<monster name="Bramble Wyrmling" x="2" y="2" z="9" spawntime="90" />
 	</monster>
 	<monster centerx="32614" centery="32519" centerz="9" radius="7">
 		<monster name="Dark Monk" x="-1" y="-5" z="9" spawntime="90" />
@@ -93145,6 +93277,12 @@
 	<monster centerx="33779" centery="32519" centerz="9" radius="1">
 		<monster name="Rhindeer" x="0" y="0" z="9" spawntime="60" />
 	</monster>
+	<monster centerx="32538" centery="32520" centerz="9" radius="2" />
+	<monster centerx="32526" centery="32521" centerz="9" radius="2">
+		<monster name="Hawk Hopper" x="0" y="0" z="9" spawntime="90" />
+	</monster>
+	<monster centerx="32538" centery="32521" centerz="9" radius="2" />
+	<monster centerx="32541" centery="32521" centerz="9" radius="2" />
 	<monster centerx="32786" centery="32521" centerz="9" radius="3">
 		<monster name="Kongra" x="0" y="-2" z="9" spawntime="90" />
 		<monster name="Kongra" x="-2" y="2" z="9" spawntime="90" />
@@ -112666,8 +112804,8 @@
 	<monster centerx="32726" centery="32247" centerz="10" radius="1">
 		<monster name="Arachnophobica" x="-1" y="0" z="10" spawntime="60" />
 	</monster>
-	<monster centerx="32357" centery="32248" centerz="10" radius="2">
-		<monster name="Orc Warrior" x="1" y="-1" z="10" spawntime="90" />
+	<monster centerx="32361" centery="32248" centerz="10" radius="1">
+		<monster name="Orc Warrior" x="0" y="-1" z="10" spawntime="0" />
 	</monster>
 	<monster centerx="32512" centery="32248" centerz="10" radius="2">
 		<monster name="Orc Warrior" x="1" y="0" z="10" spawntime="90" />
@@ -116573,8 +116711,16 @@
 	<monster centerx="33771" centery="32508" centerz="10" radius="1">
 		<monster name="Liodile" x="0" y="0" z="10" spawntime="60" />
 	</monster>
+	<monster centerx="32589" centery="32509" centerz="10" radius="2">
+		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
+		<monster name="Bluebeak" x="2" y="1" z="10" spawntime="90" />
+		<monster name="Bluebeak" x="-2" y="2" z="10" spawntime="90" />
+	</monster>
 	<monster centerx="33707" centery="32509" centerz="10" radius="1">
 		<monster name="Liodile" x="0" y="0" z="10" spawntime="60" />
+	</monster>
+	<monster centerx="32591" centery="32510" centerz="10" radius="2">
+		<monster name="Bluebeak" x="1" y="1" z="10" spawntime="90" />
 	</monster>
 	<monster centerx="32856" centery="32510" centerz="10" radius="4">
 		<monster name="Carniphila" x="-1" y="1" z="10" spawntime="90" />
@@ -116585,6 +116731,13 @@
 	<monster centerx="32438" centery="32511" centerz="10" radius="1">
 		<monster name="Crypt Warrior" x="0" y="0" z="10" spawntime="60" />
 	</monster>
+	<monster centerx="32584" centery="32511" centerz="10" radius="2">
+		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
+		<monster name="Lion Hydra" x="2" y="0" z="10" spawntime="90" />
+	</monster>
+	<monster centerx="32586" centery="32511" centerz="10" radius="2" />
+	<monster centerx="32587" centery="32511" centerz="10" radius="2" />
+	<monster centerx="32592" centery="32511" centerz="10" radius="2" />
 	<monster centerx="33719" centery="32511" centerz="10" radius="1">
 		<monster name="Liodile" x="0" y="0" z="10" spawntime="60" />
 	</monster>
@@ -116609,6 +116762,10 @@
 	<monster centerx="33776" centery="32513" centerz="10" radius="1">
 		<monster name="Carnivostrich" x="0" y="0" z="10" spawntime="60" />
 	</monster>
+	<monster centerx="32586" centery="32514" centerz="10" radius="2">
+		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
+		<monster name="Bluebeak" x="-1" y="2" z="10" spawntime="90" />
+	</monster>
 	<monster centerx="33770" centery="32514" centerz="10" radius="1">
 		<monster name="Carnivostrich" x="0" y="0" z="10" spawntime="60" />
 	</monster>
@@ -116619,6 +116776,7 @@
 		<monster name="Slime" x="5" y="2" z="10" spawntime="90" />
 		<monster name="Stone Golem" x="-1" y="6" z="10" spawntime="90" />
 	</monster>
+	<monster centerx="32585" centery="32516" centerz="10" radius="2" />
 	<monster centerx="33687" centery="32516" centerz="10" radius="1">
 		<monster name="Rhindeer" x="0" y="0" z="10" spawntime="60" />
 	</monster>
@@ -116648,6 +116806,9 @@
 		<monster name="Corym Charlatan" x="3" y="2" z="10" spawntime="90" />
 		<monster name="Corym Skirmisher" x="1" y="3" z="10" spawntime="90" />
 	</monster>
+	<monster centerx="32611" centery="32519" centerz="10" radius="2">
+		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
+	</monster>
 	<monster centerx="32822" centery="32519" centerz="10" radius="9">
 		<monster name="Gargoyle" x="-1" y="-5" z="10" spawntime="90" />
 		<monster name="Gargoyle" x="-7" y="-1" z="10" spawntime="90" />
@@ -116662,6 +116823,9 @@
 	</monster>
 	<monster centerx="32430" centery="32520" centerz="10" radius="1">
 		<monster name="Crypt Warrior" x="0" y="0" z="10" spawntime="60" />
+	</monster>
+	<monster centerx="32592" centery="32520" centerz="10" radius="2">
+		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
 	</monster>
 	<monster centerx="32792" centery="32520" centerz="10" radius="8">
 		<monster name="Slime" x="3" y="-4" z="10" spawntime="90" />
@@ -134027,8 +134191,17 @@
 	<monster centerx="33777" centery="32505" centerz="11" radius="1">
 		<monster name="Carnivostrich" x="0" y="0" z="11" spawntime="60" />
 	</monster>
+	<monster centerx="32581" centery="32507" centerz="11" radius="2">
+		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="32590" centery="32507" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
+	</monster>
 	<monster centerx="33810" centery="32508" centerz="11" radius="1">
 		<monster name="Liodile" x="0" y="0" z="11" spawntime="60" />
+	</monster>
+	<monster centerx="32586" centery="32510" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
 	</monster>
 	<monster centerx="33809" centery="32510" centerz="11" radius="1">
 		<monster name="Boar Man" x="0" y="0" z="11" spawntime="60" />
@@ -134053,6 +134226,13 @@
 	<monster centerx="32336" centery="32511" centerz="11" radius="3">
 		<monster name="Mutated Bat" x="-1" y="-1" z="11" spawntime="90" />
 	</monster>
+	<monster centerx="32579" centery="32511" centerz="11" radius="2">
+		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="32624" centery="32511" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
+		<monster name="Crusader" x="-2" y="2" z="11" spawntime="90" />
+	</monster>
 	<monster centerx="33134" centery="32511" centerz="11" radius="3">
 		<monster name="Werehyaena Shaman" x="0" y="0" z="11" spawntime="60" />
 	</monster>
@@ -134061,6 +134241,15 @@
 		<monster name="Werehyaena Shaman" x="1" y="0" z="11" spawntime="60" />
 		<monster name="Werehyaena" x="-2" y="3" z="11" spawntime="60" />
 	</monster>
+	<monster centerx="32618" centery="32512" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
+		<monster name="Headwalker" x="2" y="1" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="32595" centery="32513" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="32620" centery="32513" centerz="11" radius="2" />
+	<monster centerx="32622" centery="32513" centerz="11" radius="2" />
 	<monster centerx="33761" centery="32513" centerz="11" radius="1">
 		<monster name="Boar Man" x="0" y="0" z="11" spawntime="60" />
 	</monster>
@@ -134072,6 +134261,9 @@
 	</monster>
 	<monster centerx="33809" centery="32513" centerz="11" radius="1">
 		<monster name="Liodile" x="0" y="0" z="11" spawntime="60" />
+	</monster>
+	<monster centerx="32589" centery="32514" centerz="11" radius="2">
+		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
 	</monster>
 	<monster centerx="32799" centery="32514" centerz="11" radius="9">
 		<monster name="Bonebeast" x="-3" y="-6" z="11" spawntime="90" />
@@ -134086,6 +134278,11 @@
 		<monster name="Bonebeast" x="0" y="6" z="11" spawntime="90" />
 		<monster name="Serpent Spawn" x="3" y="6" z="11" spawntime="90" />
 	</monster>
+	<monster centerx="32599" centery="32516" centerz="11" radius="2">
+		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
+		<monster name="Headwalker" x="-1" y="2" z="11" spawntime="90" />
+		<monster name="Headwalker" x="1" y="2" z="11" spawntime="90" />
+	</monster>
 	<monster centerx="32819" centery="32516" centerz="11" radius="4">
 		<monster name="Bonebeast" x="-2" y="-1" z="11" spawntime="90" />
 		<monster name="Bonebeast" x="2" y="-1" z="11" spawntime="90" />
@@ -134096,6 +134293,9 @@
 	</monster>
 	<monster centerx="33762" centery="32516" centerz="11" radius="1">
 		<monster name="Liodile" x="0" y="0" z="11" spawntime="60" />
+	</monster>
+	<monster centerx="32615" centery="32517" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
 	</monster>
 	<monster centerx="33757" centery="32517" centerz="11" radius="1">
 		<monster name="Boar Man" x="0" y="0" z="11" spawntime="60" />
@@ -134126,6 +134326,15 @@
 		<monster name="Clay Guardian" x="-1" y="2" z="11" spawntime="90" />
 		<monster name="Earth Elemental" x="1" y="2" z="11" spawntime="90" />
 	</monster>
+	<monster centerx="32578" centery="32518" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="32598" centery="32518" centerz="11" radius="2" />
+	<monster centerx="32600" centery="32518" centerz="11" radius="2" />
+	<monster centerx="32622" centery="32518" centerz="11" radius="2">
+		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
+		<monster name="Headwalker" x="-2" y="2" z="11" spawntime="90" />
+	</monster>
 	<monster centerx="33141" centery="32518" centerz="11" radius="3">
 		<monster name="Werehyaena" x="-2" y="-3" z="11" spawntime="60" />
 		<monster name="Werehyaena" x="-3" y="-2" z="11" spawntime="60" />
@@ -134147,9 +134356,17 @@
 		<monster name="Scarab" x="3" y="-1" z="11" spawntime="90" />
 		<monster name="Scarab" x="0" y="2" z="11" spawntime="90" />
 	</monster>
+	<monster centerx="32581" centery="32519" centerz="11" radius="2">
+		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
+		<monster name="Crusader" x="0" y="2" z="11" spawntime="90" />
+	</monster>
 	<monster centerx="33756" centery="32519" centerz="11" radius="1">
 		<monster name="Boar Man" x="0" y="0" z="11" spawntime="60" />
 	</monster>
+	<monster centerx="32567" centery="32520" centerz="11" radius="2">
+		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
+	</monster>
+	<monster centerx="32620" centery="32520" centerz="11" radius="2" />
 	<monster centerx="33748" centery="32520" centerz="11" radius="1">
 		<monster name="Carnivostrich" x="0" y="0" z="11" spawntime="60" />
 	</monster>
@@ -134159,6 +134376,7 @@
 	<monster centerx="33810" centery="32520" centerz="11" radius="1">
 		<monster name="Liodile" x="0" y="0" z="11" spawntime="60" />
 	</monster>
+	<monster centerx="32581" centery="32521" centerz="11" radius="2" />
 	<monster centerx="33228" centery="32521" centerz="11" radius="6">
 		<monster name="Larva" x="-3" y="-4" z="11" spawntime="90" />
 		<monster name="Ancient Scarab" x="3" y="-4" z="11" spawntime="90" />
@@ -187078,249 +187296,4 @@
 		<monster name="Mahrdis" x="1" y="4" z="15" spawntime="90" />
 		<monster name="Flamethrower" x="4" y="4" z="15" spawntime="90" />
 	</monster>
-	<!-- newhaven:inicio -->
-	<monster centerx="32595" centery="32427" centerz="6" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="6" spawntime="60" />
-	</monster>
-	<monster centerx="32607" centery="32427" centerz="7" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32623" centery="32433" centerz="7" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32610" centery="32451" centerz="7" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32610" centery="32423" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32611" centery="32424" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32599" centery="32426" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32608" centery="32427" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32620" centery="32457" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32625" centery="32450" centerz="7" radius="2">
-		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32620" centery="32457" centerz="7" radius="2">
-		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32621" centery="32457" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32620" centery="32458" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32614" centery="32467" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32616" centery="32467" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32572" centery="32474" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32560" centery="32480" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32561" centery="32481" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32614" centery="32422" centerz="7" radius="2">
-		<monster name="The Corruptor" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32543" centery="32410" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32530" centery="32414" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32561" centery="32416" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32526" centery="32420" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32548" centery="32424" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32516" centery="32430" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32538" centery="32438" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32551" centery="32440" centerz="7" radius="2">
-		<monster name="Muglex Clan Footman" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32536" centery="32418" centerz="7" radius="2">
-		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32524" centery="32426" centerz="7" radius="2">
-		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32548" centery="32432" centerz="7" radius="2">
-		<monster name="Muglex Clan Assassin" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32587" centery="32410" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32598" centery="32412" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32586" centery="32418" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32596" centery="32424" centerz="7" radius="2">
-		<monster name="Corrupted Skeleton" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32581" centery="32416" centerz="7" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32591" centery="32422" centerz="7" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32602" centery="32426" centerz="7" radius="2">
-		<monster name="Corrupted Ghost" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="32584" centery="32511" centerz="10" radius="2">
-		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32585" centery="32516" centerz="10" radius="2">
-		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32591" centery="32510" centerz="10" radius="2">
-		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32587" centery="32511" centerz="10" radius="2">
-		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32592" centery="32511" centerz="10" radius="2">
-		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32586" centery="32514" centerz="10" radius="2">
-		<monster name="Bluebeak" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32539" centery="32519" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32538" centery="32520" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32526" centery="32516" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32524" centery="32516" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32538" centery="32521" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32528" centery="32517" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32542" centery="32514" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32541" centery="32521" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32525" centery="32518" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32539" centery="32516" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32529" centery="32519" centerz="9" radius="2">
-		<monster name="Bramble Wyrmling" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32581" centery="32521" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32622" centery="32513" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32589" centery="32514" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32579" centery="32511" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32567" centery="32520" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32581" centery="32519" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32599" centery="32516" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32581" centery="32507" centerz="11" radius="2">
-		<monster name="Crusader" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32528" centery="32518" centerz="9" radius="2">
-		<monster name="Hawk Hopper" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32526" centery="32521" centerz="9" radius="2">
-		<monster name="Hawk Hopper" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32521" centery="32516" centerz="9" radius="2">
-		<monster name="Hawk Hopper" x="0" y="0" z="9" spawntime="90" />
-	</monster>
-	<monster centerx="32598" centery="32518" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32620" centery="32513" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32590" centery="32507" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32620" centery="32520" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32615" centery="32517" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32600" centery="32518" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32586" centery="32510" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32595" centery="32513" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32578" centery="32518" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32618" centery="32512" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32622" centery="32518" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32624" centery="32511" centerz="11" radius="2">
-		<monster name="Headwalker" x="0" y="0" z="11" spawntime="90" />
-	</monster>
-	<monster centerx="32586" centery="32511" centerz="10" radius="2">
-		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32611" centery="32519" centerz="10" radius="2">
-		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32592" centery="32520" centerz="10" radius="2">
-		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<monster centerx="32589" centery="32509" centerz="10" radius="2">
-		<monster name="Lion Hydra" x="0" y="0" z="10" spawntime="90" />
-	</monster>
-	<!-- newhaven:fim -->
 </monsters>
