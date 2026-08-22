@@ -4,7 +4,7 @@
 return {
 	icons = { "Category_HouseRubinot_Dummies.png" },
 	name = "Dummies",
-	parent = "House",
+	parent = "House Customs",
 	rookgaard = true,
 	state = GameStore.States.STATE_NONE,
 	offers = {

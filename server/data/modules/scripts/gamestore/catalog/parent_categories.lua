@@ -1,5 +1,5 @@
 -- Arvore no formato da loja do RubinOT (prints de 2026-08-15):
--- Home | RubinOT Special | Premium Services | Consumables | Bundles |
+-- Home | RubinOT Special | Premium Services | Consumables | House Customs |
 -- Cosmetics | House | Extras
 return {
 	rubinot_special = {
@@ -20,6 +20,27 @@ return {
 		rookgaard = true,
 		subclasses = { "Blessings", "Casks", "Exercise Weapons", "Kegs", "Potions", "Runes" },
 	},
+	house_customs = {
+		icons = { "Category_Bundles.png" },
+		name = "House Customs",
+		rookgaard = true,
+		-- as tabs de House Items do RubinOT (gen_rubinot_house_tabs.py) moraram
+		-- em House ate 2026-08-22; sairam de la para nao afogar as abas oficiais
+		subclasses = {
+			"Containers",
+			"Daily Rewards",
+			"Dummies",
+			"Dustbins",
+			"Imbuing Shrines",
+			"Lockers",
+			"Mailboxes",
+			"Orbs",
+			"Pedestals",
+			"House Others",
+			"Reward Chests",
+			"Thrones",
+		},
+	},
 	cosmetics = {
 		icons = { "Category_Cosmetics.png" },
 		name = "Cosmetics",
@@ -36,19 +57,6 @@ return {
 			"Upgrades",
 			"Hirelings",
 			"Hirelings Dresses",
-			-- House Items do RubinOT (gen_rubinot_house_tabs.py)
-			"Containers",
-			"Daily Rewards",
-			"Dummies",
-			"Dustbins",
-			"Imbuing Shrines",
-			"Lockers",
-			"Mailboxes",
-			"Orbs",
-			"Pedestals",
-			"House Others",
-			"Reward Chests",
-			"Thrones",
 		},
 	},
 	extras = {

@@ -141,7 +141,9 @@ def main():
         lua.append("return {")
         lua.append(f'\ticons = {{ "{cat_icon}" }},')
         lua.append(f'\tname = "{tab_name}",')
-        lua.append('\tparent = "House",')
+        # as tabs custom sairam de "House" em 2026-08-22: eram 12 e afogavam as
+        # abas oficiais na arvore, entao moram numa categoria propria
+        lua.append('\tparent = "House Customs",')
         lua.append("\trookgaard = true,")
         lua.append("\tstate = GameStore.States.STATE_NONE,")
         lua.append("\toffers = {")
