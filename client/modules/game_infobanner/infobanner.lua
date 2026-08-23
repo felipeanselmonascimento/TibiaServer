@@ -202,13 +202,21 @@ local function announceUnlockedSpells(localPlayer, oldLevel, newLevel)
     for _, spellId in ipairs(localPlayer:getSpells() or {}) do
         local spell = Spells.getSpellByClientId(spellId)
 
-        if spell and spell.words and (spell.level or 0) > oldLevel and (spell.level or 0) <= newLevel then
-            table.insert(unlocked, {
-                id = spellId,
-                name = spell.name or "",
-                level = spell.level,
-                icon = spell.icon
-            })
+        if spell and spell.words then
+            -- level 0 = sem exigencia (Swift Jab/Tiger Clash do Monk) conta
+            -- como 1: com o filtro cru, `0 > oldLevel` falha no oldLevel 0 da
+            -- escolha de vocacao e as spells de iniciacao nunca eram anunciadas
+            -- nem entravam no actionbar — so a Magic Patch (level 1) passava.
+            local level = math.max(spell.level or 0, 1)
+
+            if level > oldLevel and level <= newLevel then
+                table.insert(unlocked, {
+                    id = spellId,
+                    name = spell.name or "",
+                    level = level,
+                    icon = spell.icon
+                })
+            end
         end
     end
 
