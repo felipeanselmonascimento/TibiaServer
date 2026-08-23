@@ -125,7 +125,10 @@ local function missionCallback(npc, creature, type, message)
 		return false
 	end
 
-	if not (MsgContains(message, "mission") or MsgContains(message, "book")) then
+	-- MsgContains casa palavra INTEIRA (npclib/npc.lua): "book" nao casa com
+	-- "books", e e "books" que as falas destacam — sem o plural aqui a Viola
+	-- ficava muda para o proprio keyword que ela oferece.
+	if not (MsgContains(message, "mission") or MsgContains(message, "book") or MsgContains(message, "books")) then
 		return false
 	end
 
