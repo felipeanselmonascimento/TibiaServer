@@ -57,7 +57,8 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 8,
-	{ text = "Knock, knock!", yell = false },
+	{ text = "Clirr!", yell = false },
+	{ text = "Srng!", yell = false },
 }
 
 -- Tabela do crystalserver (estatistica de kills), ids traduzidos por nome
@@ -72,6 +73,7 @@ monster.loot = {
 	{ id = 3375, chance = 1140 }, -- soldier helmet
 	{ id = 3571, chance = 210 }, -- ranger's cloak
 	{ id = 7991, chance = 140 }, -- magician's robe
+	{ id = 3081, chance = 70 }, -- stone skin amulet (very rare no wiki; faltava)
 	{ id = 50257, chance = 70 }, -- plain monk robe
 }
 

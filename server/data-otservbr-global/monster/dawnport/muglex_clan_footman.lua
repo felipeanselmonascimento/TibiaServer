@@ -1,8 +1,11 @@
 local mType = Game.createMonsterType("Muglex Clan Footman")
 local monster = {}
 
+-- Rebalanceado para o spec 15.12 (TibiaWiki, 2026-08-23): a Newhaven reaproveitou
+-- o goblin da Dawnport com stats novos — hp 30, exp 24, e a lanca de EARTH (o
+-- "hit verde" do oficial) no lugar da pedra fisica. Loot da tabela nova.
 monster.description = "a muglex clan footman"
-monster.experience = 25
+monster.experience = 24
 monster.outfit = {
 	lookType = 61,
 	lookHead = 0,
@@ -18,8 +21,8 @@ monster.events = {
 	"NewhavenMuglexDeath",
 }
 
-monster.health = 50
-monster.maxHealth = 50
+monster.health = 30
+monster.maxHealth = 30
 monster.race = "blood"
 monster.corpse = 6002
 monster.speed = 60
@@ -46,7 +49,7 @@ monster.flags = {
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 15,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -62,44 +65,48 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
+	{ text = "Take that!", yell = false },
+	{ text = "Hiyahh!!", yell = false },
 }
 
+-- Loot da tabela 15.12 do wiki (raridades traduzidas na escala das outras
+-- tabelas da ilha, ex. corrupted_skeleton.lua)
 monster.loot = {
-	{ id = 3115, chance = 1410 }, -- bone
-	{ id = 3337, chance = 9440 }, -- bone club
-	{ id = 3267, chance = 17040 }, -- dagger
-	{ id = 3578, chance = 159200, maxCount = 2 }, -- fish
-	{ id = 11539, chance = 1130 }, -- goblin ear
-	{ id = 3031, chance = 100000, maxCount = 6 }, -- gold coin
-	{ id = 3361, chance = 6060 }, -- leather armor
-	{ id = 3355, chance = 2680 }, -- leather helmet
-	{ id = 3120, chance = 850 }, -- mouldy cheese
-	{ id = 3294, chance = 9720 }, -- short sword
-	{ id = 3462, chance = 7750 }, -- small axe
-	{ id = 1781, chance = 15210 }, -- small stone
+	{ id = 3031, chance = 100000, maxCount = 14 }, -- gold coin
+	{ id = 266, chance = 15000 }, -- health potion
+	{ id = 3578, chance = 15000 }, -- fish
+	{ id = 1781, chance = 5000 }, -- small stone
+	{ id = 3274, chance = 5000 }, -- axe
+	{ id = 21470, chance = 2340, maxCount = 14 }, -- simple arrow
+	{ id = 3448, chance = 2000, maxCount = 4 }, -- poison arrow
+	{ id = 3571, chance = 210 }, -- ranger's cloak
+	{ id = 3372, chance = 250 }, -- brass legs
+	{ id = 3059, chance = 200 }, -- spellbook
+	{ id = 50257, chance = 70 }, -- plain monk robe
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, skill = 10, attack = 10 },
-	{ name = "combat", interval = 2000, chance = 8, type = COMBAT_PHYSICALDAMAGE, minDamage = 0, maxDamage = -22, range = 7, shootEffect = CONST_ANI_SMALLSTONE, target = false },
+	{ name = "melee", interval = 2000, chance = 100, skill = 10, attack = 8 },
+	-- a lanca do oficial: EARTH 0-10 — e o hit verde que sai junto do vermelho
+	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_EARTHDAMAGE, minDamage = 0, maxDamage = -10, range = 7, shootEffect = CONST_ANI_SPEAR, effect = CONST_ME_GREEN_RINGS, target = true },
 }
 
 monster.defenses = {
-	defense = 4,
-	armor = 2,
+	defense = 2,
+	armor = 0,
 }
 
 monster.elements = {
 	{ type = COMBAT_PHYSICALDAMAGE, percent = 0 },
 	{ type = COMBAT_ENERGYDAMAGE, percent = 0 },
-	{ type = COMBAT_EARTHDAMAGE, percent = 0 },
+	{ type = COMBAT_EARTHDAMAGE, percent = -10 },
 	{ type = COMBAT_FIREDAMAGE, percent = 0 },
 	{ type = COMBAT_LIFEDRAIN, percent = 0 },
 	{ type = COMBAT_MANADRAIN, percent = 0 },
 	{ type = COMBAT_DROWNDAMAGE, percent = 0 },
 	{ type = COMBAT_ICEDAMAGE, percent = 0 },
-	{ type = COMBAT_HOLYDAMAGE, percent = 0 },
-	{ type = COMBAT_DEATHDAMAGE, percent = 0 },
+	{ type = COMBAT_HOLYDAMAGE, percent = 20 },
+	{ type = COMBAT_DEATHDAMAGE, percent = -10 },
 }
 
 monster.immunities = {

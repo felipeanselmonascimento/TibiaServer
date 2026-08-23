@@ -57,8 +57,8 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
-	{ text = "Huh!", yell = false },
-	{ text = "Shhhh", yell = false },
+	{ text = "Boo!", yell = false },
+	{ text = "Swishh!", yell = false },
 }
 
 -- Tabela do crystalserver (estatistica de 1.449 kills), ids traduzidos por

@@ -1,8 +1,11 @@
 local mType = Game.createMonsterType("Muglex Clan Assassin")
 local monster = {}
 
+-- Rebalanceado para o spec 15.12 (TibiaWiki, 2026-08-23): hp 45, exp 34, a
+-- pedra virou EARTH (hit verde) e os truques de drunk/invisible/haste sairam
+-- (usespells/senseinvis = no na ficha nova). Loot da tabela nova.
 monster.description = "a muglex clan assassin"
-monster.experience = 48
+monster.experience = 34
 monster.outfit = {
 	lookType = 296,
 	lookHead = 0,
@@ -17,8 +20,8 @@ monster.events = {
 	"NewhavenMuglexDeath",
 }
 
-monster.health = 75
-monster.maxHealth = 75
+monster.health = 45
+monster.maxHealth = 45
 monster.race = "blood"
 monster.corpse = 6002
 monster.speed = 70
@@ -39,7 +42,7 @@ monster.flags = {
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 15,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -55,47 +58,46 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
+	{ text = "Thua!", yell = false },
+	{ text = "Shhh!", yell = false },
 }
 
+-- Loot da tabela 15.12 do wiki (raridades traduzidas na escala das outras
+-- tabelas da ilha, ex. corrupted_skeleton.lua)
 monster.loot = {
-	{ id = 3115, chance = 10760 }, -- bone
-	{ id = 3337, chance = 4890 }, -- bone club
-	{ id = 3267, chance = 18090 }, -- dagger
-	{ id = 3578, chance = 11000, maxCount = 2 }, -- fish
-	{ id = 3031, chance = 100000, maxCount = 18 }, -- gold coin
-	{ id = 3361, chance = 6460 }, -- leather armor
-	{ id = 3355, chance = 8070 }, -- leather helmet
-	{ id = 3120, chance = 6850 }, -- mouldy cheese
-	{ id = 3294, chance = 9780 }, -- short sword
-	{ id = 3462, chance = 9540 }, -- small axe
-	{ id = 1781, chance = 11980, maxCount = 3 }, -- small stone
-	{ id = 3378, chance = 1710 }, -- studded armor
+	{ id = 3031, chance = 100000, maxCount = 16 }, -- gold coin
+	{ id = 268, chance = 15000 }, -- mana potion
+	{ id = 3294, chance = 15000 }, -- short sword
+	{ id = 3578, chance = 15000 }, -- fish
+	{ id = 3003, chance = 5000 }, -- rope
+	{ id = 3372, chance = 250 }, -- brass legs
+	{ id = 3571, chance = 210 }, -- ranger's cloak
+	{ id = 3059, chance = 200 }, -- spellbook
+	{ id = 50257, chance = 70 }, -- plain monk robe
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, skill = 10, attack = 15 },
-	{ name = "drunk", interval = 2000, chance = 11, shootEffect = CONST_ANI_POISON, effect = CONST_ME_POISONAREA, target = false, duration = 3000 },
-	{ name = "combat", interval = 2000, chance = 9, type = COMBAT_PHYSICALDAMAGE, minDamage = 0, maxDamage = -30, range = 6, shootEffect = CONST_ANI_THROWINGKNIFE, target = false },
+	{ name = "melee", interval = 2000, chance = 100, skill = 10, attack = 10 },
+	-- a pedra do oficial: EARTH 0-12 — hit verde junto do vermelho
+	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_EARTHDAMAGE, minDamage = 0, maxDamage = -12, range = 7, shootEffect = CONST_ANI_SMALLSTONE, effect = CONST_ME_GREEN_RINGS, target = true },
 }
 
 monster.defenses = {
-	defense = 5,
-	armor = 3,
-	{ name = "invisible", interval = 2000, chance = 11, effect = CONST_ME_MAGIC_BLUE },
-	{ name = "speed", interval = 2000, chance = 10, speedChange = 145, effect = CONST_ME_MAGIC_RED, target = false, duration = 4000 },
+	defense = 2,
+	armor = 0,
 }
 
 monster.elements = {
-	{ type = COMBAT_PHYSICALDAMAGE, percent = 0 },
-	{ type = COMBAT_ENERGYDAMAGE, percent = 0 },
-	{ type = COMBAT_EARTHDAMAGE, percent = 0 },
-	{ type = COMBAT_FIREDAMAGE, percent = 0 },
+	{ type = COMBAT_PHYSICALDAMAGE, percent = -10 },
+	{ type = COMBAT_ENERGYDAMAGE, percent = -5 },
+	{ type = COMBAT_EARTHDAMAGE, percent = -5 },
+	{ type = COMBAT_FIREDAMAGE, percent = 5 },
 	{ type = COMBAT_LIFEDRAIN, percent = 0 },
 	{ type = COMBAT_MANADRAIN, percent = 0 },
 	{ type = COMBAT_DROWNDAMAGE, percent = 0 },
 	{ type = COMBAT_ICEDAMAGE, percent = 0 },
-	{ type = COMBAT_HOLYDAMAGE, percent = 0 },
-	{ type = COMBAT_DEATHDAMAGE, percent = 0 },
+	{ type = COMBAT_HOLYDAMAGE, percent = 20 },
+	{ type = COMBAT_DEATHDAMAGE, percent = -10 },
 }
 
 monster.immunities = {

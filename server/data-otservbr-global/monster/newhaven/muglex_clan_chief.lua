@@ -57,14 +57,14 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 15,
-	{ text = "Me chief, you dead!", yell = false },
-	{ text = "Muglex rule island!", yell = false },
-	{ text = "Grrrr", yell = false },
+	{ text = "Die, you intruder!", yell = false },
+	{ text = "You belong to us now!", yell = false },
 }
 
 -- Tabela do crystalserver (estatistica de 53 kills), ids traduzidos por nome
 -- para o nosso items.xml (o crystal usa o espaco de ids antigo do TFS).
--- "refined bow" (5.66% la) ficou de fora: o item nao existe no nosso 15.25.
+-- "refined bow" voltou em 2026-08-23: a arte sempre esteve no appearances
+-- 15.25 (o "nao existe" antigo era so a falta do registro no items.xml).
 monster.loot = {
 	{ id = 3031, chance = 100000, minCount = 10, maxCount = 50 }, -- gold coin
 	{ id = 266, chance = 54720, minCount = 1, maxCount = 2 }, -- health potion
@@ -79,6 +79,7 @@ monster.loot = {
 	{ id = 8095, chance = 3770 }, -- ranger legs
 	{ id = 3003, chance = 3770 }, -- rope
 	{ id = 3372, chance = 1890 }, -- brass legs
+	{ id = 51760, chance = 1890 }, -- refined bow (5.66% no crystal; registrado no items.xml em 2026-08-23)
 	{ id = 50195, chance = 1890 }, -- harmony amulet
 	{ id = 50166, chance = 1890 }, -- simple jo staff
 	{ id = 3066, chance = 1890 }, -- snakebite rod

@@ -57,12 +57,15 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 12,
-	{ text = "Rattle rattle!", yell = false },
+	{ text = "Glonk!", yell = false },
+	{ text = "Let me corrupt you!", yell = false },
 }
 
 -- Tabela do crystalserver (estatistica de kills), ids traduzidos por nome
--- para o nosso items.xml (o crystal usa o espaco de ids antigo do TFS).
--- "refined bow" (4.76% la) ficou de fora: o item nao existe no nosso 15.25.
+-- para o nosso items.xml (o crystal usa o espaco de ids antigo do TFS),
+-- completada em 2026-08-23 com os very rare da tabela do wiki que faltavam —
+-- inclusive o refined bow, que ficou de fora por "nao existir no 15.25" mas a
+-- arte sempre esteve no appearances (registrado no items.xml junto).
 monster.loot = {
 	{ id = 3031, chance = 100000, minCount = 13, maxCount = 46 }, -- gold coin
 	{ id = 266, chance = 23810, minCount = 1, maxCount = 3 }, -- health potion
@@ -73,6 +76,12 @@ monster.loot = {
 	{ id = 3375, chance = 4760 }, -- soldier helmet
 	{ id = 3074, chance = 4760 }, -- wand of vortex
 	{ id = 3723, chance = 4760, maxCount = 2 }, -- white mushroom
+	{ id = 51760, chance = 4760 }, -- refined bow
+	{ id = 3285, chance = 2380 }, -- longsword
+	{ id = 3066, chance = 2380 }, -- snakebite rod
+	{ id = 3571, chance = 2380 }, -- ranger's cloak
+	{ id = 50166, chance = 2380 }, -- simple jo staff
+	{ id = 50195, chance = 2380 }, -- harmony amulet
 }
 
 monster.attacks = {
