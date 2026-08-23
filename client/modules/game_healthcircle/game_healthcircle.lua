@@ -197,13 +197,15 @@ end
 
 function initOnLoginChange()
     connect(g_game, {
-        onGameStart = whenGameStart
+        onGameStart = whenGameStart,
+        onGameEnd = whenGameEnd
     })
 end
 
 function terminateOnLoginChange()
     disconnect(g_game, {
-        onGameStart = whenGameStart
+        onGameStart = whenGameStart,
+        onGameEnd = whenGameEnd
     })
 end
 
@@ -211,6 +213,22 @@ function whenGameStart()
     -- o outfit/vocacao chegam depois do onGameStart; o modo monge se resolve
     -- no primeiro onVocationChange, aqui basta reposicionar
     whenMapResizeChange()
+end
+
+-- O modo monge VIVE A SESSAO DO CLIENT, nao a do personagem: `isMonkMode` e'
+-- variavel de modulo. E ele so era resolvido no onVocationChange, que e' evento
+-- de MUDANCA — entrar com um personagem sem vocacao nao dispara nada (o
+-- LocalPlayer nasce em 0 e o servidor manda 0, valor igual). Resultado: quem
+-- jogava de Monk, deslogava e entrava com outro char, herdava a barra de Monk
+-- num personagem None.
+--
+-- Desligar aqui, no fim do jogo, resolve os dois lados: entrar como Monk
+-- continua acendendo pelo onVocationChange (0 -> 5 e' mudanca de verdade), e
+-- entrar como qualquer outra coisa comeca limpo.
+function whenGameEnd()
+    if isMonkMode then
+        switchToMonkMode(false)
+    end
 end
 
 function whenVocationChange()

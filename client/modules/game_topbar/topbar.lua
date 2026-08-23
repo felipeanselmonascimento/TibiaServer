@@ -206,7 +206,9 @@ function init()
 		onVocationChange = onVocationChange,
 		onBaseSkillChange = onBaseSkillChange,
 		onHarmonyChange = onHarmonyChange,
-		onSerenityChange = onSerenityChange
+		-- o engine dispara onSereneChange (localplayer.cpp); onSerenityChange e'
+		-- o nome do client do RubinOT e nunca chegava aqui
+		onSereneChange = onSerenityChange
 	})
 	connect(g_game, {
 		onGameStart = online,
@@ -230,7 +232,9 @@ function terminate()
 		onSkillChange = onSkillChange,
 		onBaseSkillChange = onBaseSkillChange,
 		onHarmonyChange = onHarmonyChange,
-		onSerenityChange = onSerenityChange
+		-- o engine dispara onSereneChange (localplayer.cpp); onSerenityChange e'
+		-- o nome do client do RubinOT e nunca chegava aqui
+		onSereneChange = onSerenityChange
 	})
 	disconnect(g_game, {
 		onGameStart = online,
@@ -338,7 +342,7 @@ function refresh(arg_6_0, arg_6_1)
 	onMagicLevelChange(var_6_0, var_6_0:getMagicLevel(), var_6_0:getMagicLevelPercent())
 	onManaShieldChange(var_6_0, var_6_0:getMagicShield(), var_6_0:getMaxMagicShield())
 	onHarmonyChange(var_6_0, var_6_0:getHarmony())
-	onSerenityChange(var_6_0, var_6_0:isSerenity())
+	onSerenityChange(var_6_0, var_6_0:isSerene())
 
 	for iter_6_0 = Skill.Fist, Skill.ManaLeechAmount do
 		onSkillChange(var_6_0, iter_6_0, var_6_0:getSkillLevel(iter_6_0), var_6_0:getSkillLevelPercent(iter_6_0))
