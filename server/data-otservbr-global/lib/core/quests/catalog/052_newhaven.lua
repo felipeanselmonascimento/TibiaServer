@@ -1,24 +1,43 @@
--- Newhaven Quest (update 15.12): a quest da ilha de iniciante. O wiki publica
--- so o infobox (log=yes, level 2, recompensas Guardian Ring + 1.600 XP + Scarf
--- ou Platinum Coin) — os textos dos estados sao nossos.
+-- Newhaven (update 15.12): a quest da ilha de iniciante. O wiki publica so o
+-- infobox (log=yes, level 2, recompensas Guardian Ring + 1.600 XP + Scarf ou
+-- Platinum Coin); a estrutura da quest line — nome "Newhaven" e as missoes
+-- Welcome to Newhaven / Lost Wisdom (com a descricao dela) — veio do quest log
+-- do RubinOT (print de 2026-08-23). Protect the Village e a task do Gustavo
+-- documentada na pagina do Guardian Ring.
 local quest = {
-	name = "Newhaven Quest",
+	name = "Newhaven",
 	startStorageId = Storage.Quest.U15_12.Newhaven.Citizen,
 	startStorageValue = 1,
 	missions = {
+		-- Comeca ao "passar o teleport" da chegada (na nossa ilha, a praia do
+		-- naufragio — o mesmo instante em que a quest line abre) e fecha
+		-- quando o jogador embarca com a Anna (Citizen 1 -> 2, anna.lua).
 		[1] = {
-			name = "The Missing Book",
+			name = "Welcome to Newhaven",
+			storageId = Storage.Quest.U15_12.Newhaven.Citizen,
+			missionId = 11003,
+			startValue = 1,
+			endValue = 2,
+			states = {
+				[1] = "Shipwrecked, you have washed ashore on Newhaven. Choose a vocation at the altar, gear up \z
+					at the village and grow to level 8 - then Anna's ferry can take you to the mainland.",
+				[2] = "You have left Newhaven and begun your journey on the mainland. There is no way back.",
+			},
+		},
+		[2] = {
+			name = "Lost Wisdom",
 			storageId = Storage.Quest.U15_12.Newhaven.MissingBook,
 			missionId = 11001,
 			startValue = 1,
 			endValue = 2,
 			states = {
-				[1] = "Viola has lost one of her favourite books. It is said to lie in a chest in the north-eastern \z
-					part of the island, where the corruption is strongest. Bring it back to her.",
+				-- descricao 1:1 do quest log do RubinOT
+				[1] = "The spelltrainer Viola asked you to find her lost book. She said it could be inside the \z
+					Mines on the north-east side of Newhaven.",
 				[2] = "You returned the book of wisdom to Viola. Now she can finally get back to reading more about magic.",
 			},
 		},
-		[2] = {
+		[3] = {
 			name = "Protect the Village",
 			storageId = Storage.Quest.U15_12.Newhaven.MuglexTask,
 			missionId = 11002,

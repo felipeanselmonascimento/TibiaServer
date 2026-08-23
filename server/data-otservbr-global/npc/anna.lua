@@ -70,14 +70,38 @@ local travelKeyword = keywordHandler:addKeyword({ "thais" }, StdModule.say, {
 	npcHandler = npcHandler,
 	text = "Do you want to sail to the continent? The passage is free, but I only take adventurers of level 8 or higher. And remember: there is no way back to Newhaven.",
 })
-travelKeyword:addChildKeyword({ "yes" }, StdModule.travel, {
-	npcHandler = npcHandler,
-	premium = false,
-	level = 8,
-	cost = 0,
-	destination = Position(32310, 32210, 6),
-	text = "Set the sails! And good luck out there.",
-})
+-- Nao usa StdModule.travel: a partida e DEFINITIVA e o modulo so teleporta.
+-- Sem o setTown a morte devolvia o viajante ao templo da ILHA ("no way back"
+-- furado); e a saida fecha a missao Welcome to Newhaven (Citizen 1 -> 2).
+travelKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywords, parameters, node)
+	local player = Player(creature)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+
+	if player:getLevel() < 8 then
+		npcHandler:say("You must reach level 8 before I can let you go there.", npc, creature)
+		return true
+	end
+
+	if player:isPzLocked() then
+		npcHandler:say("First get rid of those blood stains! You are not going to ruin my vehicle!", npc, creature)
+		return true
+	end
+
+	npcHandler:removeInteraction(npc, creature)
+	npcHandler:say("Set the sails! And good luck out there.", npc, creature)
+
+	player:setTown(Town(TOWNS_LIST.THAIS))
+	if player:getStorageValue(Storage.Quest.U15_12.Newhaven.Citizen) == 1 then
+		player:setStorageValue(Storage.Quest.U15_12.Newhaven.Citizen, 2)
+	end
+
+	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	player:teleportTo(Position(32310, 32210, 6))
+	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	return true
+end, {})
 travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "Then take your time. The sea is not going anywhere.", reset = true })
 keywordHandler:addAliasKeyword({ "continent" })
 keywordHandler:addAliasKeyword({ "passage" })
