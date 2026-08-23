@@ -299,7 +299,11 @@ services:
       # Volta do "Entrar com Google" do site (pagina que consome o token e
       # cria a sessao do MyAAC). Producao (no .env do VPS):
       # https://elysera.online/?subtopic=gauth-login
-      GAUTH_SITE_LOGIN_URL: "${GAUTH_SITE_LOGIN_URL:-http://127.0.0.1:8080/?subtopic=gauth-login}"
+      # TEM que ser o MESMO host do MYAAC_SITE_URL. O gauth cria a sessao no
+      # host para onde manda o navegador, mas o getLink() do MyAAC redireciona
+      # para o MYAAC_SITE_URL: com 127.0.0.1 aqui e localhost la, o cookie de
+      # sessao fica no outro origin e o jogador volta DESLOGADO do Google.
+      GAUTH_SITE_LOGIN_URL: "${GAUTH_SITE_LOGIN_URL:-${MYAAC_SITE_URL:-http://localhost:8080}/?subtopic=gauth-login}"
       GAUTH_GOOGLE_CLIENT_ID: "${GAUTH_GOOGLE_CLIENT_ID:-}"
       GAUTH_GOOGLE_CLIENT_SECRET: "${GAUTH_GOOGLE_CLIENT_SECRET:-}"
       GAUTH_AUTO_CREATE: "${GAUTH_AUTO_CREATE:-1}"
