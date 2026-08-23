@@ -13,6 +13,20 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- race id oficial (wiki); bestiario Undead, classe Trivial
+monster.raceId = 2708
+monster.Bestiary = {
+	class = "Undead",
+	race = BESTY_RACE_UNDEAD,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 5,
+	Stars = 1,
+	Occurrence = 1,
+	Locations = "Corrupted Mines on Newhaven and Yalahar Cemetery Quarter.",
+}
+
 monster.health = 30
 monster.maxHealth = 30
 monster.race = "undead"

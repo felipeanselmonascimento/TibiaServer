@@ -16,6 +16,20 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- race id oficial (wiki); entrou no bestiario com a Newhaven, classe Trivial
+monster.raceId = 1067
+monster.Bestiary = {
+	class = "Humanoid",
+	race = BESTY_RACE_HUMANOID,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 5,
+	Stars = 1,
+	Occurrence = 1,
+	Locations = "Muglex Clan Camp on Newhaven, Edron Goblin Den and Edron Surroundings.",
+}
+
 monster.events = {
 	"MorrisGoblinDeath",
 	"NewhavenMuglexDeath",

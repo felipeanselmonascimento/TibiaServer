@@ -13,6 +13,9 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- race id oficial (wiki); boss, fica fora do bestiario
+monster.raceId = 2711
+
 monster.health = 100
 monster.maxHealth = 100
 monster.race = "blood"
