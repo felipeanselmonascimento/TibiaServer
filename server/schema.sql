@@ -895,6 +895,6 @@ INSERT INTO `players`
 (5, 'Knight Sample', 1, 1, 8, 4, 185, 185, 4200, 113, 115, 95, 39, 129, 0, 90, 90, 0, 8, '', 470, 1, 10, 0, 10, 0, 10, 0, 10, 0),
 (6, 'Monk Sample', 1, 1, 8, 9, 185, 185, 4200, 113, 115, 95, 39, 129, 0, 90, 90, 0, 8, '', 470, 1, 10, 0, 10, 0, 10, 0, 10, 0),
 (7, 'GOD', 6, 1, 2, 0, 155, 155, 100, 113, 115, 95, 39, 75, 0, 60, 60, 0, 8, '', 410, 1, 10, 0, 10, 0, 10, 0, 10, 0),
--- Sample da criacao de personagem: level 1 SEM vocacao, residencia Newhaven
+-- Sample da criacao de personagem: level 2 SEM vocacao, residencia Newhaven
 -- (town 33). A vocacao e escolhida na ilha, nao no site.
-(8, 'Newhaven Sample', 1, 1, 1, 0, 150, 150, 0, 113, 115, 95, 39, 129, 0, 55, 55, 0, 33, '', 400, 1, 10, 0, 10, 0, 10, 0, 10, 0);
+(8, 'Newhaven Sample', 1, 1, 2, 0, 155, 155, 100, 113, 115, 95, 39, 129, 0, 60, 60, 0, 33, '', 410, 1, 10, 0, 10, 0, 10, 0, 10, 0);

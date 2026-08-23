@@ -477,6 +477,14 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		"WHERE p.name IN ('Rook Sample', 'Sorcerer Sample', 'Druid Sample', 'Paladin Sample', 'Knight Sample', 'Monk Sample') " .
 		'AND pi.pid <> 11'
 	);
+
+	// Personagem novo comeca no level 2, nao 1 (mesma progressao sem vocacao do
+	// Rook Sample: +5 hp/mana e +10 cap por level, exp 100). O schema.sql ja traz
+	// o sample assim, mas banco existente (local/VPS) precisa deste ajuste.
+	$pdo->exec(
+		"UPDATE players SET level = 2, experience = 100, health = 155, healthmax = 155, " .
+		"mana = 60, manamax = 60, cap = 410 WHERE name = 'Newhaven Sample' AND level < 2"
+	);
 }
 
 chdir('/var/www/html');
