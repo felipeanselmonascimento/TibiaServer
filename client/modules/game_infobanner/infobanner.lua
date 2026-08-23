@@ -152,11 +152,9 @@ processQueue = function()
 end
 
 -- API publica: show("levelup", "Level 8", "You gained hit points, mana,", "and capacity.")
+-- Sem banner ainda (evento chegando no meio do login, antes do onGameStart
+-- montar a UI) a entrada fica na fila; online() drena quando o banner nascer.
 function show(icon, title, line1, line2, line2color)
-    if not banner then
-        return
-    end
-
     table.insert(queue, {
         icon = icon,
         title = title,
@@ -165,6 +163,19 @@ function show(icon, title, line1, line2, line2color)
         line2color = line2color
     })
     processQueue()
+end
+
+-- Eventos vindos do servidor (extended opcode 118, formato "evento|payload").
+-- Hoje so "queststarted" (updateStorage do server ao cruzar o startValue de
+-- uma quest do catalogo) — arte e textos do banner oficial de quest.
+local SERVER_OPCODE = 118
+
+local function onServerBanner(protocol, opcode, buffer)
+    local event, payload = buffer:match("^([^|]*)|?(.*)$")
+
+    if event == "queststarted" and payload and payload ~= "" then
+        show("quests", tr("Quest started"), tr("You have begun"), "\"" .. payload .. "\".")
+    end
 end
 
 -- Magias desbloqueadas ao subir de level (T_InfoBanner do RubinOT: banner "unlock" +
@@ -287,6 +298,9 @@ function online()
     banner:addAnchor(AnchorHorizontalCenter, "gameMapPanel", AnchorHorizontalCenter)
     banner:addAnchor(AnchorTop, "gameMapPanel", AnchorTop)
     banner:setMarginTop(6)
+
+    -- drena o que o servidor mandou durante o login (ex.: quest da chegada)
+    processQueue()
 end
 
 function offline()
@@ -311,6 +325,8 @@ function init()
         onGameEnd = offline
     })
 
+    ProtocolGame.registerExtendedOpcode(SERVER_OPCODE, onServerBanner)
+
     if g_game.isOnline() then
         online()
     end
@@ -326,6 +342,9 @@ function terminate()
         onGameStart = online,
         onGameEnd = offline
     })
+
+    ProtocolGame.unregisterExtendedOpcode(SERVER_OPCODE)
+
     stopEvents()
 
     if banner then

@@ -1241,6 +1241,35 @@ function Player.sendUpdateTrackedQuest(self, mission)
 	return true
 end
 
+-- Banner "Quest started" do client (game_infobanner, extended opcode 118):
+-- dispara quando a storage que ABRE uma quest do catalogo cruza o startValue.
+-- NetworkMessage crua, padrao huntfinder — o Player.sendExtendedOpcode recusa
+-- porque o launcher apresenta o client com OS de cliente oficial.
+local INFOBANNER_OPCODE = 118
+
+local function sendQuestStartedBanner(player, key, value, oldValue)
+	key = tonumber(key)
+	local now = tonumber(value) or -1
+	local before = tonumber(oldValue) or -1
+	if not key or now == -1 then
+		return
+	end
+
+	for _, quest in pairs(Quests) do
+		if tonumber(quest.startStorageId) == key then
+			local startValue = tonumber(quest.startStorageValue) or 1
+			if now >= startValue and (before == -1 or before < startValue) then
+				local msg = NetworkMessage()
+				msg:addByte(0x32) -- GameServerExtendedOpcode
+				msg:addByte(INFOBANNER_OPCODE)
+				msg:addString("queststarted|" .. (quest.name or ""), "sendQuestStartedBanner - buffer")
+				msg:sendToPlayer(player)
+				msg:delete()
+			end
+		end
+	end
+end
+
 function Player.updateStorage(self, key, value, oldValue, currentFrameTime)
 	local playerId = self:getId()
 	local isQuestStorage = Game.isQuestStorage(key, value, oldValue)
@@ -1252,6 +1281,7 @@ function Player.updateStorage(self, key, value, oldValue, currentFrameTime)
 		end
 	end
 	if isQuestStorageKey then
+		sendQuestStartedBanner(self, key, value, oldValue)
 		self:refreshTrackedMissions()
 
 		self:processAutomaticQuestTracker(key, value, oldValue)
