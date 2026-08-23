@@ -40,6 +40,18 @@ function newhavenLogin.onLogin(player)
 	-- (desconexao no meio, bag cheia), ele sai no proximo login.
 	if player:getVocation():getBaseId() ~= VOCATION.BASE_ID.NONE then
 		Newhaven.giveStarterItems(player)
+	elseif player:getStorageValue(Storage.Quest.U15_12.Newhaven.TutorialHunting) >= 1 then
+		-- Rede de seguranca da ESCOLHA: ja pisou no altar (a storage acima e
+		-- posta la) mas caiu/errou com a janela aberta — sem isto ele relogava
+		-- no templo sem vocacao e sem janela, preso no lvl 2. Reabre no login.
+		-- O atraso e o mesmo motivo do sendTutorial acima: no onLogin o client
+		-- ainda esta montando a tela e o opcode chegaria antes do modulo.
+		addEvent(function(playerId)
+			local target = Player(playerId)
+			if target and Newhaven.isIslander(target) then
+				NewhavenOpenVocationWindow(target)
+			end
+		end, 2000, player:getId())
 	end
 
 	return true
