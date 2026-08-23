@@ -1229,5 +1229,5 @@ NewHeadlessWindow
       anchors.left: prev.right
       margin-left: 10
       !text: tr('Huntfinder Wiki')
-      @onClick: g_platform.openUrl("https://wiki.rubinot.com/pt-BR/huntfinder")
+      // wiki propria ainda nao existe: o clique nao faz nada (antes abria o wiki do RubinOT)
     
