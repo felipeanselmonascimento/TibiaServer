@@ -1,3 +1,9 @@
+-- Anna, a capita da balsa Newhaven -> Targuna (wiki: "Anna can transport players
+-- from Newhaven to Targuna once they reach level 8"). Transcript oficial do
+-- TibiaWiki (Anna/Transcripts, 15.12); so a linha da Rosina foi adaptada ao nosso
+-- mundo (a nossa Rosina e a guia da vila, nao a dona de guesthouse do oficial).
+-- Viagem gratuita, exigencia de level 8 via StdModule.travel (parameters.level).
+
 local internalNpcName = "Anna"
 local npcType = Game.createNpcType(internalNpcName)
 local npcConfig = {}
@@ -7,25 +13,24 @@ npcConfig.description = internalNpcName
 
 npcConfig.health = 100
 npcConfig.maxHealth = npcConfig.health
-npcConfig.walkInterval = 0
-npcConfig.walkRadius = 0
+npcConfig.walkInterval = 2000
+npcConfig.walkRadius = 1
 
 npcConfig.outfit = {
-	lookType = 139,
-	lookHead = 114,
+	lookType = 136,
+	lookHead = 96,
 	lookBody = 88,
-	lookLegs = 95,
+	lookLegs = 12,
 	lookFeet = 115,
-	lookAddons = 0,
+	lookAddons = 1,
 }
 
 npcConfig.flags = {
 	floorchange = false,
 	profession = "normal",
 }
-npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
+npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
 
--- falas documentadas no wiki
 npcConfig.voices = {
 	interval = 15000,
 	chance = 50,
@@ -60,20 +65,31 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
--- DESVIO DO OFICIAL, de proposito: la a travessia leva a Targuna (regiao 526 do
--- indice do client, conteudo 15.12) e o Monk vai para Blue Valley. Nenhuma das
--- duas existe no nosso mapa — Blue Valley esta em TOWNS_LIST mas nao tem town no
--- .otbm. Entao o barco desembarca no cais de Thais, que e o destino que a propria
--- pagina da ilha descreve ("a boat that sails most vocations to Thais peninsula").
--- Quando Targuna/Blue Valley existirem aqui, e so trocar o destino.
-local travelKeyword = keywordHandler:addKeyword({ "thais" }, StdModule.say, {
-	npcHandler = npcHandler,
-	text = "Do you want to sail to the continent? The passage is free, but I only take adventurers of level 8 or higher. And remember: there is no way back to Newhaven.",
-})
+local TARGUNA_DOCK = Position(31938, 31929, 7)
+
+keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "My full name is Anna Maria Mauricia, but you may call me just Anna." })
+keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I'm offering a ferry service to the island {Targuna}." })
+keywordHandler:addKeyword({ "mainland" }, StdModule.say, { npcHandler = npcHandler, text = "You chose a peaceful world. Not much danger from other adventurers. Just beware the monsters. Ask me for a {passage} if you're interested." })
+keywordHandler:addAliasKeyword({ "continent" })
+keywordHandler:addKeyword({ "island" }, StdModule.say, { npcHandler = npcHandler, text = "Back when the mines were still full of ores, our island used to be a much busier place. Workers, suppliers and travelers from all over Tibia began visiting our small village." })
+keywordHandler:addAliasKeyword({ "newhaven" })
+keywordHandler:addKeyword({ "avriel" }, StdModule.say, { npcHandler = npcHandler, text = "Avriel runs a small shop here in the village. You can buy useful things there, but you can also sell things you no longer need. You will find his shop right south of the ferry house." })
+keywordHandler:addKeyword({ "flavius" }, StdModule.say, { npcHandler = npcHandler, text = "He runs the small bank in this village. You can find him over there in the house." })
+keywordHandler:addKeyword({ "gustavo" }, StdModule.say, { npcHandler = npcHandler, text = "He is a capable fighter and keeps our village safe from the Muglex Clan goblins." })
+keywordHandler:addKeyword({ "rosina" }, StdModule.say, { npcHandler = npcHandler, text = "Rosina is the guide of our village. If you feel lost, she is the one to ask." })
+keywordHandler:addKeyword({ "viola" }, StdModule.say, { npcHandler = npcHandler, text = "Viola is a good friend of mine, she knows a thing or two about magic and literature. I heard she's missing a book, maybe you could help her out." })
+keywordHandler:addKeyword({ "tim" }, StdModule.say, { npcHandler = npcHandler, text = "He is a friend of our guard {Gustavo} but he lives in the capital {Thais}." })
+keywordHandler:addKeyword({ "ben" }, StdModule.say, { npcHandler = npcHandler, text = "Hmm, no one in the village has that name. Oh wait... {Gustavo} mentioned it once." })
+keywordHandler:addKeyword({ "targuna" }, StdModule.say, { npcHandler = npcHandler, text = "This small island is highly recommendable for inexperienced and first-time adventurers. It's not far from the city {Thais}, too. I can take you there if you like. Ask me for a {passage} if you're interested." })
+keywordHandler:addKeyword({ "thais" }, StdModule.say, { npcHandler = npcHandler, text = { "Thais is actually the oldest city in Tibia. But be careful on those streets, there are bandits everywhere. ...", "It might be better if I take you to {Targuna}. Ask me for a {passage} if you're interested." } })
+
+local passageKeyword = keywordHandler:addKeyword({ "passage" }, StdModule.say, { npcHandler = npcHandler, text = "I'm offering a ferry service to the island Targuna, are you interested?" })
 -- Nao usa StdModule.travel: a partida e DEFINITIVA e o modulo so teleporta.
 -- Sem o setTown a morte devolvia o viajante ao templo da ILHA ("no way back"
--- furado); e a saida fecha a missao Welcome to Newhaven (Citizen 1 -> 2).
-travelKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywords, parameters, node)
+-- furado) — Targuna ainda nao tem town no .otbm, entao o temple fica em Thais
+-- (a "city" oficial de Targuna no wiki); e a saida fecha a missao Welcome to
+-- Newhaven (Citizen 1 -> 2).
+passageKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywords, parameters, node)
 	local player = Player(creature)
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
@@ -90,7 +106,7 @@ travelKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywor
 	end
 
 	npcHandler:removeInteraction(npc, creature)
-	npcHandler:say("Set the sails! And good luck out there.", npc, creature)
+	npcHandler:say("No fear! This ferry will take you safely to Targuna. Set the sails!", npc, creature)
 
 	player:setTown(Town(TOWNS_LIST.THAIS))
 	if player:getStorageValue(Storage.Quest.U15_12.Newhaven.Citizen) == 1 then
@@ -98,27 +114,15 @@ travelKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywor
 	end
 
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	player:teleportTo(Position(32310, 32210, 6))
+	player:teleportTo(TARGUNA_DOCK)
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	return true
 end, {})
-travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "Then take your time. The sea is not going anywhere.", reset = true })
-keywordHandler:addAliasKeyword({ "continent" })
-keywordHandler:addAliasKeyword({ "passage" })
-keywordHandler:addAliasKeyword({ "mainland" })
-keywordHandler:addAliasKeyword({ "targuna" })
+passageKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "You want to stay here for a little longer? All right, return if you are ready for a {passage}.", reset = true })
 
-keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I am the captain of the ferry. When you reach level 8 I can take you to the {continent}." })
-keywordHandler:addKeyword({ "ship" }, StdModule.say, { npcHandler = npcHandler, text = "She is small, but she has crossed worse seas than this one. Ask me for a {passage}." })
-keywordHandler:addAliasKeyword({ "boat" })
-keywordHandler:addAliasKeyword({ "ferry" })
-keywordHandler:addKeyword({ "level" }, StdModule.say, { npcHandler = npcHandler, text = "Level 8. Below that the mainland eats you alive, and I do not carry corpses." })
-keywordHandler:addKeyword({ "newhaven" }, StdModule.say, { npcHandler = npcHandler, text = "A good place to learn. But nobody stays here forever - and nobody comes back." })
-keywordHandler:addKeyword({ "back" }, StdModule.say, { npcHandler = npcHandler, text = "There is no way back. Once you sail, Newhaven is behind you for good." })
-
-npcHandler:setMessage(MESSAGE_GREET, "Ahoy, |PLAYERNAME|! Looking for a {passage} to the continent?")
-npcHandler:setMessage(MESSAGE_FAREWELL, "Fair winds, |PLAYERNAME|.")
-npcHandler:setMessage(MESSAGE_WALKAWAY, "Fair winds.")
+npcHandler:setMessage(MESSAGE_GREET, "Hello, my friend. Do you seek {passage} to the island Targuna?")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Take care!")
+npcHandler:setMessage(MESSAGE_WALKAWAY, "Take care!")
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcType:register(npcConfig)
