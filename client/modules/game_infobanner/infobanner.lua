@@ -106,6 +106,16 @@ local function display(entry)
     banner.wrapper.line1:setText(entry.line1 or "")
     banner.wrapper.line2:setText(entry.line2 or "")
     banner.wrapper.line2:setColor(entry.line2color or "#f7f7f7")
+
+    -- icone da spell desbloqueada (so os banners de unlock trazem)
+    if entry.spellIcon then
+        banner.wrapper.spellIcon:setImageSource(entry.spellIcon.source)
+        banner.wrapper.spellIcon:setImageClip(entry.spellIcon.clip)
+        banner.wrapper.spellIcon:setVisible(true)
+    else
+        banner.wrapper.spellIcon:setVisible(false)
+    end
+
     setProgress(0)
     banner:setVisible(true)
     banner:raise()
@@ -154,13 +164,15 @@ end
 -- API publica: show("levelup", "Level 8", "You gained hit points, mana,", "and capacity.")
 -- Sem banner ainda (evento chegando no meio do login, antes do onGameStart
 -- montar a UI) a entrada fica na fila; online() drena quando o banner nascer.
-function show(icon, title, line1, line2, line2color)
+-- spellIcon (opcional) = { source = <sheet>, clip = "<x y w h>" }
+function show(icon, title, line1, line2, line2color, spellIcon)
     table.insert(queue, {
         icon = icon,
         title = title,
         line1 = line1,
         line2 = line2,
-        line2color = line2color
+        line2color = line2color,
+        spellIcon = spellIcon
     })
     processQueue()
 end
@@ -194,7 +206,8 @@ local function announceUnlockedSpells(localPlayer, oldLevel, newLevel)
             table.insert(unlocked, {
                 id = spellId,
                 name = spell.name or "",
-                level = spell.level
+                level = spell.level,
+                icon = spell.icon
             })
         end
     end
@@ -212,8 +225,19 @@ local function announceUnlockedSpells(localPlayer, oldLevel, newLevel)
     end)
 
     for _, sp in ipairs(unlocked) do
+        -- icone da spell no pergaminho (mesma folha/recorte do actionbar)
+        local spellIcon
+        local iconIndex = sp.icon and SpellIcons[sp.icon] and SpellIcons[sp.icon][1]
+
+        if iconIndex then
+            spellIcon = {
+                source = SpelllistSettings.Default.iconsFolder,
+                clip = Spells.getImageClipNormal(iconIndex, "Default")
+            }
+        end
+
         -- textos do cluster do binario deles (142b639c0..142b639f0)
-        show("unlock", tr("New Spell Unlocked"), "You have unlocked a new", "spell: " .. sp.name, HIGHLIGHT_COLOR)
+        show("unlock", tr("New Spell Unlocked"), "You have unlocked a new", "spell: " .. sp.name, HIGHLIGHT_COLOR, spellIcon)
     end
 
     -- joga no actionbar com a borda dourada (opcao "Auto-Insert New Spells")

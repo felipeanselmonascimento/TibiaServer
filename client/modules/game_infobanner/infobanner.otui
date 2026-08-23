@@ -38,14 +38,16 @@ UIWidget
       image-source: /images/game/tutorial/backdrop-infobanner-ornaments
       phantom: true
 
+    // 13px em vez dos 17px medidos do oficial: com 17 os titulos longos
+    // ("New Spell Unlocked") estouravam o pergaminho
     Label
       id: title
       size: 196 20
       anchors.left: parent.left
       anchors.top: parent.top
       margin-left: 77
-      margin-top: 14
-      font: Verdana Bold-17px
+      margin-top: 16
+      font: Verdana Bold-13px
       color: #ffe1b5
       text-align: center
       phantom: true
@@ -73,6 +75,18 @@ UIWidget
       color: #f7f7f7
       text-align: center
       phantom: true
+
+    // icone da spell desbloqueada (spell-icons-32x32), como no RubinOT;
+    // dentro do wrapper para ser revelado pelo desenrolar junto do texto
+    UIWidget
+      id: spellIcon
+      size: 32 32
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 246
+      margin-top: 34
+      phantom: true
+      visible: false
 
   UIWidget
     id: midPiece
