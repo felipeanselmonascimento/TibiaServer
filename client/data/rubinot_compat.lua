@@ -390,6 +390,9 @@ if g_game and not g_game.doThing then
     function g_game.setStringVersion()
     end
 
+    -- fallback pre-load: o game_npctrade sobrescreve os tres da blacklist do
+    -- quick sell (isInBlacklist/addToBlacklist/removeFromBlacklist) com a
+    -- implementacao real, persistida por personagem em /characterdata/
     function g_game.isInBlacklist()
         return false
     end

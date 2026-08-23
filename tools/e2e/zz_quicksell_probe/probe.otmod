@@ -1,0 +1,8 @@
+Module
+  name: zz_quicksell_probe
+  description: E2E do Quick Sell (Sell All) do npctrade -- janela, blacklist, aviso, venda em lotes. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
