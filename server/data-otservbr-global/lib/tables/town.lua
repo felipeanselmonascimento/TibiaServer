@@ -26,5 +26,10 @@ TOWNS_LIST = {
 	BOUNAC = 25,
 	FEYRIST = 26,
 
-	BLUE_VALLEY = 33,
+	-- Blue Valley era 33 aqui (constante morta, nunca referenciada). Passou para
+	-- 32 para bater com o crystalserver, de onde sai o port da Newhaven — assim
+	-- os scripts deles caem aqui sem traduzir id de town.
+	BLUE_VALLEY = 32,
+	NEWHAVEN = 33,
+	TARGUNA = 34,
 }

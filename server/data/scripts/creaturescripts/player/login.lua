@@ -8,8 +8,16 @@ function playerLoginGlobal.onLogin(player)
 	-- Welcome
 	local loginStr
 	if player:getLastLoginSaved() == 0 then
-		loginStr = "Please choose your outfit."
-		player:sendOutfitWindow()
+		-- Quem nasce na Newhaven NAO ve a janela de outfit: o naufrago acorda na
+		-- praia e a primeira coisa na tela tem que ser a dica de controles, nao
+		-- um seletor de roupa (que ainda por cima cobre a tela inteira e engole
+		-- o primeiro clique). Trocar de outfit continua possivel pelo jogo.
+		if Newhaven and Newhaven.isIslander(player) then
+			loginStr = "Welcome to Newhaven."
+		else
+			loginStr = "Please choose your outfit."
+			player:sendOutfitWindow()
+		end
 		local startStreakLevel = configManager.getNumber(configKeys.START_STREAK_LEVEL)
 		if startStreakLevel > 0 then
 			player:setStreakLevel(startStreakLevel)

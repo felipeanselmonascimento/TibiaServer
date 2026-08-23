@@ -3,7 +3,11 @@ local playerLogin = CreatureEvent("PlayerLogin")
 function playerLogin.onLogin(player)
 	-- Premium Ends Teleport to Temple, change addon (citizen) houseless
 	local defaultTown = "Thais" -- default town where player is teleported if his home town is in premium area
-	local freeTowns = { "Ab'Dendriel", "Carlin", "Kazordoon", "Thais", "Venore", "Rookgaard", "Dawnport", "Dawnport Tutorial", "Island of Destiny" } -- towns in free account area
+	-- Newhaven E' area free: e' a ilha onde todo personagem nasce. Sem ela nesta
+	-- lista, o primeiro login de uma conta sem premium teleporta o recem-nascido
+	-- para Thais com "Your premium time has expired!" — o jogador nem chega a ver
+	-- a praia.
+	local freeTowns = { "Ab'Dendriel", "Carlin", "Kazordoon", "Thais", "Venore", "Rookgaard", "Dawnport", "Dawnport Tutorial", "Island of Destiny", "Newhaven" } -- towns in free account area
 
 	if not player:isPremium() and not table.contains(freeTowns, player:getTown():getName()) then
 		local town = player:getTown()

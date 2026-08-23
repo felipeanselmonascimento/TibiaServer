@@ -104,6 +104,13 @@ local config = {
 local sendFirstItems = CreatureEvent("SendFirstItems")
 
 function sendFirstItems.onLogin(player)
+	-- Quem nasce na Newhaven recebe o kit no altar de vocacao, nao no login:
+	-- ate escolher a classe o naufrago tem que estar de maos vazias, que e o
+	-- ponto da ilha. Sem esta guarda ele acorda na praia com bp, rope e shovel.
+	if Newhaven and Newhaven.isIslander(player) then
+		return true
+	end
+
 	local targetVocation = config[player:getVocation():getId()]
 	if not targetVocation or player:getLastLoginSaved() ~= 0 then
 		return true

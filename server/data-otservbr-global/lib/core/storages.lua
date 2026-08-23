@@ -2973,7 +2973,13 @@ Storage = {
 			Newhaven = {
 				MuglexTask = 49151, -- task do Gustavo: -1 nao pegou, 1 em andamento, 2 entregue
 				MuglexTaskCount = 49152, -- abates de Muglex Clan Footman + Assassin
-				SeagullPassage = 49153, -- ja usou a passagem da gaivota para Rookgaard
+				SeagullPassage = 49153, -- LIVRE: a gaivota nao viaja mais (so conversa)
+				-- Fluxo de nascimento (port do crystalserver, que usa 48031+; aqui
+				-- fica tudo no bloco 49151-49200 que ja era nosso)
+				Citizen = 49154, -- 1 = chegou na ilha; e o que amarra o onDeath
+				StarterItems = 49155, -- 1 = ja recebeu o kit da vocacao
+				TutorialHunting = 49156, -- 1 = ainda deve a dica de caca
+				LootTheCorruptor = 49157, -- 1 = leva o loot de vocacao do Corruptor
 			},
 		},
 	},

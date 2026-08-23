@@ -1,0 +1,8 @@
+Module
+  name: zz_newhaven_probe
+  description: E2E do nascimento na Newhaven (posicao, vocacao, inventario vazio). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

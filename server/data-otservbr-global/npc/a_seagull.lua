@@ -53,10 +53,20 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
--- No oficial a gaivota manda personagem recem-criado para Rookgaard (a ilha
--- antiga). Aqui o mesmo: so ate level 8, uma vez so, e sem volta.
-local NIVEL_MAXIMO = 8
-local DESTINO = Position(32097, 32219, 7) -- templo de Rookgaard no nosso .otbm
+-- NAO viaja. No datapack oficial (e no crystalserver, de onde sai o nosso port
+-- da ilha) esta gaivota e a passagem sem volta para Rookgaard — e la ela troca o
+-- town do jogador e limpa as storages da Newhaven junto.
+--
+-- Aqui a viagem foi TIRADA de proposito (decisao do Felipe, 2026-08-23): a
+-- Elysera tem um caminho de iniciante so, Newhaven -> Targuna -> continente, e
+-- Rookgaard e conteudo velho para onde ninguem deveria cair por engano — ainda
+-- mais com uma conversa de um "yes" so. A gaivota fica pelas falas.
+--
+-- Se um dia a viagem voltar, ela PRECISA fazer o que o oficial faz, senao o
+-- jogador vira um morador da Newhaven preso em Rookgaard: `player:setTown(
+-- Town(TOWNS_LIST.ROOKGAARD))` mais `Citizen`/`TutorialHunting`/
+-- `LootTheCorruptor` em -1. Sem isso ele morre em Rookgaard e acorda na praia
+-- da ilha, e nunca recebe o kit de primeiro login.
 
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
@@ -64,31 +74,9 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	local playerId = player:getId()
-
-	if npcHandler:getTopic(playerId) == 1 then
-		if MsgContains(message, "yes") then
-			if player:getLevel() > NIVEL_MAXIMO then
-				npcHandler:say("Kraaa! You have seen too much already. The old island is not for you.", npc, creature)
-			elseif player:getStorageValue(Storage.Quest.U15_12.Newhaven.SeagullPassage) == 1 then
-				npcHandler:say("Kraaa! Once is once.", npc, creature)
-			else
-				npcHandler:say("Kraaa! Then close your eyes.", npc, creature)
-				player:setStorageValue(Storage.Quest.U15_12.Newhaven.SeagullPassage, 1)
-				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-				player:teleportTo(DESTINO)
-				DESTINO:sendMagicEffect(CONST_ME_TELEPORT)
-			end
-		else
-			npcHandler:say("Kraaa! Then stay.", npc, creature)
-		end
-		npcHandler:setTopic(playerId, 0)
-		return true
-	end
-
 	if MsgContains(message, "rookgaard") or MsgContains(message, "passage") then
-		npcHandler:say("Kraaa! There is an older island, further away, where the first adventurers learned to hold a sword. Shall I take you to Rookgaard?", npc, creature)
-		npcHandler:setTopic(playerId, 1)
+		npcHandler:say("Kraaa! There is an older island, further away, where the first adventurers learned to hold a sword. But my wings do not go that way anymore. Your road runs east, past the goblins.", npc, creature)
+		npcHandler:setTopic(player:getId(), 0)
 		return true
 	end
 

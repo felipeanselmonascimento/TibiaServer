@@ -418,11 +418,15 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		['core', 'account_login_by_email', 'true'],
 		['core', 'account_create_character_create', 'false'],
 		['core', 'account_country', 'false'],
-		// Personagem novo nasce no templo de Thais (town 8), nao em Dawnport.
-		// O MyAAC sobrescreve o town_id do sample com essa setting na criacao.
-		['core', 'character_towns', '8'],
-		// Vocacoes na criacao: as 4 classicas + Monk (voc 9, client 15.25).
-		['core', 'character_samples', "1=Sorcerer Sample\n2=Druid Sample\n3=Paladin Sample\n4=Knight Sample\n9=Monk Sample"],
+		// Personagem novo nasce na NEWHAVEN (town 33), a ilha de iniciante do
+		// update 15.12 — a Dawnport foi aposentada, como no Tibia oficial. O
+		// MyAAC sobrescreve o town_id do sample com essa setting na criacao.
+		['core', 'character_towns', '33'],
+		// UM sample so, e SEM vocacao: a classe e escolhida dentro da ilha, no
+		// altar de vocacao. Com um unico item o CreateCharacter.php nem mostra
+		// o seletor (so pergunta quando count() > 1) e le a chave 0 — por isso
+		// a chave TEM que ser 0.
+		['core', 'character_samples', "0=Newhaven Sample"],
 		// Mailing: liga a via classica do Account Lost (codigo por e-mail) para
 		// conta cujo e-mail nao e Google — o reset via gauth nao passa por aqui.
 		// Desligado por padrao; producao liga no .env do VPS com SMTP real
