@@ -332,6 +332,42 @@ phaseWindow = function()
     rec("wiring", "quickSell_alias", type(NT().quickSell) == "function",
         "alias que o game_npcdialog procura (T.quickSell)")
 
+    -- clamp do Amount na coluna de trade do npcdialog (o bug das "100 cordas
+    -- tendo 2"): na aba Sell, selecionar o axe (temos 5) tem que por o scroll
+    -- e o campo em 5, nao no 100 do estilo
+    pcall(function()
+        -- escopo pelo tradeHost: a lateral do npctrade tambem tem sellTab/
+        -- quantityScroll/amountText e o recursiveGetChildById do root pegaria
+        -- o primeiro que aparecesse
+        local host = g_ui.getRootWidget():recursiveGetChildById("tradeHost")
+        local clampOk, clampDetail = false, "tradeHost do npcdialog nao encontrado"
+
+        if host then
+            local sellTab = host:recursiveGetChildById("sellTab")
+            if sellTab and sellTab.onClick then
+                sellTab:onClick()
+            end
+
+            local list = host:recursiveGetChildById("tradeList")
+            for _, row in ipairs(list:getChildren()) do
+                if row.tradeEntry and row.tradeEntry.ptr:getId() == AXE and row.onClick then
+                    row:onClick()
+                end
+            end
+
+            local scroll = host:recursiveGetChildById("quantityScroll")
+            local amountText = host:recursiveGetChildById("amountText")
+
+            clampDetail = string.format("scroll max=%s value=%s amountText=%s",
+                tostring(scroll:getMaximum()), tostring(scroll:getValue()),
+                tostring(amountText:getText()))
+            clampOk = scroll:getMaximum() == 5 and tonumber(amountText:getText()) == 5
+        end
+
+        rec("clamp", "amount_npcdialog", clampOk, clampDetail)
+    end)
+    flush()
+
     local ok, err = pcall(function() NT().doOpenSellAll() end)
     if not ok then
         return fail("doOpenSellAll", err)

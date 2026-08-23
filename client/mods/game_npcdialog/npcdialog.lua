@@ -466,10 +466,60 @@ local function refreshAmount()
 	tradeWidgets.goldLabel:setText(npctrade() and npctrade().getPlayerMoney() or 0)
 end
 
+-- Teto do Amount, o mesmo calculo do refreshItem do painel lateral: vender e'
+-- limitado pelo que se carrega (getSellQuantity ja desconta o equipado);
+-- comprar, pelo dinheiro e pela capacidade livre. Sem isto o scroll ficava no
+-- 100 do estilo e dava para "vender" 100 cordas tendo 2 -- o servidor recusava
+-- e o botao parecia quebrado.
+local function maxTradeAmount(entry)
+	local T = npctrade()
+
+	if not entry or not T then
+		return 0
+	end
+
+	local cap = T.getMaxAmount(entry) -- 10000 stackable / 100 nao (teto do protocolo)
+
+	if tradeType == 2 then
+		return math.max(0, math.min(cap, T.getSellQuantity(entry.ptr)))
+	end
+
+	local byMoney = math.floor(T.getPlayerMoney() / math.max(1, entry.price))
+	local byCapacity = uint32Max
+
+	if not T.isIgnoreCapacity() and (entry.weight or 0) > 0 then
+		byCapacity = math.floor(g_game.getLocalPlayer():getFreeCapacity() / entry.weight)
+	end
+
+	return math.max(0, math.min(cap, byMoney, byCapacity))
+end
+
+local function applyAmountLimits(entry, keepValue)
+	local max = maxTradeAmount(entry)
+	local scroll = tradeWidgets.quantityScroll
+	local current = tonumber(tradeWidgets.amountText:getText()) or 1
+
+	scroll:setMaximum(max)
+	scroll:setMinimum(math.min(1, max))
+
+	-- vender ja nasce no maximo (o painel lateral faz igual); comprar, em 1
+	local value
+
+	if keepValue then
+		value = math.max(math.min(current, max), math.min(1, max))
+	else
+		value = tradeType == 2 and max or math.min(1, max)
+	end
+
+	scroll:setValue(value)
+	tradeWidgets.amountText:setText(tostring(value))
+end
+
 local function selectTrade(entry)
 	selectedTrade = entry
 	tradeWidgets.selectedItem:setItem(entry and entry.ptr or nil)
 	tradeWidgets.buyButton:setText(tradeType == 2 and 'Sell' or 'Buy')
+	applyAmountLimits(entry)
 	refreshAmount()
 end
 
@@ -501,9 +551,14 @@ local function refreshTradeList()
 				row:setTooltip(tooltip)
 			end
 
-			-- cinza quando nao da' para negociar (a cor do TradeListLabel deles)
+			-- cinza quando nao da' para negociar (a cor do TradeListLabel deles);
+			-- a cor normal fica guardada para o refresh de goods restaurar
+			local label = row:getChildById('label')
+
+			row.labelDefaultColor = label:getColor()
+
 			if not canTrade(entry) then
-				row:getChildById('label'):setColor('#757575')
+				label:setColor('#757575')
 			end
 
 			row.tradeEntry = entry
@@ -539,13 +594,52 @@ local function doTrade()
 		return
 	end
 
-	local amount = math.max(1, tonumber(tradeWidgets.amountText:getText()) or 1)
+	local T = npctrade()
+	local max = maxTradeAmount(selectedTrade)
+
+	if max < 1 then
+		return
+	end
+
+	-- clampa de novo aqui: o servidor nao vende o que nao existe e a recusa
+	-- ("You do not have this object") parecia botao quebrado
+	local amount = math.min(math.max(1, tonumber(tradeWidgets.amountText:getText()) or 1), max)
 
 	if tradeType == 2 then
-		g_game.sellItem(selectedTrade.ptr, amount, false)
+		g_game.sellItem(selectedTrade.ptr, amount, T and T.isIgnoreEquipped() == true)
 	else
-		g_game.buyItem(selectedTrade.ptr, amount, false, false)
+		g_game.buyItem(selectedTrade.ptr, amount, T and T.isIgnoreCapacity() == true, T and T.isBuyWithBackpack() == true)
 	end
+end
+
+-- O pacote de goods chega a cada venda/compra: recolore as linhas e re-clampa
+-- o Amount da selecao sem resetar a lista (o refreshTradeList devolveria a
+-- selecao para a primeira linha no meio do uso)
+local function onPlayerGoodsChange()
+	if not tradeHost or not tradeHost:isVisible() then
+		return
+	end
+
+	-- o npctrade processa o mesmo sinal e atualiza playerItems; rodar depois
+	addEvent(function()
+		if not tradeHost:isVisible() then
+			return
+		end
+
+		for _, row in ipairs(tradeWidgets.tradeList:getChildren()) do
+			if row.tradeEntry then
+				local ok = canTrade(row.tradeEntry)
+
+				row:getChildById('label'):setColor(ok and row.labelDefaultColor or '#757575')
+			end
+		end
+
+		if selectedTrade then
+			applyAmountLimits(selectedTrade, true)
+		end
+
+		refreshAmount()
+	end)
 end
 
 -- A loja e' SEMPRE desta janela enquanto o modulo existir. O painel lateral do
@@ -724,6 +818,7 @@ function init()
 		onGameEnd = onGameEnd,
 		onOpenNpcTrade = onOpenNpcTrade,
 		onCloseNpcTrade = onCloseNpcTrade,
+		onPlayerGoods = onPlayerGoodsChange,
 		onNpcChatWindow = onNpcChatWindow,
 		onNpcChatWindowClose = onNpcChatWindowClose
 	})
@@ -735,6 +830,7 @@ function terminate()
 		onGameEnd = onGameEnd,
 		onOpenNpcTrade = onOpenNpcTrade,
 		onCloseNpcTrade = onCloseNpcTrade,
+		onPlayerGoods = onPlayerGoodsChange,
 		onNpcChatWindow = onNpcChatWindow,
 		onNpcChatWindowClose = onNpcChatWindowClose
 	})
