@@ -90,14 +90,18 @@ monster.loot = {
 	{ id = 3081, chance = 70 }, -- stone skin amulet
 }
 
+-- O wiki nao publica as habilidades do ghost (abilities em branco, so
+-- maxdmg 10 e usespells yes); o toque de lifedrain veio do crystal, mas
+-- limitado para a soma melee+drain nao passar do maxdmg 10 da ficha.
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, skill = 8, attack = 8 },
-	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_LIFEDRAIN, minDamage = -3, maxDamage = -10, range = 1, effect = CONST_ME_MAGIC_RED, target = true },
+	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_LIFEDRAIN, minDamage = -1, maxDamage = -2, range = 1, effect = CONST_ME_MAGIC_RED, target = true },
 }
 
 monster.defenses = {
 	defense = 2,
-	armor = 1,
+	armor = 0,
+	mitigation = 0.04,
 }
 
 monster.elements = {

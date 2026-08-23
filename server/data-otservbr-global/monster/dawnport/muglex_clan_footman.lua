@@ -108,6 +108,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 2,
 	armor = 0,
+	mitigation = 0.04,
 }
 
 monster.elements = {
