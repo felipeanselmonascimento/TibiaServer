@@ -32,40 +32,46 @@ npcConfig.voices = {
 	{ text = "Do not go north without a weapon, adventurer." },
 }
 
--- ATENCAO: o wiki nao publica a lista de negocio dele (Newhaven e de 15.12 e a
--- pagina so diz "vende suprimentos de caca"). Esta lista e NOSSA, montada no
--- padrao das lojas de ilha inicial (Al Dee / Dawnport). Trocar quando sair a
--- oficial.
+-- Lista de negocio OFICIAL (TibiaWiki, 2026-08-23): as tabelas Buy From/Sell To
+-- dos itens que apontam para o Avriel. O wiki nao lista a lista na pagina dele —
+-- ela sai dos backlinks + tabela de trade renderizada de cada item.
 npcConfig.shop = {
-	-- basico
-	{ itemName = "backpack", clientId = 2854, buy = 10 },
+	-- vende e compra
+	{ itemName = "fish", clientId = 3578, buy = 5, sell = 2 },
+	{ itemName = "white mushroom", clientId = 3723, buy = 6, sell = 2 },
 	{ itemName = "rope", clientId = 3003, buy = 50, sell = 8 },
-	{ itemName = "shovel", clientId = 3457, buy = 10, sell = 2 },
-	{ itemName = "torch", clientId = 2920, buy = 2 },
-	-- armas
-	{ itemName = "dagger", clientId = 3267, buy = 5, sell = 2 },
-	{ itemName = "hand axe", clientId = 3268, buy = 8, sell = 4 },
-	{ itemName = "club", clientId = 3270, buy = 5, sell = 1 },
 	{ itemName = "short sword", clientId = 3294, buy = 30, sell = 10 },
-	{ itemName = "sword", clientId = 3264, buy = 85, sell = 25 },
-	{ itemName = "axe", clientId = 3274, buy = 85, sell = 20 },
 	{ itemName = "mace", clientId = 3286, buy = 90, sell = 30 },
-	{ itemName = "spear", clientId = 3277, buy = 20, sell = 3 },
-	-- protecao
-	{ itemName = "leather helmet", clientId = 3355, buy = 12, sell = 4 },
-	{ itemName = "leather armor", clientId = 3361, buy = 35, sell = 12 },
-	{ itemName = "leather legs", clientId = 3559, buy = 25, sell = 9 },
-	{ itemName = "leather boots", clientId = 3552, buy = 10, sell = 2 },
-	{ itemName = "studded helmet", clientId = 3376, buy = 63, sell = 20 },
-	{ itemName = "studded armor", clientId = 3378, buy = 90, sell = 25 },
-	{ itemName = "studded legs", clientId = 3362, buy = 79, sell = 20 },
-	{ itemName = "studded shield", clientId = 3426, buy = 55, sell = 16 },
-	{ itemName = "wooden shield", clientId = 3412, buy = 15, sell = 5 },
-	-- suprimento
-	{ itemName = "health potion", clientId = 7618, buy = 50 },
-	{ itemName = "mana potion", clientId = 7620, buy = 60 },
-	{ itemName = "arrow", clientId = 3447, buy = 3, sell = 1 },
-	{ itemName = "bolt", clientId = 3446, buy = 4, sell = 1 },
+	{ itemName = "spear", clientId = 3277, buy = 10, sell = 3 },
+	{ itemName = "bone sword", clientId = 3338, buy = 75, sell = 20 },
+	-- so vende
+	{ itemName = "health potion", clientId = 266, buy = 50 },
+	{ itemName = "mana potion", clientId = 268, buy = 56 },
+	{ itemName = "lightest missile rune", clientId = 21352, buy = 20 },
+	{ itemName = "light stone shower rune", clientId = 21351, buy = 25 },
+	{ itemName = "simple arrow", clientId = 21470, buy = 2 },
+	-- so compra (o loot da ilha)
+	{ itemName = "axe", clientId = 3274, sell = 7 },
+	{ itemName = "small axe", clientId = 3462, sell = 5 },
+	{ itemName = "bone club", clientId = 3337, sell = 5 },
+	{ itemName = "longsword", clientId = 3285, sell = 51 },
+	{ itemName = "brass armor", clientId = 3359, sell = 150 },
+	{ itemName = "brass legs", clientId = 3372, sell = 49 },
+	{ itemName = "soldier helmet", clientId = 3375, sell = 16 },
+	{ itemName = "steel shield", clientId = 3409, sell = 80 },
+	{ itemName = "stealth ring", clientId = 3049, sell = 200 },
+	{ itemName = "stone skin amulet", clientId = 3081, sell = 500 },
+	{ itemName = "spellbook", clientId = 3059, sell = 30 },
+	{ itemName = "snakebite rod", clientId = 3066, sell = 100 },
+	{ itemName = "wand of vortex", clientId = 3074, sell = 100 },
+	{ itemName = "magician's robe", clientId = 7991, sell = 150 },
+	{ itemName = "mage hat", clientId = 7992, sell = 25 },
+	{ itemName = "ranger legs", clientId = 8095, sell = 36 },
+	{ itemName = "ranger's cloak", clientId = 3571, sell = 150 },
+	{ itemName = "plain monk robe", clientId = 50257, sell = 1 },
+	{ itemName = "simple jo staff", clientId = 50166, sell = 10 },
+	-- "refined bow" (compra por 150 no oficial) ficou de fora: o item nao
+	-- existe no nosso 15.25 (mesma ressalva do loot do muglex clan chief).
 }
 
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
@@ -105,22 +111,46 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I keep the only shop on the island. Ask me for a {trade} and take a look at my offers." })
-keywordHandler:addKeyword({ "equip" }, StdModule.say, { npcHandler = npcHandler, text = "Never leave the village without a {weapon}, an {armor} and a shield. And a rope, you will thank me later." })
+-- Falas oficiais (TibiaWiki, Avriel/Transcripts). A resposta de "helmet" ficou
+-- de fora: no oficial e reacao a mostrar o capacete da quest das minas, nao um
+-- keyword solto.
+keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "{Avriel} is the name, I take care of all goods, gear and supplies. Though I'm also a great at chest, ah nevermind...." })
+keywordHandler:addKeyword({ "avriel" }, StdModule.say, { npcHandler = npcHandler, text = "Yes, that's me." })
+keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I'm the shop owner here, if you're interested ask me for a {trade}." })
+keywordHandler:addKeyword({ "shop" }, StdModule.say, { npcHandler = npcHandler, text = "I am selling all kinds of equipment. Let me know if you're interested in a {trade}." })
+keywordHandler:addAliasKeyword({ "goods" })
 keywordHandler:addAliasKeyword({ "equipment" })
-keywordHandler:addKeyword({ "weapon" }, StdModule.say, { npcHandler = npcHandler, text = "Knights swing a {sword}, an {axe} or a {mace}. Paladins throw {spears}. Ask me for a {trade}." })
-keywordHandler:addKeyword({ "armor" }, StdModule.say, { npcHandler = npcHandler, text = "Leather for the first steps, studded when your pockets allow it." })
-keywordHandler:addKeyword({ "supplies" }, StdModule.say, { npcHandler = npcHandler, text = "Potions and ammunition, right here. Ask me for a {trade}." })
-keywordHandler:addAliasKeyword({ "potion" })
-keywordHandler:addKeyword({ "loot" }, StdModule.say, { npcHandler = npcHandler, text = "I buy what you bring back from the north. Ask me for a {trade} and check the second tab." })
-keywordHandler:addKeyword({ "newhaven" }, StdModule.say, { npcHandler = npcHandler, text = "A calm village. The only noise comes from the goblins up north - and from {Gustavo} complaining about them." })
-keywordHandler:addKeyword({ "goblin" }, StdModule.say, { npcHandler = npcHandler, text = "The Muglex Clan camps north of the village. Good practice, bad neighbours." })
-keywordHandler:addKeyword({ "help" }, StdModule.say, { npcHandler = npcHandler, text = "If you are new here, {Rosina} is the one to ask. I only sell {equipment}." })
+keywordHandler:addAliasKeyword({ "potions" })
+keywordHandler:addKeyword({ "quest" }, StdModule.say, { npcHandler = npcHandler, text = "Quest? Oh no, I can't help you with that. But maybe {Viola} or {Gustavo} could use some help." })
+keywordHandler:addAliasKeyword({ "mission" })
+keywordHandler:addKeyword({ "king" }, StdModule.say, { npcHandler = npcHandler, text = "Our King Tibianus rules over everything." })
+keywordHandler:addKeyword({ "thais" }, StdModule.say, { npcHandler = npcHandler, text = "You should visit Thais someday, it's our capital with lots of shops, trainers and great people." })
+keywordHandler:addKeyword({ "newhaven" }, StdModule.say, { npcHandler = npcHandler, text = "Ever since I moved here, life has just been great, if only those goblins wouldn't terrorise us. Maybe you could help us, talk to {Gustavo} for more information." })
+keywordHandler:addAliasKeyword({ "island" })
+keywordHandler:addKeyword({ "gustavo" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, my good friend {Gustavo}, he's keeping us safe from the north part of this island. I heard he's talking about needing some assistance, if you're interested don't be shy to talk to him." })
+keywordHandler:addKeyword({ "viola" }, StdModule.say, { npcHandler = npcHandler, text = "{Viola} always wins on our quiz nights, one can really learn much from her. I guess if your interested in learning more, she's the right person to talk to." })
+keywordHandler:addKeyword({ "flavius" }, StdModule.say, { npcHandler = npcHandler, text = "{Flavius} is running the bank here in Newhaven." })
+keywordHandler:addKeyword({ "anna" }, StdModule.say, { npcHandler = npcHandler, text = "{Anna} often travels to the {mainland} to get supplies for my shop, it's great working with her. You can find her at the ferry house just north of here." })
+keywordHandler:addKeyword({ "tim" }, StdModule.say, { npcHandler = npcHandler, text = "If you ever need someone to handle the ugly things, he's your {guard} to do it." })
+keywordHandler:addKeyword({ "guard" }, StdModule.say, { npcHandler = npcHandler, text = "Oh yes, our {Gustavo} is the {guard} here in Newhaven. I heard he could use some help with the {muglex} problem, though." })
+keywordHandler:addKeyword({ "muglex" }, StdModule.say, { npcHandler = npcHandler, text = "These little creatures have been terrorising our village for quite some {time} now, I just hope we stay safe here." })
+keywordHandler:addKeyword({ "mines" }, StdModule.say, { npcHandler = npcHandler, text = { "Legends say that a tragic accident buried a group of miners alive. Since then their souls have been roaming these tunnels, willing to find their next victim. So please be careful there!", "Expect you want to hear the {news} about the most recent event in the mines." } })
+keywordHandler:addKeyword({ "news" }, StdModule.say, { npcHandler = npcHandler, text = { "Haven't you heard?! Everyone is talking about the explosion at the mines that revealed another part of the mines.", "I'm not sure if they are telling the truth - it might all be just a well placed joke ..." } })
+keywordHandler:addKeyword({ "mainland" }, StdModule.say, { npcHandler = npcHandler, text = "I once lived on the {mainland} a long {time} ago, I was working at a shop in Yalahar, but they had to close it due to some monster problems." })
+-- "It is <time>." — dinamico, entao nao da para usar StdModule.say (o budrik
+-- congela a hora do boot concatenando na carga do arquivo).
+keywordHandler:addKeyword({ "time" }, function(npc, player, message, keywords, parameters, node)
+	if not npcHandler:checkInteraction(npc, player) then
+		return false
+	end
+	npcHandler:say("It is " .. getFormattedWorldTime() .. ".", npc, player)
+	return true
+end, {})
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome to my shop, |PLAYERNAME|! Ask me for a {trade} to see my {equipment} and {supplies}.")
-npcHandler:setMessage(MESSAGE_SENDTRADE, "Here is what I have to offer.")
-npcHandler:setMessage(MESSAGE_FAREWELL, "Come back when you need gear, |PLAYERNAME|.")
-npcHandler:setMessage(MESSAGE_WALKAWAY, "Come back when you need gear.")
+npcHandler:setMessage(MESSAGE_GREET, "Welcome to my little shop, |PLAYERNAME|! Are you looking to {trade} anything precious?")
+npcHandler:setMessage(MESSAGE_SENDTRADE, "Of course, take a look and see what might interest you.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "See you around, adventurer.")
+npcHandler:setMessage(MESSAGE_WALKAWAY, "See you around, adventurer.")
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcType:register(npcConfig)
