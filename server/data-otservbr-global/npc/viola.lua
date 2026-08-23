@@ -36,6 +36,15 @@ npcConfig.voices = {
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 
+-- Missao do livro (Newhaven Quest): o Book of Wisdom (51977) sai do bau
+-- guardado pelo The Corruptor no NE da ilha (actions_book_chest.lua).
+-- Recompensa: 800 XP (a metade dos 1.600 da quest que nao e do Gustavo) e
+-- "either a Scarf or a Platinum Coin" (wiki) — o sorteio 50/50 e decisao
+-- nossa, o wiki nao diz como o "either" resolve.
+local BOOK_ID = 51977
+local RECOMPENSA_EXP = 800
+local RECOMPENSA_ITENS = { 3572, 3035 } -- scarf, platinum coin
+
 npcType.onThink = function(npc, interval)
 	npcHandler:onThink(npc, interval)
 end
@@ -71,11 +80,7 @@ keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, 
 keywordHandler:addKeyword({ "viola" }, StdModule.say, { npcHandler = npcHandler, text = "Yes?" })
 keywordHandler:addKeyword({ "wisdom" }, StdModule.say, { npcHandler = npcHandler, text = "I was fortunate enough to receive a good education, I especially enjoy reading {books} about restoration, illusion and alteration." })
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = { "I used to teach new spells to young adventurers like you, |PLAYERNAME|. My knowledge in several different fields made it possible for me to teach spells to every vocation. But these days I'm focusing more on reading, on that note...", "One of my favorite {books} has gone missing." } })
--- A quest do livro ainda nao existe: por ora a mission fica no convite (mesma
--- frase oficial que ela usa em "learn").
-keywordHandler:addKeyword({ "mission" }, StdModule.say, { npcHandler = npcHandler, text = "I could use some assistens with another matter, if you're interested. One of my favorite {books} has gone missing." })
-keywordHandler:addAliasKeyword({ "books" })
-keywordHandler:addAliasKeyword({ "book" })
+-- mission/books e maquina de estados (callback la embaixo), nao keyword fixo
 keywordHandler:addKeyword({ "learn" }, StdModule.say, { npcHandler = npcHandler, text = { "Unfortunately here's nothing left to learn here. I gave up teaching spells some time ago. You will be fine, I'm sure!", "I could use some assistens with another matter, if you're interested. One of my favorite {books} has gone missing." } })
 keywordHandler:addAliasKeyword({ "teach" })
 keywordHandler:addAliasKeyword({ "spell" })
@@ -112,9 +117,41 @@ keywordHandler:addKeyword({ "time" }, function(npc, player, message, keywords, p
 	return true
 end, {})
 
+-- A missao do livro. As frases dos estados "pegar" e "entregar" sao as
+-- oficiais do transcript; a do meio (procurando, sem o livro na bag) e nossa.
+local function missionCallback(npc, creature, type, message)
+	local player = Player(creature)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+
+	if not (MsgContains(message, "mission") or MsgContains(message, "book")) then
+		return false
+	end
+
+	local estado = player:getStorageValue(Storage.Quest.U15_12.Newhaven.MissingBook)
+	if estado >= 2 then
+		npcHandler:say("Thank you for finding my book, now I can finally get back to reading more about magic.", npc, creature)
+	elseif estado == 1 then
+		if player:removeItem(BOOK_ID, 1) then
+			npcHandler:say("Thank you for finding my book, now I can finally get back to reading more about magic.", npc, creature)
+			player:addExperience(RECOMPENSA_EXP, true)
+			player:addItem(RECOMPENSA_ITENS[math.random(#RECOMPENSA_ITENS)], 1)
+			player:setStorageValue(Storage.Quest.U15_12.Newhaven.MissingBook, 2)
+		else
+			npcHandler:say("Did you find my book yet? It should be somewhere in the north-eastern part of the island, where the corruption is strongest.", npc, creature)
+		end
+	else
+		npcHandler:say("I could use some assistens with another matter, if you're interested. One of my favorite {books} has gone missing.", npc, creature)
+		player:setStorageValue(Storage.Quest.U15_12.Newhaven.MissingBook, 1)
+	end
+	return true
+end
+
 npcHandler:setMessage(MESSAGE_GREET, "Welcome |PLAYERNAME|! Are you here for new {wisdom} or do you have time for a {mission}?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Goodbye and take care.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Goodbye and take care.")
+npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, missionCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcType:register(npcConfig)

@@ -2980,6 +2980,8 @@ Storage = {
 				StarterItems = 49155, -- 1 = ja recebeu o kit da vocacao
 				TutorialHunting = 49156, -- 1 = ainda deve a dica de caca
 				LootTheCorruptor = 49157, -- 1 = leva o loot de vocacao do Corruptor
+				MissingBook = 49158, -- missao do livro da Viola: -1 nao pegou, 1 procurando, 2 entregue
+				BookChestTime = 49159, -- os.time() da proxima coleta do bau do book of wisdom
 			},
 		},
 	},

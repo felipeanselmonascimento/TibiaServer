@@ -85283,6 +85283,21 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="imbuement scrolls"/>
 		<attribute key="weight" value="250"/>
 	</item>
+	<!-- TibiaServer: itens da Newhaven Quest (15.12). Os ids sao os OFICIAIS e a
+	     arte ja esta no appearances 15.25 — so faltava o registro do servidor. -->
+	<item id="51977" article="a" name="book of wisdom">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="Its written in an unrecognizable language. Showing strange drawings, multiple notes and mystic figures. It might be useful for someone."/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="52732" article="a" name="guardian ring">
+		<attribute key="primarytype" value="rings"/>
+		<attribute key="armor" value="1"/>
+		<attribute key="weight" value="90"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ring"/>
+		</attribute>
+	</item>
 	<!-- TibiaServer: itens custom da Game Store (port RubinOT; arte via
 	     tools/add_rubinot_items.py - ids nossos, ver tools/rubinot_items/map.json) -->
 	<item id="55003" article="a" name="mystic bag">

@@ -64,9 +64,10 @@ end
 
 local ALVO = 20 -- Muglex Clan Footman + Assassin somados, como no oficial
 local RECOMPENSA_EXP = 800
--- O oficial da um "Guardian Ring", que e item de 15.12 e nao existe no nosso
--- items.xml nem no appearances 15.25. Life ring no lugar ate a peca ser portada.
-local RECOMPENSA_ITEM = 3052
+-- Guardian Ring oficial (52732): a arte SEMPRE esteve no appearances 15.25 —
+-- o comentario antigo dizendo que nao existia envelheceu; registrado no
+-- items.xml em 2026-08-23 junto com o resto da Newhaven Quest.
+local RECOMPENSA_ITEM = 52732
 
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)

@@ -15,6 +15,7 @@ monster.outfit = {
 
 monster.events = {
 	"MorrisGoblinDeath",
+	"NewhavenMuglexDeath",
 }
 
 monster.health = 50
