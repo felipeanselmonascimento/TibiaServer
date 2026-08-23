@@ -485,6 +485,26 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		"UPDATE players SET level = 2, experience = 100, health = 155, healthmax = 155, " .
 		"mana = 60, manamax = 60, cap = 410 WHERE name = 'Newhaven Sample' AND level < 2"
 	);
+
+	// Paridade RubinOT no nascimento (2026-08-23): soul cheio (100, como no
+	// oficial — a coluna ficava no DEFAULT 0 porque o INSERT dos samples nao a
+	// escrevia) e cap 608 no Newhaven Sample, para sobrar ~385 oz livres com o
+	// kit inicial (~223 oz com corda e pa). O schema.sql novo ja traz os dois;
+	// banco existente (local/VPS) e ajustado aqui.
+	$pdo->exec(
+		"UPDATE players SET soul = 100 WHERE name IN ('Rook Sample', 'Sorcerer Sample', " .
+		"'Druid Sample', 'Paladin Sample', 'Knight Sample', 'Monk Sample', 'Newhaven Sample') AND soul < 100"
+	);
+	$pdo->exec("UPDATE players SET cap = 608 WHERE name = 'Newhaven Sample' AND cap < 608");
+	// Personagens reais ja nascidos na ilha (town 33) e ainda sem vocacao ganham
+	// o mesmo ajuste. O cap e absoluto (608 no level 2, +10 por level sem
+	// vocacao = 588 + 10*level), entao rodar em todo boot nao acumula.
+	$pdo->exec(
+		'UPDATE players SET soul = 100 WHERE vocation = 0 AND town_id = 33 AND group_id = 1 AND soul < 100'
+	);
+	$pdo->exec(
+		'UPDATE players SET cap = 588 + 10 * level WHERE vocation = 0 AND town_id = 33 AND group_id = 1 AND cap < 588 + 10 * level'
+	);
 }
 
 chdir('/var/www/html');

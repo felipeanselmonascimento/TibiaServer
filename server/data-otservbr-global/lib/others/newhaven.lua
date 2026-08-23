@@ -42,6 +42,8 @@ Newhaven.starterItems = {
 			{ 3031, 50 }, -- gold coins
 			{ 3578, 1 }, -- fish
 			{ 21351, 1 }, -- light stone shower rune
+			{ 3003, 1 }, -- rope (estilo RubinOT: o naufrago ja sai equipado p/ explorar)
+			{ 3457, 1 }, -- shovel
 		},
 	},
 	[VOCATION.BASE_ID.DRUID] = {
@@ -60,6 +62,8 @@ Newhaven.starterItems = {
 			{ 3031, 50 },
 			{ 3578, 1 },
 			{ 21351, 1 },
+			{ 3003, 1 }, -- rope
+			{ 3457, 1 }, -- shovel
 		},
 	},
 	[VOCATION.BASE_ID.PALADIN] = {
@@ -77,6 +81,8 @@ Newhaven.starterItems = {
 			{ 266, 5 },
 			{ 3031, 50 },
 			{ 3578, 1 },
+			{ 3003, 1 }, -- rope
+			{ 3457, 1 }, -- shovel
 		},
 	},
 	[VOCATION.BASE_ID.KNIGHT] = {
@@ -94,6 +100,8 @@ Newhaven.starterItems = {
 			{ 266, 10 },
 			{ 3031, 50 },
 			{ 3578, 1 },
+			{ 3003, 1 }, -- rope
+			{ 3457, 1 }, -- shovel
 		},
 	},
 	[VOCATION.BASE_ID.MONK] = {
@@ -110,6 +118,8 @@ Newhaven.starterItems = {
 			{ 266, 7 },
 			{ 3031, 50 },
 			{ 3578, 1 },
+			{ 3003, 1 }, -- rope
+			{ 3457, 1 }, -- shovel
 		},
 	},
 }
