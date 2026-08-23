@@ -262,6 +262,30 @@ function onLevelChange(localPlayer, level, percent, oldLevel)
     announceUnlockedSpells(localPlayer, oldLevel, level)
 end
 
+-- Escolha de vocacao no altar da Newhaven: o setVocation do servidor reenvia o
+-- BasicData e a lista de spells sai de vazia para a da classe SEM level up —
+-- sem este gatilho as magias ja liberadas (level 1 ate o atual) nao ganham
+-- banner nem entram no actionbar. O aviso vem da janela de vocacao (o "pick"),
+-- porque TODO login tambem dispara onSpellsChange saindo de lista vazia e
+-- bannerizar login seria spam; a janela de 10 s cobre a ida do pick ao server
+-- e a volta do BasicData.
+local expectSpellsUntil = 0
+
+function expectVocationSpells()
+    expectSpellsUntil = g_clock.millis() + 10000
+end
+
+function onSpellsChange(localPlayer, spells, oldSpells)
+    if expectSpellsUntil == 0 or g_clock.millis() > expectSpellsUntil then
+        return
+    end
+
+    expectSpellsUntil = 0
+    -- oldLevel 0: anuncia tudo do level 1 ate o atual (m_spells ja e a lista
+    -- nova quando o evento dispara — o parse seta spells antes do callLuaField)
+    announceUnlockedSpells(localPlayer, 0, localPlayer:getLevel())
+end
+
 function onSkillChange(localPlayer, skillId, level, percent, oldLevel)
     if not SKILL_ICONS[skillId] then
         return
@@ -318,7 +342,8 @@ function init()
     connect(LocalPlayer, {
         onLevelChange = onLevelChange,
         onSkillChange = onSkillChange,
-        onMagicLevelChange = onMagicLevelChange
+        onMagicLevelChange = onMagicLevelChange,
+        onSpellsChange = onSpellsChange
     })
     connect(g_game, {
         onGameStart = online,
@@ -336,7 +361,8 @@ function terminate()
     disconnect(LocalPlayer, {
         onLevelChange = onLevelChange,
         onSkillChange = onSkillChange,
-        onMagicLevelChange = onMagicLevelChange
+        onMagicLevelChange = onMagicLevelChange,
+        onSpellsChange = onSpellsChange
     })
     disconnect(g_game, {
         onGameStart = online,

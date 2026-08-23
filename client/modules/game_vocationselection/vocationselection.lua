@@ -47,6 +47,13 @@ local function pick(vocationId)
     local protocol = g_game.getProtocolGame()
     if protocol then
         protocol:sendExtendedOpcode(OPCODE, string.format("pick|%d", vocationId))
+
+        -- avisa o infobanner: o BasicData que vem ai libera as magias da
+        -- classe (level 1 ate o atual) com banner + auto-insert no actionbar
+        local infobanner = modules.game_infobanner
+        if infobanner and infobanner.expectVocationSpells then
+            infobanner.expectVocationSpells()
+        end
     end
     VocationSelection.hide()
 end
