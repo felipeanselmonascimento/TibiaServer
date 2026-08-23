@@ -107,13 +107,13 @@ local function display(entry)
     banner.wrapper.line2:setText(entry.line2 or "")
     banner.wrapper.line2:setColor(entry.line2color or "#f7f7f7")
 
-    -- icone da spell desbloqueada (so os banners de unlock trazem)
+    -- icone da spell desbloqueada, desenhado no miolo do medalhao
     if entry.spellIcon then
-        banner.wrapper.spellIcon:setImageSource(entry.spellIcon.source)
-        banner.wrapper.spellIcon:setImageClip(entry.spellIcon.clip)
-        banner.wrapper.spellIcon:setVisible(true)
+        banner.spellIcon:setImageSource(entry.spellIcon.source)
+        banner.spellIcon:setImageClip(entry.spellIcon.clip)
+        banner.spellIcon:setVisible(true)
     else
-        banner.wrapper.spellIcon:setVisible(false)
+        banner.spellIcon:setVisible(false)
     end
 
     setProgress(0)

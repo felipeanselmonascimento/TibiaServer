@@ -76,17 +76,6 @@ UIWidget
       text-align: center
       phantom: true
 
-    // icone da spell desbloqueada (spell-icons-32x32), como no RubinOT;
-    // dentro do wrapper para ser revelado pelo desenrolar junto do texto
-    UIWidget
-      id: spellIcon
-      size: 32 32
-      anchors.left: parent.left
-      anchors.top: parent.top
-      margin-left: 246
-      margin-top: 34
-      phantom: true
-      visible: false
 
   UIWidget
     id: midPiece
@@ -124,3 +113,17 @@ UIWidget
     margin-left: 3
     image-source: /images/game/tutorial/icon-infobanner-hint
     phantom: true
+
+  // icone da spell desbloqueada NO MIOLO do medalhao (spell-icons-32x32).
+  // Centro do circulo verde medido da arte: (35,37) no 72x75 do icon → com o
+  // medalhao em x=3, o 32x32 centrado fica em (22,21). Depois do icon no
+  // arquivo = desenhado por cima dele.
+  UIWidget
+    id: spellIcon
+    size: 32 32
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 22
+    margin-top: 21
+    phantom: true
+    visible: false
