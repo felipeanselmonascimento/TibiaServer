@@ -17,6 +17,14 @@ Newhaven.beachPosition = Position(32533, 32514, 7)
 Newhaven.vocationPosition = Position(32544, 32515, 7) -- pos-escolha de vocacao
 Newhaven.minLevelToLeave = 8
 
+-- A tocha do kit comeca APAGADA: o naufrago acende quando precisar. A arte
+-- moderna (34016/34017) nao tem versao escura — conferido no appearances, as duas
+-- tem brightness 7 — entao a apagada e' a classica 2920, e o actionId abaixo marca
+-- que aquela tocha e' do kit, para acender devolver a arte moderna em vez da 2921
+-- (que tem duration e queima ate sumir). Quem alterna e' o decay_to.lua.
+local TOCHA_APAGADA = 2920
+local TOCHA_AID = 34017
+
 Newhaven.starterItems = {
 	[VOCATION.BASE_ID.SORCERER] = {
 		items = {
@@ -24,7 +32,7 @@ Newhaven.starterItems = {
 			{ 3561, 1, CONST_SLOT_ARMOR }, -- jacket
 			{ 3559, 1, CONST_SLOT_LEGS }, -- leather legs
 			{ 3552, 1, CONST_SLOT_FEET }, -- leather boots
-			{ 34017, 1, CONST_SLOT_AMMO }, -- lit torch
+			{ TOCHA_APAGADA, 1, CONST_SLOT_AMMO }, -- tocha (apagada; acende no uso)
 			{ 21400, 1, CONST_SLOT_RIGHT }, -- spellbook of the novice
 			{ 21348, 1, CONST_SLOT_LEFT }, -- the scorcher
 		},
@@ -42,7 +50,7 @@ Newhaven.starterItems = {
 			{ 3561, 1, CONST_SLOT_ARMOR },
 			{ 3559, 1, CONST_SLOT_LEGS },
 			{ 3552, 1, CONST_SLOT_FEET },
-			{ 34017, 1, CONST_SLOT_AMMO },
+			{ TOCHA_APAGADA, 1, CONST_SLOT_AMMO },
 			{ 21400, 1, CONST_SLOT_RIGHT }, -- spellbook of the novice
 			{ 21350, 1, CONST_SLOT_LEFT }, -- the chiller
 		},
@@ -60,7 +68,7 @@ Newhaven.starterItems = {
 			{ 3561, 1, CONST_SLOT_ARMOR },
 			{ 3559, 1, CONST_SLOT_LEGS },
 			{ 3552, 1, CONST_SLOT_FEET },
-			{ 34017, 1, CONST_SLOT_AMMO },
+			{ TOCHA_APAGADA, 1, CONST_SLOT_AMMO },
 			{ 3350, 1, CONST_SLOT_LEFT }, -- bow
 			{ 35562, 1, CONST_SLOT_RIGHT }, -- quiver (recebe as flechas abaixo)
 		},
@@ -77,7 +85,7 @@ Newhaven.starterItems = {
 			{ 3561, 1, CONST_SLOT_ARMOR },
 			{ 3559, 1, CONST_SLOT_LEGS },
 			{ 3552, 1, CONST_SLOT_FEET },
-			{ 34017, 1, CONST_SLOT_AMMO },
+			{ TOCHA_APAGADA, 1, CONST_SLOT_AMMO },
 			{ 3272, 1, CONST_SLOT_LEFT }, -- rapier
 			{ 3412, 1, CONST_SLOT_RIGHT }, -- wooden shield
 		},
@@ -94,7 +102,7 @@ Newhaven.starterItems = {
 			{ 3561, 1, CONST_SLOT_ARMOR },
 			{ 3559, 1, CONST_SLOT_LEGS },
 			{ 3552, 1, CONST_SLOT_FEET },
-			{ 34017, 1, CONST_SLOT_AMMO },
+			{ TOCHA_APAGADA, 1, CONST_SLOT_AMMO },
 			{ 50166, 1, CONST_SLOT_LEFT }, -- simple jo staff
 		},
 		container = {
@@ -166,6 +174,10 @@ function Newhaven.giveStarterItems(player)
 		local created = player:addItem(entry[1], entry[2], true, 1, entry[3])
 		if created and entry[1] == QUIVER_ID then
 			quiver = created
+		end
+		if created and entry[1] == TOCHA_APAGADA then
+			-- sem a marca, acender daria a tocha classica que queima ate acabar
+			created:setActionId(TOCHA_AID)
 		end
 	end
 

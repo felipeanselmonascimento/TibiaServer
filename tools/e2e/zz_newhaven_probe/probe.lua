@@ -116,6 +116,36 @@ local function faseDepoisDaEscolha()
     local ocupados = inventario()
     -- kit do Knight: leather helmet/jacket/legs/boots + tocha + rapier + escudo
     rec("kit", "equipado", #ocupados >= 7, table.concat(ocupados, " "))
+
+    -- A tocha tem que chegar APAGADA (2920) e alternar no clique simples. Ela vinha
+    -- acesa e, com a flag multiuse do appearances, o clique abria a mira de alvo em
+    -- vez de usar.
+    local tocha = player:getInventoryItem(InventorySlotAmmo)
+    rec("tocha", "comeca-apagada", tocha ~= nil and tocha:getId() == 2920,
+        tocha and ("slot ammo = " .. tocha:getId()) or "slot ammo vazio")
+    rec("tocha", "sem-mira-de-alvo", tocha ~= nil and not tocha:isMultiUse(),
+        tocha and ("isMultiUse=" .. tostring(tocha:isMultiUse())) or "sem tocha")
+
+    if tocha then
+        pcall(function() g_game.use(tocha) end)
+        scheduleEvent(function()
+            local acesa = player:getInventoryItem(InventorySlotAmmo)
+            rec("tocha", "acende-no-uso", acesa ~= nil and acesa:getId() == 34017,
+                acesa and ("apos usar = " .. acesa:getId() .. " (esperado 34017)") or "sumiu")
+            if acesa then
+                pcall(function() g_game.use(acesa) end)
+                scheduleEvent(function()
+                    local off = player:getInventoryItem(InventorySlotAmmo)
+                    rec("tocha", "apaga-no-uso", off ~= nil and off:getId() == 2920,
+                        off and ("apos usar de novo = " .. off:getId() .. " (esperado 2920)") or "sumiu")
+                    finish()
+                end, 1200)
+            else
+                finish()
+            end
+        end, 1200)
+        return
+    end
     finish()
 end
 

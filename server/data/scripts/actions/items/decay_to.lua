@@ -486,10 +486,32 @@ local transformItems = {
 	[42365] = 42366, -- djinn lamp
 }
 
+-- A tocha inicial da Newhaven (34016/34017) NAO tem versao apagada: conferido no
+-- appearances 15.25, as duas tem brightness 7, e a unica tocha escura do jogo e' a
+-- classica 2920. Entao apagar troca para a 2920 e marca o item com este actionId,
+-- para acender devolver a arte moderna em vez da 2921 (que ainda por cima tem
+-- duration e queima ate acabar). Sem a marca, a tocha do kit virava uma tocha
+-- comum no primeiro liga-desliga.
+local TOCHA_NEWHAVEN = { [34016] = true, [34017] = true }
+local TOCHA_NEWHAVEN_AID = 34017
+local TOCHA_APAGADA = 2920
+
 local decayTo = Action()
 
 function decayTo.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local itemId = item:getId()
+
+	if TOCHA_NEWHAVEN[itemId] then
+		item:transform(TOCHA_APAGADA)
+		item:setActionId(TOCHA_NEWHAVEN_AID)
+		return true
+	end
+
+	if itemId == TOCHA_APAGADA and item:getActionId() == TOCHA_NEWHAVEN_AID then
+		item:setActionId(0)
+		item:transform(34017)
+		return true
+	end
 	if voices[itemId] then
 		local spectators = Game.getSpectators(fromPosition, false, true, 3, 3)
 		for _, spectator in ipairs(spectators) do
@@ -507,6 +529,12 @@ end
 
 for index in pairs(transformItems) do
 	decayTo:id(index)
+end
+
+-- a tocha do kit nao esta no transformItems (o par dela e' tratado acima), mas
+-- precisa estar registrada para o clique chegar ate aqui
+for id in pairs(TOCHA_NEWHAVEN) do
+	decayTo:id(id)
 end
 
 decayTo:register()
