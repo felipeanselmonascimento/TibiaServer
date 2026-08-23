@@ -1,0 +1,9 @@
+Module
+  name: game_vocationselection
+  description: Janela de escolha de vocacao da Newhaven (arte e layout do client oficial)
+  author: TibiaServer
+  sandboxed: true
+  autoload: true
+  scripts: [ vocationselection ]
+  @onLoad: init()
+  @onUnload: terminate()

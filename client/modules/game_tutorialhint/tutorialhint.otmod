@@ -1,0 +1,9 @@
+Module
+  name: game_tutorialhint
+  description: Janelas de dica do tutorial (0xDC), com a arte do client oficial
+  author: TibiaServer
+  sandboxed: true
+  autoload: true
+  scripts: [ tutorialhint ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,41 @@
+// "Alternative Controls": a janela que ensina a andar, mostrada quando o
+// personagem acorda na praia da Newhaven.
+//
+// Toda a informacao (os textos, as setas, as teclas WASD, o botao "Chat Off")
+// ja vem PINTADA na arte do client oficial — 400x340, um PNG so. Por isso aqui
+// nao ha label nenhum a posicionar: a janela e' titulo + imagem + Ok.
+//
+// TAMANHO: o `Window` de data/styles/10-windows.otui tem padding top 35, left 16,
+// right 16 e bottom 10 — a area util e' (W-32) x (H-45). Para caber a arte de
+// 400x340 mais o separador e o botao de 20px: 400+32 = 432 de largura e
+// 340+10+2+10+20+45 = 427 de altura. Foi por nao contar esse padding que o Ok
+// saiu para fora da moldura na primeira versao.
+
+AlternativeControlsWindow < MainWindow
+  id: alternativeControlsWindow
+  text: Alternative Controls
+  draggable: true
+  size: 432 427
+
+  UIWidget
+    id: art
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    size: 400 340
+    image-source: /images/game/tutorialhint/alternative_controls
+    phantom: true
+
+  // Ancorado no FUNDO da janela, nao encadeado no widget anterior: assim o botao
+  // fica preso a moldura mesmo se a arte ou o separador mudarem de altura.
+  Button
+    id: okButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 64
+
+  HorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: okButton.top
+    margin-bottom: 10

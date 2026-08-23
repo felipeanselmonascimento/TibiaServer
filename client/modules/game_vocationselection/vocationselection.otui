@@ -1,0 +1,113 @@
+// Janela de escolha de vocacao da Newhaven.
+//
+// A ARTE FAZ QUASE TUDO. Cada peca vem pronta do client do RubinOT e ja traz o
+// texto pintado — nao ha Label nenhum a posicionar aqui, e nao deve haver:
+//
+//   card_<voc>.png    179x359  ilustracao + "Resilient Melee Fighter" etc.
+//   info_<voc>.png    179x227  o painel do hover, com "Spells"/"Gear" E os
+//                              icones de magia e as pecas de equipamento ja
+//                              desenhados (por isso o gear nao tem moldura e sai
+//                              menor que as magias: e' imagem, nao widget)
+//   button_<voc>.png  108x60   3 estados de 20px: normal / hover / desabilitado
+//   button_confirm    108x40   2 estados de 20px
+//
+// O estandarte com o nome (banner_<voc>.png) e' do client oficial e fica POR
+// CIMA do topo do card, como no RubinOT. As medidas do card (179x359) e a
+// ancoragem do botao sairam do QML do oficial, com tools/qv4dump.py.
+
+// Os 3 estados da folha 108x60, medidos na arte deles:
+//   0..20   normal      relevo claro em CIMA
+//   20..40  pressionado o mesmo verde, com o realce embaixo (afundado)
+//   40..60  desabilitado cinza, texto apagado
+// NAO ligar o estado 2 no hover: passar o mouse passava a impressao de ja ter
+// clicado. Hover so escurece de leve, o afundado fica para o clique de verdade.
+VocationSelectButton < UIButton
+  size: 108 20
+  image-clip: 0 0 108 20
+  image-color: #ffffffff
+  $hover:
+    image-color: #e2e2e2ff
+  $pressed:
+    image-clip: 0 20 108 20
+    image-color: #ffffffff
+  $disabled:
+    image-clip: 0 40 108 20
+    image-color: #ffffffff
+
+// O Confirm tem so DOIS estados (108x40) — normal e pressionado. E' o que prova
+// que o afundado e' o estado do meio, e nao o terceiro da folha dos Select.
+VocationConfirmButton < UIButton
+  size: 108 20
+  image-source: /images/game/vocationselection/button_confirm
+  image-clip: 0 0 108 20
+  image-color: #ffffffff
+  visible: false
+  $hover:
+    image-color: #e2e2e2ff
+  $pressed:
+    image-clip: 0 20 108 20
+    image-color: #ffffffff
+
+VocationCard < UIWidget
+  size: 179 359
+  focusable: true
+
+  UIWidget
+    id: backdrop
+    anchors.fill: parent
+    phantom: true
+
+  // Painel de spells/gear: escondido, aparece no hover.
+  UIWidget
+    id: info
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    size: 179 227
+    visible: false
+    phantom: true
+
+  // O estandarte vem DEPOIS do info no arquivo para ficar desenhado por cima.
+  UIWidget
+    id: banner
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    phantom: true
+
+  VocationConfirmButton
+    id: confirm
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 20
+
+  VocationSelectButton
+    id: select
+    anchors.bottom: prev.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 5
+
+VocationSelectionWindow < MainWindow
+  id: vocationSelectionWindow
+  text: Choose your vocation
+  draggable: false
+  size: 927 458
+
+  // O pergaminho do RubinOT, 504x44, com a frase JA PINTADA (inclusive o "Y"
+  // vermelho da capitular). Nada de Label por cima: a fonte e o traco do texto
+  // fazem parte da arte, e um label so ia brigar com ela.
+  UIWidget
+    id: goal
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    size: 504 44
+    image-source: /images/game/vocationselection/goal_banner
+    phantom: true
+
+  UIWidget
+    id: cards
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10
+    size: 895 359
+    layout:
+      type: horizontalBox
+      spacing: 0
