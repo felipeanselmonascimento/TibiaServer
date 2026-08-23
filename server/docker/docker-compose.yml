@@ -247,6 +247,15 @@ services:
       SERVER_IP: "${CANARY_SERVER_IP:-127.0.0.1}"
       SERVER_PORT: "${CANARY_GAME_PORT:-7172}"
       SERVER_LOCATION: "${CANARY_SERVER_LOCATION:-BRA}"
+      # 1 = OPTIONAL PVP na lista de personagens do client, que e o que casa
+      # com o worldType = "no-pvp" do config-overrides. Sem isto o campo vai
+      # zerado e todo personagem aparece como "OPEN PVP".
+      PVP_TYPE: "${LOGIN_PVP_TYPE:-1}"
+      # Nomes das vocacoes na lista de personagens, na ordem do id. O default
+      # do login-server e a lista do otservbr, onde o id 9 e "Sorcerer
+      # Dawnport" — no nosso data/XML/vocations.xml o 9 e o MONK, entao todo
+      # monge aparecia como "Sorcerer Dawnport" na selecao de personagem.
+      VOCATIONS: "${LOGIN_VOCATIONS:-None,Sorcerer,Druid,Paladin,Knight,Master Sorcerer,Elder Druid,Royal Paladin,Elite Knight,Monk,Exalted Monk}"
       RATE_LIMITER_RATE: "${LOGIN_RATE_LIMITER_RATE:-2}"
       RATE_LIMITER_BURST: "${LOGIN_RATE_LIMITER_BURST:-5}"
       # Camada 3 da protecao do client: chave do asset-tier entregue ao client

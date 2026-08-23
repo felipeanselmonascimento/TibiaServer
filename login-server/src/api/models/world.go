@@ -26,6 +26,9 @@ func LoadWorldsFromMessage(worldsMsg []*login_proto_messages.World) []World {
 	for _, worldMsg := range worldsMsg {
 		world := *FromProtoConvertor(worldMsg, &World{}).(*World)
 		world.AntiCheatProtection = defaultAntiCheatProtection
+		// pvptype nao existe na mensagem proto, entao vem daqui — sem isto o
+		// campo fica zerado e o client escreve OPEN PVP para todo mundo
+		world.PvpType = configs.GetGameServerConfigs().PvpType
 		worlds = append(worlds, world)
 	}
 

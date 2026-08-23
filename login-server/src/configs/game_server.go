@@ -12,6 +12,12 @@ const EnvServerLocationKey = "SERVER_LOCATION"
 const EnvServerNameKey = "SERVER_NAME"
 const EnvServerPortKey = "SERVER_PORT"
 const EnvServerPathKey = "SERVER_PATH"
+
+// Tipo de PvP mostrado na lista de personagens do client: 0 OPEN, 1 OPTIONAL,
+// 2 HARDCORE, 3 RETRO OPEN, 4 RETRO HARDCORE (client_login/characterlist.lua).
+// O upstream nunca preenchia esse campo: ia sempre 0 e todo mundo aparecia como
+// OPEN PVP, inclusive um mundo rodando worldType = "no-pvp", que e o Optional.
+const EnvPvpTypeKey = "PVP_TYPE"
 const DefaultServerName = "OTServBR-Global"
 
 const (
@@ -55,6 +61,7 @@ type GameServerConfigs struct {
 	Name     string
 	IP       string
 	Location string
+	PvpType  uint32
 	Config
 }
 
@@ -73,6 +80,7 @@ func GetGameServerConfigs() GameServerConfigs {
 		Name:     GetEnvStr(EnvServerNameKey, DefaultServerName),
 		Port:     GetEnvInt(EnvServerPortKey, 7172),
 		Location: GetEnvStr(EnvServerLocationKey, "BRA"),
+		PvpType:  uint32(GetEnvInt(EnvPvpTypeKey, 0)),
 	}
 }
 
