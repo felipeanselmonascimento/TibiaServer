@@ -7,7 +7,7 @@
 --   2. hi/trade abre a loja e o SELL list chega com os 4 itens
 --   3. blacklist: club entra via g_game.addToBlacklist e SOME da lista
 --   4. a janela Quick Sell Items List abre com 3 linhas e Total correto
---   5. desmarcar uma linha (checkItemToSell) atualiza o Total; remarcar volta
+--   5. excluir uma linha (toggleSellAllItem, overlay cinza) atualiza o valor
 --   6. a janela da Black List mostra o club e persiste em
 --      /characterdata/<id>/quickSellBlacklist.json
 --   7. Sell dispara o AVISO de "abaixo da media" por causa do plate armor
@@ -165,23 +165,11 @@ local function NT()
     return modules.game_npctrade
 end
 
--- a janela nao tem id proprio (root do styles/quicksell.otui e "window"):
--- achada pelo blackListButton, que so existe nela
+-- a janela da UI nova tem id sellAllWindow; o sellAllMenu (tab) so existe nela
 local function findQuickSellWindow()
     for _, child in ipairs(g_ui.getRootWidget():getChildren()) do
         local probe = nil
-        pcall(function() probe = child:recursiveGetChildById("blackListButton") end)
-        if probe then
-            return child
-        end
-    end
-    return nil
-end
-
-local function findBlackListWindow()
-    for _, child in ipairs(g_ui.getRootWidget():getChildren()) do
-        local probe = nil
-        pcall(function() probe = child:recursiveGetChildById("blacklistLabel") end)
+        pcall(function() probe = child:recursiveGetChildById("sellAllMenu") end)
         if probe then
             return child
         end
@@ -202,7 +190,7 @@ end
 
 local function quickSellRows(window)
     local rows = {}
-    for _, row in ipairs(window:recursiveGetChildById("itemsList"):getChildren()) do
+    for _, row in ipairs(window:recursiveGetChildById("itensList"):getChildren()) do
         if row.entry then
             rows[#rows + 1] = row
         end
@@ -220,7 +208,7 @@ local function rowById(window, itemId)
 end
 
 local function totalText(window)
-    return window:recursiveGetChildById("total"):getText()
+    return window:recursiveGetChildById("saleValue"):getText()
 end
 
 -- a mesma regra do modulo: media do buyPrice > 0 do npcData do appearances
@@ -361,9 +349,9 @@ phaseWindow = function()
             "3 esperadas (axe, brass shield, plate armor; club blacklistado), veio " .. #rows)
         rec("janela", "club_fora", rowById(window, CLUB) == nil, "club nao pode aparecer")
         rec("janela", "total", totalText(window):find(tostring(EXPECTED_TOTAL), 1, true) ~= nil,
-            string.format("label=%s (esperado %d)", totalText(window), EXPECTED_TOTAL))
-        rec("janela", "sell_habilitado", window:recursiveGetChildById("okButton"):isEnabled(),
-            "okButton enabled com itens marcados")
+            string.format("saleValue=%s (esperado %d)", totalText(window), EXPECTED_TOTAL))
+        rec("janela", "sell_habilitado", window:recursiveGetChildById("sellAllButton"):isEnabled(),
+            "sellAllButton enabled com itens marcados")
         shoot("quicksell_window")
         flush()
         phaseToggle(window)
@@ -376,21 +364,23 @@ phaseToggle = function(window)
         return fail("toggle", "linha do brass shield nao achada")
     end
 
-    -- o mesmo caminho do clique: o @onClick da linha chama checkItemToSell(botao)
-    pcall(function() NT().checkItemToSell(row:recursiveGetChildById("itemButton")) end)
+    -- o mesmo caminho do clique: o @onClick da linha chama toggleSellAllItem(botao)
+    pcall(function() NT().toggleSellAllItem(row:recursiveGetChildById("itemButton")) end)
 
     scheduleEvent(function()
         local semShield = EXPECTED_TOTAL - 2 * 25
-        rec("toggle", "desmarca", totalText(window):find(tostring(semShield), 1, true) ~= nil
-            and not row:recursiveGetChildById("sellCheckbox"):isChecked(),
-            string.format("label=%s (esperado %d)", totalText(window), semShield))
-        shoot("quicksell_unchecked")
+        rec("toggle", "exclui", totalText(window):find(tostring(semShield), 1, true) ~= nil
+            and row.excluded == true
+            and row:recursiveGetChildById("grayOverlay"):isVisible(),
+            string.format("saleValue=%s (esperado %d) overlay=%s", totalText(window), semShield,
+                tostring(row:recursiveGetChildById("grayOverlay"):isVisible())))
+        shoot("quicksell_excluded")
 
-        pcall(function() NT().checkItemToSell(row:recursiveGetChildById("itemButton")) end)
+        pcall(function() NT().toggleSellAllItem(row:recursiveGetChildById("itemButton")) end)
 
         scheduleEvent(function()
-            rec("toggle", "remarca", totalText(window):find(tostring(EXPECTED_TOTAL), 1, true) ~= nil,
-                "label=" .. totalText(window))
+            rec("toggle", "reinclui", totalText(window):find(tostring(EXPECTED_TOTAL), 1, true) ~= nil,
+                "saleValue=" .. totalText(window))
             flush()
             phaseBlacklistWindow(window)
         end, 400)
@@ -398,25 +388,29 @@ phaseToggle = function(window)
 end
 
 phaseBlacklistWindow = function(window)
-    pcall(function() window:recursiveGetChildById("blackListButton"):onClick() end)
+    -- tab BlackList da propria janela (nao ha mais janela separada)
+    pcall(function() window:recursiveGetChildById("blackListMenu"):onClick() end)
 
     scheduleEvent(function()
-        local blWindow = findBlackListWindow()
-        if not blWindow or not blWindow:isVisible() then
-            rec("blacklist", "janela", false, "janela da Black List nao abriu")
+        local panel = window:recursiveGetChildById("blacklistPanel")
+        if not panel or not panel:isVisible() then
+            rec("blacklist", "tab", false, "painel da Black List nao apareceu")
             flush()
             return phaseSell(window)
         end
 
-        local rows = blWindow:recursiveGetChildById("itemsList"):getChildren()
-        rec("blacklist", "janela", #rows == 1, #rows .. " linha(s), esperada 1 (club)")
+        local itensVisivel = window:recursiveGetChildById("itensList"):isVisible()
+        local rows = panel:getChildren()
+        rec("blacklist", "tab", #rows == 1 and not itensVisivel,
+            #rows .. " linha(s), esperada 1 (club); itensList visivel=" .. tostring(itensVisivel))
 
-        local nameLabel = #rows > 0 and rows[1]:getChildById("itemName")
+        local nameLabel = #rows > 0 and rows[1]:recursiveGetChildById("nameLabel")
         rec("blacklist", "nome", nameLabel and tostring(nameLabel:getText()):lower():find("club") ~= nil,
-            "itemName=" .. tostring(nameLabel and nameLabel:getText()))
-        shoot("blacklist_window")
+            "nameLabel=" .. tostring(nameLabel and nameLabel:getText()))
+        shoot("blacklist_tab")
 
-        pcall(function() blWindow:recursiveGetChildById("closeButton"):onClick() end)
+        -- volta para a tab de venda
+        pcall(function() window:recursiveGetChildById("sellAllMenu"):onClick() end)
         flush()
         phaseSell(window)
     end, 1000)
@@ -431,7 +425,7 @@ phaseSell = function(window)
         string.format("media do npcData=%s (Trader paga 10; precisa ser maior para o aviso)", tostring(mean)))
 
     MESSAGES = {}
-    pcall(function() window:recursiveGetChildById("okButton"):onClick() end)
+    pcall(function() window:recursiveGetChildById("sellAllButton"):onClick() end)
 
     scheduleEvent(function()
         local warning = findWarningWindow()
@@ -462,9 +456,17 @@ phaseSell = function(window)
 end
 
 phaseAfterSell = function(window)
-    -- 3 lotes de 400 ms; folga para o servidor processar e responder
+    -- a janela FICA aberta acompanhando a Sale Progress (comportamento deles);
+    -- 3 lotes de 400 ms + folga para o servidor processar
     scheduleEvent(function()
-        rec("venda", "janela_fecha", not window:isVisible(), "a janela some quando a venda comeca")
+        local bar = window:recursiveGetChildById("sellProgressBar")
+        rec("venda", "janela_aberta", window:isVisible(),
+            "a janela fica aberta mostrando o progresso")
+        rec("venda", "progresso_cheio", bar and bar:getPercent() == 100,
+            "sellProgressBar=" .. tostring(bar and bar:getPercent()))
+        rec("venda", "lista_esvazia", #quickSellRows(window) == 0,
+            #quickSellRows(window) .. " linha(s) depois da venda (playerGoods repopula)")
+        shoot("sale_progress")
 
         local soldMsg = messageMatching("Sold ")
         rec("venda", "mensagens", soldMsg ~= nil, tostring(soldMsg or "nenhuma mensagem 'Sold ...'"))
@@ -504,7 +506,7 @@ phaseSecondRound = function()
             #rows .. " linha(s); o club voltou ao sair da blacklist")
 
         MESSAGES = {}
-        pcall(function() window:recursiveGetChildById("okButton"):onClick() end)
+        pcall(function() window:recursiveGetChildById("sellAllButton"):onClick() end)
 
         scheduleEvent(function()
             local warning = findWarningWindow()

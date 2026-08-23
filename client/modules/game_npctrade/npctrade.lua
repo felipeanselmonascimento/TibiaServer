@@ -1028,34 +1028,36 @@ function checkItemToSell(arg_72_0)
 		var_72_1:setChecked(true)
 		var_72_2:setVisible(false)
 	end
-
-	updateQuickSellTotal()
 end
 
 -- ===== Quick Sell ("Sell All") =====
 --
 -- COMPAT: no client deles o botao chama doOpenSellAll(), bind C++ (esta na lista
--- dos 1290 binds do binario) -- do port so vieram os .otui (styles/quicksell e
--- styles/blacklist). Aqui a janela inteira e Lua: lista os itens vendaveis com
--- checkbox, avisa quando o preco do NPC esta abaixo da media de mercado
--- (Thing:getMeanPrice -- media dos precos de compra dos NPCs, que ja vem no
--- proprio appearances) e vende em lotes espacados: o servidor tem exhaust de UI
--- de 250 ms por pacote (Game::playerSellItem -> isUIExhausted) e ENGOLE em
--- silencio lote mais rapido que isso. A blacklist deles morava no servidor
--- (binds proprios); aqui persiste por personagem em
--- /characterdata/<id>/quickSellBlacklist.json, mesmo padrao do quickloot.
+-- dos 1290 binds do binario). A janela REAL deles (sellAllWindow) e da UI nova
+-- (T_/flecs) e nao tem .otui -- o layout de styles/sellall.otui foi
+-- reconstruido de foto + o cluster de strings do rubinot_dx.exe (ids, arte e a
+-- folha das tabs em /images/game/npcicons/sellall-button; ver o cabecalho do
+-- proprio .otui). Duas tabs (Sell All / BlackList), linhas com overlay cinza
+-- para excluir (clique) e clique direito para a blacklist, barra Sale Progress
+-- e o Sale value com moeda. O aviso de "abaixo da media" compara com a media
+-- dos precos que os NPCs pagam (npcData do appearances). A venda sai em lotes
+-- espacados: o servidor tem exhaust de UI de 250 ms por pacote
+-- (Game::playerSellItem -> isUIExhausted) e ENGOLE em silencio lote mais
+-- rapido. A blacklist persiste por personagem em
+-- /characterdata/<id>/quickSellBlacklist.json -- o client deles faz o mesmo
+-- (string /sellAllWhitelist.json no binario).
 
 local QUICK_SELL_STEP_MS = 400 -- folga sobre os 250 ms de exhaust de UI do servidor
 
 local quickSellWindow = nil
 local quickSellWarning = nil
-local blackListWindow = nil
 local quickSellQueue = nil
+local quickSellQueueTotal = 0
 local quickSellEvent = nil
 local quickSellBlacklist = {}
 local quickSellBlacklistOwner = nil
 
-local refreshQuickSellList, refreshBlackList, onQuickSellConfirm, openBlackList
+local refreshQuickSellList, refreshBlackList, onQuickSellConfirm, selectSellAllTab
 
 local function quickSellBlacklistPath()
 	return "/characterdata/" .. quickSellBlacklistOwner .. "/quickSellBlacklist.json"
@@ -1181,8 +1183,8 @@ end
 local function collectCheckedEntries()
 	local checked = {}
 
-	for _, row in ipairs(quickSellWindow:recursiveGetChildById("itemsList"):getChildren()) do
-		if row.entry and row:recursiveGetChildById("sellCheckbox"):isChecked() then
+	for _, row in ipairs(quickSellWindow:recursiveGetChildById("itensList"):getChildren()) do
+		if row.entry and not row.excluded then
 			table.insert(checked, row.entry)
 		end
 	end
@@ -1191,7 +1193,7 @@ local function collectCheckedEntries()
 end
 
 -- sem exigir isVisible: o doOpenSellAll popula a lista ANTES do show() e o
--- primeiro open ficava com o "Total: 50" placeholder do .otui
+-- primeiro open ficava com o placeholder do .otui
 function updateQuickSellTotal()
 	if not quickSellWindow then
 		return
@@ -1203,56 +1205,87 @@ function updateQuickSellTotal()
 		total = total + entry.data.price * entry.quantity
 	end
 
-	quickSellWindow:recursiveGetChildById("total"):setText("Total: " .. comma_value(formatCurrency(total)) .. " gold")
-	quickSellWindow:recursiveGetChildById("okButton"):setEnabled(total > 0)
+	quickSellWindow:recursiveGetChildById("saleValue"):setText(comma_value(formatCurrency(total)))
+	quickSellWindow:recursiveGetChildById("sellAllButton"):setEnabled(total > 0 and not quickSellQueue)
+end
+
+-- clique na linha: alterna o overlay cinza (item fora da venda). Chamado pelo
+-- @onClick do SellAllItemBox (styles/sellall.otui)
+function toggleSellAllItem(button)
+	local row = button:getParent()
+
+	row.excluded = not row.excluded
+
+	row:recursiveGetChildById("grayOverlay"):setVisible(row.excluded == true)
+	updateQuickSellTotal()
 end
 
 refreshQuickSellList = function()
-	local list = quickSellWindow:recursiveGetChildById("itemsList")
-	local unchecked = {}
+	local list = quickSellWindow:recursiveGetChildById("itensList")
+	local excluded = {}
 
-	-- preserva o que o jogador desmarcou quando a lista e reconstruida (o
+	-- preserva o que o jogador excluiu quando a lista e reconstruida (o
 	-- refreshPlayerGoods repopula a cada mudanca de inventario)
 	for _, row in ipairs(list:getChildren()) do
-		if row.entry and not row:recursiveGetChildById("sellCheckbox"):isChecked() then
-			unchecked[row.entry.data.ptr:getId()] = true
+		if row.entry and row.excluded then
+			excluded[row.entry.data.ptr:getId()] = true
 		end
 	end
 
 	list:destroyChildren()
 
 	for _, entry in ipairs(getQuickSellEntries()) do
-		local row = g_ui.createWidget("ItemQuickSell", list)
+		local row = g_ui.createWidget("SellAllItemBox", list)
 
 		row.entry = entry
 
+		local id = entry.data.ptr:getId()
 		local itemWidget = row:recursiveGetChildById("item")
 
 		-- setItemId (nao setItem): o ptr e compartilhado com a lista lateral e
 		-- um setItemCount nele vazaria a contagem para la
-		itemWidget:setItemId(entry.data.ptr:getId())
+		itemWidget:setItemId(id)
 
 		if entry.data.ptr:isStackable() then
 			itemWidget:setItemCount(entry.quantity)
 		end
 
 		row:recursiveGetChildById("nameLabel"):setText(entry.quantity .. "x " .. entry.data.name)
-		row:recursiveGetChildById("priceLabel"):setText("Price: " .. formatCurrency(entry.data.price) .. " (" .. comma_value(formatCurrency(entry.data.price * entry.quantity)) .. " gold)")
+		row:recursiveGetChildById("priceLabel"):setText(comma_value(formatCurrency(entry.data.price * entry.quantity)))
 
-		local button = row:recursiveGetChildById("itemButton")
-		local checkbox = row:recursiveGetChildById("sellCheckbox")
+		if excluded[id] then
+			row.excluded = true
 
-		if unchecked[entry.data.ptr:getId()] then
-			checkbox:setChecked(false)
-			button:setBackgroundColor("#404040")
-			row:recursiveGetChildById("gray"):setVisible(true)
-		else
-			checkbox:setChecked(true)
-			button:setBackgroundColor("#585858")
+			row:recursiveGetChildById("grayOverlay"):setVisible(true)
+		end
+
+		-- clique direito = menu da blacklist (os textos sao os do binario deles)
+		row:recursiveGetChildById("itemButton").onMouseRelease = function(_, mousePos, mouseButton)
+			if mouseButton == MouseRightButton then
+				local menu = g_ui.createWidget("PopupMenu")
+
+				menu:setGameMenu(true)
+				menu:addOption(tr("Add to Blacklist"), function()
+					g_game.addToBlacklist(id)
+				end)
+				menu:display(mousePos)
+
+				return true
+			end
+
+			return false
 		end
 	end
 
 	updateQuickSellTotal()
+end
+
+local function setSaleProgress(done, total)
+	local bar = quickSellWindow and quickSellWindow:recursiveGetChildById("sellProgressBar")
+
+	if bar then
+		bar:setPercent(total > 0 and math.floor(done * 100 / total) or 0)
+	end
 end
 
 local function pumpQuickSellQueue()
@@ -1260,6 +1293,8 @@ local function pumpQuickSellQueue()
 
 	if not quickSellQueue or not g_game.isOnline() then
 		quickSellQueue = nil
+
+		updateQuickSellTotal()
 
 		return
 	end
@@ -1269,15 +1304,22 @@ local function pumpQuickSellQueue()
 	if not chunk then
 		quickSellQueue = nil
 
+		updateQuickSellTotal()
+
 		return
 	end
 
 	g_game.sellItem(chunk.ptr, chunk.amount, var_0_2)
+	setSaleProgress(quickSellQueueTotal - #quickSellQueue, quickSellQueueTotal)
 
 	if #quickSellQueue > 0 then
 		quickSellEvent = scheduleEvent(pumpQuickSellQueue, QUICK_SELL_STEP_MS)
 	else
 		quickSellQueue = nil
+
+		-- reabilita o Sell All; a lista se esvazia sozinha quando o
+		-- refreshPlayerGoods traz o inventario novo
+		updateQuickSellTotal()
 	end
 end
 
@@ -1300,7 +1342,11 @@ local function startQuickSell(entries)
 		end
 	end
 
-	quickSellWindow:hide()
+	quickSellQueueTotal = #quickSellQueue
+
+	-- a janela FICA aberta acompanhando a Sale Progress (comportamento deles)
+	setSaleProgress(0, quickSellQueueTotal)
+	quickSellWindow:recursiveGetChildById("sellAllButton"):setEnabled(false)
 
 	if quickSellWarning then
 		quickSellWarning:hide()
@@ -1384,11 +1430,11 @@ onQuickSellConfirm = function()
 end
 
 refreshBlackList = function()
-	if not blackListWindow then
+	if not quickSellWindow then
 		return
 	end
 
-	local list = blackListWindow:recursiveGetChildById("itemsList")
+	local list = quickSellWindow:recursiveGetChildById("blacklistPanel")
 
 	list:destroyChildren()
 	ensureBlacklistLoaded()
@@ -1402,47 +1448,44 @@ refreshBlackList = function()
 	table.sort(ids)
 
 	for _, id in ipairs(ids) do
-		local row = g_ui.createWidget("QuickSellItemBox", list)
+		local row = g_ui.createWidget("SellAllBlacklistBox", list)
 
-		row:getChildById("itemId"):setItemId(id)
+		row:recursiveGetChildById("item"):setItemId(id)
 
 		local name = getItemServerName(id)
 
-		row:getChildById("itemName"):setText(name ~= "" and name or "item " .. id)
+		row:recursiveGetChildById("nameLabel"):setText(name ~= "" and name or "item " .. id)
 
-		row:getChildById("buttonItemClear").onClick = function()
-			g_game.removeFromBlacklist(id) -- ja salva e repopula as janelas abertas
+		row:recursiveGetChildById("buttonItemClear").onClick = function()
+			g_game.removeFromBlacklist(id) -- ja salva e repopula a janela aberta
 		end
 	end
 end
 
-local function ensureBlackListWindow()
-	if blackListWindow then
-		return
+-- as duas faixas de cada tab na folha: y 0/68 = normal, y 34/102 = acesa
+selectSellAllTab = function(tab)
+	local selling = tab ~= "blacklist"
+
+	quickSellWindow:recursiveGetChildById("itensList"):setVisible(selling)
+	quickSellWindow:recursiveGetChildById("itensListScrollBar"):setVisible(selling)
+	quickSellWindow:recursiveGetChildById("blacklistPanel"):setVisible(not selling)
+	quickSellWindow:recursiveGetChildById("blacklistScrollBar"):setVisible(not selling)
+	quickSellWindow:recursiveGetChildById("sellAllMenu"):setImageClip({
+		x = 0,
+		y = selling and 34 or 0,
+		width = 315,
+		height = 34
+	})
+	quickSellWindow:recursiveGetChildById("blackListMenu"):setImageClip({
+		x = 0,
+		y = selling and 68 or 102,
+		width = 315,
+		height = 34
+	})
+
+	if not selling then
+		refreshBlackList()
 	end
-
-	blackListWindow = g_ui.loadUI("styles/blacklist", g_ui.getRootWidget())
-
-	blackListWindow:hide()
-	blackListWindow:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
-
-	-- o @onEscape do .otui e `hide()` sem self: no sandbox resolveria no hide()
-	-- DO MODULO e fecharia a janela de trade inteira
-	blackListWindow.onEscape = function()
-		blackListWindow:hide()
-	end
-
-	blackListWindow:recursiveGetChildById("closeButton").onClick = function()
-		blackListWindow:hide()
-	end
-end
-
-openBlackList = function()
-	ensureBlackListWindow()
-	refreshBlackList()
-	blackListWindow:show()
-	blackListWindow:raise()
-	blackListWindow:focus()
 end
 
 local function ensureQuickSellWindow()
@@ -1450,29 +1493,28 @@ local function ensureQuickSellWindow()
 		return
 	end
 
-	quickSellWindow = g_ui.loadUI("styles/quicksell", g_ui.getRootWidget())
+	quickSellWindow = g_ui.loadUI("styles/sellall", g_ui.getRootWidget())
 
 	quickSellWindow:hide()
-	quickSellWindow:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
 
-	quickSellWindow.onClose = function()
+	quickSellWindow:recursiveGetChildById("closeButton").onClick = function()
 		quickSellWindow:hide()
 	end
 
-	quickSellWindow:recursiveGetChildById("cancelButton").onClick = function()
-		quickSellWindow:hide()
+	quickSellWindow:recursiveGetChildById("sellAllButton").onClick = onQuickSellConfirm
+
+	quickSellWindow:recursiveGetChildById("sellAllMenu").onClick = function()
+		selectSellAllTab("sell")
 	end
 
-	quickSellWindow:recursiveGetChildById("okButton").onClick = onQuickSellConfirm
-	quickSellWindow:recursiveGetChildById("blackListButton").onClick = openBlackList
+	quickSellWindow:recursiveGetChildById("blackListMenu").onClick = function()
+		selectSellAllTab("blacklist")
+	end
 end
 
 function refreshOpenQuickSellUIs()
 	if quickSellWindow and quickSellWindow:isVisible() then
 		refreshQuickSellList()
-	end
-
-	if blackListWindow and blackListWindow:isVisible() then
 		refreshBlackList()
 	end
 end
@@ -1493,10 +1535,6 @@ function closeQuickSellUIs()
 	if quickSellWarning then
 		quickSellWarning:hide()
 	end
-
-	if blackListWindow then
-		blackListWindow:hide()
-	end
 end
 
 function destroyQuickSellUIs()
@@ -1513,12 +1551,6 @@ function destroyQuickSellUIs()
 
 		quickSellWarning = nil
 	end
-
-	if blackListWindow then
-		blackListWindow:destroy()
-
-		blackListWindow = nil
-	end
 end
 
 function doOpenSellAll()
@@ -1528,6 +1560,12 @@ function doOpenSellAll()
 
 	ensureQuickSellWindow()
 	refreshQuickSellList()
+	selectSellAllTab("sell")
+
+	if not quickSellQueue then
+		setSaleProgress(0, 0)
+	end
+
 	quickSellWindow:show()
 	quickSellWindow:raise()
 	quickSellWindow:focus()

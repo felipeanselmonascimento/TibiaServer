@@ -576,6 +576,13 @@ function onOpenNpcTrade()
 		buttonsPanel:updateLayout()
 	end
 
+	-- o icone das espadas cruzadas (Sell All) acende sempre que ha' loja aberta,
+	-- como no client deles -- independe do 0x1C, e' evento local de trade
+	if not buttons.sellallButton:isVisible() then
+		buttons.sellallButton:setVisible(true)
+		buttonsPanel:updateLayout()
+	end
+
 	npcDialogWindow:setWidth(COLLAPSED_WIDTH + TRADE_WIDTH)
 	npcDialogWindow:recursiveGetChildById('verticalSeparator'):setVisible(true)
 	tradeHost:setVisible(true)
@@ -602,6 +609,10 @@ function onOpenNpcTrade()
 end
 
 function onCloseNpcTrade()
+	-- sem loja nao ha' o que vender: o icone do Sell All apaga junto
+	buttons.sellallButton:setVisible(false)
+	buttonsPanel:updateLayout()
+
 	tradeHost:setVisible(false)
 	npcDialogWindow:recursiveGetChildById('consolePanel'):setMarginRight(12)
 	npcDialogWindow:recursiveGetChildById('buttonsPanel'):setMarginRight(12)
@@ -675,6 +686,18 @@ function init()
 		button:setVisible(entry.always == true)
 		button.sayText = entry.say
 		button.onClick = function()
+			-- as espadas cruzadas abrem a janela de Sell All do npctrade, nao
+			-- falam com o NPC (no client deles tambem e' acao local)
+			if entry.id == 'sellallButton' then
+				local T = npctrade()
+
+				if T and T.quickSell then
+					T.quickSell()
+				end
+
+				return
+			end
+
 			sayToNpc(button.sayText or entry.say)
 
 			-- pelo icone, nao pelo texto: o servidor pode chamar a despedida de outra

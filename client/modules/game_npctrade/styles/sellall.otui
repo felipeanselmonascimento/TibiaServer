@@ -1,0 +1,296 @@
+// Janela Sell All do RubinOT (a REAL, do client 2.0 deles). Nao ha .otui no
+// acervo: a tela e da UI nova (T_/flecs) e o layout foi reconstruido da foto +
+// os ids/arte do cluster de strings do rubinot_dx.exe (0x3c59648..0x3c59bf8):
+// sellAllWindow, sellAllMenu/blackListMenu, itensList (sic), SellAllItemBox,
+// sellProgressBar/progressLabel/progressBackgroundPanel (fundo do bestiary),
+// saleValueLabel, grayOverlay #00000080, /images/game/npcicons/sellall-button
+// (folha 315x136 com as 4 faixas das tabs, resolvida por hash no _unnamed).
+
+SellAllTabButton < UIButton
+  size: 315 34
+  image-source: /images/game/npcicons/sellall-button
+  image-clip: 0 0 315 34
+
+SellAllItemBox < UIWidget
+  height: 34
+  background-color: #36363680
+  UIButton
+    id: itemButton
+    anchors.fill: parent
+    @onClick: modules.game_npctrade.toggleSellAllItem(self)
+  Item
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 1
+    margin-left: 4
+    size: 32 32
+    virtual: true
+    phantom: true
+  Label
+    id: nameLabel
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    margin-left: 8
+    phantom: true
+    text-auto-resize: true
+    font: $var-cip-font
+    color: $var-text-cip-color
+  UIWidget
+    id: coin
+    size: 12 12
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 24
+    phantom: true
+    image-source: /images/game/cyclopedia/icons/icon-goldcoin
+  Label
+    id: priceLabel
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: prev.left
+    margin-right: 5
+    phantom: true
+    text-auto-resize: true
+    font: $var-cip-font
+    color: $var-text-cip-color
+  Panel
+    id: grayOverlay
+    anchors.fill: parent
+    background-color: #00000080
+    phantom: true
+    visible: false
+
+SellAllBlacklistBox < UIWidget
+  height: 34
+  background-color: #36363680
+  Item
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 1
+    margin-left: 4
+    size: 32 32
+    virtual: true
+    phantom: true
+  Label
+    id: nameLabel
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    margin-left: 8
+    phantom: true
+    text-auto-resize: true
+    font: $var-cip-font
+    color: $var-text-cip-color
+  UIButton
+    id: buttonItemClear
+    size: 20 20
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 8
+    image-source: /images/game/quickloot/button-clear-up
+    !tooltip: tr('Remove from Blacklist')
+
+WarningQuickWindow < NewMainWindow
+  id: textWindow
+  !text: tr('Quick Sell Warning')
+  size: 313 445
+  Label
+    id: description
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 10
+    !text: tr('The following items are worth less than the average market value:\n\nDo you want to sell them anyway?')
+    text-auto-resize: true
+    text-align: left
+    text-wrap: true
+    font: $var-cip-font
+    color: $var-text-cip-color
+  TextEdit
+    id: itemTextWarning
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: separator.top
+    margin: 15 12 10 12
+    padding: 2
+    text-align: topLeft
+    vertical-scrollbar: itemLisTextScroll
+  VerticalScrollBar
+    id: itemLisTextScroll
+    anchors.top: prev.top
+    anchors.bottom: prev.bottom
+    anchors.right: prev.right
+    margin-right: 1
+    margin-top: 1
+    margin-bottom: 1
+    step: 10
+    pixels-scroll: true
+  HorizontalSeparator
+    id: separator
+    anchors.bottom: okButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20
+    margin-left: 12
+    margin-right: 12
+    margin-bottom: 9
+  Button
+    id: okButton
+    size: 43 20
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: next.left
+    margin-right: 5
+    margin-bottom: 12
+  Button
+    id: cancelButton
+    size: 43 20
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 12
+    margin-bottom: 12
+
+NewHeadlessWindow
+  id: sellAllWindow
+  size: 662 430
+  @onEscape: self:hide()
+  UIWidget
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 15 13 17 13
+    SellAllTabButton
+      id: sellAllMenu
+      anchors.top: parent.top
+      anchors.left: parent.left
+      image-clip: 0 0 315 34
+    SellAllTabButton
+      id: blackListMenu
+      anchors.top: parent.top
+      anchors.right: parent.right
+      image-clip: 0 68 315 34
+    UIWidget
+      id: progressBackgroundPanel
+      height: 20
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      image-source: /images/game/cyclopedia/bestiary/bestiary-progress-bg
+      image-border: 2
+    ProgressBarSD
+      id: sellProgressBar
+      anchors.top: prev.top
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin: 1 1 0 1
+      height: 18
+      image-source: /images/game/cyclopedia/bestiary/progress
+    Label
+      id: progressLabel
+      anchors.horizontalCenter: progressBackgroundPanel.horizontalCenter
+      anchors.verticalCenter: progressBackgroundPanel.verticalCenter
+      !text: tr('Sale Progress')
+      text-auto-resize: true
+      phantom: true
+      font: $var-cip-font
+      color: $var-text-cip-color
+    UIWidget
+      id: listFrame
+      anchors.top: progressBackgroundPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: saleValueBox.top
+      margin-top: 8
+      margin-bottom: 10
+      image-source: /images/ui/1pixel-down-frame
+      image-border: 1
+    TextList
+      id: itensList
+      anchors.fill: listFrame
+      margin: 2 2 2 2
+      padding: 1
+      focusable: true
+      vertical-scrollbar: itensListScrollBar
+    VerticalScrollBar
+      id: itensListScrollBar
+      anchors.top: itensList.top
+      anchors.right: itensList.right
+      anchors.bottom: itensList.bottom
+      step: 35
+      pixels-scroll: true
+    TextList
+      id: blacklistPanel
+      anchors.fill: listFrame
+      margin: 2 2 2 2
+      padding: 1
+      focusable: true
+      visible: false
+      vertical-scrollbar: blacklistScrollBar
+    VerticalScrollBar
+      id: blacklistScrollBar
+      anchors.top: blacklistPanel.top
+      anchors.right: blacklistPanel.right
+      anchors.bottom: blacklistPanel.bottom
+      step: 35
+      pixels-scroll: true
+      visible: false
+    Label
+      id: saleValueLabel
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-bottom: 5
+      !text: tr('Sale value:')
+      text-auto-resize: true
+      font: $var-cip-font
+      color: $var-text-cip-color
+    UIWidget
+      id: saleValueBox
+      height: 18
+      width: 200
+      anchors.left: prev.right
+      anchors.verticalCenter: prev.verticalCenter
+      margin-left: 8
+      image-source: /images/ui/1pixel-down-frame
+      image-border: 1
+      background-color: #00000066
+      UIWidget
+        id: coin
+        size: 12 12
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        margin-right: 4
+        image-source: /images/game/cyclopedia/icons/icon-goldcoin
+      Label
+        id: saleValue
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: prev.left
+        margin-right: 4
+        !text: 0
+        text-auto-resize: true
+        font: $var-cip-font
+        color: $var-text-cip-color
+    Button
+      id: closeButton
+      size: 64 20
+      !text: tr('Close')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-bottom: 3
+    Button
+      id: sellAllButton
+      size: 64 20
+      !text: tr('Sell All')
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 8
+      margin-bottom: 3
