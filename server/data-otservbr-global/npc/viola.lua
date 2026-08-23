@@ -117,12 +117,39 @@ keywordHandler:addKeyword({ "time" }, function(npc, player, message, keywords, p
 	return true
 end, {})
 
--- A missao do livro. As frases dos estados "pegar" e "entregar" sao as
--- oficiais do transcript; a do meio (procurando, sem o livro na bag) e nossa.
+-- A missao do livro. As frases "pegar" e "entregar" sao as oficiais do
+-- transcript; o meio da conversa (procurando, yes/no) o wiki NAO documenta —
+-- essas falas sao nossas, no tom dela.
+local function entregarLivro(npc, creature, player)
+	npcHandler:say("Thank you for finding my book, now I can finally get back to reading more about magic.", npc, creature)
+	player:addExperience(RECOMPENSA_EXP, true)
+	player:addItem(RECOMPENSA_ITENS[math.random(#RECOMPENSA_ITENS)], 1)
+	player:setStorageValue(Storage.Quest.U15_12.Newhaven.MissingBook, 2)
+end
+
 local function missionCallback(npc, creature, type, message)
 	local player = Player(creature)
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
+	end
+
+	local playerId = player:getId()
+
+	-- Resposta ao "Did you find my book yet?"
+	if npcHandler:getTopic(playerId) == 1 then
+		if MsgContains(message, "yes") then
+			npcHandler:setTopic(playerId, 0)
+			if player:removeItem(BOOK_ID, 1) then
+				entregarLivro(npc, creature, player)
+			else
+				npcHandler:say("You don't seem to carry it with you. Come back once you have found my {book}.", npc, creature)
+			end
+			return true
+		elseif MsgContains(message, "no") then
+			npcHandler:setTopic(playerId, 0)
+			npcHandler:say("A pity. It should be somewhere in the north-eastern part of the island, where the corruption is strongest.", npc, creature)
+			return true
+		end
 	end
 
 	-- MsgContains casa palavra INTEIRA (npclib/npc.lua): "book" nao casa com
@@ -137,12 +164,10 @@ local function missionCallback(npc, creature, type, message)
 		npcHandler:say("Thank you for finding my book, now I can finally get back to reading more about magic.", npc, creature)
 	elseif estado == 1 then
 		if player:removeItem(BOOK_ID, 1) then
-			npcHandler:say("Thank you for finding my book, now I can finally get back to reading more about magic.", npc, creature)
-			player:addExperience(RECOMPENSA_EXP, true)
-			player:addItem(RECOMPENSA_ITENS[math.random(#RECOMPENSA_ITENS)], 1)
-			player:setStorageValue(Storage.Quest.U15_12.Newhaven.MissingBook, 2)
+			entregarLivro(npc, creature, player)
 		else
 			npcHandler:say("Did you find my book yet? It should be somewhere in the north-eastern part of the island, where the corruption is strongest.", npc, creature)
+			npcHandler:setTopic(playerId, 1)
 		end
 	else
 		npcHandler:say("I could use some assistens with another matter, if you're interested. One of my favorite {books} has gone missing.", npc, creature)
