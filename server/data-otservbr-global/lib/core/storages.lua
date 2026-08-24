@@ -2986,6 +2986,19 @@ Storage = {
 			},
 			Targuna = {
 				ArrivalHint = 49161, -- 1 = ja viu o popup de chegada (1a saida de PZ)
+					-- Targuna Quest, missao "An Ancient Enemy" (Lizzie):
+					-- -1 nao pegou, 1 cacando o Lizard Commander, 2 commander morto,
+					-- 3 reportou a Lizzie, 4 recebeu o presente da Camilla (2 platinum + 1500 xp)
+					AncientEnemy = 49162,
+					-- Missao "A Long Lost Treasure" (Sterling, lvl 10):
+					-- -1 nao pegou, 1 cacando piratas/ovos em Aragonia, 2 Morla entregou o
+					-- Old Treasure Map, 3 Sterling marcou o X no mapa, 4 bau cavado
+					LongLostTreasure = 49163,
+					LongLostPirates = 49164, -- abates de piratas em Aragonia (alvo 20)
+					-- Missao "Burning Heat" (Emiliana, lvl 12):
+					-- -1 nao pegou, 1 aceitou na casa, 2 briefada dentro do Crimson Court,
+					-- 3 Herald of Fire morto, 4 recebeu Bunch of Turnips + 5000 xp
+					BurningHeat = 49165,
 			},
 		},
 	},

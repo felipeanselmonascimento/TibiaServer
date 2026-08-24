@@ -83365,7 +83365,7 @@ Granted by TibiaGoals.com"/>
 			<attribute key="skillboost fist" value="3"/>
 		</attribute>
 	</item>
-	<item id="50166" article="a" name="simple jo staff">
+	<item id="50166" article="a" name="light jo staff">
 		<attribute key="primarytype" value="fist weapons"/>
 		<attribute key="weapontype" value="fist"/>
 		<attribute key="attack" value="10"/>
@@ -84609,6 +84609,24 @@ Granted by TibiaGoals.com"/>
 		<attribute key="description" value="Offers a soul to the Soulpit. Combine with an exalted core to turn it into a lesser soul core."/>
 		<attribute key="weight" value="100"/>
 	</item>
+	<!-- simple jo staff: o market name do appearances crava 51119 (o wiki diz 51166,
+	     que nem existe no dat; e o 50166 e o LIGHT jo staff — corrigido 2026-08-24) -->
+	<item id="51119" article="a" name="simple jo staff">
+		<attribute key="primarytype" value="fist weapons"/>
+		<attribute key="weapontype" value="fist"/>
+		<attribute key="attack" value="12"/>
+		<attribute key="defense" value="8"/>
+		<attribute key="skillfist" value="1"/>
+		<attribute key="slottype" value="two-handed"/>
+		<attribute key="weight" value="1800"/>
+		<attribute key="script" value="moveevent;weapon">
+			<attribute key="level" value="0"/>
+			<attribute key="unproperly" value="true"/>
+			<attribute key="weaponType" value="fist"/>
+			<attribute key="vocation" value="Monk;true, Exalted Monk"/>
+			<attribute key="slot" value="hand"/>
+		</attribute>
+	</item>
 	<item id="51259" article="a" name="reality splinter">
 		<attribute key="primarytype" value="creature products"/>
 		<attribute key="weight" value="250"/>
@@ -85297,6 +85315,48 @@ Granted by TibiaGoals.com"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="ring"/>
 		</attribute>
+	</item>
+	<!-- Itens da Targuna (update 15.24) — ids/pesos do TibiaWiki, conferidos
+	     contra o market name do appearances (2026-08-24) -->
+	<item id="52964" article="a" name="charred mask">
+		<attribute key="primarytype" value="helmets"/>
+		<attribute key="absorbpercentfire" value="2"/>
+		<attribute key="weight" value="850"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="head"/>
+		</attribute>
+	</item>
+	<item id="53002" article="a" name="gold tooth">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="90"/>
+	</item>
+	<item id="53003" article="a" name="lizard tail">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="110"/>
+	</item>
+	<item id="53004" article="an" name="infernoid ember">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="80"/>
+	</item>
+	<item id="53167" article="a" name="sail pass">
+		<attribute key="description" value="It can be redeemed with Captain Indigo for a free trip to Thais."/>
+		<attribute key="weight" value="50"/>
+	</item>
+	<item id="53073" article="a" name="bunch of turnips">
+		<attribute key="description" value="The lonely ram on Targuna wouldn't mind taking a bite or two."/>
+		<attribute key="weight" value="200"/>
+	</item>
+	<item id="53074" article="an" name="adventurer backpack">
+		<attribute key="primarytype" value="containers"/>
+		<attribute key="containersize" value="20"/>
+		<attribute key="weight" value="1800"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="backpack"/>
+		</attribute>
+	</item>
+	<item id="53158" article="an" name="old treasure map">
+		<attribute key="description" value="It shows encrypted coordinates, someone related to Aragonia should take a look at it."/>
+		<attribute key="weight" value="400"/>
 	</item>
 	<item id="51760" article="a" name="refined bow">
 		<attribute key="primarytype" value="distance weapons"/>

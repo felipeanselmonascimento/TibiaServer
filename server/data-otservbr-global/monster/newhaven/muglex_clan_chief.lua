@@ -84,7 +84,7 @@ monster.loot = {
 	{ id = 3372, chance = 1890 }, -- brass legs
 	{ id = 51760, chance = 1890 }, -- refined bow (5.66% no crystal; registrado no items.xml em 2026-08-23)
 	{ id = 50195, chance = 1890 }, -- harmony amulet
-	{ id = 50166, chance = 1890 }, -- simple jo staff
+	{ id = 51119, chance = 1890 }, -- simple jo staff
 	{ id = 3066, chance = 1890 }, -- snakebite rod
 	{ id = 3409, chance = 1890 }, -- steel shield
 }

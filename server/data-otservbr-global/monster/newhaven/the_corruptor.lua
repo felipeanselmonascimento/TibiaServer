@@ -83,7 +83,7 @@ monster.loot = {
 	{ id = 3285, chance = 2380 }, -- longsword
 	{ id = 3066, chance = 2380 }, -- snakebite rod
 	{ id = 3571, chance = 2380 }, -- ranger's cloak
-	{ id = 50166, chance = 2380 }, -- simple jo staff
+	{ id = 51119, chance = 2380 }, -- simple jo staff
 	{ id = 50195, chance = 2380 }, -- harmony amulet
 }
 

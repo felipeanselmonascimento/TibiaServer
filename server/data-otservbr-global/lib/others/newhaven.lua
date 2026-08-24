@@ -111,7 +111,7 @@ Newhaven.starterItems = {
 			{ 3559, 1, CONST_SLOT_LEGS },
 			{ 3552, 1, CONST_SLOT_FEET },
 			{ TOCHA_APAGADA, 1, CONST_SLOT_AMMO },
-			{ 50166, 1, CONST_SLOT_LEFT }, -- simple jo staff
+			{ 51119, 1, CONST_SLOT_LEFT }, -- simple jo staff
 		},
 		container = {
 			{ 268, 5 },

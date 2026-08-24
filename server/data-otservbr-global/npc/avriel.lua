@@ -69,7 +69,7 @@ npcConfig.shop = {
 	{ itemName = "ranger legs", clientId = 8095, sell = 36 },
 	{ itemName = "ranger's cloak", clientId = 3571, sell = 150 },
 	{ itemName = "plain monk robe", clientId = 50257, sell = 1 },
-	{ itemName = "simple jo staff", clientId = 50166, sell = 10 },
+	{ itemName = "simple jo staff", clientId = 51119, sell = 10 },
 	-- "refined bow" (compra por 150 no oficial) ficou de fora: o item nao
 	-- existe no nosso 15.25 (mesma ressalva do loot do muglex clan chief).
 }
