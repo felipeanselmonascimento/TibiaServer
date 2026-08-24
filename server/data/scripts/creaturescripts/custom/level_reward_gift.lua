@@ -14,6 +14,8 @@
 local OPCODE = 56
 local REWARD_LEVEL = 15
 local STORAGE = 45001
+-- carga da arma entregue (so a do presente — nao mexe nas exercise weapons da loja)
+local CHARGES = 5000
 
 -- Mesma ordem do client.
 local OPTIONS = {
@@ -77,9 +79,7 @@ local function sendShow(player)
         return
     end
 
-    local recIdx = recommendedIndex(player)
-    local charges = ItemType(OPTIONS[recIdx].item):getCharges()
-    sendOpcode(player, "show|" .. recIdx .. "|" .. charges)
+    sendOpcode(player, "show|" .. recommendedIndex(player) .. "|" .. CHARGES)
 end
 
 -- ---- onExtendedOpcode: recebe a escolha (claim) ----
@@ -108,9 +108,8 @@ function giftOpcode.onExtendedOpcode(player, opcode, buffer)
 
     -- Entrega igual a da loja: na Store Inbox (purse), com owner + atributo STORE —
     -- "bound on your character", nao vai a market/trade e so o dono usa. O amount aqui
-    -- vira as charges (500 do items.xml); o addItem de antes dava 1 charge (subType default).
-    local itemId = OPTIONS[index].item
-    local delivered = player:addItemStoreInbox(itemId, ItemType(itemId):getCharges(), false, true)
+    -- vira as charges; o addItem de antes dava 1 charge (subType default).
+    local delivered = player:addItemStoreInbox(OPTIONS[index].item, CHARGES, false, true)
 
     if not delivered then
         return true

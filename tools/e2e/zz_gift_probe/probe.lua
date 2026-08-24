@@ -128,8 +128,8 @@ local function phaseWindow()
     rec("janela", "7-slots", #slots == 7, "#slots=" .. #slots)
 
     local desc = win:recursiveGetChildById("descriptionLabel")
-    rec("janela", "texto-500-charged",
-        desc ~= nil and string.find(desc:getText(), "500 charged", 1, true) ~= nil,
+    rec("janela", "texto-5000-charged",
+        desc ~= nil and string.find(desc:getText(), "5000 charged", 1, true) ~= nil,
         desc and desc:getText() or "<sem label>")
 
     local recIdx
