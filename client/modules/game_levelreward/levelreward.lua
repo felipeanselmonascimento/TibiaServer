@@ -1,26 +1,30 @@
 -- Caixa de presente de recompensa de level (estilo RubinOT).
 -- Protocolo por extended opcode (string simples, sem json — o servidor do Canary nao tem json):
---   S->C  "show|<recommendedIndex>"   (mostra o presente; recIdx = arma da vocacao do char)
+--   S->C  "show|<recommendedIndex>|<charges>"   (recIdx = arma da vocacao/skill do char)
 --   S->C  "hide"
 --   C->S  "claim|<index>"
--- A lista de armas (uma por vocacao) e' FIXA e na MESMA ordem no servidor
--- (data/scripts/creaturescripts/custom/level_reward_gift.lua). Layout da janela reconstruido
--- do binario deles (exerciseSelectionWindow).
+-- A lista de armas e' FIXA e na MESMA ordem no servidor
+-- (data/scripts/creaturescripts/custom/level_reward_gift.lua). Janela replicada do binario
+-- deles (exerciseSelectionWindow, funcoes 140c4b260/140c4d330 do rubinot_dx.exe): todas as
+-- exercise weapons aparecem (7 slots), so a da vocacao vem "Recommended".
 
 local OPCODE = 56
 
 -- ordem TEM que casar com OPTIONS do script do servidor
 local WEAPONS = {
-    { item = 28557, name = "Wand" },    -- Sorcerer
-    { item = 28556, name = "Rod" },     -- Druid
-    { item = 28555, name = "Bow" },     -- Paladin
-    { item = 28552, name = "Sword" },   -- Knight
-    { item = 50293, name = "Wraps" },   -- Monk
+    { item = 28557 }, -- Wand   (Sorcerer)
+    { item = 28556 }, -- Rod    (Druid)
+    { item = 28555 }, -- Bow    (Paladin)
+    { item = 28552 }, -- Sword  (Knight)
+    { item = 28554 }, -- Club   (Knight)
+    { item = 28553 }, -- Axe    (Knight)
+    { item = 50293 }, -- Wraps  (Monk)
 }
 
 local giftButton
 local chooseWindow
 local recommendedIndex
+local rewardCharges = 500
 local selectedIndex
 
 -- estado mandado pelo servidor; o "show" pode chegar antes de o online() criar o botao
@@ -28,10 +32,11 @@ local selectedIndex
 local giftShown = false
 
 function onExtendedOpcode(protocol, opcode, buffer)
-    local action, arg = buffer:match("^(%a+)|?(%-?%d*)")
+    local action, arg, arg2 = buffer:match("^(%a+)|?(%-?%d*)|?(%d*)")
 
     if action == "show" then
         recommendedIndex = tonumber(arg)
+        rewardCharges = tonumber(arg2) or 500
         showGift()
     elseif action == "hide" then
         hideGift()
@@ -63,14 +68,17 @@ function selectSlot(index)
 
     selectedIndex = index
 
-    local slots = chooseWindow.slotsPanel:getChildren()
+    -- os widgets moram dentro do mainPanel: o atalho window.id nao desce recursivo
+    local slots = chooseWindow:recursiveGetChildById("slotsPanel"):getChildren()
 
+    -- igual ao deles: rectangle-highlight preenchendo a celula + icon-yes no canto
     for i, slot in ipairs(slots) do
-        -- realce por tingir a moldura de azul (o item continua por cima, nao some)
-        slot.border:setImageColor(i == index and "#5aa0ff" or "#ffffff")
+        slot.selectedBorder:setVisible(i == index)
+        slot.selectedIcon:setVisible(i == index)
     end
 
-    chooseWindow.confirmButton:setEnabled(true)
+    chooseWindow:recursiveGetChildById("confirmButton"):setEnabled(true)
+    chooseWindow:recursiveGetChildById("confirmButtonBorder"):setVisible(true)
 end
 
 function openChoose()
@@ -79,26 +87,25 @@ function openChoose()
     end
 
     chooseWindow = g_ui.createWidget("RewardChooseWindow", rootWidget)
-    chooseWindow.hint:setText("Choose one exercise weapon bound on your character.")
+    chooseWindow:recursiveGetChildById("descriptionLabel"):setText(string.format(
+        "Choose one exercise weapon with %d charged bound on your character.", rewardCharges))
     selectedIndex = nil
 
-    for i, opt in ipairs(WEAPONS) do
-        local slot = g_ui.createWidget("RewardWeaponSlot", chooseWindow.slotsPanel)
+    local slotsPanel = chooseWindow:recursiveGetChildById("slotsPanel")
 
-        slot.border.item:setItemId(opt.item)
-        slot.border.item:setShowCount(false)
-        slot.name:setText(opt.name)
-        slot.recommended:setVisible(i == recommendedIndex)
+    for i, opt in ipairs(WEAPONS) do
+        local slot = g_ui.createWidget("RewardWeaponSlot", slotsPanel)
+        local itemWidget = slot:recursiveGetChildById("itemWidget")
+
+        itemWidget:setItemId(opt.item)
+        itemWidget:setShowCount(false)
+        slot.recommendedLabel:setVisible(i == recommendedIndex)
 
         slot.onMousePress = function()
             selectSlot(i)
 
             return true
         end
-    end
-
-    if recommendedIndex and WEAPONS[recommendedIndex] then
-        selectSlot(recommendedIndex)
     end
 end
 

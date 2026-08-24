@@ -4,22 +4,26 @@
 -- volta por extended opcode e o servidor entrega o item, marcando o storage pra nao repetir.
 --
 -- Protocolo (extended opcode 56, string simples; o Canary nao tem json):
---   S->C  "show|<recommendedIndex>"
+--   S->C  "show|<recommendedIndex>|<charges>"
 --   S->C  "hide"
 --   C->S  "claim|<index>"
 -- A ordem de OPTIONS TEM que casar com WEAPONS do client (modules/game_levelreward).
+-- Como no RubinOT, TODAS as exercise weapons aparecem; a "Recommended" e' a da
+-- vocacao (knight: a da skill mais alta entre sword/club/axe).
 
 local OPCODE = 56
 local REWARD_LEVEL = 15
 local STORAGE = 45001
 
--- index -> { voc base, item do servidor }. Mesma ordem do client.
+-- Mesma ordem do client.
 local OPTIONS = {
-    { voc = 1, item = 28557 }, -- Sorcerer  Exercise Wand
-    { voc = 2, item = 28556 }, -- Druid     Exercise Rod
-    { voc = 3, item = 28555 }, -- Paladin   Exercise Bow
-    { voc = 4, item = 28552 }, -- Knight    Exercise Sword
-    { voc = 9, item = 50293 }, -- Monk      Exercise Wraps
+    { item = 28557 }, -- Exercise Wand   (Sorcerer)
+    { item = 28556 }, -- Exercise Rod    (Druid)
+    { item = 28555 }, -- Exercise Bow    (Paladin)
+    { item = 28552 }, -- Exercise Sword  (Knight)
+    { item = 28554 }, -- Exercise Club   (Knight)
+    { item = 28553 }, -- Exercise Axe    (Knight)
+    { item = 50293 }, -- Exercise Wraps  (Monk)
 }
 
 -- Envio cru (0x32 = GameServerExtendedOpcode): o helper Player:sendExtendedOpcode recusa
@@ -36,10 +40,29 @@ end
 local function recommendedIndex(player)
     local baseVoc = player:getVocation():getBaseId()
 
-    for i, opt in ipairs(OPTIONS) do
-        if opt.voc == baseVoc then
-            return i
+    if baseVoc == 1 then
+        return 1 -- wand
+    elseif baseVoc == 2 then
+        return 2 -- rod
+    elseif baseVoc == 3 then
+        return 3 -- bow
+    elseif baseVoc == 4 then
+        -- knight: a arma da skill mais alta ("recommended for your vocation and skill")
+        local best, bestSkill = 4, player:getSkillLevel(SKILL_SWORD)
+        local club = player:getSkillLevel(SKILL_CLUB)
+        local axe = player:getSkillLevel(SKILL_AXE)
+
+        if club > bestSkill then
+            best, bestSkill = 5, club
         end
+
+        if axe > bestSkill then
+            best = 6
+        end
+
+        return best
+    elseif baseVoc == 9 then
+        return 7 -- wraps
     end
 
     return 1
@@ -54,7 +77,9 @@ local function sendShow(player)
         return
     end
 
-    sendOpcode(player, "show|" .. recommendedIndex(player))
+    local recIdx = recommendedIndex(player)
+    local charges = ItemType(OPTIONS[recIdx].item):getCharges()
+    sendOpcode(player, "show|" .. recIdx .. "|" .. charges)
 end
 
 -- ---- onExtendedOpcode: recebe a escolha (claim) ----
@@ -81,7 +106,9 @@ function giftOpcode.onExtendedOpcode(player, opcode, buffer)
         return true
     end
 
-    player:addItem(OPTIONS[index].item, 1)
+    -- subType = charges do items.xml (500): o default 1 do addItem entregava a arma com 1 charge
+    local itemId = OPTIONS[index].item
+    player:addItem(itemId, 1, true, ItemType(itemId):getCharges())
     player:setStorageValue(STORAGE, 1)
     sendOpcode(player, "hide")
     player:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)

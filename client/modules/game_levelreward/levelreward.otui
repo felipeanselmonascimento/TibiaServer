@@ -29,108 +29,151 @@ GiftMapButton < UIWidget
     image-color: #fff4d0
 
 // ---- Slot de arma da janela de escolha ----
+// Replica do container_%d/slot_%d do binario deles (funcao 140c4d330): celula 75x80,
+// caixa item66 66x66 no topo centrada, UIItem 64x64 dentro, "Recommended" verde embaixo,
+// icon-yes no canto e rectangle-highlight preenchendo a celula quando selecionado.
 RewardWeaponSlot < UIWidget
-  size: 88 90
+  size: 75 80
   focusable: true
 
   UIWidget
-    id: border
+    id: slotBox
+    size: 66 66
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    size: 44 44
-    image-source: /images/ui/item
-    image-border: 4
-    image-color: #ffffff
+    image-source: /images/ui/item66
+    phantom: true
 
     Item
-      id: item
+      id: itemWidget
+      size: 64 64
       anchors.centerIn: parent
       virtual: true
       phantom: true
 
   Label
-    id: name
-    anchors.top: prev.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 4
-    text-align: center
-    font: verdana-11px-rounded
-    color: #dedede
-
-  UIWidget
-    id: recommended
-    anchors.top: prev.bottom
+    id: recommendedLabel
+    anchors.bottom: parent.bottom
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 7
-    size: 92 18
-    image-source: /images/ui/button_rounded
-    image-border: 4
-    image-color: #2f8f2f
-    visible: false
-    &tooltip: 'This item is recommended for your vocation and skill.'
-
-    Label
-      anchors.fill: parent
-      margin: 2 6 2 6
-      text-align: center
-      !text: tr('Recommended')
-      font: Verdana Bold-9px-small
-      color: #ffffff
-      phantom: true
-
-// ---- Janela de escolha ----
-RewardChooseWindow < MainWindow
-  id: rewardChooseWindow
-  !text: tr('Select your bonus exercise weapon')
-  size: 500 194
-  padding: 8
-  @onEscape: modules.game_levelreward.closeChoose()
-
-  Label
-    id: hint
-    anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 2
     text-align: center
     text-auto-resize: true
-    font: verdana-11px-rounded
-    color: #b8b8b8
+    !text: tr('Recommended')
+    font: Verdana Bold-9px-small
+    color: #44ad25
+    visible: false
+    phantom: true
+    &tooltip: 'This item is recommended for your vocation and skill.'
+
+  UIWidget
+    id: selectedIcon
+    size: 12 9
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 5
+    image-source: /images/store/icon-yes
+    phantom: true
+    visible: false
+
+  UIWidget
+    id: selectedBorder
+    anchors.fill: parent
+    image-source: /images/store/rectangle-highlight
+    image-border: 1
+    phantom: true
+    visible: false
+
+// ---- Janela de escolha ----
+// Replica da exerciseSelectionWindow do binario deles (funcao 140c4b260): NewHeadlessWindow
+// 560x190, emblema r-default vazando 90px acima, mainPanel com margens 15/13/17/13, titulo e
+// descricao centrados (verdana-11px-antialised #c0c0c0), slotsPanel 530x80, separador a 25 do
+// fundo, Confirm azul (63x20, borda de highlight 65x22) a esquerda do Cancel (50x20).
+RewardChooseWindow < NewHeadlessWindow
+  id: exerciseSelectionWindow
+  size: 560 190
+  @onEscape: modules.game_levelreward.closeChoose()
+
+  UIWidget
+    id: headerImage
+    size: 192 109
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -90
+    image-source: /images/ui/r-default
+    phantom: true
 
   Panel
-    id: slotsPanel
-    anchors.top: prev.bottom
-    anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 18
-    height: 90
-    layout:
-      type: horizontalBox
-      spacing: 6
-      fit-children: true
+    id: mainPanel
+    anchors.fill: parent
+    margin-left: 15
+    margin-top: 13
+    margin-right: 17
+    margin-bottom: 13
 
-  HorizontalSeparator
-    id: sep
-    anchors.top: prev.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 8
+    Label
+      id: titleLabel
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 15
+      text-align: center
+      text-auto-resize: true
+      !text: tr('Select your bonus exercise weapon')
+      font: verdana-11px-antialised
+      color: #c0c0c0
 
-  Button
-    id: confirmButton
-    !text: tr('Confirm')
-    anchors.top: prev.bottom
-    anchors.right: parent.right
-    margin-top: 8
-    width: 70
-    enabled: false
-    @onClick: modules.game_levelreward.confirmChoose()
+    Label
+      id: descriptionLabel
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 30
+      text-align: center
+      text-auto-resize: true
+      font: verdana-11px-antialised
+      color: #c0c0c0
 
-  Button
-    id: cancelButton
-    !text: tr('Cancel')
-    anchors.top: prev.top
-    anchors.right: prev.left
-    margin-right: 8
-    width: 70
-    @onClick: modules.game_levelreward.closeChoose()
+    Panel
+      id: slotsPanel
+      size: 530 80
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 55
+      layout:
+        type: horizontalBox
+
+    HorizontalSeparator
+      id: sep
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 25
+
+    Button
+      id: cancelButton
+      !text: tr('Cancel')
+      size: 50 20
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      @onClick: modules.game_levelreward.closeChoose()
+
+    Button
+      id: confirmButton
+      !text: tr('Confirm')
+      size: 63 20
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 55
+      image-source: /images/ui/buttons-blue
+      image-border: 2
+      enabled: false
+      @onClick: modules.game_levelreward.confirmChoose()
+
+    UIWidget
+      id: confirmButtonBorder
+      size: 65 22
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 54
+      margin-bottom: -1
+      image-source: /images/store/rectangle-highlight
+      phantom: true
+      visible: false
