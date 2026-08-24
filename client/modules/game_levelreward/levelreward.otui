@@ -67,8 +67,8 @@ RewardWeaponSlot < UIWidget
   UIWidget
     id: selectedIcon
     size: 12 9
-    anchors.top: parent.top
-    anchors.left: parent.left
+    anchors.top: slotBox.top
+    anchors.left: slotBox.left
     margin-top: 5
     margin-left: 5
     image-source: /images/store/icon-yes
@@ -77,7 +77,7 @@ RewardWeaponSlot < UIWidget
 
   UIWidget
     id: selectedBorder
-    anchors.fill: parent
+    anchors.fill: slotBox
     image-source: /images/store/rectangle-highlight
     image-border: 1
     phantom: true
