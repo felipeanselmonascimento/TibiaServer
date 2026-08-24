@@ -21,15 +21,60 @@ local WEAPONS = {
     { item = 50293 }, -- Wraps  (Monk)
 }
 
-local giftButton
 local chooseWindow
 local recommendedIndex
 local rewardCharges = 500
 local selectedIndex
 
--- estado mandado pelo servidor; o "show" pode chegar antes de o online() criar o botao
--- (o servidor manda direto no onLogin), entao guarda aqui e o online() aplica
+-- estado mandado pelo servidor; o "show" pode chegar antes do onGameStart,
+-- entao guarda aqui e o online() aplica
 local giftShown = false
+
+-- O botao do mapa e' o rubinotRewardPanel do gameinterface.otui (como no RubinOT:
+-- 52x52 no canto inferior direito do mapa, reward-up/down + highlight com shader).
+-- O @onClick do otui chama g_game.openBonusReward() — bind C++ deles que nao existe
+-- aqui — entao o online() pluga o clique no openChoose.
+local function rewardPanel()
+    return rootWidget:recursiveGetChildById("rubinotRewardPanel")
+end
+
+-- No client deles o C++ dimensiona o mapTemplate para o retangulo DESENHADO do
+-- mapa; aqui o template preenche o gameMapPanel inteiro, entao com keep aspect
+-- ratio ligado o mapa fica com bandas e o canto do painel nao e' o canto do mapa.
+-- Recalcula as margens espelhando o UIMap::updateMapSize (uimap.cpp): mapa =
+-- fit(dim.ratio) dentro de (paddingRect - 2), centrado.
+local function updateRewardPosition()
+    local panel = rewardPanel()
+    local mapPanel = modules.game_interface.getMapPanel()
+
+    if not panel or not mapPanel then
+        return
+    end
+
+    local right, bottom = 5, 5
+
+    if mapPanel.isKeepAspectRatioEnabled and mapPanel:isKeepAspectRatioEnabled() then
+        local clip = mapPanel:getPaddingRect()
+        local dim = mapPanel:getVisibleDimension()
+
+        if dim and dim.height > 0 and clip.height > 2 then
+            local ratio = dim.width / dim.height
+            local mw, mh = clip.width - 2, clip.height - 2
+            local w, h = mw, math.floor(mw / ratio + 0.5)
+
+            if h > mh then
+                h = mh
+                w = math.floor(mh * ratio + 0.5)
+            end
+
+            right = math.floor((clip.width - w) / 2) + 5
+            bottom = math.floor((clip.height - h) / 2) + 5
+        end
+    end
+
+    panel:setMarginRight(right)
+    panel:setMarginBottom(bottom)
+end
 
 function onExtendedOpcode(protocol, opcode, buffer)
     local action, arg, arg2 = buffer:match("^(%a+)|?(%-?%d*)|?(%d*)")
@@ -46,16 +91,21 @@ end
 function showGift()
     giftShown = true
 
-    if giftButton then
-        giftButton:setVisible(true)
+    local panel = rewardPanel()
+
+    if panel then
+        updateRewardPosition()
+        panel:setVisible(true)
     end
 end
 
 function hideGift()
     giftShown = false
 
-    if giftButton then
-        giftButton:setVisible(false)
+    local panel = rewardPanel()
+
+    if panel then
+        panel:setVisible(false)
     end
 
     closeChoose()
@@ -138,25 +188,34 @@ function onGiftClick()
 end
 
 function online()
-    if not giftButton then
-        local mapPanel = modules.game_interface.getMapPanel()
+    local panel = rewardPanel()
 
-        if not mapPanel then
-            return
-        end
-
-        giftButton = g_ui.createWidget("GiftMapButton", mapPanel)
-        giftButton:addAnchor(AnchorBottom, "parent", AnchorBottom)
-        giftButton:addAnchor(AnchorLeft, "parent", AnchorLeft)
-        giftButton:setMarginBottom(20)
-        giftButton:setMarginLeft(16)
-        giftButton.onClick = onGiftClick
+    if not panel then
+        return
     end
 
-    giftButton:setVisible(giftShown)
+    panel.rubinotRewardBox.onClick = onGiftClick
+
+    -- reposiciona quando o mapa muda de geometria (resize, troca de layout);
+    -- connect() encadeia com o updateSize do gameinterface, nao pode atribuir direto
+    local mapPanel = modules.game_interface.getMapPanel()
+
+    if mapPanel then
+        disconnect(mapPanel, { onGeometryChange = updateRewardPosition })
+        connect(mapPanel, { onGeometryChange = updateRewardPosition })
+    end
+
+    updateRewardPosition()
+    panel:setVisible(giftShown)
 end
 
 function offline()
+    local mapPanel = modules.game_interface.getMapPanel()
+
+    if mapPanel then
+        disconnect(mapPanel, { onGeometryChange = updateRewardPosition })
+    end
+
     hideGift()
 end
 
@@ -189,9 +248,10 @@ function terminate()
 
     closeChoose()
 
-    if giftButton then
-        giftButton:destroy()
+    -- o painel e' do gameinterface: so esconde de volta
+    local panel = rewardPanel()
 
-        giftButton = nil
+    if panel then
+        panel:setVisible(false)
     end
 end

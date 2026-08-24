@@ -94,8 +94,7 @@ local function phaseClaimed()
     local win = rootWidget:recursiveGetChildById("exerciseSelectionWindow")
     rec("claim", "janela-fechou", win == nil)
 
-    local mapPanel = modules.game_interface.getMapPanel()
-    local gift = mapPanel and mapPanel:recursiveGetChildById("giftMapButton")
+    local gift = rootWidget:recursiveGetChildById("rubinotRewardPanel")
     rec("claim", "presente-sumiu", gift ~= nil and not gift:isVisible(),
         gift and tostring(gift:isVisible()) or "<sem botao>")
 
@@ -167,10 +166,14 @@ end
 -- ===== fase 2: esperar o botao-presente e abrir a janela =====
 
 local function waitGift(tries)
-    local mapPanel = modules.game_interface.getMapPanel()
-    local gift = mapPanel and mapPanel:recursiveGetChildById("giftMapButton")
+    local gift = rootWidget:recursiveGetChildById("rubinotRewardPanel")
     if gift and gift:isVisible() then
-        rec("gift", "botao-visivel", true)
+        local p, s = gift:getPosition(), gift:getSize()
+        local tpl = gift:getParent()
+        local tp, ts = tpl:getPosition(), tpl:getSize()
+        rec("gift", "botao-visivel", true, string.format(
+            "panel pos=%d,%d size=%dx%d | template pos=%d,%d size=%dx%d",
+            p.x, p.y, s.width, s.height, tp.x, tp.y, ts.width, ts.height))
         shoot("botao_no_mapa")
         modules.game_levelreward.openChoose()
         scheduleEvent(phaseWindow, 1000)

@@ -130,6 +130,9 @@ UIWidget
     focusable: false
     UIWidget
       id: mapTemplate
+      // no client do RubinOT quem dimensiona este template e' o C++; sem ancora
+      // ele colapsa em 0x0 e os paineis-filho (reward/discount) nunca aparecem
+      anchors.fill: parent
       phantom: true
       focusable: false
       UIWidget

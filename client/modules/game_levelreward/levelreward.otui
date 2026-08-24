@@ -1,32 +1,7 @@
-// ---- Botao-presente no mapa ----
-// Slot escuro com moldura dourada, o sprite do presente centrado e um leve realce no hover.
-GiftMapButton < UIWidget
-  id: giftMapButton
-  size: 46 46
-  image-source: /images/ui/item
-  image-border: 4
-  image-color: #ffffff
-  visible: false
-  focusable: false
-  &tooltip: 'Click to claim your level reward!'
-
-  UIWidget
-    id: goldFrame
-    anchors.fill: parent
-    image-source: /images/ui/3pixel-frame-borderimage
-    image-border: 3
-    image-color: #f4c542
-    phantom: true
-
-  UIWidget
-    id: giftIcon
-    anchors.centerIn: parent
-    size: 34 34
-    image-source: /images/game/levelreward/gift
-    phantom: true
-
-  $hover:
-    image-color: #fff4d0
+// O botao-presente do mapa NAO mora aqui: e' o rubinotRewardPanel do
+// gameinterface.otui (canto inferior direito do mapa, arte ui/notification/
+// reward-up + highlight com shader text_staff), igual ao do RubinOT — o
+// levelreward.lua so mostra/esconde e pluga o clique.
 
 // ---- Slot de arma da janela de escolha ----
 // Replica do container_%d/slot_%d do binario deles (funcao 140c4d330): celula 75x80,
