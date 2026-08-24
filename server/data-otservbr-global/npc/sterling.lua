@@ -61,7 +61,7 @@ end
 local STORAGE = Storage.Quest.U15_12.Targuna.LongLostTreasure
 local MAPA_ID = 53158 -- old treasure map
 local X_DO_TESOURO = Position(31948, 31924, 7) -- 124.204,124.180 do spoiler
-local ARAGONIA_PRAIA = Position(33488, 32715, 7)
+local ARAGONIA_PRAIA = Position(33479, 32734, 7) -- chegada oficial da Matilda
 local RECOMPENSA_EXP = 3000
 
 local function greetCallback(npc, creature)

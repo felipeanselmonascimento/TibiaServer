@@ -49,14 +49,16 @@ npcType.onCloseChannel = function(npc, creature)
 end
 
 -- Parte da missao "A Long Lost Treasure". Falas oficiais (TibiaWiki, Targuna
--- Quest/Spoiler), verbatim. Exige 20 piratas mortos + 10 tortoise eggs.
+-- Quest/Spoiler), verbatim. Exige 20 piratas mortos + 10 tortoise eggs — os
+-- dois por CONTADOR em storage (os ovos sao coletados por "use" nos itens do
+-- mapa, actions_tortoise_eggs.lua, como no crystalserver).
 local STORAGE = Storage.Quest.U15_12.Targuna.LongLostTreasure
 local ABATES = Storage.Quest.U15_12.Targuna.LongLostPirates
-local OVO_ID = 5678 -- tortoise egg
+local OVOS = Storage.Quest.U15_12.Targuna.TargunaEggs
 local MAPA_ID = 53158 -- old treasure map
 local ALVO_PIRATAS = 20
 local ALVO_OVOS = 10
-local TARGUNA_PRAIA = Position(31929, 31902, 7) -- ao lado do Sterling
+local TARGUNA_PRAIA = Position(31925, 31907, 7) -- chegada oficial da tartaruga
 
 local function greetCallback(npc, creature)
 	local player = Player(creature)
@@ -105,9 +107,8 @@ local function creatureSayCallback(npc, creature, type, message)
 	if topic == 1 then
 		if MsgContains(message, "yes") then
 			local abates = math.max(player:getStorageValue(ABATES), 0)
-			local ovos = player:getItemCount(OVO_ID)
+			local ovos = math.max(player:getStorageValue(OVOS), 0)
 			if abates >= ALVO_PIRATAS and ovos >= ALVO_OVOS then
-				player:removeItem(OVO_ID, ALVO_OVOS)
 				player:addItem(MAPA_ID, 1)
 				player:setStorageValue(STORAGE, 2)
 				npcHandler:say({
@@ -116,7 +117,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				}, npc, creature)
 			else
 				-- progresso: fala minima nossa
-				npcHandler:say(string.format("Not yet, dear. You've dealt with %d of %d pirates and carry %d of my %d eggs.", math.min(abates, ALVO_PIRATAS), ALVO_PIRATAS, math.min(ovos, ALVO_OVOS), ALVO_OVOS), npc, creature)
+				npcHandler:say(string.format("Not yet, dear. You've dealt with %d of %d pirates and rescued %d of my %d eggs.", math.min(abates, ALVO_PIRATAS), ALVO_PIRATAS, math.min(ovos, ALVO_OVOS), ALVO_OVOS), npc, creature)
 			end
 		else
 			npcHandler:say("Then hurry, my eggs won't survive these pirates for long!", npc, creature)

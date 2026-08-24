@@ -2992,13 +2992,16 @@ Storage = {
 					AncientEnemy = 49162,
 					-- Missao "A Long Lost Treasure" (Sterling, lvl 10):
 					-- -1 nao pegou, 1 cacando piratas/ovos em Aragonia, 2 Morla entregou o
-					-- Old Treasure Map, 3 Sterling marcou o X no mapa, 4 bau cavado
+					-- Old Treasure Map, 3 Sterling marcou o X no mapa, 4 bau aberto
 					LongLostTreasure = 49163,
 					LongLostPirates = 49164, -- abates de piratas em Aragonia (alvo 20)
 					-- Missao "Burning Heat" (Emiliana, lvl 12):
 					-- -1 nao pegou, 1 aceitou na casa, 2 briefada dentro do Crimson Court,
-					-- 3 Herald of Fire morto, 4 recebeu Bunch of Turnips + 5000 xp
+					-- 3 Herald of Fire morto, 4 recebeu Bunch of Turnips + 5000 xp,
+					-- 5 carneiro alimentado (mount Reliable Ram + achievement)
 					BurningHeat = 49165,
+					TargunaEggs = 49166, -- ovos de tartaruga resgatados em Aragonia (alvo 10)
+					Sandcastles = 49167, -- bitmask dos 13 castelos de areia (achievement Castle Crasher)
 			},
 		},
 	},

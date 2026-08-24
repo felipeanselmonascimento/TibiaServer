@@ -238,4 +238,6 @@
 	<mount id="236" clientid="1866" name="Gloom Maw" speed="10" premium="yes" type="quest" />
 	<!-- TibiaServer custom mounts (ver tools/mounts/) -->
 	<mount id="237" clientid="2660" name="Frozen Vulpes" speed="10" premium="no" type="custom" />
+	<!-- Targuna Quest (update 15.24): outfit oficial 1934 do appearances -->
+	<mount id="250" clientid="1934" name="Reliable Ram" speed="10" premium="no" type="quest" />
 </mounts>

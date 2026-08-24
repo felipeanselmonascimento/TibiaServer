@@ -85358,6 +85358,95 @@ Granted by TibiaGoals.com"/>
 		<attribute key="description" value="It shows encrypted coordinates, someone related to Aragonia should take a look at it."/>
 		<attribute key="weight" value="400"/>
 	</item>
+	<item id="53005" article="a" name="sailor's burn cure">
+		<attribute key="weight" value="120"/>
+	</item>
+	<item id="54266" article="a" name="lesser proficiency catalyst">
+		<attribute key="primarytype" value="valuables"/>
+	</item>
+	<!-- Corpses dos monstros de Targuna (arte no appearances; decadencia simples
+	     em um estagio — os ids intermediarios de podridao existem no dat mas nao
+	     estao encadeados aqui) -->
+	<item id="53078" article="a" name="slain lizard henchman">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53082" article="a" name="slain lizard magician">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53086" article="a" name="slain lizard swordmaster">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53090" article="a" name="slain lizard commander">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53094" article="a" name="slain lizard executioner">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53098" article="a" name="slain pirate navigator">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53103" article="a" name="slain pirate quartermaster">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53108" article="a" name="slain herald of fire">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53110" article="a" name="slain pirate gunner">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53113" article="a" name="slain pirate cook">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53119" article="a" name="slain sea captain">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53122" article="a" name="slain infernoid hound">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53125" article="a" name="slain infernoid soul">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53128" article="a" name="slain infernoid spiritual">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="53439" article="a" name="lonely ram">
+		<attribute key="description" value="He looks hungry. Maybe a bunch of turnips would cheer him up."/>
+	</item>
+	<item id="53095" article="a" name="pressure plate"/>
+	<item id="53096" article="a" name="pressure plate"/>
+	<item id="53132" article="a" name="slain infernoid blob">
+		<attribute key="containersize" value="10"/>
+		<attribute key="duration" value="900"/>
+		<attribute key="decayTo" value="0"/>
+	</item>
 	<item id="51760" article="a" name="refined bow">
 		<attribute key="primarytype" value="distance weapons"/>
 		<attribute key="weaponType" value="distance"/>
