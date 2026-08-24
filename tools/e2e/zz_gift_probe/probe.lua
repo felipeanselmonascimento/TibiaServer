@@ -78,11 +78,11 @@ local function phaseCharges()
     shoot("depois_claim")
 
     if not found then
-        rec("claim", "item-na-backpack", false, "nenhuma exercise weapon nos containers abertos")
+        rec("claim", "item-na-store-inbox", false, "nenhuma exercise weapon nos containers abertos")
     else
-        local charges = found:getCountOrSubType()
-        rec("claim", "item-na-backpack", true, "id=" .. found:getId())
-        rec("claim", "charges-500", charges == 500, "charges=" .. tostring(charges))
+        -- charges de item de container nao chegam ao client (subtype so de stackable):
+        -- a conferencia de 500 e' no banco (player_storeinboxitems.count)
+        rec("claim", "item-na-store-inbox", true, "id=" .. found:getId())
     end
 
     finish()
@@ -99,14 +99,14 @@ local function phaseClaimed()
     rec("claim", "presente-sumiu", gift ~= nil and not gift:isVisible(),
         gift and tostring(gift:isVisible()) or "<sem botao>")
 
-    -- abre a backpack para ler as charges do item entregue
+    -- abre a purse (Store Inbox) para ver o item entregue
     local player = g_game.getLocalPlayer()
-    local bp = player and player:getInventoryItem(InventorySlotBack)
-    if not bp then
-        rec("claim", "backpack", false, "sem backpack equipada")
+    local purse = player and player:getInventoryItem(InventorySlotPurse)
+    if not purse then
+        rec("claim", "purse", false, "sem purse no slot 11")
         return finish()
     end
-    g_game.open(bp)
+    g_game.open(purse)
     scheduleEvent(phaseCharges, 2000)
 end
 

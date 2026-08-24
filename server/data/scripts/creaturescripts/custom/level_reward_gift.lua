@@ -106,9 +106,17 @@ function giftOpcode.onExtendedOpcode(player, opcode, buffer)
         return true
     end
 
-    -- subType = charges do items.xml (500): o default 1 do addItem entregava a arma com 1 charge
+    -- Entrega igual a da loja: na Store Inbox (purse), com owner + atributo STORE —
+    -- "bound on your character", nao vai a market/trade e so o dono usa. O amount aqui
+    -- vira as charges (500 do items.xml); o addItem de antes dava 1 charge (subType default).
     local itemId = OPTIONS[index].item
-    player:addItem(itemId, 1, true, ItemType(itemId):getCharges())
+    local delivered = player:addItemStoreInbox(itemId, ItemType(itemId):getCharges(), false, true)
+
+    if not delivered then
+        return true
+    end
+
+    player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your exercise weapon has been delivered to your Store Inbox.")
     player:setStorageValue(STORAGE, 1)
     sendOpcode(player, "hide")
     player:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
