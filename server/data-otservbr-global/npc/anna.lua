@@ -86,9 +86,9 @@ keywordHandler:addKeyword({ "thais" }, StdModule.say, { npcHandler = npcHandler,
 local passageKeyword = keywordHandler:addKeyword({ "passage" }, StdModule.say, { npcHandler = npcHandler, text = "I'm offering a ferry service to the island Targuna, are you interested?" })
 -- Nao usa StdModule.travel: a partida e DEFINITIVA e o modulo so teleporta.
 -- Sem o setTown a morte devolvia o viajante ao templo da ILHA ("no way back"
--- furado) — Targuna ainda nao tem town no .otbm, entao o temple fica em Thais
--- (a "city" oficial de Targuna no wiki); e a saida fecha a missao Welcome to
--- Newhaven (Citizen 1 -> 2).
+-- furado). A town Targuna (34, templo 31935,31926,6 — ponto escolhido pelo
+-- Felipe no RME) foi injetada no .otbm com tools/otbm_add_town.py; e a saida
+-- fecha a missao Welcome to Newhaven (Citizen 1 -> 2).
 passageKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywords, parameters, node)
 	local player = Player(creature)
 	if not npcHandler:checkInteraction(npc, creature) then
@@ -108,7 +108,7 @@ passageKeyword:addChildKeyword({ "yes" }, function(npc, creature, message, keywo
 	npcHandler:removeInteraction(npc, creature)
 	npcHandler:say("No fear! This ferry will take you safely to Targuna. Set the sails!", npc, creature)
 
-	player:setTown(Town(TOWNS_LIST.THAIS))
+	player:setTown(Town(TOWNS_LIST.TARGUNA))
 	if player:getStorageValue(Storage.Quest.U15_12.Newhaven.Citizen) == 1 then
 		player:setStorageValue(Storage.Quest.U15_12.Newhaven.Citizen, 2)
 	end
