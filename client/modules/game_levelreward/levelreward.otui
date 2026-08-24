@@ -33,12 +33,12 @@ GiftMapButton < UIWidget
 // caixa item66 66x66 no topo centrada, UIItem 64x64 dentro, "Recommended" verde embaixo,
 // icon-yes no canto e rectangle-highlight preenchendo a celula quando selecionado.
 RewardWeaponSlot < UIWidget
-  size: 75 80
+  size: 60 66
   focusable: true
 
   UIWidget
     id: slotBox
-    size: 66 66
+    size: 52 52
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
     image-source: /images/ui/item66
@@ -46,7 +46,7 @@ RewardWeaponSlot < UIWidget
 
     Item
       id: itemWidget
-      size: 64 64
+      size: 48 48
       anchors.centerIn: parent
       virtual: true
       phantom: true
@@ -133,12 +133,13 @@ RewardChooseWindow < NewHeadlessWindow
 
     Panel
       id: slotsPanel
-      size: 530 80
+      size: 420 66
       anchors.top: parent.top
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 55
       layout:
         type: horizontalBox
+        fit-children: true
 
     HorizontalSeparator
       id: sep
