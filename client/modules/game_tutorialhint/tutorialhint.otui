@@ -11,6 +11,32 @@
 // 340+10+2+10+20+45 = 427 de altura. Foi por nao contar esse padding que o Ok
 // saiu para fora da moldura na primeira versao.
 
+// Janela generica dos demais hints (chegada por vocacao etc.): mesma anatomia,
+// mas a arte, o titulo e o tamanho sao postos pelo Lua — a conta da moldura
+// (arte + 32 de largura, + 87 de altura) mora la.
+TutorialHintWindow < MainWindow
+  id: tutorialHintWindow
+  draggable: true
+
+  UIWidget
+    id: art
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    phantom: true
+
+  Button
+    id: okButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 64
+
+  HorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: okButton.top
+    margin-bottom: 10
+
 AlternativeControlsWindow < MainWindow
   id: alternativeControlsWindow
   text: Alternative Controls

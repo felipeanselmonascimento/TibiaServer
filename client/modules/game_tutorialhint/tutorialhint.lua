@@ -6,11 +6,26 @@
 -- controles — a numeracao vem dos nomes dos arquivos do client oficial
 -- (hint_01_alternativecontrols).
 --
--- So o id 1 tem janela aqui. Os outros hints do oficial (vocacoes, chegada ao
--- continente) existem como arte mas nao foram portados: se um deles chegar, a
--- dica e' ignorada em silencio, que e' melhor do que abrir uma janela vazia.
+-- Alem do id 1, moram aqui os hints de vocacao da 1a saida de PZ da Newhaven:
+-- o guia da classe (Strengths / How to play / Spells), arte extraida do
+-- RubinOT. Os ids 30..34 sao NOSSOS, de proposito fora da numeracao das artes
+-- oficiais: os ids baixos ja circulam no datapack (o 3 e a dica de caca do
+-- movements_tutorial_hunting) e colidir mostrava a arte errada. Id sem
+-- entrada na tabela e' ignorado em silencio, que e' melhor do que janela
+-- vazia.
 
 local ALTERNATIVE_CONTROLS = 1
+
+-- id -> arte e tamanho dela (a moldura e' calculada: +32 de largura, +87 de
+-- altura — padding do MainWindow + separador + botao, mesma conta do
+-- AlternativeControlsWindow documentada no .otui)
+local HINTS = {
+    [30] = { art = "/images/game/tutorialhint/vocation_knight", width = 400, height = 400 },
+    [31] = { art = "/images/game/tutorialhint/vocation_paladin", width = 400, height = 400 },
+    [32] = { art = "/images/game/tutorialhint/vocation_sorcerer", width = 400, height = 400 },
+    [33] = { art = "/images/game/tutorialhint/vocation_druid", width = 400, height = 400 },
+    [34] = { art = "/images/game/tutorialhint/vocation_monk", width = 400, height = 400 },
+}
 
 local window
 
@@ -29,9 +44,28 @@ local function show()
     window:focus()
 end
 
+local function showHint(hint)
+    hide()
+    window = g_ui.createWidget("TutorialHintWindow", g_ui.getRootWidget())
+    window:setText(tr('Hint'))
+    window:setWidth(hint.width + 32)
+    window:setHeight(hint.height + 87)
+
+    local art = window:getChildById("art")
+    art:setWidth(hint.width)
+    art:setHeight(hint.height)
+    art:setImageSource(hint.art)
+
+    window:getChildById("okButton").onClick = hide
+    window:raise()
+    window:focus()
+end
+
 function onTutorialHint(id)
     if id == ALTERNATIVE_CONTROLS then
         show()
+    elseif HINTS[id] then
+        showHint(HINTS[id])
     end
 end
 

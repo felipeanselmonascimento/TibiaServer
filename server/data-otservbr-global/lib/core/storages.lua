@@ -2982,6 +2982,7 @@ Storage = {
 				LootTheCorruptor = 49157, -- 1 = leva o loot de vocacao do Corruptor
 				MissingBook = 49158, -- missao do livro da Viola: -1 nao pegou, 1 procurando, 2 entregue
 				BookChestTime = 49159, -- os.time() da proxima coleta do bau do book of wisdom
+				VocationHint = 49160, -- 1 = ja viu o hint da vocacao (1a saida de PZ)
 			},
 		},
 	},
