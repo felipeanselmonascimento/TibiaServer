@@ -1,0 +1,8 @@
+Module
+  name: zz_coin_probe
+  description: E2E probe do use em 100 gold coins (sem mira + conversao). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
