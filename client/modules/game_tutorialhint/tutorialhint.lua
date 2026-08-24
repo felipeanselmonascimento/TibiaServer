@@ -15,6 +15,9 @@
 -- vazia.
 
 local ALTERNATIVE_CONTROLS = 1
+-- Popup de chegada ao continente (Targuna): layout proprio (dois pergaminhos +
+-- banner + Journey on), nao passa pela janela generica.
+local MAIN_CONTINENT = 35
 
 -- id -> arte e tamanho dela (a moldura e' calculada: +32 de largura, +87 de
 -- altura — padding do MainWindow + separador + botao, mesma conta do
@@ -61,9 +64,22 @@ local function showHint(hint)
     window:focus()
 end
 
+local function showMainContinent()
+    hide()
+    window = g_ui.createWidget("MainContinentHintWindow", g_ui.getRootWidget())
+    -- UIWidget puro nao se centra sozinho como MainWindow — ancora na mao
+    window:addAnchor(AnchorHorizontalCenter, "parent", AnchorHorizontalCenter)
+    window:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+    window:getChildById("journeyOnButton").onClick = hide
+    window:raise()
+    window:focus()
+end
+
 function onTutorialHint(id)
     if id == ALTERNATIVE_CONTROLS then
         show()
+    elseif id == MAIN_CONTINENT then
+        showMainContinent()
     elseif HINTS[id] then
         showHint(HINTS[id])
     end

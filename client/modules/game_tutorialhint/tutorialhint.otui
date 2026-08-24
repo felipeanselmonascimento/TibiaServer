@@ -11,6 +11,71 @@
 // 340+10+2+10+20+45 = 427 de altura. Foi por nao contar esse padding que o Ok
 // saiu para fora da moldura na primeira versao.
 
+// Popup de chegada ao continente (Targuna), a TMainContinentHint do RubinOT,
+// calcada no screenshot do client deles: painel escuro de moldura, banner
+// "Welcome to the Main Continent" DENTRO da moldura acima dos pergaminhos,
+// botao Journey on centrado no pergaminho ESQUERDO junto da borda de baixo,
+// e o brasao no topo cavalgando a moldura (no deles e o "R"; aqui entra o
+// backdrop_crest ja rebrandado da Elysera). Artes: 454x419 (vinhetas) +
+// 462x419 (mapa "You are here"), banner 320x44, botao 108x40 (2 estados).
+MainContinentHintWindow < UIWidget
+  id: mainContinentHintWindow
+  size: 956 541
+  focusable: true
+
+  FlatPanel
+    id: framePanel
+    size: 956 505
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    phantom: true
+
+  UIWidget
+    id: crest
+    size: 145 56
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/game/tutorial/backdrop_crest
+    phantom: true
+
+  UIWidget
+    id: banner
+    size: 320 44
+    anchors.top: framePanel.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 12
+    image-source: /images/game/tutorialhint/maincontinent_banner
+    phantom: true
+
+  UIWidget
+    id: leftBackdrop
+    size: 454 419
+    anchors.top: banner.bottom
+    anchors.left: framePanel.left
+    margin-top: 10
+    margin-left: 20
+    image-source: /images/game/tutorialhint/maincontinent_left
+    phantom: true
+
+  UIWidget
+    id: rightBackdrop
+    size: 462 419
+    anchors.top: leftBackdrop.top
+    anchors.left: leftBackdrop.right
+    image-source: /images/game/tutorialhint/maincontinent_map
+    phantom: true
+
+  UIButton
+    id: journeyOnButton
+    size: 108 20
+    anchors.bottom: leftBackdrop.bottom
+    anchors.horizontalCenter: leftBackdrop.horizontalCenter
+    margin-bottom: 6
+    image-source: /images/game/tutorialhint/journey_on
+    image-clip: 0 0 108 20
+    $pressed:
+      image-clip: 0 20 108 20
+
 // Janela generica dos demais hints (chegada por vocacao etc.): mesma anatomia,
 // mas a arte, o titulo e o tamanho sao postos pelo Lua — a conta da moldura
 // (arte + 32 de largura, + 87 de altura) mora la.

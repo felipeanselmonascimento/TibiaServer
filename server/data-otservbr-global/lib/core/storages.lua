@@ -2984,6 +2984,9 @@ Storage = {
 				BookChestTime = 49159, -- os.time() da proxima coleta do bau do book of wisdom
 				VocationHint = 49160, -- 1 = ja viu o hint da vocacao (1a saida de PZ)
 			},
+			Targuna = {
+				ArrivalHint = 49161, -- 1 = ja viu o popup de chegada (1a saida de PZ)
+			},
 		},
 	},
 	-- Reserved storage from 63951 - 63999
