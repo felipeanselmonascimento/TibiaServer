@@ -88,6 +88,21 @@ function onExtendedOpcode(protocol, opcode, buffer)
     end
 end
 
+-- o "plin" de quando a caixinha aparece — no client deles a funcao que mostra o
+-- rubinotRewardPanel toca /data/sounds/notify (140bb5c80 no rubinot_dx.exe);
+-- canal UI = respeita o toggle/volume de "UI sounds" das opcoes
+local function playNotify()
+    if not g_sounds then
+        return
+    end
+
+    local channel = g_sounds.getChannel((ENumericSoundType and ENumericSoundType.UI) or 1012)
+
+    if channel then
+        channel:play("/data/sounds/notify")
+    end
+end
+
 function showGift()
     giftShown = true
 
@@ -95,6 +110,11 @@ function showGift()
 
     if panel then
         updateRewardPosition()
+
+        if not panel:isVisible() then
+            playNotify()
+        end
+
         panel:setVisible(true)
     end
 end
