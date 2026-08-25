@@ -406,7 +406,11 @@ def main():
 
     # 2) folhas por spritetype
     catalog = json.load(open(CATALOG, encoding="utf-8"))
-    limpar_instalacao_anterior(catalog)
+    if not a.dry_run:
+        # NUNCA no dry-run: a limpeza apaga as folhas do disco e o dry-run sai
+        # sem gravar as novas — catalog/dat ficam apontando para arquivo morto
+        # (aconteceu com o add_official_items em 2026-08-25)
+        limpar_instalacao_anterior(catalog)
     template_name = next(n for n in sorted(os.listdir(THINGS))
                          if n.startswith("sprites-") and n.endswith(".bmp.lzma"))
     template = decompress_sheet(open(os.path.join(THINGS, template_name), "rb").read())

@@ -378,7 +378,11 @@ def main():
 
     # 3) folhas novas + alocacao de ids
     catalog = json.load(open(CATALOG, encoding="utf-8"))
-    limpar_instalacao_anterior(catalog)
+    if not a.dry_run:
+        # NUNCA no dry-run: a limpeza APAGA as folhas do disco, e o dry-run sai
+        # sem gravar as novas — foi o que deixou catalog/dat apontando para 15
+        # arquivos inexistentes em 2026-08-25 (tudo da banda preto no RME)
+        limpar_instalacao_anterior(catalog)
     template_name = next(n for n in sorted(os.listdir(THINGS))
                          if n.startswith("sprites-") and n.endswith(".bmp.lzma"))
     template = decompress_sheet(open(os.path.join(THINGS, template_name), "rb").read())
