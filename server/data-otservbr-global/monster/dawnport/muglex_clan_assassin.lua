@@ -26,7 +26,7 @@ monster.Bestiary = {
 	SecondUnlock = 100,
 	CharmsPoints = 5,
 	Stars = 1,
-	Occurrence = 1,
+	Occurrence = 1, -- Uncommon (wikitext oficial)
 	Locations = "Muglex Clan Camp on Newhaven, Edron Goblin Den and Edron Surroundings.",
 }
 
@@ -52,7 +52,7 @@ monster.flags = {
 	pushable = true,
 	rewardBoss = false,
 	illusionable = true,
-	canPushItems = false,
+	canPushItems = true, -- wiki: "Pushes: sim"
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
@@ -76,18 +76,18 @@ monster.voices = {
 	{ text = "Shhh!", yell = false },
 }
 
--- Loot da tabela 15.12 do wiki (raridades traduzidas na escala das outras
--- tabelas da ilha, ex. corrupted_skeleton.lua)
+-- Tabela do Loot Statistics do wiki (o wiki nota que o loot varia com a
+-- vocacao de quem deu mais dano — aqui fica a estatistica agregada).
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 16 }, -- gold coin
-	{ id = 268, chance = 15000 }, -- mana potion
-	{ id = 3294, chance = 15000 }, -- short sword
-	{ id = 3578, chance = 15000 }, -- fish
-	{ id = 3003, chance = 5000 }, -- rope
-	{ id = 3372, chance = 250 }, -- brass legs
-	{ id = 3571, chance = 210 }, -- ranger's cloak
-	{ id = 3059, chance = 200 }, -- spellbook
+	{ id = 268, chance = 20000 }, -- mana potion
+	{ id = 3578, chance = 13700 }, -- fish
+	{ id = 3294, chance = 7400 }, -- short sword
+	{ id = 3003, chance = 4900 }, -- rope
+	{ id = 3372, chance = 850 }, -- brass legs
+	{ id = 3571, chance = 280 }, -- ranger's cloak
 	{ id = 50257, chance = 70 }, -- plain monk robe
+	{ id = 3059, chance = 70 }, -- spellbook
 }
 
 monster.attacks = {

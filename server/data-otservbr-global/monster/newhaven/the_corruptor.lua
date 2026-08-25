@@ -64,32 +64,27 @@ monster.voices = {
 	{ text = "Let me corrupt you!", yell = false },
 }
 
--- Tabela do crystalserver (estatistica de kills), ids traduzidos por nome
--- para o nosso items.xml (o crystal usa o espaco de ids antigo do TFS),
--- completada em 2026-08-23 com os very rare da tabela do wiki que faltavam —
--- inclusive o refined bow, que ficou de fora por "nao existir no 15.25" mas a
--- arte sempre esteve no appearances (registrado no items.xml junto).
+-- Loot COMUM apenas (wiki BR: "Nas demais: 0-50 gold, 0-3 white mushroom,
+-- 0-4 health potions, bag, bone sword"). O equipamento de vocacao NAO entra
+-- aqui: ele e o kit unico por personagem do eventcallbacks_corruptor_loot.lua
+-- — na estatistica de 21 kills do wiki cada peca aparece 1/21 (4,76%), que
+-- sao os kits dos registradores, nao drop aleatorio; te-las na tabela dobrava
+-- o drop e deixava o boss farmavel.
 monster.loot = {
-	{ id = 3031, chance = 100000, minCount = 13, maxCount = 46 }, -- gold coin
-	{ id = 266, chance = 23810, minCount = 1, maxCount = 3 }, -- health potion
+	{ id = 3031, chance = 100000, minCount = 1, maxCount = 50 }, -- gold coin
+	{ id = 266, chance = 23810, minCount = 1, maxCount = 4 }, -- health potion
 	{ id = 268, chance = 23810, minCount = 1, maxCount = 3 }, -- mana potion
 	{ id = 3338, chance = 14290 }, -- bone sword
-	{ id = 3359, chance = 4760 }, -- brass armor
-	{ id = 7991, chance = 4760 }, -- magician's robe
-	{ id = 3375, chance = 4760 }, -- soldier helmet
-	{ id = 3074, chance = 4760 }, -- wand of vortex
-	{ id = 3723, chance = 4760, maxCount = 2 }, -- white mushroom
-	{ id = 51760, chance = 4760 }, -- refined bow
-	{ id = 3285, chance = 2380 }, -- longsword
-	{ id = 3066, chance = 2380 }, -- snakebite rod
-	{ id = 3571, chance = 2380 }, -- ranger's cloak
-	{ id = 51119, chance = 2380 }, -- simple jo staff
-	{ id = 50195, chance = 2380 }, -- harmony amulet
+	{ id = 3723, chance = 4760, maxCount = 3 }, -- white mushroom
 }
 
+-- Ficha do wiki BR: Melee 5-15, Death Strike 5-15, Death Beam 5-10 (o fandom
+-- tem as abilities em branco). skill 5/atk 20 = melee max exatamente 15 pela
+-- formula do engine; o comprimento do beam nao e publicado — 5 e chute.
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, skill = 18, attack = 22 },
-	{ name = "combat", interval = 2000, chance = 10, type = COMBAT_LIFEDRAIN, minDamage = -5, maxDamage = -15, range = 1, effect = CONST_ME_MAGIC_RED, target = true },
+	{ name = "melee", interval = 2000, chance = 100, skill = 5, attack = 20 },
+	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_DEATHDAMAGE, minDamage = -5, maxDamage = -15, range = 1, effect = CONST_ME_MORTAREA, target = true }, -- death strike
+	{ name = "combat", interval = 2000, chance = 8, type = COMBAT_DEATHDAMAGE, minDamage = -5, maxDamage = -10, length = 5, spread = 0, effect = CONST_ME_MORTAREA, target = false }, -- death beam
 }
 
 monster.defenses = {

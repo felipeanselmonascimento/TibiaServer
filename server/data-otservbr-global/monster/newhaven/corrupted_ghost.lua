@@ -23,7 +23,7 @@ monster.Bestiary = {
 	SecondUnlock = 100,
 	CharmsPoints = 5,
 	Stars = 1,
-	Occurrence = 1,
+	Occurrence = 1, -- Uncommon (wikitext oficial)
 	Locations = "Corrupted Mines on Newhaven and Yalahar Cemetery Quarter.",
 }
 
@@ -58,9 +58,10 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = true,
-	canWalkOnFire = true,
-	canWalkOnPoison = true,
+	-- wiki: "Walks Around: Energy, Fire, Poison" (desvia dos campos)
+	canWalkOnEnergy = false,
+	canWalkOnFire = false,
+	canWalkOnPoison = false,
 }
 
 monster.light = {
@@ -75,19 +76,21 @@ monster.voices = {
 	{ text = "Swishh!", yell = false },
 }
 
--- Tabela do crystalserver (estatistica de 1.449 kills), ids traduzidos por
--- nome para o nosso items.xml (o crystal usa o espaco de ids antigo do TFS).
+-- Tabela do Loot Statistics do wiki (o wiki nota que o loot varia com a
+-- vocacao de quem deu mais dano — aqui fica a estatistica agregada).
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 14 }, -- gold coin
-	{ id = 266, chance = 21390 }, -- health potion
-	{ id = 268, chance = 20010 }, -- mana potion
-	{ id = 3723, chance = 11530, maxCount = 2 }, -- white mushroom
-	{ id = 3565, chance = 3040 }, -- cape
-	{ id = 21351, chance = 1790, maxCount = 2 }, -- light stone shower rune
-	{ id = 21352, chance = 1520, maxCount = 5 }, -- lightest missile rune
-	{ id = 3571, chance = 140 }, -- ranger's cloak
-	{ id = 3375, chance = 140 }, -- soldier helmet
-	{ id = 3081, chance = 70 }, -- stone skin amulet
+	{ id = 266, chance = 21000 }, -- health potion
+	{ id = 268, chance = 19700 }, -- mana potion
+	{ id = 3723, chance = 11700, maxCount = 2 }, -- white mushroom
+	{ id = 3565, chance = 2900 }, -- cape
+	{ id = 21351, chance = 1600, maxCount = 2 }, -- light stone shower rune
+	{ id = 21352, chance = 1300, maxCount = 5 }, -- lightest missile rune
+	{ id = 3571, chance = 150 }, -- ranger's cloak
+	{ id = 3081, chance = 150 }, -- stone skin amulet
+	{ id = 3375, chance = 100 }, -- soldier helmet
+	{ id = 7991, chance = 50 }, -- magician's robe
+	{ id = 50257, chance = 50 }, -- plain monk robe
 }
 
 -- O wiki nao publica as habilidades do ghost (abilities em branco, so

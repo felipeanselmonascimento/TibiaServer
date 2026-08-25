@@ -23,7 +23,7 @@ monster.Bestiary = {
 	SecondUnlock = 100,
 	CharmsPoints = 5,
 	Stars = 1,
-	Occurrence = 1,
+	Occurrence = 1, -- Uncommon (wikitext oficial)
 	Locations = "Corrupted Mines on Newhaven and Yalahar Cemetery Quarter.",
 }
 
@@ -58,9 +58,10 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = true,
-	canWalkOnFire = true,
-	canWalkOnPoison = true,
+	-- wiki: "Walks Around: Energy, Fire, Poison" (desvia dos campos)
+	canWalkOnEnergy = false,
+	canWalkOnFire = false,
+	canWalkOnPoison = false,
 }
 
 monster.light = {
@@ -75,24 +76,26 @@ monster.voices = {
 	{ text = "Srng!", yell = false },
 }
 
--- Tabela do crystalserver (estatistica de kills), ids traduzidos por nome
--- para o nosso items.xml (o crystal usa o espaco de ids antigo do TFS).
+-- Tabela do Loot Statistics do wiki (o wiki nota que o loot varia com a
+-- vocacao de quem deu mais dano — aqui fica a estatistica agregada).
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 15 }, -- gold coin
-	{ id = 266, chance = 26280 }, -- health potion
-	{ id = 3723, chance = 15130, maxCount = 2 }, -- white mushroom
-	{ id = 3337, chance = 4470 }, -- bone club
-	{ id = 3115, chance = 2980 }, -- bone
-	{ id = 21470, chance = 2340, maxCount = 14 }, -- simple arrow
-	{ id = 3375, chance = 1140 }, -- soldier helmet
-	{ id = 3571, chance = 210 }, -- ranger's cloak
+	{ id = 266, chance = 26000 }, -- health potion
+	{ id = 3723, chance = 14700, maxCount = 2 }, -- white mushroom
+	{ id = 3337, chance = 4600 }, -- bone club
+	{ id = 21470, chance = 2400, maxCount = 14 }, -- simple arrow
+	{ id = 3115, chance = 2300 }, -- bone
+	{ id = 3375, chance = 810 }, -- soldier helmet
+	{ id = 3571, chance = 240 }, -- ranger's cloak
+	{ id = 50257, chance = 140 }, -- plain monk robe
 	{ id = 7991, chance = 140 }, -- magician's robe
-	{ id = 3081, chance = 70 }, -- stone skin amulet (very rare no wiki; faltava)
-	{ id = 50257, chance = 70 }, -- plain monk robe
+	{ id = 3081, chance = 95 }, -- stone skin amulet
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, skill = 15, attack = 25 },
+	-- skill 10 / atk 25 = max exatamente 25, o Est. Max Dmg da ficha
+	-- (formula do engine: ceil(skill*atk*0.05 + atk*0.5))
+	{ name = "melee", interval = 2000, chance = 100, skill = 10, attack = 25 },
 }
 
 monster.defenses = {

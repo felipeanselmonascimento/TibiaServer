@@ -59,7 +59,7 @@ monster.flags = {
 	pushable = true,
 	rewardBoss = false,
 	illusionable = true,
-	canPushItems = false,
+	canPushItems = true, -- wiki: "Pushes: sim"
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
@@ -83,20 +83,20 @@ monster.voices = {
 	{ text = "Hiyahh!!", yell = false },
 }
 
--- Loot da tabela 15.12 do wiki (raridades traduzidas na escala das outras
--- tabelas da ilha, ex. corrupted_skeleton.lua)
+-- Tabela do Loot Statistics do wiki (o wiki nota que o loot varia com a
+-- vocacao de quem deu mais dano — aqui fica a estatistica agregada).
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 14 }, -- gold coin
-	{ id = 266, chance = 15000 }, -- health potion
-	{ id = 3578, chance = 15000 }, -- fish
-	{ id = 1781, chance = 5000 }, -- small stone
-	{ id = 3274, chance = 5000 }, -- axe
-	{ id = 21470, chance = 2340, maxCount = 14 }, -- simple arrow
-	{ id = 3448, chance = 2000, maxCount = 4 }, -- poison arrow
-	{ id = 3571, chance = 210 }, -- ranger's cloak
-	{ id = 3372, chance = 250 }, -- brass legs
-	{ id = 3059, chance = 200 }, -- spellbook
-	{ id = 50257, chance = 70 }, -- plain monk robe
+	{ id = 266, chance = 18600 }, -- health potion
+	{ id = 3578, chance = 13900 }, -- fish
+	{ id = 21470, chance = 6700, maxCount = 14 }, -- simple arrow
+	{ id = 3448, chance = 6300, maxCount = 4 }, -- poison arrow
+	{ id = 1781, chance = 5900 }, -- small stone
+	{ id = 3372, chance = 790 }, -- brass legs
+	{ id = 3571, chance = 530 }, -- ranger's cloak
+	{ id = 3059, chance = 260 }, -- spellbook
+	{ id = 3274, chance = 110 }, -- axe
+	{ id = 50257, chance = 110 }, -- plain monk robe
 }
 
 monster.attacks = {
