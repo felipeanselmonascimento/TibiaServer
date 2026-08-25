@@ -36,9 +36,13 @@ TradeListRow < UICheckBox
   $checked:
     background-color: #585858
 
+  // mesmo fundo de slot do preview de compra (item66 e' a versao 66x66
+  // desta mesma arte) -- no RubinOT toda linha tem o quadrado atras do sprite
   UIItem
     id: item
-    size: 32 32
+    size: 34 34
+    padding: 1
+    image-source: /images/ui/item
     virtual: true
     phantom: true
     anchors.left: parent.left
@@ -140,8 +144,7 @@ NewMainWindow
     UIWidget
       id: itemBorder
       size: 34 34
-      border-width: 1
-      border-color: #2a2a2a
+      image-source: /images/ui/item
       anchors.top: parent.top
       anchors.right: parent.right
       margin-right: 47

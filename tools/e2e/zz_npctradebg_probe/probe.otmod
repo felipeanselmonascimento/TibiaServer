@@ -1,0 +1,8 @@
+Module
+  name: zz_npctradebg_probe
+  description: Screenshot da lista de trade do npcdialog (fundo de slot)
+  author: elysera
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ probe ]
+  @onLoad: init()
