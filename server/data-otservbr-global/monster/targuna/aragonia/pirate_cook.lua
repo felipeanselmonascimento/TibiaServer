@@ -80,16 +80,17 @@ monster.voices = {
 	{ text = "YUMMYYY!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (3508 kills), chances = times/kills
 monster.loot = {
-	{ name = "health potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 20 },
-	{ name = "gold tooth", chance = 9000 },
-	{ name = "light shovel", chance = 2500 },
-	{ name = "rum flask", chance = 700 },
-	{ name = "pirate knee breeches", chance = 700 },
-	{ name = "eye patch", chance = 150 },
-	{ name = "hook", chance = 150 },
-	{ name = "peg leg", chance = 150 },
+	{ name = "gold coin", chance = 69612, maxCount = 14 },
+	{ name = "health potion", chance = 23404 },
+	{ name = "gold tooth", chance = 7982 },
+	{ name = "light shovel", chance = 1739 },
+	{ name = "pirate knee breeches", chance = 1055 },
+	{ name = "rum flask", chance = 912 },
+	{ name = "hook", chance = 228 },
+	{ name = "eye patch", chance = 86 },
+	{ name = "peg leg", chance = 86 },
 }
 
 monster.attacks = {

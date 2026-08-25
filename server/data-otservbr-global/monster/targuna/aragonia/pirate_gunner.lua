@@ -77,17 +77,18 @@ monster.voices = {
 	{ text = "Fire!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (3966 kills), chances = times/kills
 monster.loot = {
-	{ name = "health potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 15 },
-	{ name = "throwing knife", chance = 9000, maxCount = 3 },
-	{ name = "sabre", chance = 2500 },
-	{ name = "gold tooth", chance = 2500 },
-	{ id = 2920, chance = 700 }, -- torch
-	{ name = "pirate shirt", chance = 700 },
-	{ name = "eye patch", chance = 150 },
-	{ name = "hook", chance = 150 },
-	{ name = "peg leg", chance = 150 },
+	{ name = "gold coin", chance = 79929, maxCount = 16 },
+	{ name = "health potion", chance = 25214 },
+	{ name = "throwing knife", chance = 8901, maxCount = 3 },
+	{ name = "gold tooth", chance = 5194 },
+	{ name = "sabre", chance = 2042 },
+	{ id = 2920, chance = 1261 }, -- torch
+	{ name = "pirate shirt", chance = 1009 },
+	{ name = "peg leg", chance = 126 },
+	{ name = "eye patch", chance = 101 },
+	{ name = "hook", chance = 50 },
 }
 
 monster.attacks = {

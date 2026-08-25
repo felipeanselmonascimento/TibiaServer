@@ -78,16 +78,17 @@ monster.voices = {
 	{ text = "Way to zzlow!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (370 kills), chances = times/kills
 monster.loot = {
-	{ name = "health potion", chance = 40000, maxCount = 2 },
-	{ name = "mana potion", chance = 40000, maxCount = 2 },
-	{ name = "gold coin", chance = 50000, maxCount = 40 },
-	{ name = "dragon necklace", chance = 30000 },
-	{ name = "scale armor", chance = 9000 },
-	{ name = "lizard tail", chance = 9000 },
-	{ name = "small emerald", chance = 2500, maxCount = 2 },
-	{ name = "lizard leather", chance = 700 },
-	{ name = "lizard scale", chance = 700 },
+	{ name = "gold coin", chance = 74865, maxCount = 25 },
+	{ name = "dragon necklace", chance = 51081 },
+	{ name = "health potion", chance = 30541, maxCount = 4 },
+	{ name = "mana potion", chance = 27027, maxCount = 3 },
+	{ name = "lizard tail", chance = 18378 },
+	{ name = "scale armor", chance = 7027 },
+	{ name = "small emerald", chance = 4865 },
+	{ name = "lizard scale", chance = 1081 },
+	{ name = "lizard leather", chance = 270 },
 }
 
 monster.attacks = {

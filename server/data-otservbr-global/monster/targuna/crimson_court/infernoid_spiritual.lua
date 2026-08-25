@@ -67,14 +67,16 @@ monster.light = {
 	color = 199,
 }
 
+-- Loot Statistics do TibiaWiki (3866 kills), chances = times/kills
 monster.loot = {
-	{ name = "mana potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 20 },
-	{ id = 3449, chance = 50000, maxCount = 5 }, -- burst arrow
-	{ name = "health potion", chance = 9000 },
-	{ name = "infernoid ember", chance = 9000 },
-	{ name = "fire mushroom", chance = 2500 },
-	{ id = 12600, chance = 700 }, -- coal
+	{ name = "gold coin", chance = 75763, maxCount = 22 },
+	{ id = 3449, chance = 31945, maxCount = 9 }, -- burst arrow
+	{ name = "mana potion", chance = 26177 },
+	{ name = "health potion", chance = 14899 },
+	{ name = "infernoid ember", chance = 8148 },
+	{ name = "fire mushroom", chance = 3078 },
+	{ id = 12600, chance = 466 }, -- coal
+	{ name = "might ring", chance = 78 },
 }
 
 monster.attacks = {

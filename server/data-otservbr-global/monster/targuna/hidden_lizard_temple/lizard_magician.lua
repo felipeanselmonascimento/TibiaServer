@@ -73,14 +73,15 @@ monster.voices = {
 	{ text = "Tssss!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (3054 kills), chances = times/kills
 monster.loot = {
-	{ name = "mana potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 15 },
-	{ name = "cape", chance = 9000 },
-	{ name = "lizard tail", chance = 2500 },
-	{ name = "lizard leather", chance = 700 },
-	{ name = "lizard scale", chance = 700 },
-	{ name = "charmer's tiara", chance = 700 },
+	{ name = "gold coin", chance = 65160, maxCount = 14 },
+	{ name = "mana potion", chance = 31663 },
+	{ name = "cape", chance = 8481 },
+	{ name = "lizard tail", chance = 4322 },
+	{ name = "lizard scale", chance = 1244 },
+	{ name = "lizard leather", chance = 1212 },
+	{ name = "charmer's tiara", chance = 1048 },
 }
 
 monster.attacks = {

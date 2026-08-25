@@ -74,16 +74,17 @@ monster.voices = {
 	{ text = "Zzzzz!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (1692 kills), chances = times/kills
 monster.loot = {
-	{ name = "gold coin", chance = 50000, maxCount = 18 },
-	{ name = "health potion", chance = 9000 },
-	{ name = "lizard tail", chance = 9000 },
-	{ name = "lizard scale", chance = 700 },
-	{ name = "lizard leather", chance = 700 },
-	{ name = "mace", chance = 700 },
-	{ name = "salamander shield", chance = 700 },
-	{ name = "templar scytheblade", chance = 700 },
-	{ name = "hatchet", chance = 700 },
+	{ name = "gold coin", chance = 61998, maxCount = 25 },
+	{ name = "health potion", chance = 20449 },
+	{ name = "lizard tail", chance = 5083 },
+	{ name = "salamander shield", chance = 1241 },
+	{ name = "lizard leather", chance = 1123 },
+	{ name = "templar scytheblade", chance = 1064 },
+	{ name = "hatchet", chance = 946 },
+	{ name = "mace", chance = 887 },
+	{ name = "lizard scale", chance = 709 },
 }
 
 monster.attacks = {

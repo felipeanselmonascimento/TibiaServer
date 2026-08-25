@@ -75,23 +75,41 @@ monster.voices = {
 	{ text = "You're nothing to me!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (135 kills), chances = times/kills
 monster.loot = {
-	{ name = "health potion", chance = 80000, maxCount = 5 },
-	{ name = "mana potion", chance = 80000, maxCount = 5 },
-	{ name = "gold coin", chance = 90000, maxCount = 96 },
-	{ name = "platinum coin", chance = 60000, maxCount = 5 },
-	{ name = "infernoid ember", chance = 12000 },
-	{ name = "small ruby", chance = 12000, maxCount = 3 },
-	{ name = "charred mask", chance = 12000 },
-	{ id = 12600, chance = 12000 }, -- coal
-	{ name = "battle axe", chance = 3000 },
-	{ name = "battle hammer", chance = 3000 },
-	{ name = "pair of monk fists", chance = 3000 },
-	{ name = "ratana", chance = 800 },
-	{ name = "wand of dragonbreath", chance = 800 },
-	{ name = "moonlight rod", chance = 800 },
-	{ name = "elvish bow", chance = 800 },
-	{ name = "lesser proficiency catalyst", chance = 150 }, -- garantido na 1a vez no oficial; aqui drop muito raro
+	{ name = "gold coin", chance = 219259, maxCount = 100 },
+	{ name = "platinum coin", chance = 219259 },
+	{ name = "small ruby", chance = 141481 },
+	{ name = "infernoid ember", chance = 140000 },
+	{ name = "gold coin", chance = 100000, maxCount = 100 },
+	{ name = "platinum coin", chance = 100000 },
+	{ name = "health potion", chance = 100000, maxCount = 5 },
+	{ name = "mana potion", chance = 96296, maxCount = 5 },
+	{ name = "small ruby", chance = 69630 },
+	{ name = "infernoid ember", chance = 61481 },
+	{ name = "charred mask", chance = 61481 },
+	{ name = "mana potion", chance = 60000, maxCount = 5 },
+	{ name = "health potion", chance = 57778, maxCount = 5 },
+	{ name = "charred mask", chance = 30370 },
+	{ id = 12600, chance = 17778 }, -- coal
+	{ name = "moonlight rod", chance = 13333 },
+	{ name = "ratana", chance = 11852 },
+	{ name = "battle axe", chance = 11111 },
+	{ name = "elvish bow", chance = 11111 },
+	{ name = "battle hammer", chance = 10370 },
+	{ name = "pair of monk fists", chance = 10370 },
+	{ name = "wand of dragonbreath", chance = 9630 },
+	{ id = 12600, chance = 8148 }, -- coal
+	{ name = "ratana", chance = 8148 },
+	{ name = "moonlight rod", chance = 5926 },
+	{ name = "pair of monk fists", chance = 5185 },
+	{ name = "wand of dragonbreath", chance = 4444 },
+	{ name = "elvish bow", chance = 2963 },
+	{ name = "lesser proficiency catalyst", chance = 2963 },
+	{ name = "battle hammer", chance = 2222 },
+	{ name = "lesser proficiency catalyst", chance = 2222 },
+	{ name = "battle axe", chance = 1481 },
+	{ name = "proficiency catalyst", chance = 1481 },
 }
 
 monster.attacks = {

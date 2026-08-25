@@ -77,19 +77,20 @@ monster.voices = {
 	{ text = "Set the course!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (4620 kills), chances = times/kills
 monster.loot = {
-	{ name = "mana potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 15 },
-	{ name = "arrow", chance = 9000, maxCount = 5 },
-	{ name = "sail pass", chance = 9000 },
-	{ id = 3003, chance = 2500 }, -- rope
-	{ name = "spear", chance = 2500 },
-	{ name = "gold tooth", chance = 2500 },
-	{ name = "bandana", chance = 700 },
-	{ name = "empty goldfish bowl", chance = 700 },
-	{ name = "eye patch", chance = 150 },
-	{ name = "hook", chance = 150 },
-	{ name = "peg leg", chance = 150 },
+	{ name = "gold coin", chance = 70065, maxCount = 16 },
+	{ name = "mana potion", chance = 24719 },
+	{ name = "arrow", chance = 19957, maxCount = 14 },
+	{ name = "sail pass", chance = 9459 },
+	{ name = "spear", chance = 5563 },
+	{ name = "gold tooth", chance = 4784 },
+	{ id = 3003, chance = 2684 }, -- rope
+	{ name = "bandana", chance = 1039 },
+	{ name = "empty goldfish bowl", chance = 952 },
+	{ name = "peg leg", chance = 130 },
+	{ name = "eye patch", chance = 108 },
+	{ name = "hook", chance = 108 },
 }
 
 monster.attacks = {

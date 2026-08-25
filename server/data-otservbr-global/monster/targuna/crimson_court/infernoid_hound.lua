@@ -67,14 +67,16 @@ monster.light = {
 	color = 199,
 }
 
+-- Loot Statistics do TibiaWiki (7615 kills), chances = times/kills
 monster.loot = {
-	{ name = "health potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 18 },
-	{ name = "arrow", chance = 50000, maxCount = 5 },
-	{ name = "infernoid ember", chance = 9000 },
-	{ name = "meat", chance = 2500 },
-	{ name = "wolf paw", chance = 2500 },
-	{ name = "might ring", chance = 150 },
+	{ name = "gold coin", chance = 69993, maxCount = 20 },
+	{ name = "arrow", chance = 49836, maxCount = 9 },
+	{ name = "health potion", chance = 30492 },
+	{ name = "infernoid ember", chance = 5936 },
+	{ name = "wolf paw", chance = 4294 },
+	{ name = "meat", chance = 1786 },
+	{ name = "might ring", chance = 79 },
+	{ name = "lesser spiritualist gem", chance = 13 },
 }
 
 monster.attacks = {

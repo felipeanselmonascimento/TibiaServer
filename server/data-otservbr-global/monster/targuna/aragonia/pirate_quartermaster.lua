@@ -77,17 +77,17 @@ monster.voices = {
 	{ text = "All hands on deck!", yell = false },
 }
 
+-- Loot Statistics do TibiaWiki (2908 kills), chances = times/kills
 monster.loot = {
-	{ id = 5792, chance = 700 }, -- die
-	{ name = "mana potion", chance = 30000 },
-	{ name = "gold coin", chance = 50000, maxCount = 18 },
-	{ name = "gold tooth", chance = 9000 },
-	{ id = 5792, chance = 700 }, -- die
-	{ name = "pirate knee breeches", chance = 700 },
-	{ name = "pirate bag", chance = 700 },
-	{ name = "eye patch", chance = 150 },
-	{ name = "hook", chance = 150 },
-	{ name = "peg leg", chance = 150 },
+	{ name = "gold coin", chance = 61073, maxCount = 20 },
+	{ name = "mana potion", chance = 28370 },
+	{ name = "gold tooth", chance = 6774 },
+	{ id = 5792, chance = 1169 }, -- die
+	{ name = "pirate knee breeches", chance = 963 },
+	{ name = "pirate bag", chance = 894 },
+	{ name = "hook", chance = 172 },
+	{ name = "peg leg", chance = 172 },
+	{ name = "eye patch", chance = 103 },
 }
 
 monster.attacks = {
