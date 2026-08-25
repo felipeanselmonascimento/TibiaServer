@@ -347,7 +347,8 @@ faixa DELE, e só a dele):
 | `500.000..~890 mil` | itens custom (`add_rubinot_items.py`) |
 | `900.000..999.999` | auras (`auras/add_aura.py`) |
 | `1.000.000..1.999.999` | repintura de item oficial (`repaint_rubinot_item.py`) |
-| `2.000.000+` | montarias e pegadas (`mounts/add_mount.py`) |
+| `2.000.000..2.999.999` | montarias e pegadas (`mounts/add_mount.py`) |
+| `3.000.000..3.999.999` | itens oficiais 15.30+ (`add_official_items.py`; objetos em 61.000..61.999) |
 
 As montarias moraram em 400.000 até 2026-08-22 (a leva de 69 outfits passou disso e as folhas
 se atropelaram), foram para 1.000.000 e colidiram com a repintura — que é dona de tudo acima de
@@ -364,6 +365,7 @@ python tools/auras/add_aura.py
 python tools/add_rubinot_items.py --bbox 32256 32000 32511 32511
 python tools/walkable_twin.py --id 2187
 python tools/repaint_rubinot_item.py --id 23721      # arte da Loot Pouch
+python tools/add_official_items.py                   # objetos oficiais 15.30 (Thalassara)
 ```
 
 Sem isso o boot enche de `Item with id '546xx' … not exists in the appearances.dat`, o gêmeo

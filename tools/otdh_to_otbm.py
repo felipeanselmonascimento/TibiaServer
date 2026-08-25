@@ -231,6 +231,14 @@ def area_tiles(paths, bbox, z, known, stats, bias=False, custom_item=0,
             keep = []
             # stack() = lista 1 + lista 2; a 2 e onde moram as PORTAS (ver otdh.py)
             for raw in b.stack(i):
+                # o custom-map vale para QUALQUER id, nao so a cauda > 54266: a
+                # CipSoft preenche buracos do id-space (o 15.30 criou a familia
+                # 53.854..54.260 em ids vagos do 15.25), e o add_official_items.py
+                # tambem remapeia esses (ver Thalassara, 2026-08-25)
+                if custom_map and raw <= MAX_APPEARANCE_ID and raw in custom_map:
+                    keep.append(custom_map[raw])
+                    stats["traduzidos_buraco"] += 1
+                    continue
                 if raw > MAX_APPEARANCE_ID:
                     # item custom deles: so existe no Rubinot.dat (ver o docstring)
                     stats["marcados"] += 1
@@ -257,9 +265,10 @@ def area_tiles(paths, bbox, z, known, stats, bias=False, custom_item=0,
                 continue
 
             ground = decode_entry(b.ground[i]) if bias else b.ground[i]
-            if ground > MAX_APPEARANCE_ID:
-                ground = ((custom_map.get(ground) if custom_map else None)
-                          or custom_item)     # chao custom deles
+            if custom_map and ground in custom_map:
+                ground = custom_map[ground]   # cauda OU buraco preenchido
+            elif ground > MAX_APPEARANCE_ID:
+                ground = custom_item          # chao custom deles sem mapa
             if ground and (ground >= 65536
                            or (known is not None and ground not in known)):
                 ground = 0
@@ -278,7 +287,8 @@ def write_otbm(path, areas, bbox, zs, known, width, height, description,
                bias=False, custom_item=0, custom_map=None):
     """Escreve o OTBM em streaming: uma area por vez, sem acumular o mapa."""
     stats = dict(tiles=0, itens=0, descartados_custom=0, marcados=0,
-                 descartados_grandes=0, descartados_zero=0, areas=0, traduzidos=0)
+                 descartados_grandes=0, descartados_zero=0, areas=0, traduzidos=0,
+                 traduzidos_buraco=0)
     total = len(areas)
 
     with open(path, "wb") as fh:
@@ -410,6 +420,9 @@ def main():
             destino = "ignoradas (use --custom-map, ou --custom-item 1294)"
         print(f"  {stats['marcados']:,} itens custom do RubinOT (id > "
               f"{MAX_APPEARANCE_ID}): {destino}")
+    if stats["traduzidos_buraco"]:
+        print(f"  {stats['traduzidos_buraco']:,} itens de id-buraco (<= "
+              f"{MAX_APPEARANCE_ID}) traduzidos pelo --custom-map")
     if stats["descartados_custom"]:
         print(f"  {stats['descartados_custom']:,} itens descartados "
               f"(id ausente do appearances informado)")

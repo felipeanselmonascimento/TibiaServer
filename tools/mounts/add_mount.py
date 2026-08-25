@@ -60,9 +60,10 @@ SPRITE_TYPE = {64: 3, 128: 21}
 # DE NOVO, agora com o repaint_rubinot_item.py, que e dono do que esta acima de
 # 1.000.000 e apaga do catalog tudo naquela faixa — foi o que sumiu com a arte da
 # Loot Pouch. Mapa atual, sem encostar: outfits 289.768..499.999, itens custom
-# 500.000..~890 mil, auras 900.000+, repinturas 1.000.000+, montarias 2.000.000+ e
-# pegadas 2.100.000+.
+# 500.000..~890 mil, auras 900.000+, repinturas 1.000.000+, montarias 2.000.000+,
+# pegadas 2.100.000+ e itens oficiais 15.30+ (add_official_items.py) 3.000.000+.
 FIRST_SPRITE_ID = 2_000_000
+LAST_SPRITE_ID = 3_000_000        # teto da banda: dali pra cima e do add_official_items.py
 
 # --- o que instalar -------------------------------------------------------
 # looktype = o id do RubinOT; "mount" e o id interno do mounts.xml (segue o
@@ -304,7 +305,8 @@ def main():
     # (500.000+) e as das auras (900.000+), que so voltavam se voce lembrasse de
     # rodar os outros dois logo depois
     for entry in [e for e in catalog
-                  if e.get("firstspriteid", -1) >= min(FIRST_SPRITE_ID, FIRST_EFFECT_SPRITE_ID)]:
+                  if min(FIRST_SPRITE_ID, FIRST_EFFECT_SPRITE_ID)
+                  <= e.get("firstspriteid", -1) < LAST_SPRITE_ID]:
         stale = os.path.join(THINGS, entry["file"])
         if os.path.exists(stale):
             os.remove(stale)
