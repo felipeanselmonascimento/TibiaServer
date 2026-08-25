@@ -10,15 +10,14 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
--- Moca loira de robe branco-lilas (gif do TibiaWiki); summoner com cores
--- aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/emiliana.lua)
 npcConfig.outfit = {
-	lookType = 138,
-	lookHead = 39,
-	lookBody = 0,
-	lookLegs = 106,
-	lookFeet = 106,
-	lookAddons = 0,
+	lookType = 1024,
+	lookHead = 59,
+	lookBody = 28,
+	lookLegs = 19,
+	lookFeet = 28,
+	lookAddons = 1,
 }
 
 npcConfig.flags = {

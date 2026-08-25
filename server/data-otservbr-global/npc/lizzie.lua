@@ -10,14 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 4
 
--- Moca de robe verde-oliva com capuz (gif do TibiaWiki); druid feminina com
--- cores aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/lizzie.lua)
 npcConfig.outfit = {
-	lookType = 148,
-	lookHead = 39,
-	lookBody = 121,
-	lookLegs = 121,
-	lookFeet = 115,
+	lookType = 965,
+	lookHead = 40,
+	lookBody = 23,
+	lookLegs = 38,
+	lookFeet = 39,
 	lookAddons = 0,
 }
 

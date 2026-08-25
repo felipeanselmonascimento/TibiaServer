@@ -10,14 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
--- Mulher de cabelo castanho, blusa azul e capa (gif do TibiaWiki); noblewoman
--- com cores aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/camilla.lua)
 npcConfig.outfit = {
-	lookType = 140,
+	lookType = 1385,
 	lookHead = 78,
-	lookBody = 105,
-	lookLegs = 116,
-	lookFeet = 115,
+	lookBody = 94,
+	lookLegs = 67,
+	lookFeet = 79,
 	lookAddons = 0,
 }
 

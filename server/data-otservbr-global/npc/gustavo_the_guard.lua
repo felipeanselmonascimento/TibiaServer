@@ -10,12 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
+-- Outfit do crystalserver (zimbadev/crystalserver)
 npcConfig.outfit = {
-	lookType = 131,
+	lookType = 134,
 	lookHead = 95,
-	lookBody = 95,
-	lookLegs = 95,
-	lookFeet = 95,
+	lookBody = 0,
+	lookLegs = 96,
+	lookFeet = 116,
 	lookAddons = 0,
 }
 

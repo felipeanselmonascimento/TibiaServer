@@ -13,12 +13,12 @@ npcConfig.walkRadius = 0
 -- Moca de vestido azul com pontos amarelos e faixa vermelha no cabelo (gif do
 -- TibiaWiki); citizen com cores aproximadas — o wiki nao publica looktype de NPC.
 npcConfig.outfit = {
-	lookType = 136,
-	lookHead = 78,
-	lookBody = 105,
-	lookLegs = 105,
-	lookFeet = 94,
-	lookAddons = 0,
+	lookType = 1246,
+	lookHead = 77,
+	lookBody = 86,
+	lookLegs = 94,
+	lookFeet = 60,
+	lookAddons = 1,
 }
 
 npcConfig.flags = {

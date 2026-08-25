@@ -10,15 +10,14 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
--- Marinheiro velho de chapeu e roupas verde-oliva (gif do TibiaWiki); citizen
--- com cores aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/sterling.lua)
 npcConfig.outfit = {
-	lookType = 128,
-	lookHead = 96,
-	lookBody = 121,
-	lookLegs = 119,
-	lookFeet = 115,
-	lookAddons = 0,
+	lookType = 151,
+	lookHead = 39,
+	lookBody = 25,
+	lookLegs = 38,
+	lookFeet = 26,
+	lookAddons = 3,
 }
 
 npcConfig.flags = {

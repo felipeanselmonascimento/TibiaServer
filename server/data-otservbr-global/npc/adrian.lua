@@ -10,14 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
--- Homem grisalho de casaco roxo (gif do TibiaWiki); citizen com cores
--- aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/adrian.lua)
 npcConfig.outfit = {
-	lookType = 128,
-	lookHead = 96,
-	lookBody = 88,
-	lookLegs = 116,
-	lookFeet = 95,
+	lookType = 931,
+	lookHead = 76,
+	lookBody = 70,
+	lookLegs = 89,
+	lookFeet = 41,
 	lookAddons = 0,
 }
 

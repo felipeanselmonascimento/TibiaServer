@@ -10,15 +10,14 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 0
 npcConfig.walkRadius = 0
 
--- Marinheiro de tricorne e casaco azul-escuro (gif do TibiaWiki); pirata com
--- cores aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/captain_indigo.lua)
 npcConfig.outfit = {
-	lookType = 151,
-	lookHead = 96,
-	lookBody = 88,
-	lookLegs = 88,
-	lookFeet = 115,
-	lookAddons = 0,
+	lookType = 155,
+	lookHead = 85,
+	lookBody = 0,
+	lookLegs = 76,
+	lookFeet = 126,
+	lookAddons = 3,
 }
 
 npcConfig.flags = {

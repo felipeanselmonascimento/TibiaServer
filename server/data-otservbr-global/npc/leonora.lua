@@ -10,14 +10,13 @@ npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
 npcConfig.walkRadius = 3
 
--- Mulher de vestido branco, capa vermelha e tiara (gif do TibiaWiki);
--- noblewoman com cores aproximadas — o wiki nao publica looktype de NPC.
+-- Outfit do crystalserver (zimbadev/crystalserver, npc/leonora.lua)
 npcConfig.outfit = {
-	lookType = 140,
-	lookHead = 115,
-	lookBody = 0,
-	lookLegs = 113,
-	lookFeet = 115,
+	lookType = 1861,
+	lookHead = 114,
+	lookBody = 94,
+	lookLegs = 86,
+	lookFeet = 0,
 	lookAddons = 0,
 }
 
