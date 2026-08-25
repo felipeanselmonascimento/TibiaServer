@@ -60,7 +60,6 @@ sys.path.insert(0, os.path.join(HERE, "outfits"))
 from otdh import MAX_APPEARANCE_ID, SIDE, index_dir, read_block       # noqa: E402
 from add_outfit import (SHEET_SIZE, compress_sheet, decompress_sheet,  # noqa: E402
                         find_client_appearances, to_cip_bmp)
-from add_rubinot_items import remover_objetos                          # noqa: E402
 
 THINGS = os.path.join(REPO, "client", "data", "things", "1525")
 CATALOG = os.path.join(THINGS, "catalog-content.json")
@@ -77,6 +76,11 @@ FIRST_OBJECT_ID = 61_000
 LAST_OBJECT_ID = 62_000            # exclusivo
 FIRST_SPRITE_ID = 3_000_000
 LAST_SPRITE_ID = 4_000_000         # exclusivo
+# outfits oficiais 15.30+ entram nos IDS ORIGINAIS: a faixa 1900..2499 e livre
+# no nosso dat (oficiais 15.25 param em 1949 sem chegar la, e os customs do
+# RubinOT comecam em 2501) — looktype do monstro .lua = id oficial, sem remap
+FIRST_OUTFIT_ID = 1_900
+LAST_OUTFIT_ID = 2_500             # exclusivo
 CELL = 32
 # spritetype do catalog -> (largura, altura) da celula em tiles
 CELL_OF_TYPE = {0: (1, 1), 1: (1, 2), 2: (2, 1), 3: (2, 2)}
@@ -211,6 +215,25 @@ def official_objects(dat_path, quer):
     return out
 
 
+def official_outfits(dat_path):
+    """id -> bytes crus de TODOS os `outfit` (campo 2) do dat oficial."""
+    data = open(dat_path, "rb").read()
+    out = {}
+    for campo, wire, val, _ in walk(data):
+        if campo == 2 and wire == 2:
+            out[object_id(val)] = val
+    return out
+
+
+def outfit_ids_do_nosso_dat():
+    data = open(SERVER_DAT, "rb").read()
+    out = set()
+    for campo, wire, val, _ in walk(data):
+        if campo == 2 and wire == 2:
+            out.add(object_id(val))
+    return out
+
+
 class SheetCache:
     """Sheets oficiais decodificadas sob demanda (BMP CIP -> RGBA)."""
 
@@ -310,13 +333,57 @@ def carregar_mapa():
             json.load(open(caminho, encoding="utf-8")).items()}
 
 
-def anexar(path, novo, rotulo):
+def carregar_outfits():
+    caminho = os.path.join(STATE, "outfits.json")
+    if not os.path.exists(caminho):
+        return set()
+    return set(json.load(open(caminho, encoding="utf-8")))
+
+
+def remover_registros(data, outfits_nossos):
+    """Corta objetos [FIRST_OBJECT_ID, LAST_OBJECT_ID) e os outfits da LISTA.
+
+    Outfit NAO sai por faixa: 1943/1944 sao buracos DENTRO do id-space 15.25 e
+    a faixa cortaria outfits oficiais vizinhos (1900..1949) que sempre tivemos.
+    """
+    out = bytearray()
+    i, n, cortados = 0, len(data), 0
+    while i < n:
+        ini = i
+        chave, i = varint(data, i)
+        campo, wire = chave >> 3, chave & 7
+        corpo = None
+        if wire == 2:
+            ln, i = varint(data, i)
+            corpo = data[i:i + ln]
+            i += ln
+        elif wire == 0:
+            _, i = varint(data, i)
+        elif wire == 5:
+            i += 4
+        elif wire == 1:
+            i += 8
+        else:
+            raise ValueError(f"wire {wire} no offset {ini}")
+        if corpo and corpo[:1] == b"\x08":
+            oid, _ = varint(corpo, 1)
+            if campo == 1 and FIRST_OBJECT_ID <= oid < LAST_OBJECT_ID:
+                cortados += 1
+                continue
+            if campo == 2 and oid in outfits_nossos:
+                cortados += 1
+                continue
+        out += data[ini:i]
+    return bytes(out), cortados
+
+
+def anexar(path, novo, outfits_nossos, rotulo):
     data = open(path, "rb").read()
-    limpo, cortados = remover_objetos(data, FIRST_OBJECT_ID, LAST_OBJECT_ID)
+    limpo, cortados = remover_registros(data, outfits_nossos)
     with open(path, "wb") as f:
         f.write(limpo + novo)
     print(f"  {rotulo}: {os.path.getsize(path):,} bytes "
-          f"(-{cortados} objetos da rodada anterior, +{len(novo):,} bytes)")
+          f"(-{cortados} registros da rodada anterior, +{len(novo):,} bytes)")
 
 
 # ------------------------------------------------------------------ main
@@ -328,6 +395,10 @@ def main():
     ap.add_argument("--z", nargs=2, type=int, default=[0, 15])
     ap.add_argument("--id", nargs="+", type=int, default=[],
                     help="ids oficiais para instalar ALEM dos vistos no cache")
+    ap.add_argument("--outfits", action="store_true",
+                    help="importa tambem TODO outfit oficial novo (looktype de "
+                         "criatura/montaria 15.30+) na faixa livre 1900..2499, "
+                         "nos IDS ORIGINAIS")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -359,6 +430,27 @@ def main():
         sys.exit(f"{len(alvos)} objetos nao cabem na faixa "
                  f"[{FIRST_OBJECT_ID}, {LAST_OBJECT_ID})")
 
+    # outfits novos (looktypes 15.30+): sempre re-importa os ja gravados no
+    # estado; com --outfits soma todo outfit oficial da faixa livre que o nosso
+    # dat nao tem
+    outfits_estado = carregar_outfits()
+    quer_outfits = set(outfits_estado)
+    if a.outfits:
+        nossos_outfits = outfit_ids_do_nosso_dat() - outfits_estado
+        todos_of = official_outfits(dat_oficial)
+        quer_outfits |= {i for i in todos_of
+                         if FIRST_OUTFIT_ID <= i < LAST_OUTFIT_ID
+                         and i not in nossos_outfits}
+    roupas = {}
+    if quer_outfits:
+        roupas = {i: v for i, v in official_outfits(dat_oficial).items()
+                  if i in quer_outfits}
+        perdidos = sorted(quer_outfits - set(roupas))
+        if perdidos:
+            print(f"  AVISO: outfits do estado sumiram do dat oficial: {perdidos}")
+        print(f"  +{len(roupas)} outfits oficiais "
+              f"({min(roupas)}..{max(roupas)})" if roupas else "")
+
     # 1) sprites oficiais necessarios (dedup global)
     fonte = SheetCache(sheets_oficiais)
     precisa = []                # ordem estavel de alocacao
@@ -368,7 +460,13 @@ def main():
             if sid not in visto:
                 visto.add(sid)
                 precisa.append(sid)
-    print(f"  {len(alvos)} objetos, {len(precisa)} sprites oficiais distintos")
+    for oid in sorted(roupas):
+        for sid in sprite_ids_of(roupas[oid]):
+            if sid not in visto:
+                visto.add(sid)
+                precisa.append(sid)
+    print(f"  {len(alvos)} objetos + {len(roupas)} outfits, "
+          f"{len(precisa)} sprites oficiais distintos")
 
     # 2) recorta e agrupa por spritetype
     por_tipo = {}
@@ -435,6 +533,14 @@ def main():
           f"({novos} novos, {len(mapa) - novos} reaproveitados) "
           f"blob {len(blob):,} bytes")
 
+    # 5) outfits, nos ids ORIGINAIS (campo 2 do Appearances -> chave 0x12)
+    for oid in sorted(roupas):
+        corpo = rewrite_object(roupas[oid], oid, sprite_map)
+        blob += bytes([0x12]) + wvarint(len(corpo)) + corpo
+    if roupas:
+        print(f"outfits: {min(roupas)}..{max(roupas)} ({len(roupas)}) "
+              f"blob total {len(blob):,} bytes")
+
     if a.dry_run:
         print("(dry-run: nada gravado)")
         return
@@ -445,11 +551,13 @@ def main():
     open(os.path.join(STATE, "last_blob.bin"), "wb").write(bytes(blob))
     json.dump({str(k): v for k, v in mapa.items()},
               open(os.path.join(STATE, "map.json"), "w"), indent=1)
+    json.dump(sorted(roupas), open(os.path.join(STATE, "outfits.json"), "w"))
 
     print("appearances:")
-    anexar(find_client_appearances(), bytes(blob), "client")
+    outfits_nossos = set(roupas) | outfits_estado
+    anexar(find_client_appearances(), bytes(blob), outfits_nossos, "client")
     if os.path.exists(SERVER_DAT):
-        anexar(SERVER_DAT, bytes(blob), "server")
+        anexar(SERVER_DAT, bytes(blob), outfits_nossos, "server")
 
     print(f"\nmapa id oficial -> id nosso: {os.path.join(STATE, 'map.json')}")
     print("agora: python tools/otdh_to_otbm.py ... --custom-map "
