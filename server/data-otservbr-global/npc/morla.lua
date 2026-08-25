@@ -58,7 +58,6 @@ local OVOS = Storage.Quest.U15_12.Targuna.TargunaEggs
 local MAPA_ID = 53158 -- old treasure map
 local ALVO_PIRATAS = 20
 local ALVO_OVOS = 10
-local TARGUNA_PRAIA = Position(31925, 31907, 7) -- chegada oficial da tartaruga
 
 local function greetCallback(npc, creature)
 	local player = Player(creature)
@@ -95,11 +94,8 @@ local function creatureSayCallback(npc, creature, type, message)
 		return true
 	end
 
-	-- PROVISORIO: no oficial a volta e pela tartaruga marinha da praia; enquanto
-	-- o action nao existe, a Morla mesma leva de volta.
 	if MsgContains(message, "targuna") or MsgContains(message, "back") then
-		npcHandler:say("Want a ride back to Targuna? My cousin owes me a favor. Just say {yes}.", npc, creature)
-		npcHandler:setTopic(player:getId(), 2)
+		npcHandler:say("My cousin at the west pier will carry you back to Targuna. Just sit on her back, dear.", npc, creature)
 		return true
 	end
 
@@ -121,18 +117,6 @@ local function creatureSayCallback(npc, creature, type, message)
 			end
 		else
 			npcHandler:say("Then hurry, my eggs won't survive these pirates for long!", npc, creature)
-		end
-		npcHandler:setTopic(player:getId(), 0)
-		return true
-	elseif topic == 2 then
-		if MsgContains(message, "yes") then
-			npcHandler:removeInteraction(npc, creature)
-			npcHandler:say("Hold on tight, dear!", npc, creature)
-			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-			player:teleportTo(TARGUNA_PRAIA)
-			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-		else
-			npcHandler:say("As you wish, the cave is safe enough.", npc, creature)
 		end
 		npcHandler:setTopic(player:getId(), 0)
 		return true

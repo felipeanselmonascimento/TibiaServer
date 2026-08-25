@@ -54,13 +54,12 @@ npcType.onCloseChannel = function(npc, creature)
 end
 
 -- Missao "A Long Lost Treasure" (lvl 10). Falas oficiais (TibiaWiki, Targuna
--- Quest/Spoiler), verbatim. A Matilda leva a Aragonia por dialogo (PROVISORIO:
--- no oficial o jogador senta na tartaruga da praia; quando esse action existir,
--- a viagem sai daqui).
+-- Quest/Spoiler), verbatim. A viagem para Aragonia e SO pela tartaruga do
+-- pier (movements_aragonia.lua, stepin oficial) — o antigo atalho por dialogo
+-- foi removido: teleportar no meio da conversa deixava a janela de NPC aberta.
 local STORAGE = Storage.Quest.U15_12.Targuna.LongLostTreasure
 local MAPA_ID = 53158 -- old treasure map
 local X_DO_TESOURO = Position(31948, 31924, 7) -- 124.204,124.180 do spoiler
-local ARAGONIA_PRAIA = Position(33479, 32734, 7) -- chegada oficial da Matilda
 local RECOMPENSA_EXP = 3000
 
 local function greetCallback(npc, creature)
@@ -77,19 +76,6 @@ local function greetCallback(npc, creature)
 		npcHandler:setMessage(MESSAGE_GREET, "Ahoyyy there, you might be just who I'm looking for. I need some help on an {adventure} ...")
 	end
 	return true
-end
-
-local function viajar(npc, creature)
-	local player = Player(creature)
-	if player:isPzLocked() then
-		npcHandler:say("First get rid of those blood stains! Matilda is a sensitive soul.", npc, creature)
-		return
-	end
-	npcHandler:removeInteraction(npc, creature)
-	npcHandler:say("Hold on tight and enjoy the ride - free of charge of course!", npc, creature)
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	player:teleportTo(ARAGONIA_PRAIA)
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 end
 
 local function creatureSayCallback(npc, creature, type, message)
@@ -131,8 +117,7 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	if MsgContains(message, "matilda") or MsgContains(message, "aragonia") or MsgContains(message, "travel") then
 		if estado >= 1 then
-			npcHandler:say("Just sit down on the back of my turtle Matilda here and enjoy the ride. Ready to go?", npc, creature)
-			npcHandler:setTopic(player:getId(), 3)
+			npcHandler:say("Just sit down on the back of my turtle Matilda here at the pier and enjoy the ride - free of charge of course!", npc, creature)
 		else
 			npcHandler:say("Matilda only carries friends of mine. Help me with my {adventure} first!", npc, creature)
 		end
@@ -167,14 +152,6 @@ local function creatureSayCallback(npc, creature, type, message)
 			end
 		else
 			npcHandler:say("Then go back to Morla, she surely has something for you.", npc, creature)
-		end
-		npcHandler:setTopic(player:getId(), 0)
-		return true
-	elseif topic == 3 then
-		if MsgContains(message, "yes") then
-			viajar(npc, creature)
-		else
-			npcHandler:say("No rush, Matilda isn't going anywhere.", npc, creature)
 		end
 		npcHandler:setTopic(player:getId(), 0)
 		return true
