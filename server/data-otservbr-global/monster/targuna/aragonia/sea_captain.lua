@@ -79,24 +79,17 @@ monster.voices = {
 
 -- Loot Statistics do TibiaWiki (916 kills), chances = times/kills
 monster.loot = {
-	{ name = "gold coin", chance = 100000, maxCount = 30 },
+	{ name = "gold coin", chance = 100000, minCount = 10, maxCount = 30 },
 	{ name = "health potion", chance = 31114, maxCount = 4 },
 	{ name = "mana potion", chance = 27293, maxCount = 3 },
 	{ name = "gold tooth", chance = 20524 },
 	{ name = "sabre", chance = 9279 },
-	{ name = "gold coin", chance = 8734, maxCount = 30 },
-	{ name = "sailor's burn cure", chance = 8734 },
 	{ name = "sailor's burn cure", chance = 4476 },
-	{ name = "mana potion", chance = 2729, maxCount = 3 },
-	{ name = "health potion", chance = 2511, maxCount = 4 },
-	{ name = "gold tooth", chance = 1638 },
 	{ name = "pirate bag", chance = 1201 },
-	{ name = "sabre", chance = 1092 },
 	{ name = "pirate backpack", chance = 873 },
 	{ name = "pirate hat", chance = 764 },
 	{ name = "rum flask", chance = 764 },
 	{ name = "pirate boots", chance = 437 },
-	{ name = "rum flask", chance = 437 },
 	{ name = "piggy bank", chance = 109 },
 }
 

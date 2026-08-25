@@ -80,7 +80,7 @@ monster.voices = {
 
 -- Loot Statistics do TibiaWiki (370 kills), chances = times/kills
 monster.loot = {
-	{ name = "gold coin", chance = 74865, maxCount = 25 },
+	{ name = "gold coin", chance = 74865, minCount = 10, maxCount = 25 },
 	{ name = "dragon necklace", chance = 51081 },
 	{ name = "health potion", chance = 30541, maxCount = 4 },
 	{ name = "mana potion", chance = 27027, maxCount = 3 },
