@@ -187350,4 +187350,270 @@
 		<monster name="Mahrdis" x="1" y="4" z="15" spawntime="90" />
 		<monster name="Flamethrower" x="4" y="4" z="15" spawntime="90" />
 	</monster>
+	<!-- Targuna (update 15.24): Hidden Lizard Temple, Crimson Court, Aragonia -->
+	<monster centerx="31959" centery="31895" centerz="8" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31941" centery="31895" centerz="8" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31899" centery="31865" centerz="8" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Lizard Henchman" x="1" y="1" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31968" centery="31853" centerz="8" radius="3">
+		<monster name="Lizard Executioner" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31914" centery="31883" centerz="8" radius="3">
+		<monster name="Lizard Magician" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31971" centery="31946" centerz="8" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Lizard Henchman" x="-1" y="1" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31905" centery="31913" centerz="8" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31959" centery="31925" centerz="8" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31935" centery="31877" centerz="8" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Lizard Henchman" x="1" y="1" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31962" centery="31928" centerz="8" radius="3">
+		<monster name="Lizard Executioner" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31965" centery="31913" centerz="8" radius="3">
+		<monster name="Lizard Magician" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31968" centery="31901" centerz="8" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Lizard Henchman" x="-1" y="1" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31950" centery="31949" centerz="8" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31899" centery="31913" centerz="8" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31920" centery="31913" centerz="8" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Lizard Henchman" x="1" y="1" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31929" centery="31940" centerz="8" radius="3">
+		<monster name="Lizard Executioner" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31929" centery="31862" centerz="8" radius="3">
+		<monster name="Lizard Magician" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31950" centery="31862" centerz="8" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Lizard Henchman" x="-1" y="1" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="31911" centery="31925" centerz="9" radius="3">
+		<monster name="Lizard Magician" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31926" centery="31874" centerz="9" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="9" spawntime="60" />
+		<monster name="Lizard Magician" x="1" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31956" centery="31919" centerz="9" radius="3">
+		<monster name="Lizard Executioner" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31968" centery="31946" centerz="9" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31938" centery="31898" centerz="9" radius="3">
+		<monster name="Lizard Magician" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31911" centery="31877" centerz="9" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="9" spawntime="60" />
+		<monster name="Lizard Magician" x="1" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31944" centery="31907" centerz="9" radius="3">
+		<monster name="Lizard Executioner" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31959" centery="31868" centerz="9" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31935" centery="31925" centerz="9" radius="3">
+		<monster name="Lizard Magician" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31911" centery="31952" centerz="9" radius="3">
+		<monster name="Lizard Henchman" x="0" y="0" z="9" spawntime="60" />
+		<monster name="Lizard Magician" x="1" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31971" centery="31931" centerz="9" radius="3">
+		<monster name="Lizard Executioner" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31920" centery="31943" centerz="9" radius="3">
+		<monster name="Lizard Swordmaster" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="31938" centery="31924" centerz="9" radius="3">
+		<monster name="Lizard Commander" x="0" y="0" z="9" spawntime="60" />
+	</monster>
+	<monster centerx="32403" centery="32679" centerz="12" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="12" spawntime="60" />
+	</monster>
+	<monster centerx="32418" centery="32685" centerz="12" radius="3">
+		<monster name="Infernoid Hound" x="0" y="0" z="12" spawntime="60" />
+	</monster>
+	<monster centerx="32421" centery="32688" centerz="12" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="12" spawntime="60" />
+	</monster>
+	<monster centerx="32415" centery="32676" centerz="12" radius="3">
+		<monster name="Infernoid Hound" x="0" y="0" z="12" spawntime="60" />
+	</monster>
+	<monster centerx="32441" centery="32627" centerz="13" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32432" centery="32678" centerz="13" radius="3">
+		<monster name="Infernoid Hound" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32450" centery="32675" centerz="13" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="13" spawntime="60" />
+		<monster name="Infernoid Hound" x="1" y="1" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32441" centery="32636" centerz="13" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32402" centery="32645" centerz="13" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32408" centery="32645" centerz="13" radius="3">
+		<monster name="Infernoid Hound" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32393" centery="32675" centerz="13" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="13" spawntime="60" />
+		<monster name="Infernoid Hound" x="1" y="1" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32435" centery="32663" centerz="13" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32417" centery="32654" centerz="13" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32405" centery="32627" centerz="13" radius="3">
+		<monster name="Infernoid Hound" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32399" centery="32651" centerz="13" radius="3">
+		<monster name="Infernoid Blob" x="0" y="0" z="13" spawntime="60" />
+		<monster name="Infernoid Hound" x="1" y="1" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32438" centery="32642" centerz="13" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="13" spawntime="60" />
+	</monster>
+	<monster centerx="32406" centery="32645" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32424" centery="32651" centerz="14" radius="3">
+		<monster name="Infernoid Spiritual" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32397" centery="32672" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+		<monster name="Infernoid Spiritual" x="1" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32418" centery="32612" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32394" centery="32648" centerz="14" radius="3">
+		<monster name="Infernoid Spiritual" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32448" centery="32678" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+		<monster name="Infernoid Spiritual" x="1" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32439" centery="32597" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32430" centery="32624" centerz="14" radius="3">
+		<monster name="Infernoid Spiritual" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32400" centery="32627" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+		<monster name="Infernoid Spiritual" x="1" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="32454" centery="32585" centerz="14" radius="3">
+		<monster name="Infernoid Soul" x="0" y="0" z="14" spawntime="60" />
+	</monster>
+	<monster centerx="33541" centery="32709" centerz="7" radius="3">
+		<monster name="Pirate Navigator" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33568" centery="32751" centerz="7" radius="3">
+		<monster name="Pirate Gunner" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33478" centery="32688" centerz="7" radius="3">
+		<monster name="Pirate Cook" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33484" centery="32739" centerz="7" radius="3">
+		<monster name="Pirate Quartermaster" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33508" centery="32694" centerz="7" radius="3">
+		<monster name="Pirate Navigator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirate Gunner" x="1" y="1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33565" centery="32733" centerz="7" radius="3">
+		<monster name="Pirate Navigator" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33562" centery="32724" centerz="7" radius="3">
+		<monster name="Pirate Gunner" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33526" centery="32703" centerz="7" radius="3">
+		<monster name="Pirate Cook" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33478" centery="32721" centerz="7" radius="3">
+		<monster name="Pirate Quartermaster" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33577" centery="32718" centerz="7" radius="3">
+		<monster name="Pirate Navigator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirate Gunner" x="1" y="1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33487" centery="32718" centerz="7" radius="3">
+		<monster name="Pirate Navigator" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33595" centery="32718" centerz="7" radius="3">
+		<monster name="Pirate Gunner" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33568" centery="32724" centerz="7" radius="3">
+		<monster name="Pirate Cook" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33589" centery="32733" centerz="7" radius="3">
+		<monster name="Pirate Quartermaster" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33529" centery="32688" centerz="8" radius="3">
+		<monster name="Pirate Gunner" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33511" centery="32745" centerz="8" radius="3">
+		<monster name="Pirate Cook" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33517" centery="32688" centerz="8" radius="3">
+		<monster name="Pirate Quartermaster" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Pirate Navigator" x="1" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33517" centery="32694" centerz="8" radius="3">
+		<monster name="Pirate Gunner" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33520" centery="32724" centerz="8" radius="3">
+		<monster name="Pirate Cook" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33523" centery="32691" centerz="8" radius="3">
+		<monster name="Pirate Quartermaster" x="0" y="0" z="8" spawntime="60" />
+		<monster name="Pirate Navigator" x="1" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33508" centery="32721" centerz="8" radius="3">
+		<monster name="Pirate Gunner" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33538" centery="32736" centerz="8" radius="3">
+		<monster name="Pirate Cook" x="0" y="0" z="8" spawntime="60" />
+	</monster>
+	<monster centerx="33502" centery="32742" centerz="7" radius="3">
+		<monster name="Sea Captain" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="31923" centery="31905" centerz="7" radius="3">
+		<monster name="Freshwater Turtle" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="33479" centery="32728" centerz="7" radius="3">
+		<monster name="Freshwater Turtle" x="0" y="0" z="7" spawntime="60" />
+	</monster>
 </monsters>
