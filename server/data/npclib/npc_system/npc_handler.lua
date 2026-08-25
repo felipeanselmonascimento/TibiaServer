@@ -251,6 +251,15 @@ if NpcHandler == nil then
 			npc:closeShopWindow(player)
 		end
 		npc:removePlayerInteraction(player)
+
+		-- Fim de interacao e' fim de conversa por QUALQUER caminho -- bye, walkaway
+		-- ou keyword que encerra direto (o "yes" da passage da Anna, StdModule.travel
+		-- dos barcos...). Sem isto, so' o farewell limpava o NpcDialog: nos outros
+		-- caminhos o 0x1C de fechar nunca saia, a janela ficava aberta no client e o
+		-- npcId apodrecia na lista (o "fechar duas vezes"). Idempotente nos caminhos
+		-- que ja' limpam (remove de id ausente e' no-op).
+		NpcDialog.remove(player, npc:getId())
+		NpcDialog.sendWindow(player)
 	end
 
 	-- Returns the callback function with the specified id or nil if no such callback function exists
