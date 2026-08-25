@@ -55,8 +55,13 @@ def unescape(data, i, n):
 
 def survey(data, rotulo):
     """Anda a arvore e devolve:
-    (props do root, posicao do 1o filho do map_data, {(x,y,z): (ini, fim)} das
-    tile areas, posicao do FF que fecha o map_data)."""
+    (props do root, posicao do 1o filho do map_data, {(x,y,z): [spans]} das
+    tile areas, posicao do FF que fecha o map_data).
+
+    ATENCAO: a MESMA base (x,y,z) aparece em MUITOS nos — o otservbr.otbm do
+    Canary tem 1.186.780 nos de area para 1.175 chaves unicas. Guardar um span
+    so por chave foi o bug da 1a versao: o cheque de conflito olhava um no e
+    ignorava os outros, e o RME acusou "Duplicate tile" no resultado."""
     if data[4] != ST:
         sys.exit(f"{rotulo}: nao comeca com no raiz")
     depth = 0
@@ -95,7 +100,7 @@ def survey(data, rotulo):
         if depth == 3 and aberto:
             ini, tipo, base = aberto
             if tipo == OTBM_TILE_AREA:
-                areas[base] = (ini, p + 1)
+                areas.setdefault(base, []).append((ini, p + 1))
             aberto = None
         elif depth == 2:
             fecha_map_data = p
@@ -159,8 +164,11 @@ def main():
 
     vb, wb, hb, mjb, mnb = struct.unpack_from("<IHHII", rb, 0)
     vd, wd, hd, mjd, mnd = struct.unpack_from("<IHHII", rd, 0)
-    print(f"  base {wb}x{hb} v{vb} items {mjb}.{mnb}, {len(base_areas):,} areas | "
-          f"donor {wd}x{hd} v{vd} items {mjd}.{mnd}, {len(donor_areas):,} areas")
+    print(f"  base {wb}x{hb} v{vb} items {mjb}.{mnb}, "
+          f"{sum(len(v) for v in base_areas.values()):,} nos de area "
+          f"({len(base_areas):,} chaves) | donor {wd}x{hd} v{vd} items "
+          f"{mjd}.{mnd}, {sum(len(v) for v in donor_areas.values()):,} nos "
+          f"({len(donor_areas):,} chaves)")
     if (vb, mjb, mnb) != (vd, mjd, mnd):
         sys.exit("versoes OTBM/items nao casam")
     dx = max(x for x, y, z in donor_areas) + 256
@@ -172,37 +180,51 @@ def main():
     if not donor_areas:
         sys.exit("doador sem tile areas")
 
+    # tiles do BASE nas chaves compartilhadas: uniao de TODOS os nos daquela
+    # chave (o bug da 1a versao foi olhar um no so — ver docstring do survey)
     comum = set(base_areas) & set(donor_areas)
-    cortar = {}                       # area -> [spans de tile a excisar do donor]
+    base_tiles = {}                   # chave -> {(dx, dy)}
     if comum:
-        print(f"  {len(comum)} area(s) compartilhadas — checando tile a tile ...")
-        conflitos = 0
-        for chave in sorted(comum):
-            tb = tiles_da_area(base, *base_areas[chave])
-            td = tiles_da_area(donor, *donor_areas[chave])
-            spans = [td[t] for t in tb.keys() & td.keys()]
+        print(f"  {len(comum)} chave(s) de area compartilhadas — checando "
+              f"tile a tile ...")
+        for chave in comum:
+            juntos = set()
+            for span in base_areas[chave]:
+                juntos |= tiles_da_area(base, *span).keys()
+            base_tiles[chave] = juntos
+
+    # conflitos, no por no do doador
+    cortar = {}                       # span do NO do donor -> [spans de tile]
+    conflitos = 0
+    for chave in sorted(comum):
+        for span in donor_areas[chave]:
+            td = tiles_da_area(donor, *span)
+            spans = sorted(td[t] for t in base_tiles[chave] & td.keys())
             if spans:
                 conflitos += len(spans)
-                cortar[chave] = sorted(spans)
-        if conflitos and not a.preferir_base:
-            sys.exit(f"{conflitos} tile(s) existem nos dois mapas — use "
-                     f"--preferir-base para manter os do base e enxertar o resto")
-        if conflitos:
-            print(f"  {conflitos:,} tile(s) em conflito: ficam os do BASE "
-                  f"(--preferir-base)")
-        else:
-            print("  tiles disjuntos em todas — ok, areas duplicadas sao "
-                  "acumuladas pelo loader")
+                cortar[span] = spans
+    if conflitos and not a.preferir_base:
+        sys.exit(f"{conflitos} tile(s) existem nos dois mapas — use "
+                 f"--preferir-base para manter os do base e enxertar o resto")
+    if conflitos:
+        print(f"  {conflitos:,} tile(s) em conflito: ficam os do BASE "
+              f"(--preferir-base)")
+    elif comum:
+        print("  tiles disjuntos em todas — ok, areas duplicadas sao "
+              "acumuladas pelo loader")
 
-    # enxerto area por area, excisando os tiles em conflito (e area que ficar
-    # vazia nem entra)
+    # enxerto no por no, excisando os tiles em conflito (e no que ficar
+    # vazio nem entra)
+    nos_donor = sorted((span, chave)
+                       for chave, spans in donor_areas.items()
+                       for span in spans)
     partes = []
     areas_enxertadas = 0
     chaves_enxertadas = set()
-    for chave, (ini, fim) in sorted(donor_areas.items(), key=lambda kv: kv[1][0]):
+    for (ini, fim), chave in nos_donor:
         if fim > donor_fim:
             sys.exit("area do doador depois do fim do map_data — arquivo estranho")
-        spans = cortar.get(chave, [])
+        spans = cortar.get((ini, fim), [])
         todos = tiles_da_area(donor, ini, fim)
         if len(spans) == len(todos):
             continue                   # sobrou so o cabecalho da area
@@ -216,7 +238,7 @@ def main():
         areas_enxertadas += 1
         chaves_enxertadas.add(chave)
     enxerto = b"".join(partes)
-    print(f"  enxerto: {len(enxerto):,} bytes, {areas_enxertadas:,} areas")
+    print(f"  enxerto: {len(enxerto):,} bytes, {areas_enxertadas:,} nos de area")
 
     novo = base[:base_ins] + enxerto + base[base_ins:]
 
@@ -229,17 +251,33 @@ def main():
         print(f"  backup: {bak}")
     with open(destino, "wb") as f:
         f.write(novo)
-    print(f"  -> {destino}  ({len(novo):,} bytes, "
-          f"{len(base_areas) + areas_enxertadas:,} areas)")
+    print(f"  -> {destino}  ({len(novo):,} bytes)")
 
-    # sanidade: re-anda o resultado (o survey colapsa areas de MESMA base no
-    # dict, entao a conta esperada e por chave unica)
+    # sanidade 1: contagem de nos e chaves no resultado
     _, _, areas_novas, _ = survey(novo, "resultado")
-    esperado = len(set(base_areas) | chaves_enxertadas)
-    if len(areas_novas) != esperado:
-        sys.exit(f"VERIFICACAO FALHOU: {len(areas_novas)} chaves de area no "
-                 f"resultado, esperava {esperado}")
-    print(f"  verificado: {len(areas_novas):,} chaves de area no resultado")
+    nos_esperados = (sum(len(v) for v in base_areas.values()) + areas_enxertadas)
+    nos_novos = sum(len(v) for v in areas_novas.values())
+    chaves_esperadas = len(set(base_areas) | chaves_enxertadas)
+    if nos_novos != nos_esperados or len(areas_novas) != chaves_esperadas:
+        sys.exit(f"VERIFICACAO FALHOU: {nos_novos}/{len(areas_novas)} "
+                 f"nos/chaves no resultado, esperava "
+                 f"{nos_esperados}/{chaves_esperadas}")
+    print(f"  verificado: {nos_novos:,} nos de area, {len(areas_novas):,} chaves")
+
+    # sanidade 2: NENHUM tile duplicado nas chaves que o doador tocou (e o que
+    # o RME acusaria com "Duplicate tile at ...")
+    duplicados = 0
+    for chave in sorted(chaves_enxertadas):
+        vistos = {}
+        for span in areas_novas[chave]:
+            for t in tiles_da_area(novo, *span):
+                if t in vistos:
+                    duplicados += 1
+                vistos[t] = True
+    if duplicados:
+        sys.exit(f"VERIFICACAO FALHOU: {duplicados} tile(s) duplicados no "
+                 f"resultado")
+    print("  verificado: zero tile duplicado nas chaves enxertadas")
 
 
 if __name__ == "__main__":
