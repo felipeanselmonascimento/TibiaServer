@@ -51,14 +51,14 @@ monster.flags = {
 	attackable = true,
 	hostile = true,
 	convinceable = false,
-	pushable = false,
+	pushable = true,
 	rewardBoss = false,
 	illusionable = false,
 	canPushItems = true,
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 5,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -74,7 +74,8 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
-	{ text = "Tssss!", yell = false },
+	{ text = "Thizz is our temple!", yell = false },
+	{ text = "Way to zzlow!", yell = false },
 }
 
 monster.loot = {
@@ -85,7 +86,7 @@ monster.loot = {
 	{ name = "scale armor", chance = 9000 },
 	{ name = "lizard tail", chance = 9000 },
 	{ name = "small emerald", chance = 2500, maxCount = 2 },
-	{ name = "green dragon leather", chance = 700 },
+	{ name = "lizard leather", chance = 700 },
 	{ name = "lizard scale", chance = 700 },
 }
 
@@ -97,7 +98,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 22,
 	armor = 4,
-	mitigation = 0.70,
+	mitigation = 0.24,
 }
 
 monster.elements = {

@@ -49,12 +49,12 @@ monster.flags = {
 	convinceable = false,
 	pushable = false,
 	rewardBoss = false,
-	illusionable = false,
+	illusionable = true,
 	canPushItems = true,
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 5,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -94,7 +94,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 10,
 	armor = 2,
-	mitigation = 0.30,
+	mitigation = 0.12,
 }
 
 monster.elements = {
@@ -113,7 +113,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 

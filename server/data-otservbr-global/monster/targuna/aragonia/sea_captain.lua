@@ -58,7 +58,7 @@ monster.flags = {
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 5,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -100,7 +100,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 24,
 	armor = 4,
-	mitigation = 0.72,
+	mitigation = 0.24,
 }
 
 monster.elements = {

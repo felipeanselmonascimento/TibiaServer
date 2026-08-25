@@ -85354,6 +85354,7 @@ Granted by TibiaGoals.com"/>
 			<attribute key="slot" value="backpack"/>
 		</attribute>
 	</item>
+	<item id="53140" article="a" name="turtle egg"/>
 	<item id="53158" article="an" name="old treasure map">
 		<attribute key="description" value="It shows encrypted coordinates, someone related to Aragonia should take a look at it."/>
 		<attribute key="weight" value="400"/>

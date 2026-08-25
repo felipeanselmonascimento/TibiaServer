@@ -5,7 +5,7 @@
 local LONG_LOST = Storage.Quest.U15_12.Targuna.LongLostTreasure
 local EGG_COUNT = Storage.Quest.U15_12.Targuna.TargunaEggs
 
-local TORTOISE_EGG_ID = 5678
+local TORTOISE_EGG_IDS = { [5678] = true, [53140] = true } -- classico + o item de mapa (cache RubinOT)
 local EGGS_REQUIRED = 10
 
 local eggPositions = {
@@ -60,7 +60,7 @@ local eggPositions = {
 local tortoiseEgg = Action()
 
 function tortoiseEgg.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if item:getId() ~= TORTOISE_EGG_ID then
+	if not TORTOISE_EGG_IDS[item:getId()] then
 		return false
 	end
 

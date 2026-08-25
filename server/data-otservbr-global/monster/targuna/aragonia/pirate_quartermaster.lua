@@ -58,7 +58,7 @@ monster.flags = {
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 10,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -78,6 +78,7 @@ monster.voices = {
 }
 
 monster.loot = {
+	{ id = 5792, chance = 700 }, -- die
 	{ name = "mana potion", chance = 30000 },
 	{ name = "gold coin", chance = 50000, maxCount = 18 },
 	{ name = "gold tooth", chance = 9000 },
@@ -97,7 +98,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 16,
 	armor = 3,
-	mitigation = 0.40,
+	mitigation = 0.2,
 }
 
 monster.elements = {
@@ -116,7 +117,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 

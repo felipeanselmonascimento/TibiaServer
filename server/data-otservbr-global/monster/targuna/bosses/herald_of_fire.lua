@@ -67,8 +67,12 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
-	{ text = "Burn!", yell = true },
-	{ text = "Feel the heat of the inferno!", yell = true },
+	{ text = "ASH AND EMBER PROTECT ME!!!", yell = false },
+	{ text = "BUUUUUURN!!!!", yell = false },
+	{ text = "I will burn you to a crisp!", yell = false },
+	{ text = "Let me show you what real power feels like!", yell = false },
+	{ text = "THERE IS NO ESCAPING!!!", yell = false },
+	{ text = "You're nothing to me!", yell = false },
 }
 
 monster.loot = {
@@ -117,7 +121,7 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = true },
+	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
 	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },

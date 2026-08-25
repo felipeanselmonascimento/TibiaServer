@@ -58,7 +58,7 @@ monster.flags = {
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 10,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -74,7 +74,10 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
-	{ text = "Get in my pot!", yell = false },
+	{ text = "DELICIOUS!", yell = false },
+	{ text = "Munch munch...", yell = false },
+	{ text = "Ooooops!", yell = false },
+	{ text = "YUMMYYY!", yell = false },
 }
 
 monster.loot = {
@@ -97,7 +100,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 18,
 	armor = 0,
-	mitigation = 0.42,
+	mitigation = 0.2,
 }
 
 monster.elements = {
@@ -116,7 +119,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 

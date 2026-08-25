@@ -49,7 +49,7 @@ monster.flags = {
 	convinceable = false,
 	pushable = false,
 	rewardBoss = false,
-	illusionable = false,
+	illusionable = true,
 	canPushItems = true,
 	canPushCreatures = false,
 	staticAttackChance = 90,
@@ -75,7 +75,6 @@ monster.loot = {
 	{ name = "infernoid ember", chance = 9000 },
 	{ name = "fire mushroom", chance = 2500 },
 	{ id = 12600, chance = 700 }, -- coal
-	{ name = "might ring", chance = 150 },
 }
 
 monster.attacks = {
@@ -86,7 +85,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 15,
 	armor = 3,
-	mitigation = 0.42,
+	mitigation = 0.2,
 }
 
 monster.elements = {
@@ -103,9 +102,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = true },
+	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 

@@ -49,12 +49,12 @@ monster.flags = {
 	convinceable = false,
 	pushable = false,
 	rewardBoss = false,
-	illusionable = false,
+	illusionable = true,
 	canPushItems = true,
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 5,
+	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
@@ -70,7 +70,8 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
-	{ text = "Tssss!", yell = false },
+	{ text = "My zzword will guide me!", yell = false },
+	{ text = "Thizz will be your end!", yell = false },
 }
 
 monster.loot = {
@@ -92,7 +93,7 @@ monster.attacks = {
 monster.defenses = {
 	defense = 14,
 	armor = 3,
-	mitigation = 0.36,
+	mitigation = 0.12,
 }
 
 monster.elements = {
@@ -111,7 +112,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 
