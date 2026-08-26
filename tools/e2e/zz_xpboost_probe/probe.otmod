@@ -1,0 +1,8 @@
+Module
+  name: zz_xpboost_probe
+  description: E2E probe do botao XP Boost abrir a loja na categoria certa. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

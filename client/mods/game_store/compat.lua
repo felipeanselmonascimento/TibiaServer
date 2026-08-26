@@ -122,6 +122,84 @@ function g_game.getTransferableTibiaCoins()
     return player and (player:getResourceBalance(91) or 0) or 0
 end
 
+-- ===== abrir a loja direto numa categoria =====
+--
+-- Usado pelos botoes de XP Boost (skills/topbar): alem de pedir as ofertas da
+-- categoria, seleciona ela na arvore lateral como se o jogador tivesse clicado
+-- (expande o pai e destaca o filho). A navegacao fica pendente ate a home
+-- chegar -- e o ultimo pacote da sequencia do openStore, entao aplicar antes
+-- deixaria a home atropelar o painel de ofertas logo depois.
+
+local pendingCategory = nil
+
+local function selectCategoryByName(name)
+    if not StoreWindow or not Categories.categoryTable then
+        return false
+    end
+
+    for index, category in pairs(Categories.categoryTable) do
+        local treeItem = StoreWindow.categories:getChildById(tostring(index))
+
+        if treeItem then
+            if category.name == name then
+                if Categories.selectTreeItem == treeItem.mainButton then
+                    -- ja selecionada (onSelectCategory retornaria cedo, sem request)
+                    if not (Offers.displayPanel and Offers.displayPanel:getId() == name) then
+                        g_game.requestStoreOffers(OPEN_CATEGORY, name, 0)
+                    end
+                else
+                    Categories:onSelectCategory(treeItem.mainButton)
+                end
+
+                return true
+            end
+
+            for childIndex, child in ipairs(category.childs or {}) do
+                if child.name == name then
+                    -- expande o pai sem disparar request (o clique no filho ja manda)
+                    Categories:onSelectCategory(treeItem.mainButton, true)
+
+                    local panel = treeItem:getChildById("panel")
+                    local button = panel and panel:getChildById("TreeButton" .. childIndex)
+
+                    if button and button.onClick then
+                        -- filho ja selecionado nao re-envia o request no onClick;
+                        -- se o painel atual e outro (ex.: Home), pede na mao
+                        local wasSelected = button:isOn()
+
+                        button.onClick()
+
+                        if wasSelected and not (Offers.displayPanel and Offers.displayPanel:getId() == name) then
+                            g_game.requestStoreOffers(OPEN_CATEGORY, name, 0)
+                        end
+
+                        return true
+                    end
+
+                    return false
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+function Store.openToCategory(name)
+    if StoreWindow and StoreWindow:isVisible() then
+        if not selectCategoryByName(name) then
+            -- catalogo sem a categoria (nome mudou?): pelo menos mostra as ofertas
+            g_game.requestStoreOffers(OPEN_CATEGORY, name, 0)
+        end
+
+        return
+    end
+
+    pendingCategory = name
+
+    g_game.openStore()
+end
+
 -- ===== recepcao: onParseStore* (mehah) -> handlers do mod =====
 
 local function toRubinSubOffer(sub)
@@ -305,6 +383,18 @@ local function bridgeHome(storeData)
     end
 
     onStoreHomeOffers("Home", offers, math.max(storeData.bannerDelay or 10, 3), banners, storeData.disableReasons or {}, 0, {})
+
+    -- navegacao pendente do Store.openToCategory: aplica depois da home para a
+    -- resposta da categoria ser o ultimo painel a ficar na tela
+    if pendingCategory then
+        local target = pendingCategory
+
+        pendingCategory = nil
+
+        if not selectCategoryByName(target) then
+            g_game.requestStoreOffers(OPEN_CATEGORY, target, 0)
+        end
+    end
 end
 
 local function bridgeCoins(coins, transferableCoins)

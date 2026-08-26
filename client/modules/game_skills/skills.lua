@@ -1133,8 +1133,16 @@ function onTemporaryBonusChange(arg_61_0, arg_61_1)
 end
 
 function onBoostClick()
-	g_game.openStore()
-	g_game.requestStoreOffers(1, "", 1)
+	-- abre a loja ja na categoria de XP Boost (Premium Services > XP Boost);
+	-- o helper do mod tambem seleciona a categoria na arvore lateral
+	local store = modules.game_store
+
+	if store and store.Store and store.Store.openToCategory then
+		store.Store.openToCategory("XP Boost")
+	else
+		g_game.openStore()
+		g_game.requestStoreOffers(2, "XP Boost", 0)
+	end
 end
 
 function onUpdateGainRate(arg_63_0, arg_63_1, arg_63_2, arg_63_3, arg_63_4)
