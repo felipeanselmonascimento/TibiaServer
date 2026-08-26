@@ -1591,15 +1591,26 @@ function KeyBinds.setupAndReset(arg_142_0, arg_142_1, arg_142_2)
 				var_142_6 = false
 			end
 
+			-- Desamarra o MESMO par (tecla, funcao) antes de amarrar (2026-08-27):
+			-- acao com duas teclas no keyset (ex. Toggle Fullscreen = Ctrl+F e
+			-- Alt+Enter, nenhuma marcada secondary) so rastreia UMA em
+			-- Hotkeys[..].firstKey — o reset() nunca desamarrava a outra e cada
+			-- setupAndReset (troca de chat, applies do Options) empilhava mais um
+			-- handler orfao. Com 6 copias do toggle, Ctrl+F alternava 6x e a
+			-- janela voltava onde estava ("nao preenche a tela"). O unbind de
+			-- funcao nao-conectada e' no-op seguro desde o fix do disconnect.
 			if var_142_5.bindKeyDown and var_142_6 then
+				g_keyboard.unbindKeyDown(var_142_1, var_142_5.bindKeyDown)
 				g_keyboard.bindKeyDown(var_142_1, var_142_5.bindKeyDown)
 			end
 
 			if var_142_5.bindKeyUp and var_142_6 then
+				g_keyboard.unbindKeyUp(var_142_1, var_142_5.bindKeyUp)
 				g_keyboard.bindKeyUp(var_142_1, var_142_5.bindKeyUp)
 			end
 
 			if var_142_5.bindKeyPress and var_142_6 then
+				g_keyboard.unbindKeyPress(var_142_1, var_142_5.bindKeyPress)
 				g_keyboard.bindKeyPress(var_142_1, var_142_5.bindKeyPress)
 			end
 		end
@@ -1636,15 +1647,19 @@ function KeyBinds.setup(arg_143_0)
 				var_143_5 = false
 			end
 
+			-- mesmo anti-empilhamento do setupAndReset (ver comentario la')
 			if var_143_4.bindKeyDown and var_143_5 then
+				g_keyboard.unbindKeyDown(var_143_1, var_143_4.bindKeyDown)
 				g_keyboard.bindKeyDown(var_143_1, var_143_4.bindKeyDown)
 			end
 
 			if var_143_4.bindKeyUp and var_143_5 then
+				g_keyboard.unbindKeyUp(var_143_1, var_143_4.bindKeyUp)
 				g_keyboard.bindKeyUp(var_143_1, var_143_4.bindKeyUp)
 			end
 
 			if var_143_4.bindKeyPress and var_143_5 then
+				g_keyboard.unbindKeyPress(var_143_1, var_143_4.bindKeyPress)
 				g_keyboard.bindKeyPress(var_143_1, var_143_4.bindKeyPress)
 			end
 		end

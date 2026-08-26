@@ -1,0 +1,8 @@
+Module
+  name: zz_fullscreen_probe
+  description: E2E do Ctrl+F (Toggle Fullscreen). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
