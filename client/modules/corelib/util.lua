@@ -146,13 +146,23 @@ function disconnect(arg_11_0, arg_11_1, arg_11_2)
 				end
 			end
 
-			if type(arg_11_0) == "userdata" and arg_11_0:getId() == rootWidget:getId() then
-				var_11_1 = true
-			end
-
-			if not var_11_1 then
-				arg_11_0[iter_11_0] = nil
-			end
+			-- Fallback destrutivo do RubinOT REMOVIDO (2026-08-27): quando a
+			-- funcao pedida nao estava na tabela, isto apagava o campo INTEIRO,
+			-- levando junto os handlers dos OUTROS modulos. Foi o que congelava
+			-- o arco de vida/mana (e o updateSize do gameinterface): o
+			-- "disconnect antes do connect" do game_levelreward no onGameStart
+			-- apagava o onGeometryChange do mapPanel com whenMapResizeChange e
+			-- updateSize dentro. Eles sabiam do perigo (a excecao do rootWidget
+			-- abaixo era deles); agora disconnect de funcao nao-conectada e' um
+			-- no-op para todo widget, como no corelib do mehah.
+			--
+			-- if type(arg_11_0) == "userdata" and arg_11_0:getId() == rootWidget:getId() then
+			-- 	var_11_1 = true
+			-- end
+			--
+			-- if not var_11_1 then
+			-- 	arg_11_0[iter_11_0] = nil
+			-- end
 		end
 	end
 end

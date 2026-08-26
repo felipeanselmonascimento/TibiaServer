@@ -1,0 +1,8 @@
+Module
+  name: zz_arc_probe
+  description: E2E do arco de vida/mana apos minimizar/restaurar a janela. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
