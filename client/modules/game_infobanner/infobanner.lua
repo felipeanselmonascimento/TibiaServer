@@ -177,16 +177,23 @@ function show(icon, title, line1, line2, line2color, spellIcon)
     processQueue()
 end
 
--- Eventos vindos do servidor (extended opcode 118, formato "evento|payload").
--- Hoje so "queststarted" (updateStorage do server ao cruzar o startValue de
--- uma quest do catalogo) — arte e textos do banner oficial de quest.
+-- Eventos vindos do servidor (extended opcode 118, formato "evento|payload"):
+-- "queststarted" (updateStorage do server ao cruzar o startValue de uma quest
+-- do catalogo) e "achievement" (wrapper do addAchievement em
+-- data/scripts/lib/achievement_banner.lua) — arte e textos dos banners oficiais.
 local SERVER_OPCODE = 118
 
 local function onServerBanner(protocol, opcode, buffer)
     local event, payload = buffer:match("^([^|]*)|?(.*)$")
 
-    if event == "queststarted" and payload and payload ~= "" then
+    if not payload or payload == "" then
+        return
+    end
+
+    if event == "queststarted" then
         show("quests", tr("Quest started"), tr("You have begun"), "\"" .. payload .. "\".")
+    elseif event == "achievement" then
+        show("achievements", tr("New Achievement"), tr("You have earned"), "\"" .. payload .. "\".")
     end
 end
 

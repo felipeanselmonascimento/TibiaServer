@@ -228,14 +228,48 @@ local function faseSaida()
                 end
             end
         end)
-        -- garante que esta de fato FORA da PZ antes do circuito de dedup
-        andar(NORTH, 0, nil, function(pos2)
-            if pos2.y <= FORA_NORTE then
-                scheduleEvent(faseDedup, 1200)
-                return true
+
+        local function continua()
+            -- garante que esta de fato FORA da PZ antes do circuito de dedup
+            andar(NORTH, 0, nil, function(pos2)
+                if pos2.y <= FORA_NORTE then
+                    scheduleEvent(faseDedup, 1200)
+                    return true
+                end
+                return false
+            end)
+        end
+
+        -- o banner "New Achievement" do game_infobanner (o "Quest started" da
+        -- questline entra na fila ANTES e segura ~5,5 s, dai o teto folgado)
+        local function esperaBanner(tries)
+            local titulo = ""
+            pcall(function()
+                local painel = g_ui.getRootWidget():recursiveGetChildById("infoBannerPanel")
+                if painel and painel:isVisible() then
+                    titulo = painel:getChildById("wrapper"):getChildById("title"):getText() or ""
+                end
+            end)
+            if titulo == "New Achievement" then
+                rec("banner", "new-achievement-abriu", true, "titulo do pergaminho confere")
+                -- espera o pergaminho desenrolar (300 ms de delay + 260 ms de
+                -- animacao) para o screenshot sair aberto, com o texto visivel
+                scheduleEvent(function()
+                    shoot("banner")
+                    continua()
+                end, 1000)
+                return
             end
-            return false
-        end)
+            if tries > 40 then -- ~20 s
+                rec("banner", "new-achievement-abriu", false,
+                    "banner nao abriu (ultimo titulo visivel: '" .. titulo .. "')")
+                shoot("fail_banner")
+                continua()
+                return
+            end
+            scheduleEvent(function() esperaBanner(tries + 1) end, 500)
+        end
+        esperaBanner(0)
         return true
     end)
 end
