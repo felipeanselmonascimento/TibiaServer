@@ -1,0 +1,8 @@
+Module
+  name: zz_targunaach_probe
+  description: E2E do Castle Crasher de brinde ao chegar em Targuna. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -31,6 +31,13 @@ function callback.playerOnChangeZone(player, zone)
 		player:setStorageValue(Storage.Quest.U15_12.Targuna.Questline, 1)
 	end
 
+	-- Castle Crasher (secret, 1 ponto) e' brinde de chegada: no oficial exige
+	-- pisar em 10 sand castles de Aragonia, mas em OT ninguem vai cacar
+	-- castelinho de areia (decisao do Felipe, 2026-08-26). O add() do Canary
+	-- deduplica sozinho (isUnlocked), entao pode rodar a cada saida de PZ —
+	-- e quem ja mora em Targuna ganha na proxima, igual a questline acima.
+	player:addAchievement("Castle Crasher")
+
 	if player:getStorageValue(Storage.Quest.U15_12.Targuna.ArrivalHint) == 1 then
 		return
 	end
