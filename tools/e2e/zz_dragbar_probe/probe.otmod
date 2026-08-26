@@ -1,0 +1,8 @@
+Module
+  name: zz_dragbar_probe
+  description: E2E probe do drag de botao da action bar (contrato onDragEnter/onDragMove/onDragLeave). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -1249,6 +1249,19 @@ function updateButton(arg_43_0)
 		var_0_21 = arg_44_0
 
 		onDragItem(arg_44_0, arg_44_1)
+
+		-- o engine so registra o drag (e dispara onDragLeave no soltar) se onDragEnter devolver true
+		return true
+	end
+
+	function arg_43_0.item.onDragMove(widget, mousePos)
+		if not arg_43_0.cache.isDragging then
+			return false
+		end
+
+		onDragItem(widget, mousePos)
+
+		return true
 	end
 
 	function arg_43_0.item.onDragLeave(arg_45_0, arg_45_1, arg_45_2)
@@ -3759,6 +3772,19 @@ function assignMultiAction(arg_168_0, arg_168_1)
 			var_0_21 = arg_173_0
 
 			onDragItem(arg_173_0, arg_173_1)
+
+			-- idem ao onDragEnter do botao principal: sem true o engine nao registra o drag
+			return true
+		end
+
+		function var_168_3.item.onDragMove(widget, mousePos)
+			if not var_168_3.cache or not var_168_3.cache.isDragging then
+				return false
+			end
+
+			onDragItem(widget, mousePos)
+
+			return true
 		end
 
 		function var_168_3.item.onDragLeave(arg_174_0, arg_174_1, arg_174_2)
