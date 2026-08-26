@@ -5,6 +5,8 @@
 -- do house.lua); x/y/z = entry (minimap), town = cidade, id = houseid.
 
 RubinotHouses = {
+	[101] = {"Targuna Cottage 1", 300000, 3, 68, false, x = 31966, y = 31911, z = 7, town = "Targuna", id = 3697},
+	[102] = {"Targuna Cottage 2", 250000, 2, 68, false, x = 31940, y = 31886, z = 7, town = "Targuna", id = 3698},
 	[10001] = {"Spiritkeep", 500000, 23, 306, true, x = 32265, y = 32316, z = 7, town = "Thais", id = 3013},
 	[10002] = {"Snake Tower", 500000, 21, 627, true, x = 32435, y = 32359, z = 7, town = "Thais", id = 3011},
 	[10003] = {"Halls of the Adventurers", 250000, 18, 317, true, x = 32396, y = 32042, z = 7, town = "Thais", id = 3009},
@@ -74,7 +76,7 @@ RubinotHouses = {
 	[10505] = {"Sorcerer's Avenue Labs 2a", 50000, 2, 30, false, x = 32297, y = 32273, z = 8, town = "Thais", id = 2961},
 	[10508] = {"Sorcerer's Avenue Labs 2b", 50000, 2, 30, false, x = 32301, y = 32274, z = 8, town = "Thais", id = 2963},
 	[10510] = {"Sorcerer's Avenue Labs 2c", 50000, 2, 29, false, x = 32297, y = 32274, z = 8, town = "Thais", id = 2962},
-	[10601] = {"Thais Clanhall", 500000, 10, 196, true, x = 32326, y = 32272, z = 7, town = "Thais", id = 3014},
+	[10601] = {"Thais Clanhall", 500000, 10, 195, true, x = 32326, y = 32272, z = 7, town = "Thais", id = 3014},
 	[10602] = {"Harbour Place 4", 80000, 1, 17, false, x = 32332, y = 32257, z = 7, town = "Thais", id = 2944},
 	[10603] = {"Thais Hostel", 200000, 24, 120, false, x = 32333, y = 32255, z = 6, town = "Thais", id = 2975},
 	[10701] = {"Farm Lane, Basement (Shop)", 50000, 0, 17, false, x = 32382, y = 32231, z = 8, town = "Thais", id = 2920},
@@ -1017,6 +1019,7 @@ RubinotHouseTowns = {
 	"Rathleton",
 	"Silvertides",
 	"Svargrond",
+	"Targuna",
 	"Thais",
 	"Venore",
 	"Yalahar",

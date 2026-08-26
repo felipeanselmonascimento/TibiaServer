@@ -591,26 +591,12 @@ HouseGroupPanel < Panel
       size: 215 20
       @onOptionChange: modules.game_cyclopedia.House.selectTown(self:getCurrentOption().text)
       @onSetup: |
+        -- a lista sai do catalogo gerado (RubinotHouseTowns, tools/gen_house_catalog.py):
+        -- hardcodar aqui deixa cidade nova de fora da aba mesmo com casa no house.xml
         self:addOption("Own Houses")
-        self:addOption("Ab'Dendriel")
-        self:addOption("Ankrahmun")
-        self:addOption("Carlin")
-        self:addOption("Candia")
-        self:addOption("Darashia")
-        self:addOption("Edron")
-        self:addOption("Farmine")
-        self:addOption("Gray Beach")
-        self:addOption("Issavi")
-        self:addOption("Kazordoon")
-        self:addOption("Liberty Bay")
-        self:addOption("Moonfall")
-        self:addOption("Port Hope")
-        self:addOption("Rathleton")
-        self:addOption("Silvertides")
-        self:addOption("Svargrond")
-        self:addOption("Thais")
-        self:addOption("Venore")
-        self:addOption("Yalahar")
+        for _, townName in ipairs(RubinotHouseTowns or {}) do
+          self:addOption(townName)
+        end
     ComboBox
       id: allStates
       anchors.top: parent.top
