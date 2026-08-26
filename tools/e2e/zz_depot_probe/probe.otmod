@@ -1,0 +1,9 @@
+Module
+  name: zz_depot_probe
+  description: E2E dos lockers de deposito de Targuna (o clique direito abre o depot/market?). Temporario, nao publicar
+  author: Elysera
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ probe ]
+  @onLoad: init()
