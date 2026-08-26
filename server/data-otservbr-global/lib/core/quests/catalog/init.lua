@@ -51,6 +51,7 @@ local questModules = {
 	"050_the_dream_courts",
 	"051_the_way_of_the_monk",
 	"052_newhaven",
+	"053_targuna",
 }
 
 local catalog = dofile(CORE_DIRECTORY .. "/lib/core/quests/catalog.lua")

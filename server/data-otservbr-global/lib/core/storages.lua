@@ -2986,6 +2986,10 @@ Storage = {
 			},
 			Targuna = {
 				ArrivalHint = 49161, -- 1 = ja viu o popup de chegada (1a saida de PZ)
+					-- Abre a quest line "Targuna Quest" no quest log (catalogo
+					-- 053_targuna): 1 = setada na 1a saida de PZ em Targuna
+					-- (mesmo gatilho do ArrivalHint) — e o que dispara o banner
+					Questline = 49168,
 					-- Targuna Quest, missao "An Ancient Enemy" (Lizzie):
 					-- -1 nao pegou, 1 cacando o Lizard Commander, 2 commander morto,
 					-- 3 reportou a Lizzie, 4 recebeu o presente da Camilla (2 platinum + 1500 xp)

@@ -23,6 +23,14 @@ function callback.playerOnChangeZone(player, zone)
 		return
 	end
 
+	-- Abre a quest line "Targuna Quest" no quest log (catalogo 053_targuna);
+	-- cruzar o startValue dispara o banner "Quest started" do client. Fora da
+	-- guarda do ArrivalHint de proposito: personagem que chegou antes desta
+	-- storage existir ganha a linha na proxima saida de PZ.
+	if player:getStorageValue(Storage.Quest.U15_12.Targuna.Questline) < 1 then
+		player:setStorageValue(Storage.Quest.U15_12.Targuna.Questline, 1)
+	end
+
 	if player:getStorageValue(Storage.Quest.U15_12.Targuna.ArrivalHint) == 1 then
 		return
 	end

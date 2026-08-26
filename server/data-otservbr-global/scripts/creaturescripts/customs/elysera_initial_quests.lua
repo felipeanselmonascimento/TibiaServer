@@ -5,7 +5,9 @@
 --
 -- Linhas do RubinOT SEM equivalente no nosso catalogo (nao aplicaveis por enquanto):
 -- Task System, A Pirate's Tail, Dark Trails, Grimvale, Kilmaresh, Primal Ordeal, Soul War,
--- Targuna, The Craddle of Monsters, The Order of the Lions, Too Hot To Handle, Within The Tides.
+-- The Craddle of Monsters, The Order of the Lions, Too Hot To Handle, Within The Tides.
+-- (Targuna existe desde 2026-08-26 — catalogo 053_targuna — mas nao entra aqui:
+-- ela comeca vazia e abre sozinha na 1a saida de PZ em Targuna.)
 
 local KV_KEY = "initial-quests-v1"
 local ACHIEV_KV_KEY = "initial-achievements-v1"
