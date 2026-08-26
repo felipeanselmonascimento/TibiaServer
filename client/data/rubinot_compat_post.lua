@@ -423,3 +423,44 @@ do
         end
     })
 end
+
+-- ===== Quest log: tick fantasma em quest line sem missao =====
+--
+-- O mods/game_questlog (bytecode do RubinOT) so sincroniza o checkbox
+-- "Show in quest tracker" quando uma MISSAO ganha foco (onMissionListFocus);
+-- quest line sem missao iniciada nao foca nada e o checkbox fica exibindo o
+-- estado da quest ANTERIOR — o tick "anda" com a navegacao (visto no Agoravai,
+-- 2026-08-26: Newhaven tickada contaminava Forgotten Knowledge/Dangerous
+-- Depths, e Cults of Tibia destickava os tres). Quando o quest line chega com
+-- a lista vazia, limpa e desabilita o checkbox em silencio — o proprio mod
+-- reabilita no proximo foco de quest line com missao (onQuestListFocus).
+--
+-- A conexao e adiada para o primeiro onGameStart de proposito: o handler do
+-- mod (que reconstroi a lista de missoes) precisa rodar ANTES deste, e o mod
+-- ainda nem carregou quando este arquivo executa.
+
+do
+    local hooked = false
+    connect(g_game, {
+        onGameStart = function()
+            if hooked then
+                return
+            end
+            hooked = true
+            connect(g_game, {
+                onQuestLine = function(questId, missions)
+                    if missions and #missions > 0 then
+                        return
+                    end
+                    local win = rootWidget and rootWidget:recursiveGetChildById("questLogWindow")
+                    local checkbox = win and win:recursiveGetChildById("showInTracker")
+                    if not checkbox then
+                        return
+                    end
+                    checkbox:setChecked(false, true)
+                    checkbox:setEnabled(false)
+                end
+            })
+        end
+    })
+end

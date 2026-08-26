@@ -1310,9 +1310,13 @@ void UIWidget::setOn(const bool on)
     setState(Fw::OnState, on);
 }
 
-void UIWidget::setChecked(const bool checked)
+// O engine do RubinOT tem um 2o parametro "nao dispare o onCheckChange":
+// os modulos deles usam setChecked(valor, true) para sincronizar o VISUAL do
+// checkbox (ex.: showInTracker do quest log ao focar missao). Sem ele o sync
+// disparava o handler de verdade e trackeava/destrackeava missao so de navegar.
+void UIWidget::setChecked(const bool checked, const bool dontSignal)
 {
-    if (setState(Fw::CheckedState, checked))
+    if (setState(Fw::CheckedState, checked) && !dontSignal)
         callLuaField("onCheckChange", checked);
 }
 

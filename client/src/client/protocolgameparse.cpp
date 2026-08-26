@@ -3353,38 +3353,40 @@ void ProtocolGame::parseExivaRestrictions(const InputMessagePtr& msg)
 
 void ProtocolGame::parseQuestTracker(const InputMessagePtr& msg)
 {
+    // A forma dos sinais e' a que o mods/game_questlog (RubinOT) desempacota:
+    // onQuestTracker(remaining, {{missionId, questName, missionName, missionDesc,
+    // completed}, ...}) e onUpdateQuestTracker(missionId, missionName, missionDesc).
+    // O "(completed)" vem anexado ao missionName pelo servidor (quests.lua).
     const uint8_t messageType = msg->getU8();
     switch (messageType) {
         case 1: {
             const uint8_t remainingQuests = msg->getU8();
             const uint8_t missionCount = msg->getU8();
-            std::vector<std::tuple<uint16_t, uint16_t, std::string, std::string, std::string>> missions;
+            std::vector<std::tuple<uint16_t, std::string, std::string, std::string, bool>> missions;
             for (uint8_t i = 0; i < missionCount; ++i) {
                 const uint16_t missionId = msg->getU16();
-                uint16_t questId = 0;
                 if (g_game.getClientVersion() >= 1410) {
-                    questId = msg->getU16();
+                    msg->getU16(); // questId (o mod nao usa)
                 }
                 const std::string& questName = msg->getString();
                 const std::string& missionName = msg->getString();
                 const std::string& missionDesc = msg->getString();
-                missions.emplace_back(questId, missionId, questName, missionName, missionDesc);
+                const bool completed = missionName.find("(completed)") != std::string::npos;
+                missions.emplace_back(missionId, questName, missionName, missionDesc, completed);
             }
             return g_lua.callGlobalField("g_game", "onQuestTracker", remainingQuests, missions);
         }
         case 0: {
-            uint16_t questId = 0;
             if (g_game.getClientVersion() >= 1410) {
-                questId = msg->getU16();
+                msg->getU16(); // questId (o mod nao usa)
             }
             const uint16_t missionId = msg->getU16();
-            std::string questName = "";
             if (g_game.getClientVersion() >= 1410) {
-                questName = msg->getString();
+                msg->getString(); // questName (o mod nao usa no update)
             }
             const std::string& missionName = msg->getString();
             const std::string& missionDesc = msg->getString();
-            return g_lua.callGlobalField("g_game", "onUpdateQuestTracker", questId, missionId, questName, missionName, missionDesc);
+            return g_lua.callGlobalField("g_game", "onUpdateQuestTracker", missionId, missionName, missionDesc);
         }
     }
 }

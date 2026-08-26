@@ -785,6 +785,19 @@ if g_game and not g_game.doThing then
         end
     end
 
+    -- ===== questTrackerFlags (Quest Tracker) =====
+    --
+    -- O "Show in quest tracker" do quest log, o menu de contexto do widget e o
+    -- sync inicial do tracker falam por questTrackerFlags (bind C++ deles). Sem
+    -- o shim TUDO caia no auto-stub: o clique no checkbox nao mandava pacote
+    -- nenhum -- sem erro, sem log. O bind nosso e' o 0xD0 oficial; o 4o arg e' o
+    -- byte extra do protocolo >=14.10 (o server consome e ignora).
+    function g_game.questTrackerFlags(missionIds, autoTrackNewQuests, autoUntrackCompletedQuests)
+        g_game.sendRequestTrackerQuestLog(missionIds or {},
+            autoTrackNewQuests and true or false,
+            autoUntrackCompletedQuests and true or false, 0x2A)
+    end
+
     -- ===== updateLootContainer / removeLootContainer =====
     --
     -- A grafia deles para o pacote 0x90 (ClientLootContainer). Sem o shim os

@@ -1,0 +1,8 @@
+Module
+  name: zz_tracker_probe
+  description: E2E probe do quest tracker (checkbox Show in quest tracker). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

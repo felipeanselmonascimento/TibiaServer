@@ -437,7 +437,7 @@ public:
     void setDisabled(bool disabled) { setEnabled(!disabled); }
     void setVisible(bool visible);
     void setOn(bool on);
-    void setChecked(bool checked);
+    void setChecked(bool checked, bool dontSignal = false);
     void setFocusable(bool focusable);
     void setPhantom(bool phantom);
     void setDraggable(bool draggable);

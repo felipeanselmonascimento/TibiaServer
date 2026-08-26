@@ -24,10 +24,14 @@ function onRecvbyte(player, msg, byte)
 	local autoTrackNewQuests = msg:getByte() == 1
 	local autoUntrackCompletedQuests = msg:getByte() == 1
 
-	local trailingBytes = msg:getUnreadBytes()
-	if trailingBytes > 0 then
-		logger.debug("[QuestTracker] ignored malformed 0xD0 packet from player='{}': unexpected trailing bytes={}", player:getName(), trailingBytes)
-		return
+	-- Protocolo >=14.10 (nosso client 15.25, sendRequestTrackerQuestLog) fecha o
+	-- pacote com um byte extra depois dos dois toggles — consumir se presente.
+	-- ATENCAO: NAO rejeitar bytes que sobrem depois disso. O buffer que o modulo
+	-- recebe inclui padding de transporte (00 00 no fim, visto no hex dump em
+	-- 2026-08-26) e a rejeicao de "trailing bytes" descartava TODO pacote valido
+	-- em silencio — era por isso que o Show in quest tracker nunca respondia.
+	if msg:getUnreadBytes() >= 1 then
+		msg:getByte()
 	end
 
 	local isInitialSync = player.isQuestTrackerInitialSync and player:isQuestTrackerInitialSync()
