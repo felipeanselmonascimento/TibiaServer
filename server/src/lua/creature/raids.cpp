@@ -322,9 +322,10 @@ bool AnnounceEvent::configureRaidEvent(const pugi::xml_node &eventNode) {
 		if (tmpStrValue == "warning") {
 			messageType = MESSAGE_GAME_HIGHLIGHT;
 		} else if (tmpStrValue == "event") {
-			messageType = MESSAGE_EVENT_ADVANCE;
+			// Elysera: announce de raid vai para a aba "Raids" do console (modo 250 do client)
+			messageType = MESSAGE_RAID_ANNOUNCEMENT;
 		} else if (tmpStrValue == "default") {
-			messageType = MESSAGE_EVENT_ADVANCE;
+			messageType = MESSAGE_RAID_ANNOUNCEMENT;
 		} else if (tmpStrValue == "description") {
 			messageType = MESSAGE_LOOK;
 		} else if (tmpStrValue == "smallstatus") {
@@ -338,7 +339,7 @@ bool AnnounceEvent::configureRaidEvent(const pugi::xml_node &eventNode) {
 			                __FUNCTION__, static_cast<uint32_t>(messageType));
 		}
 	} else {
-		messageType = MESSAGE_EVENT_ADVANCE;
+		messageType = MESSAGE_RAID_ANNOUNCEMENT;
 		g_logger().warn("{} - "
 		                "Type tag missing for announce event, "
 		                "using default: {}",

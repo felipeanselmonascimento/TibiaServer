@@ -407,6 +407,9 @@ enum MessageClasses : uint8_t {
 	MESSAGE_OFFLINE_TRAINING = 50, /* White message on the game window and in the console*/
 	MESSAGE_TRANSACTION = 51, /* White message on the game window and in the console*/
 	MESSAGE_POTION = 52, /* Orange creature say*/
+
+	// Elysera: modo custom do client (port do RubinOT) — o console roteia para a aba "Raids"
+	MESSAGE_RAID_ANNOUNCEMENT = 250, /* White message in game window and in the "Raids" console tab*/
 };
 
 enum Fluids_t : uint8_t {

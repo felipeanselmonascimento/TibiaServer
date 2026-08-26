@@ -85,6 +85,9 @@ namespace Proto
             messageModesMap[Otc::MessageOfflineTrainning] = 50;
             messageModesMap[Otc::MessageTransaction] = 51;
             messageModesMap[Otc::MessagePotion] = 52;
+            // Elysera: announce de raid (MESSAGE_RAID_ANNOUNCEMENT do server) — aba "Raids"
+            messageModesMap[Otc::MessageRaid] = 250;
+            messageModesMap[Otc::MessageRaidHalloween] = 251;
         } else if (version >= 1041) {
             messageModesMap[Otc::MessageNone] = 0;
             messageModesMap[Otc::MessageSay] = 1;

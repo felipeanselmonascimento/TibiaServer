@@ -356,6 +356,10 @@ namespace Otc
         MessageTransaction = 55,
         MessagePotion = 56,
         LastMessage = 57,
+
+        // Elysera: announce de raid do servidor (o console Lua roteia para a aba "Raids")
+        MessageRaid = 250,
+        MessageRaidHalloween = 251,
         MessageInvalid = 255
     };
 

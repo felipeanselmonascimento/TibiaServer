@@ -1,0 +1,9 @@
+Module
+  name: zz_raid_probe
+  description: E2E probe da aba Raids no console (temporario)
+  author: e2e
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ probe ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -576,6 +576,7 @@ void LuaEnums::initMessageEnums(lua_State* L) {
 	registerEnum(L, MESSAGE_OFFLINE_TRAINING);
 	registerEnum(L, MESSAGE_TRANSACTION);
 	registerEnum(L, MESSAGE_POTION);
+	registerEnum(L, MESSAGE_RAID_ANNOUNCEMENT);
 }
 
 void LuaEnums::initCreatureTypeEnums(lua_State* L) {
