@@ -15,13 +15,13 @@ monster.outfit = {
 
 monster.raceId = 2788
 monster.Bestiary = {
-	class = "Elemental", -- confirmar classe oficial (Elemental/Demon)
+	class = "Elemental",
 	race = BESTY_RACE_ELEMENTAL,
-	toKill = 1000,
-	FirstUnlock = 50,
-	SecondUnlock = 500,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
 	CharmsPoints = 15,
-	Stars = 1,
+	Stars = 2,
 	Occurrence = 0,
 	Locations = "Targuna (Crimson Court).",
 }
@@ -59,7 +59,7 @@ monster.flags = {
 	isBlockable = false,
 	canWalkOnEnergy = false,
 	canWalkOnFire = true,
-	canWalkOnPoison = true,
+	canWalkOnPoison = false,
 }
 
 monster.light = {

@@ -13,7 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
--- Mini boss: not part of the bestiary (no charm/raceId).
+-- Sem bestiario (boss); no BOSSTIARY oficial e Bane, raceId 2790 (staticdata 15.25).
+monster.bosstiary = {
+	bossRaceId = 2790,
+	bossRace = RARITY_BANE,
+}
 
 monster.events = {
 	"TargunaHeraldDeath",
@@ -50,13 +54,13 @@ monster.flags = {
 	canPushItems = true,
 	canPushCreatures = true,
 	staticAttackChance = 90,
-	targetDistance = 4,
+	targetDistance = 1,
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = false,
-	canWalkOnFire = true,
-	canWalkOnPoison = true,
+	canWalkOnFire = false,
+	canWalkOnPoison = false,
 }
 
 monster.light = {
@@ -91,13 +95,12 @@ monster.loot = {
 	{ name = "wand of dragonbreath", chance = 4444 },
 	{ name = "elvish bow", chance = 2963 },
 	{ name = "battle hammer", chance = 2222 },
-	{ name = "lesser proficiency catalyst", chance = 2222 },
 	{ name = "battle axe", chance = 1481 },
 }
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -25 },
-	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_FIREDAMAGE, minDamage = 0, maxDamage = -25, range = 7, shootEffect = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, target = true },
+	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_FIREDAMAGE, minDamage = 0, maxDamage = -25, length = 7, spread = 0, effect = CONST_ME_FIREAREA, target = false }, -- Fire Beam (wiki)
 	{ name = "heraldoffirefields", interval = 8000, chance = 100, target = false },
 }
 
@@ -105,7 +108,7 @@ monster.defenses = {
 	defense = 20,
 	armor = 10,
 	mitigation = 0.80,
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_HEALING, minDamage = 10, maxDamage = 20, effect = CONST_ME_MAGIC_RED, target = false },
+	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_HEALING, minDamage = 0, maxDamage = 20, effect = CONST_ME_MAGIC_RED, target = false },
 }
 
 monster.elements = {
