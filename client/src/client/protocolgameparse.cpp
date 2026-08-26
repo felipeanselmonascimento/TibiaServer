@@ -4418,14 +4418,14 @@ ItemPtr ProtocolGame::getItem(const InputMessagePtr& msg, int id)
             const uint8_t containerType = msg->getU8(); // container type
             switch (containerType) {
                 case 1: // Loot Container
-                    msg->getU32(); // loot category flags
+                    item->setQuickLootFlags(msg->getU32()); // loot category flags
                     break;
                 case 2: // Content Counter
                     msg->getU32(); // ammo total
                     break;
                 case 3: // Manager Unknown
-                    msg->getU32(); // loot flags
-                    msg->getU32(); // obtain flags
+                    item->setQuickLootFlags(msg->getU32()); // loot flags
+                    item->setObtainFlags(msg->getU32()); // obtain flags
                     break;
                 case 4: // Loot Highlight
                 {
@@ -4439,19 +4439,19 @@ ItemPtr ProtocolGame::getItem(const InputMessagePtr& msg, int id)
                     break;
                 }
                 case 8: // Obtain
-                    msg->getU32(); // obtain flags
+                    item->setObtainFlags(msg->getU32()); // obtain flags
                     break;
                 case 9: // Manager
-                    msg->getU32(); // loot flags
+                    item->setQuickLootFlags(msg->getU32()); // loot flags
                     if (g_game.getClientVersion() >= 1332) {
-                        msg->getU32(); // obtain flags
+                        item->setObtainFlags(msg->getU32()); // obtain flags
                     }
                     break;
                 case 11: // Quiver Loot
-                    msg->getU32(); // loot flags
+                    item->setQuickLootFlags(msg->getU32()); // loot flags
                     msg->getU32(); // ammo total
                     if (g_game.getClientVersion() >= 1332) {
-                        msg->getU32(); // obtain flags
+                        item->setObtainFlags(msg->getU32()); // obtain flags
                     }
                     break;
                 default:
@@ -4461,7 +4461,7 @@ ItemPtr ProtocolGame::getItem(const InputMessagePtr& msg, int id)
             if (g_game.getFeature(Otc::GameThingQuickLoot)) {
                 const bool hasQuickLootFlags = static_cast<bool>(msg->getU8());
                 if (hasQuickLootFlags) {
-                    msg->getU32(); // quick loot flags
+                    item->setQuickLootFlags(msg->getU32()); // quick loot flags
                 }
             }
 

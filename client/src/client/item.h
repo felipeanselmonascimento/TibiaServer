@@ -90,6 +90,10 @@ public:
     void setDecaying(bool decaying);
     void setCharges(const uint32_t charges) { m_charges = charges; }
     void setTier(const uint8_t tier) { m_tier = tier; }
+    // categorias de quick loot / obtain do container (protocolo 13+: container
+    // type Manager/LootContainer/Obtain/QuiverLoot) — badge do gamelib updateFlags
+    void setQuickLootFlags(const uint32_t flags) { m_quickLootFlags = flags; }
+    void setObtainFlags(const uint32_t flags) { m_obtainFlags = flags; }
 
     int getCountOrSubType() { return m_countOrSubType; }
     int getSubType();
@@ -98,6 +102,8 @@ public:
     std::string getTooltip() { return m_tooltip; }
     uint32_t getDurationTime() const;
     bool isDecaying() const { return m_decaying; }
+    uint32_t getQuickLootFlags() { return m_quickLootFlags; }
+    uint32_t getObtainFlags() { return m_obtainFlags; }
     uint32_t getCharges() { return m_charges; }
     uint8_t getTier() { return m_tier; }
 
@@ -181,6 +187,8 @@ private:
     uint32_t m_charges{ 0 };
     uint8_t m_tier{ 0 };
     uint8_t m_phase{ 0 };
+    uint32_t m_quickLootFlags{ 0 };
+    uint32_t m_obtainFlags{ 0 };
 
     Color m_color{ Color::white };
 
