@@ -126,9 +126,10 @@ end
 --
 -- Usado pelos botoes de XP Boost (skills/topbar): alem de pedir as ofertas da
 -- categoria, seleciona ela na arvore lateral como se o jogador tivesse clicado
--- (expande o pai e destaca o filho). A navegacao fica pendente ate a home
--- chegar -- e o ultimo pacote da sequencia do openStore, entao aplicar antes
--- deixaria a home atropelar o painel de ofertas logo depois.
+-- (expande o pai e destaca o filho). Com a loja fechada a navegacao fica
+-- pendente e a janela SO aparece quando as ofertas da categoria chegam
+-- (bridgeProducts): sem isso o jogador via a Home abrir e depois trocar de
+-- tela. A Home dessa sequencia nem e renderizada (bridgeHome pula).
 
 local pendingCategory = nil
 
@@ -198,6 +199,19 @@ function Store.openToCategory(name)
     pendingCategory = name
 
     g_game.openStore()
+
+    -- rede de seguranca: se as ofertas da categoria nao chegarem (erro do
+    -- servidor, categoria sumida), mostra a loja como estiver em vez de
+    -- deixar a janela presa escondida
+    scheduleEvent(function()
+        if pendingCategory == name then
+            pendingCategory = nil
+
+            if StoreWindow and not StoreWindow:isVisible() and g_game.isOnline() then
+                showStoreWindow()
+            end
+        end
+    end, 3000)
 end
 
 -- ===== recepcao: onParseStore* (mehah) -> handlers do mod =====
@@ -319,6 +333,24 @@ local function bridgeCategories(categories)
         }
     end
 
+    if pendingCategory then
+        -- navegacao direta: monta a arvore com a janela ainda escondida e
+        -- clica na categoria alvo (o request sai daqui); quem mostra a janela
+        -- e o bridgeProducts, ja com o painel certo na tela
+        local target = pendingCategory
+
+        Categories:configure(list)
+
+        if not selectCategoryByName(target) then
+            -- categoria sumiu do catalogo: volta ao fluxo normal (Home)
+            pendingCategory = nil
+
+            showStoreWindow()
+        end
+
+        return
+    end
+
     onStoreCategories(list)
 end
 
@@ -356,10 +388,26 @@ local function bridgeProducts(storeData)
     end
 
     fixInfopanelImage()
+
+    -- fecho da navegacao direta: as ofertas da categoria alvo chegaram com a
+    -- janela escondida -- mostra a loja ja na tela certa, sem flash de Home
+    if pendingCategory and storeData.categoryName == pendingCategory then
+        pendingCategory = nil
+
+        if StoreWindow and not StoreWindow:isVisible() then
+            showStoreWindow()
+        end
+    end
 end
 
 local function bridgeHome(storeData)
     if not storeData then
+        return
+    end
+
+    -- navegacao direta em andamento: a Home dessa sequencia nem e renderizada
+    -- (a janela esta escondida e o painel final sera o da categoria pedida)
+    if pendingCategory then
         return
     end
 
@@ -383,18 +431,6 @@ local function bridgeHome(storeData)
     end
 
     onStoreHomeOffers("Home", offers, math.max(storeData.bannerDelay or 10, 3), banners, storeData.disableReasons or {}, 0, {})
-
-    -- navegacao pendente do Store.openToCategory: aplica depois da home para a
-    -- resposta da categoria ser o ultimo painel a ficar na tela
-    if pendingCategory then
-        local target = pendingCategory
-
-        pendingCategory = nil
-
-        if not selectCategoryByName(target) then
-            g_game.requestStoreOffers(OPEN_CATEGORY, target, 0)
-        end
-    end
 end
 
 local function bridgeCoins(coins, transferableCoins)

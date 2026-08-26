@@ -134,6 +134,10 @@ local function phaseReopen()
 end
 
 -- ===== fase 1: loja fechada -> onBoostClick =====
+--
+-- Alem do estado final, vigia o PRIMEIRO instante em que a janela fica
+-- visivel: o painel ja tem que ser o da categoria (a Home nem renderiza) --
+-- e a garantia de que o jogador nao ve o flash Home -> XP Boost.
 
 local function phaseClosedClick()
     local win = ST().StoreWindow
@@ -147,9 +151,28 @@ local function phaseClosedClick()
         return fail("click", err)
     end
 
-    scheduleEvent(function()
-        checkStoreAt("fechada", phaseReopen)
-    end, 3500)
+    local polls = 0
+    local pollEvent
+    pollEvent = cycleEvent(function()
+        polls = polls + 1
+
+        local w = ST().StoreWindow
+        if w and w:isVisible() then
+            removeEvent(pollEvent)
+
+            local panel = ST().Offers and ST().Offers.displayPanel
+            local first = panel and panel:getId() or "nil"
+            rec("fechada", "sem-flash-de-home", first == CATEGORY,
+                "painel-no-1o-instante-visivel=" .. first)
+
+            scheduleEvent(function()
+                checkStoreAt("fechada", phaseReopen)
+            end, 1500)
+        elseif polls > 80 then
+            removeEvent(pollEvent)
+            fail("fechada-timeout", "loja nao ficou visivel em 8s")
+        end
+    end, 100)
 end
 
 -- ===== fase 0: login =====
