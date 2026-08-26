@@ -1,0 +1,8 @@
+Module
+  name: zz_targuna10_probe
+  description: E2E das 2 primeiras missoes da Targuna concedidas no level 10. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

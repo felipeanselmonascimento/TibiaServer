@@ -179,7 +179,8 @@ end
 
 -- Eventos vindos do servidor (extended opcode 118, formato "evento|payload"):
 -- "queststarted" (updateStorage do server ao cruzar o startValue de uma quest
--- do catalogo) e "achievement" (wrapper do addAchievement em
+-- do catalogo), "questcompleted" (Player.sendQuestCompletedBanner, chamado por
+-- quem fecha a missao) e "achievement" (wrapper do addAchievement em
 -- data/scripts/lib/achievement_banner.lua) — arte e textos dos banners oficiais.
 local SERVER_OPCODE = 118
 
@@ -192,6 +193,8 @@ local function onServerBanner(protocol, opcode, buffer)
 
     if event == "queststarted" then
         show("quests", tr("Quest started"), tr("You have begun"), "\"" .. payload .. "\".")
+    elseif event == "questcompleted" then
+        show("quests", tr("Quest completed"), tr("You have finished"), "\"" .. payload .. "\".")
     elseif event == "achievement" then
         show("achievements", tr("New Achievement"), tr("You have earned"), "\"" .. payload .. "\".")
     end

@@ -1270,6 +1270,22 @@ local function sendQuestStartedBanner(player, key, value, oldValue)
 	end
 end
 
+-- Banner "Quest completed" (mesmo opcode/arte, titulo e linha do banner oficial —
+-- ver o print do cliente deles: `You have finished "<missao> (completed)"`).
+-- Publico porque quem fecha missao e' script de quest, nao o updateStorage.
+function Player.sendQuestCompletedBanner(self, name)
+	if not name or name == "" then
+		return
+	end
+
+	local msg = NetworkMessage()
+	msg:addByte(0x32) -- GameServerExtendedOpcode
+	msg:addByte(INFOBANNER_OPCODE)
+	msg:addString("questcompleted|" .. name, "Player.sendQuestCompletedBanner - buffer")
+	msg:sendToPlayer(self)
+	msg:delete()
+end
+
 function Player.updateStorage(self, key, value, oldValue, currentFrameTime)
 	local playerId = self:getId()
 	local isQuestStorage = Game.isQuestStorage(key, value, oldValue)
