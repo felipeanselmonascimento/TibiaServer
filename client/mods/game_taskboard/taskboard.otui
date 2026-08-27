@@ -203,7 +203,9 @@ TaskBoardTextButton < UIButton
     image-clip: 0 46 22 23
     text-offset: 1 1
   $disabled:
-    color: #707070
+    // #707070 sumia na textura do botao; padrao do client (10-buttons.otui)
+    color: #dfdfdf88
+    opacity: 0.8
 
 // botao de dificuldade (choices-button: 4 botoes x 3 estados de 108x20)
 TaskBoardChoiceButton < UIButton
@@ -259,7 +261,8 @@ TaskBoardOfferWidget < TaskBoardFrame
       id: creatureName
       anchors.fill: parent
       text-align: center
-      color: #3a2b1c
+      // marrom #3a2b1c sumia no banner; cinza claro le melhor (pedido 2026-08-27)
+      color: #DFDFDF
       font: Verdana Bold-11px
       phantom: true
   TaskBoardDarkBox
@@ -280,6 +283,7 @@ TaskBoardOfferWidget < TaskBoardFrame
     anchors.horizontalCenter: parent.horizontalCenter
     color: #DFDFDF
     font: Verdana Bold-11px
+    text-auto-resize: true
     text: 0 / 0 kills
   HorizontalSeparator
     id: sep
@@ -306,6 +310,7 @@ TaskBoardOfferWidget < TaskBoardFrame
     margin-left: 14
     color: #C0C0C0
     font: Verdana Bold-11px
+    text-auto-resize: true
     text: 0 XP
   Label
     id: bpLabel
@@ -315,6 +320,7 @@ TaskBoardOfferWidget < TaskBoardFrame
     margin-left: 14
     color: #C0C0C0
     font: Verdana Bold-11px
+    text-auto-resize: true
     text: 0
   UIWidget
     id: bpIcon
@@ -333,6 +339,7 @@ TaskBoardOfferWidget < TaskBoardFrame
     margin-left: 14
     color: #C0C0C0
     font: Verdana Bold-11px
+    text-auto-resize: true
     visible: false
   UIWidget
     id: tokenIcon
@@ -561,17 +568,14 @@ TaskBoardShopOffer < TaskBoardHeaderFrame
     visible: false
   UIItem
     id: item
-    size: 64 64
-    anchors.bottom: previewBox.bottom
-    margin-bottom: 1
-    anchors.right: previewBox.right
-    margin-right: 1
+    size: 32 32
+    anchors.centerIn: previewBox
     phantom: true
     virtual: true
     visible: false
   UIItem
     id: bed0
-    size: 42 42
+    size: 32 32
     anchors.top: previewBox.top
     margin-top: 1
     anchors.horizontalCenter: previewBox.horizontalCenter
@@ -580,9 +584,9 @@ TaskBoardShopOffer < TaskBoardHeaderFrame
     visible: false
   UIItem
     id: bed1
-    size: 42 42
+    size: 32 32
     anchors.bottom: previewBox.bottom
-    margin-bottom: 2
+    margin-bottom: 1
     anchors.horizontalCenter: previewBox.horizontalCenter
     phantom: true
     virtual: true
@@ -653,7 +657,7 @@ TaskBoardShopOffer < TaskBoardHeaderFrame
       anchors.bottom: parent.bottom
       margin-bottom: 3
       anchors.right: parent.right
-      margin-right: 15
+      margin-right: 17
       color: #C0C0C0
       font: Verdana Bold-11px
       text: 0
@@ -669,43 +673,101 @@ TaskBoardShopOffer < TaskBoardHeaderFrame
 
 // ---------- preferred list: linha de slot ----------
 
+// linha de slot do preferred list — metricas do builder deles (0x140e22f50
+// assign/clear/monsterBg, 0x140e25830 additional slots): monsterBg 64x64 em
+// left 11 / right 66, botoes 43x20 em left 85 / right 13 (top 10) com o custo
+// de clear num painel progress 43x20 logo abaixo (top 34); linha travada e'
+// um frame 257x64 com "Additional Slots" (top 11 left 69), cadeado 8x12
+// (top 13 right 62), Unlock 86x20 (top 34 left 40) e custo 86x20 (right 40)
+TaskBoardBPCostView < Panel
+  size: 43 20
+  image-source: /images/ui/progress
+  image-border: 1
+  UIWidget
+    id: icon
+    size: 12 12
+    anchors.top: parent.top
+    margin-top: 4
+    anchors.right: parent.right
+    margin-right: 3
+    image-source: /images/game/taskboard/icon-currency-bountypoints
+    image-fit: true
+    tooltip: Bounty Points
+  Label
+    id: value
+    text-auto-resize: true
+    anchors.top: parent.top
+    margin-top: 3
+    anchors.right: parent.right
+    margin-right: 17
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text: 10
+    phantom: true
+
+TaskBoardCreatureRow < Panel
+  height: 40
+  focusable: true
+  UICreature
+    id: creatureOutfit
+    size: 32 32
+    anchors.left: parent.left
+    margin-left: 4
+    anchors.verticalCenter: parent.verticalCenter
+    animate: true
+    phantom: true
+  Label
+    id: creatureNameLabel
+    anchors.left: parent.left
+    margin-left: 44
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    phantom: true
+
 TaskBoardPrefSlotRow < Panel
-  height: 86
-  TaskBoardFrame
+  height: 64
+  Panel
     id: lockedPanel
-    anchors.fill: parent
-    margin: 2
+    size: 257 64
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 11
+    image-source: /images/ui/2pixel-up-frame-borderimage
+    image-border: 3
     visible: false
     Label
       id: lockedLabel
+      anchors.top: parent.top
+      margin-top: 11
       anchors.left: parent.left
-      margin-left: 20
-      anchors.verticalCenter: parent.verticalCenter
-      width: 120
-      text-align: center
-      color: #DFDFDF
+      margin-left: 69
+      text-auto-resize: true
+      color: #C0C0C0
       font: Verdana Bold-11px
-      text-wrap: true
       text: Additional Slots
     UIWidget
       id: lockedIcon
-      size: 20 20
-      anchors.left: lockedLabel.right
-      margin-left: 4
-      anchors.verticalCenter: parent.verticalCenter
+      size: 8 12
+      anchors.top: parent.top
+      margin-top: 13
+      anchors.right: parent.right
+      margin-right: 62
       image-source: /images/game/destiny_wheel/icon-locked
-      image-fit: true
     TaskBoardUnlockSmallButton
       id: unlockButton
-      anchors.right: unlockCostView.left
-      margin-right: 6
-      anchors.verticalCenter: parent.verticalCenter
-    TaskBoardCurrencyView
+      anchors.top: parent.top
+      margin-top: 34
+      anchors.left: parent.left
+      margin-left: 40
+    TaskBoardBPCostView
       id: unlockCostView
-      width: 76
+      size: 86 20
+      anchors.top: parent.top
+      margin-top: 34
       anchors.right: parent.right
-      margin-right: 12
-      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 40
   Panel
     id: openPanel
     anchors.fill: parent
@@ -713,54 +775,54 @@ TaskBoardPrefSlotRow < Panel
     TaskBoardDarkBox
       id: prefBox
       size: 64 64
+      anchors.top: parent.top
       anchors.left: parent.left
-      margin-left: 8
-      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 11
     UICreature
       id: prefCreature
-      size: 58 58
+      size: 62 62
       anchors.centerIn: prefBox
+      animate: true
       phantom: true
       visible: false
     TaskBoardAssignButton
       id: prefButton
-      anchors.left: prefBox.right
-      margin-left: 6
-      anchors.verticalCenter: parent.verticalCenter
-      margin-bottom: 12
-    Label
-      id: prefCostLabel
-      anchors.top: prefButton.bottom
-      margin-top: 2
-      anchors.horizontalCenter: prefButton.horizontalCenter
-      color: #F7AF48
-      font: cipsoftFont
+      anchors.top: parent.top
+      margin-top: 10
+      anchors.left: parent.left
+      margin-left: 85
+    TaskBoardBPCostView
+      id: prefCostView
+      anchors.top: parent.top
+      margin-top: 34
+      anchors.left: parent.left
+      margin-left: 85
       visible: false
     TaskBoardDarkBox
       id: avoidBox
       size: 64 64
-      anchors.left: prefButton.right
-      margin-left: 24
-      anchors.verticalCenter: parent.verticalCenter
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 66
     UICreature
       id: avoidCreature
-      size: 58 58
+      size: 62 62
       anchors.centerIn: avoidBox
+      animate: true
       phantom: true
       visible: false
     TaskBoardAssignButton
       id: avoidButton
-      anchors.left: avoidBox.right
-      margin-left: 6
-      anchors.verticalCenter: parent.verticalCenter
-      margin-bottom: 12
-    Label
-      id: avoidCostLabel
-      anchors.top: avoidButton.bottom
-      margin-top: 2
-      anchors.horizontalCenter: avoidButton.horizontalCenter
-      color: #F7AF48
-      font: cipsoftFont
+      anchors.top: parent.top
+      margin-top: 10
+      anchors.right: parent.right
+      margin-right: 13
+    TaskBoardBPCostView
+      id: avoidCostView
+      anchors.top: parent.top
+      margin-top: 34
+      anchors.right: parent.right
+      margin-right: 13
       visible: false
 
 // ============================================================================
@@ -1039,134 +1101,170 @@ MainWindow
       UIWidget
         id: preferredOverlay
         anchors.fill: parent
-        background-color: #000000aa
+        image-source: /images/game/taskboard/ditherpattern-window-full
+        image-repeated: true
         visible: false
         phantom: false
 
+        // janela 600x505, lista 278x425 (busca 258x24 + TextList 258x371,
+        // scroll step 40) e painel de selecao 278x425 — medidas do builder
+        // C++ deles (0x140e20ba0), ver pref_flow em RubinOT-Assets/_tools
         TaskBoardFrame
           id: preferredWindow
-          size: 600 480
+          size: 600 505
           anchors.centerIn: parent
 
           Label
             id: prefTitle
             anchors.top: parent.top
-            margin-top: 8
+            margin-top: 10
             anchors.horizontalCenter: parent.horizontalCenter
-            color: #DFDFDF
+            color: #C0C0C0
             font: Verdana Bold-11px
             text: Preferred List
 
-          TextEdit
-            id: searchEdit
-            anchors.top: prefTitle.bottom
-            margin-top: 8
-            anchors.left: parent.left
-            margin-left: 10
-            width: 200
-            @onTextChange: TaskBoard.filterCreatureList()
-
-          TaskBoardInset
+          TaskBoardFrame
             id: creatureListInset
-            anchors.top: searchEdit.bottom
-            margin-top: 4
+            size: 278 425
+            anchors.top: parent.top
+            margin-top: 33
             anchors.left: parent.left
-            margin-left: 10
-            width: 200
-            anchors.bottom: prefBottomSep.top
-            margin-bottom: 8
+            margin-left: 15
 
-            TextList
-              id: creatureList
-              anchors.fill: parent
-              margin: 2
-              vertical-scrollbar: creatureScroll
-              focusable: false
+            TextEdit
+              id: searchEdit
+              size: 258 24
+              anchors.top: parent.top
+              margin-top: 10
+              anchors.left: parent.left
+              margin-left: 10
+              image-source: /images/ui/search-text-void
+              image-border: 3
+              text-align: left
+              padding-left: 6
+              padding-right: 24
+              placeholder: Type to search
+              placeholder-color: #707070
+              @onTextChange: TaskBoard.filterCreatureList()
 
-          VerticalScrollBar
-            id: creatureScroll
-            anchors.top: creatureListInset.top
-            anchors.bottom: creatureListInset.bottom
-            anchors.left: creatureListInset.right
-            step: 14
-            pixels-scroll: true
+            UIButton
+              id: eraseButton
+              size: 20 20
+              anchors.top: searchEdit.top
+              margin-top: 2
+              anchors.right: searchEdit.right
+              margin-right: 2
+              image-source: /images/ui/erase-button
+              image-clip: 0 0 20 20
+              $pressed:
+                image-clip: 0 20 20 20
+              @onClick: TaskBoard.clearPrefSearch()
 
-          Label
-            id: prefColTitle
-            anchors.top: prefTitle.bottom
-            margin-top: 10
-            anchors.left: creatureScroll.right
-            margin-left: 50
-            color: #DFDFDF
-            font: Verdana Bold-11px
-            text: Preferred
-            tooltip: Will be rolled 5 times more often.
+            Panel
+              id: creatureListBg
+              size: 258 371
+              anchors.top: parent.top
+              margin-top: 44
+              anchors.left: parent.left
+              margin-left: 10
+              image-source: /images/ui/textedit
+              image-border: 1
 
-          TaskBoardHelpIcon
-            id: prefColHelp
-            anchors.left: prefColTitle.right
-            margin-left: 5
-            anchors.verticalCenter: prefColTitle.verticalCenter
-            tooltip: Will be rolled 5 times more often.
+              TextList
+                id: creatureList
+                anchors.fill: parent
+                margin: 1
+                padding-right: 12
+                vertical-scrollbar: creatureScroll
+                focusable: false
 
-          Label
-            id: avoidColTitle
-            anchors.top: prefTitle.bottom
-            margin-top: 10
-            anchors.left: prefColHelp.right
-            margin-left: 86
-            color: #DFDFDF
-            font: Verdana Bold-11px
-            text: Avoided
-            tooltip: Will never be rolled.
+              VerticalScrollBar
+                id: creatureScroll
+                anchors.top: parent.top
+                margin-top: 1
+                anchors.bottom: parent.bottom
+                margin-bottom: 1
+                anchors.right: parent.right
+                margin-right: 1
+                step: 40
+                pixels-scroll: true
 
-          TaskBoardHelpIcon
-            id: avoidColHelp
-            anchors.left: avoidColTitle.right
-            margin-left: 5
-            anchors.verticalCenter: avoidColTitle.verticalCenter
-            tooltip: Will never be rolled.
-
-          HorizontalSeparator
-            id: prefHeadSep
-            anchors.top: prefColTitle.bottom
-            margin-top: 4
-            anchors.left: creatureScroll.right
-            margin-left: 12
+          TaskBoardFrame
+            id: selectionPanel
+            size: 278 425
+            anchors.top: parent.top
+            margin-top: 33
             anchors.right: parent.right
-            margin-right: 10
+            margin-right: 15
 
-          Panel
-            id: slotsPanel
-            anchors.top: prefHeadSep.bottom
-            margin-top: 2
-            anchors.left: creatureScroll.right
-            margin-left: 12
-            anchors.right: parent.right
-            margin-right: 10
-            anchors.bottom: prefBottomSep.top
-            margin-bottom: 4
-            layout:
-              type: verticalBox
-              spacing: 0
+            Label
+              id: prefColTitle
+              anchors.top: parent.top
+              margin-top: 5
+              anchors.left: parent.left
+              margin-left: 38
+              text-auto-resize: true
+              color: #C0C0C0
+              font: Verdana Bold-11px
+              text: Preferred
+              tooltip: Will be rolled 5 times more often.
 
-          HorizontalSeparator
-            id: prefBottomSep
-            anchors.left: parent.left
-            margin-left: 10
-            anchors.right: parent.right
-            margin-right: 10
-            anchors.bottom: parent.bottom
-            margin-bottom: 34
+            TaskBoardHelpIcon
+              id: prefColHelp
+              anchors.top: parent.top
+              margin-top: 6
+              anchors.left: parent.left
+              margin-left: 108
+              tooltip: Will be rolled 5 times more often.
+
+            Label
+              id: avoidColTitle
+              anchors.top: parent.top
+              margin-top: 5
+              anchors.left: parent.left
+              margin-left: 154
+              text-auto-resize: true
+              color: #C0C0C0
+              font: Verdana Bold-11px
+              text: Unwanted
+              tooltip: Will never be rolled.
+
+            TaskBoardHelpIcon
+              id: avoidColHelp
+              anchors.top: parent.top
+              margin-top: 6
+              anchors.left: parent.left
+              margin-left: 225
+              tooltip: Will never be rolled.
+
+            HorizontalSeparator
+              id: prefHeadSep
+              anchors.top: parent.top
+              margin-top: 23
+              anchors.left: parent.left
+              margin-left: 5
+              anchors.right: parent.right
+              margin-right: 5
+
+            Panel
+              id: slotsPanel
+              anchors.top: parent.top
+              margin-top: 30
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              margin-bottom: 4
+              layout:
+                type: verticalBox
+                spacing: 8
 
           Button
             id: prefCloseButton
             !text: tr('Close')
-            width: 64
             anchors.right: parent.right
             margin-right: 10
             anchors.bottom: parent.bottom
-            margin-bottom: 8
+            margin-bottom: 10
             @onClick: TaskBoard.closePreferred()
 
     // ================= WEEKLY =================
@@ -1362,10 +1460,9 @@ MainWindow
           Label
             id: value
             text-auto-resize: true
-            anchors.bottom: parent.bottom
-            margin-bottom: 2
+            anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            margin-right: 15
+            margin-right: 18
             color: #C0C0C0
             font: Verdana Bold-11px
             text: 0
@@ -1399,10 +1496,9 @@ MainWindow
           Label
             id: value
             text-auto-resize: true
-            anchors.bottom: parent.bottom
-            margin-bottom: 2
+            anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            margin-right: 13
+            margin-right: 18
             color: #C0C0C0
             font: Verdana Bold-11px
             text: 0

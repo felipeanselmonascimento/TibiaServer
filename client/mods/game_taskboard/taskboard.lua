@@ -668,17 +668,40 @@ function TaskBoard.closePreferred()
 	window.contentPanel.bountyPanel.preferredOverlay:setVisible(false)
 end
 
-function TaskBoard.filterCreatureList()
-	local pw = preferredWindow()
-	local filter = pw.searchEdit:getText():lower()
-	for _, child in ipairs(pw.creatureListInset.creatureList:getChildren()) do
-		child:setVisible(filter == "" or child:getText():lower():find(filter, 1, true) ~= nil)
+local function applyRowColors(list)
+	-- fundos alternados das linhas visiveis (#414141/#484848, do builder deles);
+	-- a focada ganha o realce padrao
+	local focused = list:getFocusedChild()
+	local i = 0
+	for _, child in ipairs(list:getChildren()) do
+		if child:isVisible() then
+			i = i + 1
+			if child == focused then
+				child:setBackgroundColor("#585858")
+			else
+				child:setBackgroundColor(i % 2 == 1 and "#414141" or "#484848")
+			end
+		end
 	end
 end
 
+function TaskBoard.filterCreatureList()
+	local pw = preferredWindow()
+	local filter = pw.creatureListInset.searchEdit:getText():lower()
+	local list = pw.creatureListInset.creatureListBg.creatureList
+	for _, child in ipairs(list:getChildren()) do
+		child:setVisible(filter == "" or (child.creatureName or ""):lower():find(filter, 1, true) ~= nil)
+	end
+	applyRowColors(list)
+end
+
+function TaskBoard.clearPrefSearch()
+	preferredWindow().creatureListInset.searchEdit:setText("")
+end
+
 local function selectedCreature()
-	local focused = preferredWindow().creatureListInset.creatureList:getFocusedChild()
-	return focused and focused:getText() or nil
+	local focused = preferredWindow().creatureListInset.creatureListBg.creatureList:getFocusedChild()
+	return focused and focused.creatureName or nil
 end
 
 local function lookByName(name)
@@ -701,7 +724,7 @@ local function fillPrefSide(row, box, creatureWidget, button, costLabel, list, s
 		button:setEnabled((data.bal.bp or 0) >= clearCost)
 		button:setTooltip(string.format("Clear %s for %d Bounty Points.", creatureName, clearCost))
 		costLabel:setVisible(true)
-		costLabel:setText(clearCost .. " BP")
+		costLabel.value:setText(tostring(clearCost))
 		button.onClick = function()
 			send("prefclear|" .. list .. "|" .. slot)
 		end
@@ -729,47 +752,52 @@ function TaskBoard.renderPreferred()
 	local pw = preferredWindow()
 	local prefs = data.prefs or {}
 
-	-- lista de criaturas (mantem selecao/filtro)
-	local list = pw.creatureListInset.creatureList
+	-- lista de criaturas com preview ANIMADO (outfitId do builder deles);
+	-- mantem selecao/filtro
+	local list = pw.creatureListInset.creatureListBg.creatureList
 	local focused = selectedCreature()
 	list:destroyChildren()
+	list.onChildFocusChange = function()
+		applyRowColors(list)
+	end
 	for _, entry in ipairs(creaturePool) do
-		local label = g_ui.createWidget("Label", list)
-		label:setText(entry.name)
-		label:setFocusable(true)
-		label:setPhantom(false)
-		label.onMouseRelease = function(widget)
+		local row = g_ui.createWidget("TaskBoardCreatureRow", list)
+		row.creatureName = entry.name
+		row.creatureNameLabel:setText(entry.name)
+		setCreatureLook(row.creatureOutfit, entry.look)
+		row.onMouseRelease = function(widget)
 			list:focusChild(widget, MouseFocusReason)
 		end
 		if focused == entry.name then
-			list:focusChild(label, ActiveFocusReason)
+			list:focusChild(row, ActiveFocusReason)
 		end
 	end
 	TaskBoard.filterCreatureList()
 
 	-- linhas de slot
-	local slots = pw.slotsPanel
+	local slots = pw.selectionPanel.slotsPanel
 	slots:destroyChildren()
 	local unlocked = prefs.unlocked or 1
-	local costs = prefs.costs or { 0, 25, 50, 100, 200 }
+	local costs = prefs.costs or { 0, 300, 600, 900, 1200 }
 	local clearCost = prefs.clearCost or 0
 	for slot = 1, 5 do
 		local row = g_ui.createWidget("TaskBoardPrefSlotRow", slots)
 		if slot <= unlocked then
 			row.openPanel:setVisible(true)
 			row.lockedPanel:setVisible(false)
-			fillPrefSide(row, row.openPanel.prefBox, row.openPanel.prefCreature, row.openPanel.prefButton, row.openPanel.prefCostLabel, "preferred", slot, prefs.preferred and prefs.preferred[slot], clearCost)
-			fillPrefSide(row, row.openPanel.avoidBox, row.openPanel.avoidCreature, row.openPanel.avoidButton, row.openPanel.avoidCostLabel, "unwanted", slot, prefs.unwanted and prefs.unwanted[slot], clearCost)
+			fillPrefSide(row, row.openPanel.prefBox, row.openPanel.prefCreature, row.openPanel.prefButton, row.openPanel.prefCostView, "preferred", slot, prefs.preferred and prefs.preferred[slot], clearCost)
+			fillPrefSide(row, row.openPanel.avoidBox, row.openPanel.avoidCreature, row.openPanel.avoidButton, row.openPanel.avoidCostView, "unwanted", slot, prefs.unwanted and prefs.unwanted[slot], clearCost)
 		else
 			row.openPanel:setVisible(false)
 			row.lockedPanel:setVisible(true)
 			local locked = row.lockedPanel
+			-- como no RubinOT: TODA linha travada mostra Unlock + custo
+			-- (300/600/900/1200); so a proxima da fila fica clicavel
+			local cost = costs[slot] or 0
+			locked.unlockButton:setVisible(true)
+			locked.unlockCostView:setVisible(true)
+			locked.unlockCostView.value:setText(tostring(cost))
 			if slot == unlocked + 1 then
-				local cost = costs[slot] or 0
-				locked.unlockButton:setVisible(true)
-				locked.unlockCostView:setVisible(true)
-				locked.unlockCostView.icon:setImageSource(ICON.bp)
-				locked.unlockCostView.value:setText(tostring(cost))
 				locked.unlockButton:setEnabled((data.bal.bp or 0) >= cost)
 				locked.unlockButton:setTooltip(((data.bal.bp or 0) >= cost)
 					and string.format("Unlock this slot row for %d Bounty Points.", cost)
@@ -778,8 +806,7 @@ function TaskBoard.renderPreferred()
 					send("prefunlock|x")
 				end
 			else
-				locked.unlockButton:setVisible(false)
-				locked.unlockCostView:setVisible(false)
+				locked.unlockButton:setEnabled(false)
 				locked.unlockButton:setTooltip("Unlock the previous slots first.")
 			end
 		end

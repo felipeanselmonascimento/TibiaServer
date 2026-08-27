@@ -47,6 +47,8 @@ local DIFF_CONFIG = {
 	-- valores do TibiaWiki (Task Board): bounty points 3/7/16/27, kills
 	-- 50-100/100-200/200-400/300-600, cap de XP das weekly kill tasks
 	-- 200k/800k/3kk/sem cap. xpPerKill da bounty e' calibracao nossa.
+	-- weeklyKills e' o BASE do tier: o need de cada weekly sai dele pelos
+	-- fatores WEEKLY_KILL_MIN/MAX_FACTOR (e 10x nas "Any Creature").
 	-- (level minimo por tier e' do RubinOT; o oficial nao especifica)
 	beginner = { level = 0, killMin = 50, killMax = 100, xpPerKill = 250, points = 3, weeklyKills = 100, weeklyHtp = 25, weeklyXpCap = 200000 },
 	adept = { level = 30, killMin = 100, killMax = 200, xpPerKill = 1500, points = 7, weeklyKills = 200, weeklyHtp = 50, weeklyXpCap = 800000 },
@@ -75,28 +77,39 @@ local TIER_MULT = { normal = { xp = 1, points = 1 }, silver = { xp = 2, points =
 
 local MAX_REROLL_TOKENS = 10
 local PREF_SLOTS = 5
-local PREF_UNLOCK_COSTS = { 0, 25, 50, 100, 200 } -- bounty points; linha 1 gratis
-local PREF_CLEAR_COST = 5 -- bounty points para limpar um slot ocupado (igual oficial)
+local PREF_UNLOCK_COSTS = { 0, 300, 600, 900, 1200 } -- bounty points; linha 1 gratis (valores do board do RubinOT)
+local PREF_CLEAR_COST = 10 -- bounty points para limpar um slot ocupado (painel de clear deles mostra 10)
 local PREFERRED_WEIGHT = 5
 
 -- Bounty Talisman: 4 trilhas de 10 niveis (efeito so contra a criatura da task ativa)
 local TALISMAN_TRACKS = { "damage", "leech", "loot", "bestiary" }
+-- calibrado pelo print do RubinOT (2026-08-27, char level 14): o talisman ja
+-- COMECA no nivel 1 de graca (2.50%; bestiary 5.00% — char de la sem upgrade
+-- mostrava esses valores com 0 BP de saldo); cada upgrade custa 5 BP flat e
+-- sobe +0.50% (bestiary +1.00%, "Upgrade to 3.00%"/"6.00%"). Nos caps
+-- oficiais (50% / 100%) as duas escalas fecham em 96 niveis.
 local TALISMAN = {
-	damage = { step = 1.0, label = "Damage Against Creatures" }, -- % de dano a mais
-	leech = { step = 0.5, label = "Life Leech" }, -- % do dano vira vida
-	loot = { step = 2.0, label = "More Loot" }, -- % chance de um roll extra de loot
-	bestiary = { step = 2.5, label = "Chance for Double Bestiary Progress" },
+	damage = { base = 2.5, step = 0.5, label = "Damage Against Creatures" }, -- % de dano a mais
+	leech = { base = 2.5, step = 0.5, label = "Life Leech" }, -- % do dano vira vida
+	loot = { base = 2.5, step = 0.5, label = "More Loot" }, -- % chance de um roll extra de loot
+	bestiary = { base = 5.0, step = 1.0, label = "Chance for Double Bestiary Progress" },
 }
-local TALISMAN_MAX_LEVEL = 10
-local TALISMAN_COSTS = { 10, 25, 50, 85, 130, 190, 265, 355, 460, 580 } -- bounty points por nivel
+local TALISMAN_MAX_LEVEL = 96
+local TALISMAN_UPGRADE_COST = 5 -- bounty points, flat (RubinOT)
 
 -- Weekly
 local WEEKLY_BASE_SLOTS = 6
 local WEEKLY_EXP_SLOTS = 9
 local WEEKLY_EXPANSION_COST = 10000000 -- gold (banco), por tipo, permanente
-local DELIVERY_NEED = 100
 local DELIVERY_HTP = 75
-local WEEKLY_ANY_FACTOR = 2 -- task "Any Creature" pede 2x os kills
+-- O need das weekly NAO e' fixo. Kills: o TibiaWiki nao publica a faixa, entao
+-- a calibracao vem da amostra do board do RubinOT em beginner (base 100):
+-- 23, 33, 50, 56, 58 => 20%..60% do base do tier; "Any Creature" = 1000 = 10x.
+-- Deliveries: faixa POR ITEM, da pagina Delivery Task do wiki (o "145" deles
+-- e' Necromantic Rust 100-200) — ver taskboard_delivery_pool.lua (gerado).
+local WEEKLY_KILL_MIN_FACTOR = 0.20
+local WEEKLY_KILL_MAX_FACTOR = 0.60
+local WEEKLY_ANY_FACTOR = 10 -- task "Any Creature" pede 10x o base do tier
 -- multiplicador por tasks completas na semana (aplicado no acerto de segunda)
 local function weeklyMultiplier(completed)
 	if completed >= 16 then
@@ -111,24 +124,28 @@ local function weeklyMultiplier(completed)
 	return 1
 end
 
-local DELIVERY_POOL = {
-	{ item = 5897, name = "wolf paw" },
-	{ item = 5896, name = "bear paw" },
-	{ item = 5902, name = "honeycomb" },
-	{ item = 5877, name = "green dragon leather" },
-	{ item = 5882, name = "red dragon scale" },
-	{ item = 5878, name = "minotaur leather" },
-	{ item = 5876, name = "lizard leather" },
-	{ item = 5883, name = "ape fur" },
-	{ item = 5899, name = "turtle shell" },
-	{ item = 5925, name = "hardened bone" },
-	{ item = 9657, name = "cyclops toe" },
-	{ item = 5879, name = "spider silk" },
-	{ item = 9694, name = "snake skin" },
-	{ item = 5930, name = "behemoth claw" },
-	{ item = 6499, name = "demonic essence" },
-	{ item = 9685, name = "vampire teeth" },
-}
+-- Pool de delivery: resolvido do TASKBOARD_DELIVERY_POOL (gerado do wiki por
+-- tools/taskboard_delivery_pool.py) na primeira necessidade — ItemType() por
+-- nome, descartando o que nao existe no items.xml (itens 15.30+ etc).
+local DELIVERY_POOL = nil
+local function ensureDeliveryPool()
+	if DELIVERY_POOL then
+		return DELIVERY_POOL
+	end
+	DELIVERY_POOL = {}
+	for _, entry in ipairs(TASKBOARD_DELIVERY_POOL or {}) do
+		local iType = ItemType(entry.name)
+		if iType and iType:getId() > 0 and iType:isPickupable() then
+			DELIVERY_POOL[#DELIVERY_POOL + 1] = { item = iType:getId(), name = entry.name, min = entry.min, max = entry.max }
+		end
+	end
+	if #DELIVERY_POOL == 0 then
+		logger.error("[taskboard] pool de delivery vazio (taskboard_delivery_pool.lua ausente?)")
+		DELIVERY_POOL = { { item = 5897, name = "Wolf Paw", min = 25, max = 50 } }
+	end
+	logger.info(string.format("[taskboard] pool de delivery: %d itens do wiki resolvidos", #DELIVERY_POOL))
+	return DELIVERY_POOL
+end
 
 -- Hunting Task Shop — catalogo IDENTICO ao RubinOT (fotos 2026-08-27 do
 -- client deles + ids do task_board_shop.lua do crystalserver, que implementa
@@ -164,9 +181,16 @@ local SHOP_OFFERS = {
 	{ id = "deco_demon_doll", cat = "decoration", name = "Demon Doll", price = 37500, itemId = 32918, repeatable = true, desc = DOLL_DESC },
 	{ id = "deco_vexclaw_doll", cat = "decoration", name = "Vexclaw Doll", price = 37500, itemId = 32943, repeatable = true, desc = DOLL_DESC },
 	{ id = "deco_bone_bed", cat = "decoration", name = "Bone Bed", price = 35000, itemId = 32795, itemId2 = 32796, repeatable = true, desc = "A bed carved from the bones of your fallen foes." },
-	-- Bonus Promotion Points (100 HTP cada, ate 50)
+	-- Bonus Promotion Points: custo CRESCENTE (TibiaWiki) — o n-esimo ponto
+	-- custa promoPrice(n) = 100 + 50*n*(n-1); price aqui e' so o do 1o.
 	{ id = "promo_bonus", cat = "boost", name = "Bonus Promotion Points", price = 100, promoPoints = 1, repeatable = true, maxBuy = 50, desc = "Earn up to 50 Promotion Points to spend in your Wheel of Destiny." },
 }
+
+-- preco do n-esimo Bonus Promotion Point (wiki: 100, 200, 400, 700, ...,
+-- 122.600 no 50o; acumulado 2.087.500)
+local function promoPrice(n)
+	return 100 + 50 * n * (n - 1)
+end
 
 -- ============================================================================
 -- JSON (so encode; o client manda comandos em pipe)
@@ -430,14 +454,27 @@ local function getTalisman(player)
 	local kv = kvScope(player)
 	local tal = kv:get("talisman")
 	if not tal then
-		tal = { damage = 0, leech = 0, loot = 0, bestiary = 0 }
+		tal = {}
+	end
+	-- nivel 1 e' de graca (RubinOT): tal de char novo — e kv antigo com 0 —
+	-- normaliza para 1, ja com efeito em combate
+	local changed = false
+	for _, track in ipairs(TALISMAN_TRACKS) do
+		if (tal[track] or 0) < 1 then
+			tal[track] = 1
+			changed = true
+		end
+	end
+	if changed then
 		kv:set("talisman", tal)
 	end
 	return tal
 end
 
+-- nivel minimo e' 1 (de graca; getTalisman normaliza o kv) — guarda extra aqui
 local function talismanPct(track, level)
-	return TALISMAN[track].step * level
+	local lvl = math.max(1, level or 0)
+	return TALISMAN[track].base + TALISMAN[track].step * (lvl - 1)
 end
 
 -- ============================================================================
@@ -450,32 +487,49 @@ local function weeklySlots(player, taskType)
 	return unlocked and WEEKLY_EXP_SLOTS or WEEKLY_BASE_SLOTS
 end
 
--- XP das weekly (TibiaWiki): percentual do XP do level atual — 50% ate o
--- level 82, caindo linear ate 4% no 1000+; kill tasks tem cap por tier,
--- delivery nao tem cap.
+-- XP das weekly: formula FECHADA do TibiaWiki (pagina Task Board) — 50% de
+-- um level ate o 82, ROUND(1994.008*L) no meio (linear, NAO percentual) e
+-- 4% de um level do 1000 em diante; kill tasks tem cap por tier, delivery
+-- nao tem cap. WEEKLY_XP_SCALE escala a curva inteira: 1.4 => 70% de um
+-- level ate o 82 (ajuste nosso pro OT; oficial = 1.0). Os caps por tier
+-- NAO escalam de proposito — seguram o exagero em level alto.
+local WEEKLY_XP_SCALE = 1.4
 local function weeklyTaskXp(player, cap)
 	local level = player:getLevel()
-	local pct
+	local xp
 	if level <= 82 then
-		pct = 0.50
-	elseif level >= 1000 then
-		pct = 0.04
+		xp = 25 * level * level - 75 * level + 100
+	elseif level < 1000 then
+		xp = math.floor(1994.008 * level + 0.5)
 	else
-		pct = 0.50 - (level - 82) * (0.50 - 0.04) / (1000 - 82)
+		xp = 2 * level * level - 6 * level + 8
 	end
-	local levelXp = Game.getExperienceForLevel(level + 1) - Game.getExperienceForLevel(level)
-	local xp = math.floor(levelXp * pct)
+	xp = math.floor(xp * WEEKLY_XP_SCALE)
 	if cap and cap > 0 then
 		xp = math.min(xp, cap)
 	end
 	return math.max(1, xp)
 end
 
+-- XP VIVO de uma weekly task: o oficial paga proporcional ao level ATUAL, nao
+-- ao level da hora do sorteio (task rolada no level 1 pagava 50 XP pra sempre).
+-- O xp gravado no kv pelo roll fica so como historico.
+local function weeklyTaskLiveXp(player, task, isKill)
+	local cap = 0
+	if isKill and task.tier and DIFF_CONFIG[task.tier] then
+		cap = DIFF_CONFIG[task.tier].weeklyXpCap
+	end
+	return weeklyTaskXp(player, cap)
+end
+
+
 -- weekly tasks sao todas ativas desde o roll (igual oficial): matar/entregar
 -- ja conta, e o XP entra sozinho quando a task completa.
 -- exclude: nomes ja usados na grade (nao repete criatura na mesma semana)
 local function rollWeeklyKillTask(player, difficulty, forceAny, exclude)
 	local cfg = DIFF_CONFIG[difficulty]
+	local need = math.random(math.floor(cfg.weeklyKills * WEEKLY_KILL_MIN_FACTOR),
+		math.floor(cfg.weeklyKills * WEEKLY_KILL_MAX_FACTOR))
 	local isAny = forceAny or math.random(100) <= 20 -- ~20% das tasks sao "Any Creature"
 	if isAny and not (exclude and exclude.any) then
 		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
@@ -496,7 +550,7 @@ local function rollWeeklyKillTask(player, difficulty, forceAny, exclude)
 		return { name = "any", look = 0, need = cfg.weeklyKills * WEEKLY_ANY_FACTOR, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
 	end
 	local name = pool[math.random(#pool)]
-	return { name = name, look = monsterLook(name), need = cfg.weeklyKills, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
+	return { name = name, look = monsterLook(name), need = need, done = 0, tier = difficulty, claimed = false, xp = weeklyTaskXp(player, cfg.weeklyXpCap), htp = cfg.weeklyHtp }
 end
 
 local function weeklySeen(weekly)
@@ -512,8 +566,9 @@ local function weeklySeen(weekly)
 end
 
 local function rollWeeklyDeliveryTask(player)
-	local pick = DELIVERY_POOL[math.random(#DELIVERY_POOL)]
-	return { item = pick.item, itemName = pick.name, need = DELIVERY_NEED, done = 0, claimed = false, xp = weeklyTaskXp(player, 0), htp = DELIVERY_HTP }
+	local pool = ensureDeliveryPool()
+	local pick = pool[math.random(#pool)]
+	return { item = pick.item, itemName = pick.name, need = math.random(pick.min, pick.max), done = 0, claimed = false, xp = weeklyTaskXp(player, 0), htp = DELIVERY_HTP }
 end
 
 local function computeWeekPoints(weekly)
@@ -632,7 +687,7 @@ local function buildShopSnapshot(player)
 			cat = offer.cat,
 			name = offer.name,
 			desc = offer.desc or "",
-			price = offer.price,
+			price = offer.promoPoints and promoPrice(bought + 1) or offer.price,
 			itemId = offer.itemId or 0,
 			itemId2 = offer.itemId2 or 0,
 			clientId = offer.clientId or 0,
@@ -664,7 +719,7 @@ local function buildSnapshot(player)
 			lvl = level,
 			pct = talismanPct(track, level),
 			nextPct = level < TALISMAN_MAX_LEVEL and talismanPct(track, level + 1) or 0,
-			cost = level < TALISMAN_MAX_LEVEL and TALISMAN_COSTS[level + 1] or 0,
+			cost = level < TALISMAN_MAX_LEVEL and TALISMAN_UPGRADE_COST or 0,
 		}
 	end
 
@@ -673,7 +728,22 @@ local function buildSnapshot(player)
 		diffOut[#diffOut + 1] = { id = d, level = DIFF_CONFIG[d].level, ok = player:getLevel() >= DIFF_CONFIG[d].level }
 	end
 
-	-- quantos itens de cada delivery o jogador carrega agora
+	-- kills com XP recalculado no level atual (o valor do roll envelhece)
+	local killsOut = {}
+	for i, task in ipairs(weekly.kills or {}) do
+		killsOut[i] = {
+			name = task.name,
+			look = task.look,
+			need = task.need,
+			done = task.done or 0,
+			tier = task.tier,
+			claimed = task.claimed or false,
+			xp = weeklyTaskLiveXp(player, task, true),
+			htp = task.htp,
+		}
+	end
+
+	-- quantos itens de cada delivery o jogador carrega agora (mochila + stash)
 	local deliveriesOut = {}
 	for i, task in ipairs(weekly.deliveries or {}) do
 		deliveriesOut[i] = {
@@ -682,9 +752,9 @@ local function buildSnapshot(player)
 			need = task.need,
 			done = task.done or 0,
 			claimed = task.claimed or false,
-			xp = task.xp,
+			xp = weeklyTaskLiveXp(player, task, false),
 			htp = task.htp,
-			avail = player:getItemCount(task.item),
+			avail = player:getItemCount(task.item) + (player:getStashItemCount(task.item) or 0),
 		}
 	end
 
@@ -718,7 +788,7 @@ local function buildSnapshot(player)
 			killPts = killPts,
 			delivPts = delivPts,
 			pendingHtp = base * weeklyMultiplier(completed),
-			kills = weekly.kills,
+			kills = killsOut,
 			deliveries = deliveriesOut,
 			killsExp = kv:get("exp-kill") or false,
 			deliveryExp = kv:get("exp-delivery") or false,
@@ -914,7 +984,7 @@ local function actionTalismanUpgrade(player, track)
 		player:sendTextMessage(MESSAGE_FAILURE, "This bonus is already at its maximum.")
 		return
 	end
-	local cost = TALISMAN_COSTS[level + 1]
+	local cost = TALISMAN_UPGRADE_COST
 	local kv = kvScope(player)
 	local bp = kv:get("bounty-points") or 0
 	if bp < cost then
@@ -931,10 +1001,11 @@ end
 -- completa uma weekly task: XP na hora; HTP/soulseal ficam pro acerto semanal
 local function completeWeeklyTask(player, task, what)
 	task.claimed = true
-	player:addExperience(task.xp, true)
+	local xp = weeklyTaskLiveXp(player, task, what == "Kill")
+	player:addExperience(xp, true)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
 		"Weekly %s Task complete! You earned %s experience. %d Hunting Task Points and 1 Soulseal will be settled at the weekly reset.",
-		what, tostring(task.xp), task.htp))
+		what, tostring(xp), task.htp))
 end
 
 local function actionWeeklyChoice(player, difficulty)
@@ -979,14 +1050,25 @@ local function actionDeliver(player, index)
 	if missing <= 0 then
 		return
 	end
+	-- oficial (TibiaWiki BR): itens do Stash valem sem precisar sacar. Consome
+	-- primeiro o que esta na mochila, depois completa do stash.
 	local carried = player:getItemCount(task.item)
-	local toDeliver = math.min(missing, carried)
+	local stashed = player:getStashItemCount(task.item) or 0
+	local toDeliver = math.min(missing, carried + stashed)
 	if toDeliver <= 0 then
 		player:sendTextMessage(MESSAGE_FAILURE, string.format("You are not carrying any %s.", task.itemName))
 		return
 	end
-	if not player:removeItem(task.item, toDeliver) then
+	local fromBag = math.min(toDeliver, carried)
+	if fromBag > 0 and not player:removeItem(task.item, fromBag) then
 		return
+	end
+	local fromStash = toDeliver - fromBag
+	if fromStash > 0 and not player:removeStashItem(task.item, fromStash) then
+		toDeliver = fromBag -- stash falhou: entrega so o que saiu da mochila
+		if toDeliver <= 0 then
+			return
+		end
 	end
 	task.done = (task.done or 0) + toDeliver
 	if task.done >= task.need then
@@ -1075,8 +1157,9 @@ local function actionBuy(player, offerId)
 		return
 	end
 
+	local price = offer.promoPoints and promoPrice(bought + 1) or offer.price
 	local htp = kv:get("htp") or 0
-	if htp < offer.price then
+	if htp < price then
 		player:sendTextMessage(MESSAGE_FAILURE, "You don't have enough Hunting Task Points.")
 		return
 	end
@@ -1113,10 +1196,10 @@ local function actionBuy(player, offerId)
 		end
 	end
 
-	kv:set("htp", htp - offer.price)
+	kv:set("htp", htp - price)
 	purchases[offer.id] = bought + 1
 	kv:set("shop", purchases)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You purchased %s for %d Hunting Task Points.", offer.name, offer.price))
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You purchased %s for %d Hunting Task Points.", offer.name, price))
 end
 
 -- ============================================================================
