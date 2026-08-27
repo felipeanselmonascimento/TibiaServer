@@ -433,8 +433,68 @@ function onPartyAnalyzer(arg_26_0, arg_26_1, arg_26_2, arg_26_3, arg_26_4)
 	PartyHuntAnalyser:onPartyAnalyzer(arg_26_0, arg_26_1, arg_26_2, arg_26_3, arg_26_4)
 end
 
+-- Ponte do 0xBD (2026-08-27): o nosso C++ entrega so' {bossRaceId, cooldownTime}
+-- e a tela espera posicional {bossId, cooldown, name, outfit} (no client oficial
+-- e no do RubinOT o C++ resolve nome+outfit). Semantica do widget oficial: a
+-- lista do 0xBD JA E' "bosses que voce matou pelo menos uma vez" (o kv
+-- boss.cooldown fica mesmo expirado -> "No Cooldown"), e os 4 Nemesis especiais
+-- aparecem sempre. Nome/outfit vem do staticdata (g_things.getMonsterList).
+-- "Ferumbras Mortal Shell" no staticdata 15.25 da CipSoft chama "Ascending
+-- Ferumbras" (raceId 1204); 1969 e' o Goshnar's Megalomania (o datapack do
+-- Canary poe 1969 no ferumbras_mortal_shell.lua por engano, herdado do upstream)
+local BOSS_COOLDOWN_NEMESIS = {
+	["ascending ferumbras"] = true,
+	["goshnar's megalomania"] = true,
+	["the last lore keeper"] = true,
+	["world devourer"] = true
+}
+
 function onBossCooldown(arg_27_0)
-	BossCooldown:setupCooldown(arg_27_0)
+	local var_27_0 = g_things.getMonsterList()
+	local var_27_1 = {}
+
+	for iter_27_0, iter_27_1 in ipairs(arg_27_0 or {}) do
+		local var_27_2 = iter_27_1.bossRaceId or iter_27_1[1]
+		local var_27_3 = iter_27_1.cooldownTime or iter_27_1[2]
+
+		if var_27_2 then
+			var_27_1[var_27_2] = var_27_3
+		end
+	end
+
+	-- os 4 Nemesis fixos entram mesmo sem kill (cooldown 0 = "No Cooldown")
+	for iter_27_2, iter_27_3 in pairs(var_27_0) do
+		if BOSS_COOLDOWN_NEMESIS[tostring(iter_27_3[1]):lower()] and not var_27_1[iter_27_2] then
+			var_27_1[iter_27_2] = 0
+		end
+	end
+
+	local var_27_4 = {}
+
+	for iter_27_4, iter_27_5 in pairs(var_27_1) do
+		local var_27_6 = var_27_0[iter_27_4]
+
+		if var_27_6 then
+			var_27_4[#var_27_4 + 1] = {
+				iter_27_4,
+				iter_27_5,
+				var_27_6[1],
+				{
+					type = var_27_6[2],
+					auxType = var_27_6[3],
+					head = var_27_6[4],
+					body = var_27_6[5],
+					legs = var_27_6[6],
+					feet = var_27_6[7],
+					addons = var_27_6[8]
+				}
+			}
+		else
+			g_logger.warning("[BossCooldown]: raceId " .. tostring(iter_27_4) .. " sem ficha no staticdata")
+		end
+	end
+
+	BossCooldown:setupCooldown(var_27_4)
 end
 
 function onCloseMiniWindow(arg_28_0)

@@ -1,0 +1,8 @@
+Module
+  name: zz_bosscd_probe
+  description: E2E do widget Boss Cooldowns (0xBD + staticdata). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
