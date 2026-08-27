@@ -1002,6 +1002,31 @@ if not g_exitlag then
     g_exitlag = {}
 end
 
+-- ===== icones de condicao ao lado dos arcos (capsula do HUD) =====
+--
+-- No engine deles o addHUDCondition e' desenho C++ por criatura; aqui quem
+-- desenha a capsula e' o game_healthcircle, lendo este estado. O compat guarda
+-- o estado (o ConditionsHUD do client_settings chama antes de o modulo
+-- carregar) e avisa quem registrar onChange.
+
+HudConditionsState = HudConditionsState or { actives = {}, onChange = nil }
+
+local function hudConditionsChanged()
+    if HudConditionsState.onChange then
+        HudConditionsState.onChange()
+    end
+end
+
+-- Os registros de config de HUD do ConditionsHUD viram so um gatilho de
+-- re-render: a arte e a ordem saem do proprio ConditionsHUD na hora de
+-- desenhar (getPath/specialConditionsOrder), entao guardar id->path aqui
+-- seria copia morta. O pcall protege caso g_client um dia recuse atribuicao.
+pcall(function()
+    g_client.addHudConfig = hudConditionsChanged
+    g_client.updateHudPath = hudConditionsChanged
+    g_client.clearHudConfigs = hudConditionsChanged
+end)
+
 -- ===== g_realMinimap / g_minimap =====
 --
 -- g_realMinimap e' o mapa-mundi por imagem deles (regioes recortadas do mapa real,
@@ -1361,12 +1386,23 @@ if Creature then
         end
     end
 
-    -- icones de condicao sobre a cabeca (HUD deles); so visual
-    if not Creature.addHUDCondition then
-        function Creature:addHUDCondition()
+    -- icones de condicao ao lado dos arcos (era stub ate 2026-08-27): so o
+    -- local player tem capsula; guarda o estado e o game_healthcircle desenha
+    function Creature:addHUDCondition(id)
+        if not self:isLocalPlayer() then
+            return
         end
 
-        function Creature:removeHUDCondition()
+        if not HudConditionsState.actives[id] then
+            HudConditionsState.actives[id] = true
+            hudConditionsChanged()
+        end
+    end
+
+    function Creature:removeHUDCondition(id)
+        if HudConditionsState.actives[id] then
+            HudConditionsState.actives[id] = nil
+            hudConditionsChanged()
         end
     end
 

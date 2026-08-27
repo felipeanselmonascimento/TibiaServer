@@ -56,6 +56,19 @@ manaShieldImageSizeThin = 0
 manaShieldCircleOffsetX = 0
 manaShieldCircleOffsetY = 0
 
+-- Capsula de icones de condicao ao lado do arco de vida (como no oficial).
+-- O estado vem do rubinot_compat (HudConditionsState): o ConditionsHUD do
+-- client_settings chama player:addHUDCondition/removeHUDCondition, o compat
+-- guarda e avisa via onChange; a arte/ordem/visibilidade por condicao saem do
+-- proprio ConditionsHUD (m_settings) na hora de desenhar.
+conditionsCapsule = nil
+CONDITION_ICON_SIZE = 18
+CONDITION_ICON_SPACING = 3
+CAPSULE_PADDING_V = 6
+CAPSULE_GAP = 6
+capsuleRightX = 0
+capsuleCenterY = 0
+
 isHealthCircle = true
 isManaCircle = true
 harmonyLeft = true
@@ -94,6 +107,13 @@ function init()
     expCircle = g_ui.createWidget('ExpCircle', mapPanel)
     skillCircle = g_ui.createWidget('SkillCircle', mapPanel)
 
+    conditionsCapsule = g_ui.createWidget('ConditionsCapsule', mapPanel)
+    conditionsCapsule:setWidth(CONDITION_ICON_SIZE + 6)
+    conditionsCapsule:setVisible(false)
+    if HudConditionsState then
+        HudConditionsState.onChange = updateHudConditions
+    end
+
     healthCircleFront = g_ui.createWidget('HealthCircleFront', mapPanel)
     manaCircleFront = g_ui.createWidget('ManaCircleFront', mapPanel)
     manaShieldCircleFront = g_ui.createWidget('ManaShieldCircleFront', mapPanel)
@@ -128,6 +148,12 @@ function init()
 end
 
 function terminate()
+    if HudConditionsState then
+        HudConditionsState.onChange = nil
+    end
+    conditionsCapsule:destroy()
+    conditionsCapsule = nil
+
     healthCircle:destroy()
     healthCircle = nil
     manaCircle:destroy()
@@ -229,6 +255,47 @@ function whenGameEnd()
     if isMonkMode then
         switchToMonkMode(false)
     end
+
+    -- o ConditionsHUD so limpa os estados (mascara) no logout; skull/emblem
+    -- ficariam presos na capsula ate o proximo login sem esta limpeza
+    if HudConditionsState then
+        HudConditionsState.actives = {}
+    end
+    updateHudConditions()
+end
+
+-- Reconstroi a capsula a partir do estado do compat, na ordem (e com a arte
+-- atual) do ConditionsHUD — a mesma que o jogador arruma na aba HUD do Options.
+function updateHudConditions()
+    if not conditionsCapsule then
+        return
+    end
+
+    conditionsCapsule:destroyChildren()
+
+    local count = 0
+    local conditionsHud = m_settings and m_settings.ConditionsHUD
+
+    if g_game.isOnline() and HudConditionsState and conditionsHud and (isHealthCircle or isManaCircle) then
+        for _, condition in ipairs(conditionsHud.specialConditionsOrder or {}) do
+            if condition and HudConditionsState.actives[condition:getId()] then
+                local icon = g_ui.createWidget('ConditionHudIcon', conditionsCapsule)
+                icon:setImageSource(condition:getPath())
+                count = count + 1
+            end
+        end
+    end
+
+    if count == 0 then
+        conditionsCapsule:setVisible(false)
+        return
+    end
+
+    local height = CAPSULE_PADDING_V * 2 + count * CONDITION_ICON_SIZE + (count - 1) * CONDITION_ICON_SPACING
+    conditionsCapsule:setHeight(height)
+    conditionsCapsule:setX(capsuleRightX - conditionsCapsule:getWidth())
+    conditionsCapsule:setY(capsuleCenterY - math.floor(height / 2))
+    conditionsCapsule:setVisible(true)
 end
 
 function whenVocationChange()
@@ -476,6 +543,11 @@ function whenMapResizeChange()
             manaShieldCircleFront:setY(manaShieldCircle:getY())
         end
 
+        -- capsula de condicoes: fora do arco de vida, centrada na vertical
+        capsuleRightX = healthCircle:getX() - CAPSULE_GAP
+        capsuleCenterY = centerY
+        updateHudConditions()
+
         whenHealthChange()
         whenManaChange()
         -- @ MONK
@@ -537,7 +609,7 @@ function setCircleOpacity(value)
     -- do chao que o oficial faz.
     for _, widget in ipairs({ healthCircle, healthCircleFront, manaCircle, manaCircleFront,
         manaShieldCircle, manaShieldCircleFront, expCircle, expCircleFront,
-        skillCircle, skillCircleFront }) do
+        skillCircle, skillCircleFront, conditionsCapsule }) do
         if widget then
             widget:setOpacity(value)
         end

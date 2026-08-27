@@ -80,3 +80,22 @@ MonkSereneCircle < UIWidget
 MonkHarmonySlot < UIWidget
   opacity: 0.7
   phantom: true
+
+ConditionsCapsule < UIWidget
+  image-source: /data/images/arcs/hud-conditions-capsule
+  image-border: 12
+  image-smooth: true
+  opacity: 0.75
+  phantom: true
+  padding-top: 6
+  padding-bottom: 6
+  padding-left: 3
+  padding-right: 3
+  layout:
+    type: verticalBox
+    spacing: 3
+
+ConditionHudIcon < UIWidget
+  size: 18 18
+  image-smooth: true
+  phantom: true
