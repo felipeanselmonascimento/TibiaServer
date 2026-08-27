@@ -33,7 +33,7 @@ TaskBoardHeaderFrame < Panel
       id: caption
       anchors.fill: parent
       text-align: center
-      color: #BFBFBF
+      color: #909090
       font: Verdana Bold-11px
       phantom: true
 
@@ -393,15 +393,19 @@ TaskBoardTalismanSection < Panel
 
 // ---------- weekly: celulas 144x100 ----------
 
+// celula de kill semanal — valores do builder deles (0x140e30430): caixa =
+// arte ui/item66 em top 26/left 8, creature 64x64 no canto inferior-direito
+// da caixa (margens 1), contagem em coluna de 52px ancorada a direita
 TaskBoardKillCell < TaskBoardHeaderFrame
   size: 144 100
-  TaskBoardDarkBox
+  UIWidget
     id: creatureBox
     size: 66 66
     anchors.top: parent.top
-    margin-top: 24
+    margin-top: 26
     anchors.left: parent.left
-    margin-left: 6
+    margin-left: 8
+    image-source: /images/ui/item66
   UIWidget
     id: anyIcon
     anchors.fill: creatureBox
@@ -412,37 +416,40 @@ TaskBoardKillCell < TaskBoardHeaderFrame
     visible: false
   UICreature
     id: creature
-    size: 58 58
-    anchors.centerIn: creatureBox
+    size: 64 64
+    anchors.bottom: creatureBox.bottom
+    margin-bottom: 1
+    anchors.right: creatureBox.right
+    margin-right: 1
     phantom: true
     visible: false
   Label
     id: doneLabel
+    width: 52
     anchors.top: parent.top
-    margin-top: 28
-    anchors.left: creatureBox.right
+    margin-top: 34
     anchors.right: parent.right
-    margin-right: 4
+    margin-right: 9
     text-align: center
     color: #D33C3C
     font: Verdana Bold-11px
     text: 0
   Label
     id: ofLabel
+    width: 52
     anchors.top: doneLabel.bottom
-    anchors.left: creatureBox.right
     anchors.right: parent.right
-    margin-right: 4
+    margin-right: 9
     text-align: center
     color: #C0C0C0
     font: Verdana Bold-11px
     text: of
   Label
     id: needLabel
+    width: 52
     anchors.top: ofLabel.bottom
-    anchors.left: creatureBox.right
     anchors.right: parent.right
-    margin-right: 4
+    margin-right: 9
     text-align: center
     color: #C0C0C0
     font: Verdana Bold-11px
@@ -457,48 +464,55 @@ TaskBoardKillCell < TaskBoardHeaderFrame
     image-fit: true
     visible: false
 
+// celula de delivery — builder deles (0x140e31e10): caixa item66 em 26/8,
+// item 32x32 em 16/16 dentro da caixa, contagem 52px top 22 right 11,
+// botao Deliver bottom 8 right 13
 TaskBoardDeliveryCell < TaskBoardHeaderFrame
   size: 144 100
-  TaskBoardDarkBox
+  UIWidget
     id: itemBox
     size: 66 66
     anchors.top: parent.top
-    margin-top: 24
+    margin-top: 26
     anchors.left: parent.left
-    margin-left: 6
+    margin-left: 8
+    image-source: /images/ui/item66
   UIItem
     id: item
-    size: 58 58
-    anchors.centerIn: itemBox
+    size: 32 32
+    anchors.top: itemBox.top
+    margin-top: 16
+    anchors.left: itemBox.left
+    margin-left: 16
     phantom: true
     virtual: true
   Label
     id: doneLabel
+    width: 52
     anchors.top: parent.top
     margin-top: 22
-    anchors.left: itemBox.right
     anchors.right: parent.right
-    margin-right: 4
+    margin-right: 11
     text-align: center
     color: #D33C3C
     font: Verdana Bold-11px
     text: 0
   Label
     id: ofLabel
+    width: 52
     anchors.top: doneLabel.bottom
-    anchors.left: itemBox.right
     anchors.right: parent.right
-    margin-right: 4
+    margin-right: 11
     text-align: center
     color: #C0C0C0
     font: Verdana Bold-11px
     text: of
   Label
     id: needLabel
+    width: 52
     anchors.top: ofLabel.bottom
-    anchors.left: itemBox.right
     anchors.right: parent.right
-    margin-right: 4
+    margin-right: 11
     text-align: center
     color: #C0C0C0
     font: Verdana Bold-11px
@@ -515,8 +529,9 @@ TaskBoardDeliveryCell < TaskBoardHeaderFrame
   TaskBoardDeliverButton
     id: deliverButton
     anchors.bottom: parent.bottom
-    margin-bottom: 5
-    anchors.horizontalCenter: needLabel.horizontalCenter
+    margin-bottom: 8
+    anchors.right: parent.right
+    margin-right: 13
 
 // ---------- shop: card ----------
 
@@ -1121,29 +1136,29 @@ MainWindow
         id: killPanel
         size: 465 347
         anchors.top: parent.top
-        margin-top: 8
+        margin-top: 10
         anchors.left: parent.left
-        margin-left: 8
+        margin-left: 10
 
         Panel
           id: grid
           anchors.top: parent.top
-          margin-top: 24
+          margin-top: 27
           anchors.left: parent.left
-          margin-left: 8
+          margin-left: 10
           anchors.right: parent.right
           margin-right: 8
-          height: 206
+          height: 308
           layout:
             type: grid
             cell-size: 144 100
-            cell-spacing: 4
+            cell-spacing: 5
             flow: true
 
         TaskBoardUnlockPanelButton
           id: unlockButton
-          anchors.top: grid.bottom
-          margin-top: 4
+          anchors.bottom: parent.bottom
+          margin-bottom: 10
           anchors.horizontalCenter: parent.horizontalCenter
           visible: false
 
@@ -1151,148 +1166,217 @@ MainWindow
         id: deliveryPanel
         size: 465 347
         anchors.top: parent.top
-        margin-top: 8
+        margin-top: 10
         anchors.right: parent.right
-        margin-right: 8
+        margin-right: 12
 
         Panel
           id: grid
           anchors.top: parent.top
-          margin-top: 24
+          margin-top: 27
           anchors.left: parent.left
-          margin-left: 8
+          margin-left: 10
           anchors.right: parent.right
           margin-right: 8
-          height: 206
+          height: 308
           layout:
             type: grid
             cell-size: 144 100
-            cell-spacing: 4
+            cell-spacing: 5
             flow: true
 
         TaskBoardUnlockPanelButton
           id: unlockButton
-          anchors.top: grid.bottom
-          margin-top: 4
+          anchors.bottom: parent.bottom
+          margin-bottom: 10
           anchors.horizontalCenter: parent.horizontalCenter
           visible: false
 
+      // === faixa inferior, valores do builder deles (0x140e1e4c0) ===
+      // rewardXpInfoLabel: bottom 129, centralizado, #c0c0c0
       Label
         id: weeklyInfoLabel
-        anchors.top: killPanel.bottom
-        margin-top: 5
+        anchors.bottom: parent.bottom
+        margin-bottom: 129
         anchors.horizontalCenter: parent.horizontalCenter
-        color: #DFDFDF
+        color: #C0C0C0
         font: Verdana Bold-11px
         text-auto-resize: true
         text: Each task rewards you with XP.
 
+      // weeklyProgressPanel 781x109 @ bottom 15, left 10; os rotulos
+      // (Reward Multiplier/x1..x8/Completed Tasks/0..18) sao a ARTE
+      // progress-labels (737x63 @ bottom 14, right 33); ticks sao
+      // VerticalSeparator em 286/418/548/679 (top 32, bottom 27); barra =
+      // bestiary-progress-bg 589x20 @ bottom 36, right 32 (border 1) com o
+      // fill destiny_wheel/progressBar por dentro (margens 1), max fixo 18
       TaskBoardHeaderFrame
         id: progressPanel
-        height: 104
-        width: 771
-        anchors.top: weeklyInfoLabel.bottom
-        margin-top: 5
+        size: 781 109
+        anchors.bottom: parent.bottom
+        margin-bottom: 15
         anchors.left: parent.left
-        margin-left: 8
+        margin-left: 10
 
-        Label
-          id: multLabel
-          anchors.top: parent.top
-          margin-top: 34
-          anchors.left: parent.left
-          margin-left: 12
-          color: #DFDFDF
-          font: Verdana Bold-11px
-          text: Reward Multiplier
+        UIWidget
+          id: labelsArt
+          size: 737 63
+          anchors.bottom: parent.bottom
+          margin-bottom: 14
+          anchors.right: parent.right
+          margin-right: 33
+          image-source: /images/game/taskboard/progress-labels
+          phantom: true
 
-        Label
-          id: completedLabel
-          anchors.top: multLabel.bottom
-          margin-top: 24
-          anchors.left: parent.left
-          margin-left: 12
-          color: #DFDFDF
-          font: Verdana Bold-11px
-          text: Completed Tasks
-
-        Panel
-          id: factorsRow
-          height: 14
+        VerticalSeparator
+          id: tick0
           anchors.top: parent.top
           margin-top: 32
+          anchors.bottom: parent.bottom
+          margin-bottom: 27
           anchors.left: parent.left
-          margin-left: 150
-          anchors.right: parent.right
-          margin-right: 36
+          margin-left: 286
 
-        ProgressBar
-          id: weeklyProgressBar
-          height: 16
-          anchors.top: factorsRow.bottom
-          margin-top: 2
+        VerticalSeparator
+          id: tick1
+          anchors.top: parent.top
+          margin-top: 32
+          anchors.bottom: parent.bottom
+          margin-bottom: 27
           anchors.left: parent.left
-          margin-left: 150
-          anchors.right: parent.right
-          margin-right: 36
-          background-color: #3a6f3a
+          margin-left: 418
 
-        Panel
-          id: countsRow
-          height: 14
-          anchors.top: weeklyProgressBar.bottom
-          margin-top: 2
+        VerticalSeparator
+          id: tick2
+          anchors.top: parent.top
+          margin-top: 32
+          anchors.bottom: parent.bottom
+          margin-bottom: 27
           anchors.left: parent.left
-          margin-left: 150
-          anchors.right: parent.right
-          margin-right: 36
+          margin-left: 548
 
+        VerticalSeparator
+          id: tick3
+          anchors.top: parent.top
+          margin-top: 32
+          anchors.bottom: parent.bottom
+          margin-bottom: 27
+          anchors.left: parent.left
+          margin-left: 679
+
+        UIWidget
+          id: barBg
+          size: 589 20
+          anchors.bottom: parent.bottom
+          margin-bottom: 36
+          anchors.right: parent.right
+          margin-right: 32
+          image-source: /images/game/cyclopedia/bestiary/bestiary-progress-bg
+          image-border: 1
+
+          UIWidget
+            id: barFill
+            anchors.top: parent.top
+            margin-top: 1
+            anchors.bottom: parent.bottom
+            margin-bottom: 1
+            anchors.left: parent.left
+            margin-left: 1
+            width: 0
+            image-source: /images/game/destiny_wheel/progressBar
+            phantom: true
+            visible: false
+
+      // weeklyRewardsPanel 152x109 @ bottom 15, right 12; caixas de valor
+      // 95x20 com a arte ui/progress (border 1) em bottom 65/31, left 10;
+      // icones de ajuda em right 20, bottom 69/35; days em left 10 bottom 10
       TaskBoardHeaderFrame
         id: rewardsPanel
-        height: 104
-        anchors.top: weeklyInfoLabel.bottom
-        margin-top: 5
-        anchors.left: progressPanel.right
-        margin-left: 10
+        size: 152 109
+        anchors.bottom: parent.bottom
+        margin-bottom: 15
         anchors.right: parent.right
-        margin-right: 8
+        margin-right: 12
 
-        TaskBoardCurrencyView
+        Panel
           id: pendingHtpView
-          width: 118
-          anchors.top: parent.top
-          margin-top: 24
+          size: 95 20
+          anchors.bottom: parent.bottom
+          margin-bottom: 65
           anchors.left: parent.left
-          margin-left: 8
+          margin-left: 10
+          image-source: /images/ui/progress
+          image-border: 1
+          UIWidget
+            id: icon
+            size: 13 13
+            anchors.bottom: parent.bottom
+            margin-bottom: 4
+            anchors.right: parent.right
+            margin-right: 3
+            image-fit: true
+            tooltip: Hunting Task Points
+          Label
+            id: value
+            anchors.bottom: parent.bottom
+            margin-bottom: 2
+            anchors.right: parent.right
+            margin-right: 15
+            color: #C0C0C0
+            font: Verdana Bold-11px
+            text: 0
+            phantom: true
 
         TaskBoardHelpIcon
           id: htpMathHelp
-          anchors.left: pendingHtpView.right
-          margin-left: 8
-          anchors.verticalCenter: pendingHtpView.verticalCenter
+          anchors.bottom: parent.bottom
+          margin-bottom: 69
+          anchors.right: parent.right
+          margin-right: 20
 
-        TaskBoardCurrencyView
+        Panel
           id: pendingSsView
-          width: 118
-          anchors.top: pendingHtpView.bottom
-          margin-top: 6
+          size: 95 20
+          anchors.bottom: parent.bottom
+          margin-bottom: 31
           anchors.left: parent.left
-          margin-left: 8
+          margin-left: 10
+          image-source: /images/ui/progress
+          image-border: 1
+          UIWidget
+            id: icon
+            size: 13 13
+            anchors.bottom: parent.bottom
+            margin-bottom: 5
+            anchors.right: parent.right
+            margin-right: 3
+            image-fit: true
+            tooltip: Soulseals
+          Label
+            id: value
+            anchors.bottom: parent.bottom
+            margin-bottom: 2
+            anchors.right: parent.right
+            margin-right: 13
+            color: #C0C0C0
+            font: Verdana Bold-11px
+            text: 0
+            phantom: true
 
         TaskBoardHelpIcon
           id: ssHelp
-          anchors.left: pendingSsView.right
-          margin-left: 8
-          anchors.verticalCenter: pendingSsView.verticalCenter
-          tooltip: You receive 1 Soulseal for each completed task.
+          anchors.bottom: parent.bottom
+          margin-bottom: 35
+          anchors.right: parent.right
+          margin-right: 20
 
         Label
           id: daysLabel
-          anchors.top: pendingSsView.bottom
-          margin-top: 8
+          anchors.bottom: parent.bottom
+          margin-bottom: 10
           anchors.left: parent.left
-          margin-left: 8
-          color: #DFDFDF
+          margin-left: 10
+          color: #C0C0C0
           font: Verdana Bold-11px
           text: 7 day(s) remaining
 

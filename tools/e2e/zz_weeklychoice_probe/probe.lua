@@ -124,6 +124,20 @@ local function conferirOverlay()
             scheduleEvent(function()
                 rec("escolha", "overlay-fecha", not overlay:isVisible(),
                     "visible=" .. tostring(overlay:isVisible()))
+                -- aba renderizada: barra/labels/rewards nas medidas do binario
+                local wp = win.contentPanel.weeklyPanel
+                local la = wp.progressPanel.labelsArt
+                rec("barra", "labels-art-737x63", la:getWidth() == 737 and la:getHeight() == 63,
+                    la:getWidth() .. "x" .. la:getHeight())
+                rec("barra", "painel-781x109",
+                    wp.progressPanel:getWidth() == 781 and wp.progressPanel:getHeight() == 109,
+                    wp.progressPanel:getWidth() .. "x" .. wp.progressPanel:getHeight())
+                rec("rewards", "painel-152x109",
+                    wp.rewardsPanel:getWidth() == 152 and wp.rewardsPanel:getHeight() == 109,
+                    wp.rewardsPanel:getWidth() .. "x" .. wp.rewardsPanel:getHeight())
+                local cell = wp.deliveryPanel.grid:getChildByIndex(1)
+                local nome = cell and cell.headerBar.caption:getText() or "?"
+                rec("celula", "nome-capitalizado", nome:sub(1, 1):match("%u") ~= nil, nome)
                 shoot("apos_escolha")
                 flush(true)
                 scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1000)

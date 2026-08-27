@@ -78,6 +78,14 @@ local function comma(n)
 	return (formatted:gsub("^,", ""))
 end
 
+-- cabecalhos de celula no RubinOT vem com cada palavra capitalizada
+-- ("Cyclops Toe", nao "cyclops toe")
+local function titleCase(s)
+	return (tostring(s or ""):gsub("(%a)([%w']*)", function(a, b)
+		return a:upper() .. b
+	end))
+end
+
 -- ============================================================================
 -- rede
 -- ============================================================================
@@ -178,6 +186,9 @@ function TaskBoard.init()
 	weekly.weeklyOverlay.resultsWindow.headerBar.caption:setColor("#909090") -- cor do builder deles (0x140e22030)
 	weekly.rewardsPanel.pendingHtpView.icon:setImageSource(ICON.htp)
 	weekly.rewardsPanel.pendingSsView.icon:setImageSource(ICON.ss)
+	-- texto integral do binario deles (cluster 0x3e34490)
+	weekly.rewardsPanel.ssHelp:setTooltip(
+		"You receive 1 Soulseal for each completed task. Soulseals can be\nused in the Soulpit. Click the obelisk there, then your character to\nopen a menu where you can select a creature you want to\nchallenge on your own.")
 
 	-- talisman: icones e titulos fixos
 	local rows = { bounty.talismanPanel.talDamage, bounty.talismanPanel.talLeech, bounty.talismanPanel.talLoot, bounty.talismanPanel.talBestiary }
@@ -400,7 +411,7 @@ end
 -- ============================================================================
 
 local function fillKillCell(cell, task)
-	cell.headerBar.caption:setText(task.name == "any" and "Any Creature" or task.name)
+	cell.headerBar.caption:setText(task.name == "any" and "Any Creature" or titleCase(task.name))
 	cell.anyIcon:setVisible(false)
 	cell.creature:setVisible(false)
 	if task.name == "any" then
@@ -420,7 +431,7 @@ local function fillKillCell(cell, task)
 end
 
 local function fillDeliveryCell(cell, task, index)
-	cell.headerBar.caption:setText(task.itemName or "?")
+	cell.headerBar.caption:setText(titleCase(task.itemName or "?"))
 	cell.item:setItemId(task.item)
 	local done = task.done or 0
 	local complete = task.claimed or done >= task.need
@@ -470,7 +481,8 @@ function TaskBoard.renderWeekly()
 		end
 	end
 
-	-- info central
+	-- info central: os DOIS formatos do binario deles (0x140e3a74b/0x140e3a8d2) —
+	-- o curto quando o XP de kill e delivery e' o mesmo
 	local killXp, delivXp = 0, 0
 	if weekly.kills and weekly.kills[1] then
 		killXp = weekly.kills[1].xp or 0
@@ -478,66 +490,42 @@ function TaskBoard.renderWeekly()
 	if weekly.deliveries and weekly.deliveries[1] then
 		delivXp = weekly.deliveries[1].xp or 0
 	end
-	panel.weeklyInfoLabel:setText(string.format("Each kill task will reward you with %s XP and each delivery task will reward you with %s XP.", comma(killXp), comma(delivXp)))
+	if killXp == delivXp then
+		panel.weeklyInfoLabel:setText(string.format("Each task rewards you with %s XP.", comma(killXp)))
+	else
+		panel.weeklyInfoLabel:setText(string.format("Each kill task will reward you with %s XP and each delivery task will reward you with %s XP.", comma(killXp), comma(delivXp)))
+	end
 
-	-- progresso: multiplicadores x1..x8 sobre a barra, contagens embaixo
-	local progress = panel.progressPanel
-	local thresholds = weekly.thresholds or { 4, 8, 12, 16 }
-	local factors = weekly.factors or { 1, 2, 3, 5, 8 }
-	local killSlots = #(weekly.kills or {})
-	local delivSlots = #(weekly.deliveries or {})
-	local maxTasks = math.max(1, killSlots + delivSlots)
+	-- barra de progresso: rotulos sao a arte progress-labels; o fill e' a
+	-- arte destiny_wheel/progressBar clipada por completed/18 (max fixo 18,
+	-- como o updater deles passa ao ProgressBarSD)
 	local completed = weekly.completed or 0
-
-	progress.weeklyProgressBar:setMinimum(0)
-	progress.weeklyProgressBar:setMaximum(maxTasks)
-	progress.weeklyProgressBar:setValue(completed)
-	progress.weeklyProgressBar:setText("")
-
-	local factorsRow = progress.factorsRow
-	local countsRow = progress.countsRow
-	factorsRow:destroyChildren()
-	countsRow:destroyChildren()
-	local barWidth = factorsRow:getWidth()
-	if barWidth <= 0 then
-		barWidth = 585
+	local barFill = panel.progressPanel.barBg.barFill
+	local pct = math.min(completed / 18, 1)
+	local innerW = math.floor(587 * pct)
+	barFill:setVisible(innerW > 0)
+	if innerW > 0 then
+		barFill:setWidth(innerW)
+		barFill:setImageClip({ x = 0, y = 0, width = math.max(1, math.floor(197 * pct)), height = 12 })
 	end
-	-- limites dos segmentos: 0..t1..t2..t3..t4..max
-	local edges = { 0 }
-	for _, t in ipairs(thresholds) do
-		if t < maxTasks then
-			edges[#edges + 1] = t
-		end
-	end
-	edges[#edges + 1] = maxTasks
-	local function placeLabel(parent, text, color, align, x0, width)
-		local label = g_ui.createWidget("Label", parent)
-		label:setText(text)
-		label:setColor(color)
-		label:setFont("verdana-9px")
-		label:setTextAlign(align)
-		label:addAnchor(AnchorLeft, "parent", AnchorLeft)
-		label:addAnchor(AnchorTop, "parent", AnchorTop)
-		label:setMarginLeft(x0)
-		label:setWidth(width)
-		label:setHeight(14)
-		label:setPhantom(true)
-	end
-	for seg = 1, #edges - 1 do
-		local x0 = math.floor(edges[seg] / maxTasks * barWidth)
-		local x1 = math.floor(edges[seg + 1] / maxTasks * barWidth)
-		placeLabel(factorsRow, "x" .. (factors[seg] or 1), completed >= edges[seg] and "#dfdfdf" or "#707070", AlignCenter, x0, x1 - x0)
-		placeLabel(countsRow, tostring(edges[seg + 1]), "#909090", AlignRight, x0, x1 - x0)
-	end
-	placeLabel(countsRow, "0", "#909090", AlignLeft, 0, 14)
 
 	-- weekly rewards
+	local killsDone, delivDone = 0, 0
+	for _, task in ipairs(weekly.kills or {}) do
+		if task.claimed then killsDone = killsDone + 1 end
+	end
+	for _, task in ipairs(weekly.deliveries or {}) do
+		if task.claimed then delivDone = delivDone + 1 end
+	end
+	local killVal = (weekly.kills and weekly.kills[1] and weekly.kills[1].htp) or 25
+	local delivVal = (weekly.deliveries and weekly.deliveries[1] and weekly.deliveries[1].htp) or 75
 	local rewards = panel.rewardsPanel
 	rewards.pendingHtpView.value:setText(comma(weekly.pendingHtp))
 	rewards.pendingSsView.value:setText(tostring(completed))
+	-- template exato do binario (com os valores por task dinamicos)
 	rewards.htpMathHelp:setTooltip(string.format(
-		"Hunting Task Points:\n    %d (from Kill Tasks)\n+  %d (from Delivery Tasks)\n*  x%d (from completing Tasks)\n=  %d Hunting Task Points\n\nSettled at the weekly reset (Monday).",
-		weekly.killPts or 0, weekly.delivPts or 0, weekly.mult or 1, weekly.pendingHtp or 0))
+		"Hunting Task Points:\n\n    %d * %d (from Kill Tasks)\n+ %d * %d (from Delivery Tasks)\n_______________________\n\n*        %d (from completing Tasks)\n=        %s Hunting Task Points",
+		killsDone, killVal, delivDone, delivVal, weekly.mult or 1, comma(weekly.pendingHtp)))
 	rewards.daysLabel:setText((weekly.days or 0) .. " day(s) remaining")
 	rewards.daysLabel:setColor((weekly.days or 7) <= 1 and "#d33c3c" or "#c0c0c0")
 
