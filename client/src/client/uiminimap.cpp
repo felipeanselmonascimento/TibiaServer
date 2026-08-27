@@ -255,7 +255,9 @@ void UIMinimap::moveWidget(const uint32_t widgetId, const Position& pos)
 MinimapWidgetInfo UIMinimap::getWidgetInfoFromPoint(const Point& point)
 {
     for (const auto& [id, info] : m_widgets) {
-        if (info.pos.z != m_cameraPosition.z)
+        // marcador que o drawWidgets nao desenha (tipo ignorado, ex. corte de
+        // zoom dos marcadores de cidade) tambem nao pode responder hover/clique
+        if (info.pos.z != m_cameraPosition.z || isWidgetIgnored(info.imagePath))
             continue;
 
         const auto& tilePoint = getTilePoint(info.pos);

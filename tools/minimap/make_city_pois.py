@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
-"""Gera o cities_data.lua do Map View: nome de cada cidade + POIs de servico.
+"""Gera o cities_data.lua do Map View: nomes de cidade + marcadores estilo Global.
 
-A ideia (pedido do Felipe, 2026-08-27): o Map View mostra o NOME da cidade e os
-icones dos servicos que ela oferece, cada icone NO LUGAR REAL do servico, usando
-sprites de item do proprio jogo (UIItem no client — nenhuma arte nova).
+A ideia (pedido do Felipe, 2026-08-27; visual refeito no mesmo dia): o Map View
+mostra o NOME da cidade e o mapa "todo marcado" como no cliente oficial da
+CipSoft — que usa exatamente 3 marcadores no mundo (conferido no QML compilado
+do client.exe, unidade 0x151d330): o balao branco `icon-map-npc` em CADA NPC
+(tooltip = nome), o pingo `icon-map-house` em cada casa e a arte de passage.
+A arte foi copiada do acervo extraido (Tibia-Global-UI) para
+client/data/images/game/minimap/. Templo/depot/mailbox — que o oficial nao
+distingue — usam o check `icon-map-pointofinterest` com tooltip.
 
 De onde sai cada coisa (nada e chutado, tudo vem do datapack):
 
   cidade/templo  -> no OTBM_TOWNS do otservbr.otbm (id, nome, posicao do templo)
-  depot          -> lockers (2449-2452, 3497-3500) no mapa, clusterizados
-  mailbox        -> 3501/3508/23399/23400 no mapa (descartada a que esta colada
-                    no depot: e o mesmo predio, um icone basta)
-  barco/travel   -> NPCs cujo .lua usa StdModule.travel (barco, carpet, trem…),
-                    posicao do otservbr-npc.xml
-  banco          -> NPCs cujo .lua chama parseBank, mesma fonte de posicao
-
-Cluster e por floodfill de vizinhanca (chebyshev <= RAIO_CLUSTER, mesmo z) e o
-POI e atribuido a cidade mais proxima em 2D (ate RAIO_CIDADE tiles) — POI sem
-cidade por perto (posto avancado no meio do nada) fica de fora de proposito.
+  depot          -> lockers (2449-2452, 3497-3500) no mapa, clusterizados e
+                    mesclados na vertical (o depot de Thais tem 7 andares)
+  mailbox        -> 3501/3508/23399/23400 no mapa (descartada a colada no depot)
+  NPCs           -> TODOS os spawns do otservbr-npc.xml (x/y = center+offset;
+                    o z do npc e IGNORADO pelo Canary — spawn_npc.cpp usa
+                    centerPos.z; somar dobrava o andar)
+  casas          -> otservbr-house.xml (name + entryx/y/z)
 
 Saida: client/modules/game_minimap/cities_data.lua (versionado). Rodar de novo
-sempre que o mapa/NPCs mudarem (ex.: quando Salgadora ganhar NPCs, os POIs dela
-entram sozinhos).
+sempre que mapa/NPCs/casas mudarem (ex.: quando Salgadora ganhar NPCs, os
+marcadores dela entram sozinhos).
 
     python tools/minimap/make_city_pois.py
 """
@@ -35,7 +37,7 @@ from collections import defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAPA = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr.otbm")
 NPC_XML = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr-npc.xml")
-NPC_DIR = os.path.join(ROOT, "server", "data-otservbr-global", "npc")
+HOUSE_XML = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr-house.xml")
 SAIDA = os.path.join(ROOT, "client", "modules", "game_minimap", "cities_data.lua")
 
 # ids de item (= ids de appearance no Canary; o client usa os mesmos)
@@ -43,7 +45,6 @@ LOCKERS = {2449, 2450, 2451, 2452, 3497, 3498, 3499, 3500}
 MAILBOXES = {3501, 3508, 23399, 23400}
 
 RAIO_CLUSTER = 8        # tiles (chebyshev) para juntar itens no mesmo predio
-RAIO_CLUSTER_NPC = 15   # NPCs do mesmo barco/posto ficam mais espalhados
 MIN_LOCKERS = 3         # cluster de locker menor que isso nao e depot
 RAIO_CIDADE = 250       # POI mais longe que isso de toda cidade e descartado
 RAIO_MAILBOX_DEPOT = 6  # mailbox colada no depot nao ganha icone proprio
@@ -173,39 +174,8 @@ def cidade_mais_proxima(towns, x, y):
     return (melhor, dist) if dist is not None and dist <= RAIO_CIDADE else (None, None)
 
 
-def ler_npcs_por_tipo():
-    """{'travel': {nomes}, 'bank': {nomes}} varrendo os .lua dos NPCs."""
-    tipos = {"travel": set(), "bank": set()}
-    for f in os.listdir(NPC_DIR):
-        if not f.endswith(".lua"):
-            continue
-        try:
-            src = open(os.path.join(NPC_DIR, f), encoding="utf-8", errors="replace").read()
-        except OSError:
-            continue
-        m = re.search(r'internalNpcName\s*=\s*"([^"]+)"', src)
-        if not m:
-            continue
-        nome = m.group(1)
-        if "StdModule.travel" in src:
-            tipos["travel"].add(nome)
-        if "parseBank(" in src:
-            tipos["bank"].add(nome)
-    return tipos
-
-
-def posicoes_dos_npcs():
-    """{nome: [(x,y,z)]} do otservbr-npc.xml.
-
-    x/y sao offsets do center; o z do npc e IGNORADO pelo Canary (spawn_npc.cpp
-    usa centerPos.z) — somar os dois dobrava o andar dos NPCs de Targuna/Newhaven."""
-    tree = ET.parse(NPC_XML)
-    out = defaultdict(list)
-    for grupo in tree.getroot():
-        cx = int(grupo.get("centerx")); cy = int(grupo.get("centery")); cz = int(grupo.get("centerz"))
-        for npc in grupo:
-            out[npc.get("name")].append((cx + int(npc.get("x")), cy + int(npc.get("y")), cz))
-    return out
+def esc(s):
+    return s.replace("\\", "\\\\").replace("'", "\\'")
 
 
 def main():
@@ -266,46 +236,47 @@ def main():
         for _, x, y, z in sorted(mail_por_cidade[t["name"]])[:MAX_MAILBOX]:
             t["pois"].append(("mailbox", x, y, z))
 
-    print("varrendo NPCs...")
-    tipos = ler_npcs_por_tipo()
-    spawns = posicoes_dos_npcs()
-    print(f"  {len(tipos['travel'])} NPCs de travel, {len(tipos['bank'])} bankers")
+    # TODOS os NPCs, como no mapa do Global (um balao por NPC, tooltip = nome)
+    npcs = []
+    tree = ET.parse(NPC_XML)
+    for grupo in tree.getroot():
+        cx = int(grupo.get("centerx")); cy = int(grupo.get("centery")); cz = int(grupo.get("centerz"))
+        for npc in grupo:
+            npcs.append((npc.get("name"), cx + int(npc.get("x")), cy + int(npc.get("y")), cz))
+    print(f"{len(npcs)} NPCs")
 
-    for tipo, chave, raio in (("boat", "travel", RAIO_CLUSTER_NPC),
-                              ("bank", "bank", RAIO_CLUSTER)):
-        pontos = {}
-        for nome in tipos[chave]:
-            for pos in spawns.get(nome, []):
-                pontos[pos] = nome
-        for grupo in clusterizar(set(pontos), raio):
-            x, y, z = centro(grupo)
-            t, _ = cidade_mais_proxima(towns, x, y)
-            if t:
-                nomes = sorted({pontos[p] for p in grupo})
-                t["pois"].append((tipo, x, y, z, ", ".join(nomes)))
+    # casas (pingo vermelho na entrada, tooltip = nome)
+    houses = []
+    for h in ET.parse(HOUSE_XML).getroot():
+        houses.append((h.get("name"), int(h.get("entryx")), int(h.get("entryy")),
+                       int(h.get("entryz"))))
+    print(f"{len(houses)} casas")
 
     # escrever o lua
     linhas = ["-- GERADO por tools/minimap/make_city_pois.py — nao editar a mao.",
-              "-- Fonte: otservbr.otbm (towns + itens) e NPCs do datapack.",
-              "MapCitiesData = {"]
+              "-- Fonte: otservbr.otbm (towns + itens), otservbr-npc.xml e otservbr-house.xml.",
+              "MapCitiesData = {",
+              "\tcities = {"]
     total = 0
     for t in sorted(towns, key=lambda t: t["name"]):
-        nome = t["name"].replace("\\", "\\\\").replace("'", "\\'")
-        linhas.append(f"\t{{ name = '{nome}', x = {t['x']}, y = {t['y']}, z = {t['z']}, pois = {{")
-        for poi in t["pois"]:
+        linhas.append(f"\t\t{{ name = '{esc(t['name'])}', x = {t['x']}, y = {t['y']}, z = {t['z']}, pois = {{")
+        for tt, x, y, z in t["pois"]:
             total += 1
-            if len(poi) == 5:
-                tt, x, y, z, extra = poi
-                extra = extra.replace("\\", "\\\\").replace("'", "\\'")
-                linhas.append(f"\t\t{{ t = '{tt}', x = {x}, y = {y}, z = {z}, npc = '{extra}' }},")
-            else:
-                tt, x, y, z = poi
-                linhas.append(f"\t\t{{ t = '{tt}', x = {x}, y = {y}, z = {z} }},")
-        linhas.append("\t} },")
+            linhas.append(f"\t\t\t{{ t = '{tt}', x = {x}, y = {y}, z = {z} }},")
+        linhas.append("\t\t} },")
+    linhas.append("\t},")
+    linhas.append("\tnpcs = {")
+    for n, x, y, z in sorted(npcs):
+        linhas.append(f"\t\t{{ n = '{esc(n)}', x = {x}, y = {y}, z = {z} }},")
+    linhas.append("\t},")
+    linhas.append("\thouses = {")
+    for n, x, y, z in sorted(houses):
+        linhas.append(f"\t\t{{ n = '{esc(n)}', x = {x}, y = {y}, z = {z} }},")
+    linhas.append("\t},")
     linhas.append("}")
     with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(linhas) + "\n")
-    print(f"{SAIDA}: {len(towns)} cidades, {total} POIs")
+    print(f"{SAIDA}: {len(towns)} cidades, {total} POIs, {len(npcs)} NPCs, {len(houses)} casas")
 
 
 if __name__ == "__main__":

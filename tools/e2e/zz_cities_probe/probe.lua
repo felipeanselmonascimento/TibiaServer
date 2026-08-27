@@ -1,9 +1,10 @@
--- E2E dos nomes de cidade + icones de servico no Map View (cities.lua).
+-- E2E dos nomes de cidade + marcadores estilo Global no Map View (cities.lua).
 -- Loga com @test2, abre o Map View e confere:
---   - dados carregados e widgets construidos (30 cidades, ~190 POIs)
---   - zoom longe: label visivel, icone escondido
---   - zoom perto: icone visivel (e ancorado no tile certo), label escondido
---   - andar diferente: POI de z7 some
+--   - dados carregados, labels e marcadores construidos (30 cidades, ~2100 pontos)
+--   - zoom longe: label visivel, marcadores cortados (ignoreWidget)
+--   - zoom perto: label some e o marcador do templo de Thais responde no
+--     getWidgetInfoFromPoint com o tooltip certo (e o hover do gamelib usa isso)
+--   - andar diferente: marcador de z7 nao responde com a camera em z8
 -- Screenshots em /shots para conferencia visual.
 
 local RESULTS = {}
@@ -45,114 +46,90 @@ local function MM()
     return modules.game_minimap
 end
 
-local function acharEntry(kind, cityName, poiType)
-    for _, e in ipairs(MM().MapCities.widgets) do
-        if e.kind == kind and e.name == cityName and (kind == "label" or e.t == poiType) then
+local function acharLabel(cityName)
+    for _, e in ipairs(MM().MapCities.labels) do
+        if e.name == cityName then
             return e
         end
     end
     return nil
 end
 
-local function contar(pred)
-    local n = 0
-    for _, e in ipairs(MM().MapCities.widgets) do
-        if pred(e) then n = n + 1 end
-    end
-    return n
-end
-
 local THAIS = { x = 32369, y = 32241, z = 7 }
+
+local function infoNoTile(mw, pos)
+    local tp = mw:getTilePoint(pos)
+    if not tp or tp.x < 0 then
+        return nil
+    end
+    return mw:getWidgetInfoFromPoint(tp)
+end
 
 local function checar()
     local mm = MM()
     local mw = mm.minimapWidget
 
     -- 0) dados e construcao
-    local nCidades = mm.MapCitiesData and #mm.MapCitiesData or 0
-    rec("build", "dados", nCidades >= 25, "cidades no data: " .. nCidades)
+    local d = mm.MapCitiesData
+    local nCidades = d and d.cities and #d.cities or 0
+    rec("build", "dados", nCidades >= 25, string.format("cidades=%d npcs=%d casas=%d",
+        nCidades, d and d.npcs and #d.npcs or 0, d and d.houses and #d.houses or 0))
     rec("build", "built", mm.MapCities.built == true, tostring(mm.MapCities.built))
-    local nLabels = contar(function(e) return e.kind == "label" end)
-    local nPois = contar(function(e) return e.kind == "poi" end)
-    rec("build", "widgets", nLabels == nCidades and nPois > 100,
-        string.format("labels=%d pois=%d", nLabels, nPois))
+    rec("build", "widgets", #mm.MapCities.labels == nCidades and #mm.MapCities.markers > 1500,
+        string.format("labels=%d markers=%d", #mm.MapCities.labels, #mm.MapCities.markers))
 
-    -- garantir o Map View aberto e maior (para caber a cidade no shot)
     if not mm.minimapWindow:isVisible() then
         pcall(function() mm.toggle() end)
     end
     pcall(function() mm.minimapWindow:setHeight(300) end)
 
-    -- 1) zoom longe sobre Thais: label visivel, POI escondido
+    -- 1) zoom longe sobre Thais: label visivel, marcador cortado pelo zoom
     mw:setCameraPosition(THAIS)
     mw:setZoom(1)
     scheduleEvent(function()
-        local label = acharEntry("label", "Thais")
-        local temple = acharEntry("poi", "Thais", "temple")
+        local label = acharLabel("Thais")
         rec("far", "label-existe", label ~= nil)
         rec("far", "label-visivel", label and label.widget:isVisible(),
             label and tostring(label.widget:isVisible()))
-        rec("far", "poi-escondido", temple and not temple.widget:isVisible(),
-            temple and tostring(temple.widget:isVisible()))
+        local info = infoNoTile(mw, THAIS)
+        rec("far", "marker-cortado", not (info and info.tooltip and #info.tooltip > 0),
+            info and info.tooltip or "nil")
         shoot("far_thais")
 
-        -- 2) zoom perto no templo de Thais: POI visivel e ancorado no tile
+        -- 2) zoom perto no templo de Thais: marcador responde com tooltip certo
         mw:setZoom(4)
         scheduleEvent(function()
             rec("near", "label-escondido", label and not label.widget:isVisible(),
                 label and tostring(label.widget:isVisible()))
-            rec("near", "poi-visivel", temple and temple.widget:isVisible(),
-                temple and tostring(temple.widget:isVisible()))
-            if temple then
-                -- getTilePoint ja devolve coordenada ABSOLUTA de tela
-                local tp = mw:getTilePoint(temple.pos)
-                local w = temple.widget
-                local cx = w:getX() + math.floor(w:getWidth() / 2)
-                local cy = w:getY() + math.floor(w:getHeight() / 2)
-                local d = math.max(math.abs(cx - tp.x), math.abs(cy - tp.y))
-                rec("near", "poi-ancorado", d <= 24, string.format(
-                    "widgetCenter=(%d,%d) tilePoint=(%d,%d) d=%d", cx, cy, tp.x, tp.y, d))
-            end
+            local info2 = infoNoTile(mw, THAIS)
+            rec("near", "marker-templo", info2 and info2.tooltip == "Temple (Thais)",
+                info2 and info2.tooltip or "nil")
+            -- um NPC qualquer de Thais: Naji fica em 32342,32229,7 (banco)
+            local infoNaji = infoNoTile(mw, { x = 32342, y = 32229, z = 7 })
+            rec("near", "marker-npc", infoNaji and infoNaji.tooltip ~= nil
+                and #infoNaji.tooltip > 0, infoNaji and infoNaji.tooltip or "nil")
             shoot("near_thais_temple")
 
-            -- 3) andar diferente: POI de z7 some
+            -- 3) andar diferente: marcador de z7 nao responde em z8
             mw:setCameraPosition({ x = THAIS.x, y = THAIS.y, z = 8 })
             scheduleEvent(function()
-                rec("floor", "poi-z7-some", temple and not temple.widget:isVisible(),
-                    temple and tostring(temple.widget:isVisible()))
-                local depot8 = acharEntry("poi", "Thais", "depot")
-                rec("floor", "info-depot", true, depot8 and ("depot z=" .. depot8.z) or "sem depot")
+                local info3 = infoNoTile(mw, THAIS)
+                rec("floor", "marker-z7-some", not (info3 and info3.tooltip == "Temple (Thais)"),
+                    info3 and info3.tooltip or "nil")
                 shoot("floor8_thais")
 
-                -- 4) Targuna com zoom medio (label + icones juntos no zoom 2..3)
+                -- 4) Targuna no zoom 3 (label + marcadores juntos)
                 mw:setCameraPosition({ x = 31935, y = 31926, z = 7 })
                 mw:setZoom(3)
                 scheduleEvent(function()
-                    local tLabel = acharEntry("label", "Targuna")
-                    local tDepot = acharEntry("poi", "Targuna", "depot")
+                    local tLabel = acharLabel("Targuna")
                     rec("targuna", "label-visivel", tLabel and tLabel.widget:isVisible())
-                    rec("targuna", "depot-visivel", tDepot and tDepot.widget:isVisible())
-
-                    -- diagnostico do label preso no topo: onde o layout deixou o
-                    -- label vs onde o tile projeta, antes e depois de um update
-                    local tr = mw:getTileRect({ x = 31935, y = 31926, z = 7 })
-                    local lw = tLabel and tLabel.widget
-                    rec("targuna", "diag-pre", true, string.format(
-                        "label=(%d,%d %dx%d) tileRect=(%d,%d %dx%d) zoom=%d cam=%s",
-                        lw and lw:getX() or -1, lw and lw:getY() or -1,
-                        lw and lw:getWidth() or -1, lw and lw:getHeight() or -1,
-                        tr.x or -1, tr.y or -1, tr.width or -1, tr.height or -1,
-                        mw:getZoom(), json.encode(mw:getCameraPosition())))
+                    local infoT = infoNoTile(mw, { x = 31935, y = 31926, z = 7 })
+                    rec("targuna", "marker-templo", infoT and infoT.tooltip == "Temple (Targuna)",
+                        infoT and infoT.tooltip or "nil")
                     shoot("targuna_mid")
-
-                    mw:updateLayout()
-                    scheduleEvent(function()
-                        rec("targuna", "diag-pos-update", true, string.format(
-                            "label=(%d,%d)", lw and lw:getX() or -1, lw and lw:getY() or -1))
-                        shoot("targuna_pos_update")
-                        flush(true)
-                        scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1500)
-                    end, 600)
+                    flush(true)
+                    scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1500)
                 end, 1200)
             end, 1200)
         end, 1200)

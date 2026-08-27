@@ -3,18 +3,13 @@ InvisibleMinimapButton < UIButton
   size: 15 15
 
 // nome de cidade ancorado no mapa (cities.lua); phantom para nao roubar o
-// clique/arrasto do minimapa
+// clique/arrasto do minimapa. Os MARCADORES (NPC/casa/servico) nao sao widgets:
+// vao na lista interna do UIMinimap via addWidget, com a arte do Global
 MinimapCityLabel < UILabel
   font: verdana-11px-rounded
   color: #ffffff
   text-auto-resize: true
   phantom: true
-
-// icone de servico (sprite de item do proprio jogo); nao-phantom de proposito:
-// e o hover dele que mostra o tooltip ("Depot", "Travel: Captain Bluebear"...)
-MinimapCityPoi < UIItem
-  size: 16 16
-  virtual: true
 
 MapMiniWindow
   id: minimapWindow
