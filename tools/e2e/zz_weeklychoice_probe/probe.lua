@@ -82,8 +82,13 @@ local function conferirOverlay()
     rec("showResults", "kills-oculto", not rw.resultsKills:isVisible(), nil)
     rec("showResults", "deliveries-oculto", not rw.resultsDeliveries:isVisible(), nil)
     rec("showResults", "reward-oculto", not rw.resultsReward:isVisible(), nil)
-    rec("banner", "margin-top-60", rw.resultsBackdrop:getMarginTop() == 60,
+    -- valores do builder deles (0x140e22030): primeira abertura = bg
+    -- pre-renderizado visivel, dither oculto, banner top 59
+    rec("banner", "margin-top-59", rw.resultsBackdrop:getMarginTop() == 59,
         "marginTop=" .. rw.resultsBackdrop:getMarginTop())
+    rec("modo", "bg-visivel-dither-oculto",
+        overlay.choiceBg:isVisible() and not overlay.choiceDither:isVisible(),
+        "bg=" .. tostring(overlay.choiceBg:isVisible()) .. " dither=" .. tostring(overlay.choiceDither:isVisible()))
 
     -- tooltips exatos do rubinot_dx.exe
     for id, esperado in pairs(TOOLTIPS) do
@@ -100,11 +105,14 @@ local function conferirOverlay()
     scheduleEvent(function()
         shoot("primeira_abertura")
 
-        -- estado com resultados (so layout, client-side): linhas visiveis,
-        -- banner sobe para margin-top 50
-        rw.resultsKills:setText("You have completed 3 kill tasks.")
-        rw.resultsDeliveries:setText("You have completed 2 delivery tasks.")
-        rw.resultsReward:setText("Total earned: 1,250 Hunting Task Points and 5 Soulseals.")
+        -- estado com resultados (so layout, client-side): dither sobre o
+        -- conteudo real, banner top 41, linhas visiveis nos formatos deles
+        overlay.choiceBg:setVisible(false)
+        overlay.choiceDither:setVisible(true)
+        rw.resultsBackdrop:setMarginTop(41)
+        rw.resultsKills:setText("You have completed 3 / 6 kill tasks.")
+        rw.resultsDeliveries:setText("You have completed 2 / 6 delivery tasks.")
+        rw.resultsReward:setText("Total earned: 1,250 and 5")
         rw.resultsKills:setVisible(true)
         rw.resultsDeliveries:setVisible(true)
         rw.resultsReward:setVisible(true)

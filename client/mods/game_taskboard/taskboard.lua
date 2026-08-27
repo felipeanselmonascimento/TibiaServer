@@ -175,6 +175,7 @@ function TaskBoard.init()
 	weekly.progressPanel.headerBar.caption:setText("Weekly Progress")
 	weekly.rewardsPanel.headerBar.caption:setText("Weekly Rewards")
 	weekly.weeklyOverlay.resultsWindow.headerBar.caption:setText("Weekly Progress")
+	weekly.weeklyOverlay.resultsWindow.headerBar.caption:setColor("#909090") -- cor do builder deles (0x140e22030)
 	weekly.rewardsPanel.pendingHtpView.icon:setImageSource(ICON.htp)
 	weekly.rewardsPanel.pendingSsView.icon:setImageSource(ICON.ss)
 
@@ -540,28 +541,33 @@ function TaskBoard.renderWeekly()
 	rewards.daysLabel:setText((weekly.days or 0) .. " day(s) remaining")
 	rewards.daysLabel:setColor((weekly.days or 7) <= 1 and "#d33c3c" or "#c0c0c0")
 
-	-- overlay de resultados/escolha
+	-- overlay de resultados/escolha. Dois modos, do builder deles
+	-- (0x140e22030, flag dl): PRIMEIRA abertura (sem semana anterior) =
+	-- fundo pre-renderizado weekly-choice-bg, banner top 59, linhas ocultas;
+	-- RESULTADOS (semana virou) = ditherpattern sobre o conteudo real,
+	-- banner top 41, linhas visiveis
 	local overlay = panel.weeklyOverlay
 	overlay:setVisible(weekly.choicePending == true)
-	-- com o overlay aberto o fundo e' o pre-renderizado (weekly-choice-bg);
-	-- os paineis reais somem para nao aparecerem duplicados por tras dele
+	local results = weekly.results
+	local showResults = weekly.choicePending == true and results ~= nil
+	local firstOpen = weekly.choicePending == true and results == nil
+	overlay.choiceBg:setVisible(firstOpen)
+	overlay.choiceDither:setVisible(showResults)
+	-- no modo primeira abertura os paineis reais somem (o fundo e' a imagem)
 	for _, w in ipairs({ panel.killPanel, panel.deliveryPanel, panel.weeklyInfoLabel, panel.progressPanel, panel.rewardsPanel }) do
-		w:setVisible(weekly.choicePending ~= true)
+		w:setVisible(not firstOpen)
 	end
 	if weekly.choicePending then
 		local rw = overlay.resultsWindow
-		-- showResults (QML oficial): as linhas so aparecem quando HOUVE uma
-		-- semana anterior; na primeira abertura fica so banner+escolha e o
-		-- banner desce para o centro do vao (como na foto do RubinOT)
-		local results = weekly.results
-		local showResults = results ~= nil
+		rw.resultsBackdrop:setMarginTop(showResults and 41 or 59)
 		rw.resultsKills:setVisible(showResults)
 		rw.resultsDeliveries:setVisible(showResults)
 		rw.resultsReward:setVisible(showResults)
 		if showResults then
-			rw.resultsKills:setText(string.format("You have completed %d kill tasks.", results.kills or 0))
-			rw.resultsDeliveries:setText(string.format("You have completed %d delivery tasks.", results.deliveries or 0))
-			rw.resultsReward:setText(string.format("Total earned: %s Hunting Task Points and %d Soulseals.", comma(results.htp), results.ss or 0))
+			-- formatos exatos do builder: "completed X / Y", "Total earned: X and Y"
+			rw.resultsKills:setText(string.format("You have completed %d / %d kill tasks.", results.kills or 0, results.kt or 6))
+			rw.resultsDeliveries:setText(string.format("You have completed %d / %d delivery tasks.", results.deliveries or 0, results.dt or 6))
+			rw.resultsReward:setText(string.format("Total earned: %s and %d", comma(results.htp), results.ss or 0))
 		end
 
 		local levelOk = {}

@@ -532,7 +532,8 @@ local function settleWeek(player, weekly)
 			htp, mult, completed, completed > 1 and "s" or ""))
 	end
 	local kv = kvScope(player)
-	kv:set("weekly-results", { kills = killsDone, deliveries = delivDone, htp = htp, ss = completed })
+	kv:set("weekly-results", { kills = killsDone, deliveries = delivDone, htp = htp, ss = completed,
+		kt = #(weekly.kills or {}), dt = #(weekly.deliveries or {}) })
 	kv:set("weekly-choice-pending", true)
 end
 
