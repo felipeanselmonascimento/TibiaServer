@@ -1,42 +1,51 @@
--- Nomes das cidades + mapa "todo marcado" no Map View, como no cliente oficial
--- da CipSoft (pedido do Felipe, 2026-08-27; visual do Global no mesmo dia).
+-- Nomes das cidades + mapa marcado como no cliente oficial da CipSoft.
 --
--- Os dados vem de cities_data.lua (gerado por tools/minimap/make_city_pois.py a
--- partir do otservbr.otbm, otservbr-npc.xml e otservbr-house.xml — rodar de novo
--- quando o mapa mudar). Duas camadas:
+-- CONFERIDO no client oficial (2026-08-27, a pedido do Felipe): o renderer C++
+-- do mapa da Cyclopedia (tibia::sprites::TResourceSprites) carrega exatamente
+-- icon-map-npc/house/passage/pointofinterest/player, e o painel QML (unidade
+-- 46 do qv4dump) tem os filtros showNPCMarkers/showPassages/showHouses usando
+-- a MESMA arte nos botoes; ha tambem showAreaCaptions (nomes de regiao). Ou
+-- seja: no oficial esses marcadores moram no MAPA GRANDE da Cyclopedia — o
+-- automap pequeno so tem as marcas do jogador (image://minimap-markers/, os
+-- 20 flags). Aqui a gente poe nos DOIS: Map View e Cyclopedia Map, ambos
+-- UIMinimap por baixo (attach() serve qualquer um).
 --
---   nome da cidade  -> UILabel filho do minimapa, ancorado na posicao do mundo
---                      (UIMapAnchorLayout reposiciona sozinho); zoom 0..3
---   marcadores      -> a lista interna do proprio UIMinimap (addWidget), que o
---                      drawWidgets desenha por frame — aguenta os ~2 mil pontos
---                      sem custo de layout, filtra andar sozinho e o gamelib ja
---                      da tooltip no hover. Zoom perto (>= 3), escondidos em
---                      bloco via ignoreWidget(imagePath)
+-- Os dados vem de cities_data.lua (gerado por tools/minimap/make_city_pois.py
+-- a partir do otservbr.otbm, otservbr-npc.xml e otservbr-house.xml — rodar de
+-- novo quando o mapa mudar). Duas camadas por widget:
 --
--- A arte e a MESMA do cliente oficial (extraida do graphics_resources.rcc, ver
--- Tibia-Global-UI): balao branco em CADA NPC (tooltip = nome), pingo vermelho
--- em cada casa, check verde nos servicos que o oficial nao distingue
--- (templo/depot/mailbox).
+--   nome da cidade  -> UILabel ancorado (UIMapAnchorLayout reposiciona
+--                      sozinho); zoom 0..3
+--   marcadores      -> lista interna do UIMinimap (addWidget), desenhada por
+--                      frame pelo drawWidgets — ~2 mil pontos sem custo de
+--                      layout, tooltip de hover do gamelib, filtro de andar
+--                      automatico; zoom >= 2, cortados em bloco via
+--                      ignoreWidget(imagePath). Tamanhos NATIVOS da arte
+--                      oficial (npc 24, casa 12, poi 16), como o C++ deles
 --
 -- ARMADILHA (custou uma rodada): ancorar label em BORDA do tile
 -- (AnchorTop/Bottom do position) nao vale — o getTileRect do engine dimensiona
 -- o tile como spriteSize*scale (256 px no zoom 3) e o label voa pro topo; so o
 -- CENTRO do rect e confiavel, o afastamento vai na margem.
+-- ARMADILHA de engine: cada push de um widget C++ para o Lua cria um
+-- USERDATA NOVO — tabela keyed por userdata falha quando o sinal entrega
+-- "outro" userdata do mesmo objeto. O estado mora num FIELD do proprio widget
+-- (widget.mapCitiesState), que e canonico por objeto; a lista aqui e so para
+-- o reset/disconnect.
 MapCities = {
-    built = false,
-    labels = {},
-    markers = {}
+    attachedList = {}
 }
 
 local LABEL_MAX_ZOOM = 3
-local MARKER_MIN_ZOOM = 3
+local MARKER_MIN_ZOOM = 2
 
+-- arte do client oficial (graphics_resources.rcc), tamanhos nativos
 local ICONS = {
     npc = {
         path = "data/images/game/minimap/icon-map-npc.png",
         size = {
-            width = 16,
-            height = 16
+            width = 24,
+            height = 24
         }
     },
     house = {
@@ -61,23 +70,43 @@ local POI_TOOLTIPS = {
     mailbox = "Mailbox"
 }
 
-local function addMarker(icon, x, y, z, tooltip)
-    local id = minimapWidget:addWidget(icon.path, icon.size, {
-        x = x,
-        y = y,
-        z = z
-    }, tooltip)
-
-    table.insert(MapCities.markers, id)
-end
-
-function MapCities.build()
-    if MapCities.built or not minimapWidget or not MapCitiesData then
+function MapCities.attach(widget)
+    if not widget or not MapCitiesData then
         return
     end
 
+    -- entradas de widgets ja destruidos (ex.: painel da cyclopedia recriado)
+    local vivos = {}
+
+    for _, w in ipairs(MapCities.attachedList) do
+        if not w:isDestroyed() then
+            table.insert(vivos, w)
+        end
+    end
+
+    MapCities.attachedList = vivos
+
+    if widget.mapCitiesState then
+        return
+    end
+
+    local state = {
+        labels = {},
+        markerCount = 0
+    }
+
+    local function addMarker(icon, x, y, z, tooltip)
+        widget:addWidget(icon.path, icon.size, {
+            x = x,
+            y = y,
+            z = z
+        }, tooltip)
+
+        state.markerCount = state.markerCount + 1
+    end
+
     for _, city in ipairs(MapCitiesData.cities) do
-        local label = g_ui.createWidget("MinimapCityLabel", minimapWidget)
+        local label = g_ui.createWidget("MinimapCityLabel", widget)
 
         label:setText(city.name)
 
@@ -87,10 +116,10 @@ function MapCities.build()
             z = city.z
         }
 
-        minimapWidget:anchorPosition(label, AnchorHorizontalCenter, cityPos, AnchorHorizontalCenter)
-        minimapWidget:anchorPosition(label, AnchorBottom, cityPos, AnchorVerticalCenter)
+        widget:anchorPosition(label, AnchorHorizontalCenter, cityPos, AnchorHorizontalCenter)
+        widget:anchorPosition(label, AnchorBottom, cityPos, AnchorVerticalCenter)
         label:setMarginBottom(8)
-        table.insert(MapCities.labels, {
+        table.insert(state.labels, {
             widget = label,
             name = city.name,
             z = city.z
@@ -111,33 +140,41 @@ function MapCities.build()
         addMarker(ICONS.house, house.x, house.y, house.z, house.n)
     end
 
-    MapCities.built = true
+    widget.mapCitiesState = state
 
-    connect(minimapWidget, {
-        onZoomChange = MapCities.updateVisibility,
-        onCameraPositionChange = MapCities.updateVisibility
+    table.insert(MapCities.attachedList, widget)
+    connect(widget, {
+        onZoomChange = MapCities.updateFor,
+        onCameraPositionChange = MapCities.updateFor
     })
-    MapCities.updateVisibility()
+    MapCities.updateFor(widget)
 end
 
-function MapCities.updateVisibility()
-    if not MapCities.built then
+-- primeiro arg e o proprio widget (o callLuaField dos sinais passa self)
+function MapCities.updateFor(widget)
+    local state = widget.mapCitiesState
+
+    if not state then
         return
     end
 
-    local zoom = minimapWidget:getZoom()
-    local camZ = minimapWidget:getCameraPosition().z
+    local zoom = widget:getZoom()
+    -- antes da primeira posicao a camera e um Position invalido e chega como
+    -- NIL no Lua (corrida no login: o build pode rodar antes do primeiro
+    -- onPositionChange) — trata como superficie ate a camera existir
+    local cam = widget:getCameraPosition()
+    local camZ = cam and cam.z or 7
 
-    if zoom == MapCities.lastZoom and camZ == MapCities.lastZ then
+    if zoom == state.lastZoom and camZ == state.lastZ then
         return
     end
 
-    MapCities.lastZoom = zoom
-    MapCities.lastZ = camZ
+    state.lastZoom = zoom
+    state.lastZ = camZ
 
     local showLabels = zoom <= LABEL_MAX_ZOOM
 
-    for _, entry in ipairs(MapCities.labels) do
+    for _, entry in ipairs(state.labels) do
         -- superficie mostra todos os nomes (Kazordoon aparece sobre a
         -- montanha); fora dela, so cidade daquele andar
         entry.widget:setVisible(showLabels and (camZ == 7 or math.abs(camZ - entry.z) <= 1))
@@ -147,25 +184,32 @@ function MapCities.updateVisibility()
     -- em bloco por tipo de imagem
     for _, icon in pairs(ICONS) do
         if zoom >= MARKER_MIN_ZOOM then
-            minimapWidget:unignoreWidget(icon.path)
+            widget:unignoreWidget(icon.path)
         else
-            minimapWidget:ignoreWidget(icon.path)
+            widget:ignoreWidget(icon.path)
         end
     end
 end
 
+-- compat com o init/terminate do minimap.lua (o Map View e um attach)
+function MapCities.build()
+    if minimapWidget then
+        MapCities.attach(minimapWidget)
+    end
+end
+
 function MapCities.reset()
-    if MapCities.built and minimapWidget then
-        disconnect(minimapWidget, {
-            onZoomChange = MapCities.updateVisibility,
-            onCameraPositionChange = MapCities.updateVisibility
-        })
+    for _, w in ipairs(MapCities.attachedList) do
+        if not w:isDestroyed() then
+            disconnect(w, {
+                onZoomChange = MapCities.updateFor,
+                onCameraPositionChange = MapCities.updateFor
+            })
+
+            w.mapCitiesState = nil
+        end
     end
 
-    -- labels e marcadores morrem junto do minimapWindow:destroy(); aqui so o estado
-    MapCities.built = false
-    MapCities.labels = {}
-    MapCities.markers = {}
-    MapCities.lastZoom = nil
-    MapCities.lastZ = nil
+    -- labels e marcadores morrem junto dos widgets; aqui so o estado
+    MapCities.attachedList = {}
 end

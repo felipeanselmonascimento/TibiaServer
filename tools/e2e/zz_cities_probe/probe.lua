@@ -46,8 +46,18 @@ local function MM()
     return modules.game_minimap
 end
 
+local function stateOf(widget)
+    -- o estado mora no field do widget (userdata nao serve de chave de tabela:
+    -- cada push do C++ cria um userdata novo)
+    return widget.mapCitiesState
+end
+
 local function acharLabel(cityName)
-    for _, e in ipairs(MM().MapCities.labels) do
+    local state = stateOf(MM().minimapWidget)
+    if not state then
+        return nil
+    end
+    for _, e in ipairs(state.labels) do
         if e.name == cityName then
             return e
         end
@@ -74,9 +84,10 @@ local function checar()
     local nCidades = d and d.cities and #d.cities or 0
     rec("build", "dados", nCidades >= 25, string.format("cidades=%d npcs=%d casas=%d",
         nCidades, d and d.npcs and #d.npcs or 0, d and d.houses and #d.houses or 0))
-    rec("build", "built", mm.MapCities.built == true, tostring(mm.MapCities.built))
-    rec("build", "widgets", #mm.MapCities.labels == nCidades and #mm.MapCities.markers > 1500,
-        string.format("labels=%d markers=%d", #mm.MapCities.labels, #mm.MapCities.markers))
+    local state = stateOf(mw)
+    rec("build", "attached", state ~= nil)
+    rec("build", "widgets", state and #state.labels == nCidades and state.markerCount > 1500,
+        state and string.format("labels=%d markers=%d", #state.labels, state.markerCount) or "nil")
 
     if not mm.minimapWindow:isVisible() then
         pcall(function() mm.toggle() end)
@@ -128,8 +139,54 @@ local function checar()
                     rec("targuna", "marker-templo", infoT and infoT.tooltip == "Temple (Targuna)",
                         infoT and infoT.tooltip or "nil")
                     shoot("targuna_mid")
-                    flush(true)
-                    scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1500)
+
+                    -- 5) mapa da Cyclopedia: attach + marcadores + shot
+                    local ok, err = pcall(function()
+                        local cy = modules.game_cyclopedia
+
+                        cy.Cyclopedia:open()
+
+                        for _, child in pairs(cy.cyclopediaOptionsPanel:getChildren()) do
+                            if child.category:getText() == "Map" then
+                                cy.onOptionChange(child)
+                                break
+                            end
+                        end
+                    end)
+                    if not ok then
+                        rec("cyclo", "abrir", false, err)
+                        flush(true)
+                        return
+                    end
+                    scheduleEvent(function()
+                        local cy = modules.game_cyclopedia
+                        local cw = cy.VisibleCyclopediaPanel
+                            and cy.VisibleCyclopediaPanel:recursiveGetChildById("minimap")
+
+                        rec("cyclo", "widget", cw ~= nil)
+                        if cw then
+                            rec("cyclo", "attached", cw.mapCitiesState ~= nil)
+                            cw:setCameraPosition(THAIS)
+                            pcall(function() cw:setZoom(3) end)
+                            scheduleEvent(function()
+                                local infoC = nil
+                                local tp = cw:getTilePoint(THAIS)
+                                if tp and tp.x >= 0 then
+                                    infoC = cw:getWidgetInfoFromPoint(tp)
+                                end
+                                -- o RealMap poe um marcador "Temple" proprio no mesmo
+                                -- tile; qualquer um dos dois respondendo vale
+                                rec("cyclo", "marker-templo", infoC and infoC.tooltip
+                                    and infoC.tooltip:find("Temple") ~= nil,
+                                    infoC and infoC.tooltip or "nil")
+                                shoot("cyclo_thais")
+                                flush(true)
+                                scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1500)
+                            end, 1500)
+                        else
+                            flush(true)
+                        end
+                    end, 2000)
                 end, 1200)
             end, 1200)
         end, 1200)
