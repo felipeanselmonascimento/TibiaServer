@@ -123,6 +123,11 @@ void StaticText::compose()
         text += m_name;
         text += " says:\n";
         m_color = MESSAGE_COLOR1;
+    } else if (m_mode == Otc::MessageSpell) {
+        // no client oficial (global) a magia sai amarela com prefixo proprio: "Name casts:"
+        text += m_name;
+        text += " casts:\n";
+        m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageWhisper) {
         text += m_name;
         text += " whispers:\n";
@@ -131,7 +136,7 @@ void StaticText::compose()
         text += m_name;
         text += " yells:\n";
         m_color = MESSAGE_COLOR1;
-    } else if (m_mode == Otc::MessageMonsterSay || m_mode == Otc::MessageMonsterYell || m_mode == Otc::MessageSpell
+    } else if (m_mode == Otc::MessageMonsterSay || m_mode == Otc::MessageMonsterYell
                || m_mode == Otc::MessagePotion || m_mode == Otc::MessageBarkLow || m_mode == Otc::MessageBarkLoud) {
         // MessagePotion (56) e' o texto de beber pocao; o parseTalk ja' o trata junto
         // do Say/Spell e cria o StaticText, mas aqui ele caia no else e saia sem cor,
