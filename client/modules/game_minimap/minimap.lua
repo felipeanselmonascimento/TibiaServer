@@ -177,6 +177,7 @@ function terminate()
 	var_0_16:deactive()
 	g_settings.set("minimapDataDownloaded", MinimapLoader.downloaded)
 	g_settings.save()
+	MapCities.reset()
 	minimapWindow:destroy()
 
 	if minimapButton then
@@ -279,6 +280,10 @@ function online()
 			g_staticHdMap.load("/data/things/" .. var_10_v .. "/hdmap.bin")
 		end
 	end
+
+	-- nomes de cidade + icones de servico (cities.lua) — criados aqui e nao no
+	-- init() porque os icones sao UIItem e precisam dos assets carregados
+	MapCities.build()
 
 	updateCameraPosition({
 		z = 0,

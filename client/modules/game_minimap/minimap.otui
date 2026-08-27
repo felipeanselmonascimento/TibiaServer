@@ -2,6 +2,20 @@ InvisibleMinimapButton < UIButton
   opacity: 0
   size: 15 15
 
+// nome de cidade ancorado no mapa (cities.lua); phantom para nao roubar o
+// clique/arrasto do minimapa
+MinimapCityLabel < UILabel
+  font: verdana-11px-rounded
+  color: #ffffff
+  text-auto-resize: true
+  phantom: true
+
+// icone de servico (sprite de item do proprio jogo); nao-phantom de proposito:
+// e o hover dele que mostra o tooltip ("Depot", "Travel: Captain Bluebear"...)
+MinimapCityPoi < UIItem
+  size: 16 16
+  virtual: true
+
 MapMiniWindow
   id: minimapWindow
   &type: 'miniMap'
@@ -11,6 +25,9 @@ MapMiniWindow
     id: minimap
     anchors.fill: parent
     margin: 15 4 4 4
+    // os labels/icones de cidade sao filhos ancorados em posicao do mundo —
+    // sem clipping eles vazariam por cima da moldura da janela
+    clipping: true
     // zoom-out limitado: abaixo de 0 (1 px/tile) o mapa vira poeira — vale com
     // ou sem HD (min-zoom e' do widget, nao do modo)
     min-zoom: 0

@@ -1,0 +1,8 @@
+Module
+  name: zz_cities_probe
+  description: E2E dos nomes de cidade + POIs no Map View. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
