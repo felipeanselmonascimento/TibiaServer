@@ -563,6 +563,11 @@ local function getWeekly(player)
 	if not weekly or weekly.week ~= weekId() then
 		if weekly and weekly.week then
 			settleWeek(player, weekly) -- semana virou: acerta a anterior
+		else
+			-- primeira vez no board: a escolha de dificuldade abre pendente,
+			-- SEM resultados (o client esconde as linhas — showResults=false,
+			-- como no RubinOT/oficial)
+			kv:set("weekly-choice-pending", true)
 		end
 		weekly = rollWeek(player)
 	end

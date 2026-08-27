@@ -1296,99 +1296,119 @@ MainWindow
           font: Verdana Bold-11px
           text: 7 day(s) remaining
 
-      // overlay de resultados/escolha de dificuldade (virada de semana)
+      // overlay de resultados/escolha de dificuldade (virada de semana) —
+      // identico ao RubinOT (foto 2026-08-27 + strings do rubinot_dx.exe em
+      // 0x3e34490): fundo pre-renderizado da aba vazia (weekly-choice-bg,
+      // 948x484 com furo transparente de 320x345 exatamente no centro),
+      // ditherpattern-window por cima e a janela com banda de titulo
+      // "Weekly Progress". Janela = a do QML oficial (320x345, botoes de
+      // buttonWidthWider=108); botoes ancorados no rodape como na foto.
+      // As linhas de resultado so aparecem quando ha semana anterior
+      // (showResults do QML oficial) — na primeira abertura ficam ocultas
+      // e o banner desce para o centro do espaco (margin-top via lua).
       UIWidget
         id: weeklyOverlay
         anchors.fill: parent
-        background-color: #000000aa
         visible: false
         phantom: false
 
-        TaskBoardFrame
-          id: resultsWindow
-          size: 360 345
-          anchors.centerIn: parent
+        // dither cobre o conteudo REAL da aba; o fundo pre-renderizado vai
+        // POR CIMA dele, sem escurecer (na foto do RubinOT os paineis do
+        // fundo aparecem na claridade natural do weekly-choice-bg)
+        UIWidget
+          id: choiceDither
+          anchors.fill: parent
+          image-source: /images/game/taskboard/ditherpattern-window
+          image-repeated: true
+          phantom: true
 
-          Label
-            id: resultsTitle
-            anchors.top: parent.top
-            margin-top: 8
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: #DFDFDF
-            font: Verdana Bold-11px
-            text: Weekly Progress
+        UIWidget
+          id: choiceBg
+          size: 948 484
+          anchors.centerIn: parent
+          image-source: /images/game/taskboard/weekly-choice-bg
+          phantom: true
+
+        TaskBoardHeaderFrame
+          id: resultsWindow
+          size: 320 345
+          anchors.centerIn: parent
 
           UIWidget
             id: resultsBackdrop
             size: 175 66
-            anchors.top: resultsTitle.bottom
-            margin-top: 8
+            anchors.top: parent.top
+            margin-top: 81
             anchors.horizontalCenter: parent.horizontalCenter
             image-source: /images/game/taskboard/backdrop_weeklyresults
 
-          Label
-            id: resultsKills
-            anchors.top: resultsBackdrop.bottom
-            margin-top: 8
+          TaskBoardChoiceButton
+            id: choiceMaster
+            anchors.bottom: parent.bottom
+            margin-bottom: 20
             anchors.horizontalCenter: parent.horizontalCenter
-            color: #C0C0C0
+            @onClick: TaskBoard.weeklyChoice('master')
+
+          TaskBoardChoiceButton
+            id: choiceExpert
+            anchors.bottom: choiceMaster.top
+            margin-bottom: 5
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('expert')
+
+          TaskBoardChoiceButton
+            id: choiceAdept
+            anchors.bottom: choiceExpert.top
+            margin-bottom: 5
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('adept')
+
+          TaskBoardChoiceButton
+            id: choiceBeginner
+            anchors.bottom: choiceAdept.top
+            margin-bottom: 5
+            anchors.horizontalCenter: parent.horizontalCenter
+            @onClick: TaskBoard.weeklyChoice('beginner')
+
+          Label
+            id: choiceTitle
+            anchors.bottom: choiceBeginner.top
+            margin-bottom: 5
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: #DFDFDF
             font: Verdana Bold-11px
-            text: You have completed 0 kill tasks.
+            text: Select the difficulty for your next tasks.
+
+          Label
+            id: resultsReward
+            anchors.bottom: choiceTitle.top
+            margin-bottom: 10
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 296
+            text-align: center
+            text-wrap: true
+            text-vertical-auto-resize: true
+            color: #F7AF48
+            font: Verdana Bold-11px
+            text: Total earned: 0 Hunting Task Points and 0 Soulseals.
 
           Label
             id: resultsDeliveries
-            anchors.top: resultsKills.bottom
-            margin-top: 2
+            anchors.bottom: resultsReward.top
+            margin-bottom: 5
             anchors.horizontalCenter: parent.horizontalCenter
             color: #C0C0C0
             font: Verdana Bold-11px
             text: You have completed 0 delivery tasks.
 
           Label
-            id: resultsReward
-            anchors.top: resultsDeliveries.bottom
-            margin-top: 2
+            id: resultsKills
+            anchors.bottom: resultsDeliveries.top
+            margin-bottom: 5
             anchors.horizontalCenter: parent.horizontalCenter
-            color: #F7AF48
+            color: #C0C0C0
             font: Verdana Bold-11px
-            text: Total earned: 0 Hunting Task Points, 0 Soulseals.
-
-          Label
-            id: choiceTitle
-            anchors.top: resultsReward.bottom
-            margin-top: 12
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: #DFDFDF
-            font: Verdana Bold-11px
-            text: Select the difficulty for your next tasks.
-
-          TaskBoardChoiceButton
-            id: choiceBeginner
-            anchors.top: choiceTitle.bottom
-            margin-top: 8
-            anchors.horizontalCenter: parent.horizontalCenter
-            @onClick: TaskBoard.weeklyChoice('beginner')
-
-          TaskBoardChoiceButton
-            id: choiceAdept
-            anchors.top: prev.bottom
-            margin-top: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            @onClick: TaskBoard.weeklyChoice('adept')
-
-          TaskBoardChoiceButton
-            id: choiceExpert
-            anchors.top: prev.bottom
-            margin-top: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            @onClick: TaskBoard.weeklyChoice('expert')
-
-          TaskBoardChoiceButton
-            id: choiceMaster
-            anchors.top: prev.bottom
-            margin-top: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            @onClick: TaskBoard.weeklyChoice('master')
+            text: You have completed 0 kill tasks.
 
     // ================= SHOP =================
     TaskBoardFrame

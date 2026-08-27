@@ -1,0 +1,8 @@
+Module
+  name: zz_weeklychoice_probe
+  description: E2E do overlay Weekly Progress do Task Board. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

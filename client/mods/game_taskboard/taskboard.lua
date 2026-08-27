@@ -18,6 +18,14 @@ local DIFF_ORDER = { "beginner", "adept", "expert", "master" }
 local DIFF_LABEL = { beginner = "Beginner", adept = "Adept", expert = "Expert", master = "Master" }
 -- choices-button.png: 4 botoes x 3 estados (up/pressed/disabled) de 108x20
 local CHOICE_CLIP_Y = { beginner = 0, adept = 60, expert = 120, master = 180 }
+-- tooltips dos botoes de dificuldade, texto exato do rubinot_dx.exe;
+-- o "(Requires level N)" e' anexado com o level vindo do servidor
+local CHOICE_TOOLTIP = {
+	beginner = "Beginner tasks include easy creatures.",
+	adept = "Adept tasks include easy and medium creatures.",
+	expert = "Expert tasks include medium and hard creatures.",
+	master = "Master tasks include hard and challenging creatures.",
+}
 
 local ICON = {
 	htp = "/images/game/prey/preyhuntingtask-tokens",
@@ -156,6 +164,7 @@ function TaskBoard.init()
 	weekly.deliveryPanel.headerBar.caption:setText("Delivery Tasks")
 	weekly.progressPanel.headerBar.caption:setText("Weekly Progress")
 	weekly.rewardsPanel.headerBar.caption:setText("Weekly Rewards")
+	weekly.weeklyOverlay.resultsWindow.headerBar.caption:setText("Weekly Progress")
 	weekly.rewardsPanel.pendingHtpView.icon:setImageSource(ICON.htp)
 	weekly.rewardsPanel.pendingSsView.icon:setImageSource(ICON.ss)
 
@@ -523,12 +532,27 @@ function TaskBoard.renderWeekly()
 	-- overlay de resultados/escolha
 	local overlay = panel.weeklyOverlay
 	overlay:setVisible(weekly.choicePending == true)
+	-- com o overlay aberto o fundo e' o pre-renderizado (weekly-choice-bg);
+	-- os paineis reais somem para nao aparecerem duplicados por tras dele
+	for _, w in ipairs({ panel.killPanel, panel.deliveryPanel, panel.weeklyInfoLabel, panel.progressPanel, panel.rewardsPanel }) do
+		w:setVisible(weekly.choicePending ~= true)
+	end
 	if weekly.choicePending then
-		local results = weekly.results or { kills = 0, deliveries = 0, htp = 0, ss = 0 }
 		local rw = overlay.resultsWindow
-		rw.resultsKills:setText(string.format("You have completed %d kill tasks.", results.kills or 0))
-		rw.resultsDeliveries:setText(string.format("You have completed %d delivery tasks.", results.deliveries or 0))
-		rw.resultsReward:setText(string.format("Total earned: %s Hunting Task Points, %d Soulseals.", comma(results.htp), results.ss or 0))
+		-- showResults (QML oficial): as linhas so aparecem quando HOUVE uma
+		-- semana anterior; na primeira abertura fica so banner+escolha e o
+		-- banner desce para o centro do vao (como na foto do RubinOT)
+		local results = weekly.results
+		local showResults = results ~= nil
+		rw.resultsKills:setVisible(showResults)
+		rw.resultsDeliveries:setVisible(showResults)
+		rw.resultsReward:setVisible(showResults)
+		rw.resultsBackdrop:setMarginTop(showResults and 50 or 81)
+		if showResults then
+			rw.resultsKills:setText(string.format("You have completed %d kill tasks.", results.kills or 0))
+			rw.resultsDeliveries:setText(string.format("You have completed %d delivery tasks.", results.deliveries or 0))
+			rw.resultsReward:setText(string.format("Total earned: %s Hunting Task Points and %d Soulseals.", comma(results.htp), results.ss or 0))
+		end
 
 		local levelOk = {}
 		for _, d in ipairs(data.diffs or {}) do
@@ -540,8 +564,9 @@ function TaskBoard.renderWeekly()
 			local info = levelOk[diff] or { ok = true, level = 0 }
 			button:setEnabled(info.ok)
 			button:setImageClip({ x = 0, y = info.ok and baseY or (baseY + 40), width = 108, height = 20 })
-			button:setTooltip(info.ok and (DIFF_LABEL[diff] .. " tasks for this week.")
-				or string.format("Requires level %d.", info.level))
+			-- tooltips do rubinot_dx.exe (cluster 0x3e34490), requisito incluso
+			button:setTooltip(CHOICE_TOOLTIP[diff]
+				.. (info.level > 0 and string.format(" (Requires level %d)", info.level) or ""))
 		end
 	end
 end

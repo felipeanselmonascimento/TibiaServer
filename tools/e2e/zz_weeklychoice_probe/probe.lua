@@ -1,0 +1,195 @@
+-- E2E do overlay "Weekly Progress" do Task Board (2026-08-27): primeira
+-- abertura tem que abrir a escolha de dificuldade SEM as linhas de resultado
+-- (showResults=false), com o fundo pre-renderizado (weekly-choice-bg) +
+-- dither, janela 320x345 com banda de titulo e tooltips do RubinOT.
+-- O runner limpa o kv do taskboard da conta antes (primeira abertura real).
+
+local RESULTS = {}
+
+local function rec(kind, name, ok, detail)
+    RESULTS[#RESULTS + 1] = { kind = kind, name = name, ok = ok and true or false,
+        detail = detail and tostring(detail) or nil }
+end
+
+local function flush(done)
+    if done then
+        RESULTS[#RESULTS + 1] = { kind = "done", name = "done", ok = true }
+    end
+    pcall(function()
+        g_resources.writeFileContents("/probe_results.json", json.encode(RESULTS))
+    end)
+end
+
+local function shoot(name)
+    pcall(function()
+        if not g_resources.directoryExists("/shots/") then
+            g_resources.makeDir("/shots/")
+        end
+        g_app.doScreenshot("/shots/" .. name .. ".png")
+    end)
+end
+
+local function fail(name, detail)
+    rec("fail", name, false, detail)
+    shoot("fail_" .. name)
+    flush(true)
+end
+
+local function L()
+    return modules.client_login
+end
+
+local TOOLTIPS = {
+    choiceBeginner = "Beginner tasks include easy creatures.",
+    choiceAdept = "Adept tasks include easy and medium creatures. (Requires level 30)",
+    choiceExpert = "Expert tasks include medium and hard creatures. (Requires level 150)",
+    choiceMaster = "Master tasks include hard and challenging creatures. (Requires level 400)",
+}
+
+local function conferirOverlay()
+    local win = g_ui.getRootWidget():recursiveGetChildById("taskBoardWindow")
+    if not win then
+        return fail("janela", "taskBoardWindow ausente")
+    end
+    modules.game_taskboard.TaskBoard.showTab("weekly")
+
+    local overlay = win.contentPanel.weeklyPanel.weeklyOverlay
+    rec("overlay", "visivel-primeira-abertura", overlay:isVisible(),
+        "visible=" .. tostring(overlay:isVisible()))
+    if not overlay:isVisible() then
+        shoot("overlay_ausente")
+        flush(true)
+        return scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1000)
+    end
+
+    -- fundo pre-renderizado + dither
+    local bg = overlay.choiceBg
+    rec("fundo", "weekly-choice-bg", bg ~= nil and bg:getWidth() == 948 and bg:getHeight() == 484,
+        bg and (bg:getWidth() .. "x" .. bg:getHeight()) or "ausente")
+    rec("fundo", "dither", overlay.choiceDither ~= nil, tostring(overlay.choiceDither ~= nil))
+
+    -- janela 320x345 com caption na banda
+    local rw = overlay.resultsWindow
+    rec("janela", "320x345", rw:getWidth() == 320 and rw:getHeight() == 345,
+        rw:getWidth() .. "x" .. rw:getHeight())
+    rec("janela", "caption", rw.headerBar.caption:getText() == "Weekly Progress",
+        rw.headerBar.caption:getText())
+
+    -- primeira abertura: linhas de resultado OCULTAS, banner em margin-top 81
+    rec("showResults", "kills-oculto", not rw.resultsKills:isVisible(), nil)
+    rec("showResults", "deliveries-oculto", not rw.resultsDeliveries:isVisible(), nil)
+    rec("showResults", "reward-oculto", not rw.resultsReward:isVisible(), nil)
+    rec("banner", "margin-top-81", rw.resultsBackdrop:getMarginTop() == 81,
+        "marginTop=" .. rw.resultsBackdrop:getMarginTop())
+
+    -- tooltips exatos do rubinot_dx.exe
+    for id, esperado in pairs(TOOLTIPS) do
+        local b = rw[id]
+        rec("tooltip", id, b and b:getTooltip() == esperado, b and b:getTooltip() or "ausente")
+    end
+    -- estados de habilitado (registro; depende do level do char)
+    local estados = {}
+    for _, id in ipairs({ "choiceBeginner", "choiceAdept", "choiceExpert", "choiceMaster" }) do
+        estados[#estados + 1] = id .. "=" .. tostring(rw[id]:isEnabled())
+    end
+    rec("botoes", "enabled", true, table.concat(estados, " "))
+
+    scheduleEvent(function()
+        shoot("primeira_abertura")
+
+        -- estado com resultados (so layout, client-side): linhas visiveis,
+        -- banner sobe para margin-top 50
+        rw.resultsKills:setText("You have completed 3 kill tasks.")
+        rw.resultsDeliveries:setText("You have completed 2 delivery tasks.")
+        rw.resultsReward:setText("Total earned: 1,250 Hunting Task Points and 5 Soulseals.")
+        rw.resultsKills:setVisible(true)
+        rw.resultsDeliveries:setVisible(true)
+        rw.resultsReward:setVisible(true)
+        rw.resultsBackdrop:setMarginTop(50)
+        scheduleEvent(function()
+            shoot("com_resultados")
+
+            -- escolhe Beginner e confere que o overlay fecha
+            modules.game_taskboard.TaskBoard.weeklyChoice("beginner")
+            scheduleEvent(function()
+                rec("escolha", "overlay-fecha", not overlay:isVisible(),
+                    "visible=" .. tostring(overlay:isVisible()))
+                shoot("apos_escolha")
+                flush(true)
+                scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1000)
+            end, 2500)
+        end, 800)
+    end, 800)
+end
+
+local function abrirBoard()
+    local ok, err = pcall(function()
+        modules.game_taskboard.TaskBoard.toggle()
+    end)
+    if not ok then
+        return fail("toggle", err)
+    end
+    -- espera o snapshot chegar e renderizar
+    scheduleEvent(conferirOverlay, 4000)
+end
+
+local function entrar()
+    local chars = L().G.characters
+    if not chars or #chars == 0 then
+        return fail("charlist", "sem personagens")
+    end
+    local c = chars[1]
+    for _, ch in ipairs(chars) do
+        if not tostring(ch.name):find("Noob") then
+            c = ch
+            break
+        end
+    end
+    rec("login", "personagem", true, tostring(c.name))
+    local ok, err = pcall(function()
+        L().CharacterList.doLoginNeutral(c.vocation or 0, {
+            worldIp = c.worldIp, worldPort = c.worldPort,
+            worldName = c.worldName, worldId = c.worldId,
+            characterName = c.name
+        })
+    end)
+    if not ok then
+        return fail("doLoginNeutral", err)
+    end
+    local function esperar(t)
+        if g_game.isOnline() then
+            return scheduleEvent(abrirBoard, 4000)
+        end
+        if t > 60 then
+            return fail("online", "timeout")
+        end
+        scheduleEvent(function() esperar(t + 1) end, 1000)
+    end
+    esperar(0)
+end
+
+function init()
+    scheduleEvent(function()
+        if not L() then
+            return fail("client_login", "modulo ausente")
+        end
+        L().CharacterList.exitLagLoaded = true
+        local ok, err = pcall(function()
+            L().EnterGame.doLogin("@test4", "test")
+        end)
+        if not ok then
+            return fail("doLogin", err)
+        end
+        local function esperarLista(t)
+            local chars = L().G.characters
+            if chars and #chars > 0 then
+                return entrar()
+            end
+            if t > 30 then
+                return fail("charlist", "timeout")
+            end
+            scheduleEvent(function() esperarLista(t + 1) end, 1000)
+        end
+        esperarLista(0)
+    end, 8000)
+end
