@@ -61,6 +61,13 @@ local ICONS = {
             width = 16,
             height = 16
         }
+    },
+    passage = {
+        path = "data/images/game/minimap/icon-map-passage-idle.png",
+        size = {
+            width = 16,
+            height = 16
+        }
     }
 }
 
@@ -138,6 +145,11 @@ function MapCities.attach(widget)
 
     for _, house in ipairs(MapCitiesData.houses or {}) do
         addMarker(ICONS.house, house.x, house.y, house.z, house.n)
+    end
+
+    -- escadas/rampas/buracos/cordas do mundo inteiro, como o oficial marca
+    for _, p in ipairs(MapCitiesData.passages or {}) do
+        addMarker(ICONS.passage, p.x, p.y, p.z, "Passage")
     end
 
     widget.mapCitiesState = state

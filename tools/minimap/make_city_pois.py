@@ -38,6 +38,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MAPA = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr.otbm")
 NPC_XML = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr-npc.xml")
 HOUSE_XML = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr-house.xml")
+ITEMS_XML = os.path.join(ROOT, "server", "data", "items", "items.xml")
+GLOBAL_LUA = os.path.join(ROOT, "server", "data", "global.lua")
 SAIDA = os.path.join(ROOT, "client", "modules", "game_minimap", "cities_data.lua")
 
 # ids de item (= ids de appearance no Canary; o client usa os mesmos)
@@ -138,7 +140,10 @@ def achar_itens(map_path, alvo):
 
 
 def clusterizar(posicoes, raio):
-    """Floodfill por vizinhanca (chebyshev <= raio, mesmo z) -> lista de clusters."""
+    """Floodfill por vizinhanca (chebyshev <= raio, mesmo z) -> lista de clusters.
+
+    Consulta de vizinho por varredura da janela (2*raio+1)^2 no set — O(n*raio^2)
+    em vez do O(n^2) da versao antiga, que travava nos ~30 mil tiles de passage."""
     restantes = set(posicoes)
     clusters = []
     while restantes:
@@ -147,12 +152,13 @@ def clusterizar(posicoes, raio):
         fila = [seed]
         while fila:
             cx, cy, cz = fila.pop()
-            perto = [p for p in restantes
-                     if p[2] == cz and abs(p[0] - cx) <= raio and abs(p[1] - cy) <= raio]
-            for p in perto:
-                restantes.remove(p)
-                grupo.append(p)
-                fila.append(p)
+            for dx in range(-raio, raio + 1):
+                for dy in range(-raio, raio + 1):
+                    p = (cx + dx, cy + dy, cz)
+                    if p in restantes:
+                        restantes.remove(p)
+                        grupo.append(p)
+                        fila.append(p)
         clusters.append(grupo)
     return clusters
 
@@ -178,6 +184,33 @@ def esc(s):
     return s.replace("\\", "\\\\").replace("'", "\\'")
 
 
+def ids_de_passage():
+    """Ids de item que mudam de andar — o que o oficial marca como 'passage'.
+
+    Tres fontes do datapack: floorchange do items.xml (escada/rampa/buraco),
+    name="ladder" (escada de mao, que sobe por action e nao por floorchange) e
+    a lista ropeSpots do global.lua."""
+    ids = set()
+    for m in re.finditer(r'<item (?:id="(\d+)"|fromid="(\d+)" toid="(\d+)")[^>]*>(.*?)</item>|'
+                         r'<item (?:id="(\d+)"|fromid="(\d+)" toid="(\d+)")[^>]*/>',
+                         open(ITEMS_XML, encoding="utf-8").read(), re.S):
+        one, lo, hi, body = m.group(1), m.group(2), m.group(3), m.group(4) or ""
+        one = one or m.group(5)
+        lo, hi = lo or m.group(6), hi or m.group(7)
+        cabeca = m.group(0)[:200]
+        eh = 'key="floorchange"' in body or 'name="ladder"' in cabeca
+        if not eh:
+            continue
+        if one:
+            ids.add(int(one))
+        else:
+            ids.update(range(int(lo), int(hi) + 1))
+    m = re.search(r"ropeSpots\s*=\s*\{([^}]*)\}", open(GLOBAL_LUA, encoding="utf-8").read())
+    if m:
+        ids.update(int(v) for v in re.findall(r"\d+", m.group(1)))
+    return ids
+
+
 def main():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import importlib.util
@@ -196,11 +229,13 @@ def main():
     for t in towns:
         t["pois"].append(("temple", t["x"], t["y"], t["z"]))
 
-    print("varrendo o mapa por lockers/mailboxes...")
-    achados = achar_itens(MAPA, LOCKERS | MAILBOXES)
+    passage_ids = ids_de_passage()
+    print(f"varrendo o mapa por lockers/mailboxes/passages ({len(passage_ids)} ids de passage)...")
+    achados = achar_itens(MAPA, LOCKERS | MAILBOXES | passage_ids)
     lockers = set().union(*(achados.get(i, set()) for i in LOCKERS))
     mailboxes = set().union(*(achados.get(i, set()) for i in MAILBOXES))
-    print(f"  {len(lockers)} lockers, {len(mailboxes)} mailboxes no mapa")
+    passage_pos = set().union(*(achados.get(i, set()) for i in passage_ids)) if passage_ids else set()
+    print(f"  {len(lockers)} lockers, {len(mailboxes)} mailboxes, {len(passage_pos)} tiles de passage")
 
     # depot com varios andares gera um cluster por z (o de Thais tem 7) — mesclar
     # verticalmente pelo footprint 2D e ficar com UM icone, no andar mais perto
@@ -252,6 +287,10 @@ def main():
                        int(h.get("entryz"))))
     print(f"{len(houses)} casas")
 
+    # passages (escada de 2 tiles = 1 marcador; raio 1 junta so o mesmo vao)
+    passages = [centro(g) for g in clusterizar(passage_pos, 1)]
+    print(f"{len(passages)} passages")
+
     # escrever o lua
     linhas = ["-- GERADO por tools/minimap/make_city_pois.py — nao editar a mao.",
               "-- Fonte: otservbr.otbm (towns + itens), otservbr-npc.xml e otservbr-house.xml.",
@@ -273,10 +312,15 @@ def main():
     for n, x, y, z in sorted(houses):
         linhas.append(f"\t\t{{ n = '{esc(n)}', x = {x}, y = {y}, z = {z} }},")
     linhas.append("\t},")
+    linhas.append("\tpassages = {")
+    for x, y, z in sorted(passages):
+        linhas.append(f"\t\t{{ x = {x}, y = {y}, z = {z} }},")
+    linhas.append("\t},")
     linhas.append("}")
     with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(linhas) + "\n")
-    print(f"{SAIDA}: {len(towns)} cidades, {total} POIs, {len(npcs)} NPCs, {len(houses)} casas")
+    print(f"{SAIDA}: {len(towns)} cidades, {total} POIs, {len(npcs)} NPCs, "
+          f"{len(houses)} casas, {len(passages)} passages")
 
 
 if __name__ == "__main__":
