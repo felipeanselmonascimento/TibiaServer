@@ -13,6 +13,10 @@ local data = nil -- ultimo snapshot
 local creaturePool = {} -- lista {name, look} da preferred list (mensagem "pool|")
 local currentTab = "bounty"
 local pendingConfirm = nil
+-- no RubinOT quem decide a aba de abertura e' o servidor (onShowTaskBoard
+-- "weeklyMenu"): com escolha semanal pendente o board abre direto na aba
+-- Weekly. Aqui o pulo e' feito no 1o snapshot apos o show()
+local jumpOnOpen = false
 
 local DIFF_ORDER = { "beginner", "adept", "expert", "master" }
 local DIFF_LABEL = { beginner = "Beginner", adept = "Adept", expert = "Expert", master = "Master" }
@@ -98,6 +102,12 @@ function TaskBoard.onOpcode(protocol, opcode, buffer)
 		end
 		data = decoded
 		TaskBoard.render()
+		if jumpOnOpen then
+			jumpOnOpen = false
+			if data.weekly and data.weekly.choicePending then
+				TaskBoard.showTab("weekly")
+			end
+		end
 	elseif kind == "pool" then
 		-- "Nome:look,Nome:look,..." (bestiario inteiro; fora do JSON)
 		creaturePool = {}
@@ -216,6 +226,7 @@ function TaskBoard.show()
 	if not g_game.isOnline() then
 		return
 	end
+	jumpOnOpen = true
 	send("get")
 	window:show()
 	window:raise()
@@ -547,7 +558,6 @@ function TaskBoard.renderWeekly()
 		rw.resultsKills:setVisible(showResults)
 		rw.resultsDeliveries:setVisible(showResults)
 		rw.resultsReward:setVisible(showResults)
-		rw.resultsBackdrop:setMarginTop(showResults and 50 or 81)
 		if showResults then
 			rw.resultsKills:setText(string.format("You have completed %d kill tasks.", results.kills or 0))
 			rw.resultsDeliveries:setText(string.format("You have completed %d delivery tasks.", results.deliveries or 0))

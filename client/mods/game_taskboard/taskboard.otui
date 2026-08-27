@@ -1304,8 +1304,8 @@ MainWindow
       // "Weekly Progress". Janela = a do QML oficial (320x345, botoes de
       // buttonWidthWider=108); botoes ancorados no rodape como na foto.
       // As linhas de resultado so aparecem quando ha semana anterior
-      // (showResults do QML oficial) — na primeira abertura ficam ocultas
-      // e o banner desce para o centro do espaco (margin-top via lua).
+      // (showResults do QML oficial). Banner fixo em margin-top 60 (medido
+      // na foto em close do RubinOT: topo ~58-60 nos dois estados).
       UIWidget
         id: weeklyOverlay
         anchors.fill: parent
@@ -1338,7 +1338,7 @@ MainWindow
             id: resultsBackdrop
             size: 175 66
             anchors.top: parent.top
-            margin-top: 81
+            margin-top: 60
             anchors.horizontalCenter: parent.horizontalCenter
             image-source: /images/game/taskboard/backdrop_weeklyresults
 

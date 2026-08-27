@@ -51,7 +51,10 @@ local function conferirOverlay()
     if not win then
         return fail("janela", "taskBoardWindow ausente")
     end
-    modules.game_taskboard.TaskBoard.showTab("weekly")
+    -- com escolha pendente o board tem que abrir SOZINHO na aba Weekly
+    -- (comportamento do onShowTaskBoard("weeklyMenu") do RubinOT)
+    rec("abertura", "pula-para-weekly", win.contentPanel.weeklyPanel:isVisible(),
+        "weeklyVisible=" .. tostring(win.contentPanel.weeklyPanel:isVisible()))
 
     local overlay = win.contentPanel.weeklyPanel.weeklyOverlay
     rec("overlay", "visivel-primeira-abertura", overlay:isVisible(),
@@ -79,7 +82,7 @@ local function conferirOverlay()
     rec("showResults", "kills-oculto", not rw.resultsKills:isVisible(), nil)
     rec("showResults", "deliveries-oculto", not rw.resultsDeliveries:isVisible(), nil)
     rec("showResults", "reward-oculto", not rw.resultsReward:isVisible(), nil)
-    rec("banner", "margin-top-81", rw.resultsBackdrop:getMarginTop() == 81,
+    rec("banner", "margin-top-60", rw.resultsBackdrop:getMarginTop() == 60,
         "marginTop=" .. rw.resultsBackdrop:getMarginTop())
 
     -- tooltips exatos do rubinot_dx.exe
@@ -105,7 +108,6 @@ local function conferirOverlay()
         rw.resultsKills:setVisible(true)
         rw.resultsDeliveries:setVisible(true)
         rw.resultsReward:setVisible(true)
-        rw.resultsBackdrop:setMarginTop(50)
         scheduleEvent(function()
             shoot("com_resultados")
 
