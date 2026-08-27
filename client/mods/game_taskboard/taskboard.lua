@@ -117,10 +117,11 @@ function TaskBoard.onOpcode(protocol, opcode, buffer)
 			end
 		end
 	elseif kind == "pool" then
-		-- "Nome:look,Nome:look,..." (bestiario inteiro; fora do JSON)
+		-- "Nome:look:h.b.l.f,..." (bestiario inteiro; fora do JSON).
+		-- As cores sao opcionais (monstro sem template vem com o campo vazio).
 		creaturePool = {}
-		for name, look in payload:gmatch("([^:,]+):(%d+)") do
-			creaturePool[#creaturePool + 1] = { name = name, look = tonumber(look) }
+		for name, look, colors in payload:gmatch("([^:,]+):(%d+):([%d%.]*)") do
+			creaturePool[#creaturePool + 1] = { name = name, look = tonumber(look), colors = colors ~= "" and colors or nil }
 		end
 	elseif kind == "prog" then
 		TaskBoard.onProgress(payload)
@@ -296,9 +297,19 @@ function TaskBoard.renderBalances()
 	bar.ssView.value:setText(comma(bal.ss))
 end
 
-local function setCreatureLook(widget, look)
+-- colors = "h.b.l.f" do outfit do monstro: sem elas o looktype montado em
+-- template (Lizard Magician e cia.) desenha o boneco CINZA, sem tintura.
+local function setCreatureLook(widget, look, colors)
 	if look and look > 0 then
-		widget:setOutfit({ type = look })
+		local outfit = { type = look }
+		if colors then
+			local h, b, l, f = colors:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+			if h then
+				outfit.head, outfit.body = tonumber(h), tonumber(b)
+				outfit.legs, outfit.feet = tonumber(l), tonumber(f)
+			end
+		end
+		widget:setOutfit(outfit)
 		local creature = widget:getCreature()
 		if creature then
 			creature:setStaticWalking(1000)
@@ -331,7 +342,7 @@ function TaskBoard.renderBounty()
 		widget.banner:setImageSource("/images/game/taskboard/backdrop_tasksystem_" .. (offer.tier == "normal" and "normal_task" or (offer.tier .. "_task")))
 		widget.banner.creatureName:setText(offer.name)
 		widget.banner:setTooltip(offer.tier ~= "normal" and (offer.tier:gsub("^%l", string.upper) .. " task: greater rewards!") or nil)
-		setCreatureLook(widget.creature, offer.look)
+		setCreatureLook(widget.creature, offer.look, offer.colors)
 		widget.creature:setTooltip(offer.name)
 		widget.killsLabel:setText((offer.done or 0) .. " / " .. offer.need .. " kills")
 		widget.xpLabel:setText("\149 " .. comma(offer.xp) .. " XP")
@@ -416,7 +427,7 @@ local function fillKillCell(cell, task)
 	cell.creature:setVisible(false)
 	if task.name == "any" then
 		cell.anyIcon:setVisible(true)
-	elseif setCreatureLook(cell.creature, task.look) then
+	elseif setCreatureLook(cell.creature, task.look, task.colors) then
 		cell.creature:setVisible(true)
 		cell.creature:setTooltip(task.name)
 	end
@@ -707,7 +718,7 @@ end
 local function lookByName(name)
 	for _, entry in ipairs(creaturePool) do
 		if entry.name == name then
-			return entry.look
+			return entry.look, entry.colors
 		end
 	end
 	return 0
@@ -764,7 +775,7 @@ function TaskBoard.renderPreferred()
 		local row = g_ui.createWidget("TaskBoardCreatureRow", list)
 		row.creatureName = entry.name
 		row.creatureNameLabel:setText(entry.name)
-		setCreatureLook(row.creatureOutfit, entry.look)
+		setCreatureLook(row.creatureOutfit, entry.look, entry.colors)
 		row.onMouseRelease = function(widget)
 			list:focusChild(widget, MouseFocusReason)
 		end

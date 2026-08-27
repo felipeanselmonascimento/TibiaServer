@@ -273,6 +273,22 @@ local function monsterLook(name)
 	return outfit and (outfit.lookType or 0) or 0, outfit
 end
 
+-- looktype sozinho nao carrega cor: monstro montado sobre template de outfit
+-- (Lizard Magician = lookType 1928 + head/body/legs/feet) nasce CINZA no
+-- preview do client. Vai junto como "h.b.l.f" -- ponto, porque a virgula
+-- separa as entradas do "pool|".
+local function monsterColors(name)
+	local _, outfit = monsterLook(name)
+	if not outfit then
+		return nil
+	end
+	local h, b, l, f = outfit.lookHead or 0, outfit.lookBody or 0, outfit.lookLegs or 0, outfit.lookFeet or 0
+	if h == 0 and b == 0 and l == 0 and f == 0 then
+		return nil
+	end
+	return string.format("%d.%d.%d.%d", h, b, l, f)
+end
+
 -- monta os pools do bestiario na primeira necessidade (e o "pool|" do client)
 local function ensurePools()
 	if POOLS then
@@ -298,7 +314,7 @@ local function ensurePools()
 				end
 			end
 			if used then
-				parts[#parts + 1] = string.format("%s:%d", name, monsterLook(name))
+				parts[#parts + 1] = string.format("%s:%d:%s", name, monsterLook(name), monsterColors(name) or "")
 			end
 		end
 	end
@@ -723,6 +739,17 @@ local function buildSnapshot(player)
 		}
 	end
 
+	-- as ofertas ficam no kv desde o roll (sem cor): a cor entra na copia
+	local offersOut = {}
+	for i, offer in ipairs(bounty.offers or {}) do
+		local out = {}
+		for k, v in pairs(offer) do
+			out[k] = v
+		end
+		out.colors = monsterColors(offer.name)
+		offersOut[i] = out
+	end
+
 	local diffOut = {}
 	for _, d in ipairs(DIFFICULTIES) do
 		diffOut[#diffOut + 1] = { id = d, level = DIFF_CONFIG[d].level, ok = player:getLevel() >= DIFF_CONFIG[d].level }
@@ -734,6 +761,7 @@ local function buildSnapshot(player)
 		killsOut[i] = {
 			name = task.name,
 			look = task.look,
+			colors = task.name ~= "any" and monsterColors(task.name) or nil,
 			need = task.need,
 			done = task.done or 0,
 			tier = task.tier,
@@ -766,7 +794,7 @@ local function buildSnapshot(player)
 			difficulty = kv:get("bounty-difficulty") or "beginner",
 			rolledFor = bounty.rolledFor or "beginner",
 			active = bounty.active or 0,
-			offers = bounty.offers,
+			offers = offersOut,
 		},
 		prefs = {
 			preferred = prefs.preferred,
