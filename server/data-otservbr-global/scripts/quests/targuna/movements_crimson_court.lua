@@ -11,18 +11,19 @@ local CRIMSON_COURT_ARRIVAL = Position(32414, 32690, 12)
 local RETURN_PORTAL = Position(32414, 32691, 12)
 local TARGUNA_RETURN_ARRIVAL = Position(31962, 31898, 5)
 
--- teleporte interno -> area da alavanca (fecha depois do boss morto: e one-time)
+-- teleporte interno -> area da alavanca (aberto sempre; ver nota mais abaixo)
 local INNER_TP_FROM = Position(32424, 32652, 14)
 local INNER_TP_TO = Position(32432, 32656, 15)
 
 -- teleporte da sala da alavanca -> sobe um andar (saida)
-local LEVER_ROOM_TP_FROM = Position(32432, 32652, 15)
+local LEVER_ROOM_TP_FROM = Position(32431, 32652, 15) -- o forcefield 1949 esta aqui, nao em 32432
 local LEVER_ROOM_TP_TO = Position(32426, 32652, 14)
 
--- saida da sala do boss: antes do kill volta pra alavanca; depois leva pra fora
+-- saida da sala do boss: antes do 1o kill volta pra alavanca; depois leva pra fora
+-- (o caminho de volta a alavanca fica a 2 sqm dali, no INNER_TP_FROM)
 local BOSS_ROOM_EXIT_FROM = Position(32489, 32656, 15)
 local BOSS_ROOM_EXIT_DONE = Position(32426, 32652, 14)
-local LEVER_ROOM_RETURN = Position(32435, 32655, 15)
+local LEVER_ROOM_RETURN = Position(32434, 32655, 15)
 
 local function simpleTeleport(fromPos, toPos)
 	local mv = MoveEvent()
@@ -62,27 +63,14 @@ energyPortal:type("stepin")
 energyPortal:position(ENERGY_PORTAL)
 energyPortal:register()
 
--- teleporte interno para a alavanca, so com o Herald vivo
-local innerTp = MoveEvent()
-function innerTp.onStepIn(creature, item, position, fromPosition)
-	local player = creature:getPlayer()
-	if not player then
-		return true
-	end
-
-	if player:getStorageValue(BURNING_HEAT) >= 3 then
-		player:teleportTo(fromPosition)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You cannot enter the room beyond ... yet.")
-		return true
-	end
-
-	player:teleportTo(INNER_TP_TO)
-	INNER_TP_TO:sendMagicEffect(CONST_ME_TELEPORT)
-	return true
-end
-innerTp:type("stepin")
-innerTp:position(INNER_TP_FROM)
-innerTp:register()
+-- Teleporte interno para a sala da alavanca. O crystalserver fechava esta porta
+-- assim que o Herald morria (BurningHeat >= 3), o que tornava o boss UMA VEZ por
+-- personagem na pratica: o cooldown de 20 h do BossLever nunca chegava a valer
+-- porque ninguem conseguia voltar ate a alavanca. Decisao do Felipe (2026-08-28):
+-- boss repetivel — quem manda agora e o cooldown de 20 h do lever
+-- (bossDefaultTimeToFightAgain). Sem trava propria aqui; a entrada da area ja e
+-- guardada pelo portal de energia da casa da Emiliana (exige BurningHeat >= 1).
+simpleTeleport(INNER_TP_FROM, INNER_TP_TO)
 
 simpleTeleport(LEVER_ROOM_TP_FROM, LEVER_ROOM_TP_TO)
 
