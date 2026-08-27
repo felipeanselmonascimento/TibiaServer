@@ -222,7 +222,7 @@ void UIMinimap::drawWidgets()
     }
 }
 
-uint32_t UIMinimap::addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip)
+uint32_t UIMinimap::addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip, const std::string& type)
 {
     const uint32_t id = m_nextWidgetId++;
 
@@ -232,6 +232,9 @@ uint32_t UIMinimap::addWidget(const std::string& imagePath, const Size& size, co
     info.tooltip = tooltip;
     info.pos = pos;
     info.size = size;
+    // chamador antigo (4 args) chega aqui com string vazia — continua "flag"
+    if (!type.empty())
+        info.type = type;
 
     m_widgets[id] = info;
     repaint();

@@ -327,6 +327,11 @@ function UIRealMinimap.onMouseRelease(arg_25_0, arg_25_1, arg_25_2)
 	elseif arg_25_2 == MouseRightButton then
 		local var_25_6 = arg_25_0:getWidgetInfoFromPoint(arg_25_1)
 
+		-- POI fixo do cities.lua nao e marca do jogador: sem "Delete mark"
+		if var_25_6 and var_25_6.type == "poi" then
+			var_25_6 = nil
+		end
+
 		if var_25_6 then
 			local var_25_7 = g_ui.createWidget("PopupMenu")
 

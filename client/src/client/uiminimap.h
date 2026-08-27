@@ -146,7 +146,10 @@ public:
     Color getRouteColor() { return m_routeColor; }
 
     // Marcadores desenhados sobre o mapa (bandeiras do automap, cidades).
-    uint32_t addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip);
+    // `type` distingue a marca PESSOAL ("flag", default) dos marcadores fixos de
+    // POI ("poi": NPC/casa/passage/servico do cities.lua) — o Lua usa isso para
+    // nao oferecer "Delete mark" em cima de POI nem engolir o "Create mark".
+    uint32_t addWidget(const std::string& imagePath, const Size& size, const Position& pos, const std::string& tooltip, const std::string& type = "");
     void removeWidget(uint32_t widgetId);
     void moveWidget(uint32_t widgetId, const Position& pos);
     std::map<uint32_t, MinimapWidgetInfo> getMinimapWidgets() { return m_widgets; }

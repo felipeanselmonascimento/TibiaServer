@@ -103,11 +103,13 @@ function MapCities.attach(widget)
     }
 
     local function addMarker(icon, x, y, z, tooltip)
+        -- type "poi" separa do "flag" (marca pessoal): o right-click do gamelib
+        -- nao oferece "Delete mark" em POI e o "Create mark" continua acessivel
         widget:addWidget(icon.path, icon.size, {
             x = x,
             y = y,
             z = z
-        }, tooltip)
+        }, tooltip, "poi")
 
         state.markerCount = state.markerCount + 1
     end

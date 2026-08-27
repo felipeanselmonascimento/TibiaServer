@@ -115,6 +115,9 @@ local function checar()
             local info2 = infoNoTile(mw, THAIS)
             rec("near", "marker-templo", info2 and info2.tooltip == "Temple (Thais)",
                 info2 and info2.tooltip or "nil")
+            -- POI tem type proprio: o right-click NAO pode oferecer "Delete mark"
+            rec("near", "marker-type-poi", info2 and info2.type == "poi",
+                info2 and tostring(info2.type) or "nil")
             -- um NPC qualquer de Thais: Naji fica em 32342,32229,7 (banco)
             local infoNaji = infoNoTile(mw, { x = 32342, y = 32229, z = 7 })
             rec("near", "marker-npc", infoNaji and infoNaji.tooltip ~= nil

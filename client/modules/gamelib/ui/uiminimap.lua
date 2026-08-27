@@ -338,6 +338,12 @@ function UIMinimap.onMouseRelease(arg_27_0, arg_27_1, arg_27_2)
 	elseif arg_27_2 == MouseRightButton then
 		local var_27_3 = arg_27_0:getWidgetInfoFromPoint(arg_27_1)
 
+		-- marcador fixo de POI (NPC/casa/passage do cities.lua) nao e marca do
+		-- jogador: nada de "Delete mark" nele — cai no "Create mark" normal
+		if var_27_3 and var_27_3.type == "poi" then
+			var_27_3 = nil
+		end
+
 		if var_27_3 then
 			local var_27_4 = g_ui.createWidget("PopupMenu")
 
