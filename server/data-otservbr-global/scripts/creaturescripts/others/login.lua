@@ -7,7 +7,9 @@ function playerLogin.onLogin(player)
 	-- lista, o primeiro login de uma conta sem premium teleporta o recem-nascido
 	-- para Thais com "Your premium time has expired!" — o jogador nem chega a ver
 	-- a praia.
-	local freeTowns = { "Ab'Dendriel", "Carlin", "Kazordoon", "Thais", "Venore", "Rookgaard", "Dawnport", "Dawnport Tutorial", "Island of Destiny", "Newhaven" } -- towns in free account area
+	-- Targuna idem: town de quem saiu de Newhaven pela Anna — sem ela aqui, com
+	-- freePremium desligado o cidadao de Targuna seria expulso pra Thais no login.
+	local freeTowns = { "Ab'Dendriel", "Carlin", "Kazordoon", "Thais", "Venore", "Rookgaard", "Dawnport", "Dawnport Tutorial", "Island of Destiny", "Newhaven", "Targuna" } -- towns in free account area
 
 	if not player:isPremium() and not table.contains(freeTowns, player:getTown():getName()) then
 		local town = player:getTown()

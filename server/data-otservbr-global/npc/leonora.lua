@@ -66,7 +66,7 @@ keywordHandler:addKeyword({ "emiliana" }, StdModule.say, { npcHandler = npcHandl
 keywordHandler:addKeyword({ "camilla" }, StdModule.say, { npcHandler = npcHandler, text = "Our mayor. Her office is above the depot." })
 keywordHandler:addKeyword({ "aurelia" }, StdModule.say, { npcHandler = npcHandler, text = "{Aurelia} runs the shop here. Weapons, potions, runes — everything an adventurer needs." })
 keywordHandler:addKeyword({ "adrian" }, StdModule.say, { npcHandler = npcHandler, text = "Our banker. Deposit your gold with him before you sail off." })
-keywordHandler:addKeyword({ "indigo" }, StdModule.say, { npcHandler = npcHandler, text = "{Captain Indigo} sails to {Thais} — for 5,000 gold, or a {sail pass}." })
+keywordHandler:addKeyword({ "indigo" }, StdModule.say, { npcHandler = npcHandler, text = "{Captain Indigo} sails to {Thais} — for 5,000 gold, or a {sail pass}. Pay once and the passage is free forever." })
 keywordHandler:addAliasKeyword({ "captain" })
 keywordHandler:addKeyword({ "sail pass" }, StdModule.say, { npcHandler = npcHandler, text = "A free ticket to {Thais}. The creatures in and around {Targuna} sometimes carry one." })
 keywordHandler:addKeyword({ "targuna" }, StdModule.say, { npcHandler = npcHandler, text = "Our island. Small, sunny, and with more secrets than you'd expect." })

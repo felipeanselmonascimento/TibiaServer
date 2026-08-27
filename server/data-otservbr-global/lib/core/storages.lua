@@ -3006,6 +3006,12 @@ Storage = {
 					BurningHeat = 49165,
 					TargunaEggs = 49166, -- ovos de tartaruga resgatados em Aragonia (alvo 10)
 					Sandcastles = 49167, -- bitmask dos 13 castelos de areia (achievement Castle Crasher)
+					-- Targuna Update (15.24): "permanent free passage unlockable via a
+					-- special Sail Pass loot item or a 5,000 gold payment" — paga UMA vez
+					-- (com o Indigo ou com o Bluebear) e a ida Targuna->Thais fica gratis
+					-- para sempre; a volta pelo Bluebear cobra 100 gp (decisao nossa,
+					-- no global os dois sentidos sao gratis). 1 = destravado
+					SailUnlocked = 49169,
 			},
 		},
 	},

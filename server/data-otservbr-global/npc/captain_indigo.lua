@@ -29,7 +29,7 @@ npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
 npcConfig.voices = {
 	interval = 15000,
 	chance = 50,
-	{ text = "Passage to Thais! 5,000 gold - or a sail pass!", yell = false },
+	{ text = "Passage to Thais! Pay once - 5,000 gold or a sail pass - and sail free forever!", yell = false },
 }
 
 local keywordHandler = KeywordHandler:new()
@@ -60,11 +60,21 @@ npcType.onCloseChannel = function(npc, creature)
 end
 
 -- Wiki (infobox): passagem para Thais "After paying 5,000 or providing a Sail
--- Pass". Sem transcript oficial — falas minimas nossas. Como na Anna, a
--- partida troca a town (morte no continente nao pode devolver pra ilha).
+-- Pass". Changelog do Targuna Update (15.24.95dcf3): "permanent free passage
+-- unlockable via a special Sail Pass loot item or a 5,000 gold payment" — o
+-- pagamento e' UNICO: destrava Storage...Targuna.SailUnlocked e dai em diante
+-- a ida com o Indigo e' gratis para sempre (o Captain Bluebear em Thais honra
+-- o mesmo storage e traz de volta por 100 gp — decisao nossa; no global a
+-- volta tambem e' gratis). Sem transcript oficial — falas minimas nossas.
+-- Como na Anna, a partida troca a town (morte no continente nao pode devolver
+-- pra ilha).
 local SAIL_PASS_ID = 53167
 local PRECO = 5000
 local THAIS_DOCA = Position(32310, 32210, 6) -- doca dos captains de Thais
+
+local function sailDestravada(player)
+	return player:getStorageValue(Storage.Quest.U15_12.Targuna.SailUnlocked) == 1
+end
 
 local function viajar(npc, creature)
 	local player = Player(creature)
@@ -84,10 +94,14 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	if MsgContains(message, "thais") or MsgContains(message, "passage") or MsgContains(message, "sail") or MsgContains(message, "trip") then
 		if MsgContains(message, "sail pass") then
-			npcHandler:say("A sail pass buys you a free trip to {Thais}. The creatures in and around Targuna sometimes carry one.", npc, creature)
+			npcHandler:say("A sail pass pays your passage to {Thais} once and for all - hand me one and you'll always sail free with me. The creatures in and around Targuna sometimes carry one.", npc, creature)
 			return true
 		end
-		npcHandler:say("I can take you to Thais for 5,000 gold - or for free, if you hand me a sail pass. Are you interested?", npc, creature)
+		if sailDestravada(player) then
+			npcHandler:say("Your passage is already paid for, my friend. Shall we set sail to {Thais}?", npc, creature)
+		else
+			npcHandler:say("I can take you to Thais for a one-time payment of 5,000 gold - or a sail pass. Once paid, you'll always sail free with me - and Captain Bluebear in Thais brings you back for a mere 100 gold. Are you interested?", npc, creature)
+		end
 		npcHandler:setTopic(player:getId(), 1)
 		return true
 	end
@@ -96,11 +110,16 @@ local function creatureSayCallback(npc, creature, type, message)
 		if MsgContains(message, "yes") then
 			if player:isPzLocked() then
 				npcHandler:say("First get rid of those blood stains! You are not going to ruin my ship!", npc, creature)
+			elseif sailDestravada(player) then
+				viajar(npc, creature)
 			elseif player:getItemCount(SAIL_PASS_ID) >= 1 then
 				player:removeItem(SAIL_PASS_ID, 1)
-				npcHandler:say("A sail pass! That'll do nicely.", npc, creature)
+				player:setStorageValue(Storage.Quest.U15_12.Targuna.SailUnlocked, 1)
+				npcHandler:say("A sail pass! That'll do nicely - from now on you always sail free with me. Captain Bluebear in Thais brings you back for a mere 100 gold.", npc, creature)
 				viajar(npc, creature)
 			elseif player:removeMoneyBank(PRECO) then
+				player:setStorageValue(Storage.Quest.U15_12.Targuna.SailUnlocked, 1)
+				npcHandler:say("Pleasure doing business - from now on you always sail free with me. Captain Bluebear in Thais brings you back for a mere 100 gold.", npc, creature)
 				viajar(npc, creature)
 			else
 				npcHandler:say("You don't have enough gold - nor a sail pass. The sea rewards the prepared, my friend.", npc, creature)
