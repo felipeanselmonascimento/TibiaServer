@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
-"""Gera o cities_data.lua do Map View: nomes de cidade + marcadores estilo Global.
+"""Gera o cities_data.lua do Map View: nome de cada cidade + marcas de guia.
 
-A ideia (pedido do Felipe, 2026-08-27; visual refeito no mesmo dia): o Map View
-mostra o NOME da cidade e o mapa "todo marcado" como no cliente oficial da
-CipSoft — que usa exatamente 3 marcadores no mundo (conferido no QML compilado
-do client.exe, unidade 0x151d330): o balao branco `icon-map-npc` em CADA NPC
-(tooltip = nome), o pingo `icon-map-house` em cada casa e a arte de passage.
-A arte foi copiada do acervo extraido (Tibia-Global-UI) para
-client/data/images/game/minimap/. Templo/depot/mailbox — que o oficial nao
-distingue — usam o check `icon-map-pointofinterest` com tooltip.
+Decisao do Felipe (2026-08-27, terceira iteracao do visual): no mapa ficam SO
+o NOME da cidade e AS MARCAS QUE OS NPCs GUIAS DAO ("would you like me to mark
+the depot, bank and shops on your map?") — ja aplicadas de fabrica, sem
+precisar pedir ao NPC. Nada de balao por NPC/casa/passage (a leva anterior,
+25 mil marcadores, foi descartada por poluir).
 
-De onde sai cada coisa (nada e chutado, tudo vem do datapack):
+De onde saem as marcas:
 
-  cidade/templo  -> no OTBM_TOWNS do otservbr.otbm (id, nome, posicao do templo)
-  depot          -> lockers (2449-2452, 3497-3500) no mapa, clusterizados e
-                    mesclados na vertical (o depot de Thais tem 7 andares)
-  mailbox        -> 3501/3508/23399/23400 no mapa (descartada a colada no depot)
-  NPCs           -> TODOS os spawns do otservbr-npc.xml (x/y = center+offset;
-                    o z do npc e IGNORADO pelo Canary — spawn_npc.cpp usa
-                    centerPos.z; somar dobrava o andar)
-  casas          -> otservbr-house.xml (name + entryx/y/z)
+  guias reais    -> as tabelas configMarks/marks dos npc/*.lua do datapack
+                    (guide_elena, dallheim, zalamon...): posicao, markId
+                    (enum MAPMARK_*, 0..19 = os mesmos flags do client) e
+                    descricao. Sao ~12 cidades com guia.
+  sintetizadas   -> cidade SEM guia (Thais, Targuna, Newhaven...) ganha
+                    Temple/Depot/Bank no mesmo padrao: templo = town do otbm
+                    (MAPMARK_TEMPLE), depot = cluster de lockers no mapa
+                    (MAPMARK_LOCK, como a guia de Venore usa), bank = NPC com
+                    parseBank (MAPMARK_DOLLAR).
 
 Saida: client/modules/game_minimap/cities_data.lua (versionado). Rodar de novo
-sempre que mapa/NPCs/casas mudarem (ex.: quando Salgadora ganhar NPCs, os
-marcadores dela entram sozinhos).
+quando mapa/NPCs mudarem.
 
     python tools/minimap/make_city_pois.py
 """
@@ -37,23 +34,29 @@ from collections import defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAPA = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr.otbm")
 NPC_XML = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr-npc.xml")
-HOUSE_XML = os.path.join(ROOT, "server", "data-otservbr-global", "world", "otservbr-house.xml")
-ITEMS_XML = os.path.join(ROOT, "server", "data", "items", "items.xml")
-GLOBAL_LUA = os.path.join(ROOT, "server", "data", "global.lua")
+NPC_DIR = os.path.join(ROOT, "server", "data-otservbr-global", "npc")
 SAIDA = os.path.join(ROOT, "client", "modules", "game_minimap", "cities_data.lua")
 
 # ids de item (= ids de appearance no Canary; o client usa os mesmos)
 LOCKERS = {2449, 2450, 2451, 2452, 3497, 3498, 3499, 3500}
-MAILBOXES = {3501, 3508, 23399, 23400}
 
-RAIO_CLUSTER = 8        # tiles (chebyshev) para juntar itens no mesmo predio
-MIN_LOCKERS = 3         # cluster de locker menor que isso nao e depot
-RAIO_CIDADE = 250       # POI mais longe que isso de toda cidade e descartado
-RAIO_MAILBOX_DEPOT = 6  # mailbox colada no depot nao ganha icone proprio
-MAX_MAILBOX = 2         # por cidade
+RAIO_CLUSTER = 8        # tiles (chebyshev) para juntar lockers do mesmo predio
+MIN_LOCKERS = 3         # cluster menor que isso nao e depot
+RAIO_CIDADE = 250       # depot/bank mais longe que isso de toda cidade cai fora
+RAIO_DEDUP = 10         # marca sintetica colada numa de guia nao entra
 
-# towns que nao sao cidade de jogador
 TOWNS_IGNORADAS = {"Dawnport Tutorial", "Island of Destiny"}
+
+# enum MapMark_t do server (lua_definitions.hpp) — markId = indice do flag
+MAPMARK = {
+    "MAPMARK_TICK": 0, "MAPMARK_QUESTION": 1, "MAPMARK_EXCLAMATION": 2,
+    "MAPMARK_STAR": 3, "MAPMARK_CROSS": 4, "MAPMARK_TEMPLE": 5,
+    "MAPMARK_KISS": 6, "MAPMARK_SHOVEL": 7, "MAPMARK_SWORD": 8,
+    "MAPMARK_FLAG": 9, "MAPMARK_LOCK": 10, "MAPMARK_BAG": 11,
+    "MAPMARK_SKULL": 12, "MAPMARK_DOLLAR": 13, "MAPMARK_REDNORTH": 14,
+    "MAPMARK_REDSOUTH": 15, "MAPMARK_REDEAST": 16, "MAPMARK_REDWEST": 17,
+    "MAPMARK_GREENNORTH": 18, "MAPMARK_GREENSOUTH": 19,
+}
 
 # --- parser OTBM (mesmo walker do make_hd_tiles.py, so que colhendo ids alvo) ---
 NODE_START, NODE_END, ESCAPE = 0xFE, 0xFF, 0xFD
@@ -140,10 +143,7 @@ def achar_itens(map_path, alvo):
 
 
 def clusterizar(posicoes, raio):
-    """Floodfill por vizinhanca (chebyshev <= raio, mesmo z) -> lista de clusters.
-
-    Consulta de vizinho por varredura da janela (2*raio+1)^2 no set — O(n*raio^2)
-    em vez do O(n^2) da versao antiga, que travava nos ~30 mil tiles de passage."""
+    """Floodfill por vizinhanca (chebyshev <= raio, mesmo z); janela no set = O(n*raio^2)."""
     restantes = set(posicoes)
     clusters = []
     while restantes:
@@ -177,38 +177,49 @@ def cidade_mais_proxima(towns, x, y):
         d = max(abs(t["x"] - x), abs(t["y"] - y))
         if dist is None or d < dist:
             melhor, dist = t, d
-    return (melhor, dist) if dist is not None and dist <= RAIO_CIDADE else (None, None)
+    return melhor if dist is not None and dist <= RAIO_CIDADE else None
 
 
 def esc(s):
     return s.replace("\\", "\\\\").replace("'", "\\'")
 
 
-def ids_de_passage():
-    """Ids de item que mudam de andar — o que o oficial marca como 'passage'.
-
-    Tres fontes do datapack: floorchange do items.xml (escada/rampa/buraco),
-    name="ladder" (escada de mao, que sobe por action e nao por floorchange) e
-    a lista ropeSpots do global.lua."""
-    ids = set()
-    for m in re.finditer(r'<item (?:id="(\d+)"|fromid="(\d+)" toid="(\d+)")[^>]*>(.*?)</item>|'
-                         r'<item (?:id="(\d+)"|fromid="(\d+)" toid="(\d+)")[^>]*/>',
-                         open(ITEMS_XML, encoding="utf-8").read(), re.S):
-        one, lo, hi, body = m.group(1), m.group(2), m.group(3), m.group(4) or ""
-        one = one or m.group(5)
-        lo, hi = lo or m.group(6), hi or m.group(7)
-        cabeca = m.group(0)[:200]
-        eh = 'key="floorchange"' in body or 'name="ladder"' in cabeca
-        if not eh:
+def marcas_dos_guias():
+    """(x, y, z, markId, descricao) de toda tabela de marks dos npc/*.lua."""
+    padrao = re.compile(
+        r"position\s*=\s*Position\((\d+),\s*(\d+),\s*(\d+)\)\s*,\s*"
+        r"(?:markId|type)\s*=\s*(MAPMARK_[A-Z]+)\s*,\s*"
+        r'description\s*=\s*"([^"]*)"')
+    marcas = []
+    for f in sorted(os.listdir(NPC_DIR)):
+        if not f.endswith(".lua"):
             continue
-        if one:
-            ids.add(int(one))
-        else:
-            ids.update(range(int(lo), int(hi) + 1))
-    m = re.search(r"ropeSpots\s*=\s*\{([^}]*)\}", open(GLOBAL_LUA, encoding="utf-8").read())
-    if m:
-        ids.update(int(v) for v in re.findall(r"\d+", m.group(1)))
-    return ids
+        src = open(os.path.join(NPC_DIR, f), encoding="utf-8", errors="replace").read()
+        for m in padrao.finditer(src):
+            x, y, z, mk, desc = m.groups()
+            if mk in MAPMARK:
+                marcas.append((int(x), int(y), int(z), MAPMARK[mk], desc))
+    return marcas
+
+
+def bankers():
+    """Posicao dos NPCs com parseBank (spawn do otservbr-npc.xml; z = centerz)."""
+    nomes = set()
+    for f in os.listdir(NPC_DIR):
+        if not f.endswith(".lua"):
+            continue
+        src = open(os.path.join(NPC_DIR, f), encoding="utf-8", errors="replace").read()
+        if "parseBank(" in src:
+            m = re.search(r'internalNpcName\s*=\s*"([^"]+)"', src)
+            if m:
+                nomes.add(m.group(1))
+    pos = []
+    for grupo in ET.parse(NPC_XML).getroot():
+        cx = int(grupo.get("centerx")); cy = int(grupo.get("centery")); cz = int(grupo.get("centerz"))
+        for npc in grupo:
+            if npc.get("name") in nomes:
+                pos.append((cx + int(npc.get("x")), cy + int(npc.get("y")), cz))
+    return pos
 
 
 def main():
@@ -220,107 +231,81 @@ def main():
     spec.loader.exec_module(oat)
 
     data = open(MAPA, "rb").read()
-    towns = [{"id": i, "name": n, "x": x, "y": y, "z": z, "pois": []}
+    towns = [{"id": i, "name": n, "x": x, "y": y, "z": z}
              for (i, n, x, y, z) in oat.ler_towns(data)
              if n not in TOWNS_IGNORADAS]
     print(f"{len(towns)} cidades")
 
-    # templo = a propria posicao da town
-    for t in towns:
-        t["pois"].append(("temple", t["x"], t["y"], t["z"]))
+    marcas = marcas_dos_guias()
+    print(f"{len(marcas)} marcas de guia nos NPCs")
 
-    passage_ids = ids_de_passage()
-    print(f"varrendo o mapa por lockers/mailboxes/passages ({len(passage_ids)} ids de passage)...")
-    achados = achar_itens(MAPA, LOCKERS | MAILBOXES | passage_ids)
+    # cidade que ja tem marca de guia por perto nao ganha sintetica nenhuma
+    com_guia = set()
+    for x, y, z, mk, d in marcas:
+        t = cidade_mais_proxima(towns, x, y)
+        if t:
+            com_guia.add(t["name"])
+    print(f"cidades com guia: {sorted(com_guia)}")
+
+    print("varrendo o mapa por lockers (depots)...")
+    achados = achar_itens(MAPA, LOCKERS)
     lockers = set().union(*(achados.get(i, set()) for i in LOCKERS))
-    mailboxes = set().union(*(achados.get(i, set()) for i in MAILBOXES))
-    passage_pos = set().union(*(achados.get(i, set()) for i in passage_ids)) if passage_ids else set()
-    print(f"  {len(lockers)} lockers, {len(mailboxes)} mailboxes, {len(passage_pos)} tiles de passage")
 
-    # depot com varios andares gera um cluster por z (o de Thais tem 7) — mesclar
-    # verticalmente pelo footprint 2D e ficar com UM icone, no andar mais perto
-    # do andar da cidade (o da entrada)
-    depots_por_cidade = defaultdict(list)
-    candidatos = []
-    for grupo in clusterizar(lockers, RAIO_CLUSTER):
-        if len(grupo) >= MIN_LOCKERS:
-            candidatos.append(centro(grupo))
+    sinteticas = []
+
+    def perto_de_marca(x, y, lista):
+        return any(max(abs(mx - x), abs(my - y)) <= RAIO_DEDUP for mx, my, *_ in lista)
+
+    # templo de toda cidade sem guia
     for t in towns:
-        meus = [c for c in candidatos
-                if cidade_mais_proxima(towns, c[0], c[1])[0] is t]
+        if t["name"] not in com_guia:
+            sinteticas.append((t["x"], t["y"], t["z"], MAPMARK["MAPMARK_TEMPLE"], "Temple"))
+
+    # depots: clusters de locker mesclados na vertical (1 marca por predio)
+    candidatos = [centro(g) for g in clusterizar(lockers, RAIO_CLUSTER)
+                  if len(g) >= MIN_LOCKERS]
+    for t in towns:
+        if t["name"] in com_guia:
+            continue
+        meus = [c for c in candidatos if cidade_mais_proxima(towns, c[0], c[1]) is t]
         while meus:
             x0, y0, _ = meus[0]
             pilha = [c for c in meus
                      if abs(c[0] - x0) <= RAIO_CLUSTER and abs(c[1] - y0) <= RAIO_CLUSTER]
             meus = [c for c in meus if c not in pilha]
             x, y, z = min(pilha, key=lambda c: abs(c[2] - t["z"]))
-            t["pois"].append(("depot", x, y, z))
-            depots_por_cidade[t["name"]].append((x, y, z))
+            sinteticas.append((x, y, z, MAPMARK["MAPMARK_LOCK"], "Depot"))
 
-    mail_por_cidade = defaultdict(list)
-    for grupo in clusterizar(mailboxes, RAIO_CLUSTER):
+    # bancos (1 por predio; banker duplo no mesmo balcao vira uma marca so)
+    bpos = bankers()
+    for grupo in clusterizar(set(bpos), RAIO_CLUSTER):
         x, y, z = centro(grupo)
-        t, dist = cidade_mais_proxima(towns, x, y)
-        if not t:
-            continue
-        if any(max(abs(dx - x), abs(dy - y)) <= RAIO_MAILBOX_DEPOT
-               for (dx, dy, _) in depots_por_cidade[t["name"]]):
-            continue                        # mailbox do predio do depot
-        mail_por_cidade[t["name"]].append((dist, x, y, z))
-    for t in towns:
-        for _, x, y, z in sorted(mail_por_cidade[t["name"]])[:MAX_MAILBOX]:
-            t["pois"].append(("mailbox", x, y, z))
+        t = cidade_mais_proxima(towns, x, y)
+        if t and t["name"] not in com_guia:
+            sinteticas.append((x, y, z, MAPMARK["MAPMARK_DOLLAR"], "Bank"))
 
-    # TODOS os NPCs, como no mapa do Global (um balao por NPC, tooltip = nome)
-    npcs = []
-    tree = ET.parse(NPC_XML)
-    for grupo in tree.getroot():
-        cx = int(grupo.get("centerx")); cy = int(grupo.get("centery")); cz = int(grupo.get("centerz"))
-        for npc in grupo:
-            npcs.append((npc.get("name"), cx + int(npc.get("x")), cy + int(npc.get("y")), cz))
-    print(f"{len(npcs)} NPCs")
+    todas = list(marcas)
+    for x, y, z, mk, d in sinteticas:
+        if not perto_de_marca(x, y, marcas):
+            todas.append((x, y, z, mk, d))
+    print(f"{len(sinteticas)} sinteticas -> {len(todas)} marcas no total")
 
-    # casas (pingo vermelho na entrada, tooltip = nome)
-    houses = []
-    for h in ET.parse(HOUSE_XML).getroot():
-        houses.append((h.get("name"), int(h.get("entryx")), int(h.get("entryy")),
-                       int(h.get("entryz"))))
-    print(f"{len(houses)} casas")
-
-    # passages (escada de 2 tiles = 1 marcador; raio 1 junta so o mesmo vao)
-    passages = [centro(g) for g in clusterizar(passage_pos, 1)]
-    print(f"{len(passages)} passages")
-
-    # escrever o lua
     linhas = ["-- GERADO por tools/minimap/make_city_pois.py — nao editar a mao.",
-              "-- Fonte: otservbr.otbm (towns + itens), otservbr-npc.xml e otservbr-house.xml.",
+              "-- Fonte: towns do otservbr.otbm + tabelas de marks dos NPCs guias",
+              "-- (cidade sem guia ganha Temple/Depot/Bank sinteticos no mesmo padrao).",
               "MapCitiesData = {",
               "\tcities = {"]
-    total = 0
     for t in sorted(towns, key=lambda t: t["name"]):
-        linhas.append(f"\t\t{{ name = '{esc(t['name'])}', x = {t['x']}, y = {t['y']}, z = {t['z']}, pois = {{")
-        for tt, x, y, z in t["pois"]:
-            total += 1
-            linhas.append(f"\t\t\t{{ t = '{tt}', x = {x}, y = {y}, z = {z} }},")
-        linhas.append("\t\t} },")
+        linhas.append(f"\t\t{{ name = '{esc(t['name'])}', x = {t['x']}, y = {t['y']}, z = {t['z']} }},")
     linhas.append("\t},")
-    linhas.append("\tnpcs = {")
-    for n, x, y, z in sorted(npcs):
-        linhas.append(f"\t\t{{ n = '{esc(n)}', x = {x}, y = {y}, z = {z} }},")
-    linhas.append("\t},")
-    linhas.append("\thouses = {")
-    for n, x, y, z in sorted(houses):
-        linhas.append(f"\t\t{{ n = '{esc(n)}', x = {x}, y = {y}, z = {z} }},")
-    linhas.append("\t},")
-    linhas.append("\tpassages = {")
-    for x, y, z in sorted(passages):
-        linhas.append(f"\t\t{{ x = {x}, y = {y}, z = {z} }},")
+    linhas.append("\tmarks = {")
+    for x, y, z, mk, d in sorted(todas):
+        linhas.append(f"\t\t{{ x = {x}, y = {y}, z = {z}, id = {mk}, d = '{esc(d)}' }},")
     linhas.append("\t},")
     linhas.append("}")
     with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(linhas) + "\n")
-    print(f"{SAIDA}: {len(towns)} cidades, {total} POIs, {len(npcs)} NPCs, "
-          f"{len(houses)} casas, {len(passages)} passages")
+    print(f"{SAIDA}: {len(towns)} cidades, {len(todas)} marcas")
 
 
 if __name__ == "__main__":

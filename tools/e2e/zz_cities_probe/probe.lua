@@ -82,11 +82,12 @@ local function checar()
     -- 0) dados e construcao
     local d = mm.MapCitiesData
     local nCidades = d and d.cities and #d.cities or 0
-    rec("build", "dados", nCidades >= 25, string.format("cidades=%d npcs=%d casas=%d",
-        nCidades, d and d.npcs and #d.npcs or 0, d and d.houses and #d.houses or 0))
+    rec("build", "dados", nCidades >= 25, string.format("cidades=%d marcas=%d",
+        nCidades, d and d.marks and #d.marks or 0))
     local state = stateOf(mw)
     rec("build", "attached", state ~= nil)
-    rec("build", "widgets", state and #state.labels == nCidades and state.markerCount > 1500,
+    rec("build", "widgets", state and #state.labels == nCidades and state.markerCount > 50
+        and state.markerCount < 300,
         state and string.format("labels=%d markers=%d", #state.labels, state.markerCount) or "nil")
 
     if not mm.minimapWindow:isVisible() then
@@ -102,8 +103,9 @@ local function checar()
         rec("far", "label-existe", label ~= nil)
         rec("far", "label-visivel", label and label.widget:isVisible(),
             label and tostring(label.widget:isVisible()))
+        -- marca de guia e como marca pessoal: visivel em QUALQUER zoom
         local info = infoNoTile(mw, THAIS)
-        rec("far", "marker-cortado", not (info and info.tooltip and #info.tooltip > 0),
+        rec("far", "marca-sempre-visivel", info and info.tooltip == "Temple",
             info and info.tooltip or "nil")
         shoot("far_thais")
 
@@ -113,22 +115,22 @@ local function checar()
             rec("near", "label-escondido", label and not label.widget:isVisible(),
                 label and tostring(label.widget:isVisible()))
             local info2 = infoNoTile(mw, THAIS)
-            rec("near", "marker-templo", info2 and info2.tooltip == "Temple (Thais)",
+            rec("near", "marker-templo", info2 and info2.tooltip == "Temple",
                 info2 and info2.tooltip or "nil")
             -- POI tem type proprio: o right-click NAO pode oferecer "Delete mark"
             rec("near", "marker-type-poi", info2 and info2.type == "poi",
                 info2 and tostring(info2.type) or "nil")
-            -- um NPC qualquer de Thais: Naji fica em 32342,32229,7 (banco)
-            local infoNaji = infoNoTile(mw, { x = 32342, y = 32229, z = 7 })
-            rec("near", "marker-npc", infoNaji and infoNaji.tooltip ~= nil
-                and #infoNaji.tooltip > 0, infoNaji and infoNaji.tooltip or "nil")
+            -- a marca de Depot da guia de Thais (32321,32212)
+            local infoDepot = infoNoTile(mw, { x = 32321, y = 32212, z = 7 })
+            rec("near", "marca-depot", infoDepot and infoDepot.tooltip == "Depot",
+                infoDepot and infoDepot.tooltip or "nil")
             shoot("near_thais_temple")
 
             -- 3) andar diferente: marcador de z7 nao responde em z8
             mw:setCameraPosition({ x = THAIS.x, y = THAIS.y, z = 8 })
             scheduleEvent(function()
                 local info3 = infoNoTile(mw, THAIS)
-                rec("floor", "marker-z7-some", not (info3 and info3.tooltip == "Temple (Thais)"),
+                rec("floor", "marker-z7-some", not (info3 and info3.tooltip == "Temple"),
                     info3 and info3.tooltip or "nil")
                 shoot("floor8_thais")
 
@@ -139,7 +141,7 @@ local function checar()
                     local tLabel = acharLabel("Targuna")
                     rec("targuna", "label-visivel", tLabel and tLabel.widget:isVisible())
                     local infoT = infoNoTile(mw, { x = 31935, y = 31926, z = 7 })
-                    rec("targuna", "marker-templo", infoT and infoT.tooltip == "Temple (Targuna)",
+                    rec("targuna", "marker-templo", infoT and infoT.tooltip == "Temple",
                         infoT and infoT.tooltip or "nil")
                     shoot("targuna_mid")
 
