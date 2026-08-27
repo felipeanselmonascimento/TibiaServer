@@ -1,3 +1,8 @@
+-- PROMO 1a SEMANA (2026-08-27): precos ZERADOS de proposito, e TEMPORARIO --
+-- os cosmeticos (outfits + montarias) e a Loot Pouch saem de graca na semana
+-- de estreia. Depois disso o Felipe vai passar os valores reais; ate la nao
+-- tome `price = 0` como definitivo. Reverter = restaurar os precos anteriores
+-- (git log deste arquivo) e `docker restart otbr-server-1`.
 return {
 	icons = { "Category_Mounts.png" },
 	name = "Mounts",
@@ -8,7 +13,7 @@ return {
 		{
 			icons = { "Armoured_War_Horse.png" },
 			name = "Armoured War Horse",
-			price = 870,
+			price = 0,
 			id = 23,
 			description = "{character}\n{speedboost}\n\n<i>The Armoured War Horse is a dangerous black beauty! When you see its threatening, blood-red eyes coming towards you, you'll know trouble is on its way. Protected by its heavy armour plates, the warhorse is the perfect partner for dangerous hunting sessions and excessive enemy slaughtering.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -16,7 +21,7 @@ return {
 		{
 			icons = { "Arctic_Unicorn.png" },
 			name = "Artic Unicorn",
-			price = 870,
+			price = 0,
 			id = 114,
 			description = "{character}\n{speedboost}\n\n<i>The Arctic Unicorn lives in a deep rivalry with its cousin the Blazing Unicorn. Even though they were born in completely different areas, they somehow share the same bloodline. The eternal battle between fire and ice continues. Who will win? Tangerine vs.crystal blue! The choice is yours!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -24,7 +29,7 @@ return {
 		{
 			icons = { "Batcat.png" },
 			name = "Batcat",
-			price = 870,
+			price = 0,
 			id = 77,
 			description = "{character}\n{speedboost}\n\n<i>Rumour has it that many years ago elder witches had gathered to hold a magical feast high up in the mountains. They had crossbred Batcat to easily conquer rocky canyons and deep valleys. Nobody knows what happened on their way up but only the mount has been seen ever since.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -32,7 +37,7 @@ return {
 		{
 			icons = { "Battle_Badger.png" },
 			name = "Battle Badger",
-			price = 690,
+			price = 0,
 			id = 147,
 			description = "{character}\n{speedboost}\n\n<i>Badgers have been a staple of the Tibian fauna for a long time, and finally some daring souls have braved the challenge to tame some exceptional specimens - and succeeded! While the common badger you can encounter during your travels might seem like a rather unassuming creature, the Battle Badger, the Ether Badger, and the Zaoan Badger are fierce and mighty beasts, which are at your beck and call.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -40,7 +45,7 @@ return {
 		{
 			icons = { "Black_Stag.png" },
 			name = "Black Stag",
-			price = 660,
+			price = 0,
 			id = 73,
 			description = "{character}\n{speedboost}\n\n<i>Treat your character to a new travelling companion with a gentle nature and an impressive antler: The noble Black Stag will carry you through the deepest snow.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -48,7 +53,7 @@ return {
 		{
 			icons = { "Blackpelt.png" },
 			name = "Blackpelt",
-			price = 690,
+			price = 0,
 			id = 58,
 			description = "{character}\n{speedboost}\n\n<i>The Blackpelt is out searching for the best bamboo in Tibia. Its heavy armour allows it to visit even the most dangerous places. Treat it nicely with its favourite food from time to time and it will become a loyal partner.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -56,7 +61,7 @@ return {
 		{
 			icons = { "Blazing_Unicorn.png" },
 			name = "Blazing Unicorn",
-			price = 870,
+			price = 0,
 			id = 113,
 			description = "{character}\n{speedboost}\n\n<i>The Blazing Unicorn lives in a deep rivalry with its cousin the Arctic Unicorn. Even though they were born in completely different areas, they somehow share the same bloodline. The eternal battle between fire and ice continues. Who will win? Crystal blue vs. tangerine! The choice is yours!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -64,7 +69,7 @@ return {
 		{
 			icons = { "Bloodcurl.png" },
 			name = "Bloodcurl",
-			price = 750,
+			price = 0,
 			id = 92,
 			description = "{character}\n{speedboost}\n\n<i>You are fascinated by insectoid creatures and can picture yourself riding one during combat or just for travelling? The Bloodcurl will carry you through the Tibian wilderness with ease.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -72,7 +77,7 @@ return {
 		{
 			icons = { "Bogwurm.png" },
 			name = "Bogwurm",
-			price = 870,
+			price = 0,
 			id = 189,
 			description = "{character}\n{speedboost}\n\n<i>The Bogwurm, Gloomwurm, and Rustwurm belong to a little known subset of the dragon family, and usually live out their lives in habitats far away from human interaction. Them being cunning hunters, and their keen sense of perception make these wurms great companions for whomever can locate and tame them.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -80,7 +85,7 @@ return {
 		{
 			icons = { "Boreal_Owl.png" },
 			name = "Boreal Owl",
-			price = 870,
+			price = 0,
 			id = 129,
 			description = "{character}\n{speedboost}\n\n<i>Owls have always been a symbol of mystery, magic and wisdom in Tibian myths and fairy tales. Having one of these enigmatic creatures of the night as a trustworthy companion provides you with a silent guide whose ever-watchful eyes will cut through the shadows, help you navigate the darkness and unravel great secrets.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -88,7 +93,7 @@ return {
 		{
 			icons = { "Brass_Speckled_Koi.png" },
 			name = "Brass Speckled Koi",
-			price = 750,
+			price = 0,
 			id = 208,
 			description = "{character}\n{speedboost}\n\n<i>The vibrant colours and elegance of a Tangerine Flecked Koi, a Brass Speckled Koi, and an Ink Spotted Koi make them a fascinating sight to behold, and their boisterous nature and speed will make you the first to arrive wherever there are riches to gain. Wield your weapon as gracefully and effortlessly as your swimming companion glides through the water, and the two of you will make the perfect and most deadly pair.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -96,7 +101,7 @@ return {
 		{
 			icons = { "Bunny_Dray.png" },
 			name = "Bunny Dray",
-			price = 870,
+			price = 0,
 			id = 139,
 			description = "{character}\n{speedboost}\n\n<i>Your lower back worsens with every trip you spend on the back of your mount and you are looking for a more comfortable alternative to travel through the lands? Say no more! The Bunny Dray comes with two top-performing hares that never get tired thanks to the brand new and highly innovative propulsion technology. Just keep some back-up carrots in your pocket and you will be fine!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -104,7 +109,7 @@ return {
 		{
 			icons = { "Caped_Snowman.png" },
 			name = "Caped Snowman",
-			price = 870,
+			price = 0,
 			id = 137,
 			description = "{character}\n{speedboost}\n\n<i>When the nights are getting longer and freezing wind brings driving snow into the land, snowmen rise and shine on every corner. Lately, a peaceful, arcane creature has found shelter in one of them and used its magical power to call the Caped Snowman into being. Wrap yourself up well and warmly and jump on the back of your new frosty companion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -112,7 +117,7 @@ return {
 		{
 			icons = { "Cave_Tarantula.png" },
 			name = "Cave Tarantula",
-			price = 690,
+			price = 0,
 			id = 117,
 			description = "{character}\n{speedboost}\n\n<i>It is said that the Cave Tarantula was born long before Banor walked the earth of Tibia. While its parents died in the war against the cruel hordes sent by Brog and Zathroth, their child survived by hiding in skulls of burned enemies. It never left its hiding spot and as it grew older, the skulls merged into its body. Now, it is fully-grown and thirsts for revenge.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -120,7 +125,7 @@ return {
 		{
 			icons = { "Cinderhoof.png" },
 			name = "Cinderhoof",
-			price = 870,
+			price = 0,
 			id = 90,
 			description = "{character}\n{speedboost}\n\n<i>If you are more of an imp than an angel, you may prefer riding out on a Cinderhoof to scare fellow Tibians on their festive strolls. Its devilish mask, claw-like hands and sharp hooves makes it the perfect companion for any daring adventurer who likes to stand out.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -128,7 +133,7 @@ return {
 		{
 			icons = { "Cinnamon_Ibex.png" },
 			name = "Cinnamon Ibex",
-			price = 750,
+			price = 0,
 			id = 200,
 			description = "{character}\n{speedboost}\n\n<i>No mountain is too high, no wall too steep to climb for the agile Poppy, Mint and Cinnamon Ibex. They keep their balance on the thinnest of ledges, so you will never stumble, slip or go flying off the edges. Moreover, these sturdy fellows certainly know how to make an entrance as they dive down from the highest peaks and attack opponents with their impressive horns. And if you dare to call them a wild goat, they might kick you with their legs.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -136,7 +141,7 @@ return {
 		{
 			icons = { "Cony_Cart.png" },
 			name = "Cony Cart",
-			price = 870,
+			price = 0,
 			id = 140,
 			description = "{character}\n{speedboost}\n\n<i>Your lower back worsens with every trip you spend on the back of your mount and you are looking for a more comfortable alternative to travel through the lands? Say no more! The Cony Cart comes with two top-performing hares that never get tired thanks to the brand new and highly innovative propulsion technology. Just keep some back-up carrots in your pocket and you will be fine!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -144,7 +149,7 @@ return {
 		{
 			icons = { "Copper_Fly.png" },
 			name = "Copper Fly",
-			price = 870,
+			price = 0,
 			id = 61,
 			description = "{character}\n{speedboost}\n\n<i>If you are more interested in the achievements of science, you may enjoy a ride on the Copper Fly, one of the new insect-like flying machines. Even if you do not move around, the wings of these unusual vehicles are always in motion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -152,7 +157,7 @@ return {
 		{
 			icons = { "Coral_Rhea.png" },
 			name = "Coral Rhea",
-			price = 500,
+			price = 0,
 			id = 169,
 			description = "{character}\n{speedboost}\n\n<i>These birds have a strong maternal instinct since their fledglings are completely dependent on their parents for protection. Do not expect them to abandon their brood only because they are carrying you around. In fact, if you were to separate them from their chick, the Savanna Ostrich, Coral Rhea and Eventide Nandu would turn into vicious beings, so don't even try it!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -160,7 +165,7 @@ return {
 		{
 			icons = { "Coralripper.png" },
 			name = "Coralripper",
-			price = 570,
+			price = 0,
 			id = 79,
 			description = "{character}\n{speedboost}\n\n<i>If the Coralripper moves its fins, it generates enough air pressure that it can even float over land. Its numerous eyes allow it to quickly detect dangers even in confusing situations and eliminate them with one powerful bite. If you watch your fingers, you are going to be good friends.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -168,7 +173,7 @@ return {
 		--[[{
 			icons = { "Corpsefire_Skull.png" },
 			name = "Corpsefire Skull",
-			price = 750,
+			price = 0,
 			id = 221,
 			description = "{character}\n{speedboost}\n\n<i>Skulls are the infernal heralds of untamed power. Bodies are obsolete when sinister forces animate your being. Embrace their presence and command the devastating might that awaits on the back of an eerie Corpsefire Skull!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -178,7 +183,7 @@ return {
 		{
 			icons = { "Cranium_Spider.png" },
 			name = "Cranium Spider",
-			price = 690,
+			price = 0,
 			id = 116,
 			description = "{character}\n{speedboost}\n\n<i>It is said that the Cranium Spider was born long before Banor walked the earth of Tibia. While its parents died in the war against the cruel hordes sent by Brog and Zathroth, their child survived by hiding in skulls of burned enemies. It never left its hiding spot and as it grew older, the skulls merged into its body. Now, it is fully-grown and thirsts for revenge.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -186,7 +191,7 @@ return {
 		{
 			icons = { "Crimson_Ray.png" },
 			name = "Crimson Ray",
-			price = 870,
+			price = 0,
 			id = 33,
 			description = "{character}\n{speedboost}\n\n<i>Have you ever dreamed of gliding through the air on the back of a winged creature? With its deep red wings, the majestic Crimson Ray is a worthy mount for courageous heroes. Feel like a king on its back as you ride into your next adventure.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -194,7 +199,7 @@ return {
 		{
 			icons = { "Cunning_Hyaena.png" },
 			name = "Cunning Hyaena",
-			price = 750,
+			price = 0,
 			id = 172,
 			description = "{character}\n{speedboost}\n\n<i>The Cunning Hyaena, Scruffy Hyaena and Voracious Hyaena are highly social animals and loyal companions to whomever is able to befriend them. Coming from sun-soaked places, they prefer a warm climate, but are able to cope in other environments as well.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -202,7 +207,7 @@ return {
 		{
 			icons = { "Dandelion.png" },
 			name = "Dandelion",
-			price = 750,
+			price = 0,
 			id = 187,
 			description = "{character}\n{speedboost}\n\n<i>Born from the depths of the forest, where flora and fauna intertwine in mysterious ways, the Floral Beast is a colourful creature that is sure to turn some heads. The Hyacinth, Peony, and Dandelion mount are loyal companions that will safely carry you through their natural habitat of the woods, or lands unknown to them.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -210,7 +215,7 @@ return {
 		{
 			icons = { "Darkfire_Devourer.png" },
 			name = "Darkfire Devourer",
-			price = 1300,
+			price = 0,
 			id = 216,
 			description = "{character}\n{speedboost}\n\n<i>A wild, ancient creature, which had been hiding in the depths of the shadows for a very long time, has been spotted in Tibia again! The almighty Shadow Draptor has returned and only the bravest Tibians can control such a beast!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -218,7 +223,7 @@ return {
 		{
 			icons = { "Dawn_Strayer.png" },
 			name = "Dawn Strayer",
-			price = 870,
+			price = 0,
 			id = 166,
 			description = "{character}\n{speedboost}\n\n<i>A magical fire burns inside these wolves. Bred as the faithful guardians for an eccentric wizard's tower, these creatures make for loyal companions during your travels. While not originally intended for riding, their sturdy frame makes the Dawn Strayer, Dusk Pryer and Snow Strider suitable mounts.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -226,7 +231,7 @@ return {
 		{
 			icons = { "Death_Crawler.png" },
 			name = "Death Crawler",
-			price = 600,
+			price = 0,
 			id = 46,
 			description = "{character}\n{speedboost}\n\n<i>The Death Crawler is a scorpion that has surpassed the natural boundaries of its own kind. Way bigger, stronger and faster than ordinary scorpions, it makes a perfect companion for fearless heroes and explorers. Just be careful of his poisonous sting when you mount it.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -234,7 +239,7 @@ return {
 		{
 			icons = { "Desert_King.png" },
 			name = "Desert King",
-			price = 450,
+			price = 0,
 			id = 41,
 			description = "{character}\n{speedboost}\n\n<i>Its roaring is piercing marrow and bone and can be heard over ten miles away. The Desert King is the undisputed ruler of its territory and no one messes with this animal. Show no fear and prove yourself worthy of its trust and you will get yourself a valuable companion for your adventures.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -242,7 +247,7 @@ return {
 		--[[{
 			icons = { "Doom_Skull.png" },
 			name = "Doom Skull",
-			price = 750,
+			price = 0,
 			id = 219,
 			description = "{character}\n{speedboost}\n\n<i>Skulls are the infernal heralds of untamed power. Bodies are obsolete when sinister forces animate your being. Embrace their presence and command the devastating might that awaits on the back of a grim Doom Skull.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -252,7 +257,7 @@ return {
 		{
 			icons = { "Doombringer.png" },
 			name = "Doombringer",
-			price = 780,
+			price = 0,
 			id = 53,
 			description = "{character}\n{speedboost}\n\n<i>Once captured and held captive by a mad hunter, the Doombringer is the result of sick experiments. Fed only with demon dust and concentrated demonic blood it had to endure a dreadful transformation. The demonic blood that is now running through its veins, however, provides it with incredible strength and endurance.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -260,7 +265,7 @@ return {
 		{
 			icons = { "Dreadhare.png" },
 			name = "Dreadhare",
-			price = 870,
+			price = 0,
 			id = 104,
 			description = "{character}\n{speedboost}\n\n<i>Do you like fluffy bunnies but think they are too small? Do you admire the majesty of stags and their antlers but are afraid of their untameable wilderness? Do not worry, the mystic creature Dreadhare consolidates the best qualities of both animals. Hop on its backs and enjoy the ride.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -268,7 +273,7 @@ return {
 		{
 			icons = { "Dusk_Pryer.png" },
 			name = "Dusk Pryer",
-			price = 870,
+			price = 0,
 			id = 165,
 			description = "{character}\n{speedboost}\n\n<i>A magical fire burns inside these wolves. Bred as the faithful guardians for an eccentric wizard's tower, these creatures make for loyal companions during your travels. While not originally intended for riding, their sturdy frame makes the Dawn Strayer, Dusk Pryer and Snow Strider suitable mounts.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -276,7 +281,7 @@ return {
 		{
 			icons = { "Ebony_Tiger.png" },
 			name = "Ebony Tiger",
-			price = 750,
+			price = 0,
 			id = 123,
 			description = "{character}\n{speedboost}\n\n<i>It is said that in ancient times, the sabre-tooth tiger was already used as a mount by elder warriors of Svargrond. As seafaring began to expand, this noble big cat was also transported to other regions in Tibia. Influenced by the new environment and climatic changes, the fur of the Ebony Tiger has developed its extraordinary colouring over several generations.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -284,7 +289,7 @@ return {
 		{
 			icons = { "Ember_Saurian.png" },
 			name = "Ember Saurian",
-			price = 750,
+			price = 0,
 			id = 111,
 			description = "{character}\n{speedboost}\n\n<i>Thousands of years ago, its ancestors ruled the world. Only recently, it found its way into Tibia. The Ember Saurian has been spotted in a sea of flames and fire deep down in the depths of Kazordoon.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -292,7 +297,7 @@ return {
 		{
 			icons = { "Emerald_Raven.png" },
 			name = "Emerald Raven",
-			price = 690,
+			price = 0,
 			id = 191,
 			description = "{character}\n{speedboost}\n\n<i>The origins of the Emerald Raven, Mystic Raven, and Radiant Raven are shrouded in darkness, as no written record nor tale told by even the most knowing storytellers mentions but a trace of them. Superstition surrounds them, as some see these gigantic birds as an echo of a long forgotten past, while others believe them to herald hitherto unknown events. What is clear is that they are highly intelligent beings which make great companions if they deem somebody worthy.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -300,7 +305,7 @@ return {
 		{
 			icons = { "Emerald_Sphinx.png" },
 			name = "Emerald Sphinx",
-			price = 750,
+			price = 0,
 			id = 108,
 			description = "{character}\n{speedboost}\n\n<i>Ride an Emerald Sphinx on your way through ancient chambers and tombs and have a loyal friend by your side while fighting countless mummies and other creatures.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -308,7 +313,7 @@ return {
 		{
 			icons = { "Emerald_Waccoon.png" },
 			name = "Emerald Waccoon",
-			price = 750,
+			price = 0,
 			id = 70,
 			description = "{character}\n{speedboost}\n\n<i>Waccoons are cuddly creatures that love nothing more than to be petted and snuggled! Share a hug, ruffle the fur of the Emerald Waccoon and scratch it behind its ears to make it happy.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -316,7 +321,7 @@ return {
 		{
 			icons = { "Emperor_Deer.png" },
 			name = "Emperor Deer",
-			price = 660,
+			price = 0,
 			id = 74,
 			description = "{character}\n{speedboost}\n\n<i>Treat your character to a new travelling companion with a gentle nature and an impressive antler: The noble Emperor Deer will carry you through the deepest snow.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -324,7 +329,7 @@ return {
 		{
 			icons = { "Ether_Badger.png" },
 			name = "Ether Badger",
-			price = 690,
+			price = 0,
 			id = 148,
 			description = "{character}\n{speedboost}\n\n<i>Badgers have been a staple of the Tibian fauna for a long time, and finally some daring souls have braved the challenge to tame some exceptional specimens - and succeeded! While the common badger you can encounter during your travels might seem like a rather unassuming creature, the Battle Badger, the Ether Badger, and the Zaoan Badger are fierce and mighty beasts, which are at your beck and call.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -332,7 +337,7 @@ return {
 		{
 			icons = { "Eventide_Nandu.png" },
 			name = "Eventide Nandu",
-			price = 500,
+			price = 0,
 			id = 170,
 			description = "{character}\n{speedboost}\n\n<i>These birds have a strong maternal instinct since their fledglings are completely dependent on their parents for protection. Do not expect them to abandon their brood only because they are carrying you around. In fact, if you were to separate them from their chick, the Savanna Ostrich, Coral Rhea and Eventide Nandu would turn into vicious beings, so don't even try it!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -340,7 +345,7 @@ return {
 		{
 			icons = { "Feral_Tiger.png" },
 			name = "Feral Tiger",
-			price = 750,
+			price = 0,
 			id = 124,
 			description = "{character}\n{speedboost}\n\n<i>It is said that in ancient times, the sabre-tooth tiger was already used as a mount by elder warriors of Svargrond. As seafaring began to expand, this noble big cat was also transported to other regions in Tibia. Influenced by the new environment and climatic changes, the fur of the Feral Tiger has developed its extraordinary colouring over several generations.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -348,7 +353,7 @@ return {
 		{
 			icons = { "Festive_Mammoth.png" },
 			name = "Festive Mammoth",
-			price = 750,
+			price = 0,
 			id = 178,
 			description = "{character}\n{speedboost}\n\n<i>The Festive Mammoth, Holiday Mammoth and Merry Mammoth are gentle giants with a massive appearance and impressive tusks, whose mission it is to deliver gifts all across Tibia. They are good-natured beings, spreading joy wherever they go, but you best not cross them - a mammoth never forgets.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -356,7 +361,7 @@ return {
 		{
 			icons = { "Festive_Snowman.png" },
 			name = "Festive Snowman",
-			price = 900,
+			price = 0,
 			id = 135,
 			description = "{character}\n{speedboost}\n\n<i>When the nights are getting longer and freezing wind brings driving snow into the land, snowmen rise and shine on every corner. Lately, a peaceful, arcane creature has found shelter in one of them and used its magical power to call the Festive Snowman into being. Wrap yourself up well and warmly and jump on the back of your new frosty companion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -364,7 +369,7 @@ return {
 		{
 			icons = { "Flamesteed.png" },
 			name = "Flamesteed",
-			price = 900,
+			price = 0,
 			id = 47,
 			description = "{character}\n{speedboost}\n\n<i>Once a majestic and proud warhorse, the Flamesteed has fallen in a horrible battle many years ago. Driven by agony and pain, its spirit once again took possession of its rotten corpse to avenge its death. Stronger than ever, it seeks a master to join the battlefield, aiming for nothing but death and destruction.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -372,7 +377,7 @@ return {
 		{
 			icons = { "Flitterkatzen.png" },
 			name = "Flitterkatzen",
-			price = 870,
+			price = 0,
 			id = 75,
 			description = "{character}\n{speedboost}\n\n<i>Rumour has it that many years ago elder witches had gathered to hold a magical feast high up in the mountains. They had crossbred Flitterkatzen to easily conquer rocky canyons and deep valleys. Nobody knows what happened on their way up but only the mount has been seen ever since.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -380,7 +385,7 @@ return {
 		{
 			icons = { "Floating_Augur.png" },
 			name = "Floating Augur",
-			price = 870,
+			price = 0,
 			id = 155,
 			description = "{character}\n{speedboost}\n\n<i>These creatures are Floating Savants whose mind has been warped and bent to focus their extraordinary mental capabilities on one single goal: to do their master's bidding. Instead of being filled with an endless pursuit of knowledge, their live is now one of continuous thralldom and serfhood. The Floating Sage, the Floating Scholar and the Floating Augur are at your disposal.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -388,7 +393,7 @@ return {
 		{
 			icons = { "Floating_Kashmir.png" },
 			name = "Floating Kashmir",
-			price = 900,
+			price = 0,
 			id = 67,
 			description = "{character}\n{speedboost}\n\n<i>The Floating Kashmir is the perfect mount for those who are too busy to take care of an animal mount or simply like to travel on a beautiful, magic hand-woven carpet.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -396,7 +401,7 @@ return {
 		{
 			icons = { "Floating_Sage.png" },
 			name = "Floating Sage",
-			price = 870,
+			price = 0,
 			id = 153,
 			description = "{character}\n{speedboost}\n\n<i>These creatures are Floating Savants whose mind has been warped and bent to focus their extraordinary mental capabilities on one single goal: to do their master's bidding. Instead of being filled with an endless pursuit of knowledge, their live is now one of continuous thralldom and serfhood. The Floating Sage, the Floating Scholar and the Floating Augur are at your disposal.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -404,7 +409,7 @@ return {
 		{
 			icons = { "Floating_Scholar.png" },
 			name = "Floating Scholar",
-			price = 870,
+			price = 0,
 			id = 154,
 			description = "{character}\n{speedboost}\n\n<i>These creatures are Floating Savants whose mind has been warped and bent to focus their extraordinary mental capabilities on one single goal: to do their master's bidding. Instead of being filled with an endless pursuit of knowledge, their live is now one of continuous thralldom and serfhood. The Floating Sage, the Floating Scholar and the Floating Augur are at your disposal.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -412,7 +417,7 @@ return {
 		{
 			icons = { "Flying_Divan.png" },
 			name = "Flying Divan",
-			price = 900,
+			price = 0,
 			id = 65,
 			description = "{character}\n{speedboost}\n\n<i>The Flying Divan is the perfect mount for those who are too busy to take care of an animal mount or simply like to travel on a beautiful, magic hand-woven carpet.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -420,7 +425,7 @@ return {
 		{
 			icons = { "Frostbringer.png" },
 			name = "Frostbringer",
-			price = 750,
+			price = 0,
 			id = 210,
 			description = "{character}\n{speedboost}\n\n<i>Tenacity, strength and loyalty are the hallmarks of a Frostbringer, a Winterstride or an Icebreacher. Those travelling through barren lands, pursuing goals in forbidding environments, or simply wanting a comrade for a lifetime should fall back on this stalwart companion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -428,7 +433,7 @@ return {
 		{
 			icons = { "Frostflare.png" },
 			name = "Frostflare",
-			price = 870,
+			price = 0,
 			id = 89,
 			description = "{character}\n{speedboost}\n\n<i>If you are more of an imp than an angel, you may prefer riding out on a Frostflare to scare fellow Tibians on their festive strolls. Its devilish mask, claw-like hands and sharp hooves makes it the perfect companion for any daring adventurer who likes to stand out.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -436,7 +441,7 @@ return {
 		{
 			icons = { "Glacier_Vagabond.png" },
 			name = "Glacier Vagabond",
-			price = 750,
+			price = 0,
 			id = 64,
 			description = "{character}\n{speedboost}\n\n<i>With its thick, shaggy hair, the Glacier Vagabond will keep you warm even in the chilly climate of the Ice Islands. Due to its calm and peaceful nature, it is not letting itself getting worked up easily.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -444,7 +449,7 @@ return {
 		{
 			icons = { "Gloom_Widow.png" },
 			name = "Gloom Widow",
-			price = 690,
+			price = 0,
 			id = 118,
 			description = "{character}\n{speedboost}\n\n<i>It is said that the Gloom Widow was born long before Banor walked the earth of Tibia. While its parents died in the war against the cruel hordes sent by Brog and Zathroth, their child survived by hiding in skulls of burned enemies. It never left its hiding spot and as it grew older, the skulls merged into its body. Now, it is fully-grown and thirsts for revenge.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -452,7 +457,7 @@ return {
 		{
 			icons = { "Gloomwurm.png" },
 			name = "Gloomwurm",
-			price = 870,
+			price = 0,
 			id = 190,
 			description = "{character}\n{speedboost}\n\n<i>The Bogwurm, Gloomwurm, and Rustwurm belong to a little known subset of the dragon family, and usually live out their lives in habitats far away from human interaction. Them being cunning hunters, and their keen sense of perception make these wurms great companions for whomever can locate and tame them.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -460,7 +465,7 @@ return {
 		{
 			icons = { "Gold_Sphinx.png" },
 			name = "Gold Sphinx",
-			price = 750,
+			price = 0,
 			id = 107,
 			description = "{character}\n{speedboost}\n\n<i>Ride a Gold Sphinx on your way through ancient chambers and tombs and have a loyal friend by your side while fighting countless mummies and other creatures.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -468,7 +473,7 @@ return {
 		{
 			icons = { "Golden_Dragonfly.png" },
 			name = "Golden Dragonfly",
-			price = 600,
+			price = 0,
 			id = 59,
 			description = "{character}\n{speedboost}\n\n<i>If you are more interested in the achievements of science, you may enjoy a ride on the Golden Dragonfly, one of the new insect-like flying machines. Even if you do not move around, the wings of these unusual vehicles are always in motion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -476,7 +481,7 @@ return {
 		{
 			icons = { "Gorongra.png" },
 			name = "Gorongra",
-			price = 720,
+			price = 0,
 			id = 81,
 			description = "{character}\n{speedboost}\n\n<i>Get yourself a mighty travelling companion with broad shoulders and a gentle heart. Gorongra is a physically imposing creature that is much more peaceful than its relatives, Tiquanda's wild kongras, and will carry you safely wherever you ask it to go.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -484,7 +489,7 @@ return {
 		{
 			icons = { "Hailstorm_Fury.png" },
 			name = "Hailstorm Fury",
-			price = 780,
+			price = 0,
 			id = 55,
 			description = "{character}\n{speedboost}\n\n<i>Once captured and held captive by a mad hunter, the Hailstorm Fury is the result of sick experiments. Fed only with demon dust and concentrated demonic blood it had to endure a dreadful transformation. The demonic blood that is now running through its veins, however, provides it with incredible strength and endurance.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -492,7 +497,7 @@ return {
 		{
 			icons = { "Highland_Yak.png" },
 			name = "Highland Yak",
-			price = 750,
+			price = 0,
 			id = 63,
 			description = "{character}\n{speedboost}\n\n<i>With its thick, shaggy hair, the Highland Yak will keep you warm even in the chilly climate of the Ice Islands. Due to its calm and peaceful nature, it is not letting itself getting worked up easily.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -500,7 +505,7 @@ return {
 		{
 			icons = { "Holiday_Mammoth.png" },
 			name = "Holiday Mammoth",
-			price = 750,
+			price = 0,
 			id = 177,
 			description = "{character}\n{speedboost}\n\n<i>The Festive Mammoth, Holiday Mammoth and Merry Mammoth are gentle giants with a massive appearance and impressive tusks, whose mission it is to deliver gifts all across Tibia. They are good-natured beings, spreading joy wherever they go, but you best not cross them - a mammoth never forgets.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -508,7 +513,7 @@ return {
 		{
 			icons = { "Hyacinth.png" },
 			name = "Hyacinth",
-			price = 750,
+			price = 0,
 			id = 185,
 			description = "{character}\n{speedboost}\n\n<i>Born from the depths of the forest, where flora and fauna intertwine in mysterious ways, the Floral Beast is a colourful creature that is sure to turn some heads. The Hyacinth, Peony, and Dandelion mount are loyal companions that will safely carry you through their natural habitat of the woods, or lands unknown to them.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -516,7 +521,7 @@ return {
 		{
 			icons = { "Icebreacher.png" },
 			name = "Icebreacher",
-			price = 750,
+			price = 0,
 			id = 212,
 			description = "{character}\n{speedboost}\n\n<i>Tenacity, strength and loyalty are the hallmarks of a Frostbringer, a Winterstride or an Icebreacher. Those travelling through barren lands, pursuing goals in forbidding environments, or simply wanting a comrade for a lifetime should fall back on this stalwart companion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -524,7 +529,7 @@ return {
 		{
 			icons = { "Ink_Spotted_Koi.png" },
 			name = "Ink Spotted Koi",
-			price = 750,
+			price = 0,
 			id = 209,
 			description = "{character}\n{speedboost}\n\n<i>The vibrant colours and elegance of a Tangerine Flecked Koi, a Brass Speckled Koi, and an Ink Spotted Koi make them a fascinating sight to behold, and their boisterous nature and speed will make you the first to arrive wherever there are riches to gain. Wield your weapon as gracefully and effortlessly as your swimming companion glides through the water, and the two of you will make the perfect and most deadly pair.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -532,7 +537,7 @@ return {
 		{
 			icons = { "Ivory_Fang.png" },
 			name = "Ivory Fang",
-			price = 750,
+			price = 0,
 			id = 100,
 			description = "{character}\n{speedboost}\n\n<i>Incredible strength and smartness, an irrepressible will to survive, passionately hunting in groups. If these attributes apply to your character, we have found the perfect partner for you. Have a proper look at Ivory Fang, which stands loyally by its master's side in every situation. It is time to become the leader of the wolf pack!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -540,7 +545,7 @@ return {
 		{
 			icons = { "Jackalope.png" },
 			name = "Jackalope",
-			price = 870,
+			price = 0,
 			id = 103,
 			description = "{character}\n{speedboost}\n\n<i>Do you like fluffy bunnies but think they are too small? Do you admire the majesty of stags and their antlers but are afraid of their untameable wilderness? Do not worry, the mystic creature Jackalope consolidates the best qualities of both animals. Hop on its backs and enjoy the ride.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -548,7 +553,7 @@ return {
 		{
 			icons = { "Jade_Lion.png" },
 			name = "Jade Lion",
-			price = 450,
+			price = 0,
 			id = 48,
 			description = "{character}\n{speedboost}\n\n<i>Its roaring is piercing marrow and bone and can be heard over ten miles away. The Jade Lion is the undisputed ruler of its territory and no one messes with this animal. Show no fear and prove yourself worthy of its trust and you will get yourself a valuable companion for your adventures.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -556,7 +561,7 @@ return {
 		{
 			icons = { "Jade_Pincer.png" },
 			name = "Jade Pincer",
-			price = 600,
+			price = 0,
 			id = 49,
 			description = "{character}\n{speedboost}\n\n<i>The Jade Pincer is a scorpion that has surpassed the natural boundaries of its own kind. Way bigger, stronger and faster than ordinary scorpions, it makes a perfect companion for fearless heroes and explorers. Just be careful of his poisonous sting when you mount it.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -564,7 +569,7 @@ return {
 		{
 			icons = { "Jade_Shrine.png" },
 			name = "Jade Shrine",
-			price = 690,
+			price = 0,
 			id = 196,
 			description = "{character}\n{speedboost}\n\n<i>The famous Wandering Shrines were first raised by the nomad people of the Zaoan steppe. Their exceptional craftsmanship, combining architectonic features with living animals, is acknowledged even far beyond the continent of Zao. These spiritual companions will give you the opportunity to regain your strength during long and exciting journeys.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -572,7 +577,7 @@ return {
 		{
 			icons = { "Jousting_Horse.png" },
 			name = "Jousting Horse",
-			price = 870,
+			price = 0,
 			id = 204,
 			description = "{character}\n{speedboost}\n\n<i>A seasoned warrior knows how to make an entry, and so does his faithful companion: Fully armored! Saddle up your impressive Jousting Horse to charge into battle in style, gallop into the arena on the back of your striking Tourney Horse, and ride your distinguished Parade Horse through the streets of Thais to show off your chivalrous qualities. With a horse in full barding, nobody will ever rain on your parade again.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -580,7 +585,7 @@ return {
 		{
 			icons = { "Jungle_Saurian.png" },
 			name = "Jungle Saurian",
-			price = 750,
+			price = 0,
 			id = 110,
 			description = "{character}\n{speedboost}\n\n<i>Thousands of years ago, its ancestors ruled the world. Only recently, it found its way into Tibia. The Jungle Saurian likes to hide in dense wood and overturned trees.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -588,7 +593,7 @@ return {
 		{
 			icons = { "Jungle_Tiger.png" },
 			name = "Jungle Tiger",
-			price = 750,
+			price = 0,
 			id = 125,
 			description = "{character}\n{speedboost}\n\n<i>It is said that in ancient times, the sabre-tooth tiger was already used as a mount by elder warriors of Svargrond. As seafaring began to expand, this noble big cat was also transported to other regions in Tibia. Influenced by the new environment and climatic changes, the fur of the Jungle Tiger has developed its extraordinary colouring over several generations.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -596,7 +601,7 @@ return {
 		{
 			icons = { "Lagoon_Saurian.png" },
 			name = "Lagoon Saurian",
-			price = 750,
+			price = 0,
 			id = 112,
 			description = "{character}\n{speedboost}\n\n<i>Thousands of years ago, its ancestors ruled the world. Only recently, it found its way into Tibia. The Lagoon Saurian feels most comfortable in torrential rivers and behind dangerous waterfalls.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -604,7 +609,7 @@ return {
 		{
 			icons = { "Leafscuttler.png" },
 			name = "Leafscuttler",
-			price = 750,
+			price = 0,
 			id = 93,
 			description = "{character}\n{speedboost}\n\n<i>You are fascinated by insectoid creatures and can picture yourself riding one during combat or just for travelling? The Leafscuttler will carry you through the Tibian wilderness with ease.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -612,7 +617,7 @@ return {
 		{
 			icons = { "Magic_Carpet.png" },
 			name = "Magic Carpet",
-			price = 900,
+			price = 0,
 			id = 66,
 			description = "{character}\n{speedboost}\n\n<i>The Magic Carpet is the perfect mount for those who are too busy to take care of an animal mount or simply like to travel on a beautiful, magic hand-woven carpet.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -620,7 +625,7 @@ return {
 		--[[{
 			icons = { "Magma_Skull.png" },
 			name = "Magma Skull",
-			price = 750,
+			price = 0,
 			id = 220,
 			description = "{character}\n{speedboost}\n\n<i>Skulls are the infernal heralds of untamed power. Bodies are obsolete when sinister forces animate your being. Embrace their presence and command the devastating might that awaits on the back of a blazing Magma Skull.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -630,7 +635,7 @@ return {
 		{
 			icons = { "Marsh_Toad.png" },
 			name = "Marsh Toad",
-			price = 690,
+			price = 0,
 			id = 120,
 			description = "{character}\n{speedboost}\n\n<i>For centuries, humans and monsters have dumped their garbage in the swamps around Venore. The combination of old, rusty weapons, stale mana and broken runes have turned some of the swamp dwellers into gigantic frogs. Benefit from those mutations and make the Marsh Toad a faithful mount for your adventures even beyond the bounds of the swamp.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -638,7 +643,7 @@ return {
 		{
 			icons = { "Merry_Mammoth.png" },
 			name = "Merry Mammoth",
-			price = 750,
+			price = 0,
 			id = 176,
 			description = "{character}\n{speedboost}\n\n<i>The Festive Mammoth, Holiday Mammoth and Merry Mammoth are gentle giants with a massive appearance and impressive tusks, whose mission it is to deliver gifts all across Tibia. They are good-natured beings, spreading joy wherever they go, but you best not cross them - a mammoth never forgets.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -646,7 +651,7 @@ return {
 		{
 			icons = { "Mint_Ibex.png" },
 			name = "Mint Ibex",
-			price = 750,
+			price = 0,
 			id = 199,
 			description = "{character}\n{speedboost}\n\n<i>No mountain is too high, no wall too steep to climb for the agile Poppy, Mint and Cinnamon Ibex. They keep their balance on the thinnest of ledges, so you will never stumble, slip or go flying off the edges. Moreover, these sturdy fellows certainly know how to make an entrance as they dive down from the highest peaks and attack opponents with their impressive horns. And if you dare to call them a wild goat, they might kick you with their legs.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -654,7 +659,7 @@ return {
 		{
 			icons = { "Mould_Shell.png" },
 			name = "Mould Shell",
-			price = 690,
+			price = 0,
 			id = 96,
 			description = "{character}\n{speedboost}\n\n<i>You are intrigued by tortoises and would love to throne on a tortoise shell when travelling the Tibian wilderness? The Mould Shell might become your new trustworthy companion then, which will transport you safely and even carry you during combat.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -662,7 +667,7 @@ return {
 		{
 			icons = { "Mouldpincer.png" },
 			name = "Mouldpincer",
-			price = 750,
+			price = 0,
 			id = 91,
 			description = "{character}\n{speedboost}\n\n<i>You are fascinated by insectoid creatures and can picture yourself riding one during combat or just for travelling? The Mouldpincer will carry you through the Tibian wilderness with ease.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -670,7 +675,7 @@ return {
 		{
 			icons = { "Muffled_Snowman.png" },
 			name = "Muffled Snowman",
-			price = 900,
+			price = 0,
 			id = 136,
 			description = "{character}\n{speedboost}\n\n<i>When the nights are getting longer and freezing wind brings driving snow into the land, snowmen rise and shine on every corner. Lately, a peaceful, arcane creature has found shelter in one of them and used its magical power to call the Muffled Snowman into being. Wrap yourself up well and warmly and jump on the back of your new frosty companion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -678,7 +683,7 @@ return {
 		{
 			icons = { "Mystic_Raven.png" },
 			name = "Mystic Raven",
-			price = 690,
+			price = 0,
 			id = 192,
 			description = "{character}\n{speedboost}\n\n<i>The origins of the Emerald Raven, Mystic Raven, and Radiant Raven are shrouded in darkness, as no written record nor tale told by even the most knowing storytellers mentions but a trace of them. Superstition surrounds them, as some see these gigantic birds as an echo of a long forgotten past, while others believe them to herald hitherto unknown events. What is clear is that they are highly intelligent beings which make great companions if they deem somebody worthy.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -686,7 +691,7 @@ return {
 		{
 			icons = { "Nethersteed.png" },
 			name = "Nethersteed",
-			price = 900,
+			price = 0,
 			id = 50,
 			description = "{character}\n{speedboost}\n\n<i>Once a majestic and proud warhorse, the Nethersteed has fallen in a horrible battle many years ago. Driven by agony and pain, its spirit once again took possession of its rotten corpse to avenge its death. Stronger than ever, it seeks a master to join the battlefield, aiming for nothing but death and destruction.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -694,7 +699,7 @@ return {
 		{
 			icons = { "Night_Waccoon.png" },
 			name = "Night Waccoon",
-			price = 750,
+			price = 0,
 			id = 69,
 			description = "{character}\n{speedboost}\n\n<i>Waccoons are cuddly creatures that love nothing more than to be petted and snuggled! Share a hug, ruffle the fur of the Night Waccoon and scratch it behind its ears to make it happy.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -702,7 +707,7 @@ return {
 		{
 			icons = { "Nightdweller.png" },
 			name = "Nightdweller",
-			price = 870,
+			price = 0,
 			id = 88,
 			description = "{character}\n{speedboost}\n\n<i>If you are more of an imp than an angel, you may prefer riding out on a Nightdweller to scare fellow Tibians on their festive strolls. Its devilish mask, claw-like hands and sharp hooves makes it the perfect companion for any daring adventurer who likes to stand out.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -710,7 +715,7 @@ return {
 		{
 			icons = { "Nightmarish_Crocovile.png" },
 			name = "Nightmarish Crocovile",
-			price = 750,
+			price = 0,
 			id = 143,
 			description = "{character}\n{speedboost}\n\n<i>To the keen observer, the crocovile is clearly a relative of the crocodile, albeit their look suggests an even more aggressive nature. While it is true that the power of its massive and muscular body can not only crush enemies dead but also break through any gate like a battering ram, a crocovile is, above all, a steadfast companion showing unwavering loyalty to its owner.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -718,7 +723,7 @@ return {
 		{
 			icons = { "Nightstinger.png" },
 			name = "Nightstinger",
-			price = 780,
+			price = 0,
 			id = 85,
 			description = "{character}\n{speedboost}\n\n<i>The Nightstinger has external characteristics of different breeds. It is assumed that his brain is also composed of many different species, which makes it completely unpredictable. Only few have managed to approach this creature unharmed and only the best could tame it.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -726,7 +731,7 @@ return {
 		{
 			icons = { "Noctungra.png" },
 			name = "Noctungra",
-			price = 720,
+			price = 0,
 			id = 82,
 			description = "{character}\n{speedboost}\n\n<i>Get yourself a mighty travelling companion with broad shoulders and a gentle heart. Noctungra is a physically imposing creature that is much more peaceful than its relatives, Tiquanda's wild kongras, and will carry you safely wherever you ask it to go.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -734,7 +739,7 @@ return {
 		{
 			icons = { "Obsidian_Shrine.png" },
 			name = "Obsidian Shrine",
-			price = 690,
+			price = 0,
 			id = 197,
 			description = "{character}\n{speedboost}\n\n<i>The famous Wandering Shrines were first raised by the nomad people of the Zaoan steppe. Their exceptional craftsmanship, combining architectonic features with living animals, is acknowledged even far beyond the continent of Zao. These spiritual companions will give you the opportunity to regain your strength during long and exciting journeys.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -742,7 +747,7 @@ return {
 		{
 			icons = { "Parade_Horse.png" },
 			name = "Parade Horse",
-			price = 870,
+			price = 0,
 			id = 203,
 			description = "{character}\n{speedboost}\n\n<i>A seasoned warrior knows how to make an entry, and so does his faithful companion: Fully armored! Saddle up your impressive Jousting Horse to charge into battle in style, gallop into the arena on the back of your striking Tourney Horse, and ride your distinguished Parade Horse through the streets of Thais to show off your chivalrous qualities. With a horse in full barding, nobody will ever rain on your parade again.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -750,7 +755,7 @@ return {
 		{
 			icons = { "Peony.png" },
 			name = "Peony",
-			price = 750,
+			price = 0,
 			id = 186,
 			description = "{character}\n{speedboost}\n\n<i>Born from the depths of the forest, where flora and fauna intertwine in mysterious ways, the Floral Beast is a colourful creature that is sure to turn some heads. The Hyacinth, Peony, and Dandelion mount are loyal companions that will safely carry you through their natural habitat of the woods, or lands unknown to them.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -758,7 +763,7 @@ return {
 		{
 			icons = { "Plumfish.png" },
 			name = "Plumfish",
-			price = 570,
+			price = 0,
 			id = 80,
 			description = "{character}\n{speedboost}\n\n<i>If the Plumfish moves its fins, it generates enough air pressure that it can even float over land. Its numerous eyes allow it to quickly detect dangers even in confusing situations and eliminate them with one powerful bite. If you watch your fingers, you are going to be good friends.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -766,7 +771,7 @@ return {
 		{
 			icons = { "Poisonbane.png" },
 			name = "Poisonbane",
-			price = 690,
+			price = 0,
 			id = 57,
 			description = "{character}\n{speedboost}\n\n<i>The Poisonbane is out searching for the best bamboo in Tibia. Its heavy armour allows it to visit even the most dangerous places. Treat it nicely with its favourite food from time to time and it will become a loyal partner.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -774,7 +779,7 @@ return {
 		{
 			icons = { "Poppy_Ibex.png" },
 			name = "Poppy Ibex",
-			price = 750,
+			price = 0,
 			id = 198,
 			description = "{character}\n{speedboost}\n\n<i>No mountain is too high, no wall too steep to climb for the agile Poppy, Mint and Cinnamon Ibex. They keep their balance on the thinnest of ledges, so you will never stumble, slip or go flying off the edges. Moreover, these sturdy fellows certainly know how to make an entrance as they dive down from the highest peaks and attack opponents with their impressive horns. And if you dare to call them a wild goat, they might kick you with their legs.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -782,7 +787,7 @@ return {
 		{
 			icons = { "Prismatic_Unicorn.png" },
 			name = "Prismatic Unicorn",
-			price = 870,
+			price = 0,
 			id = 115,
 			description = "{character}\n{speedboost}\n\n<i>Legend has it that a mare and a stallion once reached the end of a rainbow and decided to stay there. Influenced by the mystical power of the rainbow, the mare gave birth to an exceptional foal: Not only the big, strong horn on its forehead but the unusual colouring of its hair makes the Prismatic Unicorn a unique mount in every respect.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -790,7 +795,7 @@ return {
 		{
 			icons = { "Rabbit_Rickshaw.png" },
 			name = "Rabbit Rickshaw",
-			price = 870,
+			price = 0,
 			id = 138,
 			description = "{character}\n{speedboost}\n\n<i>Your lower back worsens with every trip you spend on the back of your mount and you are looking for a more comfortable alternative to travel through the lands? Say no more! The Rabbit Rickshaw comes with two top-performing hares that never get tired thanks to the brand new and highly innovative propulsion technology. Just keep some back-up carrots in your pocket and you will be fine!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -798,7 +803,7 @@ return {
 		{
 			icons = { "Radiant_Raven.png" },
 			name = "Radiant Raven",
-			price = 690,
+			price = 0,
 			id = 193,
 			description = "{character}\n{speedboost}\n\n<i>The origins of the Emerald Raven, Mystic Raven, and Radiant Raven are shrouded in darkness, as no written record nor tale told by even the most knowing storytellers mentions but a trace of them. Superstition surrounds them, as some see these gigantic birds as an echo of a long forgotten past, while others believe them to herald hitherto unknown events. What is clear is that they are highly intelligent beings which make great companions if they deem somebody worthy.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -806,7 +811,7 @@ return {
 		{
 			icons = { "Razorcreep.png" },
 			name = "Razorcreep",
-			price = 780,
+			price = 0,
 			id = 86,
 			description = "{character}\n{speedboost}\n\n<i>The Razorcreep has external characteristics of different breeds. It is assumed that his brain is also composed of many different species, which makes it completely unpredictable. Only few have managed to approach this creature unharmed and only the best could tame it.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -814,7 +819,7 @@ return {
 		{
 			icons = { "Reed_Lurker.png" },
 			name = "Reed Lurker",
-			price = 690,
+			price = 0,
 			id = 97,
 			description = "{character}\n{speedboost}\n\n<i>You are intrigued by tortoises and would love to throne on a tortoise shell when travelling the Tibian wilderness? The Reed Lurker might become your new trustworthy companion then, which will transport you safely and even carry you during combat.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -822,7 +827,7 @@ return {
 		{
 			icons = { "Rift_Watcher.png" },
 			name = "Rift Watcher",
-			price = 870,
+			price = 0,
 			id = 181,
 			description = "{character}\n{speedboost}\n\n<i>If you are looking for a vigilant and faithful companion, look no further! Glide through every realm and stare into the darkest abyss on the back of a Rift Watcher. They already know everything about you anyway for they have been watching you from the shadows!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -830,7 +835,7 @@ return {
 		{
 			icons = { "Ringtail_Waccoon.png" },
 			name = "Ringtail Waccoon",
-			price = 750,
+			price = 0,
 			id = 68,
 			description = "{character}\n{speedboost}\n\n<i>Waccoons are cuddly creatures that love nothing more than to be petted and snuggled! Share a hug, ruffle the fur of the Ringtail Waccoon and scratch it behind its ears to make it happy.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -838,7 +843,7 @@ return {
 		{
 			icons = { "River_Crocovile.png" },
 			name = "River Crocovile",
-			price = 750,
+			price = 0,
 			id = 141,
 			description = "{character}\n{speedboost}\n\n<i>To the keen observer, the crocovile is clearly a relative of the crocodile, albeit their look suggests an even more aggressive nature. While it is true that the power of its massive and muscular body can not only crush enemies dead but also break through any gate like a battering ram, a crocovile is, above all, a steadfast companion showing unwavering loyalty to its owner.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -846,7 +851,7 @@ return {
 		{
 			icons = { "Rune_Watcher.png" },
 			name = "Rune Watcher",
-			price = 870,
+			price = 0,
 			id = 180,
 			description = "{character}\n{speedboost}\n\n<i>If you are looking for a vigilant and faithful companion, look no further! Glide through every realm and stare into the darkest abyss on the back of a Rune Watcher. They already know everything about you anyway for they have been watching you from the shadows!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -854,7 +859,7 @@ return {
 		{
 			icons = { "Rustwurm.png" },
 			name = "Rustwurm",
-			price = 870,
+			price = 0,
 			id = 188,
 			description = "{character}\n{speedboost}\n\n<i>The Bogwurm, Gloomwurm, and Rustwurm belong to a little known subset of the dragon family, and usually live out their lives in habitats far away from human interaction. Them being cunning hunters, and their keen sense of perception make these wurms great companions for whomever can locate and tame them.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -862,7 +867,7 @@ return {
 		{
 			icons = { "Sanguine_Frog.png" },
 			name = "Sanguine Frog",
-			price = 690,
+			price = 0,
 			id = 121,
 			description = "{character}\n{speedboost}\n\n<i>For centuries, humans and monsters have dumped their garbage in the swamps around Venore. The combination of old, rusty weapons, stale mana and broken runes have turned some of the swamp dwellers into gigantic frogs. Benefit from those mutations and make the Sanguine Frog a faithful mount for your adventures even beyond the bounds of the swamp.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -870,7 +875,7 @@ return {
 		{
 			icons = { "Savanna_Ostrich.png" },
 			name = "Savanna Ostrich",
-			price = 500,
+			price = 0,
 			id = 168,
 			description = "{character}\n{speedboost}\n\n<i>These birds have a strong maternal instinct since their fledglings are completely dependent on their parents for protection. Do not expect them to abandon their brood only because they are carrying you around. In fact, if you were to separate them from their chick, the Savanna Ostrich, Coral Rhea and Eventide Nandu would turn into vicious beings, so don't even try it!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -878,7 +883,7 @@ return {
 		{
 			icons = { "Scruffy_Hyaena.png" },
 			name = "Scruffy Hyaena",
-			price = 750,
+			price = 0,
 			id = 173,
 			description = "{character}\n{speedboost}\n\n<i>The Cunning Hyaena, Scruffy Hyaena and Voracious Hyaena are highly social animals and loyal companions to whomever is able to befriend them. Coming from sun-soaked places, they prefer a warm climate, but are able to cope in other environments as well.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -886,7 +891,7 @@ return {
 		{
 			icons = { "Sea_Devil.png" },
 			name = "Sea Devil",
-			price = 570,
+			price = 0,
 			id = 78,
 			description = "{character}\n{speedboost}\n\n<i>If the Sea Devil moves its fins, it generates enough air pressure that it can even float over land. Its numerous eyes allow it to quickly detect dangers even in confusing situations and eliminate them with one powerful bite. If you watch your fingers, you are going to be good friends.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -894,7 +899,7 @@ return {
 		{
 			icons = { "Shadow_Claw.png" },
 			name = "Shadow Claw",
-			price = 750,
+			price = 0,
 			id = 101,
 			description = "{character}\n{speedboost}\n\n<i>Incredible strength and smartness, an irrepressible will to survive, passionately hunting in groups. If these attributes apply to your character, we have found the perfect partner for you. Have a proper look at Shadow Claw, which stands loyally by its master's side in every situation. It is time to become the leader of the wolf pack!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -902,7 +907,7 @@ return {
 		{
 			icons = { "Shadow_Draptor.png" },
 			name = "Shadow Draptor",
-			price = 870,
+			price = 0,
 			id = 24,
 			description = "{character}\n{speedboost}\n\n<i>A wild, ancient creature, which had been hiding in the depths of the shadows for a very long time, has been spotted in Tibia again! The almighty Shadow Draptor has returned and only the bravest Tibians can control such a beast!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -910,7 +915,7 @@ return {
 		{
 			icons = { "Shadow_Hart.png" },
 			name = "Shadow Hart",
-			price = 660,
+			price = 0,
 			id = 72,
 			description = "{character}\n{speedboost}\n\n<i>Treat your character to a new travelling companion with a gentle nature and an impressive antler: The noble Shadow Hart will carry you through the deepest snow.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -918,7 +923,7 @@ return {
 		{
 			icons = { "Shadow_Sphinx.png" },
 			name = "Shadow Sphinx",
-			price = 750,
+			price = 0,
 			id = 109,
 			description = "{character}\n{speedboost}\n\n<i>Ride a Shadow Sphinx on your way through ancient chambers and tombs and have a loyal friend by your side while fighting countless mummies and other creatures.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -926,7 +931,7 @@ return {
 		{
 			icons = { "Siegebreaker.png" },
 			name = "Siegebreaker",
-			price = 690,
+			price = 0,
 			id = 56,
 			description = "{character}\n{speedboost}\n\n<i>The Siegebreaker is out searching for the best bamboo in Tibia. Its heavy armour allows it to visit even the most dangerous places. Treat it nicely with its favourite food from time to time and it will become a loyal partner.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -934,7 +939,7 @@ return {
 		{
 			icons = { "Silverneck.png" },
 			name = "Silverneck",
-			price = 720,
+			price = 0,
 			id = 83,
 			description = "{character}\n{speedboost}\n\n<i>Get yourself a mighty travelling companion with broad shoulders and a gentle heart. Silverneck is a physically imposing creature that is much more peaceful than its relatives, Tiquanda's wild kongras, and will carry you safely wherever you ask it to go.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -942,7 +947,7 @@ return {
 		{
 			icons = { "Slagsnare.png" },
 			name = "Slagsnare",
-			price = 780,
+			price = 0,
 			id = 84,
 			description = "{character}\n{speedboost}\n\n<i>The Slagsnare has external characteristics of different breeds. It is assumed that his brain is also composed of many different species, which makes it completely unpredictable. Only few have managed to approach this creature unharmed and only the best could tame it.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -950,7 +955,7 @@ return {
 		{
 			icons = { "Snow_Pelt.png" },
 			name = "Snow Pelt",
-			price = 750,
+			price = 0,
 			id = 102,
 			description = "{character}\n{speedboost}\n\n<i>Incredible strength and smartness, an irrepressible will to survive, passionately hunting in groups. If these attributes apply to your character, we have found the perfect partner for you. Have a proper look at Snow Pelt, which stands loyally by its master's side in every situation. It is time to become the leader of the wolf pack!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -958,7 +963,7 @@ return {
 		{
 			icons = { "Snow_Strider.png" },
 			name = "Snow Strider",
-			price = 870,
+			price = 0,
 			id = 164,
 			description = "{character}\n{speedboost}\n\n<i>A magical fire burns inside these wolves. Bred as the faithful guardians for an eccentric wizard's tower, these creatures make for loyal companions during your travels. While not originally intended for riding, their sturdy frame makes the Dawn Strayer, Dusk Pryer and Snow Strider suitable mounts.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -966,7 +971,7 @@ return {
 		{
 			icons = { "Snowy_Owl.png" },
 			name = "Snowy Owl",
-			price = 870,
+			price = 0,
 			id = 128,
 			description = "{character}\n{speedboost}\n\n<i>Owls have always been a symbol of mystery, magic and wisdom in Tibian myths and fairy tales. Having one of these enigmatic creatures of the night as a trustworthy companion provides you with a silent guide whose ever-watchful eyes will cut through the shadows, help you navigate the darkness and unravel great secrets.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -974,7 +979,7 @@ return {
 		{
 			icons = { "Steel_Bee.png" },
 			name = "Steel Bee",
-			price = 600,
+			price = 0,
 			id = 60,
 			description = "{character}\n{speedboost}\n\n<i>If you are more interested in the achievements of science, you may enjoy a ride on the Steel Bee, one of the new insect-like flying machines. Even if you do not move around, the wings of these unusual vehicles are always in motion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -982,7 +987,7 @@ return {
 		{
 			icons = { "Steelbeak.png" },
 			name = "Steelbeak",
-			price = 870,
+			price = 0,
 			id = 34,
 			description = "{character}\n{speedboost}\n\n<i>Forged by only the highest skilled blacksmiths in the depths of Kazordoon's furnaces, a wild animal made out of the finest steel arose from glowing embers and blazing heat. Protected by its impenetrable armour, the Steelbeak is ready to accompany its master on every battleground.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -990,7 +995,7 @@ return {
 		{
 			icons = { "Swamp_Crocovile.png" },
 			name = "Swamp Crocovile",
-			price = 750,
+			price = 0,
 			id = 142,
 			description = "{character}\n{speedboost}\n\n<i>To the keen observer, the crocovile is clearly a relative of the crocodile, albeit their look suggests an even more aggressive nature. While it is true that the power of its massive and muscular body can not only crush enemies dead but also break through any gate like a battering ram, a crocovile is, above all, a steadfast companion showing unwavering loyalty to its owner.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -998,7 +1003,7 @@ return {
 		{
 			icons = { "Swamp_Snapper.png" },
 			name = "Swamp Snapper",
-			price = 690,
+			price = 0,
 			id = 95,
 			description = "{character}\n{speedboost}\n\n<i>You are intrigued by tortoises and would love to throne on a tortoise shell when travelling the Tibian wilderness? The Swamp Snapper might become your new trustworthy companion then, which will transport you safely and even carry you during combat.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1006,7 +1011,7 @@ return {
 		{
 			icons = { "Tangerine_Flecked_Koi.png" },
 			name = "Tangerine Speckled Koi",
-			price = 750,
+			price = 0,
 			id = 207,
 			description = "{character}\n{speedboost}\n\n<i>The vibrant colours and elegance of a Tangerine Flecked Koi, a Brass Speckled Koi, and an Ink Spotted Koi make them a fascinating sight to behold, and their boisterous nature and speed will make you the first to arrive wherever there are riches to gain. Wield your weapon as gracefully and effortlessly as your swimming companion glides through the water, and the two of you will make the perfect and most deadly pair.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1014,7 +1019,7 @@ return {
 		{
 			icons = { "Tawny_Owl.png" },
 			name = "Tawny Owl",
-			price = 870,
+			price = 0,
 			id = 127,
 			description = "{character}\n{speedboost}\n\n<i>Owls have always been a symbol of mystery, magic and wisdom in Tibian myths and fairy tales. Having one of these enigmatic creatures of the night as a trustworthy companion provides you with a silent guide whose ever-watchful eyes will cut through the shadows, help you navigate the darkness and unravel great secrets.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1022,7 +1027,7 @@ return {
 		{
 			icons = { "Tempest.png" },
 			name = "Tempest",
-			price = 900,
+			price = 0,
 			id = 51,
 			description = "{character}\n{speedboost}\n\n<i>Once a majestic and proud warhorse, the Tempest has fallen in a horrible battle many years ago. Driven by agony and pain, its spirit once again took possession of its rotten corpse to avenge its death. Stronger than ever, it seeks a master to join the battlefield, aiming for nothing but death and destruction.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1030,7 +1035,7 @@ return {
 		{
 			icons = { "Tombstinger.png" },
 			name = "Tombstinger",
-			price = 600,
+			price = 0,
 			id = 36,
 			description = "{character}\n{speedboost}\n\n<i>The Tombstinger is a scorpion that has surpassed the natural boundaries of its own kind. Way bigger, stronger and faster than ordinary scorpions, it makes a perfect companion for fearless heroes and explorers. Just be careful of his poisonous sting when you mount it.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1038,7 +1043,7 @@ return {
 		{
 			icons = { "Topaz_Shrine.png" },
 			name = "Topaz Shrine",
-			price = 690,
+			price = 0,
 			id = 195,
 			description = "{character}\n{speedboost}\n\n<i>The famous Wandering Shrines were first raised by the nomad people of the Zaoan steppe. Their exceptional craftsmanship, combining architectonic features with living animals, is acknowledged even far beyond the continent of Zao. These spiritual companions will give you the opportunity to regain your strength during long and exciting journeys.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1046,7 +1051,7 @@ return {
 		{
 			icons = { "Tourney_Horse.png" },
 			name = "Tourney Horse",
-			price = 870,
+			price = 0,
 			id = 205,
 			description = "{character}\n{speedboost}\n\n<i>A seasoned warrior knows how to make an entry, and so does his faithful companion: Fully armored! Saddle up your impressive Jousting Horse to charge into battle in style, gallop into the arena on the back of your striking Tourney Horse, and ride your distinguished Parade Horse through the streets of Thais to show off your chivalrous qualities. With a horse in full barding, nobody will ever rain on your parade again.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1054,7 +1059,7 @@ return {
 		{
 			icons = { "Toxic_Toad.png" },
 			name = "Toxic Toad",
-			price = 690,
+			price = 0,
 			id = 122,
 			description = "{character}\n{speedboost}\n\n<i>For centuries, humans and monsters have dumped their garbage in the swamps around Venore. The combination of old, rusty weapons, stale mana and broken runes have turned some of the swamp dwellers into gigantic frogs. Benefit from those mutations and make the Toxic Toad a faithful mount for your adventures even beyond the bounds of the swamp.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1062,7 +1067,7 @@ return {
 		{
 			icons = { "Tundra_Rambler.png" },
 			name = "Tundra Rambler",
-			price = 750,
+			price = 0,
 			id = 62,
 			description = "{character}\n{speedboost}\n\n<i>With its thick, shaggy hair, the Tundra Rambler will keep you warm even in the chilly climate of the Ice Islands. Due to its calm and peaceful nature, it is not letting itself getting worked up easily.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1070,7 +1075,7 @@ return {
 		{
 			icons = { "Venompaw.png" },
 			name = "Venompaw",
-			price = 870,
+			price = 0,
 			id = 76,
 			description = "{character}\n{speedboost}\n\n<i>Rumour has it that many years ago elder witches had gathered to hold a magical feast high up in the mountains. They had crossbred Venompaw to easily conquer rocky canyons and deep valleys. Nobody knows what happened on their way up but only the mount has been seen ever since.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1078,7 +1083,7 @@ return {
 		{
 			icons = { "Void_Watcher.png" },
 			name = "Void Watcher",
-			price = 870,
+			price = 0,
 			id = 179,
 			description = "{character}\n{speedboost}\n\n<i>If you are looking for a vigilant and faithful companion, look no further! Glide through every realm and stare into the darkest abyss on the back of a Void Watcher. They already know everything about you anyway for they have been watching you from the shadows!</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1086,7 +1091,7 @@ return {
 		{
 			icons = { "Voracious_Hyaena.png" },
 			name = "Voracious Hyaena",
-			price = 750,
+			price = 0,
 			id = 171,
 			description = "{character}\n{speedboost}\n\n<i>The Cunning Hyaena, Scruffy Hyaena and Voracious Hyaena are highly social animals and loyal companions to whomever is able to befriend them. Coming from sun-soaked places, they prefer a warm climate, but are able to cope in other environments as well.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1094,7 +1099,7 @@ return {
 		{
 			icons = { "Winter_King.png" },
 			name = "Winter King",
-			price = 450,
+			price = 0,
 			id = 52,
 			description = "{character}\n{speedboost}\n\n<i>Its roaring is piercing marrow and bone and can be heard over ten miles away. The Winter King is the undisputed ruler of its territory and no one messes with this animal. Show no fear and prove yourself worthy of its trust and you will get yourself a valuable companion for your adventures.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1102,7 +1107,7 @@ return {
 		{
 			icons = { "Winterstride.png" },
 			name = "Winterstride",
-			price = 750,
+			price = 0,
 			id = 211,
 			description = "{character}\n{speedboost}\n\n<i>Tenacity, strength and loyalty are the hallmarks of a Frostbringer, a Winterstride or an Icebreacher. Those travelling through barren lands, pursuing goals in forbidding environments, or simply wanting a comrade for a lifetime should fall back on this stalwart companion.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1110,7 +1115,7 @@ return {
 		{
 			icons = { "Wolpertinger.png" },
 			name = "Wolpertinger",
-			price = 870,
+			price = 0,
 			id = 105,
 			description = "{character}\n{speedboost}\n\n<i>Once captured and held captive by a mad hunter, the Woodland Prince is the result of sick experiments. Fed only with demon dust and concentrated demonic blood it had to endure a dreadful transformation. The demonic blood that is now running through its veins, however, provides it with incredible strength and endurance.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1118,7 +1123,7 @@ return {
 		{
 			icons = { "Woodland_Prince.png" },
 			name = "Woodland Prince",
-			price = 780,
+			price = 0,
 			id = 54,
 			description = "{character}\n{speedboost}\n\n<i>Once captured and held captive by a mad hunter, the Woodland Prince is the result of sick experiments. Fed only with demon dust and concentrated demonic blood it had to endure a dreadful transformation. The demonic blood that is now running through its veins, however, provides it with incredible strength and endurance.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1126,7 +1131,7 @@ return {
 		{
 			icons = { "Zaoan_Badger.png" },
 			name = "Zaoan Badger",
-			price = 690,
+			price = 0,
 			id = 149,
 			description = "{character}\n{speedboost}\n\n<i>Badgers have been a staple of the Tibian fauna for a long time, and finally some daring souls have braved the challenge to tame some exceptional specimens - and succeeded! While the common badger you can encounter during your travels might seem like a rather unassuming creature, the Battle Badger, the Ether Badger, and the Zaoan Badger are fierce and mighty beasts, which are at your beck and call.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1134,7 +1139,7 @@ return {
 		{
 			icons = { "Night_Locust.png" },
 			name = "Night Locust",
-			price = 750,
+			price = 0,
 			id = 233,
 			description = "{character}\n{speedboost}\n\n<i>Born from the buzzing chaos of nature's most untamed corners, the Night Locust, Leaf Locust, and Pearl Locust are said to be harbingers of fortune for their allies and heralds of despair for their foes. With their vibrant wings and shimmering shells, these eerie yet majestic creatures are exceptional mounts for adventurers who thrive in the wilds.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1142,7 +1147,7 @@ return {
 		{
 			icons = { "Leaf_Locust.png" },
 			name = "Leaf Locust",
-			price = 750,
+			price = 0,
 			id = 234,
 			description = "{character}\n{speedboost}\n\n<i>Born from the buzzing chaos of nature's most untamed corners, the Night Locust, Leaf Locust, and Pearl Locust are said to be harbingers of fortune for their allies and heralds of despair for their foes. With their vibrant wings and shimmering shells, these eerie yet majestic creatures are exceptional mounts for adventurers who thrive in the wilds.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -1150,7 +1155,7 @@ return {
 		{
 			icons = { "Pearl_Locust.png" },
 			name = "Pearl Locust",
-			price = 750,
+			price = 0,
 			id = 235,
 			description = "{character}\n{speedboost}\n\n<i>Born from the buzzing chaos of nature's most untamed corners, the Night Locust, Leaf Locust, and Pearl Locust are said to be harbingers of fortune for their allies and heralds of despair for their foes. With their vibrant wings and shimmering shells, these eerie yet majestic creatures are exceptional mounts for adventurers who thrive in the wilds.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,

@@ -1,3 +1,8 @@
+-- PROMO 1a SEMANA (2026-08-27): precos ZERADOS de proposito, e TEMPORARIO --
+-- os cosmeticos (outfits + montarias) e a Loot Pouch saem de graca na semana
+-- de estreia. Depois disso o Felipe vai passar os valores reais; ate la nao
+-- tome `price = 0` como definitivo. Reverter = restaurar os precos anteriores
+-- (git log deste arquivo) e `docker restart otbr-server-1`.
 -- Categoria custom (port RubinOT): os outfits exclusivos ja instalados no nosso
 -- appearances (ver tools/outfits/). As montarias exclusivas moram na irma
 -- `exclusives_mounts.lua` -- as duas abas foram separadas a pedido do Felipe.
@@ -19,7 +24,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Assassin Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2689, female = 2690 },
 			addon = 3,
 			description = description,
@@ -30,7 +35,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2628, female = 2629 },
 			addon = 3,
 			description = description,
@@ -40,7 +45,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Abyssal Archmage Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2516, female = 2524 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Abyssal Archmage; the female counterpart is the Illuminated Witch.</i>",
@@ -49,7 +54,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Darkness Sentinel Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2518, female = 2523 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Darkness Sentinel; the female counterpart is the Celestial Protector.</i>",
@@ -58,7 +63,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Flamebringer Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2606, female = 2607 },
 			addon = 3,
 			description = description,
@@ -67,7 +72,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Frostbringer Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2604, female = 2605 },
 			addon = 3,
 			description = description,
@@ -76,7 +81,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Saintblade Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2665, female = 2666 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Saintblade; the female counterpart is the Saintbloom.</i>",
@@ -85,7 +90,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Eclipse Priest (Paladin) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2718, female = 2719 },
 			addon = 3,
 			description = description,
@@ -94,7 +99,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Eclipse Priest (Sorcerer/Druid) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2720, female = 2721 },
 			addon = 3,
 			description = description,
@@ -103,7 +108,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Eclipse Priest (Knight) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2722, female = 2723 },
 			addon = 3,
 			description = description,
@@ -112,7 +117,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Eclipse Priest (Monk) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2724, female = 2725 },
 			addon = 3,
 			description = description,
@@ -121,7 +126,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Demonic Kid Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2502, female = 2501 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Demonic Kid; the female counterpart is the Angelical Kid.</i>",
@@ -130,7 +135,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Gladiator Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2504, female = 2503 },
 			addon = 3,
 			description = description,
@@ -139,7 +144,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Dukoth's Physique Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2512, female = 2538 },
 			addon = 3,
 			description = description,
@@ -148,7 +153,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Nightshade Shaman Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2517, female = 2522 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Nightshade Shaman; the female counterpart is the Divine Dawn.</i>",
@@ -157,7 +162,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Darklight Guardian (Axe) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2519, female = 2525 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Darklight Guardian (Axe); the female counterpart is the Twilight Guardian (Axe).</i>",
@@ -166,7 +171,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Darklight Guardian (Club) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2520, female = 2526 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Darklight Guardian (Club); the female counterpart is the Twilight Guardian (Club).</i>",
@@ -175,7 +180,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Darklight Guardian (Sword) Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2521, female = 2527 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the Darklight Guardian (Sword); the female counterpart is the Twilight Guardian (Sword).</i>",
@@ -184,7 +189,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Buozzi Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2536, female = 2537 },
 			addon = 3,
 			description = description,
@@ -193,7 +198,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Nordic Santa Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2555, female = 2556 },
 			addon = 3,
 			description = description,
@@ -202,7 +207,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Brino's Magician Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2557, female = 2557 },
 			addon = 3,
 			description = description,
@@ -211,7 +216,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Flame Reaper Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2560, female = 2561 },
 			addon = 3,
 			description = description,
@@ -220,7 +225,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2564, female = 2565 },
 			addon = 3,
 			description = description,
@@ -229,7 +234,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2566, female = 2567 },
 			addon = 3,
 			description = description,
@@ -238,7 +243,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2568, female = 2569 },
 			addon = 3,
 			description = description,
@@ -247,7 +252,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2570, female = 2571 },
 			addon = 3,
 			description = description,
@@ -256,7 +261,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2572, female = 2573 },
 			addon = 3,
 			description = description,
@@ -265,7 +270,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2574, female = 2575 },
 			addon = 3,
 			description = description,
@@ -274,7 +279,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Citizen Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2576, female = 2577 },
 			addon = 3,
 			description = description,
@@ -283,7 +288,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2578, female = 2579 },
 			addon = 3,
 			description = description,
@@ -292,7 +297,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2580, female = 2581 },
 			addon = 3,
 			description = description,
@@ -301,7 +306,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2582, female = 2583 },
 			addon = 3,
 			description = description,
@@ -310,7 +315,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2584, female = 2585 },
 			addon = 3,
 			description = description,
@@ -319,7 +324,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2586, female = 2587 },
 			addon = 3,
 			description = description,
@@ -328,7 +333,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2588, female = 2589 },
 			addon = 3,
 			description = description,
@@ -337,7 +342,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Warrior Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2590, female = 2591 },
 			addon = 3,
 			description = description,
@@ -346,7 +351,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Draconic Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2608, female = 2609 },
 			addon = 3,
 			description = description,
@@ -355,7 +360,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2610, female = 2611 },
 			addon = 3,
 			description = description,
@@ -364,7 +369,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2612, female = 2613 },
 			addon = 3,
 			description = description,
@@ -373,7 +378,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2614, female = 2615 },
 			addon = 3,
 			description = description,
@@ -382,7 +387,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2616, female = 2617 },
 			addon = 3,
 			description = description,
@@ -391,7 +396,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2618, female = 2619 },
 			addon = 3,
 			description = description,
@@ -400,7 +405,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2620, female = 2621 },
 			addon = 3,
 			description = description,
@@ -409,7 +414,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Wizard Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2622, female = 2623 },
 			addon = 3,
 			description = description,
@@ -418,7 +423,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2624, female = 2625 },
 			addon = 3,
 			description = description,
@@ -427,7 +432,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2626, female = 2627 },
 			addon = 3,
 			description = description,
@@ -436,7 +441,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2630, female = 2631 },
 			addon = 3,
 			description = description,
@@ -445,7 +450,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2632, female = 2633 },
 			addon = 3,
 			description = description,
@@ -454,7 +459,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2634, female = 2635 },
 			addon = 3,
 			description = description,
@@ -463,7 +468,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Hunter Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2636, female = 2637 },
 			addon = 3,
 			description = description,
@@ -472,7 +477,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Bloodbreaker Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2638, female = 2639 },
 			addon = 3,
 			description = description,
@@ -481,7 +486,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Royal Vanguard Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2673, female = 2674 },
 			addon = 3,
 			description = description,
@@ -490,7 +495,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full King Highlord Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2675, female = 2676 },
 			addon = 3,
 			description = description .. "\n\n<i>The male outfit is the King Highlord; the female counterpart is the Queen Highlady.</i>",
@@ -499,7 +504,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Assassin Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2677, female = 2678 },
 			addon = 3,
 			description = description,
@@ -508,7 +513,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Assassin Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2679, female = 2680 },
 			addon = 3,
 			description = description,
@@ -517,7 +522,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Assassin Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2681, female = 2682 },
 			addon = 3,
 			description = description,
@@ -526,7 +531,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Assassin Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2683, female = 2684 },
 			addon = 3,
 			description = description,
@@ -535,7 +540,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Assassin Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2685, female = 2686 },
 			addon = 3,
 			description = description,
@@ -544,7 +549,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Assassin Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2687, female = 2688 },
 			addon = 3,
 			description = description,
@@ -553,7 +558,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Barbarian Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2691, female = 2692 },
 			addon = 3,
 			description = description,
@@ -562,7 +567,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Barbarian Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2693, female = 2694 },
 			addon = 3,
 			description = description,
@@ -571,7 +576,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Barbarian Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2695, female = 2696 },
 			addon = 3,
 			description = description,
@@ -580,7 +585,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Barbarian Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2697, female = 2698 },
 			addon = 3,
 			description = description,
@@ -589,7 +594,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Barbarian Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2699, female = 2700 },
 			addon = 3,
 			description = description,
@@ -598,7 +603,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Barbarian Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2701, female = 2702 },
 			addon = 3,
 			description = description,
@@ -607,7 +612,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Barbarian Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2703, female = 2704 },
 			addon = 3,
 			description = description,
@@ -616,7 +621,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Knight Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2737, female = 2738 },
 			addon = 3,
 			description = description,
@@ -625,7 +630,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Knight Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2739, female = 2740 },
 			addon = 3,
 			description = description,
@@ -634,7 +639,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Knight Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2741, female = 2742 },
 			addon = 3,
 			description = description,
@@ -643,7 +648,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Knight Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2743, female = 2744 },
 			addon = 3,
 			description = description,
@@ -652,7 +657,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Knight Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2745, female = 2746 },
 			addon = 3,
 			description = description,
@@ -661,7 +666,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Knight Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2747, female = 2748 },
 			addon = 3,
 			description = description,
@@ -670,7 +675,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Knight Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2749, female = 2750 },
 			addon = 3,
 			description = description,
@@ -679,7 +684,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Special Oriental Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2751, female = 2752 },
 			addon = 3,
 			description = description,
@@ -688,7 +693,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Oriental Death Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2753, female = 2754 },
 			addon = 3,
 			description = description,
@@ -697,7 +702,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Oriental Energy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2755, female = 2756 },
 			addon = 3,
 			description = description,
@@ -706,7 +711,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Oriental Holy Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2757, female = 2758 },
 			addon = 3,
 			description = description,
@@ -715,7 +720,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Oriental Ice Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2759, female = 2760 },
 			addon = 3,
 			description = description,
@@ -724,7 +729,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Oriental Earth Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2761, female = 2762 },
 			addon = 3,
 			description = description,
@@ -733,7 +738,7 @@ return {
 		{
 			icons = { "Outfit_Default.png" },
 			name = "Full Oriental Fire Outfit",
-			price = 870,
+			price = 0,
 			sexId = { male = 2763, female = 2764 },
 			addon = 3,
 			description = description,

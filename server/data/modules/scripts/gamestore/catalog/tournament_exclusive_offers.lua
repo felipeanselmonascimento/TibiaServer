@@ -1,3 +1,8 @@
+-- PROMO 1a SEMANA (2026-08-27): precos ZERADOS de proposito, e TEMPORARIO --
+-- os cosmeticos (outfits + montarias) e a Loot Pouch saem de graca na semana
+-- de estreia. Depois disso o Felipe vai passar os valores reais; ate la nao
+-- tome `price = 0` como definitivo. Reverter = restaurar os precos anteriores
+-- (git log deste arquivo) e `docker restart otbr-server-1`.
 return {
 	icons = { "Category_ExclusiveOffers.png" },
 	name = "Exclusive Offers",
@@ -53,7 +58,7 @@ return {
 		{
 			icons = { "Cerberus_Champion.png" },
 			name = "Cerberus Champion",
-			price = 1250,
+			price = 0,
 			id = 146,
 			description = "{info} usable by all characters of the account\n{speedboost}\n\n<i>A fierce and grim guardian of the underworld has risen to fight side by side with the bravest warriors in order to send evil creatures into the realm of the dead. The three headed Cerberus Champion is constantly baying for blood and using its sharp fangs it easily rips apart even the strongest armour and shield.",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -115,7 +120,7 @@ return {
 		{
 			icons = { "Outfit_Dragon_Slayer_Male_Addon_3.png", "Outfit_Dragon_Slayer_Female_Addon_3.png" },
 			name = "Full Dragon Slayer Outfit",
-			price = 5000,
+			price = 0,
 			sexId = { female = 1289, male = 1288 },
 			addon = 3,
 			description = "{info} usable by all characters of the account\n{info} colours can be changed using the Outfit dialog\n{info} includes basic outfit and 2 addons which can be selected individually\n\n<i>The souls of countless slain dragons have been fused over the years with this armour, wrought from the impervious scales of the ancestors of those very same beings, wicked and wise, winged and wild. The Dragon Slayer Outfit has seen an unfathomable amount of bloodshed, but it pales in comparison to the untold lives lost in the strife over the armour itself. Only the mightiest warriors can even begin to dream of ever owning this exceedingly rare token of power.</i>",
@@ -188,7 +193,7 @@ return {
 		{
 			icons = { "Jousting_Eagle.png" },
 			name = "Jousting Eagle",
-			price = 1250,
+			price = 0,
 			id = 145,
 			description = "{info} usable by all characters of the account\n{speedboost}\n\n<i>High above the clouds far away from dry land, the training of giant eagles takes place. Only the cream of the crop is able to survive in such harsh environment long enough to call themselves Jousting Eagles while the weaklings find themselves at the bottom of the sea. The tough ones become noble and graceful mounts that are well known for their agility and endurance.</i>",
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
@@ -205,7 +210,7 @@ return {
 		{
 			icons = { "Outfit_Lion_of_War_Male_Addon_3.png", "Outfit_Lion_of_War_Female_Addon_3.png" },
 			name = "Full Lion of War Outfit",
-			price = 1750,
+			price = 0,
 			sexId = { female = 1207, male = 1206 },
 			addon = 3,
 			description = "{info} usable by all characters of the account\n{info} colours can be changed using the Outfit dialog\n{info} includes basic outfit and 2 addons which can be selected individually\n\n<i>The Lion of War has fought on countless battlefields and never lost once. Enemies tremble with fear when he batters his sword against his almighty shield. Realising that a Lion of War knows no mercy, his opponents often surrender before the battle even begins.</i>",

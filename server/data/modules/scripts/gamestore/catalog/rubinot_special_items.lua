@@ -1,3 +1,8 @@
+-- PROMO 1a SEMANA (2026-08-27): precos ZERADOS de proposito, e TEMPORARIO --
+-- os cosmeticos (outfits + montarias) e a Loot Pouch saem de graca na semana
+-- de estreia. Depois disso o Felipe vai passar os valores reais; ate la nao
+-- tome `price = 0` como definitivo. Reverter = restaurar os precos anteriores
+-- (git log deste arquivo) e `docker restart otbr-server-1`.
 -- RubinOT Special > Items (precos dos prints da loja deles, 2026-08-15).
 -- Mystic Bag e Roulette Coin sao custom portados do dat deles
 -- (tools/add_rubinot_items.py --id 61607 61608; ids nossos no map.json).
@@ -58,7 +63,7 @@ return {
 		{
 			icons = { "Gold_Pouch.png" },
 			name = "Loot Pouch",
-			price = 390,
+			price = 0,
 			itemtype = 23721,
 			count = 1,
 			description = "{character}\n\n<i>A infinity bag where you can hold items from your auto loot system.</i>\n\nTo use this system, configure your Quick Loot list and enable the event through the item menu",
