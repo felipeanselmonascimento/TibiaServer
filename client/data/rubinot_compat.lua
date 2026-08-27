@@ -1158,30 +1158,33 @@ end
 -- dava "Font '$var-cip-font' not found" (topmenu, uimessagebox, store, helper,
 -- huntfinder, castle...). O shim le o 0-vars.otui uma vez e traduz.
 
-if UIWidget then
-    local realSetFont = UIWidget.setFont
-    local fontVars
+local styleVars
 
-    local function resolveFontVar(name)
-        if not fontVars then
-            fontVars = {}
-            local ok, contents = pcall(g_resources.readFileContents, '/styles/0-vars.otui')
-            if ok and contents then
-                for var, value in contents:gmatch('(%$[%w%-]+):%s*([^\r\n]+)') do
-                    fontVars[var] = value:match('^%s*(.-)%s*$')
-                end
-            end
-        end
-
-        return fontVars[name]
+-- vale para fonte E cor: o /styles/0-vars.otui e' a tabela de $var-* deles
+-- (o setRichText abaixo tambem resolve $var-* vindo de [color=$var-...]).
+local function resolveStyleVar(name)
+    if type(name) ~= 'string' or name:sub(1, 1) ~= '$' then
+        return nil
     end
 
-    function UIWidget:setFont(name)
-        if type(name) == 'string' and name:sub(1, 1) == '$' then
-            name = resolveFontVar(name) or name
+    if not styleVars then
+        styleVars = {}
+        local ok, contents = pcall(g_resources.readFileContents, '/styles/0-vars.otui')
+        if ok and contents then
+            for var, value in contents:gmatch('(%$[%w%-]+):%s*([^\r\n]+)') do
+                styleVars[var] = value:match('^%s*(.-)%s*$')
+            end
         end
+    end
 
-        return realSetFont(self, name)
+    return styleVars[name]
+end
+
+if UIWidget then
+    local realSetFont = UIWidget.setFont
+
+    function UIWidget:setFont(name)
+        return realSetFont(self, resolveStyleVar(name) or name)
     end
 end
 
@@ -1190,6 +1193,61 @@ end
 -- Rich text (markup de cor/imagem inline) e' C++ deles. O [color=#xxx]...[/color]
 -- deles vira o formato {trecho, #xxx} do setColoredText nativo; o resto do
 -- markup (imagem inline etc.) ainda cai para texto puro.
+
+-- [color=...] ANINHADO e' o caso normal deles: o game_textmessage embrulha a
+-- mensagem inteira na cor do modo e o texto ja pode trazer cor propria dentro
+-- ("Level to share experience" do menu de contexto). O gsub de um nivel so
+-- casava o par de dentro e o de fora aparecia CRU na tela
+-- ("[color=#FFFFFF]The level 22 character...[/color]"). Aqui uma pilha de cores
+-- vira os segmentos {trecho, cor} que o setColoredText nativo entende: a cor
+-- mais interna vence e o que sobra fora de tag fica na cor base do widget.
+local function richTextToColored(text)
+    local out, stack, pos = {}, {}, 1
+
+    local function push(chunk)
+        if chunk == '' then
+            return
+        end
+
+        local color = stack[#stack]
+
+        if color then
+            -- o regex do setColoredText ({texto, cor}) corta o segmento na
+            -- primeira chave que aparecer dentro dele
+            out[#out + 1] = '{' .. chunk:gsub('[{}]', '') .. ', ' .. color .. '}'
+        else
+            out[#out + 1] = chunk
+        end
+    end
+
+    while true do
+        local s, e, slash, attr = text:find('%[(/?)color([^%]]*)%]', pos)
+
+        if not s then
+            break
+        end
+
+        push(text:sub(pos, s - 1))
+
+        if slash == '/' then
+            if #stack > 0 then
+                table.remove(stack)
+            end
+        else
+            local value = attr:match('^=%s*["\']?%s*(.-)%s*["\']?$') or ''
+
+            -- false = tag sem cor legivel; mantem a pilha balanceada com o
+            -- [/color] correspondente sem tingir nada
+            stack[#stack + 1] = value ~= '' and (resolveStyleVar(value) or value) or false
+        end
+
+        pos = e + 1
+    end
+
+    push(text:sub(pos))
+
+    return table.concat(out)
+end
 
 if UIWidget and not UIWidget.setRichText then
     function UIWidget:setRichText(text)
@@ -1231,9 +1289,8 @@ if UIWidget and not UIWidget.setRichText then
             end
         end
 
-        if text:find('[color=', 1, true) then
-            local converted = text:gsub('%[color=["\']?(#%x+)["\']?%]([^%[]*)%[/color%]', '{%2, %1}')
-            self:setColoredText(converted)
+        if text:find('[color=', 1, true) or text:find('[/color]', 1, true) then
+            self:setColoredText(richTextToColored(text))
         else
             self:setText(text)
         end
