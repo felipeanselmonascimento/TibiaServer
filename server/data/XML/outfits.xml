@@ -218,6 +218,9 @@
 	<outfit type="1" looktype="1270" name="Poltergeist" premium="yes" unlocked="no" enabled="yes" from="quest" />
 	<outfit type="1" looktype="1279" name="Herder" premium="no" unlocked="no" enabled="yes" from="store" />
 	<outfit type="1" looktype="1282" name="Falconer" premium="yes" unlocked="no" enabled="yes" from="quest" />
+	<!-- Hunting Task Shop (oficial; looktypes conferidos no appearances 15.25) -->
+	<outfit type="0" looktype="1906" name="Feral Trapper" premium="yes" unlocked="no" enabled="yes" from="quest" />
+	<outfit type="1" looktype="1907" name="Feral Trapper" premium="yes" unlocked="no" enabled="yes" from="quest" />
 	<outfit type="1" looktype="1288" name="Dragon Slayer" premium="no" unlocked="no" enabled="yes" from="store" />
 	<outfit type="1" looktype="1292" name="Trailblazer" premium="no" unlocked="no" enabled="yes" from="store" />
 	<outfit type="1" looktype="1322" name="Revenant" premium="yes" unlocked="no" enabled="yes" from="quest" />

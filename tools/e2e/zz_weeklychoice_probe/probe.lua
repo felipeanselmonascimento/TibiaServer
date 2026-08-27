@@ -139,8 +139,39 @@ local function conferirOverlay()
                 local nome = cell and cell.headerBar.caption:getText() or "?"
                 rec("celula", "nome-capitalizado", nome:sub(1, 1):match("%u") ~= nil, nome)
                 shoot("apos_escolha")
-                flush(true)
-                scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1000)
+
+                -- aba do shop: catalogo do RubinOT (24 ofertas, card 296x146)
+                modules.game_taskboard.TaskBoard.showTab("shop")
+                scheduleEvent(function()
+                    local lista = win.contentPanel.shopPanel.shopInset.shopList
+                    rec("shop", "24-ofertas", lista:getChildCount() == 24,
+                        "ofertas=" .. lista:getChildCount())
+                    local c1 = lista:getChildByIndex(1)
+                    if c1 then
+                        rec("shop", "card-296x146", c1:getWidth() == 296 and c1:getHeight() == 146,
+                            c1:getWidth() .. "x" .. c1:getHeight())
+                        rec("shop", "primeiro-nome", c1.headerBar.caption:getText() == "Feral Trapper (Base Outfit)",
+                            c1.headerBar.caption:getText())
+                        rec("shop", "preco-100k", c1.priceView.value:getText() == "100,000",
+                            c1.priceView.value:getText())
+                        rec("shop", "sem-htp-buy-off", not c1.buyButton:isEnabled(),
+                            tostring(c1.buyButton:getTooltip()))
+                    end
+                    local ultimo = lista:getChildByIndex(24)
+                    if ultimo then
+                        rec("shop", "promo-card", ultimo.wheelLabel:isVisible()
+                            and ultimo.wheelLabel:getText():find("/ 50") ~= nil,
+                            ultimo.headerBar.caption:getText() .. " | " .. ultimo.wheelLabel:getText())
+                    end
+                    local cama = lista:getChildByIndex(23)
+                    if cama then
+                        rec("shop", "bone-bed-2-pecas", cama.bed0:isVisible() and cama.bed1:isVisible(),
+                            cama.headerBar.caption:getText())
+                    end
+                    shoot("shop")
+                    flush(true)
+                    scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1000)
+                end, 800)
             end, 2500)
         end, 800)
     end, 800)

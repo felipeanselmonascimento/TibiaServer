@@ -535,93 +535,136 @@ TaskBoardDeliveryCell < TaskBoardHeaderFrame
 
 // ---------- shop: card ----------
 
+// card do Hunting Task Shop — builder deles (0x140e33810): 296x146, caixa
+// item66 top 27/left 10, preview 64 no canto inf-dir da caixa, descricao
+// 188x63 top 28/left 78, separador bottom 43, Buy 64x20 bottom 7/left 10,
+// caixa de preco 104x20 (ui/progress) bottom 7/left 79, bandeirinha 44x29
+// bottom 2/right -3 (sai 3px pra fora do card); cama = 2 itens de 42
 TaskBoardShopOffer < TaskBoardHeaderFrame
-  size: 296 170
-  TaskBoardDarkBox
+  size: 296 146
+  UIWidget
     id: previewBox
-    size: 80 80
+    size: 66 66
     anchors.top: parent.top
-    margin-top: 26
+    margin-top: 27
     anchors.left: parent.left
     margin-left: 10
+    image-source: /images/ui/item66
   UICreature
     id: creature
-    size: 72 72
-    anchors.centerIn: previewBox
+    size: 64 64
+    anchors.bottom: previewBox.bottom
+    margin-bottom: 1
+    anchors.right: previewBox.right
+    margin-right: 1
     phantom: true
     visible: false
   UIItem
     id: item
     size: 64 64
-    anchors.centerIn: previewBox
+    anchors.bottom: previewBox.bottom
+    margin-bottom: 1
+    anchors.right: previewBox.right
+    margin-right: 1
+    phantom: true
+    virtual: true
+    visible: false
+  UIItem
+    id: bed0
+    size: 42 42
+    anchors.top: previewBox.top
+    margin-top: 1
+    anchors.horizontalCenter: previewBox.horizontalCenter
+    phantom: true
+    virtual: true
+    visible: false
+  UIItem
+    id: bed1
+    size: 42 42
+    anchors.bottom: previewBox.bottom
+    margin-bottom: 2
+    anchors.horizontalCenter: previewBox.horizontalCenter
     phantom: true
     virtual: true
     visible: false
   UIWidget
     id: promoIcon
-    size: 72 72
-    anchors.centerIn: previewBox
+    anchors.fill: previewBox
+    margin: 1
     image-source: /images/game/taskboard/icon_tasksystem_promotionpoint
     image-fit: true
     phantom: true
     visible: false
   Label
     id: descLabel
+    size: 188 63
     anchors.top: parent.top
     margin-top: 28
-    anchors.left: previewBox.right
+    anchors.left: parent.left
+    margin-left: 78
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    text-wrap: true
+  Label
+    id: wheelLabel
+    size: 188 15
+    anchors.bottom: parent.bottom
+    margin-bottom: 60
+    anchors.left: parent.left
+    margin-left: 78
+    color: #C0C0C0
+    font: Verdana Bold-11px
+    visible: false
+  HorizontalSeparator
+    id: shopSep
+    anchors.bottom: parent.bottom
+    margin-bottom: 43
+    anchors.left: parent.left
     margin-left: 10
     anchors.right: parent.right
     margin-right: 10
-    color: #DFDFDF
-    font: Verdana Bold-11px
-    text-wrap: true
-    height: 84
   TaskBoardBuyButton
     id: buyButton
     anchors.bottom: parent.bottom
-    margin-bottom: 10
+    margin-bottom: 7
     anchors.left: parent.left
     margin-left: 10
   Panel
-    id: boughtBox
-    size: 64 20
-    anchors.bottom: parent.bottom
-    margin-bottom: 10
-    anchors.left: parent.left
-    margin-left: 10
-    image-source: /images/ui/1pixel-down-frame
-    image-border: 1
-    visible: false
-    UIWidget
-      id: yesIcon
-      size: 11 11
-      anchors.left: parent.left
-      margin-left: 6
-      anchors.verticalCenter: parent.verticalCenter
-      image-source: /images/ui/icon-yes
-      image-fit: true
-    Label
-      id: boughtLabel
-      anchors.left: yesIcon.right
-      margin-left: 3
-      anchors.verticalCenter: parent.verticalCenter
-      color: #C0C0C0
-      font: cipsoftFont
-      text: Bought
-  TaskBoardCurrencyView
     id: priceView
-    width: 110
-    anchors.left: buyButton.right
-    margin-left: 8
-    anchors.verticalCenter: buyButton.verticalCenter
+    size: 104 20
+    anchors.bottom: parent.bottom
+    margin-bottom: 7
+    anchors.left: parent.left
+    margin-left: 79
+    image-source: /images/ui/progress
+    image-border: 1
+    UIWidget
+      id: icon
+      size: 13 13
+      anchors.bottom: parent.bottom
+      margin-bottom: 4
+      anchors.right: parent.right
+      margin-right: 3
+      image-fit: true
+      tooltip: Hunting Task Points
+    Label
+      id: value
+      text-auto-resize: true
+      anchors.bottom: parent.bottom
+      margin-bottom: 3
+      anchors.right: parent.right
+      margin-right: 15
+      color: #C0C0C0
+      font: Verdana Bold-11px
+      text: 0
+      phantom: true
   UIWidget
     id: catBackdrop
     size: 44 29
     anchors.right: parent.right
-    margin-right: 2
+    margin-right: -3
     anchors.bottom: parent.bottom
-    margin-bottom: 6
+    margin-bottom: 2
     phantom: true
 
 // ---------- preferred list: linha de slot ----------
@@ -1318,6 +1361,7 @@ MainWindow
             tooltip: Hunting Task Points
           Label
             id: value
+            text-auto-resize: true
             anchors.bottom: parent.bottom
             margin-bottom: 2
             anchors.right: parent.right
@@ -1354,6 +1398,7 @@ MainWindow
             tooltip: Soulseals
           Label
             id: value
+            text-auto-resize: true
             anchors.bottom: parent.bottom
             margin-bottom: 2
             anchors.right: parent.right
@@ -1514,8 +1559,8 @@ MainWindow
           vertical-scrollbar: shopScroll
           layout:
             type: grid
-            cell-size: 296 170
-            cell-spacing: 8
+            cell-size: 296 146
+            cell-spacing: 10
             flow: true
 
         VerticalScrollBar

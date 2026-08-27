@@ -130,25 +130,42 @@ local DELIVERY_POOL = {
 	{ item = 9685, name = "vampire teeth" },
 }
 
--- Hunting Task Shop. cat: mount|outfit|decoration|boost. Preco em HTP.
+-- Hunting Task Shop — catalogo IDENTICO ao RubinOT (fotos 2026-08-27 do
+-- client deles + ids do task_board_shop.lua do crystalserver, que implementa
+-- a mesma loja com os mesmos precos). cat: mount|outfit|decoration|boost
+-- (controla a bandeirinha do card). Preco em HTP.
+local TROPHY_DESC = "A trophy from Walter Jaeger, commemorating your mastery in the wilds."
+local DOLL_DESC = "A doll for skilled hunters, honouring your proven prowess in battle."
+local PET_DESC = "A pet for decorative purposes."
 local SHOP_OFFERS = {
-	{ id = "mount_racing_bird", cat = "mount", name = "Racing Bird", price = 2500, mountId = 2, clientId = 369, desc = "Unlocks the Racing Bird mount for your character." },
-	{ id = "mount_tiger_slug", cat = "mount", name = "Tiger Slug", price = 2000, mountId = 14, clientId = 388, desc = "Unlocks the Tiger Slug mount for your character." },
-	{ id = "mount_crystal_wolf", cat = "mount", name = "Crystal Wolf", price = 3500, mountId = 16, clientId = 390, desc = "Unlocks the Crystal Wolf mount for your character." },
-	{ id = "outfit_beastmaster", cat = "outfit", name = "Beastmaster Outfit", price = 4000, lookMale = 637, lookFemale = 636, desc = "Unlocks the Beastmaster base outfit." },
-	{ id = "outfit_beastmaster_addon1", cat = "outfit", name = "Beastmaster Addon 1", price = 1500, lookMale = 637, lookFemale = 636, addon = 1, requires = "outfit_beastmaster", desc = "Unlocks the first addon of the Beastmaster outfit." },
-	{ id = "outfit_beastmaster_addon2", cat = "outfit", name = "Beastmaster Addon 2", price = 1500, lookMale = 637, lookFemale = 636, addon = 2, requires = "outfit_beastmaster", desc = "Unlocks the second addon of the Beastmaster outfit." },
-	{ id = "deco_stuffed_dragon", cat = "decoration", name = "Stuffed Dragon", price = 500, itemId = 5791, repeatable = true, desc = "A huggable dragon for your house. Delivered to your Store inbox." },
-	{ id = "deco_panda_teddy", cat = "decoration", name = "Panda Teddy", price = 350, itemId = 5080, repeatable = true, desc = "A cute panda teddy. Delivered to your Store inbox." },
-	{ id = "deco_baby_seal", cat = "decoration", name = "Baby Seal Doll", price = 350, itemId = 7183, repeatable = true, desc = "A baby seal doll. Delivered to your Store inbox." },
-	{ id = "deco_stuffed_toad", cat = "decoration", name = "Stuffed Toad", price = 250, itemId = 10294, repeatable = true, desc = "A stuffed toad. Delivered to your Store inbox." },
-	{ id = "deco_santa_teddy", cat = "decoration", name = "Santa Teddy", price = 400, itemId = 10338, repeatable = true, desc = "A santa teddy. Delivered to your Store inbox." },
-	{ id = "boost_xp", cat = "boost", name = "XP Boost", price = 150, xpBoost = true, repeatable = true, desc = "Boosts your experience gain by 50% for 1 hour of hunting." },
-	{ id = "promo_abridged", cat = "boost", name = "Abridged Promotion Scroll", price = 400, itemId = 43946, promoPoints = 3, desc = "Grants 3 Promotion Points for your Wheel of Destiny." },
-	{ id = "promo_basic", cat = "boost", name = "Basic Promotion Scroll", price = 650, itemId = 43947, promoPoints = 5, desc = "Grants 5 Promotion Points for your Wheel of Destiny." },
-	{ id = "promo_revised", cat = "boost", name = "Revised Promotion Scroll", price = 1150, itemId = 43948, promoPoints = 9, desc = "Grants 9 Promotion Points for your Wheel of Destiny." },
-	{ id = "promo_extended", cat = "boost", name = "Extended Promotion Scroll", price = 1700, itemId = 43949, promoPoints = 13, desc = "Grants 13 Promotion Points for your Wheel of Destiny." },
-	{ id = "promo_advanced", cat = "boost", name = "Advanced Promotion Scroll", price = 2600, itemId = 43950, promoPoints = 20, desc = "Grants 20 Promotion Points for your Wheel of Destiny." },
+	-- outfits (base 100k, addons 35k)
+	{ id = "outfit_feral_trapper", cat = "outfit", name = "Feral Trapper (Base Outfit)", price = 100000, lookMale = 1907, lookFemale = 1906, desc = "The newest fashion from Walter Jaeger." },
+	{ id = "outfit_feral_trapper_addon1", cat = "outfit", name = "Feral Trapper (Addon 1)", price = 35000, lookMale = 1907, lookFemale = 1906, addon = 1, requires = "outfit_feral_trapper", desc = "Spice up your outfit for long hunts." },
+	{ id = "outfit_feral_trapper_addon2", cat = "outfit", name = "Feral Trapper (Addon 2)", price = 35000, lookMale = 1907, lookFemale = 1906, addon = 2, requires = "outfit_feral_trapper", desc = "Spice up your outfit for long hunts." },
+	{ id = "outfit_falconer", cat = "outfit", name = "Falconer (Base Outfit)", price = 100000, lookMale = 1282, lookFemale = 1283, desc = "Show off your hunting skills wearing this fashionable outfit." },
+	{ id = "outfit_falconer_addon1", cat = "outfit", name = "Falconer (Addon 1)", price = 35000, lookMale = 1282, lookFemale = 1283, addon = 1, requires = "outfit_falconer", desc = "Bear-ed running around without a helmet." },
+	{ id = "outfit_falconer_addon2", cat = "outfit", name = "Falconer (Addon 2)", price = 35000, lookMale = 1282, lookFemale = 1283, addon = 2, requires = "outfit_falconer", desc = "Add flair to your falconry gear with this stylish enhancement." },
+	-- montarias (145k)
+	{ id = "mount_tidal_predator", cat = "mount", name = "Tidal Seawater Predator (Mount)", price = 145000, mountId = 251, clientId = 1908, desc = "Swim through a sea of prey." },
+	{ id = "mount_ashen_predator", cat = "mount", name = "Ashen Coast Predator (Mount)", price = 145000, mountId = 252, clientId = 1909, desc = "Swim through a sea of prey." },
+	{ id = "mount_crimson_predator", cat = "mount", name = "Crimson Bay Predator (Mount)", price = 145000, mountId = 253, clientId = 1910, desc = "Swim through a sea of prey." },
+	{ id = "mount_antelope", cat = "mount", name = "Antelope (Mount)", price = 145000, mountId = 163, clientId = 1281, desc = "A true hunter's loyal companion." },
+	-- pets/trofeus/dolls/cama (Store inbox)
+	{ id = "deco_falcon_pet", cat = "decoration", name = "Falcon Pet", price = 135000, itemId = 36753, repeatable = true, desc = PET_DESC },
+	{ id = "deco_cerberus_puppy", cat = "decoration", name = "Cerberus Champion Puppy", price = 75000, itemId = 31465, repeatable = true, desc = PET_DESC },
+	{ id = "deco_hellflayer_trophy", cat = "decoration", name = "Hellflayer Trophy", price = 80000, itemId = 32753, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_gold_hunter_trophy", cat = "decoration", name = "Gold Hunter Trophy", price = 80000, itemId = 32756, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_brachiodemon_trophy", cat = "decoration", name = "Brachiodemon Trophy", price = 80000, itemId = 36748, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_many_faces_trophy", cat = "decoration", name = "Many Faces Trophy", price = 50000, itemId = 36749, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_sea_serpent_trophy", cat = "decoration", name = "Sea Serpent Trophy", price = 15000, itemId = 32752, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_silver_hunter_trophy", cat = "decoration", name = "Silver Hunter Trophy", price = 15000, itemId = 32755, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_bronze_hunter_trophy", cat = "decoration", name = "Bronze Hunter Trophy", price = 3000, itemId = 32754, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_gozzler_trophy", cat = "decoration", name = "Gozzler Trophy", price = 3000, itemId = 32751, repeatable = true, desc = TROPHY_DESC },
+	{ id = "deco_demon_doll", cat = "decoration", name = "Demon Doll", price = 37500, itemId = 32918, repeatable = true, desc = DOLL_DESC },
+	{ id = "deco_vexclaw_doll", cat = "decoration", name = "Vexclaw Doll", price = 37500, itemId = 32943, repeatable = true, desc = DOLL_DESC },
+	{ id = "deco_bone_bed", cat = "decoration", name = "Bone Bed", price = 35000, itemId = 32795, itemId2 = 32796, repeatable = true, desc = "A bed carved from the bones of your fallen foes." },
+	-- Bonus Promotion Points (100 HTP cada, ate 50)
+	{ id = "promo_bonus", cat = "boost", name = "Bonus Promotion Points", price = 100, promoPoints = 1, repeatable = true, maxBuy = 50, desc = "Earn up to 50 Promotion Points to spend in your Wheel of Destiny." },
 }
 
 -- ============================================================================
@@ -589,8 +606,8 @@ local function buildShopSnapshot(player)
 	local offers = {}
 	local promoTotal = 0
 	for _, offer in ipairs(SHOP_OFFERS) do
-		if offer.promoPoints and (purchases[offer.id] or 0) > 0 then
-			promoTotal = promoTotal + offer.promoPoints
+		if offer.promoPoints then
+			promoTotal = promoTotal + offer.promoPoints * (purchases[offer.id] or 0)
 		end
 	end
 	for _, offer in ipairs(SHOP_OFFERS) do
@@ -608,7 +625,7 @@ local function buildShopSnapshot(player)
 		elseif offer.lookMale then
 			owned = player:hasOutfit(offer.lookMale, 0) or player:hasOutfit(offer.lookFemale, 0)
 		elseif offer.promoPoints then
-			owned = bought > 0
+			owned = bought >= (offer.maxBuy or 1)
 		end
 		offers[#offers + 1] = {
 			id = offer.id,
@@ -617,6 +634,7 @@ local function buildShopSnapshot(player)
 			desc = offer.desc or "",
 			price = offer.price,
 			itemId = offer.itemId or 0,
+			itemId2 = offer.itemId2 or 0,
 			clientId = offer.clientId or 0,
 			look = (player:getSex() == PLAYERSEX_FEMALE and offer.lookFemale or offer.lookMale) or 0,
 			addon = offer.addon or 0,
@@ -1052,7 +1070,7 @@ local function actionBuy(player, offerId)
 			return
 		end
 	end
-	if offer.promoPoints and bought > 0 then
+	if offer.promoPoints and bought >= (offer.maxBuy or 1) then
 		player:sendTextMessage(MESSAGE_FAILURE, "You have already purchased this item.")
 		return
 	end
@@ -1085,6 +1103,13 @@ local function actionBuy(player, offerId)
 		if not delivered then
 			player:sendTextMessage(MESSAGE_FAILURE, "Could not deliver the item. Free up some space and try again.")
 			return
+		end
+		-- Bone Bed: a segunda metade (footboard) vai junto
+		if offer.itemId2 then
+			local delivered2 = inbox and inbox:addItem(offer.itemId2, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+			if not delivered2 then
+				player:addItem(offer.itemId2, 1)
+			end
 		end
 	end
 

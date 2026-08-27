@@ -598,6 +598,8 @@ function TaskBoard.renderShop()
 		widget.creature:setVisible(false)
 		widget.item:setVisible(false)
 		widget.promoIcon:setVisible(false)
+		widget.bed0:setVisible(false)
+		widget.bed1:setVisible(false)
 		if offer.cat == "mount" and offer.clientId and offer.clientId > 0 then
 			-- o clientId da montaria e' um looktype: mostra so a montaria (igual RubinOT)
 			widget.creature:setVisible(true)
@@ -606,35 +608,44 @@ function TaskBoard.renderShop()
 			widget.creature:setVisible(true)
 			widget.creature:setOutfit({ type = offer.look, addons = (offer.addon or 0) > 0 and offer.addon or 0 })
 		elseif (offer.promo or 0) > 0 then
+			-- card Bonus Promotion Points: icone + "Already purchased X / 50."
 			widget.promoIcon:setVisible(true)
+			widget.wheelLabel:setVisible(true)
+			widget.wheelLabel:setText(string.format("Already purchased %d / 50.", data.promoTotal or 0))
+		elseif (offer.itemId2 or 0) > 0 then
+			-- Bone Bed: as duas metades empilhadas (bedOffered0/1 do builder)
+			widget.bed0:setVisible(true)
+			widget.bed0:setItemId(offer.itemId)
+			widget.bed1:setVisible(true)
+			widget.bed1:setItemId(offer.itemId2)
 		elseif offer.itemId and offer.itemId > 0 then
 			widget.item:setVisible(true)
 			widget.item:setItemId(offer.itemId)
 		end
 
+		-- estados do Buy: tooltips exatos do fill deles (0x140e3d3b0)
 		local button = widget.buyButton
 		local owned = offer.owned and not offer.repeatable
-		button:setVisible(not owned)
-		widget.boughtBox:setVisible(owned)
-		if not owned then
-			if offer.locked then
-				button:setEnabled(false)
-				button:setTooltip(offer.locked)
-			else
-				button:setEnabled(true)
-				local tooltipParts = {}
-				if (offer.promo or 0) > 0 then
-					tooltipParts[#tooltipParts + 1] = string.format("Earn up to 50 Promotion Points to spend in your Wheel of Destiny. Already purchased %d / 50.", data.promoTotal or 0)
-				end
-				if offer.repeatable and (offer.bought or 0) > 0 then
-					tooltipParts[#tooltipParts + 1] = "Purchased " .. offer.bought .. "x."
-				end
-				button:setTooltip(#tooltipParts > 0 and table.concat(tooltipParts, "\n") or nil)
-				button.onClick = function()
-					TaskBoard.confirm(string.format('Are you sure you want to purchase the offer "%s" for %s Hunting Task Points?', offer.name, comma(offer.price)), function()
-						send("buy|" .. offer.id)
-					end)
-				end
+		if (offer.promo or 0) > 0 then
+			owned = (data.promoTotal or 0) >= 50
+		end
+		local htp = (data.bal and data.bal.htp) or 0
+		if offer.locked then
+			button:setEnabled(false)
+			button:setTooltip(offer.locked)
+		elseif owned then
+			button:setEnabled(false)
+			button:setTooltip("Not available.")
+		elseif htp < offer.price then
+			button:setEnabled(false)
+			button:setTooltip("You don't have enough Hunting Task Points.")
+		else
+			button:setEnabled(true)
+			button:setTooltip(nil)
+			button.onClick = function()
+				TaskBoard.confirm(string.format('Are you sure you want to purchase the offer "%s" for %s Hunting Task Points?', offer.name, comma(offer.price)), function()
+					send("buy|" .. offer.id)
+				end)
 			end
 		end
 	end
