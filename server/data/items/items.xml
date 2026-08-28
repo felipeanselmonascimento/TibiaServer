@@ -85362,6 +85362,21 @@ Granted by TibiaGoals.com"/>
 	<item id="53005" article="a" name="sailor's burn cure">
 		<attribute key="weight" value="120"/>
 	</item>
+	<!-- Piso de fogo do Crimson Court (Targuna). A arte veio pintada no mapa mas o item
+	     nao tinha entrada aqui, entao o servidor tratava como decoracao e ninguem queimava.
+	     Mesmos numeros do fire field 2124: 10 de dano de fogo, 7 ticks. -->
+	<item id="53556" article="a" name="fire">
+		<attribute key="type" value="magicfield"/>
+		<attribute key="field" value="fire">
+			<attribute key="ticks" value="10000"/>
+			<attribute key="count" value="7"/>
+			<attribute key="damage" value="10"/>
+		</attribute>
+		<attribute key="replaceable" value="0"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="eventType" value="stepin"/>
+		</attribute>
+	</item>
 	<item id="54266" article="a" name="lesser proficiency catalyst">
 		<attribute key="primarytype" value="valuables"/>
 	</item>
