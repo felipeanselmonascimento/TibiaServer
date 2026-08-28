@@ -83,6 +83,7 @@ function ely_title($title) {
 		'Character Search' => 'Personagens',
 		'Highscores' => 'Highscores',
 		'Latest Deaths' => 'Últimas mortes',
+		'Last Kills' => 'Últimas mortes',
 		'Guilds' => 'Guilds',
 		'Houses' => 'Casas',
 		'Downloads' => 'Downloads',

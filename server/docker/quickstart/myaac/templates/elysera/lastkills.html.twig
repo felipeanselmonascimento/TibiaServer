@@ -1,0 +1,52 @@
+{#
+	Últimas mortes do template Elysera (sobrepoe o system/templates/lastkills.html.twig
+	do MyAAC, que monta a caixa com as imagens de sombra do tibiacom vindas do
+	static.tibia.com). Vira uma linha do tempo: separador por dia, hora numa
+	etiqueta e caveira vermelha quando quem matou foi outro jogador.
+
+	A pagina stock (system/pages/last-kills.php) so entrega id, time e
+	killers_string (HTML pronto) — nao da para separar vitima/level/assassino
+	aqui, entao a frase vai inteira e o resto e enquadramento.
+
+	Estilo em elysera.css, secao "ultimas mortes" (.lk-*).
+#}
+{% set today = "now"|date("Y-m-d") %}
+{% set yesterday = "now"|date_modify("-1 day")|date("Y-m-d") %}
+{% set currentDay = '' %}
+
+<div class="lk">
+
+	{% if lastkills|length <= 0 %}
+		<div class="lk-empty">Ninguém morreu em {{ config.lua.serverName }} ainda. Aproveite enquanto dura.</div>
+	{% else %}
+		<div class="lk-intro">As últimas <b>{{ lastkills|length }}</b> mortes em {{ config.lua.serverName }}.</div>
+
+		{% for lastkill in lastkills %}
+			{% set day = lastkill.time|date("Y-m-d") %}
+			{% if day != currentDay %}
+				{% set currentDay = day %}
+				<div class="lk-day">
+					{{ day == today ? 'Hoje' : (day == yesterday ? 'Ontem' : lastkill.time|date("d/m/Y")) }}
+				</div>
+			{% endif %}
+
+			{# duas ancoras na frase = vitima e assassino sao jogadores: foi PvP #}
+			{% set pvp = lastkill.killers_string|split('<a ')|length > 2 %}
+			<div class="lk-row{{ pvp ? ' pvp' : '' }}">
+				<span class="ic">
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+						<path d="M12 2c4.4 0 8 3.3 8 7.5 0 2.6-1.3 4.4-2.8 5.5v2.3c0 1-.8 1.7-1.7 1.7h-7c-1 0-1.7-.8-1.7-1.7V15C5.3 13.9 4 12.1 4 9.5 4 5.3 7.6 2 12 2Z" fill="currentColor"/>
+						<circle cx="9" cy="9.6" r="1.9" fill="#f0e6d2"/><circle cx="15" cy="9.6" r="1.9" fill="#f0e6d2"/>
+						<path d="M10.6 13.6h2.8l-1.4 2.2z" fill="#f0e6d2"/>
+					</svg>
+				</span>
+				<span class="hr">{{ lastkill.time|date("H:i") }}</span>
+				<span class="tx">{{ lastkill.killers_string|raw }}</span>
+				{% if config.multiworld and lastkill.world_id is not empty %}
+					<span class="wd">{{ lastkill.world_id }}</span>
+				{% endif %}
+			</div>
+		{% endfor %}
+	{% endif %}
+
+</div>
