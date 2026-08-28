@@ -86,14 +86,114 @@ function outfit_palette(int $color): array
 	return [(int)($red * 255), (int)($green * 255), (int)($blue * 255)];
 }
 
+/**
+ * Recorta no conteudo e devolve a imagem, liberando a memoria do GD.
+ */
+function outfit_output($img): void
+{
+	$w = imagesx($img);
+	$h = imagesy($img);
+	$box = null;
+	for ($y = 0; $y < $h; $y++) {
+		for ($x = 0; $x < $w; $x++) {
+			if (((imagecolorat($img, $x, $y) >> 24) & 0x7F) === 127) {
+				continue;
+			}
+			$box = $box === null ? [$x, $y, $x, $y]
+				: [min($box[0], $x), min($box[1], $y), max($box[2], $x), max($box[3], $y)];
+		}
+	}
+	if ($box !== null) {
+		$crop = imagecrop($img, ['x' => $box[0], 'y' => $box[1],
+			'width' => $box[2] - $box[0] + 1, 'height' => $box[3] - $box[1] + 1]);
+		if ($crop !== false) {
+			imagedestroy($img);
+			$img = $crop;
+			imagesavealpha($img, true);
+		}
+	}
+	imagepng($img);
+	imagedestroy($img);
+}
+
+/**
+ * Busca o outfit no servico publico, recorta e guarda em disco.
+ *
+ * O cache e por consulta inteira (looktype + addons + as quatro cores), entao
+ * um outfit so e baixado uma vez. Se o servico nao responder, cai no 302 de
+ * antes — e marca a falha por 10 minutos, senao cada visita a lista de online
+ * paga o tempo de espera de novo.
+ */
+function outfit_proxy_remote(): void
+{
+	$query = $_SERVER['QUERY_STRING'] ?? '';
+	$url = OUTFIT_FALLBACK . ($query !== '' ? '?' . $query : '');
+	$dir = sys_get_temp_dir() . '/elysera-outfits';
+	$hit = $dir . '/' . md5($query) . '.png';
+	$down = $dir . '/.unreachable';
+
+	if (is_file($hit)) {
+		header('Content-Type: image/png');
+		header('Cache-Control: public, max-age=86400');
+		readfile($hit);
+		return;
+	}
+
+	if (is_file($down) && filemtime($down) > time() - 600) {
+		header('Location: ' . $url, true, 302);
+		return;
+	}
+
+	$raw = @file_get_contents($url, false, stream_context_create([
+		'http' => ['timeout' => 3, 'header' => "User-Agent: Elysera
+
+"],
+	]));
+	if ($raw === false || $raw === '') {
+		@mkdir($dir, 0775, true);
+		@touch($down);
+		header('Location: ' . $url, true, 302);
+		return;
+	}
+
+	$img = @imagecreatefromstring($raw);
+	if ($img === false) {
+		header('Location: ' . $url, true, 302);
+		return;
+	}
+	// o servico devolve PNG de PALETA com cor transparente: em imagem indexada o
+	// imagecolorat devolve o indice, nao o ARGB, e o recorte enxergaria a
+	// imagem inteira como opaca
+	if (function_exists('imagepalettetotruecolor')) {
+		imagepalettetotruecolor($img);
+	}
+	imagealphablending($img, false);
+	imagesavealpha($img, true);
+
+	ob_start();
+	outfit_output($img);
+	$png = ob_get_clean();
+
+	@mkdir($dir, 0775, true);
+	@file_put_contents($hit, $png);
+	@unlink($down);
+
+	header('Content-Type: image/png');
+	header('Cache-Control: public, max-age=86400');
+	echo $png;
+}
+
 $id = (int)($_GET['id'] ?? 0);
 $base_file = OUTFIT_DIR . $id . '_base.png';
 $mask_file = OUTFIT_DIR . $id . '_mask.png';
 
 if ($id <= 0 || !is_file($base_file) || !is_file($mask_file)) {
-	// looktype oficial (ou sem arte nossa): quem responde e o servico publico
-	$query = $_SERVER['QUERY_STRING'] ?? '';
-	header('Location: ' . OUTFIT_FALLBACK . ($query !== '' ? '?' . $query : ''), true, 302);
+	// Looktype oficial (ou sem arte nossa): a figura vem do servico publico —
+	// mas passa por aqui em vez de ser um 302 seco, para sair RECORTADA como as
+	// nossas. O que ele devolve e um quadro de 64 com o boneco encostado no
+	// canto inferior-direito (a posicao na tile); sem o recorte, a mesma caixa
+	// do site mostra o custom grande e o oficial pequeno e torto.
+	outfit_proxy_remote();
 	exit;
 }
 
@@ -169,28 +269,8 @@ foreach ($layers as $layer) {
 // A arte e ancorada no canto inferior-direito do quadro de 64 (e a posicao do
 // personagem na tile), entao o PNG cru sai com o boneco no canto e um vazio
 // enorme em cima e a esquerda. Recortar no conteudo deixa a figura centrada em
-// qualquer moldura do site.
-$box = null;
-for ($y = 0; $y < $side; $y++) {
-	for ($x = 0; $x < $side; $x++) {
-		if (((imagecolorat($out, $x, $y) >> 24) & 0x7F) === 127) {
-			continue;
-		}
-		$box = $box === null ? [$x, $y, $x, $y]
-			: [min($box[0], $x), min($box[1], $y), max($box[2], $x), max($box[3], $y)];
-	}
-}
-if ($box !== null) {
-	$crop = imagecrop($out, ['x' => $box[0], 'y' => $box[1],
-		'width' => $box[2] - $box[0] + 1, 'height' => $box[3] - $box[1] + 1]);
-	if ($crop !== false) {
-		imagedestroy($out);
-		$out = $crop;
-		imagesavealpha($out, true);
-	}
-}
-
-imagepng($out);
-imagedestroy($out);
+// qualquer moldura do site — o mesmo tratamento vale para a arte do servico
+// publico (ver outfit_proxy_remote).
+outfit_output($out);
 imagedestroy($base);
 imagedestroy($mask);

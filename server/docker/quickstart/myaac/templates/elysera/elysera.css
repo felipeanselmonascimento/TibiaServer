@@ -181,8 +181,8 @@ a:hover { color: #2a6db5; }
 /* a coluna do outfit e a unica com altura propria: o render externo devolve
  * 64x64 e sem caixa fixa a linha pula de tamanho conforme carrega */
 .eo-table .c-outfit { width: 56px; height: 52px; text-align: center; padding: 2px 6px; }
-.eo-table .c-outfit img { max-width: 48px; max-height: 48px; vertical-align: middle; }
-.eo-table .c-outfit img.fallback { width: 30px; height: 30px; opacity: .8; }
+.eo-table .c-outfit img { width: 44px; height: 44px; object-fit: contain; vertical-align: middle; image-rendering: pixelated; }
+.eo-table .c-outfit img.fallback { padding: 8px; opacity: .8; }
 .eo-table .c-name { font-weight: bold; }
 .eo-table .c-level { width: 90px; }
 .eo-table .c-voc { width: 170px; color: #6b5a2e; }
@@ -216,6 +216,52 @@ a:hover { color: #2a6db5; }
 	color: #fff; font: inherit; font-weight: bold; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,.5);
 }
 .eo-search button:hover { filter: brightness(1.12); }
+
+/* ===== equipe (team.html.twig) ===== */
+.tm-intro { margin: 0 0 16px 0; font-size: 12.5px; color: #6b5a2e; }
+.tm-intro b { color: #b3372a; }
+.tm-group { margin-bottom: 18px; }
+.tm-group h3 {
+	display: flex; align-items: center; gap: 10px; margin: 0 0 10px 0;
+	font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 13px;
+	letter-spacing: 2px; text-transform: uppercase; color: #1e3a5f;
+	padding-bottom: 6px; border-bottom: 2px solid #c4a24d;
+}
+.tm-group h3 span {
+	padding: 1px 9px; border-radius: 999px; background: #e6d8b8; border: 1px solid #cbb98a;
+	font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; letter-spacing: 0; color: #6b5a2e;
+}
+.tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.tm-card {
+	display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+	border: 1px solid #cbb98a; border-radius: 8px; background: #f0e6d2;
+}
+.tm-card.on { border-color: #9cc79a; background: #eef5e9; }
+/* caixa fixa: o renderizador devolve alturas diferentes por outfit e sem teto
+ * os cartoes da linha ficam de tamanhos diferentes */
+.tm-card .art {
+	flex: 0 0 auto; width: 54px; height: 54px; border-radius: 6px;
+	display: flex; align-items: center; justify-content: center;
+	background: radial-gradient(70% 70% at 50% 60%, #f6efdd 0%, #e2d5b4 100%);
+	border: 1px solid #cbb98a; overflow: hidden;
+}
+/* as figuras chegam recortadas no conteudo e de tamanhos diferentes; o contain
+ * numa caixa fixa amplia as pequenas e encolhe as grandes, deixando todas com o
+ * mesmo peso na grade */
+.tm-card .art img { width: 100%; height: 100%; object-fit: contain; padding: 4px; box-sizing: border-box; image-rendering: pixelated; }
+.tm-card .art img.fallback { padding: 13px; opacity: .8; }
+.tm-card .who { min-width: 0; }
+.tm-card .nm { font-weight: bold; font-size: 13.5px; margin-bottom: 2px; }
+.tm-card .nm img { vertical-align: -2px; margin-right: 5px; }
+.tm-card .st { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.tm-card .st i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.tm-card .st.on { color: #2a6f3a; font-weight: bold; }
+.tm-card .st.off { color: #a08e6a; }
+.tm-card .ex { font-size: 11px; color: #8b7355; }
+.tm-empty {
+	padding: 26px 20px; text-align: center; border: 1px dashed #c4a24d; border-radius: 8px;
+	background: #f0e6d2; color: #8b7355;
+}
 
 /* ===== recuperar conta (system/pages/account/lost.php + account/lost/form) ===== */
 .la { display: flex; flex-direction: column; gap: 14px; max-width: 640px; margin: 0 auto; }
@@ -638,8 +684,8 @@ a:hover { color: #2a6db5; }
  * devolve a figura recortada — sem teto, a linha muda de altura conforme o
  * personagem (era o que fazia o outfit "vazar" da celula no template stock) */
 .hs-table .c-outfit { width: 54px; height: 46px; text-align: center; padding: 2px 6px; }
-.hs-table .c-outfit img { max-width: 42px; max-height: 42px; vertical-align: middle; }
-.hs-table .c-outfit img.fallback { width: 26px; height: 26px; opacity: .8; }
+.hs-table .c-outfit img { width: 40px; height: 40px; object-fit: contain; vertical-align: middle; image-rendering: pixelated; }
+.hs-table .c-outfit img.fallback { padding: 8px; opacity: .8; }
 .hs-table .c-name a { font-weight: bold; }
 .hs-table .c-name .voc { display: block; font-size: 11px; color: #8b7355; }
 .hs-table .c-val { width: 110px; }

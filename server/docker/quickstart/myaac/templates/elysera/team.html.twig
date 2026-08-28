@@ -1,0 +1,60 @@
+{#
+	Equipe ("Support in game") — template Elysera (sobrepoe o system/templates do
+	MyAAC, que desenha o outfit com
+	<img style="position:absolute;margin-top:-50px;margin-left:-30px">, o mesmo
+	truque que escapava da celula nos highscores e na lista de online).
+
+	O stock tem dois leiautes (core.team_style 1 e 2); aqui e sempre agrupado por
+	cargo, que e o que o site usa — e a informacao que interessa ao jogador.
+
+	Estilo em elysera.css, secao "equipe" (.tm-*).
+#}
+{% set noOutfit = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="3.8" fill="%23c2ae82"/><path d="M4.6 21c.7-4.6 3.6-7 7.4-7s7 2.4 7.4 7z" fill="%23c2ae82"/></svg>' %}
+{% set total = 0 %}
+{% for group in groupmember %}{% set total = total + group.members|length %}{% endfor %}
+
+<div class="tm">
+	<p class="tm-intro">
+		Estes são os personagens da equipe do {{ config.lua.serverName }}. A equipe
+		<b>nunca</b> pede sua senha — nem no jogo, nem fora dele.
+	</p>
+
+	{% if total == 0 %}
+		<div class="tm-empty">Nenhum membro da equipe cadastrado.</div>
+	{% endif %}
+
+	{% for group in groupmember|reverse %}
+		{% if group.members is not empty %}
+		<section class="tm-group">
+			<h3>{{ group.group_name|capitalize }}<span>{{ group.members|length }}</span></h3>
+			<div class="tm-grid">
+				{% for member in group.members %}
+					<div class="tm-card{{ member.status ? ' on' : '' }}">
+						{% if setting('core.team_outfit') %}
+						<div class="art">
+							<img src="{{ member.outfit }}" alt="" loading="lazy"
+								onerror="this.onerror=null;this.src='{{ noOutfit }}';this.className='fallback'"/>
+						</div>
+						{% endif %}
+						<div class="who">
+							<div class="nm">
+								{% if setting('core.account_country') %}{{ member.flag_image|raw }}{% endif %}
+								{{ member.link|raw }}
+							</div>
+							{% if setting('core.team_status') %}
+								<div class="st {{ member.status ? 'on' : 'off' }}"><i></i>{{ member.status ? 'Online' : 'Offline' }}</div>
+							{% endif %}
+							{% if setting('core.multiworld') or setting('core.team_world') %}
+								<div class="ex">{{ member.world_name }}</div>
+							{% endif %}
+							{% if setting('core.team_lastlogin') %}
+								<div class="ex">Último login: {{ member.last_login }}</div>
+							{% endif %}
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		</section>
+		{% endif %}
+	{% endfor %}
+</div>

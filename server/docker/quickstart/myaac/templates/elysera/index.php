@@ -107,6 +107,7 @@ function ely_title($title) {
 		'Downloads' => 'Downloads',
 		'Rules' => 'Regras',
 		'Team' => 'Equipe',
+		'Support in game' => 'Equipe',
 		'Latest News' => 'Últimas notícias',
 	];
 	return $map[$title] ?? $title;
