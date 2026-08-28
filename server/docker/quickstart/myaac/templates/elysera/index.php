@@ -48,7 +48,11 @@ try { $elyOnline = (int)$db->query('SELECT COUNT(*) FROM `players_online`')->fet
 try {
 	// as colunas de look sao o que monta o retrato pelo /outfit.php (o mesmo
 	// renderizador das listas de online, highscores e equipe)
-	$elyTop5 = $db->query('SELECT `name`, `level`, `vocation`, `looktype`, `lookaddons`, `lookhead`, `lookbody`, `looklegs`, `lookfeet` FROM `players` WHERE `deletion` = 0 AND `group_id` < 2 ORDER BY `level` DESC, `experience` DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+	// O sample da criacao de personagem (Newhaven Sample) nao e jogador: fica de
+	// fora do Top 5 como o GOD fica (esse sai pelo group_id < 2). No highscores
+	// do MyAAC quem o esconde e core.highscores_ids_hidden, escrito pelo
+	// bootstrap.php — la o id e resolvido pelo nome, que muda de banco a banco.
+	$elyTop5 = $db->query("SELECT `name`, `level`, `vocation`, `looktype`, `lookaddons`, `lookhead`, `lookbody`, `looklegs`, `lookfeet` FROM `players` WHERE `deletion` = 0 AND `group_id` < 2 AND `name` <> 'Newhaven Sample' ORDER BY `level` DESC, `experience` DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {}
 try { $elyBoostCreature = $db->query('SELECT `boostname` FROM `boosted_creature` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}
 try { $elyBoostBoss = $db->query('SELECT `boostname` FROM `boosted_boss` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}

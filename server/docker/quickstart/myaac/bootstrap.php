@@ -508,6 +508,37 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		"WHERE NOT EXISTS (SELECT 1 FROM (SELECT id FROM players WHERE `name` = 'Newhaven Sample') x)"
 	);
 
+	// O sample nao pode aparecer no site como se fosse jogador. O GOD ja sai pelo
+	// group_id (setting core.highscores_groups_hidden); o Newhaven Sample tem
+	// group_id 1, entao a saida e a lista de ids core.highscores_ids_hidden — que
+	// vem do MyAAC com "1, 2, 3, 4, 5, 6" (ids dos samples de um banco stock) e
+	// nao acerta o nosso, cujo id muda de banco para banco (189 local, 198 VPS).
+	// Por isso resolvemos pelo NOME aqui, a cada boot.
+	$sampleId = $pdo->query("SELECT id FROM players WHERE `name` = 'Newhaven Sample' LIMIT 1")->fetchColumn();
+	if ($sampleId !== false) {
+		$select->execute(['core', 'highscores_ids_hidden']);
+		$id = $select->fetchColumn();
+		$atual = $id === false ? '1, 2, 3, 4, 5, 6' :
+			$pdo->query('SELECT `value` FROM myaac_settings WHERE id = ' . (int)$id)->fetchColumn();
+		$ids = array_filter(array_map('trim', explode(',', (string)$atual)), 'strlen');
+		if (!in_array((string)$sampleId, $ids, true)) {
+			$ids[] = (string)$sampleId;
+			$valor = implode(', ', $ids);
+			if ($id === false) {
+				$insert->execute(['core', 'highscores_ids_hidden', $valor]);
+			} else {
+				$update->execute([$valor, (int)$id]);
+			}
+			// o highscores guarda a pagina em cache — purgar de novo, o purge do
+			// bloco de settings la em cima ja passou.
+			foreach (glob('/var/www/html/system/cache/*') ?: [] as $cacheFile) {
+				if (!str_ends_with($cacheFile, 'index.html')) {
+					@unlink($cacheFile);
+				}
+			}
+		}
+	}
+
 	// Personagem novo comeca no level 2, nao 1 (mesma progressao sem vocacao do
 	// Rook Sample: +5 hp/mana e +10 cap por level, exp 100). O schema.sql ja traz
 	// o sample assim, mas banco existente (local/VPS) precisa deste ajuste.
