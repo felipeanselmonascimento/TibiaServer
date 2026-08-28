@@ -2,25 +2,98 @@
 	Caixa de sucesso do template Elysera (sobrepoe o system/templates do MyAAC,
 	que usa tabela com bgcolor e o botao de imagem do tibiacom).
 
-	custom_buttons vem de algumas paginas (ex.: registro da conta) ja como HTML
-	pronto — quando existe, e ele que manda, como no stock.
+	custom_buttons vem de algumas paginas ja como HTML pronto. Quando vem NULL
+	(o caso comum) o stock nao desenhava botao nenhum e a pagina ficava sem saida
+	— aqui isso vira o nosso botao padrao; string vazia continua significando
+	"sem botao", que e o que a pagina pediu.
+
 	Estilo em elysera.css (.ely-msg).
 #}
+{% set PT = {
+	'Account Created': 'Conta criada',
+	'Password Changed': 'Senha alterada',
+	'Email Changed': 'E-mail alterado',
+	'Character Created': 'Personagem criado',
+	'Character Deleted': 'Personagem apagado',
+	'Account Registered': 'Conta registrada',
+	'Information Changed': 'Dados alterados',
+	'Comment Changed': 'Comentário alterado'
+} %}
 <div class="ely-msg ok">
 	<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
 		<circle cx="12" cy="12" r="10" fill="currentColor"/>
 		<path d="m7.5 12.4 3 3 6-6.4" fill="none" stroke="#f2f8ef" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 	</svg>
 	<div class="tx">
-		<b>{{ title|raw }}</b>
+		{% set plainTitle = title|striptags|trim %}
+		<b>{% if PT[plainTitle] is defined %}{{ PT[plainTitle] }}{% else %}{{ title|raw }}{% endif %}</b>
 		<div>{{ description|raw }}</div>
 	</div>
 </div>
 
-{% if custom_buttons is defined %}
+{% if custom_buttons is defined and custom_buttons is not null %}
 	{{ custom_buttons|raw }}
 {% else %}
 	<div class="ely-msg-foot">
-		<a href="{{ getLink('account/manage') }}">Voltar para a conta</a>
+		<a href="{{ getLink('account/manage') }}">Ir para a minha conta</a>
 	</div>
 {% endif %}
+
+{#
+	As frases ao redor da caixa sao ECHO do PHP do MyAAC (system/pages/account/*),
+	fora de qualquer template — nao da para traduzir por twig. Este trecho troca
+	so as de texto fixo, por igualdade, nos nos de texto da pagina; o que o MyAAC
+	mudar simplesmente deixa de casar e continua em ingles, sem quebrar nada.
+#}
+<script>
+(function () {
+	var exact = {
+		'Your account has been created. Now you can login and create your first character. See you in Tibia!':
+			'Sua conta foi criada! Agora é só entrar e criar seu primeiro personagem. Nos vemos em Elysera.',
+		'Your account and character have been created. See you in Tibia!':
+			'Sua conta e seu personagem foram criados! Nos vemos em Elysera.',
+		'Your account has been created.': 'Sua conta foi criada!',
+		'Your character has been created.': 'Seu personagem foi criado!',
+		'Your password has been changed.': 'Sua senha foi alterada.'
+	};
+	// [comeco do texto, frase inteira em portugues] — troca o no todo
+	var starts = [
+		['Your account Email Address is', 'O e-mail da sua conta é'],
+		['You will need the account Email Address and your password to play on',
+			'Você entra no jogo e no site com esse e-mail e a sua senha. Guarde os dois num lugar seguro e nunca passe para ninguém.'],
+		['These informations were send on email address', 'Enviamos esses dados para o e-mail']
+	];
+
+	function run() {
+		var root = document.querySelector('.ely-content-body') || document.body;
+		var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		var node;
+		while ((node = walker.nextNode())) {
+			var text = node.nodeValue.trim();
+			if (!text) {
+				continue;
+			}
+			if (exact[text]) {
+				node.nodeValue = node.nodeValue.replace(text, exact[text]);
+				continue;
+			}
+			for (var i = 0; i < starts.length; i++) {
+				if (text.indexOf(starts[i][0]) === 0) {
+					// frase inteira, nao so o comeco: o resto do texto ingles
+					// ficaria pendurado depois da traducao
+					node.nodeValue = node.nodeValue.replace(text, starts[i][1]);
+					break;
+				}
+			}
+		}
+	}
+
+	// o PHP do MyAAC ainda escreve texto DEPOIS deste template (o aviso do
+	// e-mail enviado, por exemplo): rodar na hora pegaria a pagina pela metade
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', run);
+	} else {
+		run();
+	}
+})();
+</script>
