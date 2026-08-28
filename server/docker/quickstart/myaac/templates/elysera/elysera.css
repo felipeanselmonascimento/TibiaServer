@@ -108,12 +108,45 @@ a:hover { color: #2a6db5; }
 .ely-kv .row { display: flex; justify-content: space-between; }
 .ely-kv .k { color: #8b7355; }
 .ely-kv .on { color: #2a6f3a; font-weight: bold; }
-.ely-top5 { padding: 6px 0; font-size: 12px; }
-.ely-top5 .row { display: flex; justify-content: space-between; padding: 8px 14px; }
+/* ===== caixa de status ===== */
+.ely-status { padding: 0 0 6px 0; }
+.ely-status .hero {
+	display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+	border-bottom: 1px solid #ddd0ae; background: #ece1c8;
+}
+.ely-status .hero i { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; }
+.ely-status .hero.up i { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.8); }
+.ely-status .hero.down i { background: #b3372a; }
+.ely-status .hero b {
+	display: block; font-family: Cinzel, Georgia, serif; font-size: 24px; line-height: 1.1;
+	color: #1e3a5f;
+}
+.ely-status .hero.down b { color: #b3372a; font-size: 18px; }
+.ely-status .hero span { font-size: 11px; color: #8b7355; }
+.ely-status .ely-kv { padding-bottom: 4px; }
+
+/* ===== top 5 ===== */
+.ely-top5 { padding: 4px 0; font-size: 12px; }
+.ely-top5 .row { display: flex; align-items: center; gap: 9px; padding: 6px 12px; }
 .ely-top5 .row:nth-child(odd) { background: #ece1c8; }
-.ely-top5 .row:first-child { background: #e9dcc0; }
-.ely-top5 .n1 { color: #b8860b; font-weight: bold; }
-.ely-top5 .lvl { color: #8b7355; }
+.ely-top5 .rk {
+	flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	background: #e0d2b0; border: 1px solid #cbb98a;
+	font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 11px; color: #6b5a2e;
+}
+.ely-top5 .rk.r1 { background: linear-gradient(180deg, #f6d67a 0%, #c9a227 100%); border-color: #8a6c12; color: #3d2f18; }
+.ely-top5 .rk.r2 { background: linear-gradient(180deg, #e8e8ec 0%, #b6b8bf 100%); border-color: #83868d; color: #33343a; }
+.ely-top5 .rk.r3 { background: linear-gradient(180deg, #e3ac7d 0%, #b3743f 100%); border-color: #7d4d24; color: #3b2410; }
+/* caixa fixa: as figuras vem recortadas e de tamanhos diferentes do outfit.php */
+.ely-top5 .pic {
+	flex: 0 0 auto; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+}
+.ely-top5 .pic img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.ely-top5 .nm { flex: 1 1 auto; min-width: 0; }
+.ely-top5 .nm a { display: block; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ely-top5 .nm small { display: block; font-size: 10px; color: #8b7355; }
+.ely-top5 .lvl { flex: 0 0 auto; font-family: Cinzel, Georgia, serif; font-weight: 700; color: #1e3a5f; }
 .ely-boost { padding: 14px; display: flex; gap: 12px; justify-content: center; }
 .ely-boost .slot { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; }
 .ely-boost .frame { width: 72px; height: 72px; border: 2px solid #a89358; border-radius: 6px; background: #e9dcc0; display: flex; align-items: center; justify-content: center; }

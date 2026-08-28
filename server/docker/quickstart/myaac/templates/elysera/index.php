@@ -46,7 +46,9 @@ $elyActive = defined('PAGE') ? PAGE : '';
 $elyOnline = null; $elyTop5 = []; $elyBoostCreature = null; $elyBoostBoss = null; $elyRecord = null;
 try { $elyOnline = (int)$db->query('SELECT COUNT(*) FROM `players_online`')->fetchColumn(); } catch (Throwable $e) {}
 try {
-	$elyTop5 = $db->query('SELECT `name`, `level` FROM `players` WHERE `deletion` = 0 AND `group_id` < 2 ORDER BY `level` DESC, `experience` DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+	// as colunas de look sao o que monta o retrato pelo /outfit.php (o mesmo
+	// renderizador das listas de online, highscores e equipe)
+	$elyTop5 = $db->query('SELECT `name`, `level`, `vocation`, `looktype`, `lookaddons`, `lookhead`, `lookbody`, `looklegs`, `lookfeet` FROM `players` WHERE `deletion` = 0 AND `group_id` < 2 ORDER BY `level` DESC, `experience` DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {}
 try { $elyBoostCreature = $db->query('SELECT `boostname` FROM `boosted_creature` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}
 try { $elyBoostBoss = $db->query('SELECT `boostname` FROM `boosted_boss` LIMIT 1')->fetchColumn(); } catch (Throwable $e) {}
@@ -67,6 +69,13 @@ function ely_monster_gif($name) {
 }
 $elyBoostBossGif = ely_monster_gif($elyBoostBoss);
 $elyBoostCreatureGif = ely_monster_gif($elyBoostCreature);
+
+// URL do retrato de um personagem, no mesmo renderizador que o resto do site usa
+function ely_outfit_url(array $p) {
+	return '/outfit.php?id=' . (int)$p['looktype'] . '&addons=' . (int)($p['lookaddons'] ?? 0)
+		. '&head=' . (int)$p['lookhead'] . '&body=' . (int)$p['lookbody']
+		. '&legs=' . (int)$p['looklegs'] . '&feet=' . (int)$p['lookfeet'];
+}
 
 function ely_box_head($title) {
 	echo '<div class="ely-box-head"><span class="t">' . $title . '</span><i class="d"></i><i class="e"></i></div>';
@@ -237,14 +246,23 @@ function ely_title($title) {
 
 			<div class="ely-box">
 				<?php ely_box_head('Status'); ?>
-				<div class="ely-kv">
-					<div class="row"><span class="k">Servidor</span><?php if (isset($status['online']) && $status['online']): ?><span class="on">&#9679; Online</span><?php elseif (isset($status['online'])): ?><span style="color: #a33; font-weight: bold;">&#9679; Offline</span><?php else: ?><span class="on">&#9679; Online</span><?php endif; ?></div>
-					<div class="row"><span class="k">Mundo</span><b>Elysera &middot; Optional PVP</b></div>
-					<?php if ($elyOnline !== null): ?><div class="row"><span class="k">Jogadores</span><b><?php echo $elyOnline; ?></b></div><?php endif; ?>
-					<?php if ($elyRecord): ?><div class="row"><span class="k">Recorde</span><b><?php echo (int)$elyRecord; ?></b></div><?php endif; ?>
-					<?php // globalServerSaveTime do config.lua do jogo = 06:00 UTC
-					      // (container em UTC) = 03h00 de Brasília. Se mudar lá, mudar aqui. ?>
-					<div class="row"><span class="k">Server save</span><b>03h00</b></div>
+				<?php $elyUp = !isset($status['online']) || $status['online']; ?>
+				<div class="ely-status">
+					<div class="hero <?php echo $elyUp ? 'up' : 'down'; ?>">
+						<i></i>
+						<div>
+							<b><?php echo $elyOnline !== null ? (int)$elyOnline : ($elyUp ? 'Online' : 'Offline'); ?></b>
+							<span><?php echo $elyOnline !== null ? ((int)$elyOnline === 1 ? 'jogador online' : 'jogadores online') : 'estado do servidor'; ?></span>
+						</div>
+					</div>
+					<div class="ely-kv">
+						<div class="row"><span class="k">Mundo</span><b>Elysera</b></div>
+						<div class="row"><span class="k">PvP</span><b>Optional</b></div>
+						<?php if ($elyRecord): ?><div class="row"><span class="k">Recorde</span><b><?php echo (int)$elyRecord; ?></b></div><?php endif; ?>
+						<?php // globalServerSaveTime do config.lua do jogo = 06:00 UTC
+						      // (container em UTC) = 03h00 de Brasília. Se mudar lá, mudar aqui. ?>
+						<div class="row"><span class="k">Server save</span><b>03h00</b></div>
+					</div>
 				</div>
 			</div>
 
@@ -252,8 +270,16 @@ function ely_title($title) {
 			<div class="ely-box">
 				<?php ely_box_head('Top 5'); ?>
 				<div class="ely-top5">
-					<?php $i = 0; foreach ($elyTop5 as $p): $i++; ?>
-					<div class="row"><span><b class="<?php echo $i === 1 ? 'n1' : ''; ?>" style="<?php echo $i > 1 ? 'color:#8b7355;' : ''; ?>"><?php echo $i; ?>.</b> <a href="<?php echo getLink('characters'); ?>/<?php echo urlencode($p['name']); ?>"><?php echo escapeHtml($p['name']); ?></a></span><span class="lvl"><?php echo (int)$p['level']; ?></span></div>
+					<?php $i = 0; $elyVocs = config('vocations'); foreach ($elyTop5 as $p): $i++; ?>
+					<div class="row">
+						<span class="rk r<?php echo $i; ?>"><?php echo $i; ?></span>
+						<span class="pic"><img src="<?php echo ely_outfit_url($p); ?>" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+						<span class="nm">
+							<a href="<?php echo getLink('characters'); ?>/<?php echo urlencode($p['name']); ?>"><?php echo escapeHtml($p['name']); ?></a>
+							<small><?php echo escapeHtml($elyVocs[$p['vocation']] ?? ''); ?></small>
+						</span>
+						<span class="lvl"><?php echo (int)$p['level']; ?></span>
+					</div>
 					<?php endforeach; ?>
 				</div>
 			</div>
