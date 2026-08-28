@@ -241,10 +241,15 @@ a:hover { color: #2a6db5; }
 	border: 1px solid #a89358; border-radius: 6px; background: #fffdf5; color: #3d2f18;
 }
 .cc-field input[type="text"]:focus { outline: 2px solid rgba(196,162,77,.45); }
-/* o ok.gif/nok.gif do MyAAC e um X vermelho em fundo escuro; o check_name.js
- * precisa do elemento, mas quem informa e a mensagem colorida abaixo */
-#character_indicator { display: none; }
-.cc-msg { min-height: 17px; margin-top: 5px; font-size: 11.5px; }
+.cc-field input[type="text"].good { border-color: #3a8a4a; background: #f7fbf5; }
+.cc-field input[type="text"].bad { border-color: #b3372a; background: #fdf6f4; }
+/* linha de estado da validacao (tools/elysera-checkname.js): ponto colorido +
+ * texto, no lugar do ok.gif/nok.gif do MyAAC */
+.cc-msg { display: flex; align-items: center; gap: 7px; min-height: 18px; margin-top: 7px; font-size: 11.5px; color: #8b7355; }
+.cc-msg::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: transparent; flex: 0 0 auto; }
+.cc-msg.good { color: #2a6f3a; } .cc-msg.good::before { background: #3a8a4a; }
+.cc-msg.bad { color: #b3372a; } .cc-msg.bad::before { background: #b3372a; }
+.cc-msg.wait { color: #8b7355; } .cc-msg.wait::before { background: #cbb98a; }
 
 .cc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .cc-pills input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }

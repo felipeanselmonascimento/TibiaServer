@@ -4,11 +4,10 @@
 	por tabelas aninhadas). Aqui e um formulario so, com o nome em destaque e
 	sexo/vocacao/cidade em pastilhas selecionaveis.
 
-	Os ids character_name, character_error e character_indicator sao os que o
-	tools/check_name.js do MyAAC procura para validar o nome enquanto se digita —
-	nao renomear. O indicador (ok.gif/nok.gif, um X vermelho em fundo escuro) fica
-	escondido por CSS: quem diz se o nome serve e a mensagem colorida do proprio
-	script.
+	A validacao do nome e a nossa (tools/elysera-checkname.js), nao o
+	check_name.js do MyAAC: ele so conferia no blur, escrevia em ingles e
+	trocava a arte de um ok.gif/nok.gif (o X vermelho em fundo escuro). Os ids
+	character_name e character_error seguem os mesmos.
 
 	Estilo em elysera.css, secao "criar personagem" (.cc-*).
 #}
@@ -38,10 +37,9 @@
 			<label for="character_name">Nome do personagem</label>
 			<input type="text" name="name" id="character_name" value="{{ name }}"
 				maxlength="{{ nameLen }}" autocomplete="off" placeholder="Como vão te chamar em Elysera"/>
-			<img id="character_indicator" alt="" src="images/global/general/{% if not save or errors.name is defined %}n{% endif %}ok.gif"/>
 			{# so depois de um envio com erro: o stock mostrava o aviso vermelho ja no
 			   primeiro acesso, antes de o jogador digitar qualquer coisa #}
-			<div id="character_error" class="cc-msg">{% if save and errors.name is defined %}<span style="color: #b3372a">{{ errors.name }}</span>{% endif %}</div>
+			<div id="character_error" class="cc-msg{% if save and errors.name is defined %} bad{% endif %}">{% if save and errors.name is defined %}{{ errors.name|striptags }}{% endif %}</div>
 		</div>
 
 		<div class="cc-field">
@@ -90,4 +88,4 @@
 
 </div>
 
-<script type="text/javascript" src="tools/check_name.js"></script>
+<script src="tools/elysera-checkname.js"></script>

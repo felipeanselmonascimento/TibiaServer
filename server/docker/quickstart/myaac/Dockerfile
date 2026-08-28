@@ -85,6 +85,9 @@ COPY --chown=www-data:www-data quickstart/myaac/items/ /var/www/html/images/item
 # looktypes oficiais. Ver quickstart/myaac/pages/outfit.php.
 COPY --chown=www-data:www-data quickstart/myaac/pages/outfit.php /var/www/html/outfit.php
 COPY --chown=www-data:www-data quickstart/myaac/outfits/ /var/www/html/images/outfits/
+# Validacao do nome de personagem (substitui o tools/check_name.js do MyAAC,
+# que so confere no blur e escreve em ingles) — ver o cabecalho do arquivo.
+COPY --chown=www-data:www-data quickstart/myaac/pages/elysera-checkname.js /var/www/html/tools/elysera-checkname.js
 
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php
