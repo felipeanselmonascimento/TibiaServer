@@ -489,6 +489,25 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		'AND pi.pid <> 11'
 	);
 
+	// O 'Newhaven Sample' so nasce do schema.sql NOVO (id 8). Banco criado antes
+	// dele — o do VPS e' um — nao tem a linha, e a criacao de personagem morre no
+	// site com "Wrong characters configuration ... Character to copy: Newhaven
+	// Sample doesn't exist" (o MyAAC copia o sample nomeado em character_samples,
+	// setting que este mesmo arquivo escreve logo acima). Cria se faltar, com id
+	// automatico para nao brigar com os ids ja usados no banco de producao. Os
+	// valores sao os mesmos do schema.sql: level 2 sem vocacao, town 33
+	// (Newhaven), soul 100 e cap 608.
+	$pdo->exec(
+		'INSERT INTO players (`name`, `group_id`, `account_id`, `level`, `vocation`, `health`, ' .
+		'`healthmax`, `experience`, `lookbody`, `lookfeet`, `lookhead`, `looklegs`, `looktype`, ' .
+		'`maglevel`, `mana`, `manamax`, `manaspent`, `town_id`, `conditions`, `cap`, `sex`, ' .
+		'`skill_club`, `skill_club_tries`, `skill_sword`, `skill_sword_tries`, `skill_axe`, ' .
+		'`skill_axe_tries`, `skill_dist`, `skill_dist_tries`, `soul`) ' .
+		"SELECT 'Newhaven Sample', 1, 1, 2, 0, 155, 155, 100, 113, 115, 95, 39, 129, 0, 60, 60, 0, " .
+		"33, '', 608, 1, 10, 0, 10, 0, 10, 0, 10, 0, 100 FROM DUAL " .
+		"WHERE NOT EXISTS (SELECT 1 FROM (SELECT id FROM players WHERE `name` = 'Newhaven Sample') x)"
+	);
+
 	// Personagem novo comeca no level 2, nao 1 (mesma progressao sem vocacao do
 	// Rook Sample: +5 hp/mana e +10 cap por level, exp 100). O schema.sql ja traz
 	// o sample assim, mas banco existente (local/VPS) precisa deste ajuste.
