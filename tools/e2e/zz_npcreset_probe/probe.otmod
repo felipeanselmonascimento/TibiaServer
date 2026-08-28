@@ -1,0 +1,8 @@
+Module
+  name: zz_npcreset_probe
+  description: Diagnostico do "conversa zerada" apos StdModule com resetNpc. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

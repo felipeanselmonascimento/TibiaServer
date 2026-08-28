@@ -608,13 +608,18 @@ if NpcHandler == nil then
 
 	-- Resets the npc into its initial state (in regard of the keywordhandler).
 	--	All modules are also receiving a reset call through their callbackOnModuleReset function.
+	--
+	-- resetNpc NAO fecha o NpcDialog (mudanca sobre o stock): ele e' reset de TOPICO,
+	-- nao fim de conversa -- todo StdModule (promotePlayer, learnSpell, bless, as
+	-- recusas do travel...) termina com resetNpc, e o 0x1C de fechar que o stock
+	-- mandava aqui derrubava a janela ANTES da resposta do NPC (que chega ~1 s
+	-- depois, pelo delay do say): a conversa "zerava" e a fala se perdia. O stock
+	-- contava com o client oficial reabrir a janela na fala seguinte; o nosso, de
+	-- proposito, so' abre por 0x1C (fix do "bye reabria a janela"). Fim de conversa
+	-- de verdade passa TODO por removeInteraction, que e' quem fecha.
 	function NpcHandler:resetNpc(npc, player)
 		if self:processModuleCallback(CALLBACK_MODULE_RESET) then
 			self.keywordHandler:reset(player)
-			if npc then
-				NpcDialog.remove(player, npc:getId())
-				NpcDialog.sendWindow(player)
-			end
 		end
 	end
 
