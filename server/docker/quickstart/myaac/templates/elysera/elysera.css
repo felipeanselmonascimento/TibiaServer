@@ -257,6 +257,8 @@ a:hover { color: #2a6db5; }
 	letter-spacing: 1px; color: #1e3a5f; text-align: center;
 }
 .lg-sub { margin: 5px 0 18px 0; text-align: center; font-size: 12.5px; color: #8b7355; }
+/* cartao sem subtitulo (criar conta): o espaco que o .lg-sub dava vem do h2 */
+.lg-card h2:not(:has(+ .lg-sub)) { margin-bottom: 18px; }
 .lg-err {
 	margin: 0 0 14px 0; padding: 10px 14px; border-radius: 6px; font-size: 12.5px;
 	background: #f6e2df; border: 1px solid #d8b6b0; border-left: 4px solid #b3372a; color: #6b2a20;
@@ -311,7 +313,6 @@ a:hover { color: #2a6db5; }
 .lg-check + .lg-btn { margin-top: 16px; }
 .lg-new { margin-top: 16px; text-align: center; font-size: 12px; color: #8b7355; }
 .lg-new a { font-weight: bold; }
-.lg-new span { display: block; margin-top: 2px; font-size: 11px; }
 
 /* ===== caixas de erro e sucesso (error_box / success) ===== */
 .ely-msg {
