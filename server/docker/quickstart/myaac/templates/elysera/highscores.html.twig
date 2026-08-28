@@ -1,0 +1,92 @@
+{#
+	Highscores do template Elysera (sobrepoe o system/templates/highscores.html.twig
+	do MyAAC). O stock repete os filtros duas vezes — dois <select> em cima e duas
+	caixas "Choose a skill"/"Choose a vocation" numa coluna a direita — e desenha o
+	outfit com <img style="position:absolute;margin-top:-50px;margin-left:-30px">,
+	que escapa da celula. Aqui os filtros viram uma fileira de abas e o outfit e
+	montado do player.outfit_url, sem posicionamento absoluto.
+
+	Mesmas variaveis da pagina stock (system/pages/highscores.php).
+	Estilo em elysera.css, secao "highscores" (.hs-*).
+#}
+<style>
+/* o "*Note: Highscores are updated every N minutes" e ecoado pelo PHP antes do
+   template (highscores.php); a mesma informacao volta no rodape da tabela */
+.ely-content-body > small { display: none; }
+</style>
+
+{% set noOutfit = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="3.8" fill="%23c2ae82"/><path d="M4.6 21c.7-4.6 3.6-7 7.4-7s7 2.4 7.4 7z" fill="%23c2ae82"/></svg>' %}
+{% set isLevel = skill == constant('POT::SKILL__LEVEL') %}
+
+<div class="hs">
+
+	{# skillName e 'level' na aba de experiencia: o titulo usa o rotulo da propria
+	   aba, senao a pagina diz LEVEL com "Experience" selecionado #}
+	<div class="hs-head">
+		<h2>{{ (list is not null and types[list] is defined) ? types[list] : skillName|capitalize }}</h2>
+		<span>Ranking de {{ config.lua.serverName }}{% if vocation is not null %} &middot; {{ vocation|capitalize }}{% endif %}</span>
+	</div>
+
+	<div class="hs-tabs">
+		{% for link, name in types %}
+			<a class="{{ list is not null and list == link ? 'on' : '' }}"
+				href="{{ getLink('highscores') }}/{{ link|urlencode }}{% if vocation is not null %}/{{ vocation|lower|urlencode }}{% endif %}">{{ name }}</a>
+		{% endfor %}
+	</div>
+
+	<div class="hs-tabs voc">
+		<a class="{{ vocationId is null ? 'on' : '' }}" href="{{ getLink('highscores') }}/{{ list|urlencode }}">Todas</a>
+		{% for i in baseVocations %}
+			<a class="{{ vocationId is not null and vocationId == i ? 'on' : '' }}"
+				href="{{ getLink('highscores') }}/{{ list|urlencode }}/{{ config.vocations[i]|lower|urlencode }}">{{ config.vocations[i] }}</a>
+		{% endfor %}
+	</div>
+
+	{% if highscores|length < 1 %}
+		<div class="hs-empty">Ninguém no ranking ainda. O primeiro nome aqui pode ser o seu.</div>
+	{% else %}
+	<table class="hs-table">
+		<thead>
+			<tr>
+				<th class="c-rank">#</th>
+				{% if setting('core.account_country') %}<th class="c-flag"></th>{% endif %}
+				{% if setting('core.highscores_outfit') %}<th class="c-outfit">Outfit</th>{% endif %}
+				<th>Nome</th>
+				<th class="c-val">{{ levelName|capitalize }}</th>
+				{% if isLevel %}<th class="c-exp">Experiência</th>{% endif %}
+			</tr>
+		</thead>
+		<tbody>
+		{% for player in highscores %}
+			<tr>
+				<td class="c-rank"><span class="hs-rank r{{ player.rank <= 3 ? player.rank : '' }}">{{ player.rank }}</span></td>
+				{% if setting('core.account_country') %}<td class="c-flag">{{ player.flag|raw }}</td>{% endif %}
+				{% if setting('core.highscores_outfit') %}
+					<td class="c-outfit"><img src="{{ player.outfit_url }}" alt="" loading="lazy"
+						onerror="this.onerror=null;this.src='{{ noOutfit }}';this.className='fallback'"/></td>
+				{% endif %}
+				<td class="c-name">
+					<a href="{{ player.link }}">{{ player.name }}</a>
+					{% if setting('core.highscores_online_status') and player.online > 0 %}<i class="hs-on" title="online"></i>{% endif %}
+					{% if setting('core.highscores_vocation') %}<span class="voc">{{ player.vocation }}</span>{% endif %}
+				</td>
+				<td class="c-val">{{ player.value }}</td>
+				{% if isLevel %}<td class="c-exp">{{ player.experience }}</td>{% endif %}
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% endif %}
+
+	<div class="hs-foot">
+		<span>
+			{% set ttl = setting('core.highscores_cache_ttl') %}
+			{% if ttl > 0 %}atualizado a cada {{ ttl }} minuto{{ ttl > 1 ? 's' : '' }}{% endif %}
+		</span>
+		<span class="pages">
+			{% if linkPreviousPage|length > 0 %}<a href="{{ linkPreviousPage }}">&laquo; anterior</a>{% endif %}
+			{% if linkNextPage|length > 0 %}<a href="{{ linkNextPage }}">próxima &raquo;</a>{% endif %}
+		</span>
+	</div>
+
+</div>

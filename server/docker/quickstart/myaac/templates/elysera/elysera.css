@@ -217,6 +217,79 @@ a:hover { color: #2a6db5; }
 }
 .eo-search button:hover { filter: brightness(1.12); }
 
+/* ===== highscores (highscores.html.twig) ===== */
+.hs-head { text-align: center; margin-bottom: 14px; }
+.hs-head h2 {
+	margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 26px;
+	letter-spacing: 2px; text-transform: uppercase; color: #1e3a5f;
+}
+.hs-head span { font-size: 12px; color: #8b7355; }
+.hs-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+.hs-tabs a {
+	padding: 6px 15px; border-radius: 999px; font-size: 12px; font-weight: bold;
+	background: #e9dcc0; border: 1px solid #cbb98a; color: #6b5a2e;
+}
+.hs-tabs a:hover { background: #e6d8b8; color: #2f2308; }
+.hs-tabs a.on {
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 100%);
+	border-color: #c4a24d; color: #f0e6d2;
+}
+.hs-tabs.voc { margin-bottom: 16px; }
+.hs-tabs.voc a { padding: 4px 12px; font-size: 11.5px; font-weight: normal; }
+
+.hs-table { width: 100%; border-collapse: collapse; border: 1px solid #cbb98a; border-radius: 8px; overflow: hidden; }
+.hs-table th {
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 100%); padding: 9px 12px;
+	text-align: left; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+	color: #dce8f5; border-bottom: 2px solid #c4a24d;
+}
+.hs-table td { padding: 6px 12px; border-bottom: 1px solid #ddd0ae; vertical-align: middle; }
+.hs-table tbody tr:nth-child(odd) { background: #f0e6d2; }
+.hs-table tbody tr:nth-child(even) { background: #e9dcc0; }
+.hs-table tbody tr:hover { background: #e2f0da; }
+.hs-table tbody tr:last-child td { border-bottom: none; }
+.hs-table .c-rank { width: 54px; }
+.hs-table .c-flag { width: 26px; }
+/* caixa fixa para o outfit: o render externo devolve 64px e o nosso outfit.php
+ * devolve a figura recortada — sem teto, a linha muda de altura conforme o
+ * personagem (era o que fazia o outfit "vazar" da celula no template stock) */
+.hs-table .c-outfit { width: 54px; height: 46px; text-align: center; padding: 2px 6px; }
+.hs-table .c-outfit img { max-width: 42px; max-height: 42px; vertical-align: middle; }
+.hs-table .c-outfit img.fallback { width: 26px; height: 26px; opacity: .8; }
+.hs-table .c-name a { font-weight: bold; }
+.hs-table .c-name .voc { display: block; font-size: 11px; color: #8b7355; }
+.hs-table .c-val { width: 110px; }
+.hs-table .c-exp { width: 160px; text-align: right; white-space: nowrap; }
+/* so as celulas: a mesma classe esta no <th>, e pintar ali deixava o cabecalho
+ * navy escrevendo em navy */
+.hs-table td.c-val { font-family: Cinzel, Georgia, serif; font-weight: 700; color: #1e3a5f; }
+.hs-table td.c-exp { color: #6b5a2e; }
+.hs-on { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-left: 6px; }
+.hs-rank {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px;
+	background: #e0d2b0; border: 1px solid #cbb98a;
+	font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 12px; color: #6b5a2e;
+}
+.hs-rank.r1 { background: linear-gradient(180deg, #f6d67a 0%, #c9a227 100%); border-color: #8a6c12; color: #3d2f18; }
+.hs-rank.r2 { background: linear-gradient(180deg, #e8e8ec 0%, #b6b8bf 100%); border-color: #83868d; color: #33343a; }
+.hs-rank.r3 { background: linear-gradient(180deg, #e3ac7d 0%, #b3743f 100%); border-color: #7d4d24; color: #3b2410; }
+
+.hs-empty {
+	padding: 30px 20px; text-align: center; border: 1px dashed #c4a24d; border-radius: 8px;
+	background: #f0e6d2; color: #8b7355;
+}
+.hs-foot {
+	display: flex; align-items: center; justify-content: space-between; gap: 12px;
+	margin-top: 10px; font-size: 11.5px; color: #8b7355;
+}
+.hs-foot .pages { display: flex; gap: 10px; }
+.hs-foot .pages a {
+	padding: 6px 14px; border-radius: 5px; background: #e9dcc0;
+	border: 1px solid #cbb98a; color: #1e5799; font-weight: bold;
+}
+.hs-foot .pages a:hover { background: #e6d8b8; }
+
 /* ===== ficha do personagem (characters.html.twig) ===== */
 .ec-edit { display: inline-block; margin-bottom: 10px; font-size: 12px; }
 .ec-hero {
