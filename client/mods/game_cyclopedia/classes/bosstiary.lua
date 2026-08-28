@@ -343,9 +343,11 @@ function Bosstiary.showCreatures()
 				body = iter_10_1.outfit[5],
 				legs = iter_10_1.outfit[6],
 				feet = iter_10_1.outfit[7],
-				addons = iter_10_1.outfit[8],
-				shader = var_10_5
+				addons = iter_10_1.outfit[8]
 			})
+			-- o campo shader da tabela nao chega ao draw (cast le "shaders" e a
+			-- ponte de aura sobrescreve); o setShader do WIDGET e o caminho real
+			var_10_0.monster.outfit:setShader(var_10_5)
 			var_10_0.monster.outfit:setRaceID(iter_10_1.bossID)
 			var_10_0:setId(iter_10_1.bossID)
 		end
@@ -396,6 +398,7 @@ function Bosstiary.showCreatures()
 		local var_10_11 = iter_10_1.category + 1
 
 		var_10_0.monster.outfit:setAnimate(true)
+		var_10_0.monster.outfit:setStaticWalking(1000)
 		var_10_0.progressSecond.second.killCounterLabel:setText(iter_10_1.kills)
 		var_10_0.iconBosstiary:setImageSource("/game_cyclopedia/images/icons/icon-bosstiary-" .. iter_10_1.category + 1)
 		var_10_0.iconBosstiary:setTooltip(tr(toolMessages[var_10_11], BosstiaryReward[var_10_11].prowess, BosstiaryReward[var_10_11].expertise, BosstiaryReward[var_10_11].mastery))
