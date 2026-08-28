@@ -32,8 +32,8 @@ $elyMenus = [
 		['Quem está online', 'online'],
 		['Highscores', 'highscores'],
 		['Últimas mortes', 'last-kills'],
-		['Guilds', 'guilds'],
-		['Casas', 'houses'],
+		// Guilds e Casas saem do menu a pedido do Felipe (2026-08-28) — as
+		// paginas continuam de pe, so nao estao mais na navegacao.
 	],
 	'Suporte' => [
 		['Equipe', 'team'],
