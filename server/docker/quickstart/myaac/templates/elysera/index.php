@@ -85,6 +85,8 @@ function ely_title($title) {
 		'Latest Deaths' => 'Últimas mortes',
 		'Last Kills' => 'Últimas mortes',
 		'Account Management' => 'Minha conta',
+		'Create Character' => 'Criar personagem',
+		'Delete Character' => 'Deletar personagem',
 		'Guilds' => 'Guilds',
 		'Houses' => 'Casas',
 		'Downloads' => 'Downloads',

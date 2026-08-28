@@ -217,6 +217,64 @@ a:hover { color: #2a6db5; }
 }
 .eo-search button:hover { filter: brightness(1.12); }
 
+/* ===== criar personagem (account.characters.create.html.twig) ===== */
+.cc-intro {
+	padding: 12px 16px; margin-bottom: 12px; border-radius: 7px; font-size: 12.5px;
+	background: #eaf2e6; border: 1px solid #cbb98a; border-left: 4px solid #3a8a4a; color: #4a3c22;
+}
+.cc-full {
+	padding: 12px 16px; margin-bottom: 12px; border-radius: 7px; font-size: 12.5px;
+	background: #f6e2df; border: 1px solid #d8b6b0; border-left: 4px solid #b3372a; color: #6b2a20;
+}
+.cc-form {
+	padding: 18px 20px; border: 1px solid #cbb98a; border-radius: 8px; background: #f0e6d2;
+	max-width: 640px;
+}
+.cc-field { margin-bottom: 18px; }
+.cc-field:last-of-type { margin-bottom: 22px; }
+.cc-field label, .cc-field .lb {
+	display: block; margin-bottom: 6px; font-family: Cinzel, Georgia, serif; font-weight: 700;
+	font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #1e3a5f;
+}
+.cc-field input[type="text"] {
+	width: 100%; box-sizing: border-box; padding: 11px 13px; font: inherit; font-size: 15px;
+	border: 1px solid #a89358; border-radius: 6px; background: #fffdf5; color: #3d2f18;
+}
+.cc-field input[type="text"]:focus { outline: 2px solid rgba(196,162,77,.45); }
+/* o ok.gif/nok.gif do MyAAC e um X vermelho em fundo escuro; o check_name.js
+ * precisa do elemento, mas quem informa e a mensagem colorida abaixo */
+#character_indicator { display: none; }
+.cc-msg { min-height: 17px; margin-top: 5px; font-size: 11.5px; }
+
+.cc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-pills input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.cc-pills label {
+	display: inline-block; margin: 0; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+	background: #e9dcc0; border: 1px solid #cbb98a; color: #6b5a2e;
+	font-family: inherit; font-size: 12.5px; font-weight: bold; letter-spacing: 0; text-transform: none;
+}
+.cc-pills label:hover { background: #e6d8b8; color: #2f2308; }
+.cc-pills input[type="radio"]:checked + label {
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 100%);
+	border-color: #c4a24d; color: #f0e6d2;
+}
+.cc-pills input[type="radio"]:focus-visible + label { outline: 2px solid rgba(196,162,77,.7); }
+
+.cc-foot { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid #ddd0ae; }
+.cc-foot button {
+	padding: 11px 26px; border-radius: 6px; border: 2px solid #c4a24d; cursor: pointer;
+	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
+	color: #fff; font: inherit; font-size: 14px; font-weight: bold;
+	text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 3px 10px rgba(0,0,0,.3);
+}
+.cc-foot button:hover { filter: brightness(1.14); }
+.cc-foot button[disabled] { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
+.cc-foot .back {
+	margin-left: auto; padding: 10px 22px; border-radius: 6px;
+	background: #e9dcc0; border: 1px solid #cbb98a; color: #6b5a2e !important; font-weight: bold; font-size: 13px;
+}
+.cc-foot .back:hover { background: #e6d8b8; color: #2f2308 !important; }
+
 /* ===== painel da conta (account.management.html.twig) ===== */
 .am-hero {
 	display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 14px;
