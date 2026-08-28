@@ -1,0 +1,33 @@
+{#
+	Trocar e-mail — template Elysera (sobrepoe o system/templates do MyAAC).
+	Usa as classes .cc-* de elysera.css, as mesmas do formulario de criar
+	personagem — todas as telas da conta seguem o mesmo desenho.
+#}
+{% set wait = setting('core.account_mail_change') %}
+<div class="cc">
+	<div class="cc-intro">
+		Informe sua senha e o novo endereço. Use um e-mail ao qual você realmente tenha
+		acesso — é por ele que se recupera a conta.
+		{% if wait > 0 %}<br/><b>Por segurança a troca só se conclui depois de {{ wait }} dia{{ wait > 1 ? 's' : '' }} de espera.</b>{% endif %}
+	</div>
+
+	<form class="cc-form" action="{{ getLink('account/change-email') }}" method="post">
+		{{ csrf() }}
+		<input type="hidden" name="changeemailsave" value="1"/>
+
+		<div class="cc-field">
+			<label for="new_email">Novo e-mail</label>
+			<input type="email" id="new_email" name="new_email" maxlength="50" autofocus
+				value="{% if new_email is defined %}{{ new_email }}{% endif %}" placeholder="voce@exemplo.com"/>
+		</div>
+		<div class="cc-field">
+			<label for="password">Sua senha</label>
+			<input type="password" id="password" name="password" maxlength="29" autocomplete="current-password"/>
+		</div>
+
+		<div class="cc-foot">
+			<a class="back" href="{{ getLink('account/manage') }}">Voltar</a>
+			<button type="submit">Trocar e-mail</button>
+		</div>
+	</form>
+</div>

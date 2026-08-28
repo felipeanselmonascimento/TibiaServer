@@ -1,0 +1,26 @@
+{#
+	Caixa de sucesso do template Elysera (sobrepoe o system/templates do MyAAC,
+	que usa tabela com bgcolor e o botao de imagem do tibiacom).
+
+	custom_buttons vem de algumas paginas (ex.: registro da conta) ja como HTML
+	pronto — quando existe, e ele que manda, como no stock.
+	Estilo em elysera.css (.ely-msg).
+#}
+<div class="ely-msg ok">
+	<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+		<circle cx="12" cy="12" r="10" fill="currentColor"/>
+		<path d="m7.5 12.4 3 3 6-6.4" fill="none" stroke="#f2f8ef" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+	</svg>
+	<div class="tx">
+		<b>{{ title|raw }}</b>
+		<div>{{ description|raw }}</div>
+	</div>
+</div>
+
+{% if custom_buttons is defined %}
+	{{ custom_buttons|raw }}
+{% else %}
+	<div class="ely-msg-foot">
+		<a href="{{ getLink('account/manage') }}">Voltar para a conta</a>
+	</div>
+{% endif %}

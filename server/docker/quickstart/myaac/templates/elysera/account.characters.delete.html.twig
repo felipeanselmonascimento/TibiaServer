@@ -1,0 +1,30 @@
+{#
+	Deletar personagem — template Elysera (sobrepoe o system/templates do MyAAC).
+	Usa as classes .cc-* de elysera.css, as mesmas do formulario de criar
+	personagem — todas as telas da conta seguem o mesmo desenho.
+#}
+<div class="cc">
+	<div class="cc-full">
+		<b>Isto não tem volta.</b> Apagar um personagem devolve o nome para o mundo e leva
+		junto tudo o que ele tinha. Digite o nome exato e a sua senha para confirmar.
+	</div>
+
+	<form class="cc-form" action="{{ getLink('account/characters/delete') }}" method="post">
+		{{ csrf() }}
+		<input type="hidden" name="deletecharactersave" value="1"/>
+
+		<div class="cc-field">
+			<label for="delete_name">Nome do personagem</label>
+			<input type="text" id="delete_name" name="delete_name" value="" maxlength="29" autocomplete="off"/>
+		</div>
+		<div class="cc-field">
+			<label for="delete_password">Sua senha</label>
+			<input type="password" id="delete_password" name="delete_password" maxlength="29" autocomplete="current-password"/>
+		</div>
+
+		<div class="cc-foot">
+			<a class="back" href="{{ getLink('account/manage') }}">Voltar</a>
+			<button type="submit" class="danger">Deletar personagem</button>
+		</div>
+	</form>
+</div>

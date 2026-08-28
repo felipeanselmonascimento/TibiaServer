@@ -1,0 +1,47 @@
+{#
+	Editar personagem (comentário e privacidade) — template Elysera (sobrepoe o
+	system/templates do MyAAC, que monta a caixa com as 8 imagens de moldura do
+	tibiacom). Usa as classes .cc-* de elysera.css, as mesmas do formulario de
+	criar personagem.
+
+	O <input type="hidden" name="accountvisible" value="0"> antes do checkbox e
+	do stock e tem que ficar: sem ele, desmarcar a caixa nao envia nada e o
+	servidor entende "sem mudanca".
+#}
+<div class="cc">
+	<div class="cc-intro">
+		O comentário aparece na ficha pública do personagem. Deixe em branco para não
+		mostrar nada.
+	</div>
+
+	<form class="cc-form" action="{{ getLink('account/characters/change-comment') }}" method="post">
+		{{ csrf() }}
+		<input type="hidden" name="name" value="{{ player.name }}"/>
+		<input type="hidden" name="changecommentsave" value="1"/>
+
+		<div class="cc-field">
+			<span class="lb">Personagem</span>
+			<div class="cc-static">{{ player.name }}</div>
+		</div>
+
+		<div class="cc-field">
+			<span class="lb">Privacidade</span>
+			<label class="cc-check" for="accountvisible">
+				<input type="hidden" value="0" name="accountvisible"/>
+				<input type="checkbox" name="accountvisible" id="accountvisible" value="1"{% if player.hide %} checked="checked"{% endif %}/>
+				<span>Esconder as informações da minha conta na ficha deste personagem{% if player.group_id > 1 %} (você também sai da página da Equipe){% endif %}</span>
+			</label>
+		</div>
+
+		<div class="cc-field">
+			<label for="comment">Comentário</label>
+			<textarea id="comment" name="comment" rows="8">{{ player.comment|raw }}</textarea>
+			<div class="cc-hint">até 2000 caracteres e 50 linhas</div>
+		</div>
+
+		<div class="cc-foot">
+			<a class="back" href="{{ getLink('account/manage') }}">Voltar</a>
+			<button type="submit">Salvar</button>
+		</div>
+	</form>
+</div>

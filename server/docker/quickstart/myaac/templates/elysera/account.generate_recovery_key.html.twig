@@ -1,0 +1,26 @@
+{#
+	Gerar recovery key ("Registrar conta") — template Elysera (sobrepoe o
+	system/templates do MyAAC). Usa as classes .cc-* de elysera.css, as mesmas do
+	formulario de criar personagem.
+#}
+<div class="cc">
+	<div class="cc-intro">
+		A recovery key é o que devolve o acesso se você perder a senha. Ela aparece
+		<b>uma única vez</b> — guarde num lugar seguro. Confirme sua senha para gerar.
+	</div>
+
+	<form class="cc-form" action="{{ getLink('account/register') }}" method="post">
+		{{ csrf() }}
+		<input type="hidden" name="registeraccountsave" value="1"/>
+
+		<div class="cc-field">
+			<label for="reg_password">Sua senha</label>
+			<input type="password" id="reg_password" name="reg_password" maxlength="29" autofocus autocomplete="current-password"/>
+		</div>
+
+		<div class="cc-foot">
+			<a class="back" href="{{ getLink('account/manage') }}">Voltar</a>
+			<button type="submit">Gerar recovery key</button>
+		</div>
+	</form>
+</div>

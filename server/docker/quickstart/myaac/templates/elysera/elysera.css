@@ -217,7 +217,33 @@ a:hover { color: #2a6db5; }
 }
 .eo-search button:hover { filter: brightness(1.12); }
 
-/* ===== criar personagem (account.characters.create.html.twig) ===== */
+/* ===== caixas de erro e sucesso (error_box / success) ===== */
+.ely-msg {
+	display: flex; align-items: flex-start; gap: 11px; margin: 0 0 16px 0;
+	padding: 13px 16px; border-radius: 7px; border: 1px solid #cbb98a; font-size: 13px;
+}
+.ely-msg svg { flex: 0 0 auto; margin-top: 1px; }
+.ely-msg .tx { flex: 1 1 auto; min-width: 0; }
+.ely-msg b { display: block; margin-bottom: 2px; }
+.ely-msg ul { margin: 4px 0 0 0; padding-left: 18px; }
+.ely-msg ul li { margin: 2px 0; }
+.ely-msg.err { background: #f6e2df; border-left: 4px solid #b3372a; color: #6b2a20; }
+.ely-msg.err svg { color: #b3372a; }
+.ely-msg.err b { color: #8c2417; }
+.ely-msg.ok { background: #eaf2e6; border-left: 4px solid #3a8a4a; color: #35502f; }
+.ely-msg.ok svg { color: #3a8a4a; }
+.ely-msg.ok b { color: #24632f; }
+.ely-msg-foot { margin-top: 4px; }
+.ely-msg-foot a {
+	display: inline-block; padding: 10px 22px; border-radius: 6px;
+	background: #e9dcc0; border: 1px solid #cbb98a; color: #6b5a2e !important;
+	font-weight: bold; font-size: 13px;
+}
+.ely-msg-foot a:hover { background: #e6d8b8; color: #2f2308 !important; }
+
+/* ===== formularios da conta (.cc-*) =====
+ * criar personagem, trocar senha/e-mail/dados, deletar personagem, editar
+ * comentario e gerar recovery key — todos usam este mesmo desenho. */
 .cc-intro {
 	padding: 12px 16px; margin-bottom: 12px; border-radius: 7px; font-size: 12.5px;
 	background: #eaf2e6; border: 1px solid #cbb98a; border-left: 4px solid #3a8a4a; color: #4a3c22;
@@ -236,11 +262,30 @@ a:hover { color: #2a6db5; }
 	display: block; margin-bottom: 6px; font-family: Cinzel, Georgia, serif; font-weight: 700;
 	font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #1e3a5f;
 }
-.cc-field input[type="text"] {
+.cc-field input[type="text"], .cc-field input[type="password"], .cc-field input[type="email"],
+.cc-field select, .cc-field textarea {
 	width: 100%; box-sizing: border-box; padding: 11px 13px; font: inherit; font-size: 15px;
 	border: 1px solid #a89358; border-radius: 6px; background: #fffdf5; color: #3d2f18;
 }
-.cc-field input[type="text"]:focus { outline: 2px solid rgba(196,162,77,.45); }
+.cc-field textarea { font-size: 13px; line-height: 1.5; resize: vertical; min-height: 120px; }
+.cc-field select { font-size: 13px; }
+.cc-field input:focus, .cc-field select:focus, .cc-field textarea:focus { outline: 2px solid rgba(196,162,77,.45); }
+.cc-inline { display: flex; align-items: center; gap: 10px; }
+.cc-inline select { flex: 1 1 auto; }
+.cc-inline img { flex: 0 0 auto; border: 1px solid #cbb98a; border-radius: 2px; }
+.cc-static {
+	padding: 11px 13px; border: 1px solid #cbb98a; border-radius: 6px; background: #e9dcc0;
+	font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 15px; color: #1e3a5f;
+}
+.cc-hint { margin-top: 5px; font-size: 11px; color: #8b7355; }
+.cc-check {
+	display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; cursor: pointer;
+	border: 1px solid #cbb98a; border-radius: 6px; background: #f7f1e2;
+	font-family: inherit; font-size: 12.5px; font-weight: normal; letter-spacing: 0;
+	text-transform: none; color: #4a3c22; margin: 0;
+}
+.cc-check:hover { background: #efe6d0; }
+.cc-check input[type="checkbox"] { flex: 0 0 auto; margin: 2px 0 0 0; width: 15px; height: 15px; accent-color: #1e5799; }
 .cc-field input[type="text"].good { border-color: #3a8a4a; background: #f7fbf5; }
 .cc-field input[type="text"].bad { border-color: #b3372a; background: #fdf6f4; }
 /* linha de estado da validacao (tools/elysera-checkname.js): ponto colorido +
@@ -266,14 +311,20 @@ a:hover { color: #2a6db5; }
 .cc-pills input[type="radio"]:focus-visible + label { outline: 2px solid rgba(196,162,77,.7); }
 
 .cc-foot { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid #ddd0ae; }
-.cc-foot button {
+/* .cc-form no seletor de proposito: o bloco de re-estilo dos forms stock, mais
+ * abaixo, tem `.ely-content-body button[type="submit"]` com a mesma
+ * especificidade e vinha depois — o botao verde saia azul */
+.cc-form .cc-foot button {
 	padding: 11px 26px; border-radius: 6px; border: 2px solid #c4a24d; cursor: pointer;
 	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
 	color: #fff; font: inherit; font-size: 14px; font-weight: bold;
 	text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 3px 10px rgba(0,0,0,.3);
 }
-.cc-foot button:hover { filter: brightness(1.14); }
-.cc-foot button[disabled] { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
+.cc-form .cc-foot button:hover { filter: brightness(1.14); }
+.cc-form .cc-foot button[disabled] { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
+/* acao destrutiva (deletar personagem): o botao nao pode parecer o mesmo
+ * verde de confirmar dos outros formularios */
+.cc-form .cc-foot button.danger { background: linear-gradient(180deg, #c0503f 0%, #a5301f 55%, #7d2115 100%); }
 .cc-foot .back {
 	margin-left: auto; padding: 10px 22px; border-radius: 6px;
 	background: #e9dcc0; border: 1px solid #cbb98a; color: #6b5a2e !important; font-weight: bold; font-size: 13px;

@@ -1,0 +1,63 @@
+{#
+	Alterar dados públicos — template Elysera (sobrepoe o system/templates do
+	MyAAC). Usa as classes .cc-* de elysera.css, as mesmas do formulario de criar
+	personagem — todas as telas da conta seguem o mesmo desenho.
+
+	O script da bandeirinha veio do template stock (depende do jQuery que o MyAAC
+	ja carrega); so o id da <select> nao pode mudar.
+#}
+<div class="cc">
+	<div class="cc-intro">
+		Estes dados aparecem na ficha dos seus personagens, para quem visitar o site.
+		Campo em branco simplesmente não aparece.
+	</div>
+
+	<form class="cc-form" action="{{ getLink('account/change-info') }}" method="post">
+		{{ csrf() }}
+		<input type="hidden" name="changeinfosave" value="1"/>
+
+		<div class="cc-field">
+			<label for="info_rlname">Nome real</label>
+			<input type="text" id="info_rlname" name="info_rlname" value="{{ account_rlname }}" maxlength="50"/>
+		</div>
+		<div class="cc-field">
+			<label for="info_location">Localização</label>
+			<input type="text" id="info_location" name="info_location" value="{{ account_location }}" maxlength="50"/>
+		</div>
+
+		{% if setting('core.account_country') %}
+		<div class="cc-field">
+			<label for="account_country">País</label>
+			<div class="cc-inline">
+				<select name="info_country" id="account_country">
+					{% for code, country in countries %}
+						<option value="{{ code }}"{% if account_country == code %} selected{% endif %}>{{ country }}</option>
+					{% endfor %}
+				</select>
+				<img src="" id="account_country_img" alt=""/>
+			</div>
+		</div>
+		<script>
+			function updateFlag() {
+				var img = $('#account_country_img');
+				var country = $('#account_country :selected').val();
+				if (country.length) {
+					img.attr('src', 'images/flags/' + country + '.gif');
+					img.show();
+				} else {
+					img.hide();
+				}
+			}
+			$(function () {
+				updateFlag();
+				$('#account_country').change(updateFlag);
+			});
+		</script>
+		{% endif %}
+
+		<div class="cc-foot">
+			<a class="back" href="{{ getLink('account/manage') }}">Voltar</a>
+			<button type="submit">Salvar</button>
+		</div>
+	</form>
+</div>

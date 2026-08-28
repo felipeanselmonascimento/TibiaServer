@@ -1,0 +1,65 @@
+{#
+	Caixa de erro do template Elysera (sobrepoe o system/templates do MyAAC, que
+	desenha a moldura com seis <div> de background — box-frame-edge.gif,
+	box-frame-vertical.gif, attentionsign.gif — que o nosso template nao tem:
+	saia uma caixa quebrada em toda validacao reprovada).
+
+	Vale para o site inteiro (login, formularios da conta, criar personagem...).
+
+	As mensagens vem em ingles do PHP do MyAAC. As de texto fixo mais comuns
+	viram portugues pela tabela abaixo (casamento exato, sem as tags); as que
+	trazem valor no meio ("Min. length <b>4</b>...") aparecem como vieram — mais
+	vale a mensagem em ingles do que nenhuma.
+
+	Estilo em elysera.css (.ely-msg).
+#}
+{% set PT = {
+	'Current password is incorrect!': 'A senha atual está errada.',
+	'Wrong password to account.': 'Senha da conta incorreta.',
+	'Please enter password to your account.': 'Digite a senha da sua conta.',
+	'The new passwords do not match!': 'As senhas novas não são iguais.',
+	'The old password is same as the new password!': 'A senha nova é igual à atual.',
+	'Please fill in form.': 'Preencha o formulário.',
+	'Country is not correct.': 'País inválido.',
+	'Your account is already registered.': 'Sua conta já está registrada.',
+	'You cant get new recovery key.': 'Não é possível gerar outra recovery key.',
+	'This account has no admin privileges.': 'Esta conta não tem privilégios de administrador.',
+	'Error. Name contain illegal characters.': 'O nome tem caracteres inválidos.',
+	'Character with this name already exist.': 'Já existe um personagem com esse nome.',
+	'Please enter character name.': 'Digite o nome do personagem.',
+	'Please enter a name.': 'Digite o nome do personagem.',
+	'Please select the sex for your character!': 'Escolha o sexo do personagem.',
+	'Please select a vocation for your character.': 'Escolha a vocação do personagem.',
+	'The first letter of a name has to be a capital letter.': 'A primeira letra do nome precisa ser maiúscula.',
+	'In names capital letters are only allowed at the beginning of a word.': 'Maiúscula só no começo de cada palavra.',
+	'Your name contains blocked words.': 'Esse nome tem palavras bloqueadas.',
+	'Your name contains illegal words.': 'Esse nome tem palavras proibidas.',
+	'Your name contains illegal space.': 'Espaço em lugar inválido no nome.',
+	'Your name is invalid.': 'Nome inválido.',
+	'Your name cannot be same as server name.': 'O nome não pode ser o do servidor.',
+	'Your name cannot contains monster name.': 'O nome não pode conter nome de criatura.',
+	'Your name cannot contains spell name.': 'O nome não pode conter nome de magia.',
+	'Your name cannot contains NPC name.': 'O nome não pode conter nome de NPC.',
+	'This name contains a word with only one letter. Please use more than one letter for each word.': 'Cada palavra do nome precisa de mais de uma letra.',
+	'This name contains a word without vowels. Please choose another name.': 'Toda palavra do nome precisa de uma vogal.',
+	'This name contains invalid letters. Please use only A-Z, a-z and space!': 'Use apenas letras de A a Z e espaço.',
+	'Invalid character name format. Use only A-Z, a-z and no double spaces.': 'Formato inválido: só letras de A a Z, sem espaço duplo.',
+	'Invalid character name format. Use only A-Z and no double spaces.': 'Formato inválido: só letras de A a Z, sem espaço duplo.',
+	'Character with this name has been namelocked.': 'Esse nome está travado.'
+} %}
+<div class="ely-msg err">
+	<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+		<path d="M12 2.6 22.2 21H1.8z" fill="currentColor"/>
+		<rect x="11" y="9" width="2" height="6" rx="1" fill="#f7eddc"/>
+		<circle cx="12" cy="17.6" r="1.2" fill="#f7eddc"/>
+	</svg>
+	<div class="tx">
+		<b>{{ errors|length > 1 ? 'Não deu para continuar:' : 'Não deu para continuar.' }}</b>
+		<ul>
+			{% for error in errors %}
+				{% set plain = error|striptags|trim %}
+				<li>{% if PT[plain] is defined %}{{ PT[plain] }}{% else %}{{ error|striptags('<b><a>')|raw }}{% endif %}</li>
+			{% endfor %}
+		</ul>
+	</div>
+</div>
