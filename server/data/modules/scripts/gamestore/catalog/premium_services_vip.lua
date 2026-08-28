@@ -1,3 +1,6 @@
+-- PROMO 1a SEMANA (2026-08-27): o preco do VIP de 30 dias esta ZERADO de
+-- proposito, e TEMPORARIO (mesma promo dos cosmeticos). Depois da estreia o
+-- Felipe passa o valor real (era 290); os de 15 e 7 dias seguem com preco.
 -- Premium Services > VIP Account (precos dos prints da loja do RubinOT,
 -- 2026-08-15). "VIP" aqui = premium time do Canary (processPremiumPurchase:
 -- dias = id - 3000). Bonus (2026-08-16, print do RubinOT): +10% XP
@@ -18,7 +21,7 @@ return {
 		{
 			icons = { "Premium_Time_180.png" },
 			name = "30 Days of VIP Account",
-			price = 290,
+			price = 0,
 			id = 3030,
 			validUntil = 30,
 			description = description,
