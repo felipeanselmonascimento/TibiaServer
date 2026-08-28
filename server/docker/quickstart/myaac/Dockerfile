@@ -73,6 +73,10 @@ COPY --chown=www-data:www-data quickstart/myaac/templates/elysera /var/www/html/
 # baixados da TibiaWiki por tools/site/fetch_monster_gifs.py — o box Boosted
 # do template usa images/monsters/<nome>.gif
 COPY --chown=www-data:www-data quickstart/myaac/monsters/ /var/www/html/images/monsters/
+# GIFs dos outfits/montarias custom usados nas noticias (Latest News), gerados
+# por tools/site/make_outfit_gifs.py a partir de tools/outfits/source. Subpasta
+# propria: images/news/ ja e do MyAAC (icones de categoria icon_N.gif).
+COPY --chown=www-data:www-data quickstart/myaac/news/*.gif /var/www/html/images/news/elysera/
 
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php

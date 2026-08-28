@@ -1,0 +1,52 @@
+{#
+	Cabecalho de noticia do template Elysera (sobrepoe o system/templates/news.html.twig
+	do MyAAC, que desenha uma faixa cinza com imagem de fundo do tibiacom).
+	Mesma gramatica visual das caixas do site: barra navy, borda dourada e os
+	losangos das pontas do .ely-box-head.
+#}
+<div class="ely-news">
+	<div class="ely-news-head">
+		<i class="d"></i>
+		<img src="{{ constant('BASE_URL') }}images/news/icon_{{ icon }}.gif" class="ely-news-icon" alt=""/>
+		<span class="t">{{ title }}</span>
+		<span class="dt">{{ date|date(setting('core.news_date_format')) }}</span>
+		<i class="e"></i>
+	</div>
+	{% if setting('core.news_author') and author is not empty %}
+	<div class="ely-news-author">por <b>{{ author }}</b></div>
+	{% endif %}
+	<div class="ely-news-body">{{ content|raw }}</div>
+	{% if comments is not null %}
+	<div class="ely-news-comments"><a href="{{ comments }}">&raquo; Comentar esta not&iacute;cia</a></div>
+	{% endif %}
+</div>
+
+<style>
+.ely-news { margin: 0 0 22px 0; }
+.ely-news:last-child { margin-bottom: 0; }
+.ely-news-head {
+	position: relative; display: flex; align-items: center; gap: 10px;
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #152a45 100%);
+	border: 2px solid #c4a24d; border-radius: 6px; padding: 8px 16px;
+	box-shadow: 0 3px 10px rgba(0,0,0,.28);
+}
+.ely-news-head i.d, .ely-news-head i.e {
+	position: absolute; top: 50%; margin-top: -5px; width: 10px; height: 10px;
+	background: #c4a24d; border: 1px solid #6b4d10; transform: rotate(45deg);
+}
+.ely-news-head i.d { left: -5px; } .ely-news-head i.e { right: -5px; }
+.ely-news-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+.ely-news-head span.t {
+	flex: 1 1 auto; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 14px;
+	letter-spacing: 2px; text-transform: uppercase; color: #f0e6d2;
+	text-shadow: 0 1px 2px rgba(0,0,0,.7);
+}
+.ely-news-head span.dt { flex: 0 0 auto; font-size: 11px; color: #9fc0e2; letter-spacing: 1px; }
+.ely-news-author { text-align: right; font-size: 11px; color: #8b7355; padding: 4px 4px 0 0; }
+.ely-news-body { padding: 14px 2px 0 2px; }
+.ely-news-comments { text-align: right; font-size: 12px; padding-top: 8px; }
+@media (max-width: 620px) {
+	.ely-news-head { flex-wrap: wrap; }
+	.ely-news-head span.dt { width: 100%; }
+}
+</style>

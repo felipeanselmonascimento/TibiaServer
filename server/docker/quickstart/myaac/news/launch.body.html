@@ -1,0 +1,222 @@
+<!--
+  Corpo da noticia de estreia (myaac_news id 1) — fonte da verdade no repo.
+  Aplicar com:  python tools/site/apply_news.py launch
+  Os GIFs sao gerados por tools/site/make_outfit_gifs.py e o Dockerfile do
+  MyAAC os copia para /var/www/html/images/news/elysera/.
+  O CSS vive aqui dentro de proposito: a noticia e um bloco unico do banco e
+  nao pode depender de deploy do template para aparecer certa. Todas as classes
+  tem o prefixo eln- para nao vazar no resto do site.
+-->
+<style>
+.eln { font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; color: #3d2f18; line-height: 1.6; }
+.eln * { box-sizing: border-box; }
+
+/* ---------- hero ---------- */
+.eln-hero {
+	position: relative; overflow: hidden; margin: 4px 0 18px 0; padding: 26px 28px 24px 28px;
+	border: 2px solid #c4a24d; border-radius: 9px; text-align: center;
+	background:
+		radial-gradient(120% 140% at 50% -10%, rgba(255,183,45,.22) 0%, rgba(255,183,45,0) 60%),
+		linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #101f34 100%);
+	box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 0 0 2px rgba(196,162,77,.25);
+}
+.eln-kicker {
+	color: #9fc0e2; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+	margin-bottom: 10px;
+}
+.eln-hero h2 {
+	margin: 0 0 6px 0; font-family: Cinzel, Georgia, serif; font-weight: 900;
+	font-size: 34px; line-height: 1.15; letter-spacing: 2px; color: #ffb72d;
+	text-shadow: 0 2px 0 #7a4a08, 0 4px 14px rgba(0,0,0,.6), 0 0 26px rgba(255,183,45,.35);
+}
+.eln-hero p { margin: 0 auto; max-width: 620px; color: #dbe7f5; font-size: 14px; }
+.eln-live {
+	display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;
+	padding: 5px 14px; border-radius: 999px; background: rgba(34,197,94,.16);
+	border: 1px solid rgba(34,197,94,.55); color: #7ee08d; font-size: 12px;
+	font-weight: bold; letter-spacing: 1px;
+}
+.eln-live i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 9px #22c55e; }
+.eln-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 20px 0; }
+.eln-tags span {
+	padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: bold;
+	background: rgba(240,230,210,.10); border: 1px solid rgba(196,162,77,.6); color: #f0e6d2;
+}
+.eln-cta {
+	display: inline-flex; flex-direction: column; align-items: center; padding: 12px 30px;
+	border: 2px solid #c4a24d; border-radius: 7px; color: #fff !important;
+	font-weight: bold; font-size: 15px; letter-spacing: 1px; text-decoration: none !important;
+	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
+	box-shadow: 0 6px 16px rgba(0,0,0,.45); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.eln-cta:hover { filter: brightness(1.15); }
+.eln-cta small { font-size: 10px; font-weight: normal; letter-spacing: 0; color: #d7ecd9; }
+
+/* ---------- faixa dos cosmeticos ---------- */
+.eln-band {
+	margin: 0 0 14px 0; padding: 11px 16px; border-radius: 7px; text-align: center;
+	background: linear-gradient(180deg, #e3c877 0%, #c4a24d 55%, #a2823a 100%);
+	border: 2px solid #6b4d10; color: #2f2308;
+	font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 16px; letter-spacing: 1px;
+	text-shadow: 0 1px 0 rgba(255,255,255,.35);
+}
+.eln-band small { display: block; font-family: inherit; font-weight: normal; font-size: 12px; letter-spacing: 0; color: #4a3a12; }
+.eln-strip {
+	display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 10px;
+	margin: 0 0 14px 0;
+}
+.eln-card {
+	display: flex; flex-direction: column; align-items: center; padding: 8px 6px 10px 6px;
+	border: 1px solid #cbb98a; border-radius: 7px; background: #e9dcc0;
+	box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+.eln-card .art {
+	width: 100%; height: 168px; display: flex; align-items: center; justify-content: center;
+	border-radius: 5px; margin-bottom: 7px; overflow: hidden;
+	background: radial-gradient(70% 80% at 50% 78%, #f6efdd 0%, #dccfae 70%, #cfc09c 100%);
+	border: 1px solid #bfa97a;
+}
+/* os GIFs saem todos em 144x160 (make_outfit_gifs.py normaliza): sem
+   redimensionamento do navegador o pixel art fica exato */
+.eln-card .art img { max-width: 100%; height: auto; image-rendering: pixelated; }
+.eln-card b { font-size: 12px; color: #2f2308; text-align: center; line-height: 1.3; }
+.eln-card span { font-size: 10px; color: #8b7355; letter-spacing: .5px; text-transform: uppercase; }
+.eln-card.mount { border-color: #9fb4d6; background: #dde6f2; }
+.eln-card.mount .art { background: radial-gradient(70% 80% at 50% 78%, #f0f6ff 0%, #ccd9ec 70%, #b9c9e2 100%); border-color: #9fb4d6; }
+.eln-more { text-align: center; font-size: 12px; color: #6b5a2e; margin: 0 0 20px 0; }
+
+/* ---------- passos ---------- */
+.eln-h3 {
+	font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: 2px;
+	text-transform: uppercase; color: #1e3a5f; margin: 0 0 10px 0;
+	padding-bottom: 6px; border-bottom: 2px solid #c4a24d;
+}
+.eln-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.eln-step {
+	position: relative; padding: 14px 14px 14px 52px; border-radius: 7px;
+	border: 1px solid #cbb98a; background: #f0e6d2; font-size: 13px;
+}
+.eln-step i {
+	position: absolute; left: 12px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center; font-style: normal;
+	font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 14px; color: #f0e6d2;
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 100%); border: 1px solid #c4a24d;
+}
+.eln-step b { display: block; color: #2f2308; margin-bottom: 2px; }
+
+/* ---------- pilares ---------- */
+.eln-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.eln-pill {
+	padding: 14px; border-radius: 7px; border: 1px solid #cbb98a; background: #f0e6d2;
+	border-top: 3px solid #c4a24d; font-size: 12.5px;
+}
+.eln-pill > b:first-child { display: block; font-family: Cinzel, Georgia, serif; font-size: 13px; color: #1e3a5f; margin-bottom: 5px; letter-spacing: 1px; }
+.eln-pill.soon { border-top-color: #3a8a4a; background: #eaf2e6; }
+.eln-pill .soon-tag {
+	display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+	background: #3a8a4a; color: #fff; font-size: 9px; letter-spacing: 1px; vertical-align: middle;
+}
+.eln-sign { text-align: center; font-family: Cinzel, Georgia, serif; font-size: 15px; color: #6b4d10; margin: 6px 0 2px 0; }
+.eln-sign small { display: block; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #8b7355; letter-spacing: 1px; }
+</style>
+
+<div class="eln">
+
+	<div class="eln-hero">
+		<div class="eln-kicker">Servidor brasileiro &middot; Client 15.25 &middot; Mapa global</div>
+		<h2>As portas de Elysera<br/>abrem HOJE</h2>
+		<div><span class="eln-live"><i></i>SERVIDOR ONLINE</span></div>
+		<p>Magias liberadas por level, cidades exclusivas, outfits que voc&ecirc; n&atilde;o encontra em nenhum
+		outro lugar e um launcher que atualiza tudo sozinho. E o melhor:
+		<b style="color:#ffb72d">sem fins lucrativos</b> &mdash; nada aqui se compra com dinheiro real.</p>
+		<div class="eln-tags">
+			<span>Gr&aacute;tis de verdade</span>
+			<span>Sem pay-to-win</span>
+			<span>Updates constantes</span>
+			<span>Servidor no Brasil</span>
+		</div>
+		<a class="eln-cta" href="https://updates.elysera.online/ElyseraLauncher.zip">
+			BAIXAR E JOGAR AGORA
+			<small>ElyseraLauncher.zip</small>
+		</a>
+	</div>
+
+	<div class="eln-band">
+		TODOS OS OUTFITS, ADDONS E MONTARIAS LIBERADOS
+		<small>a loja cosm&eacute;tica inteira est&aacute; a 0 coins na estreia &mdash; &eacute; s&oacute; entrar e vestir</small>
+	</div>
+
+	<div class="eln-strip">
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/draconic_male.gif" alt="Draconic"/></div>
+			<b>Draconic</b><span>Full addon</span>
+		</div>
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/king_highlord_male.gif" alt="King Highlord"/></div>
+			<b>King Highlord</b><span>Full addon</span>
+		</div>
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/flamebringer_male.gif" alt="Flamebringer"/></div>
+			<b>Flamebringer</b><span>Full addon</span>
+		</div>
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/eclipse_priest_knight_male.gif" alt="Eclipse Priest"/></div>
+			<b>Eclipse Priest</b><span>Full addon</span>
+		</div>
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/abyssal_archmage_female.gif" alt="Illuminated Witch"/></div>
+			<b>Illuminated Witch</b><span>Full addon</span>
+		</div>
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/royal_vanguard_male.gif" alt="Royal Vanguard"/></div>
+			<b>Royal Vanguard</b><span>Full addon</span>
+		</div>
+		<div class="eln-card">
+			<div class="art"><img src="/images/news/elysera/bloodbreaker_male.gif" alt="Bloodbreaker"/></div>
+			<b>Bloodbreaker</b><span>Full addon</span>
+		</div>
+		<div class="eln-card mount">
+			<div class="art"><img src="/images/news/elysera/mount_frozen_vulpes.gif" alt="Frozen Vulpes"/></div>
+			<b>Frozen Vulpes</b><span>Montaria</span>
+		</div>
+	</div>
+	<div class="eln-more">&hellip; e ainda <b>80 outfits exclusivos</b> e <b>144 montarias</b> esperando por
+	voc&ecirc; na Game Store &mdash; todos a custo zero.</div>
+
+	<div class="eln-h3">Como come&ccedil;ar</div>
+	<div class="eln-steps">
+		<div class="eln-step"><i>1</i><b>Crie sua conta</b>Aqui no site, em
+			<a href="/account/create">Create Account</a>
+			&mdash; ou entre direto com o Google.</div>
+		<div class="eln-step"><i>2</i><b>Baixe o launcher</b>
+			<a href="https://updates.elysera.online/ElyseraLauncher.zip">ElyseraLauncher.zip</a>
+			&mdash; ele instala e mant&eacute;m o client sempre atualizado.</div>
+		<div class="eln-step"><i>3</i><b>Entre e divirta-se</b>Fa&ccedil;a login, crie seu
+			personagem e escolha seu outfit favorito.</div>
+	</div>
+
+	<div class="eln-h3">O que voc&ecirc; pode esperar</div>
+	<div class="eln-pillars">
+		<div class="eln-pill">
+			<b>SEM FINS LUCRATIVOS</b>
+			O Elysera n&atilde;o vende nada. Sem VIP, sem coin pack, sem vantagem por dinheiro:
+			o que vale aqui &eacute; o tempo que voc&ecirc; joga.
+		</div>
+		<div class="eln-pill">
+			<b>UPDATES CONSTANTES</b>
+			Cidades novas, quests, bosses e ajustes chegam sempre &mdash; e o launcher baixa
+			tudo sozinho antes de voc&ecirc; entrar.
+		</div>
+		<div class="eln-pill soon">
+			<b>PIX ENTRE JOGADORES <span class="soon-tag">EM BREVE</span></b>
+			Um mercado oficial aqui no site para <b>venda direta entre jogadores por Pix</b>, com o
+			servidor garantindo a entrega. Nada de golpe no trade.
+		</div>
+	</div>
+
+	<div class="eln-sign">
+		Nos vemos em Elysera.
+		<small>&mdash; Equipe Elysera</small>
+	</div>
+
+</div>
