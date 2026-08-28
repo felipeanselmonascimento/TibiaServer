@@ -392,6 +392,17 @@ function apply_tibiaserver_settings(PDO $pdo): void
 		// sempre "OFFLINE". Falar com o servico da rede do compose funciona nos
 		// dois ambientes e nao depende de hairpin NAT no VPS.
 		['core', 'status_ip', env_value('MYAAC_STATUS_IP', 'server')],
+		// As imagens de item sao NOSSAS (tools/site/make_item_images.py extrai do
+		// appearances.dat para images/items/<id>.png). O quickstart do MyAAC
+		// aponta essa setting para o item-images.ots.me, que nao tem os ids do
+		// 15.25 nem os custom do Elysera: o equipamento da ficha do personagem
+		// vinha todo como imagem quebrada com o id no alt.
+		['core', 'item_images_url', 'images/items/'],
+		['core', 'item_images_extension', '.png'],
+		// E a figura do personagem sai do nosso /outfit.php: ele desenha os
+		// outfits custom do Elysera (2501+) com a arte local e repassa os
+		// oficiais para o servico publico, que e o default do MyAAC.
+		['core', 'outfit_images_url', '/outfit.php'],
 		// E em que porta. O default do MyAAC pra essa setting e 7171 (a porta de
 		// login), e o patch do !empty() no status.php faz esse default ganhar do
 		// 7173 lido do config.lua — resultado: o site pergunta o status pra uma

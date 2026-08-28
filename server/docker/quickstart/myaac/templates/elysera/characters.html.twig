@@ -1,0 +1,210 @@
+{#
+	Ficha do personagem do template Elysera (sobrepoe o system/templates/characters.html.twig
+	do MyAAC). O stock empilha tabelas do tibiacom com bgcolor inline e posiciona o
+	outfit num <div> absoluto com margin-left:376px cravado; aqui a pagina e um
+	cartao com retrato, um painel por assunto e o inventario em grade.
+
+	Mesmas variaveis da pagina stock (system/pages/characters.php). A secao
+	Signature saiu de proposito (o Felipe pediu) — nao ha mais o <img> de
+	assinatura nem os campos de link.
+
+	Estilo em elysera.css, secao "ficha do personagem" (.ec-*).
+#}
+{% set noOutfit = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="3.8" fill="%23c2ae82"/><path d="M4.6 21c.7-4.6 3.6-7 7.4-7s7 2.4 7.4 7z" fill="%23c2ae82"/></svg>' %}
+{% set online = player.isOnline() %}
+
+<div class="ec">
+
+	{% if canEdit %}
+		<a class="ec-edit" href="{{ constant('ADMIN_URL') }}?p=players&id={{ player.getId() }}" target="_blank">
+			<img src="images/edit.png" alt=""/> Editar no painel
+		</a>
+	{% endif %}
+
+	<div class="ec-hero">
+		<div class="ec-portrait">
+			<img src="{{ outfit }}" alt="{{ player.getName() }}"
+				onerror="this.onerror=null;this.src='{{ noOutfit }}';this.className='fallback'"/>
+		</div>
+		<div class="ec-id">
+			<h2>{{ flag|raw }} {{ player.getName() }}{{ oldName }}</h2>
+			<div class="ec-sub">Level {{ player.getLevel() }} &middot; {{ vocation }} &middot; {{ town }}</div>
+			<div class="ec-badges">
+				<span class="{{ online ? 'on' : 'off' }}"><i></i>{{ online ? 'Online' : 'Offline' }}</span>
+				<span>{{ account.isPremium() ? 'Premium Account' : 'Free Account' }}</span>
+				{% if guild.rank is not null %}<span>{{ guild.rank }} &mdash; {{ guild.link|raw }}</span>{% endif %}
+				{% if frags_enabled %}<span>{{ frags_count }} frags</span>{% endif %}
+			</div>
+		</div>
+		<div class="ec-numbers">
+			<div><span class="k">Level</span><span class="v">{{ player.getLevel() }}</span></div>
+			{% if config.characters.magic_level %}
+				<div><span class="k">Magic</span><span class="v">{{ player.getMagLevel() }}</span></div>
+			{% endif %}
+			{% if config.characters.experience %}
+				<div class="wide"><span class="k">Experiência</span><span class="v">{{ player.getExperience()|number_format(0, ',', '.') }}</span></div>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="ec-cols">
+		<section class="ec-panel">
+			<h3>Informações</h3>
+			<table class="ec-kv">
+				<tr><td>Sexo</td><td>{{ sex }}</td></tr>
+				{% if marriage_enabled %}<tr><td>Estado civil</td><td>{{ marital_status }}</td></tr>{% endif %}
+				<tr><td>Vocação</td><td>{{ vocation }}</td></tr>
+				<tr><td>Residência</td><td>{{ town }}</td></tr>
+				{% if config.characters.balance %}
+					<tr><td>Banco</td><td>{{ player.getBalance()|number_format(0, ',', '.') }} gold</td></tr>
+				{% endif %}
+				{% if house.found %}
+					<tr><td>Casa</td><td>{{ house.name ~ house.town ~ house.add }}</td></tr>
+				{% endif %}
+				<tr><td>Último login</td>
+					<td>{% if player.getLastLogin() == 0 %}Nunca entrou.{% else %}{{ player.getLastLogin()|date("d/m/Y H:i") }}{% endif %}</td></tr>
+				{% if config.characters.creation_date %}
+					<tr><td>Criado em</td><td>{{ player.getCreated()|date("d/m/Y H:i") }}</td></tr>
+				{% endif %}
+				{% if comment is not null %}
+					<tr><td>Comentário</td><td class="ec-comment">{{ comment|raw }}</td></tr>
+				{% endif %}
+			</table>
+		</section>
+
+		{% if config.characters.equipment and equipment is not null %}
+		<section class="ec-panel ec-panel-eq">
+			<h3>Equipamento</h3>
+			{# ordem do inventario do Tibia: 1 cabeca, 2 amuleto, 3 mochila, 4 armadura,
+			   5 mao direita, 6 mao esquerda, 7 pernas, 8 pes, 9 anel, 10 municao #}
+			<div class="ec-doll">
+				<div class="s">{{ equipment[2]|raw }}</div>
+				<div class="s">{{ equipment[1]|raw }}</div>
+				<div class="s">{{ equipment[3]|raw }}</div>
+				<div class="s">{{ equipment[6]|raw }}</div>
+				<div class="s">{{ equipment[4]|raw }}</div>
+				<div class="s">{{ equipment[5]|raw }}</div>
+				<div class="s">{{ equipment[9]|raw }}</div>
+				<div class="s">{{ equipment[7]|raw }}</div>
+				<div class="s">{{ equipment[10]|raw }}</div>
+				<div class="s ghost"></div>
+				<div class="s">{{ equipment[8]|raw }}</div>
+				<div class="s ghost">{% if skull is not null %}<img src="images/{{ skull }}.gif" alt="skull"/>{% endif %}</div>
+			</div>
+		</section>
+		{% endif %}
+
+		{% if config.characters.skills and skills|length > 0 %}
+		<section class="ec-panel">
+			<h3>Skills</h3>
+			<table class="ec-kv ec-skills">
+				{% for skill in skills %}
+					<tr><td>{{ skill.name }}</td><td><b>{{ skill.value }}</b></td></tr>
+				{% endfor %}
+			</table>
+		</section>
+		{% endif %}
+
+		{% if quests_enabled and quests|length > 0 %}
+		<section class="ec-panel">
+			<h3>Quests</h3>
+			<table class="ec-kv ec-quests">
+				{% for name, done in quests %}
+					<tr><td>{{ name }}</td><td class="{{ done ? 'yes' : 'no' }}">{{ done ? '✔' : '✖' }}</td></tr>
+				{% endfor %}
+			</table>
+		</section>
+		{% endif %}
+	</div>
+
+	{% if deaths|length > 0 %}
+	<section class="ec-panel">
+		<h3>Mortes</h3>
+		<table class="ec-list">
+			{% for death in deaths %}
+				<tr><td class="when">{{ death.time|date("d/m/Y H:i") }}</td><td>{{ death.description|raw }}</td></tr>
+			{% endfor %}
+		</table>
+	</section>
+	{% endif %}
+
+	{% if frags|length > 0 %}
+	<section class="ec-panel">
+		<h3>Vítimas</h3>
+		<table class="ec-list">
+			{% for frag in frags %}
+				<tr>
+					<td class="when">{{ frag.time|date("d/m/Y H:i") }}</td>
+					<td>{{ frag.description|raw }}
+						<span class="{{ frag.unjustified ? 'ec-unjust' : 'ec-just' }}">{{ frag.unjustified ? 'injustificada' : 'justificada' }}</span>
+					</td>
+				</tr>
+			{% endfor %}
+		</table>
+	</section>
+	{% endif %}
+
+	{% if not player.isHidden() %}
+	<section class="ec-panel">
+		<h3>Conta</h3>
+		<table class="ec-kv">
+			{% set realName = account.getRLName() %}
+			{% if realName is not empty %}<tr><td>Nome real</td><td>{{ realName }}</td></tr>{% endif %}
+			{% set group = player.getGroup() %}
+			{% if group.isLoaded() and group.getId() != 1 %}
+				<tr><td>Cargo</td><td>{{ group.getName()|capitalize }}</td></tr>
+			{% endif %}
+			{% set realLocation = account.getLocation() %}
+			{% if realLocation is not empty %}<tr><td>Localização</td><td>{{ realLocation }}</td></tr>{% endif %}
+			<tr>
+				<td>Criada em</td>
+				<td>{{ account.getCreated()|date("d/m/Y H:i") }}
+					{% if bannedUntil matches '/^\\d+$/' or bannedUntil == '-1' %}
+						<span class="ec-banned">[banida {% if bannedUntil == '-1' %}para sempre{% else %}até {{ bannedUntil|date('d/m/Y H:i') }}{% endif %}]</span>
+					{% else %}
+						{{ bannedUntil|raw }}
+					{% endif %}
+				</td>
+			</tr>
+		</table>
+	</section>
+
+	<section class="ec-panel">
+		<h3>Personagens desta conta</h3>
+		<table class="ec-chars">
+			<thead><tr><th>Nome</th><th class="c-lvl">Level</th><th class="c-st">Status</th><th></th></tr></thead>
+			<tbody>
+			{% set i = 0 %}
+			{% for other in account_players %}
+				{% if not other.isHidden() and (config('characters')['deleted'] or not other.isDeleted()) %}
+					{% set i = i + 1 %}
+					<tr class="{{ other.getName() == player.getName() ? 'self' : '' }}">
+						<td>{{ i }}. {{ other.getName() }}{% if other.isDeleted() %}<span class="ec-banned"> [DELETADO]</span>{% endif %}</td>
+						<td class="c-lvl">{{ other.getLevel() }} {{ other.getVocationName() }}</td>
+						<td class="c-st">{% if other.isOnline() %}<span class="ec-on">Online</span>{% endif %}</td>
+						<td class="c-go">
+							<form action="{{ getLink('characters') }}" method="post">
+								{{ csrf() }}
+								<input type="hidden" name="name" value="{{ other.getName() }}"/>
+								<button type="submit">Ver</button>
+							</form>
+						</td>
+					</tr>
+				{% endif %}
+			{% endfor %}
+			</tbody>
+		</table>
+	</section>
+	{% endif %}
+
+</div>
+
+{# item sem imagem gerada (tools/site/make_item_images.py cobre os equipaveis do
+   items.xml): esconde o quebrado e deixa so a moldura do slot #}
+<script>
+	document.querySelectorAll('.ec-doll img').forEach(function (img) {
+		img.addEventListener('error', function () { img.style.display = 'none'; });
+	});
+</script>
+
+{{ search_form|raw }}

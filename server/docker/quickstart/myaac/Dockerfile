@@ -77,6 +77,14 @@ COPY --chown=www-data:www-data quickstart/myaac/monsters/ /var/www/html/images/m
 # por tools/site/make_outfit_gifs.py a partir de tools/outfits/source. Subpasta
 # propria: images/news/ ja e do MyAAC (icones de categoria icon_N.gif).
 COPY --chown=www-data:www-data quickstart/myaac/news/*.gif /var/www/html/images/news/elysera/
+# Imagens dos itens equipaveis, extraidas dos nossos assets por
+# tools/site/make_item_images.py (o MyAAC so traz os no_*.gif de slot vazio).
+COPY --chown=www-data:www-data quickstart/myaac/items/ /var/www/html/images/items/
+# Renderizador de outfit proprio (raiz do site, fora do roteador do MyAAC) e a
+# arte dos outfits custom que ele desenha — o servico publico so conhece os
+# looktypes oficiais. Ver quickstart/myaac/pages/outfit.php.
+COPY --chown=www-data:www-data quickstart/myaac/pages/outfit.php /var/www/html/outfit.php
+COPY --chown=www-data:www-data quickstart/myaac/outfits/ /var/www/html/images/outfits/
 
 COPY --chmod=755 quickstart/myaac/entrypoint.sh /usr/local/bin/myaac-entrypoint
 COPY quickstart/myaac/bootstrap.php /usr/local/bin/myaac-bootstrap.php

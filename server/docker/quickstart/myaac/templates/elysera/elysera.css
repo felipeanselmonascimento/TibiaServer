@@ -217,6 +217,108 @@ a:hover { color: #2a6db5; }
 }
 .eo-search button:hover { filter: brightness(1.12); }
 
+/* ===== ficha do personagem (characters.html.twig) ===== */
+.ec-edit { display: inline-block; margin-bottom: 10px; font-size: 12px; }
+.ec-hero {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-bottom: 16px;
+	padding: 16px 20px; border: 2px solid #c4a24d; border-radius: 9px;
+	background:
+		radial-gradient(120% 160% at 12% -20%, rgba(255,183,45,.20) 0%, rgba(255,183,45,0) 60%),
+		linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #101f34 100%);
+	box-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+.ec-portrait {
+	flex: 0 0 auto; width: 116px; height: 116px; border-radius: 8px;
+	display: flex; align-items: center; justify-content: center;
+	background: radial-gradient(60% 60% at 50% 55%, rgba(255,255,255,.12) 0%, rgba(0,0,0,.28) 100%);
+	border: 1px solid rgba(196,162,77,.55);
+}
+/* o outfit sai recortado no conteudo pelo nosso outfit.php: dobrar em pixelated
+ * mantem o pixel exato e a figura fica centrada na moldura */
+.ec-portrait img { max-width: 200%; max-height: 200%; transform: scale(2); image-rendering: pixelated; }
+.ec-portrait img.fallback { transform: none; width: 56px; height: 56px; opacity: .75; }
+.ec-id { flex: 1 1 260px; min-width: 0; }
+.ec-id h2 {
+	margin: 0 0 4px 0; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 27px;
+	color: #ffb72d; text-shadow: 0 2px 0 #7a4a08, 0 3px 10px rgba(0,0,0,.55);
+}
+.ec-sub { color: #dbe7f5; font-size: 13px; margin-bottom: 9px; }
+.ec-badges { display: flex; flex-wrap: wrap; gap: 7px; }
+.ec-badges span {
+	display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+	background: rgba(240,230,210,.10); border: 1px solid rgba(196,162,77,.55);
+	color: #f0e6d2; font-size: 11.5px;
+}
+.ec-badges span a { color: #ffd98a; }
+.ec-badges span i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ec-badges span.on { color: #7ee08d; border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.14); }
+.ec-badges span.off { color: #d8a3a3; }
+.ec-numbers { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ec-numbers > div {
+	min-width: 84px; padding: 8px 13px; border-radius: 7px; text-align: right;
+	background: rgba(0,0,0,.22); border: 1px solid rgba(196,162,77,.35);
+}
+.ec-numbers .wide { min-width: 132px; }
+.ec-numbers .k { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #9fc0e2; }
+.ec-numbers .v { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 19px; color: #f0e6d2; }
+
+.ec-cols { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.ec-cols > .ec-panel { flex: 1 1 260px; margin-bottom: 0; }
+.ec-cols > .ec-panel-eq { flex: 0 0 auto; }
+.ec-panel {
+	border: 1px solid #cbb98a; border-radius: 8px; background: #f0e6d2;
+	overflow: hidden; margin-bottom: 14px;
+}
+.ec-panel h3 {
+	margin: 0; padding: 9px 14px; font-family: Cinzel, Georgia, serif; font-weight: 700;
+	font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #dce8f5;
+	background: linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 100%);
+	border-bottom: 2px solid #c4a24d;
+}
+.ec-kv, .ec-list, .ec-chars { width: 100%; border-collapse: collapse; }
+.ec-kv td, .ec-list td { padding: 7px 14px; border-bottom: 1px solid #ddd0ae; vertical-align: top; }
+.ec-kv tr:last-child td, .ec-list tr:last-child td { border-bottom: none; }
+.ec-kv tr:nth-child(even), .ec-list tr:nth-child(even) { background: #e9dcc0; }
+.ec-kv td:first-child { width: 38%; color: #8b7355; }
+.ec-comment { white-space: pre-line; word-break: break-word; }
+.ec-skills td:last-child, .ec-quests td:last-child { text-align: right; width: 68px; }
+.ec-skills b { font-family: Cinzel, Georgia, serif; font-size: 14px; color: #1e3a5f; }
+.ec-quests .yes { color: #2a6f3a; font-weight: bold; }
+.ec-quests .no { color: #b09a72; }
+.ec-list .when { width: 130px; color: #8b7355; white-space: nowrap; }
+.ec-just { color: #2a6f3a; font-size: 11px; }
+.ec-unjust { color: #b3372a; font-size: 11px; }
+.ec-banned { color: #b3372a; font-weight: bold; }
+.ec-on { color: #2a6f3a; font-weight: bold; }
+
+/* inventario: 3 colunas x 4 linhas, na ordem do jogo */
+.ec-doll { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; padding: 14px; justify-content: center; }
+.ec-doll .s {
+	width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+	background: #2b2b2b; border: 1px solid #6f6f6f; border-radius: 3px;
+	box-shadow: inset 0 0 6px rgba(0,0,0,.7);
+}
+.ec-doll .s.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.ec-doll img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+
+.ec-chars th {
+	padding: 8px 14px; text-align: left; font-size: 11px; letter-spacing: 1.2px;
+	text-transform: uppercase; color: #6b5a2e; background: #e6d8b8; border-bottom: 1px solid #cbb98a;
+}
+.ec-chars td { padding: 7px 14px; border-bottom: 1px solid #ddd0ae; }
+.ec-chars tbody tr:nth-child(even) { background: #e9dcc0; }
+.ec-chars tbody tr.self { background: #e2f0da; font-weight: bold; }
+.ec-chars tbody tr:last-child td { border-bottom: none; }
+.ec-chars .c-lvl { width: 180px; color: #6b5a2e; }
+.ec-chars .c-st { width: 80px; }
+.ec-chars .c-go { width: 70px; text-align: right; }
+.ec-chars .c-go button {
+	padding: 5px 15px; border-radius: 5px; border: 1px solid #0d2f54; cursor: pointer;
+	background: linear-gradient(180deg, #3a7dc5 0%, #1e5799 100%);
+	color: #fff; font: inherit; font-size: 12px; font-weight: bold;
+}
+.ec-chars .c-go button:hover { filter: brightness(1.12); }
+
 /* ===== re-estilo das tabelas/forms stock do MyAAC ===== */
 .ely-content-body .myaac-table { border-collapse: collapse !important; border-spacing: 0 !important; background: #ece1c8; width: 100%; }
 .ely-content-body .myaac-table > thead > tr > th,
