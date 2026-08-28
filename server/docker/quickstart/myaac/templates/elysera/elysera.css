@@ -234,9 +234,11 @@ a:hover { color: #2a6db5; }
 	border: 1px solid rgba(196,162,77,.55);
 }
 /* o outfit sai recortado no conteudo pelo nosso outfit.php: dobrar em pixelated
- * mantem o pixel exato e a figura fica centrada na moldura */
-.ec-portrait img { max-width: 200%; max-height: 200%; transform: scale(2); image-rendering: pixelated; }
-.ec-portrait img.fallback { transform: none; width: 56px; height: 56px; opacity: .75; }
+ * mantem o pixel exato. O teto de 50% e o que garante o centro: depois do
+ * scale(2) a figura ocupa no maximo a moldura inteira — sem ele um outfit
+ * grande transborda para o canto inferior-direito em vez de ficar centrado. */
+.ec-portrait img { max-width: 50%; max-height: 50%; transform: scale(2); image-rendering: pixelated; }
+.ec-portrait img.fallback { transform: none; max-width: 56px; max-height: 56px; opacity: .75; }
 .ec-id { flex: 1 1 260px; min-width: 0; }
 .ec-id h2 {
 	margin: 0 0 4px 0; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 27px;

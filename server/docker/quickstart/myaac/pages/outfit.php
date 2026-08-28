@@ -105,9 +105,12 @@ $colors = [
 	'feet' => outfit_palette((int)($_GET['feet'] ?? 0)),
 ];
 
-// o navegador guarda a figura: ela so muda se o jogador trocar de outfit, e ai
-// muda a URL inteira (todos os parametros entram na chave)
-$etag = '"' . md5("$id-$addons-" . json_encode($colors) . '-' . filemtime($base_file)) . '"';
+// O navegador guarda a figura: ela so muda se o jogador trocar de outfit, e ai
+// muda a URL inteira (todos os parametros entram na chave). O mtime DESTE
+// arquivo entra junto de proposito — sem ele, mudar o desenho (foi o caso do
+// recorte no conteudo) deixava o mundo inteiro com a versao velha por um dia.
+$etag = '"' . md5("$id-$addons-" . json_encode($colors)
+	. '-' . filemtime($base_file) . '-' . filemtime(__FILE__)) . '"';
 header('Content-Type: image/png');
 header('Cache-Control: public, max-age=86400');
 header('ETag: ' . $etag);
