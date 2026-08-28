@@ -1,0 +1,24 @@
+{#
+	Saiu da conta — template Elysera (sobrepoe o system/templates do MyAAC, que
+	usa a tabela de cabecalho com bgcolor e uma frase solta).
+	Estilo em elysera.css, secao "saiu da conta" (.lo-*).
+#}
+<div class="lo">
+	<div class="lo-icon">
+		<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+			<path d="M14 4h4.4A1.6 1.6 0 0 1 20 5.6v12.8a1.6 1.6 0 0 1-1.6 1.6H14"
+				fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+			<path d="M10.5 8.2 6.8 12l3.7 3.8M7.4 12H16" fill="none" stroke="currentColor"
+				stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</div>
+	<h2>Até a próxima</h2>
+	{# config.serverName (o do stock) vem vazio aqui; o nome do mundo esta em
+	   config.lua.serverName, o mesmo que as outras telas usam #}
+	<p>Você saiu da sua conta no {{ config.lua.serverName }}.
+		Para ver seus personagens de novo é só entrar outra vez.</p>
+	<div class="lo-actions">
+		<a class="primary" href="{{ getLink('account/manage') }}">Entrar de novo</a>
+		<a href="{{ getLink('news') }}">Ir para a home</a>
+	</div>
+</div>
