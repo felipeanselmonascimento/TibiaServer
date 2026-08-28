@@ -1,0 +1,173 @@
+{#
+	Painel da conta do template Elysera (sobrepoe o system/templates/account.management.html.twig
+	do MyAAC). O stock traz um <style> inline, um menu vertical cinza a esquerda
+	que repete as mesmas acoes dos botoes da pagina e quatro tabelas cruas com
+	bgcolor. Aqui o menu vira uma grade de acoes e cada assunto ganha um painel.
+
+	Mesmas variaveis da pagina stock (system/pages/account/manage.php).
+	Estilo em elysera.css, secao "painel da conta" (.am-*).
+#}
+{% set premiumDays = account_logged.getPremDays() %}
+{% set freePremium = config.lua.freePremium %}
+{% set premium = freePremium or premiumDays > 0 %}
+
+<div class="am">
+
+	<div class="am-hero">
+		<div class="am-avatar">
+			<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+				<circle cx="12" cy="8" r="4.2" fill="currentColor"/>
+				<path d="M3.8 21c.8-4.8 4.1-7.2 8.2-7.2s7.4 2.4 8.2 7.2z" fill="currentColor"/>
+			</svg>
+		</div>
+		<div class="am-who">
+			<h2>{{ account_email }}</h2>
+			<div class="am-badges">
+				<span class="{{ premium ? 'gold' : '' }}">
+					{% if freePremium %}Premium ilimitado
+					{% elseif premiumDays > 0 %}Premium &middot; {{ premiumDays }} dia{{ premiumDays > 1 ? 's' : '' }}
+					{% else %}Free Account{% endif %}
+				</span>
+				<span class="{{ recovery_key is empty ? 'warn' : 'ok' }}">
+					{{ recovery_key is empty ? 'Sem recovery key' : 'Conta registrada' }}
+				</span>
+				<span>{{ players|length }} personage{{ players|length == 1 ? 'm' : 'ns' }}</span>
+			</div>
+		</div>
+		<a class="am-logout" href="{{ getLink('account/logout') }}">Sair</a>
+	</div>
+
+	{% if recovery_key is empty %}
+	<div class="am-callout">
+		<b>Proteja sua conta.</b>
+		Gere sua recovery key — é ela que devolve o acesso se você perder a senha.
+		<form action="{{ getLink('account/register') }}" method="post">
+			{{ csrf() }}
+			<button type="submit">Registrar conta</button>
+		</form>
+	</div>
+	{% endif %}
+
+	{% if email_request %}
+	<div class="am-callout warn">
+		<b>Troca de e-mail pendente.</b>
+		Há um pedido para mudar o e-mail desta conta para <b>{{ email_new }}</b>. A partir de
+		<b>{{ email_new_time|date("d/m/Y H:i") }}</b> você pode confirmar o novo endereço. Cancele o
+		pedido se não foi você — ou se não tem acesso a esse e-mail.
+		<form action="{{ getLink('account/change-email') }}" method="post">
+			{{ csrf() }}
+			<button type="submit">Ver pedido</button>
+		</form>
+	</div>
+	{% endif %}
+
+	<div class="am-actions">
+		<a href="{{ getLink('account/characters/create') }}"><b>Criar personagem</b><span>um novo herói em Elysera</span></a>
+		<a href="{{ getLink('account/change-password') }}"><b>Trocar senha</b><span>senha de acesso ao jogo</span></a>
+		<a href="{{ getLink('account/change-email') }}"><b>Trocar e-mail</b><span>endereço da conta</span></a>
+		<a href="{{ getLink('account/change-info') }}"><b>Alterar dados</b><span>nome real e localização</span></a>
+		{% if setting('core.account_change_character_name') %}
+			<a href="{{ getLink('account/characters/change-name') }}"><b>Trocar nome</b><span>renomear um personagem</span></a>
+		{% endif %}
+		{% if setting('core.account_change_character_sex') %}
+			<a href="{{ getLink('account/characters/change-sex') }}"><b>Trocar sexo</b><span>do personagem</span></a>
+		{% endif %}
+		<a class="danger" href="{{ getLink('account/characters/delete') }}"><b>Deletar personagem</b><span>não tem volta</span></a>
+	</div>
+
+	{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_CHARACTERS') }}
+
+	<section class="am-panel">
+		<h3>Personagens</h3>
+		{% if players|length == 0 %}
+			<div class="am-empty">Nenhum personagem ainda. Crie o primeiro para entrar em Elysera.</div>
+		{% else %}
+		<table class="am-chars">
+			<thead>
+				<tr>
+					<th>Nome</th><th class="c-lvl">Level</th><th class="c-voc">Vocação</th>
+					<th class="c-town">Cidade</th><th class="c-last">Último login</th>
+					<th class="c-st">Status</th><th class="c-go"></th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for player in players %}
+				<tr>
+					<td class="c-name">
+						<a href="{{ getLink('characters/' ~ player.getName()|urlencode) }}">{{ player.getName() }}</a>
+						{% if player.isDeleted() %}<span class="am-del">[deletado]</span>{% endif %}
+						{% if player.isHidden() %}<span class="am-hidden" title="não aparece nas listas públicas">oculto</span>{% endif %}
+					</td>
+					<td class="c-lvl">{{ player.getLevel() }}</td>
+					<td class="c-voc">{{ player.getVocationName() }}</td>
+					<td class="c-town">{{ config.towns[player.getTownId()] }}</td>
+					<td class="c-last">{% if player.getLastLogin() > 0 %}{{ player.getLastLogin()|date('d/m/Y H:i') }}{% else %}nunca{% endif %}</td>
+					<td class="c-st">{% if player.isOnline() %}<span class="on">Online</span>{% else %}<span class="off">Offline</span>{% endif %}</td>
+					<td class="c-go">
+						{% if not player.isDeleted() %}
+							<a href="{{ getLink('account/characters/change-comment?name=' ~ player.getName()|urlencode) }}">editar</a>
+						{% endif %}
+					</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+		{% endif %}
+	</section>
+
+	{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_GENERAL_INFORMATION') }}
+
+	<div class="am-cols">
+		<section class="am-panel">
+			<h3>Informações da conta</h3>
+			<table class="am-kv">
+				{% if not config.account_login_by_email or config.account_login_by_email_fallback %}
+					<tr><td>{{ constant('USE_ACCOUNT_NAME') ? 'Nome da conta' : 'Número da conta' }}</td><td>{{ account }}</td></tr>
+				{% endif %}
+				<tr><td>E-mail</td><td>{{ account_email }}{{ email_change|raw }}</td></tr>
+				<tr><td>Criada em</td><td>{{ account_created|date("d/m/Y H:i") }}</td></tr>
+				<tr><td>Último login</td><td>{{ account_logged.getCustomField('web_lastlogin')|date("d/m/Y H:i") }}</td></tr>
+				{% autoescape false %}
+					<tr><td>Situação</td><td>{{ account_status }}</td></tr>
+					<tr><td>Registro</td><td>{{ account_registered }}</td></tr>
+				{% endautoescape %}
+			</table>
+		</section>
+
+		<section class="am-panel">
+			<h3>Informações públicas</h3>
+			<table class="am-kv">
+				<tr><td>Nome real</td><td>{{ account_rlname is empty ? '—' : account_rlname }}</td></tr>
+				<tr><td>Localização</td><td>{{ account_location is empty ? '—' : account_location }}</td></tr>
+			</table>
+			<div class="am-panel-foot">
+				<a href="{{ getLink('account/change-info') }}">Alterar dados</a>
+			</div>
+		</section>
+	</div>
+
+	{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_ACCOUNT_LOGS') }}
+
+	{% if actions|length > 0 %}
+	<section class="am-panel">
+		<h3>Histórico da conta</h3>
+		<table class="am-logs">
+			<thead><tr><th>Ação</th><th class="c-when">Quando</th><th class="c-ip">IP</th></tr></thead>
+			<tbody>
+			{% autoescape false %}
+				{% for action in actions %}
+					<tr>
+						<td>{{ action.action }}</td>
+						<td class="c-when">{{ action.date|date("d/m/Y H:i") }}</td>
+						<td class="c-ip">{{ action.ip }}</td>
+					</tr>
+				{% endfor %}
+			{% endautoescape %}
+			</tbody>
+		</table>
+	</section>
+	{% endif %}
+
+	{{ hook('HOOK_ACCOUNT_MANAGE_AFTER_CHARACTERS') }}
+
+</div>

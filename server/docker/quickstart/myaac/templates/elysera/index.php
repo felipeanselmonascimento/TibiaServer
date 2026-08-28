@@ -84,6 +84,7 @@ function ely_title($title) {
 		'Highscores' => 'Highscores',
 		'Latest Deaths' => 'Últimas mortes',
 		'Last Kills' => 'Últimas mortes',
+		'Account Management' => 'Minha conta',
 		'Guilds' => 'Guilds',
 		'Houses' => 'Casas',
 		'Downloads' => 'Downloads',
