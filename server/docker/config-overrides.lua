@@ -122,3 +122,14 @@ toggleGoldPouchAllowAnything = true
 -- A ponte do menu de contexto é o extended opcode 116
 -- (scripts/creaturescripts/others/loot_pouch.lua). NÃO se usa a ação 6 do 0x90,
 -- que o RubinOT reaproveitou: no Canary ela já é playerOpenManagedContainer.
+
+-- Identidade do servidor no protocolo de status (porta 7173), que e o que os
+-- OT lists (OTServList e afins) consultam e exibem na ficha do servidor. O
+-- config.lua do upstream responde com os dados do OpenTibiaBR — docs.opentibiabr.com
+-- e opentibiabr@outlook.com apareciam como se fossem nossos. Conferido com
+-- `printf '\x06\x00\xff\xffinfo' | nc <ip> 7173`, que devolve o XML <serverinfo>.
+-- ownerEmail fica VAZIO de proposito: o e-mail ali e' publico e raspado por
+-- bot; se um dia existir uma caixa de contato do dominio, e' so preencher.
+ownerName = "Elysera"
+ownerEmail = ""
+url = "https://elysera.online"
