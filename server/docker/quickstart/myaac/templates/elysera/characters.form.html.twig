@@ -1,0 +1,12 @@
+{#
+	Busca de personagem do template Elysera (sobrepoe o system/templates do MyAAC,
+	que monta a caixa com tabela + BigButton do tibiacom). Aparece no rodape das
+	paginas "Quem esta online" e "Personagens" — o mesmo arquivo serve as duas.
+	Estilo em elysera.css (.eo-search).
+#}
+<form class="eo-search" action="{{ getLink('characters') }}" method="post">
+	<label for="eo-search-name">Procurar personagem</label>
+	<input id="eo-search-name" name="name" value="" size="29" maxlength="29"
+		placeholder="Nome do personagem" autocomplete="off"/>
+	<button type="submit">Procurar</button>
+</form>

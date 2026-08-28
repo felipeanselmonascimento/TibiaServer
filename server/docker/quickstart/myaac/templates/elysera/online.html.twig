@@ -1,0 +1,106 @@
+{#
+	"Quem esta online" do template Elysera (sobrepoe o system/templates/online.html.twig
+	do MyAAC, que empilha tres tabelas do tibiacom com bgcolor inline).
+	Mesmas variaveis da pagina stock (system/pages/online.php): players, record,
+	vocations, baseVocations, order — e o `status` global.
+	Estilo em elysera.css, secao "quem esta online" (.eo-*).
+#}
+{% set total = players|length %}
+
+{# o renderizador externo (outfit-images.ots.me) nao conhece os looktypes custom
+   do Elysera (2501+): sem fallback a celula fica com o icone de imagem quebrada #}
+{% set noOutfit = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="3.8" fill="%23c2ae82"/><path d="M4.6 21c.7-4.6 3.6-7 7.4-7s7 2.4 7.4 7z" fill="%23c2ae82"/></svg>' %}
+
+{# a ordenacao vem do PHP como '`promotion`,vocation_asc' quando e por vocacao:
+   nao da para comparar a string inteira, so o comeco e o sufixo #}
+{% set dir = order ends with '_desc' ? 'desc' : 'asc' %}
+{% set col = order starts with 'name' ? 'name'
+	: (order starts with 'level' ? 'level'
+	: (order starts with 'country' ? 'country' : 'vocation')) %}
+
+{% set worldType = config('lua')['worldType']|lower %}
+{% set pvp = worldType in ['pvp','2','normal','open','openpvp'] ? 'Open PvP'
+	: (worldType in ['pvp-enforced','pvpenforced','pvp-enfo','pvpenfo','pvpe','enforced','enfo','3','war','hardcore','hardcorepvp'] ? 'Hardcore PvP'
+	: 'Optional PvP') %}
+
+<div class="eo">
+
+	<div class="eo-cards">
+		<div class="eo-card">
+			<span class="k">Servidor</span>
+			<span class="v {{ status.online ? 'on' : 'off' }}"><i></i>{{ status.online ? 'Online' : 'Offline' }}</span>
+		</div>
+		<div class="eo-card big">
+			<span class="k">Jogadores online</span>
+			<span class="v num">{{ total }}</span>
+		</div>
+		<div class="eo-card">
+			<span class="k">Tipo de PvP</span>
+			<span class="v">{{ pvp }}</span>
+		</div>
+		<div class="eo-card">
+			<span class="k">Datacenter</span>
+			<span class="v">{{ setting('core.online_datacenter')|raw }}</span>
+		</div>
+	</div>
+
+	<div class="eo-meta">
+		Hora do servidor <b>{{ "now"|date("H:i:s") }}</b> &middot; {{ "now"|date("d/m/Y") }}
+		{% if record is not empty %}&middot; Recorde: <b>{{ record|replace({' players': ' jogadores', ' player': ' jogador', ' (on ': ' (em '}) }}</b>{% endif %}
+		{% set onlineTTL = setting('core.online_cache_ttl') %}
+		{% if onlineTTL > 0 and cache.enabled() %}
+			&middot; lista atualizada a cada {{ onlineTTL }} minuto{{ onlineTTL > 1 ? 's' : '' }}
+		{% endif %}
+	</div>
+
+	{% if total > 0 %}
+		<div class="eo-vocs">
+			{% for vocationId in baseVocations %}
+				<span class="eo-voc{{ vocations[vocationId] == 0 ? ' zero' : '' }}"><b>{{ vocations[vocationId] }}</b>{{ config('vocations')[vocationId] }}</span>
+			{% endfor %}
+		</div>
+
+		<table class="eo-table">
+			<thead>
+				<tr>
+					{% if setting('core.account_country') %}
+						<th class="c-flag"><a href="{{ getLink('online') }}?order=country_{{ col == 'country' and dir == 'asc' ? 'desc' : 'asc' }}">#</a></th>
+					{% endif %}
+					{% if setting('core.online_outfit') %}<th class="c-outfit">Outfit</th>{% endif %}
+					<th><a href="{{ getLink('online') }}?order=name_{{ col == 'name' and dir == 'asc' ? 'desc' : 'asc' }}">Nome{% if col == 'name' %}<i class="ar">{{ dir == 'asc' ? '▲' : '▼' }}</i>{% endif %}</a></th>
+					<th class="c-level"><a href="{{ getLink('online') }}?order=level_{{ col == 'level' and dir == 'asc' ? 'desc' : 'asc' }}">Level{% if col == 'level' %}<i class="ar">{{ dir == 'asc' ? '▲' : '▼' }}</i>{% endif %}</a></th>
+					<th class="c-voc"><a href="{{ getLink('online') }}?order=vocation_{{ col == 'vocation' and dir == 'asc' ? 'desc' : 'asc' }}">Vocação{% if col == 'vocation' %}<i class="ar">{{ dir == 'asc' ? '▲' : '▼' }}</i>{% endif %}</a></th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for player in players %}
+				<tr>
+					{% if setting('core.account_country') %}<td class="c-flag">{{ player.country_image|raw }}</td>{% endif %}
+					{% if setting('core.online_outfit') %}
+						<td class="c-outfit"><img src="{{ player.outfit }}" alt="" loading="lazy"
+							onerror="this.onerror=null;this.src='{{ noOutfit }}';this.className='fallback'"/></td>
+					{% endif %}
+					<td class="c-name">{{ player.name|raw }}{{ player.skull|raw }}</td>
+					<td class="c-level">{{ player.level }}</td>
+					<td class="c-voc">{{ player.vocation }}</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	{% else %}
+		<div class="eo-empty">
+			<b>Ninguém online agora.</b>
+			<span>Seja o primeiro a entrar em Elysera — o mundo é todo seu.</span>
+			<a class="eo-cta" href="{{ getLink('downloads') }}">Baixar o launcher</a>
+		</div>
+	{% endif %}
+
+	{% if setting('core.online_skulls') %}
+		<div class="eo-skulls">
+			<span><img src="images/white_skull.gif" alt=""/> 1 – 6 frags</span>
+			<span><img src="images/red_skull.gif" alt=""/> 6+ frags ou red skull</span>
+			<span><img src="images/black_skull.gif" alt=""/> 10+ frags ou black skull</span>
+		</div>
+	{% endif %}
+
+</div>

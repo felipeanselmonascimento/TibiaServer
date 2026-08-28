@@ -71,6 +71,27 @@ $elyBoostCreatureGif = ely_monster_gif($elyBoostCreature);
 function ely_box_head($title) {
 	echo '<div class="ely-box-head"><span class="t">' . $title . '</span><i class="d"></i><i class="e"></i></div>';
 }
+
+// O $title vem do system/pages/*.php do MyAAC, sempre em ingles, e o menu do
+// site e em portugues — a caixa dizia "WHO IS ONLINE?" debaixo de "Quem esta
+// online". So as paginas que aparecem no menu precisam de traducao; o resto
+// segue com o titulo original.
+function ely_title($title) {
+	static $map = [
+		'Who is online?' => 'Quem está online',
+		'Characters' => 'Personagens',
+		'Character Search' => 'Personagens',
+		'Highscores' => 'Highscores',
+		'Latest Deaths' => 'Últimas mortes',
+		'Guilds' => 'Guilds',
+		'Houses' => 'Casas',
+		'Downloads' => 'Downloads',
+		'Rules' => 'Regras',
+		'Team' => 'Equipe',
+		'Latest News' => 'Últimas notícias',
+	];
+	return $map[$title] ?? $title;
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -78,7 +99,7 @@ function ely_box_head($title) {
 	<?php echo template_place_holder('head_start'); ?>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=1280">
-	<title><?php echo isset($title) ? escapeHtml($title) . ' - ' : ''; ?>Elysera</title>
+	<title><?php echo isset($title) ? escapeHtml(ely_title($title)) . ' - ' : ''; ?>Elysera</title>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&display=swap">
 	<link rel="shortcut icon" href="<?php echo $template_path; ?>/images/favicon.ico" type="image/x-icon">
 	<link rel="icon" href="<?php echo $template_path; ?>/images/favicon-32.png" type="image/png" sizes="32x32">
@@ -168,7 +189,7 @@ function ely_box_head($title) {
 			</div>
 
 			<div class="ely-box">
-				<?php ely_box_head(isset($title) && $title !== '' ? escapeHtml($title) : 'Notícias'); ?>
+				<?php ely_box_head(isset($title) && $title !== '' ? escapeHtml(ely_title($title)) : 'Notícias'); ?>
 				<div class="ely-content-body">
 					<?php echo template_place_holder('center_top') . $content; ?>
 				</div>
