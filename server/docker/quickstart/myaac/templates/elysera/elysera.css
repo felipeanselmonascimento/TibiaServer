@@ -217,6 +217,64 @@ a:hover { color: #2a6db5; }
 }
 .eo-search button:hover { filter: brightness(1.12); }
 
+/* ===== login do site (account.login.html.twig) ===== */
+.lg { display: flex; justify-content: center; padding: 8px 0 4px 0; }
+.lg-card {
+	width: 100%; max-width: 420px; padding: 24px 26px 22px 26px;
+	border: 1px solid #cbb98a; border-radius: 9px; background: #f0e6d2;
+	box-shadow: 0 4px 14px rgba(60,40,10,.14);
+}
+.lg-card h2 {
+	margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 24px;
+	letter-spacing: 1px; color: #1e3a5f; text-align: center;
+}
+.lg-sub { margin: 5px 0 18px 0; text-align: center; font-size: 12.5px; color: #8b7355; }
+.lg-err {
+	margin: 0 0 14px 0; padding: 10px 14px; border-radius: 6px; font-size: 12.5px;
+	background: #f6e2df; border: 1px solid #d8b6b0; border-left: 4px solid #b3372a; color: #6b2a20;
+}
+.lg-field { margin-bottom: 13px; }
+.lg-field label {
+	display: block; margin-bottom: 5px; font-family: Cinzel, Georgia, serif; font-weight: 700;
+	font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #1e3a5f;
+}
+.lg-field input {
+	width: 100%; box-sizing: border-box; padding: 11px 13px; font: inherit; font-size: 14px;
+	border: 1px solid #a89358; border-radius: 6px; background: #fffdf5; color: #3d2f18;
+}
+.lg-field input:focus { outline: 2px solid rgba(196,162,77,.45); }
+/* Tres classes + !important na largura: o re-estilo dos forms stock (mais
+ * abaixo) tem `.ely-content-body button[type="submit"]` com `width: auto
+ * !important` e especificidade (0,2,1) — so (0,3,x) e o !important passam por
+ * cima, senao o botao encolhe para o tamanho do texto. */
+.lg .lg-card .lg-btn {
+	width: 100% !important; margin-top: 5px; padding: 12px 20px; border-radius: 6px; cursor: pointer;
+	background: linear-gradient(180deg, #3a7dc5 0%, #1e5799 100%); border: 1px solid #0d2f54;
+	color: #fff; font: inherit; font-size: 15px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.lg .lg-card .lg-btn:hover { filter: brightness(1.12); }
+.lg-aux {
+	display: flex; align-items: center; justify-content: space-between; gap: 12px;
+	margin-top: 11px; font-size: 12px;
+}
+.lg-aux label { display: inline-flex; align-items: center; gap: 7px; color: #8b7355; cursor: pointer; }
+.lg-aux input[type="checkbox"] { width: 14px; height: 14px; accent-color: #1e5799; }
+.lg-or {
+	display: flex; align-items: center; gap: 12px; margin: 18px 0;
+	color: #a08e6a; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+}
+.lg-or::before, .lg-or::after { content: ''; flex: 1; border-top: 1px solid #d8c79c; }
+.lg-google {
+	display: flex; align-items: center; justify-content: center; gap: 10px;
+	padding: 12px 20px; border: 1px solid #cbb98a; border-radius: 6px; background: #fff;
+	color: #3d2f18 !important; font-weight: bold; font-size: 14px;
+	box-shadow: 0 2px 6px rgba(60,40,10,.16);
+}
+.lg-google:hover { background: #f7f4ee; }
+.lg-new { margin-top: 16px; text-align: center; font-size: 12px; color: #8b7355; }
+.lg-new a { font-weight: bold; }
+.lg-new span { display: block; margin-top: 2px; font-size: 11px; }
+
 /* ===== caixas de erro e sucesso (error_box / success) ===== */
 .ely-msg {
 	display: flex; align-items: flex-start; gap: 11px; margin: 0 0 16px 0;
@@ -311,20 +369,21 @@ a:hover { color: #2a6db5; }
 .cc-pills input[type="radio"]:focus-visible + label { outline: 2px solid rgba(196,162,77,.7); }
 
 .cc-foot { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid #ddd0ae; }
-/* .cc-form no seletor de proposito: o bloco de re-estilo dos forms stock, mais
- * abaixo, tem `.ely-content-body button[type="submit"]` com a mesma
- * especificidade e vinha depois — o botao verde saia azul */
-.cc-form .cc-foot button {
+/* Tres classes no seletor de proposito: o bloco de re-estilo dos forms stock,
+ * mais abaixo, tem `.ely-content-body button[type="submit"]` — (0,2,1). Empatar
+ * nao basta, porque ele vem depois no arquivo e o botao verde sai azul; com
+ * (0,3,x) o nosso ganha. */
+.cc .cc-form .cc-foot button {
 	padding: 11px 26px; border-radius: 6px; border: 2px solid #c4a24d; cursor: pointer;
 	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
 	color: #fff; font: inherit; font-size: 14px; font-weight: bold;
 	text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 3px 10px rgba(0,0,0,.3);
 }
-.cc-form .cc-foot button:hover { filter: brightness(1.14); }
-.cc-form .cc-foot button[disabled] { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
+.cc .cc-form .cc-foot button:hover { filter: brightness(1.14); }
+.cc .cc-form .cc-foot button[disabled] { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
 /* acao destrutiva (deletar personagem): o botao nao pode parecer o mesmo
  * verde de confirmar dos outros formularios */
-.cc-form .cc-foot button.danger { background: linear-gradient(180deg, #c0503f 0%, #a5301f 55%, #7d2115 100%); }
+.cc .cc-form .cc-foot button.danger { background: linear-gradient(180deg, #c0503f 0%, #a5301f 55%, #7d2115 100%); }
 .cc-foot .back {
 	margin-left: auto; padding: 10px 22px; border-radius: 6px;
 	background: #e9dcc0; border: 1px solid #cbb98a; color: #6b5a2e !important; font-weight: bold; font-size: 13px;
