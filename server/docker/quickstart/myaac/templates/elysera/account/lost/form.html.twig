@@ -1,0 +1,44 @@
+{#
+	Formulário do "Account Lost" clássico — template Elysera (sobrepoe o
+	system/templates/account/lost/form.html.twig do MyAAC, que empilha duas
+	tabelas .myaac-table com os radios soltos e o botao de imagem do tibiacom).
+
+	Quem monta a pagina em volta e o system/pages/account/lost.php, reescrito a
+	cada boot pelo entrypoint do container (duas vias: Google e esta).
+
+	Estilo em elysera.css, secao "recuperar conta" (.la-*) + os campos .cc-*.
+#}
+<form class="la-form" action="{{ getLink('account/lost/step-1') }}" method="post">
+	{{ csrf() }}
+	<input type="hidden" name="character" value=""/>
+
+	<div class="cc-field">
+		<label for="nick">Nome de um personagem da conta</label>
+		<input type="text" name="nick" id="nick" maxlength="29" autofocus autocomplete="off"
+			placeholder="Ex.: Druid 1"/>
+	</div>
+
+	<div class="cc-field">
+		<span class="lb">O que você quer fazer?</span>
+		{# o primeiro ja marcado: sem nenhum, o envio cai na tela "no action" #}
+		<label class="la-opt" for="action_type_email">
+			<input type="radio" name="action" id="action_type_email" value="email" checked="checked"/>
+			<span>
+				<b>Receber uma senha nova por e-mail</b>
+				Mandamos o nome da conta e uma senha nova para o e-mail cadastrado nela.
+			</span>
+		</label>
+		<label class="la-opt" for="action_type_key">
+			<input type="radio" name="action" id="action_type_key" value="recovery-key"/>
+			<span>
+				<b>Tenho a recovery key</b>
+				Com ela você define uma senha e um e-mail novos na hora.
+			</span>
+		</label>
+	</div>
+
+	<div class="cc-foot">
+		<a class="back" href="{{ getLink('account/manage') }}">Voltar</a>
+		<button type="submit">Continuar</button>
+	</div>
+</form>

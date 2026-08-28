@@ -98,6 +98,7 @@ function ely_title($title) {
 		'Change Comment' => 'Editar personagem',
 		'Create Account' => 'Criar conta',
 		'Account Lost' => 'Recuperar conta',
+		'Lost Account' => 'Recuperar conta',
 		'Logout' => 'Saiu da conta',
 		'Register Account' => 'Registrar conta',
 		'Generate recovery key' => 'Registrar conta',
