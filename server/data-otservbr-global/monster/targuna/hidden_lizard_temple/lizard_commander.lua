@@ -17,12 +17,12 @@ monster.raceId = 2785
 monster.Bestiary = {
 	class = "Reptile",
 	race = BESTY_RACE_REPTILE,
-	toKill = 500,
-	FirstUnlock = 25,
-	SecondUnlock = 250,
+	toKill = 5,
+	FirstUnlock = 1,
+	SecondUnlock = 3,
 	CharmsPoints = 15,
 	Stars = 2,
-	Occurrence = 2,
+	Occurrence = 3,
 	Locations = "Targuna (Hidden Lizard Temple).",
 }
 
