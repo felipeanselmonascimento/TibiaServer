@@ -99,8 +99,11 @@ authType = "session"
 -- === Game Store ===========================================================
 -- URL base das imagens da loja (o client baixa <url>13/<icone>, <url>64/<icone>
 -- e <url><banner>); serve do nginx de updates (compose monta server/store-images
--- em /store). Em PRODUÇÃO trocar para https://updates.elysera.online/store/.
-coinImagesURL = "http://127.0.0.1:8090/store/"
+-- em /store). O endereço é PÚBLICO de propósito: o servidor manda essa string ao
+-- client e é o CLIENT quem baixa — com 127.0.0.1 cada jogador tentava baixar da
+-- própria máquina e a loja abria sem ícone nenhum (era o caso do live até
+-- 2026-08-29). https confirmado no g_http do client (ixwebsocket + mbedTLS).
+coinImagesURL = "https://updates.elysera.online/store/"
 coinPacketSize = 25
 
 
