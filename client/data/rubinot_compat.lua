@@ -3115,3 +3115,101 @@ do
         return voluntaryLogout
     end
 end
+
+-- ===== g_game.sendEquipmentPreset =====
+--
+-- O botao de Equipment Preset da action bar monta a lista de slots e chama
+-- `g_game.sendEquipmentPreset` (actionbar.lua:2235). No client do RubinOT isso e' um
+-- bind de C++ que manda um pacote proprio e o SERVIDOR deles veste o set inteiro --
+-- aqui a chamada caia no auto-stub logo abaixo: clique sem erro nenhum e sem efeito.
+--
+-- O Canary nao tem esse opcode, mas tem o `playerEquipItem` (game.cpp:4170), que acha
+-- o item na backpack/loot pouch pelo id (+tier) e ja' resolve o slot sozinho, inclusive
+-- desequipando arma de duas maos e quiver. Entao o preset vira uma sequencia de
+-- `equipItemId`, um por slot.
+--
+-- Dois detalhes que decidem o comportamento:
+--   * o `playerEquipItem` e' TOGGLE -- se o slot ja' tem aquele mesmo item ele
+--     DESEQUIPA. Por isso os slots que ja' estao certos sao pulados; sem isso metade
+--     do set saia do corpo a cada clique.
+--   * cada equip marca `setNextAction(now + timeBetweenActions)` (200 ms) e o
+--     servidor so' guarda UMA acao adiada por vez (setNextActionTask sobrescreve a
+--     anterior). Disparar os 9 de uma vez perde quase tudo -- daí o escalonamento.
+
+-- rawget de proposito: o auto-stub la' de cima ja' devolve no-op para qualquer
+-- chave ausente de g_game, entao um `if not g_game.sendEquipmentPreset` nunca
+-- seria verdadeiro e este bloco inteiro seria pulado em silencio.
+if not rawget(g_game, 'sendEquipmentPreset') then
+    local EQUIP_STEP = 250
+
+    local presetEvent
+
+    local function equipNext(queue, index)
+        presetEvent = nil
+
+        if not g_game.isOnline() then
+            return
+        end
+
+        local entry = queue[index]
+        if not entry then
+            return
+        end
+
+        g_game.equipItemId(entry.itemId, entry.tier)
+
+        if queue[index + 1] then
+            presetEvent = scheduleEvent(function()
+                equipNext(queue, index + 1)
+            end, EQUIP_STEP)
+        end
+    end
+
+    function g_game.sendEquipmentPreset(entries)
+        if not g_game.isOnline() or type(entries) ~= 'table' then
+            return
+        end
+
+        local player = g_game.getLocalPlayer()
+        if not player then
+            return
+        end
+
+        if presetEvent then
+            removeEvent(presetEvent)
+            presetEvent = nil
+        end
+
+        local queue = {}
+
+        for _, entry in ipairs(entries) do
+            local itemId = entry.itemId or 0
+            local tier = entry.tier or 0
+
+            -- mesma regra do botao Equip da action bar: com smart mode o que se veste
+            -- e' a variante ATIVA do par (energy ring -> energy ring (active)).
+            if entry.smartMode and smartList and smartList[itemId] then
+                itemId = smartList[itemId]
+            end
+
+            if itemId > 0 and entry.slot then
+                -- O tier entra na comparacao SEMPRE. Um "tier == 0 ou igual" deixaria
+                -- um preset de tier 0 aceitar a peca tier 3 que ja' esta' no corpo e
+                -- nunca trocar -- e o `searchForItem` do Canary casa tier exato, entao
+                -- e' de fato outra peca.
+                local worn = player:getInventoryItem(entry.slot)
+                local alreadyOn = worn and worn:getId() == itemId and worn:getTier() == tier
+
+                if not alreadyOn then
+                    queue[#queue + 1] = { slot = entry.slot, itemId = itemId, tier = tier }
+                end
+            end
+        end
+
+        table.sort(queue, function(a, b)
+            return a.slot < b.slot
+        end)
+
+        equipNext(queue, 1)
+    end
+end

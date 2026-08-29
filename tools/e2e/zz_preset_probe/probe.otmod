@@ -1,0 +1,8 @@
+Module
+  name: zz_preset_probe
+  description: E2E do Equipment Preset da action bar (g_game.sendEquipmentPreset). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
