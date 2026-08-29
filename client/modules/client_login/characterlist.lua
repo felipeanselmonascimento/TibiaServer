@@ -808,6 +808,18 @@ end
 
 function onGameEnd()
 	CharacterList.showAgain()
+
+	-- Elysera: o engine do mehah so' emite onConnectionError quando a queda NAO e' um
+	-- EOF limpo (Game::processConnectionError, game.cpp:105) -- server save, kick e
+	-- restart do servidor fecham o socket limpo, entao a queda mais comum de todas
+	-- chegava aqui sem NENHUM scheduleAutoReconnect e o Auto Reconnect do helper
+	-- nunca disparava. O onGameEnd fecha esse buraco; a saida voluntaria
+	-- (safeLogout/forceLogout, marcada no rubinot_compat) segue sem reconectar.
+	if g_game.isVoluntaryLogout and g_game.isVoluntaryLogout() then
+		return
+	end
+
+	scheduleAutoReconnect()
 end
 
 function onLogout()

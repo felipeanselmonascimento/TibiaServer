@@ -3017,3 +3017,101 @@ if g_shaders and not g_shaders.createShaderWithHeader then
         g_shaders.addMultiTexture(name, file)
     end
 end
+
+-- ===== Helper (singleton do helper deles) =====
+--
+-- O `Change Gold` do game_helper chama `Helper.changeGold()` (helper.lua:2879) e o
+-- `Helper` inteiro e' um singleton de C++ do client do RubinOT -- aqui ele nao
+-- existia nem como tabela, entao o autoChangeGold estourava
+-- "attempt to index global 'Helper'" a CADA ciclo do routineChecks (1 s): 6.870
+-- linhas de erro numa sessao e nenhuma moeda trocada.
+--
+-- A troca em si e' do servidor: `data/scripts/actions/items/change_gold.lua` do
+-- Canary transforma pilha de 100 gold em 1 platinum e 100 platinum em 1 crystal
+-- no `use`. O client so' precisa achar a pilha fechada e usar.
+--
+-- UMA moeda por chamada de proposito: o routineChecks roda a cada 1 s e o
+-- `timeBetweenActions` do servidor e' 200 ms -- disparar a bag inteira de uma vez
+-- so' renderia "You are exhausted" e as trocas seriam descartadas.
+
+if not Helper then
+    Helper = {}
+end
+
+if not Helper.changeGold then
+    local COIN_UPGRADE = {
+        [3031] = true, -- gold coin   -> platinum coin
+        [3035] = true  -- platinum coin -> crystal coin
+    }
+
+    local lastChangeGold = 0
+
+    function Helper.changeGold()
+        if not g_game.isOnline() then
+            return
+        end
+
+        if g_clock.millis() - lastChangeGold < 250 then
+            return
+        end
+
+        for _, container in pairs(g_game.getContainers() or {}) do
+            for _, item in pairs(container:getItems() or {}) do
+                if COIN_UPGRADE[item:getId()] and item:getCount() == 100 then
+                    lastChangeGold = g_clock.millis()
+                    g_game.use(item)
+
+                    return
+                end
+            end
+        end
+    end
+
+    autoStubSingleton(Helper, 'Helper')
+end
+
+-- ===== saida voluntaria x queda de conexao =====
+--
+-- O `onGameEnd` do characterlist precisa saber se a partida acabou porque o jogador
+-- pediu (safeLogout/forceLogout, inclusive o logout implicito do LoginEvent:tryLogin
+-- ao trocar de personagem) ou porque a conexao caiu -- so' no segundo caso o
+-- Auto Reconnect do helper deve reagendar o login. Marcar aqui, na raiz, cobre os
+-- cinco pontos de chamada espalhados pelos modulos.
+
+do
+    local voluntaryLogout = false
+
+    local function markVoluntary(native)
+        return function(...)
+            voluntaryLogout = true
+
+            return native(...)
+        end
+    end
+
+    if g_game.safeLogout then
+        g_game.safeLogout = markVoluntary(g_game.safeLogout)
+    end
+
+    if g_game.forceLogout then
+        g_game.forceLogout = markVoluntary(g_game.forceLogout)
+    end
+
+    -- Zerar no login, e nao na leitura: o onGameEnd do characterlist chega a ser
+    -- chamado mais de uma vez pelo mesmo fim de partida, e um "le e zera" deixaria
+    -- a segunda passada achando que a saida foi involuntaria -- reagendando login
+    -- logo depois de um logout pedido pelo jogador.
+    if g_game.loginWorld then
+        local nativeLoginWorld = g_game.loginWorld
+
+        function g_game.loginWorld(...)
+            voluntaryLogout = false
+
+            return nativeLoginWorld(...)
+        end
+    end
+
+    function g_game.isVoluntaryLogout()
+        return voluntaryLogout
+    end
+end

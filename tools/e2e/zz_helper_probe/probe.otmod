@@ -1,0 +1,8 @@
+Module
+  name: zz_helper_probe
+  description: E2E do Change Gold e do Auto Reconnect do game_helper. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
