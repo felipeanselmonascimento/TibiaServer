@@ -545,6 +545,9 @@ local var_0_55 = {
 	65893,
 	65894
 }
+-- Exercise dummies: gerado por tools/gen_helper_training_ids.py a partir do
+-- items.xml (type=dummy). NAO editar a mao -- os ids do RubinOT que vinham
+-- aqui (61621..65902) nao existem no nosso datapack.
 local var_0_56 = {
 	28558,
 	28559,
@@ -554,36 +557,29 @@ local var_0_56 = {
 	28563,
 	28564,
 	28565,
-	61621,
-	61622,
-	61623,
-	61624,
-	61698,
-	61699,
-	61892,
-	61893,
-	61974,
-	61975,
-	62118,
-	62119,
-	62191,
-	62192,
-	62228,
-	62229,
-	62294,
-	62295,
-	63249,
-	63250,
-	63713,
-	63721,
-	65028,
-	65036,
-	65629,
-	65630,
-	65901,
-	65902
+	54304,
+	54330,
+	54411,
+	54420,
+	54808,
+	54890,
+	54946,
+	54981,
+	54993,
+	55100,
+	55106,
+	55113,
+	55115
 }
+-- Exercise weapons: gerado por tools/gen_helper_training_ids.py a partir do
+-- exerciseWeaponsTable do exercise_training_weapons.lua.
 local var_0_57 = {
+	28540,
+	28541,
+	28542,
+	28543,
+	28544,
+	28545,
 	28552,
 	28553,
 	28554,
@@ -609,15 +605,7 @@ local var_0_57 = {
 	50292,
 	50293,
 	50294,
-	50295,
-	62101,
-	62102,
-	62103,
-	62104,
-	62105,
-	62106,
-	62107,
-	63492
+	50295
 }
 local var_0_58 = {
 	258

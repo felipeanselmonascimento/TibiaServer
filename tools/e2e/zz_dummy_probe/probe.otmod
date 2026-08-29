@@ -1,0 +1,8 @@
+Module
+  name: zz_dummy_probe
+  description: E2E do Auto Training do game_helper achar exercise dummy custom. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()
