@@ -27,7 +27,7 @@ return {
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
 		},
 		{
-			icons = { "Batcat.png" },
+			icons = { "BatCat.png" },
 			name = "Batcat",
 			price = 0,
 			id = 77,
@@ -543,7 +543,7 @@ return {
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
 		},
 		{
-			icons = { "Jackalope.png" },
+			icons = { "jackalope.png" },
 			name = "Jackalope",
 			price = 0,
 			id = 103,
@@ -985,7 +985,7 @@ return {
 			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
 		},
 		{
-			icons = { "Steelbeak.png" },
+			icons = { "steelbeak.png" },
 			name = "Steelbeak",
 			price = 0,
 			id = 34,

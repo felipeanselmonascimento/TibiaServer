@@ -735,7 +735,7 @@
 			type = GameStore.OfferTypes.OFFER_TYPE_HOUSE,
 		},
 		{
-			icons = { "Forget-Me-Not.png" },
+			icons = { "Forget-me-Not.png" },
 			name = "Forget-Me-Not",
 			price = 50,
 			itemtype = 28698,
