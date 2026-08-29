@@ -133,3 +133,12 @@ toggleGoldPouchAllowAnything = true
 ownerName = "Elysera"
 ownerEmail = ""
 url = "https://elysera.online"
+
+-- === Tempo de inatividade =================================================
+-- Default do Canary: 15 min parado = aviso, 16 min = kick (player.cpp,
+-- Player::onThink). Aqui vai para 2 HORAS: aviso aos 120 min ("You will be
+-- disconnected in one minute...") e queda aos 121. Tile com NOLOGOUT (PZ de
+-- depot/templo), exercise training, GOD e VIP com vipStayOnline nunca caem.
+-- O mesmo valor manda no tempo que o corpo fica na tela de morte antes de
+-- ser desconectado (Game::playerCheckActivity).
+kickIdlePlayerAfterMinutes = 120
