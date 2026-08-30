@@ -1,14 +1,16 @@
-# E2E dos nomes de area no mapa do huntfinder (RealMap.setAreaLabels).
-# Loga com @test2 e roda os checks do zz_arealabel_probe.
-# Uso:  powershell -File tools\e2e\run_arealabel_probe.ps1
+# E2E do mapa marcado como o do RubinOT: os ~5900 marcadores deles
+# (RealMap.addWorldMarkers) + os nomes das areas do map.dat (setAreaLabels),
+# no Map View, no huntfinder e no mapa da Cyclopedia.
+# Loga com @test2 e roda os checks do zz_mapmarks_probe.
+# Uso:  powershell -File tools\e2e\run_mapmarks_probe.ps1
 
 $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $client = Join-Path $repo 'client'
-$probeSrc = Join-Path $PSScriptRoot 'zz_arealabel_probe'
-$probeDst = Join-Path $client 'mods\zz_arealabel_probe'
-$userDir = Join-Path $env:TEMP ("arealabel_probe_" + (Get-Date -Format 'yyyyMMdd_HHmmss'))
+$probeSrc = Join-Path $PSScriptRoot 'zz_mapmarks_probe'
+$probeDst = Join-Path $client 'mods\zz_mapmarks_probe'
+$userDir = Join-Path $env:TEMP ("mapmarks_probe_" + (Get-Date -Format 'yyyyMMdd_HHmmss'))
 
 New-Item -ItemType Directory -Force $userDir | Out-Null
 Copy-Item $probeSrc $probeDst -Recurse -Force

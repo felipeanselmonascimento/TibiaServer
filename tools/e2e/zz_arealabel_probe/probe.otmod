@@ -1,8 +1,0 @@
-Module
-  name: zz_arealabel_probe
-  description: E2E dos nomes de area no mapa do huntfinder. Temporario, nao publicar
-  autoload: true
-  autoload-priority: 1000
-  sandboxed: false
-  scripts: [ probe ]
-  @onLoad: init()

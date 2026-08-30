@@ -179,19 +179,36 @@ function RealMap.setMarkers()
 	end
 end
 
-function RealMap.setUIMarkers(arg_13_0)
-	for iter_13_0, iter_13_1 in pairs(RealMap.markers) do
-		local var_13_0 = var_0_0[iter_13_1.icon]
+-- Os ~5900 marcadores do RubinOT (markers.lua: escada, buraco, banco, loja...)
+-- em CIMA de um UIMinimap. Ate 2026-08-30 so o mapa da Cyclopedia os recebia: o
+-- Map View passava pelo RealMap.setMarkers, que empurra para g_minimap.addWidget
+-- -- e esse e no-op no nosso engine (stub do rubinot_compat), entao sumia tudo.
+--
+-- type "poi": o right-click nao oferece "Delete mark" neles -- nao sao marca do
+-- jogador, sao o acervo do servidor.
+function RealMap.addWorldMarkers(widget)
+	if not widget or widget.worldMarkersDone then
+		return
+	end
 
-		if var_13_0 then
-			arg_13_0:addWidget(var_13_0, {
+	widget.worldMarkersDone = true
+
+	for _, marker in pairs(RealMap.markers) do
+		local image = var_0_0[marker.icon]
+
+		if image then
+			widget:addWidget(image, {
 				width = 11,
 				height = 11
-			}, iter_13_1.pos, iter_13_1.description)
+			}, marker.pos, marker.description, "poi")
 		else
-			print(iter_13_1.icon, "not loaded!")
+			print(marker.icon, "not loaded!")
 		end
 	end
+end
+
+function RealMap.setUIMarkers(arg_13_0)
+	RealMap.addWorldMarkers(arg_13_0)
 
 	for iter_13_2, iter_13_3 in pairs(modules.game_minimap.minimapWidget:getFlags()) do
 		arg_13_0:addWidget(iter_13_3.imagePath, {
@@ -231,19 +248,18 @@ function UIRealMinimap:setupHouse(houseId)
 	})
 end
 
--- Nomes das areas escritos por cima do mapa, como no huntfinder do RubinOT
--- ("Carlin City", "Fields of Glory", "Ghostlands"...). Nao e o mesmo sistema dos
--- nomes de CIDADE do Map View (MapCities, cities_data.lua): ali sao 28 towns do
--- otbm, aqui sao as areas do map.dat deles.
+-- Nomes das areas escritos por cima do mapa, como no RubinOT ("Carlin City",
+-- "Fields of Glory", "Ghostlands"...) -- no huntfinder, no Map View e no mapa da
+-- Cyclopedia. Sao as areas do map.dat deles (RubinotMapAreas).
 --
 -- Posicao do rotulo: o `center` da area (campo #5 do map.dat) quando existe; senao
 -- o centro do retangulo clicavel da subarea (RubinotMapRegions). Area sem nenhum
 -- dos dois e subterranea/oculta e o cliente deles tambem nao rotula.
 --
--- ARMADILHAS (as mesmas ja pagas no MapCities, ver cities.lua): ancorar pelo CENTRO
--- do tile, nunca pela borda (getTileRect devolve spriteSize*scale); userdata de
--- widget nao serve de chave de tabela -- estado vai em field do proprio widget;
--- getCameraPosition() e nil antes da primeira posicao.
+-- ARMADILHAS: ancorar pelo CENTRO do tile, nunca pela borda (getTileRect devolve
+-- spriteSize*scale, nao o tile do minimapa); userdata de widget nao serve de chave
+-- de tabela -- o estado vai em field do proprio widget; getCameraPosition() e nil
+-- antes da primeira posicao (login).
 local AREA_LABEL_MAX_ZOOM = 3
 
 local function areaLabelPositions()

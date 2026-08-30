@@ -5,6 +5,6 @@ Module
   website: www.otclient.info
   sandboxed: true
   call-name: minimap
-  scripts: [ cities_data, cities, minimap, party ]
+  scripts: [ minimap, party ]
   @onLoad: init()
   @onUnload: terminate()

@@ -43,13 +43,10 @@ function MapCyclopedia.setup()
 		-- sprites reais. So afeta a view "minimap" — o satellite ignora a flag.
 		var_1_3:setHDMode(true)
 
-		-- nomes de cidade + marcadores estilo oficial (balao de NPC, casas,
-		-- servicos) — no oficial e AQUI que eles moram (painel de filtros do
-		-- mapa da Cyclopedia); o painel e recriado a cada aberta, o attach
-		-- reconstroi no widget novo
-		if modules.game_minimap and modules.game_minimap.MapCities then
-			modules.game_minimap.MapCities.attach(var_1_3)
-		end
+		-- nomes das areas do map.dat, como no mapa da Cyclopedia deles (os
+		-- marcadores ja vieram no setUIMarkers acima); o painel e recriado a
+		-- cada aberta, o attach reconstroi no widget novo
+		RealMap.setAreaLabels(var_1_3)
 
 		var_1_3.view = "satellite"
 

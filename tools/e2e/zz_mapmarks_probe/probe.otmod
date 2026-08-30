@@ -1,0 +1,8 @@
+Module
+  name: zz_mapmarks_probe
+  description: E2E dos marcadores e nomes de area no mapa. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

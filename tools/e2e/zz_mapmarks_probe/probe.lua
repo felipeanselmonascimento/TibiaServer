@@ -1,10 +1,12 @@
--- E2E dos nomes de area escritos no mapa do huntfinder (RealMap.setAreaLabels).
--- Loga com @test2, abre o huntfinder e confere:
---   - os dados (RubinotMapAreas com center + RubinotMapRegions) chegaram
---   - o attach criou um label por area posicionavel, sem duplicar em re-attach
---   - os nomes do print do RubinOT existem (Carlin City, Ghostlands, Fields of
---     Glory, Ice Islands, Carlin) e cada um cai na posicao do map.dat
---   - camera em Carlin z7: labels visiveis; z10 (andar de hunt): escondidos
+-- E2E do mapa marcado como o do RubinOT. Loga com @test2 e confere:
+--   - MAP VIEW: os ~5900 marcadores deles (RealMap.addWorldMarkers) entraram, um
+--     deles responde no getWidgetInfoFromPoint com a descricao certa e type "poi"
+--     (right-click nao pode oferecer "Delete mark"), e os nomes de area estao la
+--   - o conjunto proprio que foi retirado (MapCities: nome de cidade ancorado no
+--     templo + 90 marcas de guia) nao voltou
+--   - HUNTFINDER: um label por area posicionavel, sem duplicar em re-attach; os
+--     nomes do print deles (Carlin City, Ghostlands...) na posicao do map.dat;
+--     camera em Carlin z7 visivel, z10 (andar de hunt) escondido
 -- Screenshots em /shots para conferencia visual.
 
 local RESULTS = {}
@@ -52,6 +54,115 @@ local function labelPorNome(state, nome)
         end
     end
     return nil
+end
+
+-- marcador do acervo deles em Thais (markers.lua)
+local THAIS_TEMPLO = { x = 32369, y = 32241, z = 7 }
+local THAIS_DEPOT = { x = 32347, y = 32226, z = 7 }
+
+local function infoNoTile(mw, pos)
+    local tp = mw:getTilePoint(pos)
+    if not tp or tp.x < 0 then
+        return nil
+    end
+    return mw:getWidgetInfoFromPoint(tp)
+end
+
+local function checarMapView(seguir)
+    local mm = modules.game_minimap
+    local mw = mm and mm.minimapWidget
+
+    if not mw then
+        rec("mapview", "widget", false, "minimapWidget nil")
+        return seguir()
+    end
+
+    rec("mapview", "marcadores-entraram", mw.worldMarkersDone == true)
+
+    local n = 0
+    for _ in pairs(mw:getMinimapWidgets()) do n = n + 1 end
+    rec("mapview", "quantidade", n >= 5000 and n <= 6500, string.format("widgets=%d", n))
+
+    rec("mapview", "labels-de-area", mw.mapAreaLabelsState ~= nil,
+        mw.mapAreaLabelsState and string.format("labels=%d", #mw.mapAreaLabelsState.labels))
+
+    -- o conjunto proprio saiu de cena
+    rec("mapview", "mapcities-retirado", mm.MapCities == nil and mm.MapCitiesData == nil
+        and mw.mapCitiesState == nil)
+
+    if not mm.minimapWindow:isVisible() then
+        pcall(function() mm.toggle() end)
+    end
+    pcall(function() mm.minimapWindow:setHeight(300) end)
+    mw:setCameraPosition(THAIS_TEMPLO)
+    pcall(function() mw:setZoom(3) end)
+
+    scheduleEvent(function()
+        local info = infoNoTile(mw, THAIS_TEMPLO)
+        rec("mapview", "marcador-templo", info and info.tooltip == "Temple",
+            info and info.tooltip or "nil")
+        -- nao e marca do jogador: o right-click nao pode oferecer "Delete mark"
+        rec("mapview", "marcador-type-poi", info and info.type == "poi",
+            info and tostring(info.type) or "nil")
+
+        local infoDepot = infoNoTile(mw, THAIS_DEPOT)
+        rec("mapview", "marcador-depot", infoDepot and infoDepot.tooltip == "Depot & bank",
+            infoDepot and infoDepot.tooltip or "nil")
+
+        shoot("mapview_thais")
+        seguir()
+    end, 1200)
+end
+
+-- o mapa da Cyclopedia: mesmo acervo (setUIMarkers ja chamava addWorldMarkers)
+-- mais os nomes de area; o painel e recriado a cada aberta
+local function checarCyclopedia()
+    local ok, err = pcall(function()
+        local cy = modules.game_cyclopedia
+
+        cy.Cyclopedia:open()
+
+        for _, child in pairs(cy.cyclopediaOptionsPanel:getChildren()) do
+            if child.category:getText() == "Map" then
+                cy.onOptionChange(child)
+                break
+            end
+        end
+    end)
+
+    if not ok then
+        rec("cyclo", "abrir", false, err)
+        flush(true)
+        return
+    end
+
+    scheduleEvent(function()
+        local cy = modules.game_cyclopedia
+        local cw = cy.VisibleCyclopediaPanel
+            and cy.VisibleCyclopediaPanel:recursiveGetChildById("minimap")
+
+        rec("cyclo", "widget", cw ~= nil)
+
+        if cw then
+            local n = 0
+            for _ in pairs(cw:getMinimapWidgets()) do n = n + 1 end
+            -- 5918 e nao 11836: o guard worldMarkersDone impede a segunda leva
+            rec("cyclo", "marcadores-sem-dobrar", n >= 5000 and n <= 6500,
+                string.format("widgets=%d", n))
+            rec("cyclo", "labels-de-area", cw.mapAreaLabelsState ~= nil,
+                cw.mapAreaLabelsState and string.format("labels=%d", #cw.mapAreaLabelsState.labels))
+
+            cw:setCameraPosition(THAIS_TEMPLO)
+            pcall(function() cw:setZoom(2) end)
+            scheduleEvent(function()
+                shoot("cyclo_thais")
+                flush(true)
+                scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1500)
+            end, 1500)
+        else
+            flush(true)
+        end
+    end, 2000)
 end
 
 local function checar()
@@ -131,8 +242,7 @@ local function checar()
                 rec("volta", "reaparece", carlinCity and carlinCity.widget:isVisible(),
                     carlinCity and tostring(carlinCity.widget:isVisible()))
                 shoot("carlin_volta")
-                flush(true)
-                scheduleEvent(function() pcall(function() g_game.safeLogout() end) end, 1500)
+                checarCyclopedia()
             end, 1200)
         end, 1200)
     end, 1500)
@@ -156,7 +266,9 @@ local function entrar()
     end
     local function esperar(t)
         if g_game.isOnline() then
-            return scheduleEvent(checar, 5000)
+            return scheduleEvent(function()
+                checarMapView(checar)
+            end, 5000)
         end
         if t > 60 then
             return fail("online", "timeout")

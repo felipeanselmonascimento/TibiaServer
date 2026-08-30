@@ -177,7 +177,6 @@ function terminate()
 	var_0_16:deactive()
 	g_settings.set("minimapDataDownloaded", MinimapLoader.downloaded)
 	g_settings.save()
-	MapCities.reset()
 	minimapWindow:destroy()
 
 	if minimapButton then
@@ -281,9 +280,13 @@ function online()
 		end
 	end
 
-	-- nomes de cidade + icones de servico (cities.lua) — criados aqui e nao no
-	-- init() porque os icones sao UIItem e precisam dos assets carregados
-	MapCities.build()
+	-- O mapa marcado como o do RubinOT: os ~5900 marcadores deles (markers.lua:
+	-- escada, buraco, banco, loja, entrada de caverna) e os nomes das areas do
+	-- map.dat. Aqui e nao no init() porque depende dos assets ja carregados.
+	-- Substituiu o nosso conjunto proprio (nome de cidade ancorado no templo +
+	-- 90 marcas de guia): o Felipe pediu identico ao deles
+	RealMap.addWorldMarkers(minimapWidget)
+	RealMap.setAreaLabels(minimapWidget)
 
 	updateCameraPosition({
 		z = 0,
