@@ -30330,7 +30330,7 @@
                 "feet": "Sanguine Galoshes",
                 "backpack": "backpack",
                 "rightHand": "Arboreal Tome",
-                "ammo": "Stalight Vial"
+                "ammo": "Starlight Vial"
             },
             "Sorcerer": {
                 "neck": "Enchanted Theurgic Amulet",
@@ -30342,7 +30342,7 @@
                 "feet": "Sanguine Boots",
                 "backpack": "backpack",
                 "rightHand": "Arcanomancer Folio",
-                "ammo": "Stalight Vial"
+                "ammo": "Starlight Vial"
             },
             "Paladin": {
                 "neck": "Enchanted Pendulet",
@@ -30354,7 +30354,7 @@
                 "feet": "Pair of Soulstalkers",
                 "backpack": "backpack",
                 "rightHand": "Alicorn Quiver",
-                "ammo": "Stalight Vial"
+                "ammo": "Starlight Vial"
             },
             "Knight": {
                 "neck": "Enchanted Turtle Amulet",
@@ -30366,7 +30366,7 @@
                 "feet": "Pair of Soulwalkers",
                 "backpack": "backpack",
                 "rightHand": "Soulbastion",
-                "ammo": "Stalight Vial"
+                "ammo": "Starlight Vial"
             },
             "Monk": {
                 "neck": "Enchanted Merudri Brooch",
@@ -30378,7 +30378,7 @@
                 "feet": "Soulsoles",
                 "backpack": "backpack",
                 "rightHand": "",
-                "ammo": "Stalight Vial"
+                "ammo": "Starlight Vial"
             }
         }
     },	

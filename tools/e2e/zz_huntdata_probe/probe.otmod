@@ -1,0 +1,8 @@
+Module
+  name: zz_huntdata_probe
+  description: Auditoria dos nomes do hunting_places.json contra os itens do client. Temporario
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -159,11 +159,20 @@ local var_0_1 = {
 		bonus = 20
 	}
 }
+-- nome do imbuement -> frame do imbuement-icons-64. Cada imbuement ocupa TRES
+-- frames consecutivos (basico/intenso/poderoso, 1/2/3 pontinhos na arte) e a
+-- recomendacao do huntfinder sempre mostra o poderoso -- por isso os valores sao
+-- o `iconid` do server/data/XML/imbuements.xml MAIS 2.
+--
+-- `strike` faltava e caia no default 3, que por sorte e o proprio Strike poderoso
+-- (e o imbuement mais recomendado do json, 652 usos -- ninguem notou). `reap`
+-- estava 24, frame de outro imbuement: pelo nosso imbuements.xml Reap e 4..6.
 local var_0_2 = {
+	strike = 3,
+	reap = 6,
 	epiphany = 66,
 	["demon presence"] = 39,
 	["quara scale"] = 42,
-	reap = 24,
 	["lich shroud"] = 27,
 	["snake skin"] = 30,
 	["cloud fabric"] = 33,
