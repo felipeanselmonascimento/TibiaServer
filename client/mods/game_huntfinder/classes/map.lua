@@ -27,6 +27,10 @@ function MapFinder.init()
 	var_0_0.widget:clearRoutePath()
 	var_0_0.widget:resetCustomMouseEvent()
 	var_0_0.widget:setDrawRegions(false)
+
+	-- nomes das areas escritos no mapa (Carlin City, Fields of Glory...), como no
+	-- huntfinder deles. Sao as areas do map.dat, nao os nomes de cidade do Map View
+	RealMap.setAreaLabels(var_0_0.widget)
 end
 
 function MapFinder.clear(arg_3_0)

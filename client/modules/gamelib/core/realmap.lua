@@ -230,3 +230,117 @@ function UIRealMinimap:setupHouse(houseId)
 		z = house.z
 	})
 end
+
+-- Nomes das areas escritos por cima do mapa, como no huntfinder do RubinOT
+-- ("Carlin City", "Fields of Glory", "Ghostlands"...). Nao e o mesmo sistema dos
+-- nomes de CIDADE do Map View (MapCities, cities_data.lua): ali sao 28 towns do
+-- otbm, aqui sao as areas do map.dat deles.
+--
+-- Posicao do rotulo: o `center` da area (campo #5 do map.dat) quando existe; senao
+-- o centro do retangulo clicavel da subarea (RubinotMapRegions). Area sem nenhum
+-- dos dois e subterranea/oculta e o cliente deles tambem nao rotula.
+--
+-- ARMADILHAS (as mesmas ja pagas no MapCities, ver cities.lua): ancorar pelo CENTRO
+-- do tile, nunca pela borda (getTileRect devolve spriteSize*scale); userdata de
+-- widget nao serve de chave de tabela -- estado vai em field do proprio widget;
+-- getCameraPosition() e nil antes da primeira posicao.
+local AREA_LABEL_MAX_ZOOM = 3
+
+local function areaLabelPositions()
+	if not RubinotMapAreas then
+		return {}
+	end
+
+	local positions = {}
+
+	for id, area in pairs(RubinotMapAreas) do
+		if area.center then
+			positions[id] = area.center
+		end
+	end
+
+	for _, region in ipairs(RubinotMapRegions or {}) do
+		if not positions[region.areaId] then
+			positions[region.areaId] = {
+				x = math.floor((region.from.x + region.to.x) / 2),
+				y = math.floor((region.from.y + region.to.y) / 2),
+				z = region.from.z
+			}
+		end
+	end
+
+	return positions
+end
+
+function RealMap.setAreaLabels(widget)
+	if not widget or widget.mapAreaLabelsState then
+		return
+	end
+
+	local state = { labels = {} }
+
+	for id, pos in pairs(areaLabelPositions()) do
+		local area = RubinotMapAreas[id]
+
+		if area and area.name ~= "" then
+			-- mesma arte dos nomes de cidade do Map View; se o game_minimap ainda nao
+			-- registrou o estilo, um UILabel cru -- estourar aqui calaria o resto do
+			-- onGameStart (ver [[sinal-truncado-ongamestart]])
+			local label
+
+			if g_ui.getStyle("MinimapCityLabel") then
+				label = g_ui.createWidget("MinimapCityLabel", widget)
+			else
+				label = g_ui.createWidget("UILabel", widget)
+
+				label:setFont("verdana-11px-rounded")
+				label:setColor("#ffffff")
+				label:setTextAutoResize(true)
+				label:setPhantom(true)
+			end
+
+			label:setText(area.name)
+			widget:centerInPosition(label, pos)
+			table.insert(state.labels, {
+				widget = label,
+				z = pos.z
+			})
+		end
+	end
+
+	widget.mapAreaLabelsState = state
+
+	connect(widget, {
+		onZoomChange = RealMap.updateAreaLabels,
+		onCameraPositionChange = RealMap.updateAreaLabels
+	})
+	RealMap.updateAreaLabels(widget)
+end
+
+-- primeiro arg e o proprio widget (o callLuaField dos sinais passa self)
+function RealMap.updateAreaLabels(widget)
+	local state = widget.mapAreaLabelsState
+
+	if not state then
+		return
+	end
+
+	local zoom = widget:getZoom()
+	local cam = widget:getCameraPosition()
+	local camZ = cam and cam.z or 7
+
+	if zoom == state.lastZoom and camZ == state.lastZ then
+		return
+	end
+
+	state.lastZoom = zoom
+	state.lastZ = camZ
+
+	-- todos os centros sao de superficie: some ao descer para os andares de hunt,
+	-- senao o nome fica mentindo sobre o que esta desenhado
+	local show = zoom <= AREA_LABEL_MAX_ZOOM and math.abs(camZ - 7) <= 1
+
+	for _, entry in ipairs(state.labels) do
+		entry.widget:setVisible(show)
+	end
+end

@@ -576,6 +576,9 @@ HuntInfoPanel < Panel
         anchors.fill: parent
         min-zoom: -1
         max-zoom: 5
+        // os rotulos de area (RealMap.setAreaLabels) sao filhos ancorados em
+        // posicao do mundo — sem clipping vazam por cima do resto da janela
+        clipping: true
         @onHoverPosition: |
           function(self, mapPos)
               -- todo
