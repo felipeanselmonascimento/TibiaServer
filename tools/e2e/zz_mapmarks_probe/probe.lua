@@ -190,7 +190,7 @@ local function checar()
     if not state then
         return fail("attach", "mapAreaLabelsState nil")
     end
-    rec("build", "labels", #state.labels >= 150 and #state.labels <= 260,
+    rec("build", "labels", #state.labels >= 150 and #state.labels <= 240,
         string.format("labels=%d", #state.labels))
 
     -- re-attach nao pode duplicar (MapFinder.init roda a cada onGameStart)
@@ -199,11 +199,36 @@ local function checar()
     rec("build", "sem-duplicar", #mw.mapAreaLabelsState.labels == antes,
         string.format("%d -> %d", antes, #mw.mapAreaLabelsState.labels))
 
-    -- 2) os nomes do print deles
+    -- 2) os nomes do print deles -- so as SUBAREAS
     for _, nome in ipairs({ "Carlin City", "Ghostlands", "Fields of Glory",
-                            "Ice Islands", "Carlin", "Carlin Surroundings" }) do
+                            "Ice Islands", "Carlin Surroundings", "Thais City" }) do
         rec("nomes", nome, labelPorNome(state, nome) ~= nil)
     end
+
+    -- nome de CIDADE (area type 1) nao entra: o centro deles no map.dat cai em
+    -- cima do marcador do templo (em Thais, logo abaixo do "Thais City").
+    -- Cuidado: existe TAMBEM uma subarea chamada "Thais" (id 454), noutro ponto
+    -- -- essa fica. O teste e por POSICAO, nao por nome
+    local naCidade = {
+        { nome = "Thais", x = 32369, y = 32241, z = 7 },
+        { nome = "Carlin", x = 32364, y = 31706, z = 7 },
+        { nome = "Ab'Dendriel", x = 32623, y = 31712, z = 7 },
+    }
+
+    for _, c in ipairs(naCidade) do
+        local achou = false
+
+        for _, e in ipairs(state.labels) do
+            if e.pos.x == c.x and e.pos.y == c.y and e.pos.z == c.z then
+                achou = true
+            end
+        end
+
+        rec("cidade-fora", c.nome, not achou)
+    end
+
+    -- a subarea homonima continua (noutro tile)
+    rec("cidade-fora", "subarea-Thais-fica", labelPorNome(state, "Thais") ~= nil)
 
     -- 3) enquadrar Carlin e conferir posicao/visibilidade
     if not hf.HuntFinder.widget:isVisible() then

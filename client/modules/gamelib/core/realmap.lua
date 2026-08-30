@@ -269,8 +269,12 @@ local function areaLabelPositions()
 
 	local positions = {}
 
+	-- so SUBAREA (type 2). O map.dat tambem da centro para as 18 cidades (type 1)
+	-- e o cliente deles desenha as duas camadas -- em Thais isso poe um "Thais"
+	-- em cima do marcador do templo, logo abaixo do "Thais City". O Felipe mandou
+	-- tirar o de cidade (2026-08-30); e a unica divergencia proposital do deles
 	for id, area in pairs(RubinotMapAreas) do
-		if area.center then
+		if area.center and area.type ~= 1 then
 			positions[id] = area.center
 		end
 	end
@@ -319,6 +323,7 @@ function RealMap.setAreaLabels(widget)
 			widget:centerInPosition(label, pos)
 			table.insert(state.labels, {
 				widget = label,
+				pos = pos,
 				z = pos.z
 			})
 		end
