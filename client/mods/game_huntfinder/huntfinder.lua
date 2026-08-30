@@ -76,7 +76,8 @@ function HuntFinder.setVocation(arg_4_0, arg_4_1)
 end
 
 function HuntFinder.setTeamSize(arg_5_0, arg_5_1)
-	if arg_5_1 ~= "Solo" and arg_5_1 ~= "Duo" and arg_5_1 ~= "Party x4" then
+	-- "All" e do huntfinder v2 deles: nao filtra por tamanho de time
+	if arg_5_1 ~= "All" and arg_5_1 ~= "Solo" and arg_5_1 ~= "Duo" and arg_5_1 ~= "Party x4" then
 		arg_5_1 = "Solo"
 	end
 

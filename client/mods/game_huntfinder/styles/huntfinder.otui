@@ -46,6 +46,18 @@ ImbuiInfoSlot < UIButton
   border-color-left: #161616
   border-color-bottom: #787878
   border-color-right: #787878
+  // "2x" quando a hunt pede o mesmo imbuement mais de uma vez (o Count do v2 deles)
+  Label
+    id: countLabel
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 3
+    margin-bottom: 2
+    font: $var-cip-font
+    color: #ffffff
+    text-auto-resize: true
+    phantom: true
+    visible: false
 
 HuntWidget < UIButton
   size: 227 185
@@ -761,6 +773,23 @@ HuntInfoPanel < Panel
         font: $var-cip-font
         color: $var-text-cip-color-grey
         text-auto-resize: true
+      // paginador: so aparece quando a hunt recomenda mais de 3 imbuements
+      // (394 das 653 combinacoes hunt/vocacao do json pedem 4 a 6)
+      Button
+        id: imbuesPager
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-top: 1
+        margin-left: 6
+        height: 12
+        width: 34
+        font: $var-cip-font
+        color: $var-text-cip-color
+        text-offset: 0 -1
+        visible: false
+        image-source: /images/ui/t2pixel-up-frame-borderimage
+        image-border: 2
+        tooltip: Click to see the other imbuements
       Panel
         id: imbuiContentPanel
         anchors.fill: parent
@@ -1121,6 +1150,7 @@ NewHeadlessWindow
           color: $var-text-cip-color
           enabled: true
           @onSetup: |
+            self:addOption("All")
             self:addOption("Solo")
             self:addOption("Duo")
             self:addOption("Party x4")

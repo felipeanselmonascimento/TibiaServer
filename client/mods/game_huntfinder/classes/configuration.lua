@@ -65,6 +65,39 @@ function HuntConfig.loadJson(arg_2_0)
 	end
 end
 
+-- "Xp/Hour"/"Loot/Hour" sao texto editorial do json ("80K", "5.2KK", "1.2kk", "N/A"),
+-- nada e calculado. Ordenar por eles exige converter, e o codigo deles fazia
+-- gsub("k","000") MINUSCULO enquanto o json inteiro usa K maiusculo: tonumber dava
+-- nil, todo mundo empatava em 0 e ordenar por XP/Loot simplesmente nao fazia nada.
+-- Aqui K/KK/M entram sem diferenciar caso, e a virgula decimal tambem.
+function HuntConfig.parseRate(texto)
+	if type(texto) ~= "string" then
+		return 0
+	end
+
+	local numero, sufixo = texto:gsub("[%s+]", ""):match("^([%d%.,]+)([kKmM]*)")
+
+	if not numero then
+		return 0
+	end
+
+	local valor = tonumber((numero:gsub(",", ".")))
+
+	if not valor then
+		return 0
+	end
+
+	sufixo = sufixo:lower()
+
+	if sufixo == "kk" or sufixo == "m" then
+		return valor * 1000000
+	elseif sufixo == "k" then
+		return valor * 1000
+	end
+
+	return valor
+end
+
 function HuntConfig.getHuntByVocation(arg_4_0, arg_4_1, arg_4_2)
 	local var_4_0 = {}
 
@@ -76,34 +109,17 @@ function HuntConfig.getHuntByVocation(arg_4_0, arg_4_1, arg_4_2)
 		end
 	end
 
-	-- TODO(elysera): ordenar por Loot/XP esta quebrado — o gsub("k","000") abaixo e minusculo
-	-- e o hunting_places.json inteiro usa K maiusculo ("80K", "5.2KK"), entao tonumber da nil
-	-- e todo mundo empata em 0. Corrigir quando reescrevermos o JSON com as rates da Elysera
-	-- (aceitar K/KK sem diferenciar caso, ou normalizar o JSON). Os campos Xp/Hour e Loot/Hour
-	-- sao texto editorial cru (viram "Raw Exp"/"Profit" no painel) — nada e calculado.
 	if HuntFinder.sortType == 1 then
 		table.sort(var_4_0, function(arg_5_0, arg_5_1)
 			return arg_5_0:getLevel() < arg_5_1:getLevel()
 		end)
 	elseif HuntFinder.sortType == 2 then
 		table.sort(var_4_0, function(arg_6_0, arg_6_1)
-			local var_6_0 = arg_6_0:getLootHour():gsub("+", "")
-			local var_6_1 = arg_6_1:getLootHour():gsub("+", "")
-			local var_6_2 = var_6_0:gsub("N/A", "0")
-			local var_6_3 = var_6_1:gsub("N/A", "0")
-			local var_6_4 = var_6_2:gsub("k", "000")
-			local var_6_5 = var_6_3:gsub("k", "000")
-
-			return (tonumber(var_6_4) or 0) > (tonumber(var_6_5) or 0)
+			return HuntConfig.parseRate(arg_6_0:getLootHour()) > HuntConfig.parseRate(arg_6_1:getLootHour())
 		end)
 	elseif HuntFinder.sortType == 3 then
 		table.sort(var_4_0, function(arg_7_0, arg_7_1)
-			local var_7_0 = arg_7_0:getXPHour():gsub("+", "")
-			local var_7_1 = arg_7_1:getXPHour():gsub("+", "")
-			local var_7_2 = var_7_0:gsub("k", "000")
-			local var_7_3 = var_7_1:gsub("k", "000")
-
-			return (tonumber(var_7_2) or 0) > (tonumber(var_7_3) or 0)
+			return HuntConfig.parseRate(arg_7_0:getXPHour()) > HuntConfig.parseRate(arg_7_1:getXPHour())
 		end)
 	end
 

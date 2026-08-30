@@ -269,6 +269,57 @@ function HuntInfo.updateButtonState(arg_7_0)
 	end
 end
 
+-- Os imbuements recomendados nao cabem todos: o painel tem 3 slots e 394 das 653
+-- combinacoes hunt/vocacao do json pedem de 4 a 6. Ate agora os extras eram
+-- descartados em silencio; agora paginam, como no huntfinder v2 deles (o "1 - 2"
+-- ao lado do titulo), e o repetido vira "2x" no canto do slot.
+HuntInfo.IMBUES_POR_PAGINA = 3
+
+function HuntInfo.updateImbues(arg_0, hunt)
+	local painel = arg_0.widget:recursiveGetChildById("imbuiContentPanel")
+	local pager = arg_0.widget:recursiveGetChildById("imbuesPager")
+	local lista = hunt:getRecommendedImbuesByVocation(HuntFinder.vocation)
+	local porPagina = HuntInfo.IMBUES_POR_PAGINA
+	local paginas = math.max(1, math.ceil(#lista / porPagina))
+
+	arg_0.imbuePage = math.min(arg_0.imbuePage or 1, paginas)
+
+	local base = (arg_0.imbuePage - 1) * porPagina
+
+	for i = 1, porPagina do
+		local slot = painel:getChildById("slot" .. i - 1)
+		local entrada = lista[base + i]
+
+		slot:setImageSource("/images/game/imbuing/imbuement-icons-64")
+
+		if not entrada then
+			slot:setImageClip("0 0 64 64")
+			slot:setTooltip("")
+			slot.countLabel:setVisible(false)
+		else
+			local frame = var_0_2[entrada.name:lower()] or 3
+
+			slot:setImageClip(getFramePosition(frame, 64, 64, 21) .. " 64 64")
+			slot:setTooltip(entrada.count > 1
+				and string.format("%s (%dx)", entrada.name, entrada.count)
+				or entrada.name)
+			slot.countLabel:setText(entrada.count .. "x")
+			slot.countLabel:setVisible(entrada.count > 1)
+		end
+	end
+
+	if pager then
+		pager:setVisible(paginas > 1)
+		pager:setText(string.format("%d - %d", arg_0.imbuePage, paginas))
+
+		function pager.onClick()
+			arg_0.imbuePage = arg_0.imbuePage % paginas + 1
+
+			arg_0:updateImbues(hunt)
+		end
+	end
+end
+
 function HuntInfo.displayHunt(arg_8_0, arg_8_1)
 	arg_8_0.currentHunt = arg_8_1
 
@@ -314,25 +365,8 @@ function HuntInfo.displayHunt(arg_8_0, arg_8_1)
 
 	arg_8_0.radioSelected:selectWidget(arg_8_0.radioSelected:getFirstWidget())
 
-	local var_8_9 = arg_8_0.widget:recursiveGetChildById("imbuiContentPanel")
-	local var_8_10 = arg_8_1:getRecommendedImbuesByVocation(HuntFinder.vocation)
-
-	for iter_8_2 = 1, 3 do
-		local var_8_11 = var_8_9:getChildById("slot" .. iter_8_2 - 1)
-		local var_8_12 = var_8_10[iter_8_2]
-
-		var_8_11:setImageSource("/images/game/imbuing/imbuement-icons-64")
-
-		if not var_8_12 then
-			var_8_11:setImageClip("0 0 64 64")
-			var_8_11:setTooltip("")
-		else
-			local var_8_13 = var_0_2[var_8_12:lower()] or 3
-
-			var_8_11:setImageClip(getFramePosition(var_8_13, 64, 64, 21) .. " 64 64")
-			var_8_11:setTooltip(var_8_12)
-		end
-	end
+	arg_8_0.imbuePage = 1
+	arg_8_0:updateImbues(arg_8_1)
 
 	local var_8_14 = arg_8_0.widget:recursiveGetChildById("suppliesContentPanel")
 	local var_8_15 = arg_8_1:getRecommendedSuppliesByVocation(HuntFinder.vocation)

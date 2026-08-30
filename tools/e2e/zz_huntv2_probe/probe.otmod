@@ -1,0 +1,8 @@
+Module
+  name: zz_huntv2_probe
+  description: E2E das features do huntfinder v2 (paginador de imbues, 2x, Team Size All, sort). Temporario
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

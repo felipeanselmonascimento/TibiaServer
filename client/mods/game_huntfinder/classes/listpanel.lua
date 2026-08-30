@@ -71,7 +71,8 @@ function ListPanel.canDrawHunt(arg_3_0, arg_3_1)
 
 	local var_3_6 = arg_3_1:getType()
 
-	if not var_3_6 or not table.contains(var_3_6, HuntFinder.teamSize, true) then
+	if HuntFinder.teamSize ~= "All"
+		and (not var_3_6 or not table.contains(var_3_6, HuntFinder.teamSize, true)) then
 		return false
 	end
 

@@ -129,18 +129,38 @@ function Hunt.getRouteCoordinates(arg_21_0)
 	return arg_21_0.RoutePath.Coordinates and arg_21_0.RoutePath.Coordinates or {}
 end
 
+-- Devolve os imbuements da vocacao no formato do huntfinder v2 deles: uma lista de
+-- `{name = , count = }`, com repetido virando contagem (o "2x" no canto do slot).
+-- O json ainda e o v1, onde a repeticao aparece como item duplicado na lista --
+-- ex.: Abandoned Sewers pede "Dragon Hide" duas vezes.
 function Hunt.getRecommendedImbuesByVocation(arg_22_0, arg_22_1)
 	local var_22_0 = arg_22_0.RecommendedImbues[arg_22_1]
 
-	if var_22_0 then
-		return var_22_0
+	if not var_22_0 and (arg_22_1 == "Druid" or arg_22_1 == "Sorcerer") then
+		var_22_0 = arg_22_0.RecommendedImbues.Mage
 	end
 
-	if arg_22_1 == "Druid" or arg_22_1 == "Sorcerer" then
-		return arg_22_0.RecommendedImbues.Mage or {}
+	if not var_22_0 then
+		return {}
 	end
 
-	return {}
+	local entradas, porNome = {}, {}
+
+	for _, nome in ipairs(var_22_0) do
+		-- o json tem "lich shroud" e "Lich Shroud" em hunts diferentes
+		local chave = nome:lower()
+		local entrada = porNome[chave]
+
+		if entrada then
+			entrada.count = entrada.count + 1
+		else
+			entrada = { name = nome, count = 1 }
+			porNome[chave] = entrada
+			entradas[#entradas + 1] = entrada
+		end
+	end
+
+	return entradas
 end
 
 function Hunt.getRecommendedSuppliesByVocation(arg_23_0, arg_23_1)
