@@ -144,6 +144,45 @@ function getIconImagePath(arg_6_0)
 	return var_6_0
 end
 
+-- Icones de criatura do protocolo 13+ (0x8B): categoria 0 = quests, 1 = modifications
+-- (1 HigherDamageReceived, 2 LowerDamageDealt, 3 TurnedMelee, 4 Influenced,
+-- 5 Fiendish, 6/7 ReducedHealth, 8 Echo Warden, 9 Empowered — os dois ultimos sao
+-- nossos, do port dos Echo Raids). O handler do mehah sumiu no port dos modulos do
+-- RubinOT (eles desenhavam em C++), e sem ele o client nao mostrava influenced nem
+-- fiendish. O brilho do nome segue o oficial: fiendish laranja, warden vermelho,
+-- empowered roxo — cores do wiki, perfil medido no print do client oficial
+-- (Creature::drawInformation).
+local CREATURE_ICON_ATLAS = {
+	[0] = "/images/game/creatureicons/quests",
+	[1] = "/images/game/creatureicons/modifications"
+}
+local CREATURE_NAME_GLOW = {
+	[5] = "#ee8413", -- fiendish
+	[8] = "#FF2020", -- echo warden
+	[9] = "#C850C0" -- empowered
+}
+local CREATURE_ICON_HIDDEN = { [8] = true, [9] = true } -- oficial nao poe icone, so o nome
+
+function Creature.onIconsChange(creature, icon, category, count)
+	local atlas = CREATURE_ICON_ATLAS[category]
+
+	if atlas and icon > 0 and not (category == 1 and CREATURE_ICON_HIDDEN[icon]) then
+		creature:setIconsTexture(atlas, torect(((icon - 1) * 11) .. " 0 11 11"), count)
+	end
+
+	if not creature.setNameGlowColor or not creature:isMonster() then
+		return
+	end
+
+	local glow = category == 1 and CREATURE_NAME_GLOW[icon]
+
+	if glow then
+		creature:setNameGlowColor(glow)
+	elseif category == 1 then
+		creature:setNameGlowColor("alpha")
+	end
+end
+
 function Creature.onSkullChange(arg_7_0, arg_7_1)
 	local var_7_0 = getSkullImagePath(arg_7_1)
 

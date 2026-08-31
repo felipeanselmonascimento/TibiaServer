@@ -82,6 +82,7 @@ Module
     - game_marketavg
     - game_taskboard
     - game_lootpouch
+    - game_echo_raids
 
   @onLoad: init()
   @onUnload: terminate()

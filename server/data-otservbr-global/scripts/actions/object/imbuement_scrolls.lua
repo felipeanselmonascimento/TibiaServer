@@ -29,4 +29,10 @@ for scrollId = 51724, 51747 do
 	imbuement:id(scrollId)
 end
 
+-- Register Basic Scrolls (Summer Update 2026, loot do Echo Warden; oficiais
+-- 53751..53774 importados como 61421..61444 — tools/official_items/map.json)
+for scrollId = 61421, 61444 do
+	imbuement:id(scrollId)
+end
+
 imbuement:register()

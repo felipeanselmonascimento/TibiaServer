@@ -197,6 +197,12 @@ local function onServerBanner(protocol, opcode, buffer)
         show("quests", tr("Quest completed"), tr("You have finished"), "\"" .. payload .. "\".")
     elseif event == "achievement" then
         show("achievements", tr("New Achievement"), tr("You have earned"), "\"" .. payload .. "\".")
+    elseif event == "echowarden" then
+        -- Echo Raids: 1a morte de Echo Warden da especie (titulo e linha do binario
+        -- do RubinOT: "Echo Warden Killed" / "You have received {} Charm Points.")
+        local points = tonumber(payload) or 0
+        show("bestiary", tr("Echo Warden Killed"), tr("You have received"),
+            points == 1 and tr("1 Charm Point.") or tr("%d Charm Points.", points))
     end
 end
 

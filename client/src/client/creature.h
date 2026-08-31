@@ -187,6 +187,12 @@ minHeight,
     void setNameShader(const std::string& name) { m_nameShader = name; }
     std::string getNameShader() { return m_nameShader; }
 
+    // Brilho colorido em volta do nome (fiendish laranja, Echo Warden vermelho,
+    // empowered roxo). Color::alpha desliga. Perfil medido no client oficial:
+    // ver drawInformation.
+    void setNameGlowColor(const Color& color) { m_nameGlowColor = color; }
+    Color getNameGlowColor() { return m_nameGlowColor; }
+
     void setText(const std::string& text, const Color& color);
     std::string getText();
     void clearText() { setText("", Color::white); }
@@ -304,6 +310,7 @@ private:
 
     CachedText m_name;
     std::string m_nameShader;
+    Color m_nameGlowColor{ Color::alpha };
     CachedStep m_stepCache;
 
     // New Walking (OTCv8): duracao do passo mandada pelo servidor no 0x6D

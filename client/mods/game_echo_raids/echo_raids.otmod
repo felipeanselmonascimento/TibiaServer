@@ -1,0 +1,8 @@
+Module
+  name: game_echo_raids
+  description: Echo Raids (Summer Update 2026) — indicador de Echo Warden no bestiario (extended opcode 119)
+  author: Elysera
+  sandboxed: true
+  scripts: [ echo_raids ]
+  @onLoad: EchoRaids.init()
+  @onUnload: EchoRaids.terminate()

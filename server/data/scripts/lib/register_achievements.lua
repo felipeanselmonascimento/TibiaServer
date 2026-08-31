@@ -569,6 +569,11 @@ ACHIEVEMENTS = {
 	[570] = { name = "Power of Words", grade = 2, points = 5, description = "The pen is mightier than the sword. In a way, yes, you have had this experience. You have seen with your own eyes what the power of words can do, the written word, to be precise." },
 	[571] = { name = "A reliable Friend", grade = 1, points = 1, description = "You made a friend for life! The reliable ram of Targuna will carry you wherever you want to go - as long as you keep the turnips coming." },
 	[572] = { name = "Castle Crasher", grade = 1, points = 1, secret = true, description = "Some see art in sandcastles. You see an obstacle course. The beaches of Aragonia will never be the same again." },
+	-- Echo Raids (Summer Update 2026, ids oficiais 586..589)
+	[586] = { name = "Echo Initiate", grade = 1, points = 1, description = "You are quite curious about these echoes." },
+	[587] = { name = "Echo Hunter", grade = 1, points = 3, description = "The echoes are beginning to infiltrate your dreams." },
+	[588] = { name = "Echo Walker", grade = 2, points = 5, description = "Walking past an echo is no option. You're already addicted." },
+	[589] = { name = "Echo Conqueror", grade = 3, points = 7, secret = true, description = "Exploring the echoes was only the beginning. Now, you conquer them." },
 }
 
 --[[

@@ -1,0 +1,8 @@
+Module
+  name: zz_echo_probe
+  description: E2E dos Echo Raids (eco -> raid -> Echo Warden -> loot/charm). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -86490,4 +86490,106 @@ Granted by TibiaGoals.com"/>
 		<attribute key="duration" value="300"/>
 		<attribute key="containersize" value="10"/>
 	</item>
+	<!-- Echo Raids (Summer Update 2026): o eco parado que gatilha a raid (oficial 54133) -->
+	<item id="61289" article="an" name="echo">
+		<attribute key="description" value="An echo of the past. Step onto it or use it to face what it remembers."/>
+		<attribute key="movable" value="0"/>
+	</item>
+	<!-- Basic Imbuement Scrolls (oficiais 53751..53774), loot garantido do Echo Warden -->
+	<item id="61421" article="a" name="basic bash scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61422" article="a" name="basic blockade scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61423" article="a" name="basic chop scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61424" article="a" name="basic cloud fabric scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61425" article="a" name="basic demon presence scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61426" article="a" name="basic dragon hide scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61427" article="a" name="basic electrify scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61428" article="a" name="basic epiphany scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61429" article="a" name="basic featherweight scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61430" article="a" name="basic frost scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61431" article="a" name="basic lich shroud scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61432" article="a" name="basic precision scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61433" article="a" name="basic punch scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61434" article="a" name="basic quara scale scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61435" article="a" name="basic reap scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61436" article="a" name="basic scorch scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61437" article="a" name="basic slash scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61438" article="a" name="basic snake skin scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61439" article="a" name="basic strike scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61440" article="a" name="basic swiftness scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61441" article="a" name="basic vampirism scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61442" article="a" name="basic venom scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61443" article="a" name="basic vibrancy scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="61444" article="a" name="basic void scroll">
+		<attribute key="primarytype" value="imbuement scrolls"/>
+		<attribute key="weight" value="250"/>
+	</item>
 </items>

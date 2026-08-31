@@ -338,10 +338,39 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
         if (!m_nameShader.empty())
             nameProgram = g_shaders.getShader(m_nameShader);
 
+        // Brilho do nome (fiendish / Echo Warden / empowered): o client oficial
+        // pinta um halo da cor em volta do contorno preto — medido no print do
+        // Dwarf Guard fiendish: alfa ~0,65 a 1 px, ~0,40 na diagonal, ~0,13 a 2 px
+        // e nada alem. Reproduzido com a silhueta do texto (replace-color shader)
+        // em aneis, do mais fraco para o mais forte, e o nome por cima.
+        if (m_nameGlowColor.aF() > 0.f) {
+            struct GlowRing { int dx, dy; uint8_t alpha; };
+            static constexpr GlowRing rings[] = {
+                { 2, 1, 20 }, { 2, -1, 20 }, { -2, 1, 20 }, { -2, -1, 20 },
+                { 1, 2, 20 }, { 1, -2, 20 }, { -1, 2, 20 }, { -1, -2, 20 },
+                { 2, 0, 33 }, { -2, 0, 33 }, { 0, 2, 33 }, { 0, -2, 33 },
+                { 1, 1, 102 }, { 1, -1, 102 }, { -1, 1, 102 }, { -1, -1, 102 },
+                { 1, 0, 166 }, { -1, 0, 166 }, { 0, 1, 166 }, { 0, -1, 166 },
+            };
+            g_drawPool.setShaderProgram(g_painter->getReplaceColorShader());
+            for (const auto& ring : rings) {
+                Color glow = m_nameGlowColor;
+                glow.setAlpha(static_cast<int>(ring.alpha));
+                m_name.draw(textRect.translated(ring.dx, ring.dy), glow);
+            }
+            g_drawPool.resetShaderProgram();
+        }
+
+        // O pool de creature information AGRUPA desenhos de mesmo estado num lote
+        // so' (m_alwaysGroupDrawings): o texto verde do 2o nome cairia no lote do
+        // 1o, desenhado ANTES dos aneis dele, e o halo cobria as letras. O nome
+        // vai numa ordem acima dos aneis para ficar sempre por cima.
         if (nameProgram)
             g_drawPool.setShaderProgram(nameProgram);
 
+        g_drawPool.setDrawOrder(DrawOrder::THIRD);
         m_name.draw(textRect, fillColor);
+        g_drawPool.setDrawOrder(DrawOrder::SECOND);
 
         if (nameProgram)
             g_drawPool.resetShaderProgram();

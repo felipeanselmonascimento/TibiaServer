@@ -317,6 +317,21 @@ Ainda travados por item custom deles (546xx), a resolver com o mesmo `walkable_t
 Harsky (32310/32312,32170,6 — 54647, 54819), King Tibianus (32311,32172,6 — 54813), Snake
 (32292,32289,7 — 1299) e Orc Warrior (32358,32247,10 — 54575).
 
+## Echo Raids (Summer Update 2026) — port próprio (2026-08-31)
+
+Sistema inteiro em Lua no server (`server/data-otservbr-global/scripts/systems/echo_raids.lua`)
++ tabela de zonas GERADA (`scripts/lib/echo_raid_zones.lua`, `python tools/gen_echo_zones.py`
+— 122 subáreas oficiais do `map.dat` no z=7 + células 256×256 com andares fundidos; regerar
+após mudar spawns). Eco = item **61289** (oficial 54133), basic scrolls **61421..61444**
+(oficiais 53751..53774, `add_official_items.py --id`). Warden/empowered são ícones de criatura
+**8/9** (o bind `setIcon` aceita número fora do enum — sem C++ no server); o client desenha o
+halo do nome em `Creature::drawInformation` (`setNameGlowColor`, cores no
+`gamelib/creature.lua`, que também voltou a desenhar influenced/fiendish). GM: `/echo <monstro>
+[, warden|influenced|regular]` e `/echo status`. E2E: `tools/e2e/run_echo_probe.ps1` (talkaction
+de god checa `accounts.type`, não só `group_id`; o runner cuida disso). Armadilha do client: o
+pool de creature information agrupa desenhos de mesmo estado num lote só — texto que precisa
+ficar por cima de outro desenho da mesma criatura vai em `DrawOrder` superior.
+
 ## Build do server (`server/`)
 
 ```powershell
