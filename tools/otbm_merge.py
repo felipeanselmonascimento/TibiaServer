@@ -150,7 +150,18 @@ def main():
     ap.add_argument("--preferir-base", action="store_true",
                     help="em tile presente nos dois mapas, mantem o do base e "
                          "excisa o do doador (sem isso, conflito aborta)")
+    ap.add_argument("--preferir-donor-lista", metavar="ARQ",
+                    help="arquivo com posicoes 'x y z' (uma por linha) onde, em "
+                         "conflito, e o tile do BASE que sai e o do doador entra "
+                         "(ex.: rocha de preenchimento do RME sobre piso oficial)")
     a = ap.parse_args()
+    donor_vence = set()
+    if a.preferir_donor_lista:
+        for linha in open(a.preferir_donor_lista, encoding="utf-8"):
+            partes_l = linha.split()
+            if len(partes_l) >= 3:
+                donor_vence.add(tuple(int(v) for v in partes_l[:3]))
+        print(f"  {len(donor_vence):,} posicao(oes) onde o DOADOR vence")
 
     base = open(a.base, "rb").read()
     donor = open(a.donor, "rb").read()
@@ -184,25 +195,44 @@ def main():
     # chave (o bug da 1a versao foi olhar um no so — ver docstring do survey)
     comum = set(base_areas) & set(donor_areas)
     base_tiles = {}                   # chave -> {(dx, dy)}
+    base_spans = {}                   # chave -> {(dx, dy): [spans no base]}
     if comum:
         print(f"  {len(comum)} chave(s) de area compartilhadas — checando "
               f"tile a tile ...")
         for chave in comum:
             juntos = set()
+            por_tile = {}
             for span in base_areas[chave]:
-                juntos |= tiles_da_area(base, *span).keys()
+                td_b = tiles_da_area(base, *span)
+                juntos |= td_b.keys()
+                for t, sp in td_b.items():
+                    por_tile.setdefault(t, []).append(sp)
             base_tiles[chave] = juntos
+            base_spans[chave] = por_tile
 
     # conflitos, no por no do doador
     cortar = {}                       # span do NO do donor -> [spans de tile]
+    cortar_base = []                  # spans de tile do BASE que saem
     conflitos = 0
+    vencidos = 0
     for chave in sorted(comum):
         for span in donor_areas[chave]:
             td = tiles_da_area(donor, *span)
-            spans = sorted(td[t] for t in base_tiles[chave] & td.keys())
+            spans = []
+            for t in sorted(base_tiles[chave] & td.keys()):
+                pos_abs = (chave[0] + t[0], chave[1] + t[1], chave[2])
+                if pos_abs in donor_vence:
+                    cortar_base.extend(base_spans[chave][t])
+                    vencidos += 1
+                else:
+                    spans.append(td[t])
             if spans:
+                spans.sort()          # a excisao anda o no em ordem de posicao
                 conflitos += len(spans)
                 cortar[span] = spans
+    if vencidos:
+        print(f"  {vencidos:,} tile(s) em conflito: sai o do BASE, entra o do "
+              f"DOADOR (lista)")
     if conflitos and not a.preferir_base:
         sys.exit(f"{conflitos} tile(s) existem nos dois mapas — use "
                  f"--preferir-base para manter os do base e enxertar o resto")
@@ -240,7 +270,24 @@ def main():
     enxerto = b"".join(partes)
     print(f"  enxerto: {len(enxerto):,} bytes, {areas_enxertadas:,} nos de area")
 
-    novo = base[:base_ins] + enxerto + base[base_ins:]
+    if cortar_base:
+        cortar_base.sort()
+        for (a1, b1), (a2, b2) in zip(cortar_base, cortar_base[1:]):
+            if a2 < b1:
+                sys.exit("spans do base a excisar se sobrepoem — abortando")
+        if cortar_base[0][0] < base_ins:
+            sys.exit("span do base antes do 1o filho do map_data — abortando")
+        resto = bytearray()
+        pos = base_ins
+        for ti, tf in cortar_base:
+            resto += base[pos:ti]
+            pos = tf
+        resto += base[pos:]
+        print(f"  base: {len(cortar_base):,} span(s) de tile excisados, "
+              f"{len(base) - base_ins - len(resto):,} bytes")
+        novo = base[:base_ins] + enxerto + bytes(resto)
+    else:
+        novo = base[:base_ins] + enxerto + base[base_ins:]
 
     destino = a.base if a.aplicar else a.out
     if a.aplicar:
