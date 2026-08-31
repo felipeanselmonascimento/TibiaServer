@@ -1,0 +1,80 @@
+<!--
+  Corpo da noticia "A nova Thais" (myaac_news id 2) — fonte da verdade no repo.
+  Aplicar com:  python tools/site/apply_news.py thais --id 2
+  O CSS vive aqui dentro pelo mesmo motivo da launch.body.html (a noticia e um
+  bloco unico do banco e nao pode depender de deploy do template). O prefixo e
+  elr- e NAO eln-: as duas noticias aparecem na mesma pagina da home, entao
+  reusar as classes da outra faria uma sobrescrever a outra.
+  (Este arquivo comecou como echo_raids.body.html: o bloco do Echo Raids saiu
+  em 31/08 para so voltar quando o Summer Update inteiro estiver pronto.)
+-->
+<style>
+.elr { font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; color: #3d2f18; line-height: 1.6; }
+.elr * { box-sizing: border-box; }
+
+/* ---------- hero ---------- */
+.elr-hero {
+	position: relative; overflow: hidden; margin: 4px 0 14px 0; padding: 24px 26px 22px 26px;
+	border: 2px solid #c4a24d; border-radius: 9px; text-align: center;
+	background:
+		radial-gradient(120% 140% at 50% -10%, rgba(255,183,45,.22) 0%, rgba(255,183,45,0) 60%),
+		linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #101f34 100%);
+	box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 0 0 2px rgba(196,162,77,.25);
+}
+.elr-kicker { color: #9fc0e2; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+.elr-hero h2 {
+	margin: 0 0 8px 0; font-family: Cinzel, Georgia, serif; font-weight: 900;
+	font-size: 36px; line-height: 1.15; letter-spacing: 3px; color: #ffb72d;
+	text-shadow: 0 2px 0 #7a4a08, 0 4px 14px rgba(0,0,0,.6), 0 0 26px rgba(255,183,45,.35);
+}
+.elr-hero p { margin: 12px auto 0 auto; max-width: 620px; color: #dbe7f5; font-size: 14px; }
+.elr-live {
+	display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+	background: rgba(34,197,94,.16); border: 1px solid rgba(34,197,94,.55);
+	color: #7ee08d; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+}
+.elr-live i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 9px #22c55e; }
+
+/* ---------- proximos mapas ---------- */
+.elr-next {
+	padding: 14px 16px; border-radius: 7px; font-size: 13px;
+	background: #eef3fa; border: 1px solid #9fb4d6; border-left: 5px solid #2a5a8f;
+}
+.elr-next b { color: #1e3a5f; }
+
+/* ---------- rodape ---------- */
+.elr-cta {
+	display: block; margin: 20px auto 4px auto; max-width: 340px; padding: 12px 20px;
+	border: 2px solid #c4a24d; border-radius: 7px; text-align: center; color: #fff !important;
+	font-weight: bold; font-size: 14px; letter-spacing: 1px; text-decoration: none !important;
+	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
+	box-shadow: 0 6px 16px rgba(0,0,0,.45); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.elr-cta:hover { filter: brightness(1.15); }
+.elr-sign { text-align: center; font-family: Cinzel, Georgia, serif; font-size: 15px; color: #6b4d10; margin: 12px 0 2px 0; }
+.elr-sign small { display: block; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #8b7355; letter-spacing: 1px; }
+</style>
+
+<div class="elr">
+
+	<div class="elr-hero">
+		<div class="elr-kicker">Atualiza&ccedil;&atilde;o do servidor</div>
+		<h2>A NOVA THAIS</h2>
+		<div><span class="elr-live"><i></i>J&Aacute; NO AR</span></div>
+		<p>A capital foi <b>refeita do zero</b>: planta nova, bairros novos, ruas e interiores
+		redesenhados.</p>
+	</div>
+
+	<div class="elr-next">
+		<b>E vem mais mapa por a&iacute;.</b> Thais &eacute; s&oacute; a primeira: outras cidades est&atilde;o
+		sendo refeitas e regi&otilde;es novas entram nos pr&oacute;ximos updates.
+	</div>
+
+	<a class="elr-cta" href="https://updates.elysera.online/ElyseraLauncher.zip">ABRIR O LAUNCHER E ATUALIZAR</a>
+
+	<div class="elr-sign">
+		Nos vemos em Elysera.
+		<small>&mdash; Equipe Elysera</small>
+	</div>
+
+</div>

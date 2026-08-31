@@ -53,6 +53,12 @@ def main() -> int:
     parser.add_argument("--id", type=int, default=1, help="id da linha em myaac_news")
     parser.add_argument("--title", help="troca tambem o titulo (max 100 chars)")
     parser.add_argument("--date", help="'hoje' para carimbar agora, ou um epoch")
+    parser.add_argument("--create", action="store_true",
+                        help="cria a linha em myaac_news se o --id ainda nao existir (exige --title)")
+    parser.add_argument("--body-file",
+                        help="le o corpo deste caminho em vez de quickstart/myaac/news/<name>.body.html "
+                             "(no VPS da para aplicar sem mexer na working tree: "
+                             "git fetch && git show origin/main:<caminho> > /tmp/x.html)")
     parser.add_argument("--db-container", default="otbr-db-1")
     parser.add_argument("--web-container", default="otbr-myaac-1")
     parser.add_argument("--db-user", default="canary")
@@ -60,13 +66,29 @@ def main() -> int:
     parser.add_argument("--db-name", default="canary")
     args = parser.parse_args()
 
-    body_file = NEWS_DIR / f"{args.name}.body.html"
+    body_file = Path(args.body_file) if args.body_file else NEWS_DIR / f"{args.name}.body.html"
     if not body_file.exists():
         print(f"erro: {body_file} nao existe", file=sys.stderr)
         return 1
 
     body = body_file.read_text(encoding="utf-8")
     body = re.sub(r"\A\s*<!--.*?-->\s*", "", body, count=1, flags=re.S)
+
+    if args.create:
+        exists = mariadb(args, f"SELECT id FROM myaac_news WHERE id = {args.id};")
+        if not exists.stdout.strip():
+            if not args.title:
+                print("erro: --create exige --title", file=sys.stderr)
+                return 1
+            # type=1/category=2 sao os mesmos da noticia de estreia (news normal na home)
+            created = mariadb(args, (
+                "INSERT INTO myaac_news (id, title, body, type, date, category, player_id) VALUES "
+                f"({args.id}, '{sql_escape(args.title)}', '', 1, {int(time.time())}, 2, 0);"
+            ))
+            if created.returncode != 0:
+                print(created.stderr, file=sys.stderr)
+                return 1
+            print(f"ok: linha {args.id} criada em myaac_news")
 
     sets = [f"body = '{sql_escape(body)}'"]
     if args.title:
