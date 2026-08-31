@@ -182,6 +182,15 @@ npcHandler:setMessage(MESSAGE_GREET, "Welcome, young |PLAYERNAME|! If you are he
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Remember: If you are heavily wounded or poisoned, I can heal you for free.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "May the gods bless you, |PLAYERNAME|!")
 
+
+-- Between the Lines Quest (Summer Update 2025): a copia dos escritos sagrados de Getema para o paladin.
+keywordHandler:addKeyword({ "getema" }, StdModule.say, { npcHandler = npcHandler, text = "The sacred writings of Getema you seek, paladin? Well, I'm glad to give you a copy of this ancient book." }, function(player)
+	return player:getVocation():getBaseId() == VOCATION.BASE_ID.PALADIN and player:getStorageValue(Storage.Quest.U15_10.BetweenTheLines.Preparation) == 1 and player:getItemCount(51441) < 1
+end, function(player)
+	player:addItem(51441, 1)
+end)
+keywordHandler:addKeyword({ "getema" }, StdModule.say, { npcHandler = npcHandler, text = "Getema is the protectress of Thais. Her sacred writings are kept here in the temple." })
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

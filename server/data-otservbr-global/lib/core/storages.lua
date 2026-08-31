@@ -2969,6 +2969,36 @@ Storage = {
 				},
 			},
 		},
+		U15_10 = { -- update 15.10 (Summer Update 2025) - Reserved Storages 49201 - 49250
+			BloodyTusks = {
+				Questline = 49201, -- 1 = o morcego chamou; 2 = Vladrukh morto
+				IntoTheGrave = 49202, -- 1 = ir ao tumulo; 2 = ouviu Anaztassja (call/entity)
+				ThroughTheMist = 49203, -- 1 = ir a fortaleza; 2 = ouviu "business" na fortaleza
+				TheWrathOfTheAncestors = 49204, -- 1 = achar o espirito; 2 = espirito mandou dancar
+				DanceOfDeath = 49205, -- 1 = dancando; 2 = apaziguou (contador chegou a 50)
+				DanceCounter = 49206,
+				Bloodbath = 49207, -- 1 = ir ao Blood Totem; 2 = batismo feito (10 acertos)
+				BloodbathCounter = 49208,
+				BreakingIn = 49209, -- 1 = atrair o behemoth com talismas; 2 = portao aberto
+				IntoTheVampiresLair = 49210, -- 1 = desceu; 2 = ouviu "step"
+				TheBloodRitual = 49211, -- 1 = defesa de ondas liberada; 2 = Monstrosity morta
+				FacingTheTrueThreat = 49212, -- 2 = ouviu "shaman"
+				TheBellyOfTheBeast = 49213, -- 1 = liberado; 2 = Vampiric Heart destruido
+				TheFatherOfVampires = 49214, -- 1 = liberado; 2 = Vladrukh morto; 3 = recompensa recebida
+			},
+			BetweenTheLines = {
+				Questline = 49221, -- 1 = Phillip pediu; 2 = quest terminada
+				Inkwing = 49222, -- 1 = cacar o Inkwing; 2 = morto; 3 = Phillip mandou ao Wyrdin
+				Pages = 49223, -- 1 = buscar as 3 paginas; 2 = entregues; 3 = A e B devolvidas; 4 = pagina C em maos; 5 = familiar sugado pelo livro
+				Preparation = 49224, -- 1 = Wyrdin pediu o item da vocacao; 2 = monge meditou em Blue Valley
+				Bookmark = 49225, -- 1 = recebeu o Magic Bookmark
+				QuillMission = 49226, -- 1 = missao do Quill em andamento; 2 = concluida
+				LionHydraKills = 49227, -- contador do knight (alvo 30)
+				Rescued = 49228, -- 1 = familiar resgatado (falou "saving")
+				Reward = 49229, -- 1 = outfit Illuminator + Painting of Thais recebidos
+				Addons = 49230, -- bitmask: 1 = Scallop Shell usada, 2 = Sand-Filled Horn usado
+			},
+		},
 		U15_12 = { -- update 15.12 - Reserved Storages 49151 - 49200
 			Newhaven = {
 				MuglexTask = 49151, -- task do Gustavo: -1 nao pegou, 1 em andamento, 2 entregue

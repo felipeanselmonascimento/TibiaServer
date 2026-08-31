@@ -84611,6 +84611,42 @@ Granted by TibiaGoals.com"/>
 	</item>
 	<!-- simple jo staff: o market name do appearances crava 51119 (o wiki diz 51166,
 	     que nem existe no dat; e o 50166 e o LIGHT jo staff — corrigido 2026-08-24) -->
+	<item id="50975" article="a" name="magic bookmark">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="10"/>
+	</item>
+	<item id="50979" article="an" name="illuminated book page">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="50980" article="an" name="illuminated book page">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="50981" article="an" name="illuminated book page">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="51031" article="an" name="empowered stake">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="400"/>
+	</item>
+	<item id="51033" article="a" name="vial of vampiric blood">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="150"/>
+	</item>
+	<item id="51034" article="an" name="empowered stake">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="400"/>
+	</item>
+	<item id="51078" article="a" name="jar of red colour">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="180"/>
+	</item>
+	<item id="51079" article="a" name="jar of blue colour">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="180"/>
+	</item>
 	<item id="51119" article="a" name="simple jo staff">
 		<attribute key="primarytype" value="fist weapons"/>
 		<attribute key="weapontype" value="fist"/>
@@ -84626,6 +84662,10 @@ Granted by TibiaGoals.com"/>
 			<attribute key="vocation" value="Monk;true, Exalted Monk"/>
 			<attribute key="slot" value="hand"/>
 		</attribute>
+	</item>
+	<item id="51236" article="a" name="painted torch">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="500"/>
 	</item>
 	<item id="51259" article="a" name="reality splinter">
 		<attribute key="primarytype" value="creature products"/>
@@ -84871,10 +84911,104 @@ Granted by TibiaGoals.com"/>
 			<attribute key="vocation" value="Sorcerer;true, Master Sorcerer"/>
 		</attribute>
 	</item>
+	<item id="51270" article="an" name="ink blade">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It takes a couple of seconds before its cooldown reduction effect is applied"/>
+		<attribute key="showAttributes" value="1"/>
+		<attribute key="absorbpercentenergy" value="2"/>
+		<attribute key="weight" value="350"/>
+		<attribute key="augments" value="1">
+			<attribute key="summon knight familiar" value="cooldown">
+				<attribute key="value" value="300000"/>
+			</attribute>
+		</attribute>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ammo"/>
+			<attribute key="vocation" value="Knight;true, Elite Knight"/>
+		</attribute>
+	</item>
+	<item id="51271" article="an" name="ink quill">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It takes a couple of seconds before its cooldown reduction effect is applied"/>
+		<attribute key="showAttributes" value="1"/>
+		<attribute key="absorbpercentenergy" value="2"/>
+		<attribute key="weight" value="220"/>
+		<attribute key="augments" value="1">
+			<attribute key="summon paladin familiar" value="cooldown">
+				<attribute key="value" value="300000"/>
+			</attribute>
+		</attribute>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ammo"/>
+			<attribute key="vocation" value="Paladin;true, Royal Paladin"/>
+		</attribute>
+	</item>
+	<item id="51272" article="an" name="ink claw">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It takes a couple of seconds before its cooldown reduction effect is applied"/>
+		<attribute key="showAttributes" value="1"/>
+		<attribute key="absorbpercentenergy" value="2"/>
+		<attribute key="weight" value="310"/>
+		<attribute key="augments" value="1">
+			<attribute key="summon sorcerer familiar" value="cooldown">
+				<attribute key="value" value="300000"/>
+			</attribute>
+		</attribute>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ammo"/>
+			<attribute key="vocation" value="Sorcerer;true, Master Sorcerer"/>
+		</attribute>
+	</item>
+	<item id="51273" article="an" name="ink vine">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It takes a couple of seconds before its cooldown reduction effect is applied"/>
+		<attribute key="showAttributes" value="1"/>
+		<attribute key="absorbpercentenergy" value="2"/>
+		<attribute key="weight" value="230"/>
+		<attribute key="augments" value="1">
+			<attribute key="summon druid familiar" value="cooldown">
+				<attribute key="value" value="300000"/>
+			</attribute>
+		</attribute>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ammo"/>
+			<attribute key="vocation" value="Druid;true, Elder Druid"/>
+		</attribute>
+	</item>
+	<item id="51274" article="an" name="ink brush">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It takes a couple of seconds before its cooldown reduction effect is applied"/>
+		<attribute key="showAttributes" value="1"/>
+		<attribute key="absorbpercentenergy" value="2"/>
+		<attribute key="weight" value="280"/>
+		<attribute key="augments" value="1">
+			<attribute key="summon monk familiar" value="cooldown">
+				<attribute key="value" value="300000"/>
+			</attribute>
+		</attribute>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ammo"/>
+			<attribute key="vocation" value="Monk;true, Exalted Monk"/>
+		</attribute>
+	</item>
+	<item id="51275" article="a" name="greater garlic necklace">
+		<attribute key="primarytype" value="amulets and necklaces"/>
+		<attribute key="showCharges" value="1"/>
+		<attribute key="showAttributes" value="1"/>
+		<attribute key="absorbpercentlifedrain" value="50"/>
+		<attribute key="charges" value="500"/>
+		<attribute key="weight" value="630"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="necklace"/>
+		</attribute>
+	</item>
 	<item id="51276" name="spirited soil">
 		<attribute key="primarytype" value="creature products"/>
 		<attribute key="showCount" value="0"/>
 		<attribute key="weight" value="250"/>
+	</item>
+	<item id="51293" article="an" name="ancient orc fetish">
+		<attribute key="primarytype" value="quest items"/>
 	</item>
 	<item id="51294" article="a" name="spirit bind">
 		<attribute key="primarytype" value="armors"/>
@@ -85018,6 +85152,125 @@ Granted by TibiaGoals.com"/>
 			</attribute>
 		</attribute>
 	</item>
+	<item id="51470" article="a" name="tiny bat coffin">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="630"/>
+	</item>
+	<item id="51471" article="a" name="tiny bat coffin">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="630"/>
+	</item>
+	<item id="51472" article="a" name="chain leash">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51473" article="a" name="blood amulet">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51474" article="a" name="piece of frozen night">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51475" article="a" name="ritual bone knife">
+		<attribute key="primarytype" value="sword weapons"/>
+		<attribute key="weaponType" value="sword"/>
+		<attribute key="attack" value="5"/>
+		<attribute key="defense" value="1"/>
+		<attribute key="weight" value="20"/>
+		<attribute key="script" value="moveevent;weapon">
+			<attribute key="weaponType" value="sword"/>
+		</attribute>
+	</item>
+	<item id="51476" article="a" name="pot of orcish warpaint">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51477" article="an" name="orcish toothbrush">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51478" article="a" name="bone rattle">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51479" article="a" name="spiked bracers">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51480" article="a" name="blood hood">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51481" article="a" name="blood sceptre">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51482" article="a" name="bloodshot giant eye">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51483" article="a" name="blood crown">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51484" article="a" name="heart amphora">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51485" article="a" name="bone fibula">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51486" article="a" name="spiked gorget">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51487" article="a" name="norcferatu talisman">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51510" name="painted healing herbs" plural="painted healing herbs">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="51511" article="a" name="painted bandages">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="50"/>
+	</item>
+	<item id="51512" article="a" name="saturated painted bandages">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="60"/>
+	</item>
+	<item id="51526" article="a" name="special bat coffin">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="630"/>
+	</item>
+	<item id="51527" article="a" name="special bat coffin">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="630"/>
+	</item>
+	<item id="51568" article="a" name="boat ticket">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="50"/>
+	</item>
 	<item id="51588" article="a" name="proficiency catalyst">
 		<attribute key="primarytype" value="other items"/>
 		<attribute key="weight" value="500"/>
@@ -85025,6 +85278,99 @@ Granted by TibiaGoals.com"/>
 	<item id="51589" article="a" name="greater proficiency catalyst">
 		<attribute key="primarytype" value="other items"/>
 		<attribute key="weight" value="750"/>
+	</item>
+	<item id="51376" article="a" name="dip pen">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51377" article="a" name="dip pen with ink">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="23"/>
+	</item>
+	<item id="51380" article="a" name="painted arrow">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="10"/>
+	</item>
+	<item id="51381" article="a" name="painted bow">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="3100"/>
+	</item>
+	<item id="51419" article="a" name="paper plane">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="50"/>
+	</item>
+	<item id="51420" article="a" name="paper boat">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="50"/>
+	</item>
+	<item id="51421" article="a" name="colourful quill">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="description" value="It never runs out of ink, but changes its ink colour every hour"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="60"/>
+	</item>
+	<item id="51422" article="a" name="star ink">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="description" value="This ink is invisible and can only be read in starlight"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="60"/>
+	</item>
+	<item id="51423" article="a" name="book with a dragon">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="description" value="It is full of jokes about dragons, wyrms and wyverns"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="800"/>
+	</item>
+	<item id="51424" article="a" name="cookbook">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="description" value="It holds many different recipes. But on one of the pages you read the phrase 'Don't cook fairies', scrawled in blood"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="800"/>
+	</item>
+	<item id="51425" article="a" name="book with an hourglass">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="description" value="It is entitled &quot;The Meaning of Life&quot;. All pages are blank"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="800"/>
+	</item>
+	<item id="51426" article="a" name="sealing wax">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="51427" article="a" name="torn page">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
+	</item>
+	<item id="51428" article="a" name="pressed flower">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="5"/>
+	</item>
+	<item id="51429" article="an" name="axe of Sir Leonard">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="25"/>
+	</item>
+	<item id="51430" article="a" name="helmet of Sir Leonard">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="25"/>
+	</item>
+	<item id="51439" article="a" name="phoenix feather quill">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="3100"/>
+	</item>
+	<item id="51440" article="an" name="ink-coated sword">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="3500"/>
+	</item>
+	<item id="51441" article="a" name="the sacred writings of Getema">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="1300"/>
 	</item>
 	<item id="51442" article="a" name="blank imbuement scroll">
 		<attribute key="primarytype" value="imbuement scrolls"/>
@@ -85130,6 +85476,10 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="imbuement scrolls"/>
 		<attribute key="weight" value="250"/>
 	</item>
+	<item id="51623" article="a" name="deer fur brush">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="100"/>
+	</item>
 	<item id="51641" article="an" name="norcferatu heartless soul core">
 		<attribute key="primarytype" value="soul cores"/>
 		<attribute key="description" value="Offers a soul to the Soulpit. Combine with an exalted core to turn it into a lesser soul core."/>
@@ -85199,6 +85549,71 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="soul cores"/>
 		<attribute key="description" value="Offers a soul to the Soulpit. Combine with an exalted core to turn it into a lesser soul core."/>
 		<attribute key="weight" value="100"/>
+	</item>
+	<item id="51656" article="a" name="scallop shell">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It has been used as a colour palette"/>
+		<attribute key="weight" value="120"/>
+	</item>
+	<item id="51657" article="a" name="sand-filled horn">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="The fine, white sand is trickling out"/>
+		<attribute key="weight" value="120"/>
+	</item>
+	<item id="51666" article="an" name="ink sword">
+		<attribute key="primarytype" value="sword weapons"/>
+		<attribute key="weaponType" value="sword"/>
+		<attribute key="attack" value="14"/>
+		<attribute key="extradef" value="1"/>
+		<attribute key="defense" value="12"/>
+		<attribute key="weight" value="3510"/>
+		<attribute key="imbuementslot" value="2">
+			<attribute key="elemental damage" value="3"/>
+			<attribute key="life leech" value="3"/>
+			<attribute key="mana leech" value="3"/>
+			<attribute key="critical hit" value="3"/>
+			<attribute key="skillboost sword" value="3"/>
+		</attribute>
+		<attribute key="script" value="moveevent;weapon">
+			<attribute key="weaponType" value="sword"/>
+		</attribute>
+	</item>
+	<item id="51706" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51707" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51708" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51709" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51710" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51711" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51712" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51713" article="an" name="effigy of winged vengeance">
+		<attribute key="primarytype" value="statues"/>
+		<attribute key="description" value="Hewn in stone, this winged avatar stands watch until the time of vengeance arrives"/>
+	</item>
+	<item id="51714" article="a" name="norcferatu talisman">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="showCount" value="0"/>
+		<attribute key="weight" value="20"/>
 	</item>
 	<item id="51721" article="an" name="ink splash soul core">
 		<attribute key="primarytype" value="soul cores"/>
@@ -85462,6 +85877,34 @@ Granted by TibiaGoals.com"/>
 		<attribute key="containersize" value="10"/>
 		<attribute key="duration" value="900"/>
 		<attribute key="decayTo" value="0"/>
+	</item>
+	<item id="51749" article="a" name="painting of Thais">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="500"/>
+	</item>
+	<item id="51750" article="a" name="painting of Thais">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="500"/>
+	</item>
+	<item id="51751" article="a" name="skullfrost figurine">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="650"/>
+	</item>
+	<item id="51752" article="a" name="emberwing figurine">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="650"/>
+	</item>
+	<item id="51753" article="a" name="thundergiant figurine">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="650"/>
+	</item>
+	<item id="51754" article="a" name="grovebeast figurine">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="650"/>
+	</item>
+	<item id="51755" article="a" name="omniphant figurine">
+		<attribute key="primarytype" value="decoration"/>
+		<attribute key="weight" value="650"/>
 	</item>
 	<item id="51760" article="a" name="refined bow">
 		<attribute key="primarytype" value="distance weapons"/>

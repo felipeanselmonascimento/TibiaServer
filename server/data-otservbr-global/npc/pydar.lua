@@ -99,6 +99,11 @@ npcHandler:setMessage(MESSAGE_GREET, "Be greeted |PLAYERNAME|! I can smell the s
 npcHandler:setMessage(MESSAGE_FAREWELL, "May the fire in your heart never die, |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "May the fire in your heart never die.")
 
+
+-- Between the Lines Quest (Summer Update 2025): a pena de fenix que ele deixou cair na ponte.
+keywordHandler:addKeyword({ "feather" }, StdModule.say, { npcHandler = npcHandler, text = "Unfortunately, I don't have any such feathers at the moment. I used them all to charge the Spark of the Phoenix blessings. However, I did drop one on my way down here, right at the beginning of the bridge. If you dare to climb down to the flames, you can take the feather." })
+keywordHandler:addKeyword({ "phoenix" }, StdModule.say, { npcHandler = npcHandler, text = "I can smell the scent of a phoenix on you! Are you after a {feather}?" })
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

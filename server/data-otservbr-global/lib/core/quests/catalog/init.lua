@@ -52,6 +52,7 @@ local questModules = {
 	"051_the_way_of_the_monk",
 	"052_newhaven",
 	"053_targuna",
+	"054_bloody_tusks",
 }
 
 local catalog = dofile(CORE_DIRECTORY .. "/lib/core/quests/catalog.lua")

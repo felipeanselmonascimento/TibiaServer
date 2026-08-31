@@ -81,6 +81,55 @@ keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHand
 npcHandler:setMessage(MESSAGE_GREET, "Hello, mighty adventurer |PLAYERNAME|. Can I teach you something you don't know?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Go and be careful. Remember what you have learned!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Did the bell ring?")
+
+-- Between the Lines Quest (Summer Update 2025): o livro infantil de onde saiu o Inkwing.
+local BTL = Storage.Quest.U15_10.BetweenTheLines
+local function betweenTheLinesCallback(npc, creature, type, message)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+	local player = Player(creature)
+	if not player then
+		return false
+	end
+	local playerId = creature:getId()
+	if MsgContains(message, "book") then
+		local inkwing = player:getStorageValue(BTL.Inkwing)
+		if inkwing < 1 then
+			if player:getLevel() < 200 or not player:isPremium() then
+				npcHandler:say("Don't touch this book, please! Something is very wrong with it, but I'd rather not involve you in this.", npc, creature)
+				return true
+			end
+			npcHandler:say({
+				"Don't touch this book, please! You won't believe what just happened. A monster came out of the book! Yes, really! I don't understand it myself. Look, this is the book ... a children's book with a fairy tale story. ...",
+				"On many pages, there are beautiful illustrations. But one of them, a dragon, jumped out of the book! Fortunately, school was already over and the children had gone home. ...",
+				"I hid behind my desk and watched as the monster knocked over some chairs and then escaped through the open door. Now it's roaming around out there somewhere. Can you take care of this?",
+			}, npc, creature)
+			npcHandler:setTopic(playerId, 50)
+		elseif inkwing == 1 then
+			npcHandler:say("Please find the monster before it hurts anyone. It has left traces of ink. If you look around for such traces outside, you might be able to find the monster.", npc, creature)
+		elseif inkwing == 2 then
+			npcHandler:say({
+				"You killed the monster? Well done! But I still wonder why this happened. There has to be more to this - some kind of magic perhaps. Please travel to the Ivory Towers in Edron to investigate. ...",
+				"Talk to Wyrdin, as a mage and a librarian, he might know more about this matter.",
+			}, npc, creature)
+			player:setStorageValue(BTL.Inkwing, 3)
+		else
+			npcHandler:say("Wyrdin in Edron is the one to talk to about the book now. I hope he can make sense of it.", npc, creature)
+		end
+	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 50 then
+		npcHandler:say("Please find the monster before it hurts anyone. It has left traces of ink. If you look around for such traces outside, you might be able to find the monster.", npc, creature)
+		player:setStorageValue(BTL.Questline, 1)
+		player:setStorageValue(BTL.Inkwing, 1)
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "no") and npcHandler:getTopic(playerId) == 50 then
+		npcHandler:say("I understand. It is a dangerous thing to ask of anyone.", npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	end
+	return true
+end
+npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, betweenTheLinesCallback)
+
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

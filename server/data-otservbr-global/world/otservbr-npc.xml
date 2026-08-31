@@ -3073,4 +3073,50 @@
 	<npc centerx="33587" centery="32966" centerz="15" radius="1">
 		<npc name="Gnomish Operative (Raiders)" x="0" y="0" z="15" spawntime="60" />
 	</npc>
+	<!-- Summer Update 2025: Bloody Tusks + Between the Lines -->
+	<npc centerx="33264" centery="31786" centerz="7" radius="1">
+		<npc name="An Ominous Bat" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33268" centery="31787" centerz="8" radius="1">
+		<npc name="Anaztassja Moroia" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33270" centery="31784" centerz="8" radius="1">
+		<npc name="Ghouliver" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32915" centery="31445" centerz="6" radius="1">
+		<npc name="Anaztassja Moroia" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32956" centery="31420" centerz="6" radius="1">
+		<npc name="An Orchish Ancestor Spirit" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32879" centery="31436" centerz="10" radius="1">
+		<npc name="Anaztassja Moroia" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32893" centery="31417" centerz="11" radius="1">
+		<npc name="Anaztassja Moroia" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32541" centery="32519" centerz="8" radius="1">
+		<npc name="Quill" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32539" centery="32574" centerz="11" radius="1">
+		<npc name="Quill" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32572" centery="32574" centerz="11" radius="1">
+		<npc name="Death" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32551" centery="32623" centerz="11" radius="1">
+		<npc name="Skullfrost" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32553" centery="32623" centerz="11" radius="1">
+		<npc name="Emberwing" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32549" centery="32623" centerz="11" radius="1">
+		<npc name="Thundergiant" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32549" centery="32621" centerz="11" radius="1">
+		<npc name="Grovebeast" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="32551" centery="32621" centerz="11" radius="1">
+		<npc name="Omniphant" x="0" y="0" z="0" spawntime="60" />
+	</npc>
 </npcs>
