@@ -27,7 +27,13 @@ import sys
 import time
 from pathlib import Path
 
-NEWS_DIR = Path(__file__).resolve().parents[2] / "server" / "docker" / "quickstart" / "myaac" / "news"
+# Uma copia solta do script (ex.: /tmp no VPS, extraida com git show) nao tem
+# repo em volta: ali NEWS_DIR fica None e o corpo so entra por --body-file.
+_HERE = Path(__file__).resolve()
+NEWS_DIR = (
+    _HERE.parents[2] / "server" / "docker" / "quickstart" / "myaac" / "news"
+    if len(_HERE.parents) > 2 else None
+)
 
 
 def sql_escape(value: str) -> str:
@@ -66,7 +72,13 @@ def main() -> int:
     parser.add_argument("--db-name", default="canary")
     args = parser.parse_args()
 
-    body_file = Path(args.body_file) if args.body_file else NEWS_DIR / f"{args.name}.body.html"
+    if args.body_file:
+        body_file = Path(args.body_file)
+    elif NEWS_DIR is None:
+        print("erro: fora do repo o corpo so entra por --body-file", file=sys.stderr)
+        return 1
+    else:
+        body_file = NEWS_DIR / f"{args.name}.body.html"
     if not body_file.exists():
         print(f"erro: {body_file} nao existe", file=sys.stderr)
         return 1
