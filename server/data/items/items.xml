@@ -87035,4 +87035,15 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="imbuement scrolls"/>
 		<attribute key="weight" value="250"/>
 	</item>
+	<!-- Summer Update 2025: mudanca de andar da Norcferatu (ids sem entrada no items.xml) -->
+	<item id="4824" article="a" name="hole">
+		<attribute key="floorchange" value="down"/>
+	</item>
+	<item id="51313" name="stairs">
+		<attribute key="primarytype" value="stairs"/>
+		<attribute key="floorchange" value="north"/>
+	</item>
+	<item id="51292" article="an" name="ominous mark">
+		<attribute key="primarytype" value="quest objects"/>
+	</item>
 </items>

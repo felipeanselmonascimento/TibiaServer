@@ -1,0 +1,8 @@
+Module
+  name: zz_vladrukh_probe
+  description: E2E da luta do Vladrukh (alavanca -> arena -> boss/pocas -> saida). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

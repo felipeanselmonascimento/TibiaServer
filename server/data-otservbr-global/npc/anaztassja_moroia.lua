@@ -216,7 +216,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			if player:getStorageValue(BT.TheBellyOfTheBeast) < 1 then
 				player:setStorageValue(BT.TheBellyOfTheBeast, 1)
 			end
-		elseif MsgContains(message, "vladrukh") and player:getStorageValue(BT.TheBellyOfTheBeast) == 2 and player:getStorageValue(BT.TheFatherOfVampires) < 1 then
+		elseif MsgContains(message, "vladrukh") and player:getStorageValue(BT.TheBellyOfTheBeast) == 2 and player:getStorageValue(BT.TheFatherOfVampires) < 2 then
 			npcHandler:say({
 				"Now the time has come, to face Vladrukh. You have proven surprisingly effective. I commend you for your efforts. Now it's time to face the usurper vampire and destroy him once and for all! ...",
 				"Enter Vladrukhs blood lair and find a way to defeat him. Be warned that you have to hit quick and hard. Don't give him the time to regenerate or all is lost. Good luck, mortal.",

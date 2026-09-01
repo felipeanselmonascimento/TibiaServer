@@ -22,7 +22,7 @@ monster.health = 250000 --unknown
 monster.maxHealth = 250000 --unknown
 monster.race = "undead"
 monster.corpse = 51572
-monster.speed = 85 --unknown
+monster.speed = 120
 monster.manaCost = 0
 
 monster.changeTarget = {
@@ -97,17 +97,20 @@ monster.loot = {
 	{ name = "greater proficiency catalyst", chance = 6000 },
 }
 
--- missing spells
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = -50, maxDamage = -250 },
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_ICEDAMAGE, minDamage = -100, maxDamage = -350, range = 5, radius = 2, shootEffect = CONST_ANI_ICE, effect = CONST_ME_ICETORNADO, target = true },
-	{ name = "combat", interval = 2000, chance = 10, type = COMBAT_HOLYDAMAGE, minDamage = -100, maxDamage = -250, range = 7, shootEffect = CONST_ANI_DEATH, effect = CONST_ME_MORTAREA, target = true },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = -700, maxDamage = -1400 },
+	{ name = "dark blood wave", interval = 2000, chance = 25, minDamage = -900, maxDamage = -1500, target = false },
+	{ name = "blood ring", interval = 2000, chance = 18, minDamage = -800, maxDamage = -1300, target = false },
+	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_LIFEDRAIN, minDamage = -600, maxDamage = -1100, length = 8, spread = 0, effect = CONST_ME_DRAWBLOOD, target = false },
+	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_EARTHDAMAGE, minDamage = -700, maxDamage = -1200, length = 7, spread = 3, effect = CONST_ME_GREEN_RINGS, target = false },
+	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_DEATHDAMAGE, minDamage = -500, maxDamage = -900, range = 7, radius = 3, shootEffect = CONST_ANI_DEATH, effect = CONST_ME_MORTAREA, target = true },
 }
 
 monster.defenses = {
-	defense = 25,
-	armor = 15,
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_HEALING, minDamage = 40, maxDamage = 80, effect = CONST_ME_MAGIC_BLUE, target = false },
+	defense = 120,
+	armor = 110,
+	mitigation = 3.5,
+	{ name = "combat", interval = 3000, chance = 12, type = COMBAT_HEALING, minDamage = 2000, maxDamage = 4000, effect = CONST_ME_MAGIC_RED, target = false },
 }
 
 monster.elements = {

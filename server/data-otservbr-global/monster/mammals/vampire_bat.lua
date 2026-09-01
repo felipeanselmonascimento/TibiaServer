@@ -65,9 +65,9 @@ monster.loot = {
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -100 },
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_EARTHDAMAGE, minDamage = -80, maxDamage = -150, length = 5, spread = 2, effect = CONST_ME_GREEN_RINGS, target = false },
-	{ name = "combat", interval = 2000, chance = 10, type = COMBAT_PHYSICALDAMAGE, minDamage = -60, maxDamage = -150, range = 7, radius = 3, effect = CONST_ME_YELLOW_RINGS, target = true },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = -100, maxDamage = -350 },
+	{ name = "angry orc ancestor spirit fear", interval = 4000, chance = 15 },
+	{ name = "drunk", interval = 3000, chance = 20, radius = 3, effect = CONST_ME_SOUND_RED, target = false },
 }
 
 monster.defenses = {
