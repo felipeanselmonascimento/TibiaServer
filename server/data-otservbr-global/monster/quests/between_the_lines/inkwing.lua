@@ -56,9 +56,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = false,
-	canWalkOnFire = false,
-	canWalkOnPoison = false,
+	canWalkOnEnergy = true,
+	canWalkOnFire = true,
+	canWalkOnPoison = true,
 }
 
 monster.light = {
@@ -82,20 +82,21 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 7500, maxCount = 19 },
-	{ name = "proficiency catalyst", chance = 6000 },
-	{ name = "dragon ham", chance = 5000, maxCount = 2 },
-	{ name = "book with a dragon", chance = 4800 },
-	{ name = "strong mana potion", chance = 4000 },
-	{ id = 3041, chance = 3000 }, -- blue gem
-	{ name = "dragon necklace", chance = 3800 },
-	{ id = 3039, chance = 3000 }, -- red gem
-	{ name = "strong health potion", chance = 3500 },
-	{ name = "wand of dragonbreath", chance = 3200 },
-	{ id = 3037, chance = 3000 }, -- yellow gem
-	{ name = "dragon shield", chance = 3000 },
-	{ name = "blank imbuement scroll", chance = 3000 },
-	{ name = "dragon slayer", chance = 3000 },
+	{ name = "platinum coin", chance = 100000, minCount = 3, maxCount = 21 },
+	{ name = "dragon ham", chance = 79003, minCount = 1, maxCount = 2 },
+	{ name = "book with a dragon", chance = 51181 },
+	{ name = "yellow gem", chance = 9974 },
+	{ id = 3039, chance = 8136 }, -- red gem
+	{ name = "strong mana potion", chance = 6562 },
+	{ name = "dragon necklace", chance = 5118 },
+	{ name = "strong health potion", chance = 4724 },
+	{ name = "wand of dragonbreath", chance = 4068 },
+	{ name = "dragon shield", chance = 2625 },
+	{ name = "blue gem", chance = 2231 },
+	{ name = "wand of draconia", chance = 1837 },
+	{ name = "dragon slayer", chance = 919 },
+	{ name = "proficiency catalyst", chance = 919 },
+	{ name = "blank imbuement scroll", chance = 787 },
 }
 
 monster.attacks = {
@@ -118,9 +119,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

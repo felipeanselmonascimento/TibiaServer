@@ -79,16 +79,17 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 60000, minCount = 1, maxCount = 150 },
-	{ name = "platinum coin", chance = 45000, minCount = 1, maxCount = 8 },
-	{ name = "torn page", chance = 2800 },
-	{ name = "great health potion", chance = 2000 },
-	{ id = 281, chance = 1800 }, -- giant shimmering pearl
-	{ name = "white pearl", chance = 1800 },
-	{ name = "black pearl", chance = 1800 },
-	{ name = "protection amulet", chance = 1400 },
-	{ name = "book with an hourglass", chance = 1200 }, -- new item
-	{ name = "blank imbuement scroll", chance = 1000 },
+	{ name = "gold coin", chance = 94659, minCount = 1, maxCount = 100 },
+	{ name = "platinum coin", chance = 68097, minCount = 1, maxCount = 12 },
+	{ name = "torn page", chance = 6815 },
+	{ id = 281, chance = 4511 }, -- giant shimmering pearl
+	{ name = "book with an hourglass", chance = 4380 },
+	{ name = "white pearl", chance = 3823 },
+	{ name = "strong health potion", chance = 3200 },
+	{ name = "protection amulet", chance = 2403 },
+	{ name = "black pearl", chance = 1158 },
+	{ name = "blank imbuement scroll", chance = 623 },
+	{ id = 3052, chance = 349 }, -- life ring
 }
 
 monster.attacks = {

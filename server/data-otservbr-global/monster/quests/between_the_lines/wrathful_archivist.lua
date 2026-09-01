@@ -52,9 +52,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = false,
-	canWalkOnFire = false,
-	canWalkOnPoison = false,
+	canWalkOnEnergy = true,
+	canWalkOnFire = true,
+	canWalkOnPoison = true,
 }
 
 monster.light = {
@@ -76,21 +76,35 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 7500, maxCount = 2 },
-	{ name = "platinum coin", chance = 7500, maxCount = 66 },
-	{ name = "mana potion", chance = 6000, maxCount = 14 },
-	{ name = "violet crystal shard", chance = 5000, maxCount = 2 },
-	{ name = "blue crystal splinter", chance = 4800 },
-	{ id = 238, chance = 4000, maxCount = 6 }, -- great mana potion
-	{ name = "strong mana potion", chance = 3800, maxCount = 14 },
-	{ name = "small ruby", chance = 3800, maxCount = 3 },
-	{ name = "small sapphire", chance = 3800, maxCount = 3 },
-	{ name = "small emerald", chance = 3500, maxCount = 3 },
-	{ name = "small amethyst", chance = 3200, maxCount = 3 },
-	{ name = "spellweaver's robe", chance = 3000 },
-	{ name = "proficiency catalyst", chance = 3000 },
-	{ name = "blank imbuement scroll", chance = 3000 },
-	{ id = 3041, chance = 3000 }, -- blue gem
+	{ name = "platinum coin", chance = 100000, minCount = 10, maxCount = 69 },
+	{ name = "blue gem", chance = 37758, minCount = 1, maxCount = 2 },
+	{ name = "gold coin", chance = 37463, minCount = 1, maxCount = 2 },
+	{ id = 6299, chance = 35988, minCount = 1, maxCount = 2 }, -- death ring
+	{ id = 3053, chance = 34808, minCount = 1, maxCount = 2 }, -- time ring
+	{ id = 3052, chance = 32448, minCount = 1, maxCount = 2 }, -- life ring
+	{ name = "mana potion", chance = 32448, minCount = 1, maxCount = 15 },
+	{ name = "strong mana potion", chance = 28909, minCount = 1, maxCount = 10 },
+	{ name = "great mana potion", chance = 27729, minCount = 1, maxCount = 5 },
+	{ name = "small emerald", chance = 20944, minCount = 1, maxCount = 5 },
+	{ name = "violet crystal shard", chance = 20944, minCount = 1, maxCount = 2 },
+	{ name = "blue crystal splinter", chance = 19174, minCount = 1, maxCount = 2 },
+	{ name = "violet gem", chance = 19174, minCount = 1, maxCount = 2 },
+	{ name = "small ruby", chance = 18879, minCount = 1, maxCount = 4 },
+	{ name = "small sapphire", chance = 18879, minCount = 1, maxCount = 5 },
+	{ name = "small amethyst", chance = 17994, minCount = 1, maxCount = 4 },
+	{ name = "blue crystal shard", chance = 15929, minCount = 1, maxCount = 2 },
+	{ name = "ultimate mana potion", chance = 10914 },
+	{ name = "proficiency catalyst", chance = 8260 },
+	{ name = "blank imbuement scroll", chance = 7670 },
+	{ name = "wand of inferno", chance = 7080, minCount = 1, maxCount = 2 },
+	{ name = "spellweaver's robe", chance = 6195 },
+	{ name = "spellbook of mind control", chance = 5605 },
+	{ name = "wand of cosmic energy", chance = 5310, minCount = 1, maxCount = 2 },
+	{ name = "lightning pendant", chance = 4130 },
+	{ name = "magma amulet", chance = 4130 },
+	{ name = "terra amulet", chance = 4130, minCount = 1, maxCount = 2 },
+	{ name = "glacier amulet", chance = 2950 },
+	{ name = "sand-filled horn", chance = 2065 },
 }
 
 -- missing spells
@@ -120,9 +134,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

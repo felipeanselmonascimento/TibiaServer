@@ -18,8 +18,8 @@ monster.Bestiary = {
 	class = "Inkborn",
 	race = BESTY_RACE_INKBORN,
 	toKill = 2500,
-	FirstUnlock = 50,
-	SecondUnlock = 500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
 	CharmsPoints = 50,
 	Stars = 4,
 	Occurrence = 0,
@@ -42,12 +42,16 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 40590, maxCount = 10 },
-	{ name = "small emerald", chance = 2500, maxCount = 4 },
-	{ name = "green crystal fragment", chance = 1900, maxCount = 2 },
-	{ name = "book with a dragon", chance = 1600 },
-	{ name = "terra hood", chance = 1200 },
-	{ id = 3038, chance = 800 }, -- green gem
+	{ name = "gold coin", chance = 84868, minCount = 1, maxCount = 100 },
+	{ name = "platinum coin", chance = 65424, minCount = 1, maxCount = 10 },
+	{ name = "green crystal fragment", chance = 8402, minCount = 1, maxCount = 3 },
+	{ name = "small emerald", chance = 6589, minCount = 1, maxCount = 4 },
+	{ name = "book with a dragon", chance = 3728 },
+	{ name = "terra mantle", chance = 484 },
+	{ name = "terra hood", chance = 383 },
+	{ name = "dragon shield", chance = 262 },
+	{ name = "green gem", chance = 121 },
+	{ name = "dragonbone staff", chance = 81 },
 }
 
 monster.attacks = {
@@ -82,7 +86,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

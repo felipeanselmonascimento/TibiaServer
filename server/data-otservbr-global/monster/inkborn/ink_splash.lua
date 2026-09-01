@@ -18,11 +18,11 @@ monster.Bestiary = {
 	class = "Inkborn",
 	race = BESTY_RACE_INKBORN,
 	toKill = 1000,
-	FirstUnlock = 25,
-	SecondUnlock = 250,
+	FirstUnlock = 50,
+	SecondUnlock = 500,
 	CharmsPoints = 25,
 	Stars = 3,
-	Occurrence = 1,
+	Occurrence = 2,
 	Locations = "Fields of Glory.",
 }
 
@@ -39,17 +39,19 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 60000, minCount = 1, maxCount = 100 },
-	{ name = "platinum coin", chance = 45000, minCount = 1, maxCount = 5 },
-	{ name = "star ink", chance = 2800 },
-	{ id = 281, chance = 2690 }, -- giant shimmering pearl
-	{ name = "poisonous slime", chance = 1800 },
-	{ id = 3509, chance = 1600 }, -- inkwell
-	{ name = "candlestick", chance = 1200 },
-	{ name = "black pearl", chance = 1000 },
-	{ name = "terra amulet", chance = 800 },
-	{ name = "terra hood", chance = 800 },
-	{ name = "terra legs", chance = 800 },
+	{ name = "platinum coin", chance = 64373, minCount = 1, maxCount = 9 },
+	{ name = "gold coin", chance = 59355, minCount = 1, maxCount = 100 },
+	{ name = "star ink", chance = 6595 },
+	{ name = "poisonous slime", chance = 4409 },
+	{ id = 3509, chance = 3369 }, -- inkwell
+	{ id = 281, chance = 2652 }, -- giant shimmering pearl
+	{ name = "black pearl", chance = 932 },
+	{ name = "candlestick", chance = 789 },
+	{ name = "terra hood", chance = 430 },
+	{ name = "terra legs", chance = 323 },
+	{ name = "terra boots", chance = 287 },
+	{ name = "terra mantle", chance = 287 },
+	{ name = "terra amulet", chance = 215 },
 }
 
 monster.attacks = {
@@ -82,7 +84,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

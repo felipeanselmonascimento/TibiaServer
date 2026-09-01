@@ -18,8 +18,8 @@ monster.Bestiary = {
 	class = "Inkborn",
 	race = BESTY_RACE_INKBORN,
 	toKill = 2500,
-	FirstUnlock = 50,
-	SecondUnlock = 500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
 	CharmsPoints = 50,
 	Stars = 4,
 	Occurrence = 0,
@@ -42,19 +42,19 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 60590, maxCount = 100 },
-	{ name = "platinum coin", chance = 40590, maxCount = 15 },
-	{ name = "small sapphire", chance = 1600, maxCount = 2 },
-	{ name = "paper boat", chance = 2000 }, -- new item
-	{ name = "star ink", chance = 1400 }, -- new item
-	{ name = "hailstorm rod", chance = 1000 },
-	{ name = "grapes", chance = 800 },
-	{ name = "blue crystal splinter", chance = 600 },
-	{ name = "glacier amulet", chance = 600 },
-	{ name = "glacier shoes", chance = 600 },
-	{ name = "blue crystal shard", chance = 600 },
-	{ name = "etcher", chance = 600 },
-	{ name = "blue gem", chance = 400 },
+	{ name = "gold coin", chance = 81765, minCount = 1, maxCount = 100 },
+	{ name = "platinum coin", chance = 62563, minCount = 1, maxCount = 11 },
+	{ name = "star ink", chance = 8130 },
+	{ name = "small sapphire", chance = 7898, minCount = 1, maxCount = 2 },
+	{ name = "paper boat", chance = 5439 },
+	{ name = "grapes", chance = 2033, minCount = 1, maxCount = 3 },
+	{ name = "blue crystal splinter", chance = 1626 },
+	{ name = "hailstorm rod", chance = 1471 },
+	{ name = "glacier shoes", chance = 678 },
+	{ name = "blue crystal shard", chance = 561 },
+	{ name = "blue gem", chance = 426 },
+	{ name = "etcher", chance = 426 },
+	{ name = "glacier amulet", chance = 426 },
 }
 
 monster.attacks = {
@@ -85,7 +85,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

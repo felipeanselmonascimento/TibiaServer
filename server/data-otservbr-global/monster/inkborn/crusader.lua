@@ -18,8 +18,8 @@ monster.Bestiary = {
 	class = "Inkborn",
 	race = BESTY_RACE_INKBORN,
 	toKill = 2500,
-	FirstUnlock = 50,
-	SecondUnlock = 500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
 	CharmsPoints = 50,
 	Stars = 4,
 	Occurrence = 0,
@@ -42,15 +42,17 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 40590, maxCount = 20 },
-	{ name = "torn page", chance = 5590 }, -- new item
-	{ name = "small topaz", chance = 3030 },
-	{ name = "great health potion", chance = 2500 },
-	{ id = 281, chance = 1900 },
-	{ name = "knight axe", chance = 1900 },
-	{ name = "ancient shield", chance = 1560 },
-	{ id = 3234, chance = 1540 }, -- cookbook
-	{ name = "warrior helmet", chance = 400 },
+	{ name = "gold coin", chance = 84545, minCount = 1, maxCount = 100 },
+	{ name = "platinum coin", chance = 62820, minCount = 1, maxCount = 12 },
+	{ name = "torn page", chance = 7548 },
+	{ name = "small topaz", chance = 6483, minCount = 1, maxCount = 3 },
+	{ name = "strong health potion", chance = 5165 },
+	{ id = 281, chance = 3450 }, -- giant shimmering pearl
+	{ name = "knight axe", chance = 3295 },
+	{ id = 51424, chance = 3033 }, -- cookbook
+	{ name = "ancient shield", chance = 1405 },
+	{ name = "warrior helmet", chance = 320 },
+	{ name = "onyx chip", chance = 10 },
 }
 
 monster.attacks = {
@@ -83,7 +85,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

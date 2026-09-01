@@ -52,9 +52,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = false,
-	canWalkOnFire = false,
-	canWalkOnPoison = false,
+	canWalkOnEnergy = true,
+	canWalkOnFire = true,
+	canWalkOnPoison = true,
 }
 
 monster.light = {
@@ -68,21 +68,33 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "crystal coin", chance = 7500, maxCount = 3 },
-	{ name = "platinum coin", chance = 7500, maxCount = 138 },
+	{ name = "crystal coin", chance = 100000, minCount = 2, maxCount = 3 },
+	{ name = "platinum coin", chance = 100000, minCount = 74, maxCount = 171 },
+	{ name = "great mana potion", chance = 50000, minCount = 3, maxCount = 15 },
+	{ name = "ultimate mana potion", chance = 50000, minCount = 22, maxCount = 39 },
+	{ name = "yellow gem", chance = 44444, minCount = 1, maxCount = 2 },
+	{ name = "strong mana potion", chance = 38889, minCount = 10, maxCount = 20 },
+	{ name = "supreme health potion", chance = 33333, minCount = 4, maxCount = 8 },
+	{ name = "ultimate spirit potion", chance = 33333, minCount = 1, maxCount = 15 },
+	{ name = "ultimate health potion", chance = 27778, minCount = 10, maxCount = 19 },
+	{ name = "blood preservation", chance = 22222 },
+	{ name = "blue gem", chance = 22222, minCount = 1, maxCount = 2 },
+	{ id = 3039, chance = 22222, minCount = 2, maxCount = 2 }, -- red gem
+	{ name = "great spirit potion", chance = 16667, minCount = 11, maxCount = 15 },
+	{ name = "red piece of cloth", chance = 16667 },
+	{ name = "skull belt", chance = 16667 },
+	{ name = "blood sceptre", chance = 11111 },
+	{ name = "dark armor", chance = 11111 },
+	{ name = "vampire teeth", chance = 11111 },
+	{ name = "blood crown", chance = 5556 },
+	{ id = 6299, chance = 5556 }, -- death ring
+	{ name = "giant emerald", chance = 5556 },
+	{ name = "giant ruby", chance = 5556 },
+	{ name = "greater garlic necklace", chance = 5556 },
+	{ name = "orcish axe", chance = 5556 },
+	{ name = "skull staff", chance = 5556 },
+	{ name = "vampire shield", chance = 5556 },
 	{ name = "greater proficiency catalyst", chance = 6000 },
-	{ name = "blood preservation", chance = 5500 },
-	{ name = "supreme health potion", chance = 5000, maxCount = 5 },
-	{ name = "ultimate mana potion", chance = 4800, maxCount = 29 },
-	{ id = 238, chance = 4000, maxCount = 6 }, -- great mana potion
-	{ name = "strong mana potion", chance = 3800, maxCount = 14 },
-	{ name = "ultimate spirit potion", chance = 3800, maxCount = 4 },
-	{ name = "great spirit potion", chance = 3800, maxCount = 15 },
-	{ name = "skull belt", chance = 3500 },
-	{ name = "blood sceptre", chance = 3200 },
-	{ name = "giant emerald", chance = 3000 },
-	{ id = 3039, chance = 3000 }, -- red gem
-	{ id = 3037, chance = 3000 }, -- yellow gem
 }
 
 -- missing spells
@@ -112,9 +124,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

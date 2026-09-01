@@ -25,18 +25,8 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {}
-
--- missing spells
-monster.attacks = {
-	-- Physical: Melee (100-330)
-	{ name = "melee", interval = 2000, chance = 100, minDamage = -100, maxDamage = -330 },
-	-- Physical: Exori Hur (0-250)
-	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_PHYSICALDAMAGE, minDamage = 0, maxDamage = -250, radius = 3, effect = CONST_ME_EXPLOSIONAREA, target = false },
-	-- Death: Death Strike (180-220)
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_DEATHDAMAGE, minDamage = -180, maxDamage = -220, range = 7, shootEffect = CONST_ANI_DEATH, effect = CONST_ME_MORTAREA, target = true },
-	-- Death: Death Ball (200-230)
-	{ name = "combat", interval = 2000, chance = 18, type = COMBAT_DEATHDAMAGE, minDamage = -200, maxDamage = -230, range = 7, shootEffect = CONST_ANI_DEATH, effect = CONST_ME_SMALLCLOUDS, target = true },
+monster.loot = {
+	-- sem loot no oficial (TibiaWiki: nenhum item)
 }
 
 monster.defenses = {
@@ -61,7 +51,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

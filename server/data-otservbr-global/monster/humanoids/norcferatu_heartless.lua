@@ -79,18 +79,19 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 60000, minCount = 1, maxCount = 20 },
-	{ name = "green crystal splinter", chance = 2800 },
-	{ name = "heart amphora", chance = 2500 }, -- new item
-	{ name = "vampire teeth", chance = 2000 },
-	{ name = "brown crystal splinter", chance = 1800 },
-	{ name = "blue crystal splinter", chance = 1600 },
-	{ name = "pot of orcish warpaint", chance = 1500 }, -- new item
-	{ name = "war axe", chance = 1400 },
-	{ name = "chaos mace", chance = 1200 },
-	{ name = "greater garlic necklace", chance = 1200 }, -- new item
-	{ id = 51487, chance = 800 }, -- norcferatu talisman
-	{ name = "vampire shield", chance = 800 },
+	{ name = "platinum coin", chance = 63369, minCount = 1, maxCount = 28 },
+	{ name = "heart amphora", chance = 6182 },
+	{ name = "blue crystal splinter", chance = 4740 },
+	{ name = "green crystal splinter", chance = 4637 },
+	{ name = "pot of orcish warpaint", chance = 4534 },
+	{ name = "brown crystal splinter", chance = 3555 },
+	{ name = "vampire teeth", chance = 2524 },
+	{ name = "spiked gorget", chance = 1700 },
+	{ name = "war axe", chance = 1133 },
+	{ id = 51487, chance = 721 }, -- norcferatu talisman
+	{ name = "greater garlic necklace", chance = 618 },
+	{ name = "chaos mace", chance = 567 },
+	{ name = "vampire shield", chance = 206 },
 }
 
 monster.attacks = {

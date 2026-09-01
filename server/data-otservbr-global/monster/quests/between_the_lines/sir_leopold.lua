@@ -52,9 +52,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = false,
-	canWalkOnFire = false,
-	canWalkOnPoison = false,
+	canWalkOnEnergy = true,
+	canWalkOnFire = true,
+	canWalkOnPoison = true,
 }
 
 monster.light = {
@@ -68,18 +68,25 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 7500, maxCount = 74 },
-	{ id = 3041, chance = 5000, maxCount = 2 }, -- blue gem
-	{ id = 32769, chance = 5000 }, -- white gem
-	{ name = "etcher", chance = 6000 },
-	{ id = 6299, chance = 4500 }, -- death ring
-	{ name = "silver amulet", chance = 4800 },
-	{ name = "bronze amulet", chance = 4000 },
-	{ id = 3092, chance = 3800 }, -- axe ring
+	{ name = "blank imbuement scroll", chance = 100000 },
+	{ name = "etcher", chance = 100000 },
+	{ name = "platinum coin", chance = 100000, minCount = 20, maxCount = 69 },
+	{ name = "proficiency catalyst", chance = 100000 },
+	{ name = "blue gem", chance = 72727, minCount = 1, maxCount = 2 },
+	{ name = "colourful quill", chance = 36364 },
+	{ name = "white gem", chance = 36364, minCount = 1, maxCount = 2 },
+	{ name = "protection amulet", chance = 29545 },
+	{ name = "silver amulet", chance = 27273 },
+	{ name = "bronze amulet", chance = 20455 },
+	{ name = "knight axe", chance = 11364 },
+	{ name = "knight legs", chance = 11364 },
+	{ id = 3053, chance = 9091 }, -- time ring
+	{ id = 6299, chance = 6818 }, -- death ring
+	{ id = 3092, chance = 4545 }, -- axe ring
+	{ name = "warrior helmet", chance = 4545 },
+	{ name = "ancient shield", chance = 2273 },
+	{ name = "stone skin amulet", chance = 2273 },
 	{ name = "knight armor", chance = 3800 },
-	{ name = "colourful quill", chance = 3500 },
-	{ name = "blank imbuement scroll", chance = 3000 },
-	{ name = "proficiency catalyst", chance = 3000 },
 }
 
 -- missing spells
@@ -109,9 +116,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

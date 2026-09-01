@@ -17,7 +17,7 @@ monster.health = 5650 -- unknown
 monster.maxHealth = 5650 -- unknown
 monster.race = "venom"
 monster.corpse = 6068
-monster.speed = 40
+monster.speed = 0
 monster.manaCost = 0
 
 monster.changeTarget = {
@@ -39,8 +39,8 @@ monster.flags = {
 	convinceable = false,
 	pushable = false,
 	rewardBoss = false,
-	illusionable = true,
-	canPushItems = true,
+	illusionable = false,
+	canPushItems = false,
 	canPushCreatures = true,
 	staticAttackChance = 80,
 	targetDistance = 1,
@@ -86,9 +86,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = true },
+	{ type = "paralyze", condition = false },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 

@@ -56,9 +56,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = false,
-	canWalkOnFire = false,
-	canWalkOnPoison = false,
+	canWalkOnEnergy = true,
+	canWalkOnFire = true,
+	canWalkOnPoison = true,
 }
 
 monster.light = {
@@ -72,23 +72,28 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 7500, maxCount = 63 },
-	{ name = "black pearl", chance = 6000 },
-	{ name = "white pearl", chance = 5000 },
-	{ name = "onyx chip", chance = 4800, maxCount = 2 },
-	{ id = 3050, chance = 3000 }, -- power ring
-	{ id = 3091, chance = 3000 }, -- sword ring
-	{ name = "proficiency catalyst", chance = 3500 },
-	{ name = "crystalline armor", chance = 3200 },
-	{ name = "two handed sword", chance = 3000 },
-	{ id = 6299, chance = 3000 }, -- death ring
-	{ name = "moonstone", chance = 3000 },
-	{ name = "terra legs", chance = 3000 },
-	{ name = "terra boots", chance = 3000 },
-	{ name = "small topaz", chance = 3000, maxCount = 5 },
-	{ name = "strange helmet", chance = 2000 },
-	{ name = "cyan crystal fragment", chance = 2000 },
-	{ name = "dark armor", chance = 2000 },
+	{ name = "platinum coin", chance = 100000, minCount = 10, maxCount = 69 },
+	{ name = "white pearl", chance = 36858, minCount = 1, maxCount = 2 },
+	{ name = "black pearl", chance = 35045, minCount = 1, maxCount = 2 },
+	{ id = 3091, chance = 32326, minCount = 1, maxCount = 2 }, -- sword ring
+	{ name = "small topaz", chance = 28701, minCount = 1, maxCount = 9 },
+	{ id = 3050, chance = 28097, minCount = 1, maxCount = 2 }, -- power ring
+	{ id = 6299, chance = 27492, minCount = 1, maxCount = 2 }, -- death ring
+	{ name = "onyx chip", chance = 25982, minCount = 1, maxCount = 4 },
+	{ name = "cyan crystal fragment", chance = 24773, minCount = 1, maxCount = 2 },
+	{ name = "two handed sword", chance = 20544, minCount = 1, maxCount = 2 },
+	{ name = "strange helmet", chance = 18429, minCount = 1, maxCount = 2 },
+	{ name = "dark armor", chance = 17825, minCount = 1, maxCount = 2 },
+	{ name = "moonstone", chance = 16314, minCount = 1, maxCount = 2 },
+	{ name = "terra boots", chance = 16314, minCount = 1, maxCount = 2 },
+	{ name = "gold ingot", chance = 13595, minCount = 1, maxCount = 2 },
+	{ name = "terra legs", chance = 8157 },
+	{ name = "mercenary sword", chance = 6949 },
+	{ name = "proficiency catalyst", chance = 6949 },
+	{ name = "etcher", chance = 5740 },
+	{ name = "stone skin amulet", chance = 5740 },
+	{ name = "crystalline armor", chance = 5438, minCount = 1, maxCount = 2 },
+	{ name = "greater spiritualist gem", chance = 302 },
 }
 
 -- missing spells
@@ -118,9 +123,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

@@ -47,9 +47,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = true,
-	canWalkOnFire = true,
-	canWalkOnPoison = true,
+	canWalkOnEnergy = false,
+	canWalkOnFire = false,
+	canWalkOnPoison = false,
 }
 
 monster.light = {
@@ -63,15 +63,8 @@ monster.voices = {
 }
 
 -- no loot
-monster.loot = {}
-
--- Unknown attacks
-monster.attacks = {
-	-- { name = "melee", interval = 2000, chance = 100, minDamage = -500, maxDamage = -750 },
-	-- { name = "combat", interval = 2000, chance = 15, type = COMBAT_HOLYDAMAGE, minDamage = -1100, maxDamage = -1400, range = 7, shootEffect = CONST_ANI_HOLY, effect = CONST_ME_HOLYAREA, target = true },
-	-- { name = "combat", interval = 2000, chance = 20, type = COMBAT_EARTHDAMAGE, minDamage = -900, maxDamage = -1300, radius = 5, effect = CONST_ME_BIGPLANTS, target = false },
-	-- --{ name = "energy chain rotten", interval = 2000, chance = 6, minDamage = -1050, maxDamage = -1300, radius = 7, effect = CONST_ME_BIGPLANTS, target = false },
-	-- { name = "root", interval = 2000, chance = 2, target = true },
+monster.loot = {
+	-- sem loot no oficial (TibiaWiki: nenhum item)
 }
 
 monster.defenses = {

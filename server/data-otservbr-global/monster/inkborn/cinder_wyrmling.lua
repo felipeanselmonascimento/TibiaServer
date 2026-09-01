@@ -18,8 +18,8 @@ monster.Bestiary = {
 	class = "Inkborn",
 	race = BESTY_RACE_INKBORN,
 	toKill = 2500,
-	FirstUnlock = 50,
-	SecondUnlock = 500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
 	CharmsPoints = 50,
 	Stars = 4,
 	Occurrence = 0,
@@ -42,15 +42,16 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "platinum coin", chance = 40590, maxCount = 10 },
-	{ name = "small ruby", chance = 5590 },
-	{ name = "red crystal fragment", chance = 3030 },
-	{ name = "book with a dragon", chance = 2500 }, -- new item
-	{ name = "wand of dragonbreath", chance = 1900 },
-	{ name = "magma coat", chance = 1000 },
-	{ name = "magma monocle", chance = 1000 },
-	{ name = "dragon shield", chance = 1000 },
-	{ id = 3039, chance = 800 }, -- red gem
+	{ name = "gold coin", chance = 84156, minCount = 1, maxCount = 100 },
+	{ name = "platinum coin", chance = 64523, minCount = 1, maxCount = 10 },
+	{ name = "red crystal fragment", chance = 8117, minCount = 1, maxCount = 3 },
+	{ name = "small ruby", chance = 5697, minCount = 1, maxCount = 4 },
+	{ name = "book with a dragon", chance = 3130 },
+	{ id = 3039, chance = 513 }, -- red gem
+	{ name = "magma coat", chance = 440 },
+	{ name = "wand of dragonbreath", chance = 367 },
+	{ name = "dragon shield", chance = 196 },
+	{ name = "magma monocle", chance = 171 },
 }
 
 monster.attacks = {
@@ -79,7 +80,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

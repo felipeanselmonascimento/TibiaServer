@@ -22,7 +22,7 @@ monster.Bestiary = {
 	SecondUnlock = 500,
 	CharmsPoints = 25,
 	Stars = 3,
-	Occurrence = 2,
+	Occurrence = 0,
 	Locations = "Book World.",
 }
 
@@ -57,7 +57,7 @@ monster.flags = {
 	canPushCreatures = false,
 	staticAttackChance = 90,
 	targetDistance = 1,
-	runHealth = 0,
+	runHealth = 200,
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = true,
@@ -79,19 +79,19 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 60590, maxCount = 100 },
-	{ name = "platinum coin", chance = 40590, maxCount = 18 },
-	{ name = "earth arrow", chance = 5590, maxCount = 5 },
-	{ name = "small topaz", chance = 3030, maxCount = 3 },
-	{ name = "rainbow quartz", chance = 2500, maxCount = 4 },
-	-- { name = "pressed flower", chance = 1900 }, -- new item ( DOUBLE CHECK FOR ID )
-	{ id = 3578, chance = 1560 }, -- fish
-	{ id = 3595, chance = 1540 }, -- carrot
-	{ name = "opal", chance = 1000 },
-	{ name = "royal star", chance = 1000, maxCount = 5 },
-	{ name = "butterfly ring", chance = 800 },
-	{ name = "etcher", chance = 800 }, -- new item
-	{ name = "elvish bow", chance = 600 },
+	{ name = "gold coin", chance = 94530, minCount = 1, maxCount = 100 },
+	{ name = "platinum coin", chance = 71432, minCount = 1, maxCount = 12 },
+	{ name = "pressed flower", chance = 7344 },
+	{ name = "earth arrow", chance = 7191, minCount = 1, maxCount = 10 },
+	{ name = "small topaz", chance = 6123, minCount = 1, maxCount = 3 },
+	{ name = "rainbow quartz", chance = 5034, minCount = 1, maxCount = 3 },
+	{ id = 3578, chance = 2767, minCount = 1, maxCount = 2 }, -- fish
+	{ name = "opal", chance = 2506 },
+	{ name = "royal star", chance = 1896, minCount = 1, maxCount = 3 },
+	{ id = 3595, chance = 1482, minCount = 1, maxCount = 5 }, -- carrot
+	{ name = "butterfly ring", chance = 545 },
+	{ name = "etcher", chance = 479 },
+	{ name = "elvish bow", chance = 261 },
 }
 
 monster.attacks = {
@@ -122,7 +122,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

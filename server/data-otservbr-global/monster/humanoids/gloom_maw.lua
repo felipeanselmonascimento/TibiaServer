@@ -15,13 +15,13 @@ monster.outfit = {
 
 monster.raceId = 2669
 monster.Bestiary = {
-	class = "Humanoid",
-	race = BESTY_RACE_HUMANOID,
+	class = "Undead",
+	race = BESTY_RACE_UNDEAD,
 	toKill = 2500,
-	FirstUnlock = 50,
-	SecondUnlock = 500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
 	CharmsPoints = 50,
-	Stars = 3,
+	Stars = 4,
 	Occurrence = 0,
 	Locations = "Norcferatu Dungeons, Norcferatu Fortress.",
 }
@@ -79,18 +79,18 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "gold coin", chance = 60590, maxCount = 100 },
-	{ name = "platinum coin", chance = 40590, maxCount = 25 },
-	{ name = "chain leash", chance = 5590 }, -- new item
-	{ name = "black pearl", chance = 3030 },
-	{ name = "piece of frozen night", chance = 2500 }, -- new item
-	{ id = 3039, chance = 1500 }, -- red gem
-	{ name = "black shield", chance = 1400 },
-	{ name = "bat wing", chance = 1560, maxCount = 3 },
-	{ name = "stone skin amulet", chance = 1540 },
-	{ name = "batwing hat", chance = 1000 },
-	{ id = 51470, chance = 1000 }, -- tiny bat coffin
-	{ id = 51487, chance = 800 }, -- new item // norcferatu talisman
+	{ name = "platinum coin", chance = 74166, minCount = 1, maxCount = 38 },
+	{ id = 51474, chance = 7836 }, -- piece of frozen night
+	{ name = "onyx chip", chance = 5410, minCount = 1, maxCount = 2 },
+	{ name = "black pearl", chance = 4904 },
+	{ id = 51472, chance = 4702 }, -- chain leash
+	{ name = "bat wing", chance = 2629, minCount = 1, maxCount = 2 },
+	{ name = "black shield", chance = 2477 },
+	{ id = 3039, chance = 2376 }, -- red gem
+	{ id = 51487, chance = 1112 }, -- norcferatu talisman
+	{ name = "batwing hat", chance = 607 },
+	{ name = "stone skin amulet", chance = 556 },
+	{ id = 51470, chance = 354 }, -- tiny bat coffin
 }
 
 monster.attacks = {
@@ -123,7 +123,7 @@ monster.elements = {
 monster.immunities = {
 	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = true },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

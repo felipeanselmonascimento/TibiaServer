@@ -56,9 +56,9 @@ monster.flags = {
 	runHealth = 0,
 	healthHidden = false,
 	isBlockable = false,
-	canWalkOnEnergy = false,
-	canWalkOnFire = false,
-	canWalkOnPoison = false,
+	canWalkOnEnergy = true,
+	canWalkOnFire = true,
+	canWalkOnPoison = true,
 }
 
 monster.light = {
@@ -72,19 +72,28 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ name = "mango", chance = 7500, maxCount = 3 },
-	{ name = "pineapple", chance = 7500, maxCount = 2 },
-	{ name = "melon", chance = 7500, maxCount = 4 },
-	{ name = "banana", chance = 7500, maxCount = 3 },
-	{ name = "coconut", chance = 7500, maxCount = 3 },
-	{ name = "black pearl", chance = 5000, maxCount = 2 },
-	{ name = "white pearl", chance = 5000, maxCount = 2 },
-	{ id = 3038, chance = 3000 }, -- green gem
-	{ id = 281, chance = 3000 }, -- giant shimmering pearl
-	{ name = "green crystal shard", chance = 2500, maxCount = 2 },
-	{ name = "opal", chance = 2500, maxCount = 3 },
-	{ name = "rainbow quartz", chance = 2500, maxCount = 3 },
-	{ name = "proficiency catalyst", chance = 3000 },
+	{ name = "platinum coin", chance = 100000, minCount = 15, maxCount = 94 },
+	{ name = "white pearl", chance = 52819, minCount = 1, maxCount = 6 },
+	{ name = "black pearl", chance = 49555, minCount = 1, maxCount = 6 },
+	{ name = "mango", chance = 40356, minCount = 1, maxCount = 6 },
+	{ name = "coconut", chance = 37685, minCount = 1, maxCount = 6 },
+	{ name = "melon", chance = 37685, minCount = 1, maxCount = 6 },
+	{ name = "banana", chance = 33828, minCount = 1, maxCount = 5 },
+	{ name = "pineapple", chance = 33531, minCount = 1, maxCount = 5 },
+	{ name = "opal", chance = 29674, minCount = 1, maxCount = 6 },
+	{ name = "gold ingot", chance = 27596, minCount = 1, maxCount = 2 },
+	{ name = "rainbow quartz", chance = 25816, minCount = 1, maxCount = 5 },
+	{ name = "green crystal shard", chance = 23145, minCount = 1, maxCount = 4 },
+	{ id = 3039, chance = 21958, minCount = 1, maxCount = 2 }, -- red gem
+	{ name = "green gem", chance = 15727, minCount = 1, maxCount = 2 },
+	{ id = 281, chance = 13650, minCount = 1, maxCount = 2 }, -- giant shimmering pearl
+	{ name = "proficiency catalyst", chance = 9199 },
+	{ name = "etcher", chance = 8309 },
+	{ name = "scallop shell", chance = 3561 },
+	{ id = 23543, chance = 2077 }, -- collar of green plasma
+	{ id = 23544, chance = 2077 }, -- collar of red plasma
+	{ id = 50152, chance = 890 }, -- collar of orange plasma
+	{ id = 23526, chance = 593 }, -- collar of blue plasma
 }
 
 -- missing spells
@@ -106,9 +115,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = false },
+	{ type = "invisible", condition = true },
 	{ type = "bleed", condition = false },
 }
 

@@ -34,7 +34,7 @@ monster.flags = {
 	attackable = true,
 	hostile = true,
 	convinceable = false,
-	pushable = true,
+	pushable = false,
 	rewardBoss = false,
 	illusionable = false,
 	canPushItems = true,
@@ -45,7 +45,7 @@ monster.flags = {
 	healthHidden = false,
 	isBlockable = false,
 	canWalkOnEnergy = true,
-	canWalkOnFire = false,
+	canWalkOnFire = true,
 	canWalkOnPoison = true,
 }
 
@@ -61,13 +61,7 @@ monster.voices = {
 
 -- unknown loot
 monster.loot = {
-	-- { name = "platinum coin", chance = 100000, maxCount = 4 },
-	-- { name = "great mana potion", chance = 30000, maxCount = 2 },
-	-- { name = "terra amulet", chance = 6000 },
-	-- { name = "dark mushroom", chance = 15000, maxCount = 6 },
-	-- { name = "green mushroom", chance = 10300, maxCount = 5 },
-	-- { name = "garlic necklace", chance = 5000 },
-	-- { name = "bat wing", chance = 5000, maxCount = 2 },
+	-- sem loot no oficial (TibiaWiki: nenhum item)
 }
 
 monster.attacks = {
@@ -95,9 +89,9 @@ monster.elements = {
 }
 
 monster.immunities = {
-	{ type = "paralyze", condition = false },
+	{ type = "paralyze", condition = true },
 	{ type = "outfit", condition = false },
-	{ type = "invisible", condition = true },
+	{ type = "invisible", condition = false },
 	{ type = "bleed", condition = false },
 }
 
