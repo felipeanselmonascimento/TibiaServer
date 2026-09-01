@@ -76,6 +76,18 @@ local storagePlan = {
 	{ Storage.Quest.U8_4.InServiceOfYalahar.Mission08, 4 },
 	{ Storage.Quest.U8_4.InServiceOfYalahar.Mission09, 2 },
 	{ Storage.Quest.U8_4.InServiceOfYalahar.Mission10, 1 },
+	-- ...e o que de fato ABRE a cidade: sem estes dois o quest log mostra a linha
+	-- quase inteira mas nenhum capitao aceita a rota. TheWayToYalahar = 3 (missao do
+	-- Wyrdin ja entregue) libera o Captain Max em Liberty Bay; TownsCounter = 5 libera
+	-- Yalahar nos capitaes normais e no Karith (o greet dele so zera o contador se for -1).
+	{ Storage.Quest.U8_4.InServiceOfYalahar.TheWayToYalahar, 3 },
+	{ Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.TownsCounter, 5 },
+
+	-- The Explorer Society: o applyCompletedQuests fecha as missoes, mas o QuestLine e o
+	-- startStorageId do catalogo e sairia em 1 (startStorageValue). So que ele tambem e o
+	-- CONTADOR que os NPCs leem (vai ate 62): em 1, o Wyrdin nao da a missao de Yalahar
+	-- (exige >= 5) e o Angus/Mortimer nao deixam refazer o join (exigem QuestLine < 1).
+	{ Storage.Quest.U7_6.ExplorerSociety.QuestLine, 62 },
 
 	-- Rathleton (nosso "Oramond"): so a linha iniciada
 	{ Storage.Quest.U10_50.OramondQuest.QuestLine, 1 },
