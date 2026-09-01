@@ -18,6 +18,17 @@ $probeSrc = Join-Path $PSScriptRoot 'zz_imbue_probe'
 $probeDst = Join-Path $client 'mods\zz_imbue_probe'
 $userDir = Join-Path $env:TEMP ("imbue_probe_" + (Get-Date -Format 'yyyyMMdd_HHmmss'))
 
+function Sql([string]$query) {
+    $pw = (docker exec otbr-db-1 printenv MARIADB_ROOT_PASSWORD 2>$null)
+    if (-not $pw) { $pw = (docker exec otbr-db-1 printenv MYSQL_ROOT_PASSWORD) }
+    docker exec otbr-db-1 mariadb -uroot -p"$pw" canary -N -e $query
+}
+
+# o !imbuetest e' talkaction de god: eleva a conta do Sorcerer 3 so' durante o teste
+$playerId = [int](Sql "SELECT id FROM players WHERE name='Sorcerer 3';")
+Sql "UPDATE players SET group_id=6 WHERE id=$playerId;" | Out-Null
+Sql "UPDATE accounts SET type=6 WHERE id=(SELECT account_id FROM players WHERE id=$playerId);" | Out-Null
+
 New-Item -ItemType Directory -Force $userDir | Out-Null
 Copy-Item $probeSrc $probeDst -Recurse -Force
 
@@ -40,6 +51,9 @@ try {
         Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
     }
     Remove-Item $probeDst -Recurse -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 3
+    Sql "UPDATE players SET group_id=1 WHERE id=$playerId;" | Out-Null
+    Sql "UPDATE accounts SET type=1 WHERE id=(SELECT account_id FROM players WHERE id=$playerId);" | Out-Null
 }
 
 if (-not (Test-Path $results)) {
