@@ -129,6 +129,7 @@ private:
 	[[nodiscard]] size_t getUnlockedLevelCount(uint16_t weaponId) const;
 	[[nodiscard]] std::vector<ProficiencyPerk> collectValidSelectedPerks(uint16_t weaponId) const;
 	void normalizeStoredState(uint16_t weaponId);
+	void onWeaponMastered(uint16_t weaponId);
 
 	Player &m_player;
 

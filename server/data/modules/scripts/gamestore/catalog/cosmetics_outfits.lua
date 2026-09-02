@@ -11,6 +11,17 @@ return {
 	state = GameStore.States.STATE_NONE,
 	offers = {
 		{
+			-- Summer Update 2025 (15.10); preco oficial 870 (zerado pela promo da 1a semana)
+			icons = { "Outfit_Bat_Knight_Male_Addon_3.png", "Outfit_Bat_Knight_Female_Addon_3.png" },
+			name = "Full Bat Knight Outfit",
+			price = 0,
+			sexId = { female = 1875, male = 1874 },
+			addon = 3,
+			description = "{character}\n{info} colours can be changed using the Outfit dialog\n{info} includes basic outfit and 2 addons which can be selected individually\n\n<i>Born from the depths of darkness, he wields a merciless sword and dons the armor of conquest. The Bat Knight is a nocturnal terror, forged from the most wicked of nightmares. Has his deadly blade never haunted your sleep?</i>",
+			type = GameStore.OfferTypes.OFFER_TYPE_OUTFIT,
+			state = GameStore.States.STATE_NEW,
+		},
+		{
 			icons = { "Outfit_Arbalester_Male_Addon_3.png", "Outfit_Arbalester_Female_Addon_3.png" },
 			name = "Full Arbalester Outfit",
 			price = 0,

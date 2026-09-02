@@ -1,0 +1,8 @@
+Module
+  name: zz_mastery_probe
+  description: Sanidade do onWeaponMastered (achievements + titulos de proficiency). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <unordered_set>
 
 // Player.hpp already includes the weapon
 #include "creatures/players/player.hpp"
@@ -765,6 +766,10 @@ void WeaponProficiency::addExperience(uint32_t experience, uint16_t weaponId /* 
 			g_logger().warn("{} - Failed to create proficiency state for weapon ID '{}'", __FUNCTION__, weaponId);
 			return;
 		}
+		if (experience >= maxExperience) {
+			proficiency[weaponId].mastered = true;
+			onWeaponMastered(weaponId);
+		}
 		m_player.sendWeaponProficiency(weaponId);
 
 		return;
@@ -773,8 +778,12 @@ void WeaponProficiency::addExperience(uint32_t experience, uint16_t weaponId /* 
 	const uint64_t newExperience = static_cast<uint64_t>(proficiency[weaponId].experience) + experience;
 
 	if (newExperience >= maxExperience) {
+		const bool firstMastery = !proficiency[weaponId].mastered;
 		proficiency[weaponId].mastered = true;
 		proficiency[weaponId].experience = maxExperience;
+		if (firstMastery) {
+			onWeaponMastered(weaponId);
+		}
 		m_player.sendWeaponProficiency(weaponId);
 
 		return;
@@ -783,6 +792,56 @@ void WeaponProficiency::addExperience(uint32_t experience, uint16_t weaponId /* 
 	proficiency[weaponId].experience = static_cast<uint32_t>(newExperience);
 
 	m_player.sendWeaponProficiency(weaponId);
+}
+
+// Summer Update 2025 (15.10): achievements e titulos de Mastery (TibiaWiki).
+// Chamado UMA vez por arma, no instante em que ela atinge a experiencia maxima.
+void WeaponProficiency::onWeaponMastered(uint16_t weaponId) {
+	size_t masteredCount = 0;
+	for (const auto &[id, state] : proficiency) {
+		if (state.mastered) {
+			masteredCount++;
+		}
+	}
+
+	// The First of Many (1 mastery), A Well-Honed Arsenal (10), Arsenal of War (50)
+	m_player.achiev().add(564);
+	if (masteredCount >= 10) {
+		m_player.achiev().add(565);
+	}
+	if (masteredCount >= 50) {
+		m_player.achiev().add(566);
+		m_player.title().manage(true, 97); // Master of the Arsenal
+	}
+
+	// The Forbidden Build: mastery com uma das armas "inuteis" (lista da wiki)
+	static const std::unordered_set<std::string> forbiddenWeapons = {
+		"club of the fury", "glooth blade", "glutton's mace", "glooth club",
+		"ice rapier", "incredible mumpiz slayer", "musician's bow",
+		"ornate carving rod", "ornate mayhem wand", "pointed rabbitslayer",
+		"small stone", "snowball"
+	};
+	if (forbiddenWeapons.contains(asLowerCaseString(Item::items[weaponId].name))) {
+		m_player.achiev().add(567);
+	}
+
+	// titulos Armorer: pelo nivel maximo da proficiency da arma dominada
+	const auto prof_it = proficiencies.find(Item::items[weaponId].proficiencyId);
+	if (prof_it != proficiencies.end()) {
+		switch (prof_it->second.maxLevel) {
+			case 3:
+				m_player.title().manage(true, 94); // Adept Armorer
+				break;
+			case 5:
+				m_player.title().manage(true, 95); // Seasoned Armorer
+				break;
+			case 7:
+				m_player.title().manage(true, 96); // Veteran Armorer
+				break;
+			default:
+				break;
+		}
+	}
 }
 
 uint32_t WeaponProficiency::getBosstiaryExperience(BosstiaryRarity_t rarity) const {

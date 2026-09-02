@@ -685,6 +685,14 @@ Game::Game() {
 		Title(91, OTHERS, "Planegazer", "Followed the trail of the Planestrider to the end.", true), // Derrotar o boss Planestrider
 		Title(92, OTHERS, "Time Traveller", "Anywhere in time or space.", true), // Derrotar o boss Lord Retro
 		Title(93, OTHERS, "Truly Boss", "Reach 15,000 boss points.", true),
+
+		// Summer Update 2025 (15.10) — os Armorer/Arsenal sao concedidos pelo
+		// WeaponProficiency::onWeaponMastered; o Ink Eraser e automatico (BESTIARY)
+		Title(94, OTHERS, "Adept Armorer", "Reached Mastery with a weapon at level 3 proficiency.", true),
+		Title(95, OTHERS, "Seasoned Armorer", "Reached Mastery with a weapon at level 5 proficiency.", true),
+		Title(96, OTHERS, "Veteran Armorer", "Reached Mastery with a weapon at level 7 proficiency.", true),
+		Title(97, OTHERS, "Master of the Arsenal", "Reached Mastery with 50 different weapons.", true),
+		Title(98, BESTIARY, static_cast<uint16_t>(BESTY_RACE_INKBORN), "Ink Eraser", "", "Unlocked all Inkborn Bestiary entries."),
 	};
 
 	m_highscoreCategoriesNames = {

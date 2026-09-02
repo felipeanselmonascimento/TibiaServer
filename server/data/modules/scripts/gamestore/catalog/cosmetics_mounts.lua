@@ -11,6 +11,16 @@ return {
 	state = GameStore.States.STATE_NONE,
 	offers = {
 		{
+			-- Summer Update 2025 (15.10); preco oficial 870 (zerado pela promo da 1a semana)
+			icons = { "Battle_Werewolf.png" },
+			name = "Battle Werewolf",
+			price = 0,
+			id = 254,
+			description = "{character}\n{speedboost}\n\n<i>As the butcher of the living, your name is terror. Ride into battle on the snarling back of a Battle Werewolf, painting the earth red in your wake. Let the sun-dwellers tremble, your legend will eclipse their light.</i>",
+			type = GameStore.OfferTypes.OFFER_TYPE_MOUNT,
+			state = GameStore.States.STATE_NEW,
+		},
+		{
 			icons = { "Armoured_War_Horse.png" },
 			name = "Armoured War Horse",
 			price = 0,
