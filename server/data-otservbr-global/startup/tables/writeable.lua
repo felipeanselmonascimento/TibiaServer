@@ -900,4 +900,9 @@ Emergency Exit
 
 Will only work if the way is blocked]],
 	},
+	[27] = {
+		itemId = 2016,
+		itemPos = { x = 32207, y = 32312, z = 5 },
+		text = "Tasks temple",
+	},
 }

@@ -759,13 +759,18 @@ local function splitNpcTradeLists(tuples)
 end
 
 function onOpenNpcTrade(arg_57_0, arg_57_1, arg_57_2, arg_57_3)
-	-- moeda so' vem nula quando o emissor e' o nosso engine (o `parseOpenNpcTrade`
-	-- le' id e nome da moeda e os DESCARTA) -- e nil aqui envenena o resto: o
-	-- `getPlayerMoney` faz `CURRENCYID > 0` e estoura. Loja do Canary e' em gold.
-	if arg_57_2 == nil then
+	-- Duas assinaturas chegam aqui. A do RubinOT e' (compra, venda, moeda, nome);
+	-- a do NOSSO engine e' (lista unica, moeda, nome) -- ver
+	-- Game::processOpenNpcTrade. O segundo argumento desempata: tabela = RubinOT,
+	-- numero/nil = engine daqui. Ate 2026-09-02 o parse do client DESCARTAVA a
+	-- moeda e este ramo forcava gold, entao loja de silver token (Cledwyn)
+	-- aparecia como "Gold Coin" -- o servidor cobrava o token do mesmo jeito.
+	if type(arg_57_1) ~= "table" then
+		local currencyId, currencyName = arg_57_1, arg_57_2
+
 		arg_57_0, arg_57_1 = splitNpcTradeLists(arg_57_0)
-		arg_57_2 = GOLD_COINS
-		arg_57_3 = ""
+		arg_57_2 = currencyId or GOLD_COINS
+		arg_57_3 = currencyName or ""
 	end
 
 	CURRENCYID = arg_57_2

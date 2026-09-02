@@ -694,8 +694,13 @@ function onOpenNpcTrade()
 		local T = npctrade()
 
 		if T then
-			tradeWidgets.currencyItem:setItemId(T.CURRENCYID or 3031)
-			tradeWidgets.currencyLabel:setText(T.CURRENCYID == 3031 and 'Gold Coin' or 'Currency')
+			local currencyId = T.CURRENCYID or 3031
+			local currencyName = getItemServerName(currencyId)
+
+			tradeWidgets.currencyItem:setItemId(currencyId)
+			-- o nome sai do appearances (market data): loja de token mostra
+			-- "Silver Token" no lugar do generico "Currency"
+			tradeWidgets.currencyLabel:setText(currencyName ~= '' and currencyName or 'Currency')
 		end
 
 		setTradeType(1)

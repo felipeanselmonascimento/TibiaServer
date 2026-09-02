@@ -372,8 +372,17 @@
 	<npc centerx="32096" centery="32219" centerz="5" radius="1">
 		<npc name="Asralius" x="0" y="0" z="5" spawntime="60" />
 	</npc>
-	<npc centerx="32203" centery="32304" centerz="5" radius="1">
+	<npc centerx="32198" centery="32306" centerz="5" radius="1">
+		<npc name="Jorge" x="0" y="0" z="5" spawntime="60" />
+	</npc>
+	<npc centerx="32205" centery="32306" centerz="5" radius="1">
 		<npc name="Charos" x="0" y="0" z="5" spawntime="60" />
+	</npc>
+	<npc centerx="32190" centery="32312" centerz="5" radius="1">
+		<npc name="Emael" x="0" y="0" z="5" spawntime="60" />
+	</npc>
+	<npc centerx="32196" centery="32316" centerz="5" radius="1">
+		<npc name="Yana" x="0" y="0" z="5" spawntime="60" />
 	</npc>
 	<npc centerx="33618" centery="32372" centerz="5" radius="1">
 		<npc name="Eruaran" x="0" y="0" z="5" spawntime="60" />
@@ -831,17 +840,14 @@
 	<npc centerx="32034" centery="32273" centerz="6" radius="1">
 		<npc name="Santiago" x="0" y="0" z="6" spawntime="60" />
 	</npc>
-	<npc centerx="32197" centery="32292" centerz="6" radius="1">
-		<npc name="Emael" x="0" y="0" z="6" spawntime="60" />
+	<npc centerx="32185" centery="32304" centerz="6" radius="1">
+		<npc name="Cledwyn" x="0" y="0" z="6" spawntime="60" direction="2" />
 	</npc>
-	<npc centerx="32204" centery="32292" centerz="6" radius="1">
-		<npc name="Jorge" x="0" y="0" z="6" spawntime="60" />
+	<npc centerx="32204" centery="32311" centerz="6" radius="1">
+		<npc name="Rotem Valos" x="0" y="0" z="6" spawntime="60" />
 	</npc>
-	<npc centerx="32193" centery="32297" centerz="6" radius="1">
+	<npc centerx="32196" centery="32328" centerz="6" radius="1">
 		<npc name="Kepar" x="0" y="0" z="6" spawntime="60" />
-	</npc>
-	<npc centerx="32200" centery="32304" centerz="6" radius="1">
-		<npc name="Yana" x="0" y="0" z="6" spawntime="60" />
 	</npc>
 	<npc centerx="33628" centery="32344" centerz="6" radius="1">
 		<npc name="Morax" x="0" y="0" z="6" spawntime="60" />
@@ -1887,17 +1893,8 @@
 	<npc centerx="32291" centery="32292" centerz="7" radius="1">
 		<npc name="Eclesius" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="32190" centery="32293" centerz="7" radius="1">
-		<npc name="Cledwyn" x="0" y="0" z="7" spawntime="60" />
-	</npc>
 	<npc centerx="33456" centery="32296" centerz="7" radius="1">
 		<npc name="Dancing Fairy" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="32209" centery="32297" centerz="7" radius="1">
-		<npc name="Rotem Valos" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="32192" centery="32299" centerz="7" radius="1">
-		<npc name="Zethra" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="32690" centery="32310" centerz="7" radius="1">
 		<npc name="Lorbas" x="0" y="0" z="7" spawntime="60" />

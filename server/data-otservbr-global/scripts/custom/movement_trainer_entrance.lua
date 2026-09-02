@@ -72,5 +72,7 @@ function trainerEntrance.onStepIn(creature, item, position, fromPosition)
 	return true
 end
 
-trainerEntrance:position({ x = 1116, y = 1092, z = 7 })
+-- entradas: a chama do hall de treino original e o portal do salao da guild
+-- (item 55365, andavel — o appearances dele nao tem unpass)
+trainerEntrance:position({ x = 1116, y = 1092, z = 7 }, { x = 32196, y = 32302, z = 6 })
 trainerEntrance:register()

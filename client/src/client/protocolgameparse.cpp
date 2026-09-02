@@ -1822,9 +1822,15 @@ void ProtocolGame::parseOpenNpcTrade(const InputMessagePtr& msg)
         msg->getString(); // npcName
     }
 
+    // A moeda da loja NAO pode ser descartada: e' o unico lugar em que o servidor
+    // diz que aquele NPC troca em silver token, task coin etc. Sem ela o
+    // game_npctrade assume gold e a janela mente sobre o preco (o servidor cobra
+    // a moeda certa de qualquer jeito).
+    uint16_t currency = 3031; // gold coin
+    std::string currencyName;
     if (g_game.getClientVersion() >= 1281) {
-        msg->getU16(); // currency
-        msg->getString(); // currency name
+        currency = msg->getU16();
+        currencyName = msg->getString();
     }
 
     const uint16_t listCount = g_game.getClientVersion() >= 900 ? msg->getU16() : msg->getU8();
@@ -1849,7 +1855,7 @@ void ProtocolGame::parseOpenNpcTrade(const InputMessagePtr& msg)
         items.emplace_back(item, itemName, itemWeight, itemBuyPrice, itemSellPrice);
     }
 
-    g_game.processOpenNpcTrade(items);
+    g_game.processOpenNpcTrade(items, currency, currencyName);
 }
 
 void ProtocolGame::parsePlayerGoods(const InputMessagePtr& msg) const
