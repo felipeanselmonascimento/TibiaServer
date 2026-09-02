@@ -87046,4 +87046,227 @@ Granted by TibiaGoals.com"/>
 	<item id="51292" article="an" name="ominous mark">
 		<attribute key="primarytype" value="quest objects"/>
 	</item>
+	<!-- Winter Update 2025 (15.20): Isle of Ada / The Order of the Stag -->
+	<item id="52632" article="a" name="night harpy beak">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="1000"/>
+	</item>
+	<item id="52633" name="night harpy feathers" plural="night harpy feathers">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="500"/>
+	</item>
+	<item id="52635" name="salvaged iron parts" plural="salvaged iron parts">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="2000"/>
+	</item>
+	<item id="52758" name="salvaged bronze parts" plural="salvaged bronze parts">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="2000"/>
+	</item>
+	<item id="52743" name="salvaged silver parts" plural="salvaged silver parts">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="2000"/>
+	</item>
+	<item id="52636" article="a" name="tender venison">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="500"/>
+	</item>
+	<item id="52637" article="a" name="repair kit for boats">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="1500"/>
+	</item>
+	<item id="52638" article="a" name="marinated sturgeon">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="500"/>
+	</item>
+	<item id="52664" article="a" name="stag parchment">
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="52662" article="a" name="silver poniard">
+		<attribute key="primarytype" value="valuables"/>
+		<attribute key="weight" value="750"/>
+	</item>
+	<item id="52663" article="a" name="cuirass plate">
+		<attribute key="primarytype" value="valuables"/>
+		<attribute key="weight" value="750"/>
+	</item>
+	<item id="52745" article="a" name="bottle of raubritter lager">
+		<attribute key="primarytype" value="valuables"/>
+		<attribute key="weight" value="500"/>
+	</item>
+	<item id="52746" article="a" name="twisted marionette">
+		<attribute key="primarytype" value="valuables"/>
+		<attribute key="weight" value="1001"/>
+	</item>
+	<item id="52748" article="a" name="book of battle tactics">
+		<attribute key="primarytype" value="documents"/>
+		<attribute key="weight" value="250"/>
+	</item>
+	<item id="52744" article="a" name="personal letter of Michael the Stalwart">
+		<attribute key="primarytype" value="documents"/>
+		<attribute key="weight" value="200"/>
+	</item>
+	<item id="52816" article="a" name="personal letter of Clavius">
+		<attribute key="primarytype" value="documents"/>
+		<attribute key="weight" value="200"/>
+	</item>
+	<item id="52819" article="a" name="personal letter of Adlerauge">
+		<attribute key="primarytype" value="documents"/>
+		<attribute key="weight" value="200"/>
+	</item>
+	<item id="52759" article="a" name="mariner's compass from the Antoinette">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="3000"/>
+	</item>
+	<item id="52824" name="the broken sword of Eldoran Etzel">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="weight" value="3000"/>
+	</item>
+	<item id="52348" article="a" name="stag helmet">
+		<attribute key="primarytype" value="helmets"/>
+		<attribute key="slotType" value="head"/>
+		<attribute key="armor" value="8"/>
+		<attribute key="absorbpercentphysical" value="2"/>
+		<attribute key="absorbpercentenergy" value="8"/>
+		<attribute key="magiclevelpoints" value="2"/>
+		<attribute key="firemagiclevelpoints" value="2"/>
+		<attribute key="weight" value="1400"/>
+		<attribute key="imbuementslot" value="2"/>
+	</item>
+	<item id="52349" article="a" name="stag robe">
+		<attribute key="primarytype" value="armors"/>
+		<attribute key="armor" value="10"/>
+		<attribute key="absorbpercentphysical" value="4"/>
+		<attribute key="skillfist" value="4"/>
+		<attribute key="weight" value="8000"/>
+		<attribute key="imbuementslot" value="2"/>
+	</item>
+	<item id="52350" article="a" name="stag plate">
+		<attribute key="primarytype" value="armors"/>
+		<attribute key="armor" value="17"/>
+		<attribute key="absorbpercentphysical" value="3"/>
+		<attribute key="absorbpercentice" value="8"/>
+		<attribute key="skilldist" value="3"/>
+		<attribute key="skillshield" value="3"/>
+		<attribute key="weight" value="13000"/>
+		<attribute key="imbuementslot" value="2"/>
+	</item>
+	<item id="52351" name="stag legs" plural="stag legs">
+		<attribute key="primarytype" value="legs"/>
+		<attribute key="slotType" value="legs"/>
+		<attribute key="armor" value="10"/>
+		<attribute key="absorbpercentphysical" value="7"/>
+		<attribute key="absorbpercentfire" value="7"/>
+		<attribute key="skillsword" value="3"/>
+		<attribute key="skillclub" value="3"/>
+		<attribute key="skillaxe" value="3"/>
+		<attribute key="skillshield" value="2"/>
+		<attribute key="weight" value="1150"/>
+	</item>
+	<item id="52352" name="stag shinguards" plural="stag shinguards">
+		<attribute key="primarytype" value="legs"/>
+		<attribute key="slotType" value="legs"/>
+		<attribute key="armor" value="2"/>
+		<attribute key="absorbpercentphysical" value="2"/>
+		<attribute key="absorbpercentenergy" value="5"/>
+		<attribute key="skilldist" value="1"/>
+		<attribute key="speed" value="10"/>
+		<attribute key="weight" value="1700"/>
+		<attribute key="imbuementslot" value="1"/>
+	</item>
+	<item id="52353" name="stag boots" plural="stag boots">
+		<attribute key="primarytype" value="boots"/>
+		<attribute key="slotType" value="feet"/>
+		<attribute key="armor" value="2"/>
+		<attribute key="absorbpercentenergy" value="8"/>
+		<attribute key="magiclevelpoints" value="1"/>
+		<attribute key="earthmagiclevelpoints" value="1"/>
+		<attribute key="weight" value="1400"/>
+		<attribute key="imbuementslot" value="1"/>
+	</item>
+	<item id="52354" name="stag footwraps" plural="stag footwraps">
+		<attribute key="primarytype" value="boots"/>
+		<attribute key="slotType" value="feet"/>
+		<attribute key="armor" value="2"/>
+		<attribute key="absorbpercentphysical" value="2"/>
+		<attribute key="absorbpercentdeath" value="3"/>
+		<attribute key="skillfist" value="2"/>
+		<attribute key="weight" value="1400"/>
+		<attribute key="imbuementslot" value="1"/>
+	</item>
+	<item id="52355" article="a" name="stag spellbook">
+		<attribute key="primarytype" value="shields"/>
+		<attribute key="weaponType" value="shield"/>
+		<attribute key="defense" value="34"/>
+		<attribute key="absorbpercentphysical" value="2"/>
+		<attribute key="absorbpercentenergy" value="6"/>
+		<attribute key="magiclevelpoints" value="5"/>
+		<attribute key="weight" value="2000"/>
+		<attribute key="imbuementslot" value="1"/>
+	</item>
+	<item id="52356" name="stag scrolls" plural="stag scrolls">
+		<attribute key="primarytype" value="shields"/>
+		<attribute key="weaponType" value="shield"/>
+		<attribute key="defense" value="34"/>
+		<attribute key="absorbpercentphysical" value="2"/>
+		<attribute key="absorbpercentdeath" value="5"/>
+		<attribute key="magiclevelpoints" value="5"/>
+		<attribute key="weight" value="2000"/>
+		<attribute key="imbuementslot" value="1"/>
+	</item>
+	<item id="52357" article="a" name="stag shield">
+		<attribute key="primarytype" value="shields"/>
+		<attribute key="weaponType" value="shield"/>
+		<attribute key="defense" value="52"/>
+		<attribute key="absorbpercentphysical" value="5"/>
+		<attribute key="absorbpercentice" value="10"/>
+		<attribute key="weight" value="6900"/>
+		<attribute key="imbuementslot" value="1"/>
+	</item>
+	<item id="52680" article="a" name="dead night harpy">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52684" article="a" name="dead raubritter skirmisher">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52688" article="a" name="dead raubritter marksman">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52692" article="a" name="dead raubritter chastener">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52696" article="a" name="dead court warlock">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52841" article="a" name="dead stag">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52853" article="a" name="dead adlerauge">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52857" article="a" name="dead clavius">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
+	<item id="52861" article="a" name="dead overseer">
+		<attribute key="fluidsource" value="blood"/>
+		<attribute key="duration" value="300"/>
+		<attribute key="containersize" value="10"/>
+	</item>
 </items>

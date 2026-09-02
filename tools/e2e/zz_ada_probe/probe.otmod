@@ -1,0 +1,8 @@
+Module
+  name: zz_ada_probe
+  description: E2E da Isle of Ada / The Order of the Stag (writ -> barco -> minas -> bicos -> castelo -> Court Warlock). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

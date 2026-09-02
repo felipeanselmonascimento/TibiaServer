@@ -3119,4 +3119,23 @@
 	<npc centerx="32551" centery="32621" centerz="11" radius="1">
 		<npc name="Omniphant" x="0" y="0" z="0" spawntime="60" />
 	</npc>
+	<!-- The Order of the Stag (Winter Update 2025, 15.20): Bounac + Isle of Ada -->
+	<npc centerx="32365" centery="32478" centerz="2" radius="2">
+		<npc name="Kesar the Younger" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33872" centery="32243" centerz="7" radius="2">
+		<npc name="Second In Command Demeron" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33850" centery="32193" centerz="6" radius="2">
+		<npc name="Lieutenant Harlan" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33881" centery="32109" centerz="4" radius="2">
+		<npc name="Guard Captain Hartford" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33862" centery="32104" centerz="2" radius="2">
+		<npc name="Eldoran the Ambitious" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="33841" centery="32139" centerz="4" radius="1">
+		<npc name="Captain Marie-Denise Banner" x="0" y="0" z="0" spawntime="60" />
+	</npc>
 </npcs>

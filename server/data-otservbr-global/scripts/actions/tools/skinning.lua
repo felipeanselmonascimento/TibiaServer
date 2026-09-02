@@ -176,6 +176,29 @@ function skinning.onUse(player, item, fromPosition, target, toPosition, isHotkey
 		end
 	end
 
+	-- The Order of the Stag (15.20): esfolar uma night harpy morta com a obsidian
+	-- knife rende o bico que o Hartford pede (conta so se a missao esta ativa; a
+	-- faca marca o corpo com action id para nao esfolar duas vezes)
+	if target.itemid == 52680 and item.itemid == 5908 then
+		if target:getActionId() == 58201 then
+			player:sendCancelMessage("You already used your knife on the corpse.")
+			return true
+		end
+		target:setActionId(58201)
+		if math.random(100000) <= CREATURE_SKINNING_CHANCE then
+			player:addItem(52632, 1)
+			local STAG = Storage.Quest.U15_20.TheOrderOfTheStag
+			if player:getStorageValue(STAG.Harpies) >= 1 then
+				player:setStorageValue(STAG.Beaks, math.max(player:getStorageValue(STAG.Beaks), 0) + 1)
+			end
+			player:say("You skillfully pull out the night harpy's beak.", TALKTYPE_MONSTER_SAY)
+			target:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+		else
+			target:getPosition():sendMagicEffect(CONST_ME_POFF)
+		end
+		return true
+	end
+
 	if target:getId() == 12816 then
 		if player:getStorageValue(Storage.Quest.U8_2.TheMutatedPumpkin.Skinned) > os.time() then
 			player:sendCancelMessage("You already used your knife on the corpse.")

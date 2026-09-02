@@ -98,7 +98,7 @@ monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = -150, maxDamage = -480, effect = CONST_ME_DRAWBLOOD, target = true },
 	{ name = "clouds chain", interval = 2000, chance = 8, minDamage = -100, maxDamage = -380, target = true },
 	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_PHYSICALDAMAGE, minDamage = -270, maxDamage = -550, range = 5, shootEffect = CONST_ANI_WHIRLWINDAXE, effect = false, target = true },
-	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_PHYSICALDAMAGE, minDamage = -100, maxDamage = -700, radius = 4, effect = CONST_ME_FIRE_SPARKLES --[[ CONST_ME_BLOOD_RAIN no crystalserver: mesmo id no client (294/295), nome diferente no nosso enum ]], target = false },
+	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_PHYSICALDAMAGE, minDamage = -100, maxDamage = -700, radius = 4, effect = CONST_ME_FIRE_SPARKLES --[[ CONST_ME_FIRE_SPARKLES no crystalserver: mesmo id no client (294/295), nome diferente no nosso enum ]], target = false },
 }
 
 monster.defenses = {

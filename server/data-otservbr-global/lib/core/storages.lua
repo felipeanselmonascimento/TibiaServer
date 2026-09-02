@@ -2999,6 +2999,23 @@ Storage = {
 				Addons = 49230, -- bitmask: 1 = Scallop Shell usada, 2 = Sand-Filled Horn usado
 			},
 		},
+		U15_20 = { -- update 15.20 (Winter Update 2025, Isle of Ada) - Reserved Storages 49251 - 49299
+			TheOrderOfTheStag = {
+				Questline = 49251, -- 1 = Kesar contou o segredo (abre a quest line no log)
+				Writ = 49252, -- 1 = buscar o writ sob a catedral; 2 = writ em maos; 3 = mostrado a Kesar (barco liberado)
+				Mines = 49253, -- 1 = Demeron liberou as minas; 2 = minas exploradas (log atualiza)
+				Harlan = 49254, -- 1 = Harlan pediu 20 tender venison; 2 = entregues (10k xp)
+				Harpies = 49255, -- 1 = Hartford pediu 20 bicos; 2 = entregues (andar de cima liberado)
+				Beaks = 49256, -- contador de bicos ESFOLADOS pelo proprio jogador
+				Cleanup = 49257, -- 1 = Eldoran pediu para queimar os 3 corpos; 2 = feito
+				CorpseMask = 49258, -- bitmask dos 3 corpos do patio (1|2|4)
+				Warlock = 49259, -- 1 = missao final (porao + torre oeste liberados); 2 = Court Warlock morto; 3 = espada + achievement recebidos
+				WallAccess = 49260, -- 1 = Banner liberou o teleporte da torre ("wall")
+				BoatRepair = 49261, -- 1 = Demeron pediu as pecas; 2 = entregues (bussola da Antoinette)
+				KingsCouncil = 49262, -- 1 = achievement King's Council + addon 2 do Royal Bounacean Advisor
+				WarlockCooldown = 49263, -- os.time() da proxima luta liberada (20h)
+			},
+		},
 		U15_12 = { -- update 15.12 - Reserved Storages 49151 - 49200
 			Newhaven = {
 				MuglexTask = 49151, -- task do Gustavo: -1 nao pegou, 1 em andamento, 2 entregue

@@ -570,6 +570,7 @@ ACHIEVEMENTS = {
 	[571] = { name = "A reliable Friend", grade = 1, points = 1, description = "You made a friend for life! The reliable ram of Targuna will carry you wherever you want to go - as long as you keep the turnips coming." },
 	[572] = { name = "Castle Crasher", grade = 1, points = 1, secret = true, description = "Some see art in sandcastles. You see an obstacle course. The beaches of Aragonia will never be the same again." },
 	-- Echo Raids (Summer Update 2026, ids oficiais 586..589)
+	[573] = { name = "Bastard", grade = 2, points = 5, description = "You uncovered a long kept Bounacean secret, freed the Order of the Stag from the grip of a treacherous warlock and carried the broken sword of Eldoran Etzel back into the light." },
 	[586] = { name = "Echo Initiate", grade = 1, points = 1, description = "You are quite curious about these echoes." },
 	[587] = { name = "Echo Hunter", grade = 1, points = 3, description = "The echoes are beginning to infiltrate your dreams." },
 	[588] = { name = "Echo Walker", grade = 2, points = 5, description = "Walking past an echo is no option. You're already addicted." },
