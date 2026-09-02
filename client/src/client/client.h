@@ -69,10 +69,23 @@ public:
     float getMissileAlpha() const { return m_missileAlpha; }
     void setMissileAlpha(const float v) { m_missileAlpha = v; }
 
+    // animacoes de auto-attack melee (efeitos oficiais 304..309, 15.12) — opcao
+    // "Show Melee Attack Animation" (meleeAttacks) do client_settings
+    void setDrawMeleeAttackAnimations(const bool v) { m_drawMeleeAttackAnimations = v; }
+    bool isDrawingMeleeAttackAnimations() const { return m_drawMeleeAttackAnimations; }
+
+    // contagem/ultimo id dos efeitos de golpe recebidos nesta sessao — sonda do E2E
+    void onMeleeAttackAnimationSeen(const uint16_t id) { ++m_meleeAnimSeen; m_lastMeleeAnimId = id; }
+    uint32_t getMeleeAttackAnimationCount() const { return m_meleeAnimSeen; }
+    uint16_t getLastMeleeAttackAnimationId() const { return m_lastMeleeAnimId; }
+
 private:
     UIMapPtr m_mapWidget;
     std::array<float, Otc::ME_SOURCE_LAST + 1> m_effectAlphas{};
     float m_missileAlpha{ 1.f };
+    bool m_drawMeleeAttackAnimations{ true };
+    uint32_t m_meleeAnimSeen{ 0 };
+    uint16_t m_lastMeleeAnimId{ 0 };
 };
 
 extern Client g_client;

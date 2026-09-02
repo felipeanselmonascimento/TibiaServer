@@ -274,3 +274,17 @@ mata com `combat:execute(player, ...)` -- `monster:remove()` nao larga loot e
   vira equipamento aos olhos do `playerUseItem` e o clique deixa de abrir o
   container. Foi tentado (para empurrar o estado quando a pouch entra/sai) e
   removido -- quem avisa e o login, o proprio toggle e a compra.
+
+## Animacoes de auto-attack melee (`run_atkanim_probe.ps1`)
+
+Valida o port do oficial 15.12 ("Show Melee Attack Animation"): amostragem da
+tabela gerada (`gen_attack_anim_data.py`, campo 64 do appearances), depois
+loga o Knight 2 (@test2, runner poe god), invoca Trolls na praca das Linked
+Tasks e confere pelo contador C++ (`g_client.getMeleeAttackAnimationCount`)
+que o servidor manda um efeito 304..309 por golpe, que o id casa com a arma
+empunhada e que o toggle funciona pelo bind e pela opcao `meleeAttacks` do
+client_settings. Screenshot do golpe como prova visual de melhor esforco.
+
+```powershell
+powershell -File tools\e2e\run_atkanim_probe.ps1
+```

@@ -26,6 +26,7 @@
 #include "client.h"
 #include "game.h"
 #include "gameconfig.h"
+#include "localplayer.h"
 #include "map.h"
 #include "thingtype.h"
 #include "thingtypemanager.h"
@@ -79,6 +80,17 @@ void Effect::draw(const Point& dest, const bool drawThings, LightView* lightView
         yPattern = offsetY % getNumPatternY();
         if (yPattern < 0)
             yPattern += getNumPatternY();
+    }
+
+    // animacao de golpe melee (oficial 15.12): a orientacao vem da posicao do
+    // atacante, nao do modulo da posicao do tile; opcao "Show Melee Attack
+    // Animation" desliga so estas (os demais efeitos nao passam aqui)
+    if (m_meleePatternX >= 0) {
+        if (!g_client.isDrawingMeleeAttackAnimations())
+            return;
+
+        xPattern = std::min<int>(m_meleePatternX, getNumPatternX() - 1);
+        yPattern = std::min<int>(m_meleePatternY, getNumPatternY() - 1);
     }
 
     // Check if the effect can actually be drawn before setting opacity/shader
@@ -170,6 +182,26 @@ void Effect::setPosition(const Position& position, const uint8_t stackPos)
 
     m_numPatternX = m_position.x % pattern_x;
     m_numPatternY = m_position.y % pattern_y;
+
+    // animacao de golpe melee (efeitos 304..309, oficial 15.12): o servidor manda
+    // o efeito SO ao atacante, na posicao do alvo; a orientacao do golpe e
+    // (alvo - atacante) + 1 em cada eixo. O centro (1,1) do pattern 3x3 e a arte
+    // vazia — fallback natural quando o local player nao esta adjacente (efeito
+    // vindo de outra fonte) e o golpe nao tem direcao para mostrar.
+    if (isMeleeAttackAnimation()) {
+        m_meleePatternX = 1;
+        m_meleePatternY = 1;
+        if (const auto& player = g_game.getLocalPlayer()) {
+            const auto& playerPos = player->getPosition();
+            const int dx = m_position.x - playerPos.x;
+            const int dy = m_position.y - playerPos.y;
+            if (playerPos.z == m_position.z && std::abs(dx) <= 1 && std::abs(dy) <= 1 && (dx != 0 || dy != 0)) {
+                m_meleePatternX = dx + 1;
+                m_meleePatternY = dy + 1;
+            }
+        }
+        g_client.onMeleeAttackAnimationSeen(m_clientId);
+    }
 }
 
 ThingType* Effect::getThingType() const {

@@ -1,3 +1,5 @@
 dofile(DATA_DIRECTORY .. "/lib/core/storages.lua")
 dofile(DATA_DIRECTORY .. "/lib/core/constants.lua")
+-- item -> efeito das animacoes de auto-attack melee (systems/attack_animations.lua)
+dofile(DATA_DIRECTORY .. "/lib/core/attack_animations_data.lua")
 require("data-otservbr-global.lib.core.quests")

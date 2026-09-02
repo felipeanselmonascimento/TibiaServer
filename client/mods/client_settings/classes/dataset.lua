@@ -2228,7 +2228,14 @@ return {
 		value = true
 	},
 	meleeAttacks = {
-		value = true
+		value = true,
+		apply = function(arg_melee_0)
+			-- animacoes de auto-attack melee (efeitos oficiais 304..309, 15.12);
+			-- o gate e no draw do Effect, o servidor manda sempre
+			g_client.setDrawMeleeAttackAnimations(arg_melee_0)
+
+			return true
+		end
 	},
 	showNpcDialogInNewWindow = {
 		value = true

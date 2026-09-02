@@ -332,6 +332,25 @@ de god checa `accounts.type`, não só `group_id`; o runner cuida disso). Armadi
 pool de creature information agrupa desenhos de mesmo estado num lote só — texto que precisa
 ficar por cima de outro desenho da mesma criatura vai em `DrawOrder` superior.
 
+## Animações de auto-attack melee (port do oficial 15.12) — 2026-09-02
+
+"Show Melee Attack Animation" do Newhaven Update: a cada golpe básico o client desenha
+sobre o alvo a arte oficial do golpe — efeitos **304..309** do appearances (espada/clava/
+machado/bastão/lâminas pareadas/punho), os únicos com pattern 3×3 (8 direções do atacante
++ centro VAZIO, sprite 190290). A classe da arma vem do **campo 64** dos flags do
+appearances oficial (1=sword 2=axe 3=club 4=fist weapon 5=bow 6=xbow 7=wand 8=arremesso);
+`python tools/gen_attack_anim_data.py` gera `lib/core/attack_animations_data.lua` (661
+itens; o grupo 4 desempata bastão/lâmina/punho pelo nome do items.xml). Motor em
+`scripts/systems/attack_animations.lua`: EventCallback `playerOnCombat` filtra
+`ORIGIN_MELEE/FIST` e manda o efeito **só ao atacante** (`sendMagicEffect(fx, player)`) —
+espectador não tem como orientar o golpe. No client, `Effect::setPosition` reconhece
+304..309 e troca o pattern por `(alvo − player) + 1` por eixo (fallback = centro vazio);
+toggle `g_client.setDrawMeleeAttackAnimations` ligado ao checkbox `meleeAttacks` que o
+client_settings do RubinOT **já tinha** (gameWindow.otui, estava inerte — ganhou `apply`).
+Item custom sem campo 64 cai no weaponType do items.xml em runtime. E2E:
+`tools/e2e/run_atkanim_probe.ps1` (14/14). Server é Lua puro (restart basta); client
+exige rebuild + publish.
+
 ## Build do server (`server/`)
 
 ```powershell

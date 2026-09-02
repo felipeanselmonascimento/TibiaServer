@@ -1,0 +1,8 @@
+Module
+  name: zz_atkanim_probe
+  description: E2E das animacoes de auto-attack melee (oficial 15.12). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

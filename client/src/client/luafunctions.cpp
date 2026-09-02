@@ -525,6 +525,11 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_client", "getCreatureSpellEffectAlpha", &Client::getCreatureSpellEffectAlpha, &g_client);
     g_lua.bindSingletonFunction("g_client", "getBossAreaCreatureEffectAlpha", &Client::getBossAreaCreatureEffectAlpha, &g_client);
     g_lua.bindSingletonFunction("g_client", "getMissileAlpha", &Client::getMissileAlpha, &g_client);
+    // animacoes de auto-attack melee (oficial 15.12) — opcao meleeAttacks do client_settings
+    g_lua.bindSingletonFunction("g_client", "setDrawMeleeAttackAnimations", &Client::setDrawMeleeAttackAnimations, &g_client);
+    g_lua.bindSingletonFunction("g_client", "isDrawingMeleeAttackAnimations", &Client::isDrawingMeleeAttackAnimations, &g_client);
+    g_lua.bindSingletonFunction("g_client", "getMeleeAttackAnimationCount", &Client::getMeleeAttackAnimationCount, &g_client);
+    g_lua.bindSingletonFunction("g_client", "getLastMeleeAttackAnimationId", &Client::getLastMeleeAttackAnimationId, &g_client);
 
     g_lua.registerSingletonClass("g_attachedEffects");
     g_lua.bindSingletonFunction("g_attachedEffects", "getById", &AttachedEffectManager::getById, &g_attachedEffects);

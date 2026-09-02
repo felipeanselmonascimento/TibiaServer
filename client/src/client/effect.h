@@ -45,6 +45,10 @@ public:
     bool isPermanent() const { return m_permanent; }
     bool waitFor(const EffectPtr&);
 
+    // efeitos 304..309: animacao de golpe do auto-attack melee (oficial 15.12).
+    // Pattern 3x3 = orientacao (alvo - atacante) + 1; o centro (1,1) e vazio.
+    bool isMeleeAttackAnimation() const { return m_clientId >= 304 && m_clientId <= 309; }
+
     EffectPtr asEffect() { return static_self_cast<Effect>(); }
 
 protected:
@@ -58,6 +62,12 @@ private:
     uint16_t m_timeToStartDrawing{ 0 };
     Otc::MagicEffectSources m_source{ Otc::ME_SOURCE_DEFAULT };
     bool m_permanent{ false };
+
+    // orientacao do golpe melee, escolhida em setPosition() pela posicao do local
+    // player em relacao ao alvo; -1 = nao e animacao de golpe (usa o pattern por
+    // posicao de sempre)
+    int8_t m_meleePatternX{ -1 };
+    int8_t m_meleePatternY{ -1 };
 
     static inline int s_activeCount{ 0 };
 };
