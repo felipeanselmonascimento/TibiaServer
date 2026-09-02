@@ -1,0 +1,8 @@
+Module
+  name: zz_ltask_probe
+  description: E2E das Linked Tasks (scroll -> kills -> recompensa -> bau -> portal). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -1,0 +1,1558 @@
+{
+ "Lothlorien's Room": [
+  {
+   "name": "Goblin",
+   "kills": 100,
+   "creatures": [
+    "Goblin"
+   ],
+   "first_rewards": [
+    "5.000 EXP x Rate",
+    "10.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "4.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Troll",
+   "kills": 100,
+   "creatures": [
+    "Troll",
+    "Swamp Troll",
+    "Frost Troll",
+    "Island Troll"
+   ],
+   "first_rewards": [
+    "7.000 EXP x Rate",
+    "10.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "5.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Rotworm",
+   "kills": 200,
+   "creatures": [
+    "Rotworm",
+    "Carrion Worm"
+   ],
+   "first_rewards": [
+    "10.000 EXP x Rate",
+    "20.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "10.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Minotaur",
+   "kills": 200,
+   "creatures": [
+    "Minotaur",
+    "Minotaur Archer",
+    "Minotaur Guard",
+    "Minotaur Mage"
+   ],
+   "first_rewards": [
+    "15.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "11.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Dwarf",
+   "kills": 300,
+   "creatures": [
+    "Dwarf",
+    "Dwarf Soldier",
+    "Dwarf Guard",
+    "Dwarf Geomancer"
+   ],
+   "first_rewards": [
+    "1x Exercise Weapon (3.600 Charges)"
+   ],
+   "repeat_rewards": [
+    "13.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Dworcs",
+   "kills": 300,
+   "creatures": [
+    "Dworc Venomsniper",
+    "Dworc Voodoomaster",
+    "Dworc Fleshhunter"
+   ],
+   "first_rewards": [
+    "50.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "20.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Elf",
+   "kills": 400,
+   "creatures": [
+    "Elf",
+    "Elf Scout",
+    "Elf Arcanist"
+   ],
+   "first_rewards": [
+    "25.000 EXP x Rate",
+    "40.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "17.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Dark Cathedral",
+   "kills": 400,
+   "creatures": [
+    "Dark Apprentice",
+    "Dark Magician",
+    "Dark Monk",
+    "Assassin"
+   ],
+   "first_rewards": [
+    "25.000 EXP x Rate",
+    "50.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "20.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Tombs",
+   "kills": 800,
+   "creatures": [
+    "Ghost",
+    "Mummy",
+    "Ghoul",
+    "Demon Skeleton",
+    "Skeleton",
+    "Crypt Shambler"
+   ],
+   "first_rewards": [
+    "5x Prey Cards"
+   ],
+   "repeat_rewards": [
+    "30.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Scarab",
+   "kills": 600,
+   "creatures": [
+    "Scarab"
+   ],
+   "first_rewards": [
+    "30.000 EXP x Rate",
+    "50.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "22.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Cyclops",
+   "kills": 500,
+   "creatures": [
+    "Cyclops",
+    "Cyclops Smith",
+    "Cyclops Drone"
+   ],
+   "first_rewards": [
+    "35.000 EXP x Rate",
+    "60.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "25.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Mutated Humans",
+   "kills": 600,
+   "creatures": [
+    "Mutated Human"
+   ],
+   "first_rewards": [
+    "50.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "40.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Coryms",
+   "kills": 400,
+   "creatures": [
+    "Corym Charlatan",
+    "Corym Skirmisher",
+    "Corym Vanguard"
+   ],
+   "first_rewards": [
+    "70.000 EXP x Rate",
+    "60.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "50.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Banuta Surface",
+   "kills": 500,
+   "creatures": [
+    "Kongra",
+    "Sibang",
+    "Merlkin"
+   ],
+   "first_rewards": [
+    "100.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "70.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Pirates",
+   "kills": 700,
+   "creatures": [
+    "Pirate Marauder",
+    "Pirate Cutthroat",
+    "Pirate Corsair",
+    "Pirate Buccaneer"
+   ],
+   "first_rewards": [
+    "1x Exercise Weapon (7.200 Charges)"
+   ],
+   "repeat_rewards": [
+    "Random Item: Brutus Bloodbeard's Hat, The Lethal Lissy's Shirt, Ron The Ripper's Sabre, Deadeye Devious' Eye Patch"
+   ]
+  },
+  {
+   "name": "Barbarians",
+   "kills": 700,
+   "creatures": [
+    "Barbarian Bloodwalker",
+    "Barbarian Brutetamer",
+    "Barbarian Headsplitter",
+    "Barbarian Skullhunter"
+   ],
+   "first_rewards": [
+    "200.000 EXP x Rate",
+    "5x Shards"
+   ],
+   "repeat_rewards": [
+    "100.000 EXP x Rate",
+    "1x Shard"
+   ]
+  },
+  {
+   "name": "Djinn",
+   "kills": 700,
+   "creatures": [
+    "Marid",
+    "Efreet",
+    "Green Djinn",
+    "Blue Djinn"
+   ],
+   "first_rewards": [
+    "250.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "150.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Stonerefiner",
+   "kills": 500,
+   "creatures": [
+    "Stonerefiner"
+   ],
+   "first_rewards": [
+    "300.000 EXP x Rate",
+    "150.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "200.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Dragon",
+   "kills": 800,
+   "creatures": [
+    "Dragon",
+    "Dragon Hatchling"
+   ],
+   "first_rewards": [
+    "400.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "300.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Oramond",
+   "kills": 1000,
+   "creatures": [
+    "Minotaur Hunter",
+    "Mooh'Tah Warrior",
+    "Minotaur Amazon",
+    "Worm Priestess",
+    "Execowtioner",
+    "Moohtant"
+   ],
+   "first_rewards": [
+    "800.000 EXP x Rate",
+    "1x Exercise Weapon (10.800 Charges)"
+   ],
+   "repeat_rewards": [
+    "1.000.000 EXP x Rate"
+   ]
+  }
+ ],
+ "Executioner's Room": [
+  {
+   "name": "Quara",
+   "kills": 1000,
+   "creatures": [
+    "Quara Mantassin Scout",
+    "Quara Constrictor Scout",
+    "Quara Pincher Scout",
+    "Quara Predator Scout",
+    "Quara Hydromancer Scout"
+   ],
+   "first_rewards": [
+    "1.000.000 EXP x Rate",
+    "200.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "700.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Ancient Scarab",
+   "kills": 1000,
+   "creatures": [
+    "Ancient Scarab"
+   ],
+   "first_rewards": [
+    "5x Prey Cards"
+   ],
+   "repeat_rewards": [
+    "200.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Giant Spider",
+   "kills": 2000,
+   "creatures": [
+    "Wailing Widow",
+    "Brimstone Bug",
+    "Giant Spider"
+   ],
+   "first_rewards": [
+    "1.300.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "1.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Wyrm",
+   "kills": 2000,
+   "creatures": [
+    "Wyrm",
+    "Elder Wyrm"
+   ],
+   "first_rewards": [
+    "1.500.000 EXP x Rate",
+    "300.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "1.200.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Cult",
+   "kills": 3000,
+   "creatures": [
+    "Cult Believer",
+    "Vicious Squire",
+    "Cult Enforcer",
+    "Renegade Knight",
+    "Vile Grandmaster",
+    "Cult Scholar",
+    "Hero"
+   ],
+   "first_rewards": [
+    "2.000.000 EXP x Rate",
+    "500.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "1.500.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Deepling",
+   "kills": 2500,
+   "creatures": [
+    "Deepling Spellsinger",
+    "Deepling Scout",
+    "Deepling Warrior",
+    "Deepling Guard"
+   ],
+   "first_rewards": [
+    "1x Zaoan Chess Box"
+   ],
+   "repeat_rewards": [
+    "300.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Wereboar",
+   "kills": 2000,
+   "creatures": [
+    "Werefox",
+    "Werebadger",
+    "Wereboar",
+    "Werebear",
+    "Werewolf"
+   ],
+   "first_rewards": [
+    "2.500.000 EXP x Rate",
+    "500.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "2.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Minotaur Cult",
+   "kills": 3000,
+   "creatures": [
+    "Minotaur Cult Follower",
+    "Minotaur Cult Prophet",
+    "Minotaur Cult Zealot"
+   ],
+   "first_rewards": [
+    "1x Exercise Weapon (14.400 Charges)"
+   ],
+   "repeat_rewards": [
+    "400.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Feyrist Nightmare",
+   "kills": 3000,
+   "creatures": [
+    "Weakened Frazzlemaw",
+    "Enfeebled Silencer"
+   ],
+   "first_rewards": [
+    "3.000.000 EXP x Rate",
+    "500.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "2.500.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Glooth",
+   "kills": 4000,
+   "creatures": [
+    "Glooth Bandit",
+    "Glooth Brigand"
+   ],
+   "first_rewards": [
+    "20x Gold Token",
+    "20x Silver Token"
+   ],
+   "repeat_rewards": [
+    "7x Gold Token",
+    "7x Silver Token"
+   ]
+  },
+  {
+   "name": "Exotic Cave",
+   "kills": 3000,
+   "creatures": [
+    "Exotic Cave Spider",
+    "Exotic Bat"
+   ],
+   "first_rewards": [
+    "1x Roulette Coin"
+   ],
+   "repeat_rewards": [
+    "500.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Pirat",
+   "kills": 3000,
+   "creatures": [
+    "Pirat Bombardier",
+    "Pirat Cutthroat",
+    "Pirat Mate",
+    "Pirat Scoundrel"
+   ],
+   "first_rewards": [
+    "3.500.000 EXP x Rate",
+    "500.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "3.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Werehyaena",
+   "kills": 2000,
+   "creatures": [
+    "Werehyaena",
+    "Werehyaena Shaman"
+   ],
+   "first_rewards": [
+    "1x Mystic Bag"
+   ],
+   "repeat_rewards": [
+    "3.500.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Dragon Lord",
+   "kills": 2000,
+   "creatures": [
+    "Dragon Lord",
+    "Dragon Lord Hatchling"
+   ],
+   "first_rewards": [
+    "1x Dragon Claw"
+   ],
+   "repeat_rewards": [
+    "600.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Frost Dragon",
+   "kills": 3000,
+   "creatures": [
+    "Frost Dragon",
+    "Frost Dragon Hatchling"
+   ],
+   "first_rewards": [
+    "5.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "4.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Banuta Deeper",
+   "kills": 4000,
+   "creatures": [
+    "Medusa",
+    "Serpent Spawn",
+    "Hydra",
+    "Eternal Guardian"
+   ],
+   "first_rewards": [
+    "2x Common Mount Box"
+   ],
+   "repeat_rewards": [
+    "800.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Nightmare",
+   "kills": 2000,
+   "creatures": [
+    "Nightmare",
+    "Nightmare Scion"
+   ],
+   "first_rewards": [
+    "1x Exercise Weapon (18.000 Charges)"
+   ],
+   "repeat_rewards": [
+    "1.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Draken",
+   "kills": 5000,
+   "creatures": [
+    "Draken Abomination",
+    "Draken Elite",
+    "Draken Spellweaver",
+    "Draken Warmaster",
+    "Lizard Legionnaire",
+    "Lizard Magistratus",
+    "Lizard Noble",
+    "Lizard Chosen",
+    "Lizard Dragon Priest",
+    "Lizard High Guard"
+   ],
+   "first_rewards": [
+    "6.000.000 EXP x Rate",
+    "1.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "4.500.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "The Hive",
+   "kills": 5000,
+   "creatures": [
+    "Waspoid",
+    "Crawler",
+    "Spitter",
+    "Kollos",
+    "Spidris",
+    "Spidris Elite",
+    "Hive Overseer"
+   ],
+   "first_rewards": [
+    "7.000.000 EXP x Rate",
+    "1.500.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "5.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "MOTA",
+   "kills": 3000,
+   "creatures": [
+    "Fury",
+    "Floating Savant"
+   ],
+   "first_rewards": [
+    "1x Mini Obelisk"
+   ],
+   "repeat_rewards": [
+    "1.500.000 Gold Coins"
+   ]
+  }
+ ],
+ "Morgul's Room": [
+  {
+   "name": "Iksupan",
+   "kills": 6000,
+   "creatures": [
+    "Iks Yapunac",
+    "Mitmah Scout",
+    "Mitmah Seer"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Music Box"
+   ],
+   "repeat_rewards": [
+    "15x Gold Tokens"
+   ]
+  },
+  {
+   "name": "Carnivor",
+   "kills": 10000,
+   "creatures": [
+    "Lumbering Carnivor",
+    "Spiky Carnivor",
+    "Menacing Carnivor"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "10x Prey Cards"
+   ],
+   "repeat_rewards": [
+    "20x Silver Tokens"
+   ]
+  },
+  {
+   "name": "Grim Reaper",
+   "kills": 3000,
+   "creatures": [
+    "Hellspawn",
+    "Grim Reaper"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "8.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "6.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Candia",
+   "kills": 5000,
+   "creatures": [
+    "Candy Horror",
+    "Nibblemaw",
+    "Honey Elemental",
+    "Angry Sugar Fairy",
+    "Candy Floss Elemental",
+    "Goggle Cake"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "3.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "2.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Lycanthrope",
+   "kills": 6000,
+   "creatures": [
+    "Werelion",
+    "Werelioness"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "2x Mystic Bag"
+   ],
+   "repeat_rewards": [
+    "2x Exalted Core"
+   ]
+  },
+  {
+   "name": "The Void",
+   "kills": 10000,
+   "creatures": [
+    "Breach Brood",
+    "Dread Intruder",
+    "Sparkion",
+    "Reality Reaver"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "9.000.000 EXP x Rate",
+    "2.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "7.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Asura",
+   "kills": 7000,
+   "creatures": [
+    "Dawnfire Asura",
+    "Midnight Asura",
+    "Frost Flower Asura"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Exercise Weapon (21.600 Charges)"
+   ],
+   "repeat_rewards": [
+    "2.500.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Spectre",
+   "kills": 12000,
+   "creatures": [
+    "Gazer Spectre",
+    "Burster Spectre",
+    "Ripper Spectre"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "10.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "8.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Catacombs",
+   "kills": 15000,
+   "creatures": [
+    "Destroyer",
+    "Dark Torturer",
+    "Demon",
+    "Grim Reaper",
+    "Hellhound",
+    "Hellspawn",
+    "Juggernaut"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "10x Prey Cards"
+   ],
+   "repeat_rewards": [
+    "15 Gold Tokens",
+    "20 Silver Tokens"
+   ]
+  },
+  {
+   "name": "Roshamuul",
+   "kills": 8000,
+   "creatures": [
+    "Guzzlemaw",
+    "Frazzlemaw",
+    "Silencer",
+    "Choking Fear",
+    "Retching Horror"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "300x Cluster Of Solace"
+   ],
+   "repeat_rewards": [
+    "100x Cluster Of Solace"
+   ]
+  },
+  {
+   "name": "Warzone 1 2 3",
+   "kills": 10000,
+   "creatures": [
+    "Hideous Fungus",
+    "Humongous Fungus",
+    "Humorless Fungus",
+    "Stone Devourer",
+    "Weeper",
+    "Magma Crawler",
+    "Lost Berserker",
+    "Lava Golem",
+    "Cliff Strider",
+    "Ironblight",
+    "Orewalker"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "50x Major Crystalline Token"
+   ],
+   "repeat_rewards": [
+    "20x Major Crystalline Token"
+   ]
+  },
+  {
+   "name": "Weretiger",
+   "kills": 6000,
+   "creatures": [
+    "Weretiger",
+    "White Weretiger",
+    "Cunning Werepanther"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "4.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "3.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Werecrocodile",
+   "kills": 6000,
+   "creatures": [
+    "Werecrocodile",
+    "Feral Werecrocodile",
+    "Werepanther"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "2x Roulette Coin"
+   ],
+   "repeat_rewards": [
+    "10.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Winter & Summer",
+   "kills": 5000,
+   "creatures": [
+    "Crazed Summer Rearguard",
+    "Crazed Summer Vanguard",
+    "Crazed Winter Rearguard",
+    "Crazed Winter Vanguard",
+    "Insane Siren",
+    "Soul-broken Harbinger"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "12.000.000 EXP x Rate",
+    "5.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "10.000.000 EXP x Rate",
+    "2.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Deathling",
+   "kills": 4000,
+   "creatures": [
+    "Deathling Scout",
+    "Deathling Spellsinger"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Exercise Weapon (25.200 Charges)"
+   ],
+   "repeat_rewards": [
+    "3.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Great Pearl",
+   "kills": 8000,
+   "creatures": [
+    "Foam Stalker",
+    "Two-headed Turtle"
+   ],
+   "first_rewards": [
+    "2x Task Coin",
+    "1x Fire Amplification",
+    "1x Ice Amplification",
+    "1x Energy Amplification",
+    "1x Earth Amplification"
+   ],
+   "repeat_rewards": [
+    "Random Item: Bestiary Betterment, Strike Enhancement, Stamina Extension"
+   ]
+  },
+  {
+   "name": "Moon Goddess",
+   "kills": 10000,
+   "creatures": [
+    "Makara",
+    "Naga Archer",
+    "Naga Warrior"
+   ],
+   "first_rewards": [
+    "2x Task Coin",
+    "Random Item: Red Tome, Purple Tome, Blue Tome, Green Tome, Grey Tome"
+   ],
+   "repeat_rewards": [
+    "Random Item:  Lemon Cupcake, Blueberry Cupcake, Strawberry Cupcake"
+   ]
+  },
+  {
+   "name": "Forest of Life",
+   "kills": 8000,
+   "creatures": [
+    "Dark Carnisylvan",
+    "Hulking Carnisylvan",
+    "Poisonous Carnisylvan"
+   ],
+   "first_rewards": [
+    "2x Task Coin",
+    "3x Mystic Bag"
+   ],
+   "repeat_rewards": [
+    "4.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Kilmaresh Deeper",
+   "kills": 10000,
+   "creatures": [
+    "Burning Gladiator",
+    "Black Sphinx Acolyte",
+    "Priestess Of The Wild Sun"
+   ],
+   "first_rewards": [
+    "2x Task Coin",
+    "1x Stamina Extension",
+    "1x Strike Enhancement",
+    "1x Wealth Duplex",
+    "1x Bestiary Betterment"
+   ],
+   "repeat_rewards": [
+    "3.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Issavi",
+   "kills": 7000,
+   "creatures": [
+    "Sphinx",
+    "Manticore",
+    "Lamassu",
+    "Feral Sphinx",
+    "Crypt Warden"
+   ],
+   "first_rewards": [
+    "2x Task Coin",
+    "10.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "8.000.000 EXP x Rate"
+   ]
+  }
+ ],
+ "Corrupted's Room": [
+  {
+   "name": "Warzone 4 5 6",
+   "kills": 14000,
+   "creatures": [
+    "Chasm Spawn",
+    "Drillworm",
+    "Cave Devourer",
+    "Tunnel Tyrant",
+    "Deepworm",
+    "Diremaw"
+   ],
+   "first_rewards": [
+    "5x Task Coin",
+    "12.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "12.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Falcon Bastion",
+   "kills": 16000,
+   "creatures": [
+    "Falcon Knight",
+    "Falcon Paladin"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Oberon Chest"
+   ],
+   "repeat_rewards": [
+    "Random Item: Lemon Cupcake, Strawberry Cupcake, Blueberry Cupcake"
+   ]
+  },
+  {
+   "name": "Kilmaresh Mountains",
+   "kills": 14000,
+   "creatures": [
+    "Ogre Rowdy",
+    "Ogre Ruffian",
+    "Ogre Sage"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "15.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "13.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Goanna",
+   "kills": 15000,
+   "creatures": [
+    "Young Goanna",
+    "Adult Goanna"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "15x Prey Cards"
+   ],
+   "repeat_rewards": [
+    "15.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Prison",
+   "kills": 17000,
+   "creatures": [
+    "Demon Outcast",
+    "Blightwalker",
+    "Plaguesmith",
+    "Dark Torturer",
+    "Hellhound",
+    "Juggernaut"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "8.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "6.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Cobra Bastion",
+   "kills": 18000,
+   "creatures": [
+    "Cobra Assassin",
+    "Cobra Scout",
+    "Cobra Vizier"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Scarlett Chest"
+   ],
+   "repeat_rewards": [
+    "15.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Bulltaur Lair",
+   "kills": 20000,
+   "creatures": [
+    "Bulltaur Alchemist",
+    "Bulltaur Brute",
+    "Bulltaur Forgepriest"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "15.000.000 EXP x Rate",
+    "6.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "12.000.000 EXP x Rate",
+    "2.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Lost Soul",
+   "kills": 18000,
+   "creatures": [
+    "Flimsy Lost Soul",
+    "Mean Lost Soul",
+    "Freakish Lost Soul"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Exercise Weapon (32.400 Charges)"
+   ],
+   "repeat_rewards": [
+    "7.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Deep Desert",
+   "kills": 20000,
+   "creatures": [
+    "Skeleton Elite Warrior",
+    "Undead Elite Gladiator"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "10.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "7.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Nimmersatt's",
+   "kills": 20000,
+   "creatures": [
+    "Dragolisk",
+    "Mega Dragon",
+    "Wardragon"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "17.000.000 EXP x Rate",
+    "7.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "15.000.000 EXP x Rate",
+    "3.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Salt Cave",
+   "kills": 20000,
+   "creatures": [
+    "Bashmu",
+    "Juvenile Bashmu"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "2x Mini Obelisk"
+   ],
+   "repeat_rewards": [
+    "1x Golden Prison Key"
+   ]
+  },
+  {
+   "name": "Ruins of Nuur",
+   "kills": 22000,
+   "creatures": [
+    "Girtablilu Warrior",
+    "Venerable Girtablilu"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "3x Soul Core Bag",
+    "5.000.000 Gold Coins"
+   ],
+   "repeat_rewards": [
+    "8.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Ingol",
+   "kills": 23000,
+   "creatures": [
+    "Boar Man",
+    "Carnivostrich",
+    "Crape Man",
+    "Harpy",
+    "Liodile",
+    "Rhindeer"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "3x Roulette Coin"
+   ],
+   "repeat_rewards": [
+    "10.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Ferumbras Seal",
+   "kills": 20000,
+   "creatures": [
+    "Vexclaw",
+    "Grimeleech",
+    "Hellflayer"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "20.000.000 EXP x Rate",
+    "1x Boots Of Homecoming"
+   ],
+   "repeat_rewards": [
+    "17.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Warzone 7 8 9",
+   "kills": 16000,
+   "creatures": [
+    "Afflicted Strider",
+    "Blemished Spawn",
+    "Eyeless Devourer",
+    "Lavafungus",
+    "Lavaworm",
+    "Streaked Devourer",
+    "Cave Chimera",
+    "Tremendous Tyrant",
+    "Varnished Diremaw"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Fiery Horseshoe"
+   ],
+   "repeat_rewards": [
+    "50x Gold Token",
+    "50x Silver Token"
+   ]
+  },
+  {
+   "name": "Podzilla Stalk",
+   "kills": 21000,
+   "creatures": [
+    "Rootthing Amber Shaper",
+    "Rootthing Nutshell",
+    "Rootthing Bug Tracker"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "2x Stone Of Ascension"
+   ],
+   "repeat_rewards": [
+    "18.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "True Asura",
+   "kills": 23000,
+   "creatures": [
+    "True Dawnfire Asura",
+    "True Midnight Asura",
+    "True Frost Flower Asura"
+   ],
+   "first_rewards": [
+    "1x Task Coin",
+    "1x Exercise Weapon (43.200 Charges)"
+   ],
+   "repeat_rewards": [
+    "10.000.000 Gold Coins"
+   ]
+  },
+  {
+   "name": "Podzilla Bottom",
+   "kills": 21000,
+   "creatures": [
+    "Quara Looter",
+    "Quara Plunderer",
+    "Quara Raider"
+   ],
+   "first_rewards": [
+    "5x Task Coin"
+   ],
+   "repeat_rewards": [
+    "20.000.000 EXP x Rate"
+   ]
+  }
+ ],
+ "N'Zoth's Room": [
+  {
+   "name": "Earth Library",
+   "kills": 10000,
+   "creatures": [
+    "Cursed Book",
+    "Ink Blob"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "25.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "20.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Ice Library",
+   "kills": 25000,
+   "creatures": [
+    "Icecold Book",
+    "Squid Warden",
+    "Animated Feather"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "25.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "20.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Fire Library",
+   "kills": 25000,
+   "creatures": [
+    "Burning Book",
+    "Rage Squid",
+    "Guardian Of Tales"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "25.000.000 EXP x Rate"
+   ],
+   "repeat_rewards": [
+    "20.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Energy Library",
+   "kills": 25000,
+   "creatures": [
+    "Energetic Book",
+    "Brain Squid",
+    "Energuardian Of Tales"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Library Ticket"
+   ],
+   "repeat_rewards": [
+    "20.000.000 EXP x Rate"
+   ]
+  },
+  {
+   "name": "Furious Crater",
+   "kills": 35000,
+   "creatures": [
+    "Vibrant Phantom",
+    "Courage Leech",
+    "Cloak Of Terror"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Bag You Desire",
+    "1x Mini Obelisk"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Mirrored Nightmare",
+   "kills": 35000,
+   "creatures": [
+    "Many Faces",
+    "Druid's Apparition",
+    "Knight's Apparition",
+    "Paladin's Apparition",
+    "Sorcerer's Apparition",
+    "Monk's Apparition",
+    "Distorted Phantom"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Bag You Desire",
+    "1x Mini Obelisk"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Rotten Wasteland",
+   "kills": 35000,
+   "creatures": [
+    "Branchy Crawler",
+    "Rotten Golem",
+    "Mould Phantom"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Bag You Desire",
+    "1x Mini Obelisk"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Claustrophobic Inferno",
+   "kills": 35000,
+   "creatures": [
+    "Brachiodemon",
+    "Infernal Demon",
+    "Infernal Phantom"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Bag You Desire",
+    "1x Mini Obelisk"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Ebb and Flow",
+   "kills": 35000,
+   "creatures": [
+    "Bony Sea Devil",
+    "Turbulent Elemental",
+    "Capricious Phantom"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Bag You Desire",
+    "1x Mini Obelisk"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Sparkling Pools",
+   "kills": 50000,
+   "creatures": [
+    "Emerald Tortoise",
+    "Gore Horn",
+    "Gorerilla",
+    "Hulking Prehemoth",
+    "Sabretooth"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Primal Bag",
+    "1x Stone Of Ascension"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Crystal Enigma",
+   "kills": 50000,
+   "creatures": [
+    "Headpecker",
+    "Mantosaurus",
+    "Mercurial Menace",
+    "Noxious Ripptor",
+    "Shrieking Cry-stal"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Primal Bag",
+    "1x Stone Of Ascension"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Monster Graveyard",
+   "kills": 50000,
+   "creatures": [
+    "Sulphider",
+    "Sulphur Spouter",
+    "Nighthunter",
+    "Stalking Stalk",
+    "Undertaker"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Primal Bag",
+    "1x Stone Of Ascension"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Putrefactory",
+   "kills": 60000,
+   "creatures": [
+    "Meandering Mushroom",
+    "Oozing Carcass",
+    "Rotten Man-maggot",
+    "Sopping Carcass",
+    "Bloodjaw"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "5x Tainted Heart"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Gloom Pillars",
+   "kills": 60000,
+   "creatures": [
+    "Converter",
+    "Darklight Construct",
+    "Darklight Emitter",
+    "Wandering Pillar",
+    "Bloodjaw"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "1x Exercise Weapon (46.800 Charges)"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Jaded Roots",
+   "kills": 60000,
+   "creatures": [
+    "Bloated Man-maggot",
+    "Mycobiontic Beetle",
+    "Oozing Corpus",
+    "Sopping Corpus",
+    "Bloodjaw"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "5x Roulette Coin"
+   ],
+   "repeat_rewards": null
+  },
+  {
+   "name": "Darklight Core",
+   "kills": 60000,
+   "creatures": [
+    "Darklight Matter",
+    "Darklight Source",
+    "Darklight Striker",
+    "Walking Pillar",
+    "Bloodjaw"
+   ],
+   "first_rewards": [
+    "3x Task Coin",
+    "5x Darklight Heart"
+   ],
+   "repeat_rewards": null
+  }
+ ]
+}

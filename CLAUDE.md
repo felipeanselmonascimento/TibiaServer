@@ -332,6 +332,48 @@ de god checa `accounts.type`, não só `group_id`; o runner cuida disso). Armadi
 pool de creature information agrupa desenhos de mesmo estado num lote só — texto que precisa
 ficar por cima de outro desenho da mesma criatura vai em `DrawOrder` superior.
 
+## Linked Tasks (port RubinOT) — 2026-09-02, E2E 21/21
+
+Port completo do sistema de tasks encadeadas do RubinOT (94 tasks em 5 rooms). Catalogo
+extraido do **chunk JS do wiki deles** (`wiki.rubinot.com/en/linked-tasks` esconde tudo —
+criaturas, kills, recompensas, pools dos baus, tabela dos NPCs — no `page-*.js` do
+Next.js; `tools/linked_tasks/catalog.json` + `gen_data_lua.py` regeneram o Lua).
+
+**Fluxo (conferido em fotos do RubinOT ao vivo):** guild island -> glifos azuis da sala NE
+do salao terreo (32209/32210,32293,6) sobem ao **museu** (2o andar, z5, importado do cache
+deles — vitrines de troféus + pilhas de ouro) -> **clicar no glow teal** (item custom
+55364 em 32185,32313,5; ele fica EM CIMA da pilha de ouro bloqueante, por isso clique e
+nao stepin) -> **salao da ilha-hub** (z7, regiao deles importada em 11840..12287 x
+11840..12543) com **5 aneis elementais**: verde=Lothlorien, fogo=Executioner,
+rosa=Morgul, preto=Corrupted, azul=N'Zoth. O anel da sala N so passa quem completou a
+N-1 ("You have not finished X yet"). Cada room e uma ilha/torre flutuante tematica
+(z2..z6) com uma **pedra-com-pergaminho por task** (itens 55332..55351, ja no mapa;
+clicar inicia/completa) e pedestais 2187 para as criaturas expostas. Baus finais
+(55298/300/302/304/306) tambem ja no mapa. A caca e nos spawns normais do mundo.
+
+- **Mapa**: 3 merges no otservbr.otbm (regiao hub+rooms z0-7; museu z5 da guild;
+  backups `.bak-merge-linkedtasks/-ltregion/-ltmuseum-0902`). Exportados do cache OTDH
+  com `--custom-map` COMBINADO (rubinot_items + official_items) e SEM `--items-xml`
+  (o filtro do editor descartava 41k itens oficiais validos). Os 445 objetos oficiais
+  15.30+ ja vinham da rodada Thalassara.
+- **Itens**: coins/baus/pedras/tapestries/boosted weapons por `add_rubinot_items.py --id`
+  (baus achados por pixel-match dos gifs do wiki vs Rubinot.dat, diff 0; o .dat deles tem
+  NOMES — buscar por nome antes de pixel-match). Nomes no items.xml (bloco Linked Tasks).
+- **Lua**: catalogo GERADO em `lib/core/linked_tasks_data.lua` (dofile no `load.lua`
+  ANTES do quest log — `057_linked_tasks.lua` le `LinkedTasks.*` no require); motor em
+  `scripts/systems/linked_tasks.lua` (Actions/MoveEvents por POSICAO; startup so cria os
+  forcefields de volta). Tracker ao vivo: missao com storageId = storage de KILLS.
+  NPCs de loja por task coin (`npcConfig.currency`) junto ao bau das rooms 3/4/5.
+  Storages crus 61310000..61310039. Kill credita todo o damage map.
+- **E2E**: `tools/e2e/run_ltask_probe.ps1` — 21/21 (cadeia da Lothlorien fim a fim,
+  museu->hub->aneis, banco/storages/inbox). Armadilhas de probe: `/m X` (1) cria NO tile
+  do jogador e falha ("not enough room") — usar `/m X,2`; save so desce quando o server
+  kicka o client morto (logout bloqueado por combate) — o runner espera players_online.
+- Pendencias: NPCs-display nos pedestais (criatura exposta com nome verde), outfits reais
+  dos 3 vendedores (placeholder 133/134/130), boosted exercise weapons sem o 2x (outro
+  port), `!task bonus` = stub honesto, ordem pedra->task e' ordem de leitura nossa,
+  publish_client (appearances novo).
+
 ## Animações de auto-attack melee (port do oficial 15.12) — 2026-09-02
 
 "Show Melee Attack Animation" do Newhaven Update: a cada golpe básico o client desenha

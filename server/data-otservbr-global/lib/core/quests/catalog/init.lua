@@ -55,6 +55,7 @@ local questModules = {
 	"054_bloody_tusks",
 	"055_between_the_lines",
 	"056_the_order_of_the_stag",
+	"057_linked_tasks",
 }
 
 local catalog = dofile(CORE_DIRECTORY .. "/lib/core/quests/catalog.lua")

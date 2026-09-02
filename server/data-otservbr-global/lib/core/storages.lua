@@ -3171,6 +3171,8 @@ GlobalStorage = {
 	IceCrack = 65016,
 	UglyMonster = 65017,
 	KeysUpdate = 40000, -- Reserved storage from 40000 - 40000
+	-- Linked Tasks (port RubinOT): storages crus 61310000..61310039, definidos em
+	-- lib/core/linked_tasks_data.lua (LinkedTasks.Storage) para o quest log 057.
 }
 
 startupGlobalStorages = {
