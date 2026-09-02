@@ -129,6 +129,16 @@ BonusIcon < UIWidget
     margin-bottom: -8
     visible: false
     image-source: /images/game/proficiency/big-icon-lock-grey
+  UIButton
+    id: modifyButton
+    size: 18 12
+    anchors.bottom: icon.bottom
+    anchors.left: icon.left
+    margin-bottom: -2
+    margin-left: -2
+    visible: false
+    image-source: /images/store/icon-currency-dust
+    tooltip-delayed: true
 
 BonusSelectPanel < UIWidget
   id: bonusSelectPanel
@@ -310,6 +320,73 @@ NewMainWindow
           text-auto-resize: true
           text-wrap: true
           text-align: center
+
+      Panel
+        id: modifyRow
+        size: 202 28
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        margin-top: 11
+        Button
+          id: modifyPerkButton
+          size: 110 28
+          anchors.top: parent.top
+          anchors.left: parent.left
+          !text: tr('Modify')
+          text-offset: 12 0
+          tooltip-delayed: true
+          on: false
+          $on:
+            text-offset: 12 0
+          $!on:
+            color: #dfdfdf88
+            opacity: 0.8
+            change-cursor-image: false
+          $on pressed:
+            text-offset: 14 2
+          $!on pressed:
+            text-offset: 12 0
+          @onClick: modules.game_proficiency.WeaponProficiency:onModifyPerkClick(self)
+          UIWidget
+            id: hammerIcon
+            size: 20 20
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            margin-left: 6
+            image-source: /images/game/proficiency/icon_manipulation_disabled
+            phantom: true
+        UIWidget
+          id: modifyCostPill
+          size: 72 28
+          anchors.top: parent.top
+          anchors.left: prev.right
+          margin-left: 5
+          image-source: /images/ui/textedit
+          image-border: 1
+          tooltip-delayed: true
+          UIWidget
+            id: dustIcon
+            size: 18 12
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            margin-right: 4
+            image-source: /images/store/icon-currency-dust
+            phantom: true
+          Label
+            id: modifyCostLabel
+            anchors.right: dustIcon.left
+            anchors.verticalCenter: parent.verticalCenter
+            margin-right: 4
+            color: #c0c0c0
+            text-auto-resize: true
+            !text: tr('-')
+        UIWidget
+          id: modifyHelp
+          size: 12 12
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          image-source: /images/skin/show-gui-help-grey
+          tooltip-delayed: true
 
       Button
         id: levelButton

@@ -2445,6 +2445,14 @@ void Game::sendWeaponProficiencyAction(const uint8_t actionType, const uint16_t 
     m_protocolGame->sendWeaponProficiencyAction(actionType, itemId);
 }
 
+void Game::sendWeaponProficiencyModify(const uint16_t itemId, const uint8_t level, const uint8_t perkIndex, const bool restore)
+{
+    if (!canPerformGameAction())
+        return;
+
+    m_protocolGame->sendWeaponProficiencyModify(itemId, level, perkIndex, restore);
+}
+
 void Game::sendWeaponProficiencyApply(const uint16_t itemId, const std::vector<uint8_t>& levels, const std::vector<uint8_t>& perkPositions)
 {
     if (!canPerformGameAction())

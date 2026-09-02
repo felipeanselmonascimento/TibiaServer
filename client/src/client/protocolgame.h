@@ -191,6 +191,7 @@ public:
     // Weapon Proficiency
     void sendWeaponProficiencyAction(uint8_t actionType, uint16_t itemId = 0);
     void sendWeaponProficiencyApply(uint16_t itemId, const std::vector<uint8_t>& levels, const std::vector<uint8_t>& perkPositions);
+    void sendWeaponProficiencyModify(uint16_t itemId, uint8_t level, uint8_t perkIndex, bool restore);
     
     // otclient only
     void sendChangeMapAwareRange(uint8_t xrange, uint8_t yrange);

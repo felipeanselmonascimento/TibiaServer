@@ -53,6 +53,19 @@ function init()
 	WeaponProficiency.starProgressPanel = WeaponProficiency.window:recursiveGetChildById("starsPanelBackground")
 	WeaponProficiency.itemListScroll = WeaponProficiency.window:recursiveGetChildById("itemListScroll")
 	WeaponProficiency.vocationWarning = WeaponProficiency.window:recursiveGetChildById("vocationWarning")
+	WeaponProficiency.modifyRow = WeaponProficiency.window:recursiveGetChildById("modifyRow")
+
+	-- texto oficial do "?" da linha Modify (multilinha via Lua: pelo OTML os \n
+	-- corrompem — armadilha do heredoc ja paga duas vezes)
+	if WeaponProficiency.modifyRow then
+		local help = WeaponProficiency.modifyRow:getChildById("modifyHelp")
+
+		if help then
+			help:setTooltip("You can modify up to 2 perks, replacing their bonus with another\nrandomly selected one.\nThe first modification requires proficiency level 3 and costs 250 dust;\nthe second requires that you have mastered the weapon and costs 1,000 dust.\nYou can always restore the perk to its original state and choose\nanother one to modify.")
+		end
+
+		WeaponProficiency:updateModifyRow()
+	end
 
 	WeaponProficiency.window:hide()
 	connect(g_game, {
@@ -191,6 +204,9 @@ function requestOpenWindow(arg_11_0)
 		g_game.sendWeaponProficiencyAction(1)
 	end
 
+	-- saldo de dust para a pill da linha Modify
+	pcall(function() g_game.requestResource(ResourceForgeDust) end)
+
 	local var_11_3 = false
 	local var_11_4 = var_11_0 ~= "Weapons: All"
 
@@ -236,14 +252,19 @@ end
 -- effectiveLevel punha uma TABELA onde o resto do modulo espera numero, e o
 -- "effectiveLevel > 0" do filtro estourava erro de Lua dentro de callback C++ --
 -- ou seja, derrubava o client ao trocar de categoria
-function onWeaponProficiency(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
+-- SU2026 Modify: o 5o argumento (rabo novo do 0xC4, so no nosso protocolo) traz
+-- as celulas substituidas: {level, index, srcProficiencyId, srcLevel, srcIndex},
+-- tudo 0-based como o resto do protocolo
+function onWeaponProficiency(arg_13_0, arg_13_1, arg_13_2, arg_13_3, mods)
 	WeaponProficiency.cacheList[arg_13_0] = {
 		exp = arg_13_1,
-		perks = arg_13_2
+		perks = arg_13_2,
+		mods = mods or {}
 	}
 
 	sortWeaponProficiency(arg_13_3)
 	WeaponProficiency:onUpdateSelectedProficiency(arg_13_0)
+	WeaponProficiency:refreshPerkGridIfCurrent(arg_13_0)
 end
 
 -- (itemId, exp, temPerkNaoUsado) -- o client do RubinOT ainda recebia o proprio
@@ -822,6 +843,16 @@ function WeaponProficiency.onItemListFocusChange(arg_35_0, arg_35_1)
 	local var_35_2 = arg_35_1.displayItem
 	local var_35_3 = var_35_2:getId()
 
+	-- SU2026 Modify: guarda a entrada corrente para o redesenho pos-0xC4 e limpa
+	-- a selecao da linha Modify se a arma mudou
+	arg_35_0.currentListEntry = arg_35_1
+
+	if arg_35_0.selectedCell and arg_35_0.selectedCell.itemId ~= var_35_3 then
+		arg_35_0.selectedCell = nil
+	end
+
+	arg_35_0:updateModifyRow()
+
 	var_35_0:setItem(var_35_2)
 	arg_35_0.displayItemPanel:getChildById("itemNameTitle"):setText(arg_35_1.marketData.name)
 	arg_35_0.perkPanel:destroyChildren()
@@ -859,6 +890,11 @@ function WeaponProficiency.onItemListFocusChange(arg_35_0, arg_35_1)
 		return
 	end
 
+	-- SU2026 Modify: aplica as substituicoes do jogador sobre uma COPIA da
+	-- arvore (a original do json fica intacta); modifiedCells marca as celulas
+	local modifiedCells
+	var_35_11, modifiedCells = WeaponProficiency.applyPerkMods(var_35_11, var_35_9.mods)
+
 	arg_35_0:updateExperienceProgress(var_35_9.exp, #var_35_11.Levels, var_35_2)
 
 	for iter_35_0, iter_35_1 in ipairs(var_35_11.Levels) do
@@ -891,7 +927,33 @@ function WeaponProficiency.onItemListFocusChange(arg_35_0, arg_35_1)
 			local var_35_23, var_35_24 = ProficiencyData:getImageSourceAndClip(iter_35_3)
 			local var_35_25, var_35_26 = ProficiencyData:getBonusNameAndTooltip(iter_35_3)
 
-			var_35_16:setTooltip(string.format("%s\n\n%s", var_35_25, var_35_26))
+			local isModifiedCell = modifiedCells and modifiedCells[iter_35_0 .. ":" .. iter_35_2] or false
+
+			if isModifiedCell then
+				var_35_16:setTooltip(string.format("%s\n\n%s\n\n(Modified perk - right-click to modify again or restore)", var_35_25, var_35_26))
+			else
+				var_35_16:setTooltip(string.format("%s\n\n%s", var_35_25, var_35_26))
+			end
+
+			-- SU2026 Modify: botao direito abre o menu; o badge de dust marca so a
+			-- celula JA modificada; clicar em qualquer celula a torna o alvo da
+			-- linha "Modify" oficial (abaixo do box da arma)
+			local modifyMenu = WeaponProficiency.makePerkContextMenu(var_35_3, iter_35_0 - 1, iter_35_2 - 1, isModifiedCell)
+
+			var_35_16.onMouseRelease = modifyMenu
+			var_35_16.cellLevel0 = iter_35_0 - 1
+			var_35_16.cellIndex0 = iter_35_2 - 1
+
+			local modifyBadge = var_35_16:getChildById("modifyButton")
+
+			if modifyBadge then
+				modifyBadge:setVisible(isModifiedCell and true or false)
+				modifyBadge:setTooltip("Modified perk - right-click to modify again or restore")
+
+				modifyBadge.onClick = function(widget)
+					modifyMenu(widget, widget:getPosition(), MouseRightButton)
+				end
+			end
 
 			var_35_16.blocked, var_35_16.locked, var_35_16.active = true, false, false
 			var_35_16.perkData = iter_35_3
@@ -913,7 +975,13 @@ function WeaponProficiency.onItemListFocusChange(arg_35_0, arg_35_1)
 			end
 
 			var_35_16.onHoverChange = var_0_8(var_35_16, var_35_18, var_35_22)
-			var_35_16.onClick = var_0_9(var_35_16, var_35_14, var_35_13, var_35_20, var_35_19, var_35_18, var_35_22, var_35_26, iter_35_3, var_35_3)
+
+			local baseClick = var_0_9(var_35_16, var_35_14, var_35_13, var_35_20, var_35_19, var_35_18, var_35_22, var_35_26, iter_35_3, var_35_3)
+
+			var_35_16.onClick = function()
+				baseClick()
+				WeaponProficiency:setSelectedCell(var_35_3, var_35_16.cellLevel0, var_35_16.cellIndex0)
+			end
 		end
 
 		var_0_5(var_35_12, var_35_9.exp, iter_35_0, var_35_2)
@@ -1264,4 +1332,242 @@ function WeaponProficiency.checkPerksMatch(arg_49_0, arg_49_1)
 	var_49_6:setText(not var_49_1 and "Cancel" or "Close")
 
 	arg_49_0.saveWeaponMissing = not var_49_1
+end
+
+-- ---------------------------------------------------------------------------
+-- SU2026 "Modify": troca de perk por sorteio, paga em dust (250 na 1a celula,
+-- 1000 na 2a; a 1a exige nivel 3, a 2a exige mastery — o server valida tudo e
+-- responde com cancel message quando falta requisito). O 0xC4 volta com o rabo
+-- de modificacoes e o redesenho abaixo aplica a troca sobre a arvore do json.
+
+-- aplica os mods sobre uma copia rasa da arvore; devolve (arvore, celulas 1-based)
+function WeaponProficiency.applyPerkMods(content, mods)
+	if not mods or #mods == 0 then
+		return content, nil
+	end
+
+	local copy = {}
+
+	for k, v in pairs(content) do
+		copy[k] = v
+	end
+
+	copy.Levels = {}
+
+	for i, lvl in ipairs(content.Levels) do
+		local lvlCopy = {}
+
+		for k, v in pairs(lvl) do
+			lvlCopy[k] = v
+		end
+
+		lvlCopy.Perks = {}
+
+		for j, perk in ipairs(lvl.Perks) do
+			lvlCopy.Perks[j] = perk
+		end
+
+		copy.Levels[i] = lvlCopy
+	end
+
+	local marked = {}
+
+	for _, mod in ipairs(mods) do
+		local level, index = mod[1] + 1, mod[2] + 1
+		local srcContent = ProficiencyData:getContentById(mod[3])
+		local srcLevel = srcContent and srcContent.Levels and srcContent.Levels[mod[4] + 1]
+		local srcPerk = srcLevel and srcLevel.Perks and srcLevel.Perks[mod[5] + 1]
+
+		if srcPerk and copy.Levels[level] and copy.Levels[level].Perks[index] then
+			copy.Levels[level].Perks[index] = srcPerk
+			marked[level .. ":" .. index] = true
+		end
+	end
+
+	return copy, marked
+end
+
+-- custo do slot da celula: 1a modificacao distinta = 250, 2a = 1000; refazer
+-- uma celula ja modificada repaga o custo do slot dela
+local function modifySlotCost(mods, levelIdx0, perkIdx0)
+	mods = mods or {}
+
+	for ordinal, mod in ipairs(mods) do
+		if mod[1] == levelIdx0 and mod[2] == perkIdx0 then
+			return ordinal == 1 and 250 or 1000
+		end
+	end
+
+	return #mods == 0 and 250 or 1000
+end
+
+function WeaponProficiency.makePerkContextMenu(weaponItemId, levelIdx0, perkIdx0, isModified)
+	return function(widget, mousePos, mouseButton)
+		if mouseButton ~= MouseRightButton then
+			return false
+		end
+
+		local cache = WeaponProficiency.cacheList[weaponItemId]
+		local cost = modifySlotCost(cache and cache.mods, levelIdx0, perkIdx0)
+		local menu = g_ui.createWidget("PopupMenu")
+
+		menu:setGameMenu(true)
+		menu:addOption(string.format("Modify perk (%d dust)", cost), function()
+			g_game.sendWeaponProficiencyModify(weaponItemId, levelIdx0, perkIdx0, false)
+		end)
+
+		if isModified then
+			menu:addOption("Restore original perk", function()
+				g_game.sendWeaponProficiencyModify(weaponItemId, levelIdx0, perkIdx0, true)
+			end)
+		end
+
+		menu:display(mousePos)
+
+		return true
+	end
+end
+
+-- o 0xC4 pos-modify redesenha a grade se a janela mostra exatamente esta arma.
+-- GUARDA DE LOOP: o proprio rebuild pede o 0xC4 (action 0) de novo — sem comparar
+-- a assinatura das modificacoes o redesenho se retro-alimentava e o client caia
+-- (erro/estouro dentro de callback C++).
+local function modsSignature(mods)
+	if not mods or #mods == 0 then
+		return ""
+	end
+
+	local parts = {}
+
+	for _, mod in ipairs(mods) do
+		parts[#parts + 1] = table.concat(mod, ":")
+	end
+
+	return table.concat(parts, "|")
+end
+
+-- ---------------------------------------------------------------------------
+-- linha "Modify" oficial (QML weapon_proficiency_modify / shapingLayout do
+-- client da CipSoft): botao largo + pill de custo em dust (vermelha sem saldo).
+-- O alvo e a celula clicada por ultimo; Restore fica no botao direito da celula.
+function WeaponProficiency.setSelectedCell(arg_60_0, itemId, level0, index0)
+	arg_60_0.selectedCell = { itemId = itemId, level = level0, index = index0 }
+
+	arg_60_0:updateModifyRow()
+end
+
+function WeaponProficiency.updateModifyRow(arg_61_0)
+	local row = arg_61_0.modifyRow
+
+	if not row then
+		return
+	end
+
+	local button = row:getChildById("modifyPerkButton")
+	local hammer = button and button:getChildById("hammerIcon")
+	local pill = row:getChildById("modifyCostPill")
+	local label = pill and pill:getChildById("modifyCostLabel")
+	local cell = arg_61_0.selectedCell
+
+	-- arma em exibicao (o custo aparece mesmo sem perk selecionado, como no oficial)
+	local itemWidget = arg_61_0.displayItemPanel and arg_61_0.displayItemPanel:getChildById("item")
+	local displayItem = itemWidget and itemWidget:getItem()
+	local weaponId = displayItem and displayItem:getId() or (cell and cell.itemId)
+
+	local cache = weaponId and arg_61_0.cacheList[weaponId]
+	local mods = cache and cache.mods or {}
+	local isModified = false
+
+	if cell then
+		for _, mod in ipairs(mods) do
+			if mod[1] == cell.level and mod[2] == cell.index then
+				isModified = true
+				break
+			end
+		end
+	end
+
+	-- custo do proximo slot (ou do slot da celula, se ja modificada)
+	local cost = #mods == 0 and 250 or 1000
+
+	if cell and isModified then
+		for ordinal, mod in ipairs(mods) do
+			if mod[1] == cell.level and mod[2] == cell.index then
+				cost = ordinal == 1 and 250 or 1000
+			end
+		end
+	end
+
+	local player = g_game.getLocalPlayer()
+	local dust = player and player:getResourceValue(ResourceForgeDust) or 0
+
+	if not cell then
+		-- mensagem oficial do botao desabilitado (fonte do client e latin-1:
+		-- bullet UTF-8 vira mojibake, entao o marcador e um traco)
+		button:setOn(false)
+		button:setTooltip("Action not possible:\n- You need to select a perk.")
+	else
+		button:setOn(true)
+		-- string oficial ("Modify or shape the selected perk.")
+		button:setTooltip("Modify or shape the selected perk.")
+	end
+
+	if hammer then
+		hammer:setImageSource(cell and "/images/game/proficiency/icon_manipulation" or "/images/game/proficiency/icon_manipulation_disabled")
+	end
+
+	if label then
+		label:setText(comma_value and comma_value(cost) or tostring(cost))
+		label:setColor(dust >= cost and "#c0c0c0" or "#d33c3c")
+	end
+
+	if pill then
+		pill:setTooltip(string.format("Dust cost to modify. You have %d dust.", dust))
+	end
+end
+
+function WeaponProficiency.onModifyPerkClick(arg_62_0, arg_62_1)
+	local cell = arg_62_0.selectedCell
+
+	if not cell then
+		return
+	end
+
+	g_game.sendWeaponProficiencyModify(cell.itemId, cell.level, cell.index, false)
+end
+
+function WeaponProficiency.onRestorePerkClick(arg_63_0, arg_63_1)
+	local cell = arg_63_0.selectedCell
+
+	if not cell then
+		return
+	end
+
+	g_game.sendWeaponProficiencyModify(cell.itemId, cell.level, cell.index, true)
+end
+
+function WeaponProficiency.refreshPerkGridIfCurrent(arg_53_0, itemId)
+	if not arg_53_0.window or not arg_53_0.window:isVisible() then
+		return
+	end
+
+	local itemWidget = arg_53_0.displayItemPanel and arg_53_0.displayItemPanel:getChildById("item")
+	local displayItem = itemWidget and itemWidget:getItem()
+
+	if not displayItem or displayItem:getId() ~= itemId or not arg_53_0.currentListEntry then
+		return
+	end
+
+	arg_53_0.lastModsSignature = arg_53_0.lastModsSignature or {}
+
+	local cache = arg_53_0.cacheList[itemId]
+	local signature = modsSignature(cache and cache.mods)
+
+	if arg_53_0.lastModsSignature[itemId] == signature then
+		return
+	end
+
+	arg_53_0.lastModsSignature[itemId] = signature
+	arg_53_0:onItemListFocusChange(arg_53_0.currentListEntry)
+	arg_53_0:updateModifyRow()
 end

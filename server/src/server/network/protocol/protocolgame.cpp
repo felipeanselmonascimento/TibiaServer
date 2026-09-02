@@ -3183,8 +3183,20 @@ void ProtocolGame::parseWeaponProficiency(NetworkMessage &msg) {
 			}
 			break;
 		}
-		case 0x04:
-		case 0x05:
+		case 0x04: {
+			// SU2026 Modify: troca o bonus da celula por outro sorteado (paga dust)
+			const auto level = msg.getByte();
+			const auto perkIndex = msg.getByte();
+			player->weaponProficiency().modifyPerk(weaponId, level, perkIndex);
+			break;
+		}
+		case 0x05: {
+			// SU2026 Modify: restaura a celula ao perk original (de graca)
+			const auto level = msg.getByte();
+			const auto perkIndex = msg.getByte();
+			player->weaponProficiency().clearPerkModification(weaponId, level, perkIndex);
+			break;
+		}
 		case 0x06:
 		case 0x07:
 		case 0x09:
@@ -12395,6 +12407,21 @@ void ProtocolGame::sendWeaponProficiencyWindow(uint16_t weaponId) {
 
 	if (shouldSendWeaponProficiencyDetailList(protocolProfile, clientVersionString)) {
 		msg.addByte(0x00);
+	}
+
+	// SU2026 Modify (so para o NOSSO client OTC — o oficial nao conhece o rabo):
+	// celulas substituidas, cada uma apontando o perk de origem na tabela
+	// estatica que os dois lados compartilham (proficiencies.json)
+	if (isOTC) {
+		const auto modifications = player->weaponProficiency().getModifications(weaponId);
+		msg.addByte(static_cast<uint8_t>(std::min<size_t>(modifications.size(), std::numeric_limits<uint8_t>::max())));
+		for (const auto &mod : modifications) {
+			msg.addByte(mod.level);
+			msg.addByte(mod.index);
+			msg.add<uint16_t>(mod.srcProficiencyId);
+			msg.addByte(mod.srcLevel);
+			msg.addByte(mod.srcIndex);
+		}
 	}
 
 	writeToOutputBuffer(msg);

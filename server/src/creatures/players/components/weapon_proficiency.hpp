@@ -46,6 +46,17 @@ public:
 	std::vector<ProficiencyPerk> getSelectedPerks(uint16_t itemId) const;
 	void clearSelectedPerks(uint16_t weaponId);
 	void setSelectedPerk(uint8_t level, uint8_t perkIndex, uint16_t weaponId = 0);
+
+	// SU2026 "Modify": troca o bonus da celula (level, index) por outro SORTEADO
+	// do pool (perks do mesmo nivel em outras arvores, compativeis com a arma).
+	// 1a troca exige nivel 3 de proficiency e custa 250 dust; 2a exige mastery e
+	// custa 1000. Refazer a troca de uma celula ja modificada repaga o custo do
+	// slot dela. clearPerkModification devolve a celula ao original, de graca.
+	static constexpr uint32_t MODIFY_COST_FIRST = 250;
+	static constexpr uint32_t MODIFY_COST_SECOND = 1000;
+	bool modifyPerk(uint16_t weaponId, uint8_t level, uint8_t index);
+	bool clearPerkModification(uint16_t weaponId, uint8_t level, uint8_t index);
+	[[nodiscard]] std::vector<ProficiencyModification> getModifications(uint16_t weaponId) const;
 	std::unordered_map<std::pair<uint16_t, uint8_t>, double, PairHash, PairEqual> getActiveAugments(uint16_t weaponId = 0);
 	const std::vector<uint32_t> &getExperienceArray(uint16_t weaponId) const;
 	uint32_t nextLevelExperience(uint16_t weaponId);
@@ -128,6 +139,9 @@ private:
 	[[nodiscard]] bool isValidWeaponId(uint16_t weaponId) const;
 	[[nodiscard]] size_t getUnlockedLevelCount(uint16_t weaponId) const;
 	[[nodiscard]] std::vector<ProficiencyPerk> collectValidSelectedPerks(uint16_t weaponId) const;
+	// resolve a definicao da celula ja considerando o Modify do jogador
+	[[nodiscard]] const ProficiencyPerk* resolveTreePerk(uint16_t weaponId, uint8_t level, uint8_t index, ProficiencyPerk &storage) const;
+	[[nodiscard]] static const ProficiencyPerk* lookupStaticPerk(uint16_t proficiencyId, uint8_t level, uint8_t index);
 	void normalizeStoredState(uint16_t weaponId);
 	void onWeaponMastered(uint16_t weaponId);
 

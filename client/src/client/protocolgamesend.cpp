@@ -1827,6 +1827,19 @@ void ProtocolGame::sendWeaponProficiencyAction(const uint8_t actionType, const u
     send(msg);
 }
 
+// SU2026 Modify: acao 0x04 = sorteia um bonus novo para a celula (paga dust);
+// acao 0x05 = restaura o perk original. O server responde com o 0xC4 da arma.
+void ProtocolGame::sendWeaponProficiencyModify(const uint16_t itemId, const uint8_t level, const uint8_t perkIndex, const bool restore)
+{
+    const auto msg = std::make_shared<OutputMessage>();
+    msg->addU8(Proto::ClientWeaponProficiency);
+    msg->addU8(restore ? 0x05 : 0x04);
+    msg->addU16(itemId);
+    msg->addU8(level);
+    msg->addU8(perkIndex);
+    send(msg);
+}
+
 void ProtocolGame::sendWeaponProficiencyApply(const uint16_t itemId, const std::vector<uint8_t>& levels, const std::vector<uint8_t>& perkPositions)
 {
     const auto msg = std::make_shared<OutputMessage>();

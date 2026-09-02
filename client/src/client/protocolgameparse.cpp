@@ -7450,7 +7450,23 @@ void ProtocolGame::parseWeaponProficiencyInfo(const InputMessagePtr& msg)
             }
         }
     }
-    g_lua.callGlobalField("g_game", "onWeaponProficiency", itemId, experience, perks, marketCategory);
+
+    // SU2026 Modify: rabo opcional com as celulas substituidas — cada entrada
+    // aponta o perk de origem no proficiencies.json (que o client tambem tem)
+    std::vector<std::vector<uint32_t>> modifications;
+    if (msg->getUnreadSize() >= 1) {
+        const uint8_t modCount = msg->getU8();
+        for (int i = 0; i < modCount && msg->getUnreadSize() >= 6; ++i) {
+            const uint8_t level = msg->getU8();
+            const uint8_t perkPosition = msg->getU8();
+            const uint16_t srcProficiencyId = msg->getU16();
+            const uint8_t srcLevel = msg->getU8();
+            const uint8_t srcIndex = msg->getU8();
+            modifications.push_back({ level, perkPosition, srcProficiencyId, srcLevel, srcIndex });
+        }
+    }
+
+    g_lua.callGlobalField("g_game", "onWeaponProficiency", itemId, experience, perks, marketCategory, modifications);
 }
 
 // 0xC5 - Canary avisa que uma gema foi revelada no Gem Atelier. Sem este case o

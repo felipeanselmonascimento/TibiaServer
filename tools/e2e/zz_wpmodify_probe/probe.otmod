@@ -1,0 +1,8 @@
+Module
+  name: zz_wpmodify_probe
+  description: E2E do Modify do Weapon Proficiency (SU2026) - gates, dust, sorteio, restore. Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

@@ -353,6 +353,28 @@ WeaponProficiencyData WeaponProficiency::deserialize(const ValueWrapper &val) {
 	if (auto perksIt = map.find("perks"); perksIt != map.end()) {
 		weaponData.perks = deserializePerks(perksIt->second->getVariant());
 	}
+	// SU2026 Modify: celulas substituidas {level, index -> src}
+	if (auto modsIt = map.find("mods"); modsIt != map.end()) {
+		for (const auto &item : modsIt->second->get<ArrayType>()) {
+			auto modMap = item.get<MapType>();
+			if (modMap.empty()) {
+				continue;
+			}
+			auto getInt = [&](const std::string &key) -> int64_t {
+				if (auto it = modMap.find(key); it != modMap.end()) {
+					return it->second->get<IntType>();
+				}
+				return 0;
+			};
+			ProficiencyModification mod;
+			mod.level = static_cast<uint8_t>(getInt("level"));
+			mod.index = static_cast<uint8_t>(getInt("index"));
+			mod.srcProficiencyId = static_cast<uint16_t>(getInt("srcProfId"));
+			mod.srcLevel = static_cast<uint8_t>(getInt("srcLevel"));
+			mod.srcIndex = static_cast<uint8_t>(getInt("srcIndex"));
+			weaponData.modifications.push_back(mod);
+		}
+	}
 
 	return weaponData;
 }
@@ -407,10 +429,22 @@ ProficiencyPerk WeaponProficiency::deserializePerk(const ValueWrapper &val) {
 }
 
 ValueWrapper WeaponProficiency::serialize(const WeaponProficiencyData &weaponData) const {
+	std::vector<ValueWrapper> modsWrapper;
+	for (const auto &mod : weaponData.modifications) {
+		(void)modsWrapper.emplace_back(ValueWrapper {
+			{ "level", static_cast<IntType>(mod.level) },
+			{ "index", static_cast<IntType>(mod.index) },
+			{ "srcProfId", static_cast<IntType>(mod.srcProficiencyId) },
+			{ "srcLevel", static_cast<IntType>(mod.srcLevel) },
+			{ "srcIndex", static_cast<IntType>(mod.srcIndex) },
+		});
+	}
+
 	return {
 		std::pair<const std::string, ValueWrapper> { "experience", ValueWrapper(static_cast<IntType>(weaponData.experience)) },
 		std::pair<const std::string, ValueWrapper> { "mastered", ValueWrapper(weaponData.mastered) },
 		std::pair<const std::string, ValueWrapper> { "perks", serializePerks(weaponData.perks) },
+		std::pair<const std::string, ValueWrapper> { "mods", ValueWrapper(modsWrapper) },
 	};
 }
 
@@ -996,7 +1030,21 @@ std::vector<ProficiencyPerk> WeaponProficiency::collectValidSelectedPerks(uint16
 			continue;
 		}
 
-		validPerks.push_back(levelPerks[index]);
+		// SU2026 Modify: a celula pode ter sido substituida — resolve pela
+		// modificacao do jogador (definicao vem da arvore de ORIGEM)
+		ProficiencyPerk resolved = levelPerks[index];
+		for (const auto &mod : playerProficiencyIt->second.modifications) {
+			if (mod.level == storedPerk.level && mod.index == storedPerk.index) {
+				if (const auto* srcPerk = lookupStaticPerk(mod.srcProficiencyId, mod.srcLevel, mod.srcIndex)) {
+					resolved = *srcPerk;
+					resolved.level = storedPerk.level;
+					resolved.index = storedPerk.index;
+				}
+				break;
+			}
+		}
+
+		validPerks.push_back(resolved);
 		usedLevels[level] = true;
 	}
 
@@ -1030,7 +1078,251 @@ void WeaponProficiency::normalizeStoredState(uint16_t weaponId) {
 		playerProficiencyIt->second.mastered = playerProficiencyIt->second.experience >= maxExperience;
 	}
 
+	// SU2026 Modify: descarta modificacao cuja origem sumiu da tabela (json
+	// mudou) ou cuja celula nao existe mais na arvore da arma
+	const auto profIt = proficiencies.find(Item::items[weaponId].proficiencyId);
+	std::erase_if(playerProficiencyIt->second.modifications, [&](const ProficiencyModification &mod) {
+		if (lookupStaticPerk(mod.srcProficiencyId, mod.srcLevel, mod.srcIndex) == nullptr) {
+			return true;
+		}
+		if (profIt == proficiencies.end() || mod.level >= profIt->second.level.size() || mod.index >= profIt->second.level[mod.level].perks.size()) {
+			return true;
+		}
+		return false;
+	});
+
 	playerProficiencyIt->second.perks = collectValidSelectedPerks(weaponId);
+}
+
+// ---------------------------------------------------------------------------
+// SU2026 "Modify" — troca de perk por sorteio, paga em dust (250 na 1a celula,
+// 1000 na 2a; refazer repaga o custo do slot). Pool = perks do MESMO nivel em
+// todas as arvores, excluindo os que ja estao naquele nivel da arma, perks de
+// skill de arma incompativel e bonus identicos ao atual (dedupe por assinatura).
+
+const ProficiencyPerk* WeaponProficiency::lookupStaticPerk(uint16_t proficiencyId, uint8_t level, uint8_t index) {
+	const auto it = proficiencies.find(proficiencyId);
+	if (it == proficiencies.end()) {
+		return nullptr;
+	}
+	const auto &levels = it->second.level;
+	if (level >= levels.size() || index >= levels[level].perks.size()) {
+		return nullptr;
+	}
+	return &levels[level].perks[index];
+}
+
+const ProficiencyPerk* WeaponProficiency::resolveTreePerk(uint16_t weaponId, uint8_t level, uint8_t index, ProficiencyPerk &storage) const {
+	const auto* base = lookupStaticPerk(Item::items[weaponId].proficiencyId, level, index);
+	if (base == nullptr) {
+		return nullptr;
+	}
+	if (const auto it = proficiency.find(weaponId); it != proficiency.end()) {
+		for (const auto &mod : it->second.modifications) {
+			if (mod.level == level && mod.index == index) {
+				if (const auto* srcPerk = lookupStaticPerk(mod.srcProficiencyId, mod.srcLevel, mod.srcIndex)) {
+					storage = *srcPerk;
+					storage.level = level;
+					storage.index = index;
+					return &storage;
+				}
+			}
+		}
+	}
+	return base;
+}
+
+std::vector<ProficiencyModification> WeaponProficiency::getModifications(uint16_t weaponId) const {
+	if (weaponId == 0) {
+		weaponId = m_player.getWeaponId(true);
+	}
+	if (const auto it = proficiency.find(weaponId); it != proficiency.end()) {
+		return it->second.modifications;
+	}
+	return {};
+}
+
+namespace {
+	// assinatura de "mesmo bonus" para dedupe do pool
+	std::string perkSignature(const ProficiencyPerk &perk) {
+		return fmt::format("{}:{}:{}:{}:{}:{}:{}:{}", static_cast<int>(perk.type), perk.value, static_cast<int>(perk.element), static_cast<int>(perk.skillId), perk.spellId, static_cast<int>(perk.augmentType), static_cast<int>(perk.range), perk.bestiaryId);
+	}
+
+	bool isWeaponSkill(skills_t skill) {
+		return skill == SKILL_FIST || skill == SKILL_CLUB || skill == SKILL_SWORD || skill == SKILL_AXE || skill == SKILL_DISTANCE;
+	}
+
+	skills_t weaponSkillOf(const ItemType &itemType) {
+		switch (itemType.weaponType) {
+			case WEAPON_SWORD:
+				return SKILL_SWORD;
+			case WEAPON_CLUB:
+				return SKILL_CLUB;
+			case WEAPON_AXE:
+				return SKILL_AXE;
+			case WEAPON_DISTANCE:
+				return SKILL_DISTANCE;
+			case WEAPON_FIST:
+				return SKILL_FIST;
+			default:
+				return SKILL_NONE;
+		}
+	}
+}
+
+bool WeaponProficiency::modifyPerk(uint16_t weaponId, uint8_t level, uint8_t index) {
+	if (weaponId == 0) {
+		weaponId = m_player.getWeaponId(true);
+	}
+	if (weaponId == 0 || !isValidWeaponId(weaponId)) {
+		return false;
+	}
+
+	if (m_player.getZoneType() != ZONE_PROTECTION) {
+		m_player.sendCancelMessage("You may only modify perks in a protection zone.");
+		return false;
+	}
+
+	const auto playerProficiencyIt = proficiency.find(weaponId);
+	if (playerProficiencyIt == proficiency.end()) {
+		return false;
+	}
+	auto &weaponData = playerProficiencyIt->second;
+
+	const auto proficiencyId = Item::items[weaponId].proficiencyId;
+	const auto* originalPerk = lookupStaticPerk(proficiencyId, level, index);
+	if (originalPerk == nullptr) {
+		return false;
+	}
+
+	// slot da celula: 1a modificacao distinta custa 250 (nivel >= 3), a 2a custa
+	// 1000 (mastery); refazer uma celula ja modificada repaga o custo do slot dela
+	auto existingIt = std::ranges::find_if(weaponData.modifications, [&](const auto &mod) {
+		return mod.level == level && mod.index == index;
+	});
+	size_t slotOrdinal;
+	if (existingIt != weaponData.modifications.end()) {
+		slotOrdinal = static_cast<size_t>(std::distance(weaponData.modifications.begin(), existingIt));
+	} else {
+		slotOrdinal = weaponData.modifications.size();
+	}
+	if (slotOrdinal >= 2) {
+		m_player.sendCancelMessage("You can only modify up to two perks per weapon.");
+		return false;
+	}
+
+	if (slotOrdinal == 0 && getUnlockedLevelCount(weaponId) < 3) {
+		m_player.sendCancelMessage("The weapon must be at least at proficiency level 3 to modify a perk.");
+		return false;
+	}
+	if (slotOrdinal == 1 && !weaponData.mastered) {
+		m_player.sendCancelMessage("The weapon must be mastered to modify a second perk.");
+		return false;
+	}
+
+	const uint32_t cost = slotOrdinal == 0 ? MODIFY_COST_FIRST : MODIFY_COST_SECOND;
+	if (m_player.getForgeDusts() < cost) {
+		m_player.sendCancelMessage(fmt::format("You need {} dust to modify this perk.", cost));
+		return false;
+	}
+
+	// assinaturas proibidas: os bonus que ja estao NESTE nivel da arvore da arma
+	// e o bonus atualmente resolvido da celula (o sorteio tem que mudar algo)
+	std::unordered_set<std::string> forbidden;
+	if (const auto profIt = proficiencies.find(proficiencyId); profIt != proficiencies.end() && level < profIt->second.level.size()) {
+		for (const auto &perk : profIt->second.level[level].perks) {
+			forbidden.insert(perkSignature(perk));
+		}
+	}
+	ProficiencyPerk resolvedStorage;
+	if (const auto* current = resolveTreePerk(weaponId, level, index, resolvedStorage)) {
+		forbidden.insert(perkSignature(*current));
+	}
+
+	const auto weaponSkill = weaponSkillOf(Item::items[weaponId]);
+	std::vector<ProficiencyModification> pool;
+	std::unordered_set<std::string> seen;
+	for (const auto &[candidateProfId, info] : proficiencies) {
+		if (level >= info.level.size()) {
+			continue;
+		}
+		const auto &perks = info.level[level].perks;
+		for (uint8_t candidateIndex = 0; candidateIndex < perks.size(); ++candidateIndex) {
+			const auto &candidate = perks[candidateIndex];
+			// perk amarrado a skill de OUTRA arma nao entra no pool
+			if (isWeaponSkill(candidate.skillId) && candidate.skillId != weaponSkill) {
+				continue;
+			}
+			const auto signature = perkSignature(candidate);
+			if (forbidden.contains(signature) || !seen.insert(signature).second) {
+				continue;
+			}
+			pool.push_back(ProficiencyModification { level, index, candidateProfId, level, candidateIndex });
+		}
+	}
+
+	if (pool.empty()) {
+		m_player.sendCancelMessage("There is no other perk available for this slot.");
+		return false;
+	}
+
+	const auto &rolled = pool[static_cast<size_t>(uniform_random(0, static_cast<int32_t>(pool.size()) - 1))];
+
+	m_player.removeForgeDusts(cost);
+	if (existingIt != weaponData.modifications.end()) {
+		*existingIt = rolled;
+	} else {
+		weaponData.modifications.push_back(rolled);
+	}
+	save(weaponId);
+
+	// se a celula estava selecionada, o bonus ativo muda junto
+	const auto equippedWeaponId = m_player.getWeaponId(true);
+	if (equippedWeaponId != 0 && equippedWeaponId == weaponId) {
+		clearAllStats();
+		applyPerks(weaponId);
+	}
+
+	if (const auto* srcPerk = lookupStaticPerk(rolled.srcProficiencyId, rolled.srcLevel, rolled.srcIndex)) {
+		(void)srcPerk;
+		m_player.sendTextMessage(MESSAGE_EVENT_ADVANCE, fmt::format("The perk has been modified for {} dust.", cost));
+	}
+	return true;
+}
+
+bool WeaponProficiency::clearPerkModification(uint16_t weaponId, uint8_t level, uint8_t index) {
+	if (weaponId == 0) {
+		weaponId = m_player.getWeaponId(true);
+	}
+	if (weaponId == 0 || !isValidWeaponId(weaponId)) {
+		return false;
+	}
+
+	if (m_player.getZoneType() != ZONE_PROTECTION) {
+		m_player.sendCancelMessage("You may only restore perks in a protection zone.");
+		return false;
+	}
+
+	const auto playerProficiencyIt = proficiency.find(weaponId);
+	if (playerProficiencyIt == proficiency.end()) {
+		return false;
+	}
+
+	const auto removed = std::erase_if(playerProficiencyIt->second.modifications, [&](const auto &mod) {
+		return mod.level == level && mod.index == index;
+	});
+	if (removed == 0) {
+		return false;
+	}
+	save(weaponId);
+
+	const auto equippedWeaponId = m_player.getWeaponId(true);
+	if (equippedWeaponId != 0 && equippedWeaponId == weaponId) {
+		clearAllStats();
+		applyPerks(weaponId);
+	}
+	m_player.sendTextMessage(MESSAGE_EVENT_ADVANCE, "The perk has been restored to its original state.");
+	return true;
 }
 
 void WeaponProficiency::addStat(WeaponProficiencyBonus_t type, double_t value) {

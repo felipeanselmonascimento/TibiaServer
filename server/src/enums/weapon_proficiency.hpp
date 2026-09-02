@@ -112,6 +112,17 @@ struct ProficiencyLevel {
 	std::vector<ProficiencyPerk> perks = {};
 };
 
+// SU2026 "Modify": substituicao de um perk da arvore por outro sorteado do pool.
+// A celula (level, index) do jogador passa a resolver para o perk de origem
+// (srcProficiencyId, srcLevel, srcIndex) da tabela estatica de proficiencies.
+struct ProficiencyModification {
+	uint8_t level = 0;
+	uint8_t index = 0;
+	uint16_t srcProficiencyId = 0;
+	uint8_t srcLevel = 0;
+	uint8_t srcIndex = 0;
+};
+
 struct Proficiency {
 	Proficiency() = default;
 	explicit Proficiency(uint16_t id) :
@@ -125,6 +136,7 @@ struct Proficiency {
 struct WeaponProficiencyData {
 	uint32_t experience = 0;
 	std::vector<ProficiencyPerk> perks = {};
+	std::vector<ProficiencyModification> modifications = {}; // SU2026 Modify (max 2)
 	bool mastered = false;
 };
 
