@@ -19,7 +19,7 @@ monster.bosstiary = {
 }
 
 monster.events = {
-	"LeonardMonsterDeath", -- EVENT TO REGISTER THE BOSS DEATH FOR BETWEEN THE LINES QUEST
+	"btl.leonard.Death", -- morte do boss -> celas do familiar (actions_leonard_fight.lua)
 }
 
 monster.health = 22000

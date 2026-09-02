@@ -57,7 +57,6 @@ local function greetCallback(npc, creature)
 	end
 	if player:getVocation():getBaseId() ~= VOCATION.BASE_ID.SORCERER then
 		npcHandler:say("<the creature looks at you, then keeps searching the room for its own master>", npc, creature)
-		npcHandler:resetNpc(creature)
 		return false
 	end
 	if player:getStorageValue(BTL.Rescued) >= 1 then
@@ -75,6 +74,10 @@ local function creatureSayCallback(npc, creature, type, message)
 
 	local player = Player(creature)
 	if not player then
+		return false
+	end
+	-- so o dono da vocacao conversa (o greet recusa, mas o canal NpcTo alcanca todos)
+	if player:getVocation():getBaseId() ~= VOCATION.BASE_ID.SORCERER then
 		return false
 	end
 	local playerId = creature:getId()

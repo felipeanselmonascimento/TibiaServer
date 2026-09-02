@@ -69,6 +69,18 @@ monster.light = {
 monster.voices = {
 	interval = 5000,
 	chance = 10,
+	{ text = "NAAARRRGH!!!", yell = true },
+	{ text = "OOOMPH!!!", yell = true },
+}
+
+-- Wiki (Ability List): Summon 2x Bound Ape, Bound Cave Spider, Bound Iks Aucar
+monster.summon = {
+	maxSummons = 4,
+	summons = {
+		{ name = "Bound Ape", chance = 15, interval = 4000, count = 2 },
+		{ name = "Bound Cave Spider", chance = 10, interval = 4000, count = 1 },
+		{ name = "Bound Iks Aucar", chance = 10, interval = 4000, count = 1 },
+	},
 }
 
 monster.loot = {

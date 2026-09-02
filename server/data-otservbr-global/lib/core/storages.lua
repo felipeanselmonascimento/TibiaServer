@@ -2993,7 +2993,7 @@ Storage = {
 				Preparation = 49224, -- 1 = Wyrdin pediu o item da vocacao; 2 = monge meditou em Blue Valley
 				Bookmark = 49225, -- 1 = recebeu o Magic Bookmark
 				QuillMission = 49226, -- 1 = missao do Quill em andamento; 2 = concluida
-				LionHydraKills = 49227, -- contador do knight (alvo 30)
+				LionHydraKills = 49227, -- contador generico da missao do Quill: abates do knight (alvo 30), bitmask dos 3 alvos do paladin, bitmask das 3 velas do sorcerer
 				Rescued = 49228, -- 1 = familiar resgatado (falou "saving")
 				Reward = 49229, -- 1 = outfit Illuminator + Painting of Thais recebidos
 				Addons = 49230, -- bitmask: 1 = Scallop Shell usada, 2 = Sand-Filled Horn usado
