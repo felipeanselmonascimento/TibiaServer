@@ -25846,7 +25846,12 @@
 		<attribute key="primarytype" value="walls"/>
 	</item>
 	<item id="9625" article="a" name="statue of Fafnar"/>
-	<item fromid="9626" toid="9627" article="a" name="silver Fafnar trophy">
+	<item id="9626" article="a" name="golden Fafnar trophy">
+		<attribute key="primarytype" value="valuables"/>
+		<attribute key="description" value="You read: |PLAYERNAME| lit each and every fire basin and is one of the TRUE lightbearers of |YEAR|"/>
+		<attribute key="weight" value="900"/>
+	</item>
+	<item id="9627" article="a" name="silver Fafnar trophy">
 		<attribute key="primarytype" value="valuables"/>
 		<attribute key="description" value="You read: |PLAYERNAME| helped to keep the fire basins burning and is one of the lightbearers of |YEAR|"/>
 		<attribute key="weight" value="900"/>
@@ -87268,5 +87273,11 @@ Granted by TibiaGoals.com"/>
 		<attribute key="fluidsource" value="blood"/>
 		<attribute key="duration" value="300"/>
 		<attribute key="containersize" value="10"/>
+	</item>
+	<!-- The Lightbearer (evento de novembro, 8.54): tocha rara (trofeus 9626/9627 ja existiam) -->
+	<item id="49176" article="a" name="celestial torch">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="It burns with the light of the stars themselves."/>
+		<attribute key="weight" value="500"/>
 	</item>
 </items>

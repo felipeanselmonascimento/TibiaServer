@@ -1419,7 +1419,11 @@ Storage = {
 			PilgrimageOfAshes = {},
 			ShadowsOfYalahar = {},
 			TheIsleOfEvil = {},
-			TheLightbearer = {},
+			TheLightbearer = { -- evento de novembro (8.54); sistema em scripts/quests/the_lightbearer/
+				BasinsMask = 42504, -- bitmask das 10 bacias acesas pelo jogador NESTA edicao
+				BasinsEdition = 42506, -- edicao a que o BasinsMask pertence (kv lightbearer.edition)
+				RewardEdition = 42505, -- ultima edicao em que pegou recompensa na estatua
+			},
 			TheScatterbrainedSorcerer = {},
 			TreasureHunt = {},
 		},

@@ -3138,4 +3138,11 @@
 	<npc centerx="33841" centery="32139" centerz="4" radius="1">
 		<npc name="Captain Marie-Denise Banner" x="0" y="0" z="0" spawntime="60" />
 	</npc>
+	<!-- The Lightbearer (evento de novembro): Lucius em Yalahar e no Temple of Light -->
+	<npc centerx="32892" centery="31088" centerz="7" radius="2">
+		<npc name="Lucius" x="0" y="0" z="0" spawntime="60" />
+	</npc>
+	<npc centerx="31972" centery="32047" centerz="6" radius="2">
+		<npc name="Lucius" x="0" y="0" z="0" spawntime="60" />
+	</npc>
 </npcs>
