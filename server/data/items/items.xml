@@ -85990,6 +85990,8 @@ Granted by TibiaGoals.com"/>
 	<item id="55287" article="a" name="N'Zoth task coin">
 		<attribute key="weight" value="10"/>
 	</item>
+	<!-- pedras-com-pergaminho das rooms (clicar inicia/entrega a task) -->
+	<item fromid="55332" toid="55351" article="a" name="task scroll"/>
 	<item id="55288" article="a" name="mini obelisk">
 		<attribute key="weight" value="1200"/>
 	</item>

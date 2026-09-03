@@ -212,12 +212,16 @@ end
 local scrollAction = Action()
 
 function scrollAction.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local entry = scrollAt[scrollKey(item:getPosition())]
+	local stonePos = item:getPosition()
+	local entry = scrollAt[scrollKey(stonePos)]
 	if not entry then
 		return false
 	end
 	local room, task = entry.room, entry.task
 	local data = Rooms[room].tasks[task]
+	-- animacao do RubinOT: todo clique na pedra desenrola o pergaminho nela
+	-- (efeito oficial 194, treasure map — mesma arte/id que o deles)
+	stonePos:sendMagicEffect(CONST_ME_TREASURE_MAP)
 
 	local aRoom, aTask = activeTask(player)
 	if aRoom == room and aTask == task then
@@ -412,6 +416,103 @@ for r, roomData in pairs(Rooms) do
 	makePortal(roomData.exitPad, LinkedTasks.HubArrival)
 end
 
+-- ---------------------------------------------------------------- displays dos pedestais
+-- Como no RubinOT: ao lado de cada pedra fica um pedestal com a criatura da task
+-- exposta em cima (nome verde = NPC com o outfit do monstro; parado, sem loja/fala).
+-- O pedestal e' achado em runtime: tile com o bloco tipico da room a ate' 3 SQMs da
+-- pedra (nearest ainda nao usado). Blocos levantados do proprio .otbm:
+--   rooms 1/4 = cubo de marmore 15487; room 2 = blocos 5733..5736 sobre 2187;
+--   room 3 = plataforma suspensa no fosso (42993/42994); room 5 = bloco 15486
+--   (o 15487 da room 5 e' a base da propria pedra-com-pergaminho).
+local DISPLAY_BLOCKS = {
+	[1] = { 15487 },
+	[2] = { 5733, 5734, 5735, 5736 },
+	[3] = { 42993 },
+	[4] = { 15487 },
+	[5] = { 15486 },
+}
+
+local displayTypes = {}
+
+local function displayNpcType(creatureName)
+	if displayTypes[creatureName] then
+		return displayTypes[creatureName]
+	end
+	local mType = MonsterType(creatureName)
+	if not mType then
+		log("display sem MonsterType: %s", creatureName)
+		return nil
+	end
+	local npcType = Game.createNpcType(creatureName)
+	npcType:register({
+		name = creatureName,
+		description = creatureName:lower(),
+		health = 100,
+		maxHealth = 100,
+		walkInterval = 0,
+		walkRadius = 0,
+		outfit = mType:getOutfit(),
+		flags = { floorchange = false },
+		speechBubble = SPEECHBUBBLE_NONE, -- so exposicao: sem balao de conversa
+	})
+	displayTypes[creatureName] = npcType
+	return npcType
+end
+
+local function findPedestal(scroll, room, used)
+	local blocks = DISPLAY_BLOCKS[room]
+	for radius = 1, 3 do
+		for dx = -radius, radius do
+			for dy = -radius, radius do
+				if math.max(math.abs(dx), math.abs(dy)) == radius then
+					local pos = Position(scroll.x + dx, scroll.y + dy, scroll.z)
+					local key = scrollKey(pos)
+					if not used[key] then
+						local tile = Tile(pos)
+						if tile then
+							for _, id in ipairs(blocks) do
+								if tile:getItemById(id) then
+									used[key] = true
+									return pos
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function spawnDisplays()
+	local placed, missing = 0, 0
+	for r, roomData in pairs(Rooms) do
+		local used = {}
+		for t, scroll in ipairs(roomData.scrolls) do
+			local data = roomData.tasks[t]
+			if data then
+				local pos = findPedestal(scroll, r, used)
+				if not pos then
+					missing = missing + 1
+					log("sala %d task %d (%s): pedestal nao achado perto de %d,%d,%d",
+						r, t, data.name, scroll.x, scroll.y, scroll.z)
+				elseif displayNpcType(data.creatures[1]) then
+					local npc = Game.createNpc(data.creatures[1], pos, false, true)
+					if npc then
+						placed = placed + 1
+					else
+						missing = missing + 1
+						log("sala %d task %d: createNpc falhou em %d,%d,%d", r, t, pos.x, pos.y, pos.z)
+					end
+				else
+					missing = missing + 1
+				end
+			end
+		end
+	end
+	log("displays dos pedestais: %d no lugar, %d faltando", placed, missing)
+end
+
 -- ---------------------------------------------------------------- startup: portais visiveis
 local startup = GlobalEvent("LinkedTasksStartup")
 
@@ -436,6 +537,7 @@ function startup.onStartup()
 		ensureItem(roomData.exitPad, LinkedTasks.PortalItemId)
 	end
 	log("portais de volta no lugar (hub, museu e 5 rooms)")
+	spawnDisplays()
 	return true
 end
 

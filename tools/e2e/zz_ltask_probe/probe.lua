@@ -257,13 +257,21 @@ steps[#steps + 1] = function()
     rec("mapa", "bau-sala3", okC, tostring(detC))
     local okS = itemAt(ROOM3_STONE, true)
     rec("mapa", "pedra-sala3", okS and true or false, myPos())
-    local npcFound
+    -- desde os displays dos pedestais ha varios NPCs na sala; o check e' o Collector estar entre eles
+    local npcNames = {}
     for _, c in ipairs(g_map.getSpectators(g_game.getLocalPlayer():getPosition(), false) or {}) do
         if c:isNpc() then
-            npcFound = c:getName()
+            npcNames[#npcNames + 1] = c:getName()
         end
     end
-    rec("mapa", "npc-collector", npcFound == "Morgul's Collector", tostring(npcFound))
+    local hasCollector = false
+    for _, name in ipairs(npcNames) do
+        if name == "Morgul's Collector" then
+            hasCollector = true
+            break
+        end
+    end
+    rec("mapa", "npc-collector", hasCollector, table.concat(npcNames, ", "))
     shoot("room3")
     flush()
     -- 7) museu -> portal deles -> hub

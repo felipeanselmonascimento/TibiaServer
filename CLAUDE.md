@@ -369,10 +369,16 @@ clicar inicia/completa) e pedestais 2187 para as criaturas expostas. Baus finais
   museu->hub->aneis, banco/storages/inbox). Armadilhas de probe: `/m X` (1) cria NO tile
   do jogador e falha ("not enough room") — usar `/m X,2`; save so desce quando o server
   kicka o client morto (logout bloqueado por combate) — o runner espera players_online.
-- Pendencias: NPCs-display nos pedestais (criatura exposta com nome verde), outfits reais
-  dos 3 vendedores (placeholder 133/134/130), boosted exercise weapons sem o 2x (outro
-  port), `!task bonus` = stub honesto, ordem pedra->task e' ordem de leitura nossa,
-  publish_client (appearances novo).
+- **Displays dos pedestais FEITOS (2026-09-03):** criatura da task exposta em cima do
+  pedestal (NPC parado com outfit do monstro, nome verde, sem balao), 94/94 no boot.
+  Pedestal achado em runtime (bloco tipico da room a ate 3 SQMs da pedra: rooms 1/4 =
+  15487, room 2 = 5733..5736, room 3 = 42993, room 5 = 15486; nearest nao usado, zero
+  conflito). Pedras nomeadas no items.xml (55332..55351 = "task scroll") e todo clique
+  na pedra desenrola o pergaminho nela (CONST_ME_TREASURE_MAP 194 — efeito OFICIAL,
+  mesma arte/id do RubinOT, conferido frame a frame contra o gif do acervo deles).
+- Pendencias: outfits reais dos 3 vendedores (placeholder 133/134/130), boosted
+  exercise weapons sem o 2x (outro port), `!task bonus` = stub honesto, ordem
+  pedra->task e' ordem de leitura nossa, publish_client (appearances novo).
 
 ## Animações de auto-attack melee (port do oficial 15.12) — 2026-09-02
 
