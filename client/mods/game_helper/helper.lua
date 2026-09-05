@@ -862,9 +862,8 @@ local var_0_68 = {
 }
 
 function init()
-	if g_app.isMobile() then
-		return
-	end
+	-- (o app Android do RubinOT desligava o Helper no celular; no client web em
+	-- paisagem a janela de 840x443 cabe em ~955x440 e o jogador precisa dele)
 
 	connect(LocalPlayer, {
 		onPartyMembersChange = onPartyMembersChange

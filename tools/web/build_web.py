@@ -102,7 +102,9 @@ def make_dev_html():
                   'var q=new URLSearchParams(location.search);'
                   'if(q.has("mobile"))ENV.TIBIASERVER_MOBILE=(q.get("mobile")==="0")?"0":"1";'
                   'if(q.get("autologin"))ENV.TIBIASERVER_AUTOLOGIN=q.get("autologin");'
-                  'if(q.has("dump"))ENV.TIBIASERVER_AUTOLOGIN_DUMP="1"},')
+                  'if(q.has("dump"))ENV.TIBIASERVER_AUTOLOGIN_DUMP="1";'
+                  # ?open=modulo.funcao[,modulo.funcao]: a sonda chama ao entrar em jogo
+                  'if(q.get("open"))ENV.TIBIASERVER_AUTOLOGIN_OPEN=q.get("open")},')
     if "preRun:[" not in dev:
         sys.exit("otclient.html mudou: preRun nao encontrado")
     dev = dev.replace("preRun:[", "preRun:[" + env_prerun, 1)

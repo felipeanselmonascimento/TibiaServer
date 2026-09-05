@@ -18,6 +18,18 @@ local function poll()
       L.__loggedOnline = true
       log(string.format("ONLINE t=%d name=%s pos=%s", tries, p and p:getName() or "?",
         pos and (pos.x .. "," .. pos.y .. "," .. pos.z) or "?"))
+      if first and os.getenv("TIBIASERVER_AUTOLOGIN_OPEN") then
+        -- ?open=modulo.funcao[,...]: abre janelas para a sonda fotografar (2 s
+        -- depois de entrar, para o onGameStart dos modulos ja ter rodado)
+        local spec = os.getenv("TIBIASERVER_AUTOLOGIN_OPEN")
+        scheduleEvent(function()
+          for item in spec:gmatch("[^,]+") do
+            local m, f = item:match("^([%w_]+)%.([%w_]+)$")
+            local ok, err = pcall(function() modules[m][f]() end)
+            log("open " .. item .. " ok=" .. tostring(ok) .. " err=" .. tostring(err))
+          end
+        end, 2000)
+      end
       if first and os.getenv("TIBIASERVER_AUTOLOGIN_DUMP") then
         -- arvore rasa do gameRootPanel: id + rect + visivel (diagnostico de layout)
         local root = modules.game_interface.getRootPanel()
