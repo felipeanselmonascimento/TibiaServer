@@ -48,8 +48,42 @@
       else if (ev.key === "Escape") { forwardKey("Escape", "Escape", 27); ev.preventDefault(); }
       else if (ev.key === "Tab") { forwardKey("Tab", "Tab", 9); ev.preventDefault(); }
     });
+    // o shell.html faz preventDefault() em todo touchstart/touchend do documento
+    // (anti-scroll/zoom): isso cancelaria o toque no input e o iOS nao abriria o
+    // teclado. Parar a propagacao aqui mantem o comportamento nativo do input.
+    ["touchstart", "touchmove", "touchend", "mousedown", "mouseup", "click"].forEach(function (t) {
+      el.addEventListener(t, function (ev) { ev.stopPropagation(); });
+    });
+    if (debug) {
+      el.style.opacity = "1";
+      el.style.background = "rgba(255,0,0,0.35)";
+      el.style.border = "2px solid red";
+      el.style.color = "#fff";
+      el.style.caretColor = "#fff";
+      el.addEventListener("focus", function () { hud("input FOCUS (teclado deve abrir)"); });
+      el.addEventListener("blur", function () { hud("input blur"); });
+    }
     document.body.appendChild(el);
     return el;
+  }
+
+  // ?kbdebug na URL: overlay pintado de vermelho + status na tela (sem console no iPhone)
+  var debug = /kbdebug/.test(location.search);
+  var hudEl = null;
+  function hud(msg) {
+    if (!debug) return;
+    if (!hudEl) {
+      hudEl = document.createElement("div");
+      hudEl.style.cssText = "position:fixed;left:4px;bottom:4px;z-index:9;color:#0f0;background:rgba(0,0,0,.7);font:12px monospace;padding:4px;pointer-events:none;max-width:95vw;white-space:pre-wrap;";
+      document.body.appendChild(hudEl);
+    }
+    hudEl.textContent = msg;
+  }
+  if (debug) {
+    document.addEventListener("touchstart", function (ev) {
+      var t = ev.touches[0];
+      hud("touch " + Math.round(t.clientX) + "," + Math.round(t.clientY) + " alvo=" + (ev.target.id || ev.target.tagName) + " overlay=" + (el && visible ? el.style.left + "," + el.style.top + " " + el.style.width + "x" + el.style.height : "nenhum"));
+    }, true);
   }
 
   // teclas digitadas no input nao podem chegar ao BrowserWindow (escuta na window
@@ -64,6 +98,7 @@
     // x,y,w,h em pixels do canvas (o BrowserWindow usa o tamanho CSS do canvas, 1:1)
     show: function (x, y, w, h, isPassword, text) {
       if (window.otcTextInputDebug) console.log("otcTextInput.show", x, y, w, h, isPassword, JSON.stringify(text));
+      hud("show " + x + "," + y + " " + w + "x" + h + (isPassword ? " senha" : "") + " canvas=" + (canvas() ? Math.round(canvas().getBoundingClientRect().width) + "x" + Math.round(canvas().getBoundingClientRect().height) : "?"));
       var e = ensure();
       var r = canvas() ? canvas().getBoundingClientRect() : { left: 0, top: 0 };
       e.style.left = (r.left + x) + "px";
