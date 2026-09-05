@@ -36,12 +36,14 @@
     '<div class="pct">0%</div>' +
     '<div class="err"></div>';
 
-  var labels = { download: "Baixando recursos", init: "Iniciando", modules: "Preparando o jogo", ready: "Pronto" };
+  var labels = { download: "Baixando recursos", cache: "Gravando no cache", init: "Iniciando", modules: "Preparando o jogo", ready: "Pronto" };
   var fill, status, pct, err;
   var progress = 0;   // 0..100
   var phase = "download";
   var done = false;
   var dots = 0;
+  var lastActivity = Date.now(); // ultimo sinal de progresso (watchdog por inatividade)
+  var bytesText = "";          // "12.3 / 98.2 MB" durante o download
 
   function mount() {
     if (root.parentNode) return;
@@ -55,17 +57,20 @@
     var b = document.getElementById("start"); if (b) b.style.visibility = "hidden";
     render();
   }
-  if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+  // ?noloading: diagnostico — nao cobre a pagina (a sonda headless ve o canvas)
+  var disabled = /[?&]noloading(=|&|$)/.test(location.search);
+  if (!disabled) { if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount); }
 
   function render() {
     if (!fill) return;
     fill.style.width = Math.min(100, progress).toFixed(1) + "%";
-    pct.textContent = Math.floor(Math.min(100, progress)) + "%";
+    pct.textContent = Math.floor(Math.min(100, progress)) + "%" + (bytesText ? "  ·  " + bytesText : "");
     status.textContent = labels[phase] + (phase === "ready" ? "" : ".".repeat(dots));
   }
   setInterval(function () { dots = (dots + 1) % 4; if (!done) render(); }, 500);
 
   function setProgress(p, ph) {
+    lastActivity = Date.now();
     if (ph) phase = ph;
     if (p > progress) progress = p;
     render();
@@ -75,13 +80,25 @@
   window.otcLoading = {
     onStatus: function (text) {
       var m = /Downloading data\.\.\. \((\d+)\/(\d+)\)/.exec(text || "");
-      if (m) { setProgress(80 * (+m[1] / Math.max(1, +m[2])), "download"); return; }
+      if (m) {
+        var got = +m[1], total = Math.max(1, +m[2]);
+        bytesText = (got / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB";
+        // Safari conta `loaded` descomprimido contra `total` comprimido: a razao
+        // passa de 1. Teto em 80 e, com tudo baixado, a fase vira "gravando no
+        // cache" (o IndexedDB do --use-preload-cache e' o gargalo no iOS).
+        if (got >= total) { bytesText = ""; setProgress(80, "cache"); }
+        else setProgress(Math.min(80, 80 * (got / total)), "download");
+        return;
+      }
       if (/Running\.\.\./.test(text)) setProgress(85, "init");
     },
-    onRunDeps: function (left) { if (left === 0 && phase === "download") setProgress(82, "init"); },
+    onRunDeps: function (left) { lastActivity = Date.now(); if (left === 0 && (phase === "download" || phase === "cache")) { bytesText = ""; setProgress(82, "init"); } },
     started: function () { setProgress(90, "modules"); },
+    // o client (g_platform.webCall) pode sinalizar vida durante a carga dos modulos
+    alive: function () { lastActivity = Date.now(); },
     // chamado pelo client (g_platform.webCall("loginReady") em EnterGame.show)
     loginReady: function () {
+      console.log("otcLoading.loginReady");
       if (done) return;
       done = true;
       setProgress(100, "ready");
@@ -112,6 +129,55 @@
   window.addEventListener("error", function (ev) {
     if (!done && ev && ev.message) window.otcLoading.error(ev.message);
   });
-  // rede de seguranca: se o client nunca avisar (erro de modulo), some em 90 s
-  setTimeout(function () { if (!done) { window.otcLoading.error("o jogo nao respondeu a tempo"); } }, 90000);
+  // --- celular em pe': o jogo e' feito para paisagem (so' ~200-440 px logicos de
+  // largura em retrato). Em vez de layout vertical, um aviso por cima de tudo
+  // (inclusive desta tela de carregamento) pedindo para virar o aparelho; some
+  // sozinho ao girar. Vale em aparelho de toque ou com ?mobile (teste no PC);
+  // ?mobile=0 desliga.
+  (function () {
+    var q = location.search;
+    if (/[?&]mobile=0(&|$)/.test(q)) return;
+    var touch = ("ontouchstart" in window) || (navigator.maxTouchPoints || 0) > 0;
+    var forced = /[?&]mobile(=|&|$)/.test(q);
+    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (!forced && !(touch && coarse)) return;
+    var ov = document.createElement("div");
+    ov.id = "otc-rotate";
+    ov.innerHTML =
+      '<style>' +
+      '#otc-rotate{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;' +
+      'background:radial-gradient(ellipse at 50% 40%,#1a1420 0%,#07060a 70%,#000 100%);color:#e8d9b0;text-align:center;' +
+      'font-family:Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none;padding:6vw}' +
+      '#otc-rotate.on{display:flex}' +
+      '#otc-rotate .phone{width:min(22vw,90px);height:min(38vw,156px);border:3px solid #f0c75e;border-radius:12px;position:relative;' +
+      'box-shadow:0 0 18px rgba(240,199,94,.35);animation:otcRot 2.2s ease-in-out infinite}' +
+      '#otc-rotate .phone:after{content:"";position:absolute;left:50%;bottom:6px;width:26%;height:4px;margin-left:-13%;border-radius:2px;background:#f0c75e}' +
+      '@keyframes otcRot{0%,15%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}' +
+      '#otc-rotate .t1{margin-top:5vh;font-size:min(6vw,26px);letter-spacing:.12em;color:#f0c75e;text-shadow:0 0 12px rgba(240,199,94,.45)}' +
+      '#otc-rotate .t2{margin-top:1.2vh;font-size:min(3.8vw,15px);color:#9a8a6a;letter-spacing:.1em}' +
+      '</style>' +
+      '<div class="phone"></div>' +
+      '<div class="t1">Vire o celular para a horizontal</div>' +
+      '<div class="t2">Rotate your phone to landscape</div>';
+    function portrait() { return window.innerHeight > window.innerWidth; }
+    function update() { ov.classList.toggle("on", portrait()); }
+    function attach() { if (!ov.parentNode) document.body.appendChild(ov); update(); }
+    if (document.body) attach(); else document.addEventListener("DOMContentLoaded", attach);
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", function () { setTimeout(update, 150); });
+    if (window.matchMedia) { try { window.matchMedia("(orientation: portrait)").addEventListener("change", update); } catch (_) {} }
+  })();
+
+  // rede de seguranca por INATIVIDADE (nao por tempo total: no celular os ~100 MB
+  // levam mais de 90 s e a versao antiga acusava erro com o download ainda andando):
+  // so' avisa se nada progredir por 120 s. A fase de modulos nao emite progresso,
+  // entao o `started` tambem conta como atividade e o prazo dela e' o mesmo.
+  var INACTIVITY_MS = 120000;
+  setInterval(function () {
+    if (done) return;
+    var idle = Date.now() - lastActivity;
+    if (idle > INACTIVITY_MS) {
+      window.otcLoading.error("sem resposta ha " + Math.round(idle / 1000) + " s (fase: " + labels[phase] + "). Recarregue a pagina.");
+    }
+  }, 5000);
 })();

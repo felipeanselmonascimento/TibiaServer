@@ -72,6 +72,10 @@ public:
     virtual void setTitle(std::string_view title) = 0;
     virtual void setMinimumSize(const Size& minimumSize) = 0;
     virtual void setFullscreen(bool fullscreen) = 0;
+    // Client web em modo mobile: lado MENOR logico alvo (440 = escala do jogo;
+    // o login/lista de personagens pede mais, para caber menor na tela). No-op
+    // fora do browser.
+    virtual void setMobileLogicalShortSide(float /*px*/) {}
     virtual void setVerticalSync(bool enable) = 0;
     virtual void setIcon(const std::string& iconFile) = 0;
     virtual void setClipboardText(std::string_view text) = 0;

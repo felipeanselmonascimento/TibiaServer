@@ -196,6 +196,11 @@ try {
     returnByValue: true,
   });
   log(`titulo: ${title.result.value}`);
+  // PROBE_EVAL="<expressao JS>": avalia na pagina no fim e loga o resultado
+  if (process.env.PROBE_EVAL) {
+    const ev = await send(ws, "Runtime.evaluate", { expression: process.env.PROBE_EVAL, returnByValue: true });
+    log(`eval: ${ev.result ? JSON.stringify(ev.result.value) : JSON.stringify(ev)}`);
+  }
   if (shotPath) {
     const shot = await send(ws, "Page.captureScreenshot", { format: "png" });
     writeFileSync(shotPath, Buffer.from(shot.data, "base64"));

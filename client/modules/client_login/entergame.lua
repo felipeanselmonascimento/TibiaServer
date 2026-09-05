@@ -606,6 +606,11 @@ end
 function onGameStart(...)
 	EnterGame.hideErrorIndicator()
 
+	-- celular (browser): de volta a escala do jogo (ver EnterGame.show)
+	if g_app.isMobile() and g_window.setMobileLogicalShortSide then
+		g_window.setMobileLogicalShortSide(440)
+	end
+
 	if g_game.isOnline() then
 		g_keyboard.bindKeyDown("Alt+F4", function()
 			m_interface.tryExit()
@@ -672,12 +677,71 @@ function EnterGame.terminate()
 	})
 end
 
+-- Celular (browser) em PAISAGEM: so' ha' ~500 px logicos de altura, entao o logo
+-- (500x500, art ~180 px) encolhe e vai para o topo e a janela de login cola nele;
+-- os $mobile do entergame.otui compactam o formulario para acabar acima da barra
+-- de icones (48 px). Em retrato/desktop vale o layout normal (margem 120, logo
+-- centrado -125). Chamado no show() e ao girar o aparelho (onGeometryChange).
+function EnterGame.applyMobileLayout()
+	if not var_0_0 or not g_app.isMobile() then
+		return
+	end
+
+	local root = g_ui.getRootWidget()
+	local logo = root:recursiveGetChildById("logo")
+	local landscape = root:getHeight() < 640
+
+	-- retrato: a barra de 10 icones ja' ocupa a largura toda; o contador de
+	-- players online ficaria por cima deles
+	local online = root:recursiveGetChildById("onlinePlayersPanel")
+	if online then
+		online:setVisible(root:getWidth() >= 700)
+	end
+
+	if landscape then
+		if logo then
+			logo:setImageAutoResize(false)
+			logo:setSize({ width = 250, height = 250 })
+			logo:setMarginTop(-163)
+		end
+
+		var_0_0:setMarginTop(75)
+	else
+		if logo then
+			logo:setImageAutoResize(true)
+			logo:setSize({ width = 500, height = 500 })
+			logo:setMarginTop(-125)
+		end
+
+		var_0_0:setMarginTop(120)
+	end
+end
+
+local mobileLayoutHooked = false
+
 function EnterGame.show()
 	G.characters = nil
+
+	if g_app.isMobile() and not mobileLayoutHooked then
+		mobileLayoutHooked = true
+		-- connect(): o campo ja e' uma tabela de handlers (corelib), nao se sobrescreve
+		connect(g_ui.getRootWidget(), {
+			onGeometryChange = function()
+				if var_0_0 and var_0_0:isVisible() then
+					EnterGame.applyMobileLayout()
+				end
+			end
+		})
+	end
 
 	-- client web: a tela de carregamento da pagina some quando o login aparece
 	if g_platform.webCall then
 		g_platform.webCall("loginReady")
+	end
+	-- celular (browser): login/lista de personagens com escala menor que a do
+	-- jogo (lado menor logico 500 em vez de 440); onGameStart volta para 440
+	if g_app.isMobile() and g_window.setMobileLogicalShortSide then
+		g_window.setMobileLogicalShortSide(500)
 	end
 
 	if var_0_14 then
@@ -709,6 +773,7 @@ function EnterGame.show()
 
 	var_0_0:setMarginTop(120)
 	var_0_0:setMarginLeft(0)
+	EnterGame.applyMobileLayout()
 	var_0_0:setOpacity(1)
 	var_0_1:show()
 	var_0_0:show()

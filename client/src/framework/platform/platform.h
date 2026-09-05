@@ -83,7 +83,9 @@ public:
 #ifdef __EMSCRIPTEN__
         MAIN_THREAD_EM_ASM({
             var n = UTF8ToString($0);
-            if (window.otcHooks && typeof window.otcHooks[n] === "function") window.otcHooks[n]();
+            var ok = !!(window.otcHooks && typeof window.otcHooks[n] === "function");
+            console.log("webCall", n, ok ? "ok" : "sem gancho"); // diagnostico (?console / sonda)
+            if (ok) window.otcHooks[n]();
         }, name.c_str());
 #else
         (void)name;

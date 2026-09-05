@@ -201,7 +201,9 @@ function terminate() end
 
     # -------------------------------------------------------------- roda o client
     Write-Host "== Rodando o client (login real, sem env de chave) =="
-    $clientLog = Join-Path $staging "otclient.log"
+    # o pacote empacotado loga em %LOCALAPPDATA%\Elysera\client.log (nao no
+    # otclient.log do staging) — ver CLAUDE.md, "ARMADILHA do pacote publicado"
+    $clientLog = Join-Path $env:LOCALAPPDATA "Elysera\client.log"
     if (Test-Path $clientLog) { Remove-Item -Force $clientLog }
     # TIBIASERVER_DEV=1 fura a guarda do launcher. NAO setar TIBIASERVER_ASSET_KEY:
     # o mount so pode vir do login real (client_login).

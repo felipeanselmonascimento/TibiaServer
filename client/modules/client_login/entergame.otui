@@ -117,6 +117,8 @@ UIWidget
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 22
       margin-left: 20
+      $mobile:
+        margin-top: 14
       !tooltip: tr('Remember account and password')
       UIWidget
         id: rememberMeLabel
@@ -156,6 +158,8 @@ UIWidget
       anchors.top: rememberMeBox.bottom
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 19
+      $mobile:
+        margin-top: 12
       cursor: pointer
       image-source: /images/ui/entergame/login-button
       $hover !pressed:
@@ -201,6 +205,8 @@ UIWidget
       anchors.top: prev.bottom
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 35
+      $mobile:
+        margin-top: 14
       image-source: /images/ui/entergame/forgot-password
       image-auto-resize: true
       opacity: 0.7
@@ -215,6 +221,8 @@ UIWidget
       anchors.top: forgotPasswordBtn.bottom
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 20
+      $mobile:
+        margin-top: 8
       image-source: /images/ui/entergame/create-account
       image-auto-resize: true
       opacity: 0.7

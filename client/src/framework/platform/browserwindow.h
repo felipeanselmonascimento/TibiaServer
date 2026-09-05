@@ -37,8 +37,11 @@ class BrowserWindow : public PlatformWindow
     // Android do RubinOT roda em 956x440); no desktop density = dpr (UI = css).
     // Eventos de mouse/toque chegam em px CSS: logico = css * m_inputScale.
     void applyCanvasSize(bool initial);
+    // recalcula density/m_inputScale a partir de m_size e do lado menor logico alvo
+    void updateDensity();
     float m_devicePixelRatio{ 1.f };
     float m_inputScale{ 1.f };
+    float m_mobileLogicalShortSide{ 440.f };
 
 
 public:
@@ -63,6 +66,7 @@ public:
 
     void setTitle(const std::string_view title) override;
     void setMinimumSize(const Size& minimumSize) override;
+    void setMobileLogicalShortSide(float px) override;
     void setFullscreen(bool fullscreen) override;
     void setVerticalSync(bool enable) override;
     void setIcon(const std::string& iconFile) override;

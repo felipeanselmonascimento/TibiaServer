@@ -180,19 +180,36 @@ void BrowserWindow::applyCanvasSize(const bool initial) {
 
     emscripten_set_canvas_element_size("#canvas", w, h);
     m_size = Size(w, h);
-
-    // altura logica alvo no celular: 440 (com teto para nao ficar borrado em tablets)
-    static constexpr float MOBILE_LOGICAL_HEIGHT = 440.f;
-    float density = m_devicePixelRatio;
-    if (g_platform.isMobile() && h > 0)
-        density = std::max(1.f, static_cast<float>(h) / MOBILE_LOGICAL_HEIGHT);
-    m_inputScale = m_devicePixelRatio / density;
-    m_displayDensity = density; // sem o setter: o resize logo abaixo ja aplica
+    updateDensity();
 
     if (!initial) {
         glViewport(0, 0, w, h);
         m_onResize(m_size);
     }
+}
+
+void BrowserWindow::updateDensity() {
+    // lado MENOR logico alvo no celular (440 em jogo, com teto para nao ficar
+    // borrado em tablets). Pelo lado menor, e nao pela altura: em retrato (iPhone
+    // no Safari, que ignora o orientation do manifest) a altura/440 deixava so
+    // ~200 px de largura logica e a janela de login (350) saia da tela.
+    const int w = m_size.width(), h = m_size.height();
+    float density = m_devicePixelRatio;
+    if (g_platform.isMobile() && w > 0 && h > 0)
+        density = std::max(1.f, static_cast<float>(std::min(w, h)) / m_mobileLogicalShortSide);
+    m_inputScale = m_devicePixelRatio / density;
+    m_displayDensity = density; // sem o setter: quem chama dispara o resize
+}
+
+void BrowserWindow::setMobileLogicalShortSide(const float px) {
+    if (px <= 0.f || px == m_mobileLogicalShortSide)
+        return;
+    m_mobileLogicalShortSide = px;
+    if (!g_platform.isMobile() || !m_size.isValid())
+        return;
+    updateDensity();
+    if (m_onResize)
+        m_onResize(m_size); // re-layout com a density nova (mesmo canvas)
 }
 
 void BrowserWindow::internalInitGL() {
