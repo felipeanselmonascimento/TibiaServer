@@ -1763,6 +1763,66 @@ function processMobileMapClick(arg_93_0, arg_93_1, arg_93_2, arg_93_3, arg_93_4,
 
 	local var_93_1 = arg_93_6 or arg_93_7
 
+	-- coluna USE/ATTACK/FOLLOW/LOOK da esquerda = MODO de um toque: toca o
+	-- botao (acende), depois o alvo no mapa; o modo se desliga ao usar. Antes o
+	-- modo so' acendia (getLeftAction nao era lido por ninguem) e apenas o
+	-- toque duplo no botao fazia algo.
+	local mode = getLeftAction()
+
+	if mode ~= "" and mode ~= "chat" then
+		local handled = false
+
+		if mode == "attack" then
+			if var_93_1 and var_93_1 ~= var_93_0 and not var_93_1:isNpc() then
+				if g_game.getAttackingCreature() == var_93_1 then
+					g_game.attack(nil)
+				else
+					g_game.attack(var_93_1)
+				end
+
+				handled = true
+			end
+		elseif mode == "follow" then
+			if var_93_1 and var_93_1 ~= var_93_0 then
+				if g_game.getFollowingCreature() == var_93_1 then
+					g_game.follow(nil)
+				else
+					g_game.follow(var_93_1)
+				end
+
+				handled = true
+			end
+		elseif mode == "look" then
+			if arg_93_4 then
+				g_game.look(arg_93_4)
+
+				handled = true
+			end
+		elseif mode == "use" then
+			if arg_93_5 then
+				if arg_93_5:isMultiUse() then
+					startUseWith(arg_93_5)
+				elseif arg_93_5:isContainer() then
+					if arg_93_5:getParentContainer() then
+						g_game.open(arg_93_5, arg_93_5:getParentContainer())
+					else
+						g_game.openContainer(arg_93_5)
+					end
+				else
+					g_game.use(arg_93_5)
+				end
+
+				handled = true
+			end
+		end
+
+		if handled then
+			resetLeftActions()
+
+			return true
+		end
+	end
+
 	if var_93_1 and var_93_1 ~= var_93_0 then
 		if var_93_1:isPlayer() then
 			g_game.follow(var_93_1)
@@ -1773,8 +1833,11 @@ function processMobileMapClick(arg_93_0, arg_93_1, arg_93_2, arg_93_3, arg_93_4,
 
 			return true
 		elseif var_93_1:isMonster() then
-			if arg_93_4 then
-				g_game.look(arg_93_4)
+			-- toque direto no monstro ataca (era "look"; LOOK e' o modo da coluna)
+			if g_game.getAttackingCreature() == var_93_1 then
+				g_game.attack(nil)
+			else
+				g_game.attack(var_93_1)
 			end
 
 			return true
