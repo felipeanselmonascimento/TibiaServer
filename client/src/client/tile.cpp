@@ -32,6 +32,7 @@
 #include "map.h"
 #include "mapview.h"
 #include "thing.h"
+#include "thingtype.h"
 #include "uimap.h"
 #include "framework/core/clock.h"
 #include "framework/core/eventdispatcher.h"
@@ -280,6 +281,13 @@ void Tile::addThing(const ThingPtr& thing, int stackPos)
 {
     if (!thing)
         return;
+
+#ifdef __EMSCRIPTEN__
+    // client web: pede as folhas de sprite deste thing agora (chegou do servidor,
+    // ainda nao foi desenhado) — area nova/teleporte carrega em paralelo
+    if (auto* thingType = thing->getThingType())
+        thingType->prefetchSprites();
+#endif
 
     if (thing->isEffect()) {
         // teto global de efeitos (Options > Effects > Effects Limits): o

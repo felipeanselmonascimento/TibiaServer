@@ -865,6 +865,15 @@ const TexturePtr& ThingType::getTexture(const int animationPhase)
     return m_textureNull;
 }
 
+void ThingType::prefetchSprites()
+{
+#ifdef __EMSCRIPTEN__
+    if (m_spritesIndex.empty() || m_prefetched.exchange(true))
+        return;
+    g_spriteAppearances.prefetchSheetsForSprites(m_spritesIndex);
+#endif
+}
+
 void ThingType::loadTexture(const int animationPhase)
 {
     auto& textureData = m_textureData[animationPhase];

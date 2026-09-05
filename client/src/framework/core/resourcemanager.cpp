@@ -46,17 +46,69 @@ namespace {
 // de sprite .lzma, hdmap.bin, minimap/satellite) ficam FORA do pacote pre-carregado
 // (630 MB -> ~80 MB no primeiro acesso) e sao buscados na PRIMEIRA leitura em
 // <TIBIASERVER_THINGS_URL>/<nome>, gravados no MEMFS e dai em diante lidos como
-// arquivo normal — o mesmo "ler do disco quando precisa" do desktop, so' que do
-// servidor (Cache-Control imutavel: o nome tem o hash). Fetch sincrono so' e'
-// permitido fora da thread principal do browser; as leituras de sprite rodam no
-// pool, entao serve. Serializado por mutex (uma folha tem ~36 KB, nao vale mais).
-std::mutex g_lazyThingsMutex;
-std::unordered_set<std::string> g_lazyThingsFailed;
-
-bool ensureLazyThingsFile(const std::string& fullPath)
+// arquivo normal (Cache-Control imutavel: o nome tem o hash).
+//
+// O download e' um fetch() JS na thread principal, fire-and-forget, com dedupe por
+// caminho (globalThis.otcLazy) — VARIOS em voo ao mesmo tempo. Antes era um
+// emscripten_fetch SINCRONO serializado por mutex: area nova = dezenas de folhas
+// uma a uma, cada uma um RTT ate o VPS, e o mapa levava segundos para aparecer
+// (alavanca de boss = morte). Quem precisa do arquivo agora (leitura de sprite no
+// pool) dispara o fetch e ESPERA ele chegar (poll de 20 ms no FS); quem so' quer
+// adiantar (prefetch ao receber os tiles do mapa) dispara e segue.
+bool isLazyThingsPath(const std::string& fullPath)
 {
     static const std::string prefix = "/data/things/";
-    if (fullPath.compare(0, prefix.size(), prefix) != 0)
+    return fullPath.compare(0, prefix.size(), prefix) == 0;
+}
+
+void startLazyThingsFetch(const std::string& fullPath)
+{
+    const char* base = std::getenv("TIBIASERVER_THINGS_URL");
+    if (!base || !base[0])
+        return;
+    const std::string url = std::string(base) + fullPath.substr(fullPath.find_last_of('/'));
+    // ASYNC: o JS roda na thread principal DEPOIS desta funcao retornar — os c_str()
+    // locais ja' teriam morrido (chegava lixo e 404). Copias no heap, liberadas pelo JS.
+    char* pathCopy = strdup(fullPath.c_str());
+    char* urlCopy = strdup(url.c_str());
+    MAIN_THREAD_ASYNC_EM_ASM({
+        // (virgula fora de parenteses quebra o macro EM_ASM: por isso os "var" separados
+        // e o objeto entre parenteses)
+        var path = UTF8ToString($0);
+        var url = UTF8ToString($1);
+        if (typeof _free === "function") { _free($0); _free($1); }
+        var L = globalThis.otcLazy || (globalThis.otcLazy = ({ inflight: new Set(), failed: new Set(), done: 0 }));
+        if (L.inflight.has(path) || L.failed.has(path)) return;
+        try { if (FS.analyzePath(path).exists) return; } catch (e) {}
+        L.inflight.add(path);
+        fetch(url).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.arrayBuffer();
+        }).then(function (buf) {
+            var dir = path.substring(0, path.lastIndexOf("/"));
+            try { FS.mkdirTree(dir); } catch (e) {}
+            FS.writeFile(path, new Uint8Array(buf));
+            L.done++;
+        }).catch(function (e) {
+            L.failed.add(path);
+            console.warn("lazy things: " + url + " -> " + e);
+        }).then(function () { L.inflight.delete(path); });
+    }, pathCopy, urlCopy);
+}
+
+bool lazyThingsFailed(const std::string& fullPath)
+{
+    return MAIN_THREAD_EM_ASM_INT({
+        var L = globalThis.otcLazy;
+        return (L && L.failed.has(UTF8ToString($0))) ? 1 : 0;
+    }, fullPath.c_str()) != 0;
+}
+
+// garante o arquivo (bloqueia a thread chamadora ate chegar); false = nao e' lazy,
+// falhou ou estourou o tempo
+bool ensureLazyThingsFile(const std::string& fullPath)
+{
+    if (!isLazyThingsPath(fullPath))
         return false;
     if (PHYSFS_exists(fullPath.c_str()))
         return true;
@@ -64,37 +116,16 @@ bool ensureLazyThingsFile(const std::string& fullPath)
     if (!base || !base[0] || emscripten_is_main_browser_thread())
         return false;
 
-    std::lock_guard lock(g_lazyThingsMutex);
-    if (PHYSFS_exists(fullPath.c_str()))
-        return true;
-    if (g_lazyThingsFailed.count(fullPath))
-        return false;
-
-    const std::string url = std::string(base) + fullPath.substr(fullPath.find_last_of('/'));
-    emscripten_fetch_attr_t attr;
-    emscripten_fetch_attr_init(&attr);
-    std::strcpy(attr.requestMethod, "GET");
-    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
-    emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
-    if (!fetch) {
-        g_lazyThingsFailed.insert(fullPath);
-        return false;
+    startLazyThingsFetch(fullPath);
+    for (int i = 0; i < 750; ++i) { // ate 15 s
+        emscripten_thread_sleep(20);
+        if (PHYSFS_exists(fullPath.c_str()))
+            return true;
+        if ((i & 7) == 7 && lazyThingsFailed(fullPath))
+            return false;
     }
-    const bool ok = fetch->status == 200 && fetch->numBytes > 0;
-    if (ok) {
-        // o FS mora na thread principal (do worker as chamadas sao proxied): grava la
-        MAIN_THREAD_EM_ASM({
-            var path = UTF8ToString($0);
-            var dir = path.substring(0, path.lastIndexOf('/'));
-            try { FS.mkdirTree(dir); } catch (e) {}
-            FS.writeFile(path, HEAPU8.slice($1, $1 + $2));
-        }, fullPath.c_str(), fetch->data, static_cast<int>(fetch->numBytes));
-    } else {
-        g_logger.warning("lazy things: {} -> HTTP {}", url, fetch->status);
-        g_lazyThingsFailed.insert(fullPath);
-    }
-    emscripten_fetch_close(fetch);
-    return ok;
+    g_logger.warning("lazy things: timeout esperando {}", fullPath);
+    return false;
 }
 }
 #endif
@@ -546,6 +577,17 @@ void ResourceManager::searchAndAddPackages(const std::string& packagesDir, const
                 PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())
             );
     }
+}
+
+void ResourceManager::prefetchFile(const std::string& fileName)
+{
+#ifdef __EMSCRIPTEN__
+    const auto& fullPath = resolvePath(fileName);
+    if (isLazyThingsPath(fullPath) && !PHYSFS_exists(fullPath.c_str()))
+        startLazyThingsFetch(fullPath);
+#else
+    (void)fileName;
+#endif
 }
 
 bool ResourceManager::fileExists(const std::string& fileName)

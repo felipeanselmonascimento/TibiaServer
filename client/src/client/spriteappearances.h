@@ -22,6 +22,9 @@
 
 #pragma once
 
+#include <mutex>
+#include <memory>
+
 #include <framework/graphics/declarations.h>
 #include <framework/luaengine/luaobject.h>
 
@@ -97,7 +100,11 @@ public:
 
     SpriteLayout spriteLayout = SpriteLayout::SIZE_32_32;
     std::atomic<SpriteLoadState> m_loadingState = SpriteLoadState::NONE;
-    std::unique_ptr<uint8_t[]> data;
+    std::atomic_bool m_prefetched{ false }; // client web: download da folha ja' disparado
+    // shared_ptr: o LRU (SpriteAppearances::evictSheets) pode soltar a folha enquanto
+    // outra thread ainda copia sprites dela — quem le' segura a propria copia
+    std::shared_ptr<uint8_t[]> data;
+    std::atomic<uint32_t> lastUse{ 0 };
     std::string file;
 };
 
@@ -132,11 +139,24 @@ public:
         return getSpriteImage(id, isLoading);
     }
     ImagePtr getSpriteImage(int id, bool& isLoading);
+    // client web: dispara o download das folhas destes sprites (sem esperar); no-op no desktop
+    void prefetchSheetsForSprites(const std::vector<uint32_t>& ids);
+
+    // LRU das folhas DESCOMPACTADAS (590 KB cada): o client web tem heap fixo de
+    // 1 GB e acumulava todas as folhas visitadas ate estourar (OOM apos ~10 min de
+    // jogo no desktop, "Cannot enlarge memory arrays"). Folha fora do LRU volta ao
+    // estado NONE e e' recarregada do arquivo (ja' em cache) quando precisar.
+    std::shared_ptr<uint8_t[]> acquireSheetData(const SpriteSheetPtr& sheet);
+    void evictSheets() const;
+    size_t getLoadedSheetsCount() { std::lock_guard lock(m_loadedMutex); return m_loadedSheets.size(); }
     void saveSpriteToFile(int id, const std::string& file);
 
 private:
     uint32_t m_spritesCount{ 0 };
     std::vector<SpriteSheetPtr> m_sheets;
+    mutable std::mutex m_loadedMutex;
+    mutable std::vector<SpriteSheetPtr> m_loadedSheets;
+    mutable std::atomic<uint32_t> m_useTick{ 0 };
     std::string m_path;
 };
 

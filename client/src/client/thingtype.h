@@ -299,6 +299,14 @@ private:
     std::vector<TextureData> m_textureData;
 
     std::atomic_bool m_loading{ false };
+    std::atomic_bool m_prefetched{ false }; // client web: folhas ja' pedidas
+
+public:
+    // client web: adianta o download das folhas de sprite deste tipo (chamado ao
+    // receber o thing no mapa, antes de desenhar); no-op no desktop
+    void prefetchSprites();
+
+private:
 
     Timer m_lastTimeUsage;
 

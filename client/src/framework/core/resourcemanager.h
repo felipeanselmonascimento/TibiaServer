@@ -43,6 +43,8 @@ public:
     void searchAndAddPackages(const std::string& packagesDir, const std::string& packageExt);
 
     bool fileExists(const std::string& fileName);
+    // client web: adianta o download de um asset lazy (folha de sprite) sem esperar; no-op no desktop
+    void prefetchFile(const std::string& fileName);
     bool fileExistsInWorkDir(const std::string& fileName);
     bool directoryExists(const std::string& directoryName);
 
