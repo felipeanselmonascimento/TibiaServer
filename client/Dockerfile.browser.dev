@@ -1,0 +1,133 @@
+# Imagem de DESENVOLVIMENTO da build de browser (Emscripten) — so as ferramentas
+# e as dependencias do vcpkg, SEM o fonte. O Dockerfile.browser oficial faz tudo
+# num RUN so depois do `COPY . /workspace`: qualquer linha mudada no fonte
+# recompila os 41 pacotes do vcpkg de novo (~15 min) e, se a compilacao falha, o
+# BuildKit descarta a camada inteira — iterar num port e' inviavel assim.
+#
+# Aqui as dependencias viram camada propria (so dependem de vcpkg.json e de
+# browser/), e o fonte entra por bind mount em runtime; o build dir fica num
+# volume nomeado para o ninja ser incremental:
+#
+#   docker build -t otclient-web-dev -f Dockerfile.browser.dev .
+#   docker run --rm -it -v "$PWD:/src:ro" -v otclient-web-build:/workspace/build-emscripten otclient-web-dev
+#   # dentro do container:
+#   /opt/webdev/sync.sh   # copia /src -> /workspace (rsync, respeita o dockerignore)
+#   /opt/webdev/build.sh  # cmake configure (1a vez) + ninja otclient
+#   # saida: /workspace/build-emscripten/bin/otclient.{html,js,wasm,data}
+#
+# As primeiras camadas sao IDENTICAS as do Dockerfile.browser de proposito, para
+# o cache do BuildKit reaproveita-las (apt, emsdk, vcpkg bootstrap).
+FROM ubuntu:24.04 AS builder
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -y
+RUN apt-get -y full-upgrade
+
+RUN apt-get install -y --no-install-recommends \
+    autoconf \
+    autoconf-archive \
+    automake \
+    build-essential \
+    ca-certificates \
+    cmake \
+    curl \
+    git \
+    libltdl-dev \
+    libtool \
+    libtool-bin \
+    linux-libc-dev \
+    make \
+    ninja-build \
+    perl \
+    pkg-config \
+    python3 \
+    python3-pip \
+    unzip \
+    xz-utils \
+    zip \
+ && rm -rf /var/lib/apt/lists/*  # drop apt caches to save ~100MB in the final image
+
+SHELL ["/bin/bash", "-lc"]
+
+WORKDIR /opt
+RUN git clone --filter=blob:none --single-branch --depth 1 https://github.com/emscripten-core/emsdk.git emsdk \
+ && /opt/emsdk/emsdk install latest \
+ && /opt/emsdk/emsdk activate latest
+
+ENV VCPKG_ROOT=/opt/vcpkg
+COPY vcpkg.json /tmp/vcpkg.json
+RUN git clone --filter=blob:none https://github.com/microsoft/vcpkg.git ${VCPKG_ROOT} \
+ && cd ${VCPKG_ROOT} \
+ && git checkout "$(grep 'builtin-baseline' /tmp/vcpkg.json | cut -d'"' -f4)" \
+ && ./bootstrap-vcpkg.sh
+
+# --- dependencias como camada propria -------------------------------------
+RUN apt-get update -y && apt-get install -y --no-install-recommends rsync && rm -rf /var/lib/apt/lists/*
+WORKDIR /deps/manifest
+COPY vcpkg.json vcpkg-configuration.json ./
+# vcpkg-configuration.json aponta para ./overlay-ports (luajit/inih) — relativo ao manifesto
+COPY overlay-ports ./overlay-ports
+COPY browser/triplets /deps/browser/triplets
+COPY browser/overlay-ports /deps/browser/overlay-ports
+ENV VCPKG_INSTALLED_DIR=/deps/vcpkg_installed
+RUN source /opt/emsdk/emsdk_env.sh \
+ && ${VCPKG_ROOT}/vcpkg install \
+      --triplet wasm32-emscripten-pthread \
+      --host-triplet x64-linux \
+      --overlay-triplets=/deps/browser/triplets \
+      --overlay-ports=/deps/browser/overlay-ports \
+      --x-manifest-root=/deps/manifest \
+      --x-install-root=${VCPKG_INSTALLED_DIR} \
+ && rm -rf ${VCPKG_ROOT}/buildtrees ${VCPKG_ROOT}/packages
+
+# --- scripts do ciclo ------------------------------------------------------
+RUN mkdir -p /opt/webdev /workspace/build-emscripten
+COPY <<'EOF' /opt/webdev/sync.sh
+#!/bin/bash
+# /src (bind mount, somente leitura) -> /workspace (disco do container, rapido).
+# Mesmas exclusoes do Dockerfile.browser.dockerignore.
+set -euo pipefail
+rsync -a --delete \
+  --exclude '/.git/' --exclude '/build/' --exclude '/build-*/' --exclude '/vcpkg_installed/' \
+  --exclude '/android/' --exclude '/data/things/' --exclude '/data/sounds/' \
+  --exclude '/minimap-pack/' --exclude '/records/' --exclude '/tests/' \
+  --exclude '*.exe' --exclude '*.dll' --exclude '*.pdb' --exclude '*.log' --exclude '*.ilk' --exclude '*.obj' --exclude '*.lib' --exclude '*.exp' \
+  /src/ /workspace/
+echo "sync ok: $(find /workspace/src -name '*.cpp' | wc -l) .cpp"
+EOF
+COPY <<'EOF' /opt/webdev/build.sh
+#!/bin/bash
+# Configura (se preciso) e compila o alvo otclient em /workspace/build-emscripten (irmao de src/: o CMake passa ../browser/shell.html e ../data@data ao em++). Flags identicas ao
+# Dockerfile.browser; VCPKG_MANIFEST_INSTALL=OFF porque as deps ja estao em /deps.
+set -euo pipefail
+source /opt/emsdk/emsdk_env.sh
+BUILD_TYPE=${BUILD_TYPE:-Release}
+if [ ! -f /workspace/build-emscripten/build.ninja ]; then
+  cmake -G Ninja -S /workspace -B /workspace/build-emscripten \
+    -DWASM=ON \
+    -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/opt/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake \
+    -DCMAKE_TOOLCHAIN_FILE=${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake \
+    -DVCPKG_TARGET_TRIPLET=wasm32-emscripten-pthread \
+    -DVCPKG_HOST_TRIPLET=x64-linux \
+    -DVCPKG_OVERLAY_TRIPLETS=/deps/browser/triplets \
+    -DVCPKG_OVERLAY_PORTS=/deps/browser/overlay-ports \
+    -DVCPKG_INSTALLED_DIR=/deps/vcpkg_installed \
+    -DVCPKG_MANIFEST_INSTALL=OFF \
+    -DVCPKG_BUILD_TYPE=${BUILD_TYPE} \
+    -DWASM_USE_WASM_EXCEPTIONS=OFF \
+    -DOPTIONS_ENABLE_IPO=OFF \
+    -DTOGGLE_BIN_FOLDER=ON \
+    -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
+    -DCMAKE_CXX_STANDARD=20 \
+    -DCMAKE_C_FLAGS="-pthread -matomics -mbulk-memory -fno-lto" \
+    -DCMAKE_CXX_FLAGS="-pthread -matomics -mbulk-memory -fno-lto -std=c++20 -D_LIBCPP_DISABLE_AVAILABILITY -fexperimental-library" \
+    -DCMAKE_EXE_LINKER_FLAGS="-pthread -matomics -mbulk-memory -s ALLOW_MEMORY_GROWTH=0 -s INITIAL_MEMORY=1073741824 -s USE_PTHREADS=1 -s PTHREAD_POOL_SIZE=4 -s WASM=1 -s NO_EXIT_RUNTIME=1 -fno-lto" \
+    -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG -fno-lto" \
+    -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g -fno-lto" \
+    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
+fi
+cmake --build /workspace/build-emscripten --target otclient -j"${JOBS:-$(nproc)}" "$@"
+ls -la /workspace/build-emscripten/bin/ | grep -E 'otclient' || true
+EOF
+RUN chmod +x /opt/webdev/*.sh
+WORKDIR /workspace
+CMD ["/bin/bash"]

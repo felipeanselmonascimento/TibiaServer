@@ -27,6 +27,7 @@
 #include "declarations.h"
 #include <framework/luaengine/luaobject.h>
 #include <emscripten/websocket.h>
+#include <mutex>
 
 class WebConnection : public LuaObject
 {
@@ -90,5 +91,9 @@ protected:
     stdext::timer m_activityTimer;
 
     asio::streambuf m_inputStream;
+    // o onmessage do WebSocket chega na thread principal do browser (a API e'
+    // proxied), enquanto read()/onRecv consomem na thread do jogo: sem lock o
+    // streambuf corrompia o heap e o crash saia depois, dentro do Lua.
+    std::mutex m_inputMutex;
 };
 #endif

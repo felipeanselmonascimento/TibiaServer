@@ -141,8 +141,9 @@ int main(const int argc, const char* argv[])
     // jogo — estilo RubinOT). Aberto de qualquer outra forma, encerra em
     // silencio — antes de criar janela ou carregar assets — para que "clicar no
     // arquivo" nao faca absolutamente nada. TIBIASERVER_DEV=1 libera em
-    // desenvolvimento.
-#if !defined(ANDROID)
+    // desenvolvimento. No browser (Emscripten) nao ha launcher nem env: a
+    // pagina e' o launcher.
+#if !defined(ANDROID) && !defined(__EMSCRIPTEN__)
     {
         const char* launcherMark = std::getenv("TIBIASERVER_LAUNCHER");
         const char* devMode = std::getenv("TIBIASERVER_DEV");

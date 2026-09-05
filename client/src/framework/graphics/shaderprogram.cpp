@@ -142,7 +142,9 @@ std::string ShaderProgram::log() const
     glGetProgramiv(m_programId, GL_INFO_LOG_LENGTH, &infoLogLength);
     if (infoLogLength > 1) {
         std::vector<char> buf(infoLogLength);
-        glGetShaderInfoLog(m_programId, infoLogLength - 1, nullptr, &buf[0]);
+        // era glGetShaderInfoLog com id de PROGRAMA: no GL desktop so' GL_INVALID_OPERATION
+        // silencioso, mas no WebGL o binding lanca TypeError e derruba o worker de render.
+        glGetProgramInfoLog(m_programId, infoLogLength - 1, nullptr, &buf[0]);
         infoLog = &buf[0];
     }
     return infoLog;

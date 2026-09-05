@@ -1,0 +1,7 @@
+# A imagem de dev so precisa do manifesto e de browser/ (o fonte entra por bind mount).
+*
+!vcpkg.json
+!vcpkg-configuration.json
+!browser/triplets/
+!browser/overlay-ports/
+!overlay-ports/

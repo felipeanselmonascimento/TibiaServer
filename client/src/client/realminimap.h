@@ -22,6 +22,10 @@
 
 #pragma once
 
+// declarations.h traz framework/global.h (Point, Fw::pi, RAD_TO_DEC) que
+// position.h pressupoe; sem PCH (build de browser) ele e o primeiro include
+// da unidade e quebrava.
+#include "declarations.h"
 #include "position.h"
 
 #include <framework/graphics/declarations.h>

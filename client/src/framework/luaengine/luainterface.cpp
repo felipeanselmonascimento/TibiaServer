@@ -890,7 +890,12 @@ void LuaInterface::collectGarbage() const
 void LuaInterface::loadBuffer(const std::string_view buffer, const std::string_view source)
 {
     // loads lua buffer
-    const int ret = luaL_loadbuffer(L, buffer.data(), buffer.length(), source.data());
+    // 266 dos nossos .lua comecam com BOM UTF-8; o LuaJIT ignora, o Lua 5.1 puro
+    // (build de browser) nao — dava "unexpected symbol near 'ï'" no corelib.
+    std::string_view code = buffer;
+    if (code.size() >= 3 && static_cast<uint8_t>(code[0]) == 0xEF && static_cast<uint8_t>(code[1]) == 0xBB && static_cast<uint8_t>(code[2]) == 0xBF)
+        code.remove_prefix(3);
+    const int ret = luaL_loadbuffer(L, code.data(), code.length(), source.data());
     if (ret != 0)
         throw LuaException(popString(), 0);
 }

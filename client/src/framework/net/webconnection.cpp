@@ -23,6 +23,8 @@
 #ifdef __EMSCRIPTEN__
 
 #include "webconnection.h"
+#include <emscripten.h>
+#include <cstring>
 
 #include <framework/core/application.h>
 #include <client/game.h>
@@ -92,11 +94,10 @@ void WebConnection::connect(const std::string_view host, uint16_t port, const st
     std::string ip = std::string(host);
     ip.length() == 0 ? ip = "localhost" : ip;
 
-#ifdef NDEBUG
-    const std::string prefix = "wss://";
-#else
-    const std::string prefix = "ws://";
-#endif
+    // esquema segue o da pagina: http -> ws (dev local, sem TLS), https -> wss.
+    // Antes era decidido por NDEBUG, o que obrigava TLS em qualquer build Release.
+    const bool pageIsHttps = EM_ASM_INT({ return (typeof location !== 'undefined' && location.protocol === 'https:') ? 1 : 0; }) == 1;
+    const std::string prefix = pageIsHttps ? "wss://" : "ws://";
 
     m_pthread = pthread_self();
 
@@ -158,6 +159,8 @@ void WebConnection::connect(const std::string_view host, uint16_t port, const st
         uint8_t* const data = webSocketEvent->data;
         auto webConnection = static_cast<WebConnection*>(userData);
 
+        // roda na thread principal do browser (a API e' proxied): lock contra read()/onRecv
+        std::lock_guard lock(webConnection->m_inputMutex);
         std::ostream os(&webConnection->m_inputStream);
         os.write((const char*)data, numBytes);
         os.flush();
@@ -231,7 +234,12 @@ void WebConnection::read(const uint16_t size, const RecvCallback& callback, int 
         return;
     }
 
-    if (m_inputStream.size() < size) {
+    size_t available;
+    {
+        std::lock_guard lock(m_inputMutex);
+        available = m_inputStream.size();
+    }
+    if (available < size) {
         emscripten_thread_sleep(10);
         g_dispatcher.addEvent(std::move(retry));
         return;
@@ -259,13 +267,18 @@ void WebConnection::onRecv(const uint16_t recvSize)
 {
     m_activityTimer.restart();
 
-    if (m_connected) {
-        if (m_recvCallback) {
-            const auto* header = asio::buffer_cast<const char*>(m_inputStream.data());
-            m_recvCallback((uint8_t*)header, recvSize);
-        }
+    // copia sob lock e solta antes do parse (o callback roda Lua; segurar o
+    // mutex ali deixaria o onmessage girando na thread principal do browser)
+    std::vector<uint8_t> chunk(recvSize);
+    {
+        std::lock_guard lock(m_inputMutex);
+        const auto* header = asio::buffer_cast<const uint8_t*>(m_inputStream.data());
+        std::memcpy(chunk.data(), header, recvSize);
+        m_inputStream.consume(recvSize);
     }
-    m_inputStream.consume(recvSize);
+
+    if (m_connected && m_recvCallback)
+        m_recvCallback(chunk.data(), recvSize);
 }
 
 void WebConnection::onTimeout()
