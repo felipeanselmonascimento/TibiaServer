@@ -67,6 +67,7 @@ public:
     void setTitle(const std::string_view title) override;
     void setMinimumSize(const Size& minimumSize) override;
     void setMobileLogicalShortSide(float px) override;
+    void setVirtualJoystickRect(const Rect& rect) override;
     void setFullscreen(bool fullscreen) override;
     void setVerticalSync(bool enable) override;
     void setIcon(const std::string& iconFile) override;
@@ -80,8 +81,11 @@ public:
     void handleKeyboardCallback(int eventType, const EmscriptenKeyboardEvent* event);
     void handleFocusCallback(int eventType, const EmscriptenFocusEvent* event);
     void handleTouchCallback(int eventType, const EmscriptenTouchEvent* event);
-    void updateTouchPosition(const EmscriptenTouchEvent* event);
-    void processLongTouch(const EmscriptenTouchEvent* event);
+    void emitTouchMouse(Fw::InputEventType type, const Point& pos);
+    void processLongTouch();
+    Rect m_joyRect;          // joystick virtual (logico); invalido = desligado
+    long m_joyTouchId{ -1 }; // identifier do dedo que esta no joystick
+    long m_uiTouchId{ -1 };  // identifier do dedo que virou "mouse" na UI
 
     Size getDisplaySize() override;
     std::string getClipboardText() override;

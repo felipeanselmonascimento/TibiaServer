@@ -68,6 +68,7 @@ local function setSector(sector)
   currentDir = dir
   ticks = 0
   stopRepeat()
+  if _G.JOYDBG then g_logger.warning("[joystick] dir=" .. tostring(dir) .. " blocked=" .. tostring(modules.game_walking.isBlockWalk())) end
   g_logger.debug("[joystick] dir=" .. tostring(dir) .. " blocked=" .. tostring(modules.game_walking.isBlockWalk()))
   if dir then
     if not modules.game_walking.isBlockWalk() then
@@ -105,7 +106,27 @@ local function release()
   if base and knob and zone then restBase() end
 end
 
-local function updateFromMouse(mousePos)
+local updateFromMouse
+local function press(mousePos)
+  pressed = true
+  updateBaseCenter()
+  base:setOpacity(OPACITY_ACTIVE)
+  knob:setOpacity(1)
+  modules.game_walking.setVirtualWalkPressed(true)
+  updateFromMouse(mousePos)
+end
+
+-- retangulo da zona para o BrowserWindow: toque que comeca nele vira canal proprio
+local function registerRect()
+  if not g_window.setVirtualJoystickRect then return end
+  if zone then
+    g_window.setVirtualJoystickRect(zone:getRect())
+  else
+    g_window.setVirtualJoystickRect({ x = 0, y = 0, width = 0, height = 0 })
+  end
+end
+
+updateFromMouse = function(mousePos)
   if not baseCenter then return end
   local dx, dy = mousePos.x - baseCenter.x, mousePos.y - baseCenter.y
   -- knob preso ao raio util da base
@@ -136,14 +157,11 @@ local function create()
   knob:addAnchor(AnchorHorizontalCenter, "parent", AnchorHorizontalCenter)
   knob:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
 
+  -- mouse (PC com ?mobile): pelo sistema de UI. No celular o toque vem por
+  -- g_joystick.onTouch (canal proprio do BrowserWindow, ver registerRect).
   zone.onMousePress = function(_, mousePos, button)
     if button ~= MouseLeftButton and button ~= MouseTouch and button ~= MouseTouch2 then return false end
-    pressed = true
-    updateBaseCenter()
-    base:setOpacity(OPACITY_ACTIVE)
-    knob:setOpacity(1)
-    modules.game_walking.setVirtualWalkPressed(true)
-    updateFromMouse(mousePos)
+    press(mousePos)
     return true
   end
   zone.onMouseMove = function(_, mousePos)
@@ -156,15 +174,37 @@ local function create()
   end
   -- se a zona mudar de lugar (re-layout/zoom das janelas grandes), a base descansa de novo
   zone.onGeometryChange = function()
-    if not pressed then restBase() end
+    -- zona mudou de lugar (re-layout/zoom): o centro da base tem que acompanhar
+    -- mesmo com o dedo pressionado, senao a direcao sai do centro velho
+    if pressed then updateBaseCenter() else restBase() end
+    registerRect()
   end
 
   restBase()
+  registerRect()
 end
 
 local function destroy()
   release()
   if zone then zone:destroy() zone = nil base = nil knob = nil baseCenter = nil end
+  registerRect()
+end
+
+-- chamado pelo BrowserWindow (client web) para o dedo que comecou na zona:
+-- phase = "press" | "move" | "release"; x, y em px logicos do root
+-- modulo sandboxed: tem que ser no _G de verdade, e' la' que o C++ procura
+_G.g_joystick = _G.g_joystick or {}
+function _G.g_joystick.onTouch(phase, x, y)
+  if _G.JOYDBG then g_logger.warning(string.format("[joystick] touch %s %d,%d zone=%s", phase, x, y, zone and tostring(zone:getRect().x .. "," .. zone:getRect().y .. " " .. zone:getRect().width) or "nil")) end
+  if not zone then return end
+  local pos = { x = x, y = y }
+  if phase == "press" then
+    press(pos)
+  elseif phase == "move" then
+    if pressed then updateFromMouse(pos) end
+  else
+    release()
+  end
 end
 
 function init()

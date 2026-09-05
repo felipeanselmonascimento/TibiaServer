@@ -176,6 +176,40 @@ try {
       log(`[hold] ${x1},${y1} -> ${x2},${y2} por ${hold}ms @${at}s`);
     }
   }
+  // PROBE_TOUCH="x,y>x2,y2@seg~ms": TOQUE de verdade (Input.dispatchTouchEvent, dedo 0):
+  // encosta em x,y, arrasta ate x2,y2, segura ms e solta. PROBE_TOUCHTAP="x,y@offsetms":
+  // durante o hold, um SEGUNDO dedo (id 1) toca em x,y (multi-touch, como no celular).
+  if (process.env.PROBE_TOUCH) {
+    const m = process.env.PROBE_TOUCH.match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);
+    if (m) {
+      const [x1, y1, x2, y2, at, ms] = m.slice(1).map(Number);
+      if (at > elapsed) { await sleep((at - elapsed) * 1000); elapsed = at; }
+      const f0 = (x, y) => ({ x, y, id: 0, radiusX: 8, radiusY: 8, force: 1 });
+      await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x1, y1)] });
+      const steps = 8;
+      for (let i = 1; i <= steps; i++) {
+        await sleep(40);
+        await send(ws, "Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [f0(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps)] });
+      }
+      log(`[touch] ${x1},${y1} -> ${x2},${y2} por ${ms}ms @${at}s`);
+      let held = 0;
+      const tap = (process.env.PROBE_TOUCHTAP || "").match(/^(\d+),(\d+)@(\d+)$/);
+      if (tap) {
+        const [tx, ty, toff] = tap.slice(1).map(Number);
+        await sleep(Math.min(toff, ms)); held += Math.min(toff, ms);
+        const f1 = { x: tx, y: ty, id: 1, radiusX: 8, radiusY: 8, force: 1 };
+        await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x2, y2), f1] });
+        await sleep(120); held += 120;
+        // solta so' o dedo 1: touchEnd com o dedo 0 ainda na lista
+        await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [f0(x2, y2)] });
+        log(`[touch] tap 2o dedo ${tx},${ty} @+${toff}ms`);
+      }
+      if (ms > held) await sleep(ms - held);
+      await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      log(`[touch] solto`);
+      elapsed += ms / 1000;
+    }
+  }
   // PROBE_TYPE="texto@seg": foca o overlay do teclado (webinput.js) e digita nele
   if (process.env.PROBE_TYPE) {
     const i = process.env.PROBE_TYPE.lastIndexOf("@");
@@ -198,7 +232,7 @@ try {
   log(`titulo: ${title.result.value}`);
   // PROBE_EVAL="<expressao JS>": avalia na pagina no fim e loga o resultado
   if (process.env.PROBE_EVAL) {
-    const ev = await send(ws, "Runtime.evaluate", { expression: process.env.PROBE_EVAL, returnByValue: true });
+    const ev = await send(ws, "Runtime.evaluate", { expression: process.env.PROBE_EVAL, returnByValue: true, awaitPromise: true });
     log(`eval: ${ev.result ? JSON.stringify(ev.result.value) : JSON.stringify(ev)}`);
   }
   if (shotPath) {

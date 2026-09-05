@@ -76,6 +76,10 @@ public:
     // o login/lista de personagens pede mais, para caber menor na tela). No-op
     // fora do browser.
     virtual void setMobileLogicalShortSide(float /*px*/) {}
+    // Client web: retangulo (logico) do joystick virtual. Toque que COMECA dentro
+    // dele vira canal proprio (g_joystick.onTouch no Lua) em vez de mouse — assim
+    // o outro dedo continua livre para a UI (multi-touch). Rect invalido desliga.
+    virtual void setVirtualJoystickRect(const Rect& /*rect*/) {}
     virtual void setVerticalSync(bool enable) = 0;
     virtual void setIcon(const std::string& iconFile) = 0;
     virtual void setClipboardText(std::string_view text) = 0;

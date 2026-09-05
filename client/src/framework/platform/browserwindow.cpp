@@ -26,6 +26,8 @@
 #include <framework/core/application.h>
 #include "browserwindow.h"
 #include <algorithm>
+#include <vector>
+#include <framework/luaengine/luainterface.h>
 #include <framework/platform/platform.h>
 #include <framework/core/eventdispatcher.h>
 #include <framework/core/resourcemanager.h>
@@ -160,6 +162,7 @@ void BrowserWindow::terminate() {
     emscripten_set_touchend_callback("#canvas", this, EM_TRUE, nullptr);
     emscripten_set_touchstart_callback("#canvas", this, EM_TRUE, nullptr);
     emscripten_set_touchmove_callback("#canvas", this, EM_TRUE, nullptr);
+    emscripten_set_touchcancel_callback("#canvas", this, EM_TRUE, nullptr);
     EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx = emscripten_webgl_get_current_context();
     emscripten_webgl_destroy_context(ctx);
 
@@ -290,6 +293,10 @@ void BrowserWindow::poll() {
             return EM_TRUE;
         }));
         emscripten_set_touchmove_callback("#canvas", this, EM_TRUE, ([](int eventType, const EmscriptenTouchEvent* event, void* userData) -> EM_BOOL {
+            static_cast<BrowserWindow*>(userData)->handleTouchCallback(eventType, event);
+            return EM_TRUE;
+        }));
+        emscripten_set_touchcancel_callback("#canvas", this, EM_TRUE, ([](int eventType, const EmscriptenTouchEvent* event, void* userData) -> EM_BOOL {
             static_cast<BrowserWindow*>(userData)->handleTouchCallback(eventType, event);
             return EM_TRUE;
         }));
@@ -427,58 +434,107 @@ void BrowserWindow::handleMouseMotionCallback(const EmscriptenMouseEvent* mouseE
         m_onInputEvent(m_inputEvent);
 }
 
-void BrowserWindow::handleTouchCallback(int eventType, const EmscriptenTouchEvent* event) {
-    m_usingTouch = true;
-    if (event->touches->screenX != 0 && event->touches->screenY != 0 && event->touches->clientX != 0 && event->touches->clientY != 0 && event->touches->targetX != 0 && event->touches->targetY != 0) {
-        updateTouchPosition(event);
-        if (eventType == EMSCRIPTEN_EVENT_TOUCHMOVE) {
-            m_clickTimer.stop();
-            return;
-        };
-        g_dispatcher.addEvent([this, eventType, event] {
-            m_inputEvent.reset();
-            Point newMousePos(static_cast<int>(event->touches->targetX * m_inputScale), static_cast<int>(event->touches->targetY * m_inputScale));
-            m_inputEvent.mouseButton = Fw::MouseLeftButton;
-            if (eventType == EMSCRIPTEN_EVENT_TOUCHSTART) {
-                m_clickTimer.restart();
-                m_inputEvent.type = Fw::MousePressInputEvent;
-                m_mouseButtonStates |= 1 << Fw::MouseLeftButton;
-            } else if (eventType == EMSCRIPTEN_EVENT_TOUCHEND) {
-                m_inputEvent.type = Fw::MouseReleaseInputEvent;
-                g_dispatcher.addEvent([this] { m_mouseButtonStates &= ~(1 << Fw::MouseLeftButton); });
-                if (m_clickTimer.running() && m_clickTimer.ticksElapsed() >= 200) {
-                    processLongTouch(event);
-                }
-                m_clickTimer.stop();
-            }
-            if (m_inputEvent.type != Fw::NoInputEvent && m_onInputEvent)
-                m_onInputEvent(m_inputEvent);
-        });
-    }
+void BrowserWindow::setVirtualJoystickRect(const Rect& rect) {
+    m_joyRect = rect;
+    if (!rect.isValid())
+        m_joyTouchId = -1;
 }
 
-void BrowserWindow::updateTouchPosition(const EmscriptenTouchEvent* event) {
-    g_dispatcher.addEvent([this, event] {
-        m_inputEvent.reset();
-        Point newMousePos(static_cast<int>(event->touches->targetX * m_inputScale), static_cast<int>(event->touches->targetY * m_inputScale));
-        m_inputEvent.mouseMoved = newMousePos - m_inputEvent.mousePos;
-        m_inputEvent.mousePos = newMousePos;
-        m_inputEvent.type = Fw::MouseMoveInputEvent;
-        if (m_onInputEvent)
-            m_onInputEvent(m_inputEvent);
+void BrowserWindow::emitTouchMouse(const Fw::InputEventType type, const Point& pos) {
+    m_inputEvent.reset();
+    m_inputEvent.type = type;
+    m_inputEvent.mouseButton = Fw::MouseLeftButton;
+    m_inputEvent.mouseMoved = pos - m_inputEvent.mousePos;
+    m_inputEvent.mousePos = pos;
+    if (type == Fw::MousePressInputEvent)
+        m_mouseButtonStates |= 1 << Fw::MouseLeftButton;
+    else if (type == Fw::MouseReleaseInputEvent)
+        g_dispatcher.addEvent([this] { m_mouseButtonStates &= ~(1 << Fw::MouseLeftButton); });
+    if (m_onInputEvent)
+        m_onInputEvent(m_inputEvent);
+}
+
+// Toque no celular. Multi-touch de verdade: o dedo que COMECA dentro do
+// retangulo do joystick virtual vira um canal proprio (g_joystick.onTouch no
+// Lua: press/move/release) e nunca passa pelo sistema de mouse da UI; o
+// primeiro dedo fora dele e' o "mouse" (press/move/release/long-touch). Antes
+// tudo era touches[0] num ponteiro so': tocar um botao com a outra mao roubava
+// o "pressed" do joystick (parava de seguir o dedo) e touchcancel nem existia
+// (dedo cancelado pelo iOS = personagem andando para sempre).
+void BrowserWindow::handleTouchCallback(const int eventType, const EmscriptenTouchEvent* event) {
+    m_usingTouch = true;
+    struct TouchInfo { long id; int x; int y; bool changed; };
+    std::vector<TouchInfo> touches;
+    const int n = std::min(event->numTouches, 32);
+    for (int i = 0; i < n; ++i) {
+        const auto& t = event->touches[i];
+        touches.push_back({ t.identifier, static_cast<int>(t.targetX * m_inputScale), static_cast<int>(t.targetY * m_inputScale), t.isChanged != 0 });
+    }
+    // o EmscriptenTouchEvent so' vale durante o callback: copiado acima
+    g_dispatcher.addEvent([this, eventType, touches = std::move(touches)] {
+        for (const auto& t : touches) {
+            if (!t.changed)
+                continue;
+            const Point p(t.x, t.y);
+            if (eventType == EMSCRIPTEN_EVENT_TOUCHSTART) {
+                if (t.id == m_joyTouchId || t.id == m_uiTouchId)
+                    continue; // dedo ja' rastreado reaparecendo como "changed" (emulacao/CDP)
+                if (m_joyTouchId < 0 && m_joyRect.isValid() && m_joyRect.contains(p)) {
+                    m_joyTouchId = t.id;
+                    g_lua.callGlobalField("g_joystick", "onTouch", std::string("press"), t.x, t.y);
+                    continue;
+                }
+                if (m_uiTouchId >= 0)
+                    continue; // um dedo ja' e' o mouse; o terceiro nao faz nada
+                m_uiTouchId = t.id;
+                m_clickTimer.restart();
+                emitTouchMouse(Fw::MousePressInputEvent, p);
+            } else if (eventType == EMSCRIPTEN_EVENT_TOUCHMOVE) {
+                if (t.id == m_joyTouchId) {
+                    g_lua.callGlobalField("g_joystick", "onTouch", std::string("move"), t.x, t.y);
+                } else if (t.id == m_uiTouchId) {
+                    m_clickTimer.stop();
+                    emitTouchMouse(Fw::MouseMoveInputEvent, p);
+                }
+            } else { // TOUCHEND / TOUCHCANCEL
+                if (t.id == m_joyTouchId) {
+                    m_joyTouchId = -1;
+                    g_lua.callGlobalField("g_joystick", "onTouch", std::string("release"), t.x, t.y);
+                } else if (t.id == m_uiTouchId) {
+                    m_uiTouchId = -1;
+                    emitTouchMouse(Fw::MouseReleaseInputEvent, p);
+                    if (eventType == EMSCRIPTEN_EVENT_TOUCHEND && m_clickTimer.running() && m_clickTimer.ticksElapsed() >= 200)
+                        processLongTouch();
+                    m_clickTimer.stop();
+                }
+            }
+        }
+        // dedo rastreado que sumiu da lista sem "changed" (touchcancel/emulacao): solta
+        if (eventType != EMSCRIPTEN_EVENT_TOUCHSTART && eventType != EMSCRIPTEN_EVENT_TOUCHMOVE) {
+            const auto has = [&](const long id) { return std::any_of(touches.begin(), touches.end(), [id](const TouchInfo& t) { return t.id == id; }); };
+            if (m_joyTouchId >= 0 && !has(m_joyTouchId)) {
+                m_joyTouchId = -1;
+                g_lua.callGlobalField("g_joystick", "onTouch", std::string("release"), 0, 0);
+            }
+            if (m_uiTouchId >= 0 && !has(m_uiTouchId)) {
+                m_uiTouchId = -1;
+                emitTouchMouse(Fw::MouseReleaseInputEvent, m_inputEvent.mousePos);
+                m_clickTimer.stop();
+            }
+        }
     });
 }
 
-void BrowserWindow::processLongTouch(const EmscriptenTouchEvent* event) {
+void BrowserWindow::processLongTouch() {
     m_clickTimer.stop();
-    g_dispatcher.addEvent([this, event] {
+    g_dispatcher.addEvent([this] {
         m_inputEvent.reset();
         m_inputEvent.mouseButton = Fw::MouseRightButton;
         m_inputEvent.type = Fw::MousePressInputEvent;
         if (m_onInputEvent)
             m_onInputEvent(m_inputEvent);
     });
-    g_dispatcher.addEvent([this, event] {
+    g_dispatcher.addEvent([this] {
         m_inputEvent.reset();
         m_inputEvent.mouseButton = Fw::MouseRightButton;
         m_inputEvent.type = Fw::MouseReleaseInputEvent;

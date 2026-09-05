@@ -74,6 +74,7 @@ local function statsTick()
 end
 
 function init()
+  if os.getenv("TIBIASERVER_JOYDBG") then _G.JOYDBG = true end -- ?joydbg: log do joystick (toque/direcao)
   if os.getenv("TIBIASERVER_WEB_STATS") then scheduleEvent(statsTick, 3000) end
   if not spec or spec == "" then return end
   local email, password = spec:match("^(.-):(.*)$")

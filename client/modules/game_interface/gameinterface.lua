@@ -257,6 +257,7 @@ local MOBILE_GAME_SHORT_SIDE = 440
 local MOBILE_FIT_MAX = 720
 local mobileFitEvent = nil
 local mobileFitCurrent = MOBILE_GAME_SHORT_SIDE
+local mobileFitPending = MOBILE_GAME_SHORT_SIDE
 
 local function mobileFitBigWindows()
 	if not g_game.isOnline() then
@@ -286,6 +287,18 @@ local function mobileFitBigWindows()
 
 	need = math.min(need, MOBILE_FIT_MAX)
 
+	-- so' muda depois de DOIS polls iguais (600 ms): janela sumindo/aparecendo
+	-- (fade da tela de login ao entrar, por exemplo) nao pode re-zoomar a tela; e
+	-- nunca com o dedo no joystick (o toque ja' convertido ficaria fora da UI velha)
+	if need ~= mobileFitPending then
+		mobileFitPending = need
+		return
+	end
+
+	if modules.game_joystick and modules.game_joystick.isPressed and modules.game_joystick.isPressed() then
+		return
+	end
+
 	if need ~= mobileFitCurrent then
 		mobileFitCurrent = need
 		g_window.setMobileLogicalShortSide(need)
@@ -298,6 +311,7 @@ local function startMobileFit()
 	end
 
 	mobileFitCurrent = MOBILE_GAME_SHORT_SIDE
+	mobileFitPending = MOBILE_GAME_SHORT_SIDE
 	mobileFitEvent = cycleEvent(mobileFitBigWindows, 300)
 end
 

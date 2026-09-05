@@ -144,6 +144,21 @@
   (function () {
     var KEY = "otc-last-crash";
     var shown = false;
+    // ultimas linhas de erro/fatal do console (o "Uncaught unwind" e' so' o
+    // exit() do runtime; a causa — um g_logger.fatal — sai no console antes)
+    var recent = [];
+    ["log", "error", "warn"].forEach(function (k) {
+      var orig = console[k];
+      console[k] = function () {
+        try {
+          var line = Array.prototype.map.call(arguments, function (a) { return typeof a === "string" ? a : (a && a.message) || String(a); }).join(" ");
+          if (/fatal|error|exception|abort|unwind/i.test(line) && !/Unable to load texture|favicon|WEBPROBE/.test(line)) {
+            recent.push(line.slice(0, 300)); if (recent.length > 8) recent.shift();
+          }
+        } catch (_) {}
+        return orig.apply(console, arguments);
+      };
+    });
     function panel(msg) {
       if (shown) return; shown = true;
       var el = document.createElement("div");
@@ -156,6 +171,8 @@
     }
     function crash(msg) {
       msg = String(msg || "erro desconhecido").slice(0, 1500);
+      if (/^Uncaught unwind$|^unwind$/.test(msg)) msg = "o runtime encerrou (exit) — veja a causa nas linhas abaixo";
+      if (recent.length) msg += "\n--- ultimas mensagens de erro ---\n" + recent.join("\n");
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), msg: msg, ua: navigator.userAgent })); } catch (_) {}
       console.error("[crash] " + msg);
       if (document.body) panel(msg); else document.addEventListener("DOMContentLoaded", function () { panel(msg); });
