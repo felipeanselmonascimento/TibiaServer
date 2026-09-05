@@ -173,6 +173,12 @@ void BrowserWindow::applyCanvasSize(const bool initial) {
     m_devicePixelRatio = static_cast<float>(emscripten_get_device_pixel_ratio());
     if (m_devicePixelRatio <= 0.f)
         m_devicePixelRatio = 1.f;
+    // celular: teto de 2x no backing store. A 3x (iPhone) o canvas vira 2532x1170
+    // px por quadro — pesado demais para a GPU do aparelho (travadas em jogo);
+    // a UI continua na mesma escala logica, so' a nitidez de sprite cai um pouco.
+    static constexpr float MOBILE_MAX_DPR = 2.f;
+    if (g_platform.isMobile() && m_devicePixelRatio > MOBILE_MAX_DPR)
+        m_devicePixelRatio = MOBILE_MAX_DPR;
     const int w = static_cast<int>(cssW * m_devicePixelRatio);
     const int h = static_cast<int>(cssH * m_devicePixelRatio);
     if (!initial && m_size.width() == w && m_size.height() == h)
@@ -196,7 +202,7 @@ void BrowserWindow::updateDensity() {
     const int w = m_size.width(), h = m_size.height();
     float density = m_devicePixelRatio;
     if (g_platform.isMobile() && w > 0 && h > 0)
-        density = std::max(1.f, static_cast<float>(std::min(w, h)) / m_mobileLogicalShortSide);
+        density = std::max(0.5f, static_cast<float>(std::min(w, h)) / m_mobileLogicalShortSide); // piso 0.5: viewport minusculo (sonda headless 818x234 css) ainda cabe
     m_inputScale = m_devicePixelRatio / density;
     m_displayDensity = density; // sem o setter: quem chama dispara o resize
 }

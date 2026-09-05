@@ -104,7 +104,9 @@ def make_dev_html():
                   'if(q.get("autologin"))ENV.TIBIASERVER_AUTOLOGIN=q.get("autologin");'
                   'if(q.has("dump"))ENV.TIBIASERVER_AUTOLOGIN_DUMP="1";'
                   # ?open=modulo.funcao[,modulo.funcao]: a sonda chama ao entrar em jogo
-                  'if(q.get("open"))ENV.TIBIASERVER_AUTOLOGIN_OPEN=q.get("open")},')
+                  'if(q.get("open"))ENV.TIBIASERVER_AUTOLOGIN_OPEN=q.get("open");'
+                  # ?stats: fps/ping/densidade a cada 2 s no log (ver no ?console do celular)
+                  'if(q.has("stats"))ENV.TIBIASERVER_WEB_STATS="1"},')
     if "preRun:[" not in dev:
         sys.exit("otclient.html mudou: preRun nao encontrado")
     dev = dev.replace("preRun:[", "preRun:[" + env_prerun, 1)

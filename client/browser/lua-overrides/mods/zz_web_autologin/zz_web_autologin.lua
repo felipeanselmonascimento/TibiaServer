@@ -63,7 +63,18 @@ local function poll()
   if tries < 300 then scheduleEvent(poll, 1000) end
 end
 
+-- ?stats: fps / ping / tamanho do canvas a cada 2 s (diagnostico de travadas no
+-- celular: ver no ?console). Independe do autologin.
+local function statsTick()
+  local fps = g_app.getFps and g_app.getFps() or -1
+  local ping = g_game.isOnline() and g_game.getPing() or -1
+  g_logger.warning(string.format("[stats] fps=%d ping=%d canvas=%dx%d density=%.2f", -- warning: info nao chega ao console/?console
+    fps, ping, g_window.getWidth(), g_window.getHeight(), g_window.getDisplayDensity()))
+  scheduleEvent(statsTick, 2000)
+end
+
 function init()
+  if os.getenv("TIBIASERVER_WEB_STATS") then scheduleEvent(statsTick, 3000) end
   if not spec or spec == "" then return end
   local email, password = spec:match("^(.-):(.*)$")
   if not email then log("TIBIASERVER_AUTOLOGIN sem ':' (email:senha)") return end
