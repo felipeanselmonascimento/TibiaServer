@@ -113,14 +113,12 @@ updates.elysera.online {
 
 # Client no browser (fase de teste, 2026-09-05). O servico webclient ja manda
 # COOP/COEP (SharedArrayBuffer) e faz os proxies internos; o Caddy so' poe o
-# HTTPS e repassa o WebSocket de /game. Enquanto for teste fica atras de senha:
-# o pacote traz TODO o Lua do client em texto (sem a cifra do desktop).
-# DNS: play -> IP do VPS, DNS-only no Cloudflare (things.data tem 350 MB e o
+# HTTPS e repassa o WebSocket de /game. Sem basic_auth: o dialogo "Sign in" do
+# navegador se confundia com o login do jogo (2026-09-05). Lembrete: o pacote
+# traz o Lua do client em texto (sem a cifra do desktop).
+# DNS: play -> IP do VPS, DNS-only no Cloudflare (things.data tem 530 MB e o
 # WebSocket do jogo nao precisa da borda deles).
 play.elysera.online {
 	import seguranca
-	basic_auth {
-		elysera $2a$14$jsUWBCoOMjdPIg68TpEoweG5F0mSsOdv5GlztxeHxqckErlwErRmG
-	}
 	reverse_proxy webclient:8096
 }
