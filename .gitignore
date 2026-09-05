@@ -33,3 +33,6 @@ server/docker/asset-key.txt
 # logs de execucao do gerador de chunks do minimapa HD
 tools/minimap/*.log
 tools/minimap/*.err
+
+# certificado local do client web (tools/web/serve_web.py --make-certs)
+tools/web/certs/

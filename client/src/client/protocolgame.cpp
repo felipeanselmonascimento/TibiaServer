@@ -36,8 +36,7 @@ void ProtocolGame::login(const std::string_view accountName, const std::string_v
 #ifndef __EMSCRIPTEN__
     connect(host, port);
 #else
-    if (port == 7172)
-        port = 443;
+    // no browser o WebConnection ignora host/porta e liga em wss://<origem da pagina>/game
     connect(host, port, true);
 #endif
 }

@@ -1,40 +1,59 @@
 #!/usr/bin/env python3
-"""Servidor local da fase 0 do client web (build Emscripten do otclient).
+"""Servidor local do client web (build Emscripten do otclient) — uma origem so'.
 
-Duas coisas que o browser exige e a stack local nao tem:
+O browser exige:
 
-1. Pagina estatica com isolamento cross-origin (COOP/COEP) — a build usa
-   pthreads + PROXY_TO_PTHREAD, que precisam de SharedArrayBuffer, e o browser
-   so libera isso com `Cross-Origin-Opener-Policy: same-origin` +
-   `Cross-Origin-Embedder-Policy: require-corp`.
-2. Ponte WebSocket -> TCP para o game server: o Canary fala TCP puro e o
-   browser so fala WebSocket. O client em Emscripten liga em
-   `ws(s)://<externaladdress>:443` (protocolgame.cpp troca 7172 por 443), com
-   subprotocolo "binary"; aqui o 443 e' a ponte, que abre o TCP 7172 e copia
-   bytes nos dois sentidos, sem olhar o conteudo (XTEA/RSA passam intactos).
+1. Pagina com isolamento cross-origin (COOP/COEP) — a build usa pthreads +
+   PROXY_TO_PTHREAD, que precisam de SharedArrayBuffer, e o browser so' libera isso em
+   CONTEXTO SEGURO: localhost, ou https. Num telefone na rede local so' https serve.
+2. Tudo que a pagina toca vem da MESMA origem (sem mixed content, sem CORS):
+     /login          -> login-server        http://127.0.0.1:8088/login
+     /updates/...    -> nginx updates       http://127.0.0.1:8090/...
+     /gauth/...      -> gauth (Google)      http://127.0.0.1:8093/...
+     /game           -> ponte WebSocket->TCP do game server (127.0.0.1:7172)
+   O client em Emscripten liga o jogo em ws(s)://<origem da pagina>/game
+   (webconnection.cpp) e le TIBIASERVER_LOGIN_URL/UPDATE_URL/GAUTH_URL do ENV que o
+   dev.html preenche com location.origin (tools/web/build_web.py). Em producao o Caddy
+   faz exatamente este mapa.
 
-Tudo stdlib (http.server + socket + RFC 6455 na mao) para nao depender de pip.
+Tudo stdlib (http.server + ssl + http.client + RFC 6455 na mao), sem pip.
 
-    python tools/web/serve_web.py --root client/build-emscripten-web
-    # pagina: http://127.0.0.1:8096/otclient.html
-    # ponte:  ws://127.0.0.1:443  ->  tcp 127.0.0.1:7172
+    python tools/web/serve_web.py --make-certs        # CA + cert (openssl) em tools/web/certs/
+    python tools/web/serve_web.py --root client/build-emscripten-web            # http://127.0.0.1:8096
+    python tools/web/serve_web.py --root client/build-emscripten-web --tls      # https://<ip-do-pc>:8096
+
+iPhone: instalar tools/web/certs/rootCA.pem (AirDrop/e-mail -> Ajustes -> Perfil ->
+Instalar; depois Ajustes > Geral > Sobre > Ajustes de Confianca de Certificado -> ligar)
+e abrir https://<ip-do-pc>:8096/dev.html no Safari. iOS 17+.
 """
 import argparse
 import base64
 import hashlib
+import http.client
 import os
 import socket
+import ssl
 import struct
+import subprocess
 import sys
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 WS_GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+CERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs")
+
+# rotas de reverse proxy: prefixo da pagina -> (host, porta, prefixo removido?)
+PROXIES = {
+    "/login": ("127.0.0.1", 8088, False),
+    "/updates/": ("127.0.0.1", 8090, True),
+    "/gauth/": ("127.0.0.1", 8093, True),
+}
+GAME_TARGET = ("127.0.0.1", 7172)
 
 
-# ---------------------------------------------------------------- estatico --
-class IsolatedHandler(SimpleHTTPRequestHandler):
+# ---------------------------------------------------------------- handler --
+class WebHandler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".wasm": "application/wasm",
@@ -43,6 +62,7 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
         ".mjs": "text/javascript",
         ".json": "application/json",
     }
+    protocol_version = "HTTP/1.1"
 
     def end_headers(self):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
@@ -51,12 +71,90 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
-    def log_message(self, fmt, *args):  # menos ruido: so o que nao for 200/304
-        if args and str(args[1]) not in ("200", "304", "206"):
+    def log_message(self, fmt, *args):  # menos ruido: so' o que nao for 2xx/304
+        if args and str(args[1])[:1] not in ("2", "3"):
             sys.stderr.write("[http] %s %s\n" % (self.address_string(), fmt % args))
 
+    # -- despacho ------------------------------------------------------------
+    def _route(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/game" and "websocket" in self.headers.get("Upgrade", "").lower():
+            self._game_bridge()
+            return True
+        for prefix, (host, port, strip) in PROXIES.items():
+            if path == prefix or path.startswith(prefix) or (not prefix.endswith("/") and path.startswith(prefix + "?")):
+                self._proxy(host, port, strip, prefix)
+                return True
+        return False
 
-# ------------------------------------------------------------------ ponte --
+    def do_GET(self):
+        if not self._route():
+            super().do_GET()
+
+    def do_HEAD(self):
+        if not self._route():
+            super().do_HEAD()
+
+    def do_POST(self):
+        if not self._route():
+            self.send_error(405)
+
+    def do_OPTIONS(self):
+        if not self._route():
+            self.send_response(204)
+            self.end_headers()
+
+    # -- reverse proxy ---------------------------------------------------------
+    def _proxy(self, host, port, strip, prefix):
+        target_path = self.path[len(prefix) - 1:] if strip else self.path
+        if strip and not target_path.startswith("/"):
+            target_path = "/" + target_path
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else None
+        headers = {k: v for k, v in self.headers.items()
+                   if k.lower() not in ("host", "connection", "accept-encoding", "keep-alive", "transfer-encoding")}
+        headers["Host"] = f"{host}:{port}"
+        headers["X-Forwarded-Proto"] = "https" if isinstance(self.connection, ssl.SSLSocket) else "http"
+        try:
+            conn = http.client.HTTPConnection(host, port, timeout=30)
+            conn.request(self.command, target_path, body=body, headers=headers)
+            resp = conn.getresponse()
+            data = resp.read()
+        except OSError as e:
+            self.send_error(502, f"upstream {host}:{port}: {e}")
+            return
+        self.send_response(resp.status, resp.reason)
+        for k, v in resp.getheaders():
+            if k.lower() in ("transfer-encoding", "connection", "content-length", "keep-alive",
+                             "access-control-allow-origin", "cross-origin-resource-policy"):
+                continue
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+        conn.close()
+
+    # -- ponte WebSocket -> TCP ------------------------------------------------
+    def _game_bridge(self):
+        key = self.headers.get("Sec-WebSocket-Key")
+        if not key:
+            self.send_error(400, "sem Sec-WebSocket-Key")
+            return
+        accept = base64.b64encode(hashlib.sha1(key.encode() + WS_GUID).digest()).decode()
+        protos = [p.strip() for p in self.headers.get("Sec-WebSocket-Protocol", "").split(",") if p.strip()]
+        resp = ("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                f"Sec-WebSocket-Accept: {accept}\r\n")
+        if protos:
+            resp += f"Sec-WebSocket-Protocol: {protos[0]}\r\n"
+        resp += "\r\n"
+        self.wfile.write(resp.encode())
+        self.wfile.flush()
+        self.close_connection = True
+        tag = f"{self.client_address[0]}:{self.client_address[1]}"
+        bridge(self.connection, tag, GAME_TARGET)
+
+
 def _recv_exact(sock, n):
     buf = b""
     while len(buf) < n:
@@ -67,40 +165,7 @@ def _recv_exact(sock, n):
     return buf
 
 
-def _ws_handshake(client):
-    data = b""
-    while b"\r\n\r\n" not in data:
-        chunk = client.recv(4096)
-        if not chunk:
-            raise ConnectionError("handshake truncado")
-        data += chunk
-    head = data.split(b"\r\n\r\n", 1)[0].decode("latin-1")
-    headers = {}
-    for line in head.split("\r\n")[1:]:
-        if ":" in line:
-            k, v = line.split(":", 1)
-            headers[k.strip().lower()] = v.strip()
-    key = headers.get("sec-websocket-key")
-    if not key:
-        client.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
-        raise ConnectionError("sem Sec-WebSocket-Key (nao e' websocket)")
-    accept = base64.b64encode(hashlib.sha1(key.encode() + WS_GUID).digest()).decode()
-    resp = (
-        "HTTP/1.1 101 Switching Protocols\r\n"
-        "Upgrade: websocket\r\n"
-        "Connection: Upgrade\r\n"
-        f"Sec-WebSocket-Accept: {accept}\r\n"
-    )
-    protos = [p.strip() for p in headers.get("sec-websocket-protocol", "").split(",") if p.strip()]
-    if protos:
-        resp += f"Sec-WebSocket-Protocol: {protos[0]}\r\n"
-    resp += "\r\n"
-    client.sendall(resp.encode())
-    return headers
-
-
 def _ws_read_frame(sock):
-    """Devolve (opcode, payload) de um frame do cliente (sempre mascarado)."""
     b1, b2 = _recv_exact(sock, 2)
     opcode = b1 & 0x0F
     masked = b2 & 0x80
@@ -128,6 +193,14 @@ def _ws_frame(opcode, payload):
     return head + payload
 
 
+def _close(s):
+    for fn in (lambda: s.shutdown(socket.SHUT_RDWR), s.close):
+        try:
+            fn()
+        except OSError:
+            pass
+
+
 def _pump_tcp_to_ws(tcp, ws, tag):
     try:
         while True:
@@ -146,35 +219,23 @@ def _pump_tcp_to_ws(tcp, ws, tag):
         sys.stderr.write(f"[ws] {tag} game server fechou\n")
 
 
-def _close(s):
-    try:
-        s.shutdown(socket.SHUT_RDWR)
-    except OSError:
-        pass
-    try:
-        s.close()
-    except OSError:
-        pass
-
-
-def _bridge(client, addr, target):
-    tag = f"{addr[0]}:{addr[1]}"
+def bridge(client, tag, target):
+    """client: socket ja' com o handshake feito (pode ser SSLSocket)."""
     tcp = None
     try:
-        headers = _ws_handshake(client)
         tcp = socket.create_connection(target)
         tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        sys.stderr.write(f"[ws] {tag} -> tcp {target[0]}:{target[1]} (proto={headers.get('sec-websocket-protocol', '-')})\n")
+        client.settimeout(None)
+        sys.stderr.write(f"[ws] {tag} -> tcp {target[0]}:{target[1]}\n")
         threading.Thread(target=_pump_tcp_to_ws, args=(tcp, client, tag), daemon=True).start()
         while True:
             opcode, payload = _ws_read_frame(client)
-            if opcode in (0x1, 0x2):  # texto/binario: tudo vira bytes pro TCP
+            if opcode in (0x1, 0x2):
                 tcp.sendall(payload)
-            elif opcode == 0x9:  # ping
+            elif opcode == 0x9:
                 client.sendall(_ws_frame(0xA, payload))
-            elif opcode == 0x8:  # close
+            elif opcode == 0x8:
                 break
-            # 0xA pong e 0x0 continuacao: ignorados (o client nao fragmenta)
     except (OSError, ConnectionError) as e:
         sys.stderr.write(f"[ws] {tag} {e}\n")
     finally:
@@ -184,37 +245,76 @@ def _bridge(client, addr, target):
         sys.stderr.write(f"[ws] {tag} encerrada\n")
 
 
-def serve_bridge(bind, port, target):
-    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv.bind((bind, port))
-    srv.listen(16)
-    sys.stderr.write(f"[ws] ponte ws://{bind}:{port} -> tcp://{target[0]}:{target[1]}\n")
-    while True:
-        client, addr = srv.accept()
-        client.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        threading.Thread(target=_bridge, args=(client, addr, target), daemon=True).start()
+# ------------------------------------------------------------------ certs --
+def make_certs(ips):
+    """CA propria + certificado do servidor (openssl). O iPhone precisa confiar na CA."""
+    os.makedirs(CERT_DIR, exist_ok=True)
+    ca_key, ca_pem = os.path.join(CERT_DIR, "rootCA-key.pem"), os.path.join(CERT_DIR, "rootCA.pem")
+    key, csr, crt = (os.path.join(CERT_DIR, n) for n in ("server-key.pem", "server.csr", "server.pem"))
+    sans = ",".join(["DNS:localhost"] + [f"IP:{ip}" for ip in ips])
+    ext = os.path.join(CERT_DIR, "san.cnf")
+    with open(ext, "w") as f:
+        f.write(f"subjectAltName={sans}\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n")
+    if not os.path.exists(ca_pem):
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", ca_key, "-out", ca_pem,
+                        "-days", "3650", "-subj", "/CN=Elysera Dev CA"], check=True)
+    subprocess.run(["openssl", "req", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", csr,
+                    "-subj", "/CN=elysera-dev"], check=True)
+    subprocess.run(["openssl", "x509", "-req", "-in", csr, "-CA", ca_pem, "-CAkey", ca_key, "-CAcreateserial",
+                    "-out", crt, "-days", "825", "-extfile", ext], check=True)
+    os.remove(csr)
+    print(f"ok: {crt} (SAN {sans})\nCA para o iPhone: {ca_pem}")
+
+
+def lan_ips():
+    ips = set()
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if not ip.startswith("127."):
+                ips.add(ip)
+    except OSError:
+        pass
+    return sorted(ips)
 
 
 # ------------------------------------------------------------------- main --
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--root", required=True, help="pasta com otclient.html/.js/.wasm/.data")
-    ap.add_argument("--bind", default="0.0.0.0", help="interface (0.0.0.0 para testar do iPhone na mesma rede)")
-    ap.add_argument("--http-port", type=int, default=8096)
-    ap.add_argument("--ws-port", type=int, default=443, help="porta da ponte (o client liga em 443)")
+    ap.add_argument("--root", help="pasta com otclient.html/.js/.wasm/.data")
+    ap.add_argument("--bind", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=8096)
+    ap.add_argument("--tls", action="store_true", help="https com tools/web/certs/server.pem")
     ap.add_argument("--game", default="127.0.0.1:7172", help="host:porta TCP do game server")
+    ap.add_argument("--make-certs", action="store_true", help="gera CA + certificado (openssl) e sai")
+    ap.add_argument("--ip", action="append", help="IP extra no certificado (repetivel); padrao: IPs da maquina")
     args = ap.parse_args()
 
-    if not os.path.isdir(args.root):
-        sys.exit(f"pasta nao existe: {args.root}")
+    if args.make_certs:
+        make_certs(["127.0.0.1"] + (args.ip or lan_ips()))
+        return
+    if not args.root or not os.path.isdir(args.root):
+        sys.exit("--root obrigatorio (pasta com o build)")
     host, port = args.game.rsplit(":", 1)
-    target = (host, int(port))
+    GAME_TARGET_ = (host, int(port))
+    global GAME_TARGET
+    GAME_TARGET = GAME_TARGET_
 
-    threading.Thread(target=serve_bridge, args=(args.bind, args.ws_port, target), daemon=True).start()
-
-    httpd = ThreadingHTTPServer((args.bind, args.http_port), partial(IsolatedHandler, directory=args.root))
-    sys.stderr.write(f"[http] http://127.0.0.1:{args.http_port}/otclient.html  (root={os.path.abspath(args.root)})\n")
+    httpd = ThreadingHTTPServer((args.bind, args.port), partial(WebHandler, directory=args.root))
+    httpd.daemon_threads = True
+    scheme = "http"
+    if args.tls:
+        crt, key = os.path.join(CERT_DIR, "server.pem"), os.path.join(CERT_DIR, "server-key.pem")
+        if not os.path.exists(crt):
+            sys.exit("sem certificado: rode --make-certs antes")
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(crt, key)
+        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+        scheme = "https"
+    hosts = ["127.0.0.1"] + (lan_ips() if args.bind == "0.0.0.0" else [])
+    for h in hosts:
+        sys.stderr.write(f"[http] {scheme}://{h}:{args.port}/dev.html\n")
+    sys.stderr.write(f"[ws] /game -> tcp://{GAME_TARGET[0]}:{GAME_TARGET[1]}  | proxies: {', '.join(PROXIES)}\n")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

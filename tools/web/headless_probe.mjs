@@ -42,6 +42,7 @@ const args = [
   "--no-first-run",
   "--no-default-browser-check",
   "--disable-extensions",
+  "--ignore-certificate-errors", // certificado local (tools/web/certs) sem CA no sistema
   "about:blank",
 ];
 const proc = spawn(chrome, args, { stdio: "ignore" });

@@ -73,9 +73,19 @@ def make_dev_html():
         sys.exit("otclient.html mudou: tag do otclient.js nao encontrada")
     dev = dev.replace(script, "<script src=things.js></script>" + script, 1)
     dev = dev.replace("onAbort:", "onAbort_ignored:")
+    # URLs de login/updates/gauth = a origem da pagina (serve_web.py e o Caddy fazem
+    # reverse proxy em /login, /updates/, /gauth/) — o init.lua le essas envs, e o
+    # emscripten expoe getenv() pelo objeto ENV preenchido no preRun.
+    env_prerun = ('function(){ENV.TIBIASERVER_LOGIN_URL=location.origin+"/login";'
+                  'ENV.TIBIASERVER_UPDATE_URL=location.origin+"/updates";'
+                  'ENV.TIBIASERVER_GAUTH_URL=location.origin+"/gauth"},')
+    if "preRun:[" not in dev:
+        sys.exit("otclient.html mudou: preRun nao encontrado")
+    dev = dev.replace("preRun:[", "preRun:[" + env_prerun, 1)
     (OUT / "dev.html").write_text(dev, encoding="utf-8", newline="\n")
-    # a pagina normal (botao Start) tambem precisa dos things
+    # a pagina normal (botao Start) tambem precisa dos things e das URLs
     plain = html.replace(script, "<script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
+    plain = plain.replace("preRun:[", "preRun:[" + env_prerun, 1)
     (OUT / "otclient.html").write_text(plain, encoding="utf-8", newline="\n")
 
 
