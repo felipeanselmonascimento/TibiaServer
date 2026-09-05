@@ -1143,6 +1143,11 @@ function startUseWith(arg_46_0, arg_46_1)
 	g_mouse.updateGrabber(mouseGrabberWidget, "target")
 	mouseGrabberWidget:grabMouse()
 	g_mouse.pushCursor("target")
+
+	-- celular: nao ha' cursor de mira; avisa que o proximo toque e' o alvo
+	if g_app.isMobile() and modules.game_textmessage then
+		modules.game_textmessage.displayStatusMessage(tr("Now tap the target (tile, item or creature)."))
+	end
 end
 
 function startTradeWith(arg_47_0)
