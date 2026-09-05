@@ -97,6 +97,25 @@ end
 function show()
 	var_0_2:raise()
 	var_0_7(250)
+
+	-- celular (browser, paisagem ~1080x500 logicos): a janela de 824x682 nao cabe
+	-- e o botao CLOSE ficava fora da tela — encolhe para a tela e reduz o logo
+	if g_app.isMobile() then
+		local root = g_ui.getRootWidget()
+		patchNotes:setSize({
+			width = math.min(824, root:getWidth() - 40),
+			height = math.min(682, root:getHeight() - 24)
+		})
+
+		local logo = patchNotes:recursiveGetChildById("logo")
+
+		if logo then
+			logo:setImageAutoResize(false)
+			logo:setSize({ width = 130, height = 60 })
+			logo:setMarginTop(10)
+		end
+	end
+
 	patchNotes:setOpacity(0)
 	patchNotes:show()
 	patchNotes:raise()
