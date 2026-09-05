@@ -120,5 +120,8 @@ updates.elysera.online {
 # WebSocket do jogo nao precisa da borda deles).
 play.elysera.online {
 	import seguranca
+	# wasm/js/html comprimidos na hora (o encode so' pega os content-types de texto
+	# e application/wasm; os .data com PNG/lzma passam crus, ja' sao comprimidos)
+	encode zstd gzip
 	reverse_proxy webclient:8096
 }
