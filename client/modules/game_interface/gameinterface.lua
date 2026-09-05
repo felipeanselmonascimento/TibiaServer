@@ -247,10 +247,78 @@ function onDisplayCountdown()
 	end, 6000)
 end
 
+-- Celular (browser): janelas de desktop (Wheel 1000x645, Store 780x630,
+-- Cyclopedia 700x538...) nao cabem nos ~955x440 logicos. Em vez de redesenhar
+-- cada uma, enquanto uma janela maior que a tela estiver visivel o client
+-- "afasta o zoom": sobe o lado menor logico ate ela caber (fica tudo menor,
+-- mas inteiro e com o botao de fechar na tela) e volta a 440 quando ela
+-- fecha. Poll de 300 ms nos filhos do root enquanto em jogo.
+local MOBILE_GAME_SHORT_SIDE = 440
+local MOBILE_FIT_MAX = 720
+local mobileFitEvent = nil
+local mobileFitCurrent = MOBILE_GAME_SHORT_SIDE
+
+local function mobileFitBigWindows()
+	if not g_game.isOnline() then
+		return
+	end
+
+	local root = g_ui.getRootWidget()
+	local rootW, rootH = root:getWidth(), root:getHeight()
+
+	if rootW <= 0 or rootH <= 0 then
+		return
+	end
+
+	local aspect = rootW / rootH
+	local need = MOBILE_GAME_SHORT_SIDE
+
+	for _, w in ipairs(root:getChildren()) do
+		if w:isVisible() and not w:isPhantom() and w ~= gameRootPanel then
+			local ww, wh = w:getWidth(), w:getHeight()
+			local fills = ww >= rootW and wh >= rootH
+
+			if not fills and (wh > 200 or ww > 400) then
+				need = math.max(need, wh + 8, math.ceil((ww + 8) / aspect))
+			end
+		end
+	end
+
+	need = math.min(need, MOBILE_FIT_MAX)
+
+	if need ~= mobileFitCurrent then
+		mobileFitCurrent = need
+		g_window.setMobileLogicalShortSide(need)
+	end
+end
+
+local function startMobileFit()
+	if not g_app.isMobile() or not g_window.setMobileLogicalShortSide or mobileFitEvent then
+		return
+	end
+
+	mobileFitCurrent = MOBILE_GAME_SHORT_SIDE
+	mobileFitEvent = cycleEvent(mobileFitBigWindows, 300)
+end
+
+local function stopMobileFit()
+	if mobileFitEvent then
+		removeEvent(mobileFitEvent)
+
+		mobileFitEvent = nil
+	end
+
+	if g_app.isMobile() and g_window.setMobileLogicalShortSide and mobileFitCurrent ~= MOBILE_GAME_SHORT_SIDE then
+		mobileFitCurrent = MOBILE_GAME_SHORT_SIDE
+		g_window.setMobileLogicalShortSide(MOBILE_GAME_SHORT_SIDE)
+	end
+end
+
 function onGameStart()
 	refreshViewMode()
 	show()
 	onCinematicView(false)
+	startMobileFit()
 
 	if not g_game.isOfficialTibia() then
 		g_game.enableFeature(GameForceFirstAutoWalkStep)
@@ -276,6 +344,7 @@ function onGameStart()
 end
 
 function onGameEnd()
+	stopMobileFit()
 	g_game.disableFeature(GameExevoVisHur)
 	g_game.disableFeature(GameGroupInMessage)
 	hide()
