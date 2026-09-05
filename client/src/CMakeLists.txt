@@ -968,6 +968,10 @@ elseif(WASM)
           --preload-file=../init.lua@init.lua
           --preload-file=../config.ini@config.ini
           --preload-file=../data@data
+          # imagens (65 MB) e fontes (10 MB) mudam raro: vao no assets.data separado
+          # (tools/web/build_web.py --assets) para um deploy de Lua nao rebaixar tudo
+          --exclude-file=../data/images/*
+          --exclude-file=../data/fonts/*
           --preload-file=../mods@mods
           --preload-file=../modules@modules
           --shell-file=../browser/shell.html

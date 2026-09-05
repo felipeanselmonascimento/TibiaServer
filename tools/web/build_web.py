@@ -88,7 +88,7 @@ def make_dev_html():
     script = "<script async src=otclient.js>"
     if script not in dev:
         sys.exit("otclient.html mudou: tag do otclient.js nao encontrada")
-    dev = dev.replace(script, "<script src=loading.js></script><script src=webinput.js></script><script src=things.js></script>" + script, 1)
+    dev = dev.replace(script, "<script src=loading.js></script><script src=webinput.js></script><script src=assets.js></script><script src=things.js></script>" + script, 1)
     dev = dev.replace("onAbort:", "onAbort_ignored:")
     # URLs de login/updates/gauth = a origem da pagina (serve_web.py e o Caddy fazem
     # reverse proxy em /login, /updates/, /gauth/) — o init.lua le essas envs, e o
@@ -124,7 +124,7 @@ def make_dev_html():
     dev = dev.replace("<title>", pwa + "<title>", 1)
     (OUT / "dev.html").write_text(dev, encoding="utf-8", newline="\n")
     # a pagina normal (botao Start) tambem precisa dos things e das URLs
-    plain = html.replace(script, "<script src=loading.js></script><script src=webinput.js></script><script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
+    plain = html.replace(script, "<script src=loading.js></script><script src=webinput.js></script><script src=assets.js></script><script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
     plain = plain.replace("preRun:[", "preRun:[" + env_prerun, 1)
     plain = plain.replace("<title>", pwa + "<title>", 1)
     (OUT / "manifest.webmanifest").write_text(
@@ -140,6 +140,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--relink", action="store_true", help="apaga bin/otclient.html e .data antes (mudou Lua/data/mods)")
     ap.add_argument("--things", action="store_true", help="(re)gera things.data/things.js")
+    ap.add_argument("--assets", action="store_true", help="(re)gera assets.data/assets.js (data/images + data/fonts)")
     ap.add_argument("--serve", action="store_true", help="sobe tools/web/serve_web.py no fim")
     ap.add_argument("--no-build", action="store_true", help="so' deploy do que ja esta no container")
     args = ap.parse_args()
@@ -163,10 +164,21 @@ def main():
               f"--exclude '*.lzma' '*hdmap.bin' '*.bak-flag' '*.jpg' "
               f"--js-output=things.js --use-preload-cache --no-node")
 
+    if args.assets:
+        # imagens + fontes (75 MB) num pacote proprio: sai do otclient.data (que fica
+        # com Lua/OTUI/styles, ~10 MB, e muda a cada deploy) e so' rebaixa quando a arte muda
+        dexec("bash", "-lc",
+              f"source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1; cd {BIN} && "
+              f"python3 /opt/emsdk/upstream/emscripten/tools/file_packager.py assets.data "
+              f"--preload /src/data/images@/data/images --preload /src/data/fonts@/data/fonts "
+              f"--js-output=assets.js --use-preload-cache --no-node")
+
     OUT.mkdir(exist_ok=True)
     files = ["otclient.html", "otclient.js", "otclient.wasm", "otclient.data"]
     if args.things or not (OUT / "things.data").exists():
         files += ["things.data", "things.js"]
+    if args.assets or not (OUT / "assets.data").exists():
+        files += ["assets.data", "assets.js"]
     for f in files:
         run(["docker", "cp", f"{CONTAINER}:{BIN}/{f}", str(OUT / f)])
     # teclado do celular: <input> real sobre o campo focado (tools/web/webinput.js)

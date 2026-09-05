@@ -44,7 +44,7 @@
   var dots = 0;
   var lastActivity = Date.now(); // ultimo sinal de progresso (watchdog por inatividade)
   var bytesText = "";          // "12.3 / 98.2 MB" durante o download
-  var pkgs = {};               // total -> baixado, por pacote (things.data, otclient.data)
+  var maxTotal = 0;            // maior total agregado visto (os pacotes entram em degraus)
 
   function mount() {
     if (root.parentNode) return;
@@ -82,20 +82,18 @@
     onStatus: function (text) {
       var m = /Downloading data\.\.\. \((\d+)\/(\d+)\)/.exec(text || "");
       if (m) {
-        // Sao DOIS pacotes (things.data ~12 MB e otclient.data ~82 MB), cada um
-        // reportando o proprio (baixado/total). Somar pelos totais: sem isso o
-        // menor terminava, a barra ficava em 80% e o texto "recomecava" do zero
-        // no maior — parecia que estava baixando tudo de novo.
+        // O Emscripten ja' SOMA loaded/total de todos os pacotes (assets.data,
+        // things.data, otclient.data), mas cada pacote entra na soma quando o
+        // proprio download comeca: o total cresce em degraus e a razao cai. Guardar
+        // o maior total visto evita a barra voltar ("baixou tudo e recomecou").
         var got = +m[1], total = Math.max(1, +m[2]);
-        pkgs[total] = Math.min(got, total);
-        var sumGot = 0, sumTotal = 0, allDone = true;
-        for (var k in pkgs) { sumGot += pkgs[k]; sumTotal += +k; if (pkgs[k] < +k) allDone = false; }
-        bytesText = (sumGot / 1048576).toFixed(1) + " / " + (sumTotal / 1048576).toFixed(1) + " MB";
+        if (total > maxTotal) maxTotal = total;
+        bytesText = (got / 1048576).toFixed(1) + " / " + (maxTotal / 1048576).toFixed(1) + " MB";
         // Safari conta `loaded` descomprimido contra `total` comprimido: a razao
         // passa de 1. Teto em 80 e, com tudo baixado, a fase vira "gravando no
         // cache" (o IndexedDB do --use-preload-cache e' o gargalo no iOS).
-        if (allDone) { bytesText = ""; setProgress(80, "cache"); }
-        else { lastActivity = Date.now(); phase = "download"; progress = Math.min(80, 80 * (sumGot / sumTotal)); render(); }
+        if (got >= maxTotal) { bytesText = ""; setProgress(80, "cache"); }
+        else { lastActivity = Date.now(); phase = "download"; progress = Math.max(progress, Math.min(80, 80 * (got / maxTotal))); render(); }
         return;
       }
       if (/Running\.\.\./.test(text)) setProgress(85, "init");
