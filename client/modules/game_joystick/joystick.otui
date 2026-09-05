@@ -1,13 +1,22 @@
-JoystickPad < UIWidget
-  size: 150 150
-  image-source: /images/game/mobile/keypad
-  image-fixed-ratio: true
+// Joystick virtual do modo mobile (game_joystick/joystick.lua).
+// Zona de toque transparente no canto inferior esquerdo do mapa; a base aparece
+// onde o dedo encosta (flutuante, presa dentro da zona) e o knob segue o dedo.
+JoystickZone < UIWidget
+  size: 230 230
   focusable: false
   phantom: false
-  opacity: 0.85
 
-JoystickPointer < UIWidget
-  size: 49 49
-  image-source: /images/game/mobile/keypad_pointer
+JoystickBase < UIWidget
+  size: 160 160
+  image-source: /images/game/mobile/joystick_base
+  image-fixed-ratio: true
   focusable: false
   phantom: true
+  opacity: 0.7
+
+JoystickKnob < UIWidget
+  size: 64 64
+  image-source: /images/game/mobile/joystick_knob
+  focusable: false
+  phantom: true
+  opacity: 0.9

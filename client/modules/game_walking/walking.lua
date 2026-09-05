@@ -898,7 +898,7 @@ function walk(arg_33_0, arg_33_1)
 			return
 		else
 			if g_app.isMobile() and arg_33_0 <= Directions.West then
-				turn(arg_33_0, arg_33_1 > 0)
+				turn(arg_33_0, (arg_33_1 or 0) > 0) -- ticks nil no keyDOWN (joystick virtual)
 			end
 
 			modules.game_textmessage.displayFailureMessage(tr("Sorry, not possible."))
