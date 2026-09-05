@@ -67,6 +67,31 @@
     return el;
   }
 
+  // ?console na URL: espelha o console.log/error (g_logger do client) num painel na
+  // tela — o unico jeito de ler o log do jogo no iPhone sem cabo/Mac.
+  if (/[?&]console/.test(location.search)) {
+    var box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:hidden;z-index:8;" +
+      "color:#9f9;background:rgba(0,0,0,.75);font:11px monospace;padding:3px;pointer-events:none;white-space:pre-wrap;";
+    document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(box); });
+    var lines = [];
+    var ansi = new RegExp("\\x1b\\[[0-9;]*m", "g");
+    var noise = /status: Downloading|monitor run deps|UIGraph|login_screen\.ogg|anniversary/;
+    function push(kind, args) {
+      var msg = Array.prototype.map.call(args, function (a) { return typeof a === "string" ? a : (a && a.message) || JSON.stringify(a); }).join(" ");
+      msg = msg.replace(ansi, "");
+      if (noise.test(msg)) return;
+      lines.push(kind + " " + msg.slice(0, 220));
+      if (lines.length > 40) lines.shift();
+      box.textContent = lines.join("\n");
+    }
+    ["log", "error", "warn"].forEach(function (k) {
+      var orig = console[k];
+      console[k] = function () { push(k === "log" ? "" : k.toUpperCase(), arguments); return orig.apply(console, arguments); };
+    });
+    window.addEventListener("error", function (ev) { push("EXC", [ev.message || String(ev)]); });
+  }
+
   // ?kbdebug na URL: overlay pintado de vermelho + status na tela (sem console no iPhone)
   var debug = /kbdebug/.test(location.search);
   var hudEl = null;
