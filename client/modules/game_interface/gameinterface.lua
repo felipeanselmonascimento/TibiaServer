@@ -1801,6 +1801,24 @@ function processMobileMapClick(arg_93_0, arg_93_1, arg_93_2, arg_93_3, arg_93_4,
 		end
 	end
 
+	-- toque em chao livre = andar ate la' (o app Android do RubinOT anda pelo keypad
+	-- nativo; no browser o toque no mapa e' o controle principal, joystick e' opcao)
+	if arg_93_3 and (arg_93_2 == MouseLeftButton or arg_93_2 == MouseTouch2 or arg_93_2 == MouseTouch3) then
+		local var_93_2 = g_map.getTile(arg_93_3)
+
+		if var_93_2 and not var_93_2:isWalkable(false) then
+			modules.game_textmessage.displayFailureMessage(tr("Sorry, not possible."))
+
+			return false
+		end
+
+		if var_93_0 and not var_93_0:isWalkLocked() then
+			var_93_0:autoWalk(arg_93_3)
+		end
+
+		return true
+	end
+
 	return false
 end
 

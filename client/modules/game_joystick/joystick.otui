@@ -1,0 +1,13 @@
+JoystickPad < UIWidget
+  size: 150 150
+  image-source: /images/game/mobile/keypad
+  image-fixed-ratio: true
+  focusable: false
+  phantom: false
+  opacity: 0.85
+
+JoystickPointer < UIWidget
+  size: 49 49
+  image-source: /images/game/mobile/keypad_pointer
+  focusable: false
+  phantom: true

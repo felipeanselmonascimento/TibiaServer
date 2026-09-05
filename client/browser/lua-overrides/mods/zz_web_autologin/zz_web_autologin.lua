@@ -25,7 +25,7 @@ local function poll()
         log("window=" .. g_window.getWidth() .. "x" .. g_window.getHeight() .. " density=" .. tostring(g_window.getDisplayDensity())
           .. " mobile=" .. tostring(g_app.isMobile()) .. " root=" .. r(root))
         for _, c in ipairs(root:getChildren()) do
-          log(string.format("  %-28s %-20s vis=%s", tostring(c:getId()), r(c), tostring(c:isVisible())))
+          log(string.format("  %-28s %-20s vis=%s class=%s style=%s phantom=%s", tostring(c:getId()), r(c), tostring(c:isVisible()), tostring(c:getClassName()), tostring(c:getStyleName()), tostring(c:isPhantom())))
           if c:getId() == "gameMapPanel" or c:getId() == "gameBottomPanel" then
             for _, cc in ipairs(c:getChildren()) do
               log(string.format("      %-24s %-20s vis=%s", tostring(cc:getId()), r(cc), tostring(cc:isVisible())))

@@ -28,6 +28,7 @@ Module
     - game_cooldown
     - game_modaldialog
     - game_walking
+    - game_joystick
     - game_itemselector
     - game_actionbar
     - game_prey

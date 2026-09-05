@@ -159,6 +159,23 @@ try {
       await send(ws, "Input.dispatchMouseEvent", { type, x: c.x, y: c.y, button: "left", clickCount: 1 });
     log(`[click] ${c.x},${c.y} @${c.at}s`);
   }
+  // PROBE_HOLD="x,y>x2,y2@seg~ms": aperta em x,y, arrasta ate x2,y2, segura ms e solta (joystick)
+  if (process.env.PROBE_HOLD) {
+    const m = process.env.PROBE_HOLD.match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);
+    if (m) {
+      const [x1, y1, x2, y2, at, hold] = m.slice(1).map(Number);
+      if (at > elapsed) { await sleep((at - elapsed) * 1000); elapsed = at; }
+      await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: x1, y: y1 });
+      await sleep(100);
+      await send(ws, "Input.dispatchMouseEvent", { type: "mousePressed", x: x1, y: y1, button: "left", clickCount: 1 });
+      await sleep(100);
+      await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: x2, y: y2, button: "left" });
+      await sleep(hold);
+      await send(ws, "Input.dispatchMouseEvent", { type: "mouseReleased", x: x2, y: y2, button: "left", clickCount: 1 });
+      elapsed += (hold + 200) / 1000;
+      log(`[hold] ${x1},${y1} -> ${x2},${y2} por ${hold}ms @${at}s`);
+    }
+  }
   // PROBE_TYPE="texto@seg": foca o overlay do teclado (webinput.js) e digita nele
   if (process.env.PROBE_TYPE) {
     const i = process.env.PROBE_TYPE.lastIndexOf("@");

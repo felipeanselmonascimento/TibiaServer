@@ -1,0 +1,8 @@
+Module
+  name: game_joystick
+  description: Joystick virtual (modo mobile) com a arte do keypad do RubinOT
+  author: elysera
+  sandboxed: true
+  scripts: [ joystick ]
+  @onLoad: init()
+  @onUnload: terminate()

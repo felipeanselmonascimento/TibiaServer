@@ -537,7 +537,19 @@ function checkPressedWalkKeys(arg_31_0)
 	end
 end
 
+-- joystick virtual (game_joystick): enquanto o dedo esta no pad conta como tecla
+-- de andar segurada, senao o walk() repetido na mesma direcao vira "tecla solta" (stop)
+local virtualWalkPressed = false
+
+function setVirtualWalkPressed(pressed)
+	virtualWalkPressed = pressed and true or false
+end
+
 function isWalkKeyPressed()
+	if virtualWalkPressed then
+		return true
+	end
+
 	local var_32_0 = {
 		"Up",
 		"Right",
