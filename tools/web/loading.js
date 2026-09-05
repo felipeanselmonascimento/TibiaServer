@@ -137,6 +137,64 @@
   window.addEventListener("error", function (ev) {
     if (!done && ev && ev.message) window.otcLoading.error(ev.message);
   });
+  // --- relatorio de crash: erro fatal do runtime (abort/trap/excecao nao tratada)
+  // vira um painel vermelho com a mensagem (da' para tirar print no celular) e
+  // fica guardado no localStorage; na proxima carga a mensagem da ultima queda
+  // aparece no rodape da tela de carregamento e no console.
+  (function () {
+    var KEY = "otc-last-crash";
+    var shown = false;
+    function panel(msg) {
+      if (shown) return; shown = true;
+      var el = document.createElement("div");
+      el.id = "otc-crash";
+      el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(80,0,0,.92);color:#ffd0d0;" +
+        "font:12px monospace;padding:10px 12px;max-height:45%;overflow:auto;white-space:pre-wrap;border-top:2px solid #f08080";
+      el.textContent = "O jogo parou (" + new Date().toLocaleTimeString() + "):\n" + msg + "\n\n[toque aqui para recarregar]";
+      el.addEventListener("click", function () { location.reload(); });
+      document.body.appendChild(el);
+    }
+    function crash(msg) {
+      msg = String(msg || "erro desconhecido").slice(0, 1500);
+      try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), msg: msg, ua: navigator.userAgent })); } catch (_) {}
+      console.error("[crash] " + msg);
+      if (document.body) panel(msg); else document.addEventListener("DOMContentLoaded", function () { panel(msg); });
+    }
+    window.otcCrash = crash;
+    window.addEventListener("error", function (ev) {
+      var m = ev && (ev.message || (ev.error && ev.error.message));
+      if (!m) return;
+      // erros de recurso (img/script) chegam sem message; ignora ruido de rede
+      if (/ResizeObserver|Script error\.?$/.test(m)) return;
+      crash(m + (ev.error && ev.error.stack ? "\n" + String(ev.error.stack).slice(0, 600) : ""));
+    });
+    window.addEventListener("unhandledrejection", function (ev) {
+      var r = ev && ev.reason;
+      crash("unhandledrejection: " + (r && (r.stack || r.message) || r));
+    });
+    if (typeof Module === "object") {
+      var origAbort = Module.onAbort;
+      Module.onAbort = function (reason) { crash("abort: " + reason); if (origAbort) return origAbort(reason); };
+    }
+    // ultima queda (se houve): mostra no rodape e no console, depois limpa
+    try {
+      var last = localStorage.getItem(KEY);
+      if (last) {
+        localStorage.removeItem(KEY);
+        var o = JSON.parse(last);
+        var when = new Date(o.t).toLocaleString();
+        console.warn("[crash] ultima sessao caiu em " + when + ": " + o.msg);
+        var showLast = function () {
+          if (!err) return;
+          err.style.display = "block";
+          err.style.color = "#e0a060";
+          err.textContent = "Ultima sessao caiu em " + when + ":\n" + o.msg.slice(0, 300);
+        };
+        if (err) showLast(); else document.addEventListener("DOMContentLoaded", function () { setTimeout(showLast, 0); });
+      }
+    } catch (_) {}
+  })();
+
   // --- celular em pe': o jogo e' feito para paisagem (so' ~200-440 px logicos de
   // largura em retrato). Em vez de layout vertical, um aviso por cima de tudo
   // (inclusive desta tela de carregamento) pedindo para virar o aparelho; some
