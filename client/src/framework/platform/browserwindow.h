@@ -32,6 +32,13 @@
 class BrowserWindow : public PlatformWindow
 {
     void internalInitGL();
+    // Canvas no tamanho FISICO (css * devicePixelRatio) e UI em fisico/density.
+    // No celular a density e' escolhida para uma altura logica de ~440 (o app
+    // Android do RubinOT roda em 956x440); no desktop density = dpr (UI = css).
+    // Eventos de mouse/toque chegam em px CSS: logico = css * m_inputScale.
+    void applyCanvasSize(bool initial);
+    float m_devicePixelRatio{ 1.f };
+    float m_inputScale{ 1.f };
 
 
 public:

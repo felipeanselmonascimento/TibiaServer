@@ -25,6 +25,8 @@
 
 #include <framework/core/application.h>
 #include "browserwindow.h"
+#include <algorithm>
+#include <framework/platform/platform.h>
 #include <framework/core/eventdispatcher.h>
 #include <framework/core/resourcemanager.h>
 #include <framework/util/crypt.h>
@@ -165,11 +167,36 @@ void BrowserWindow::terminate() {
     m_running = false;
 }
 
+void BrowserWindow::applyCanvasSize(const bool initial) {
+    double cssW, cssH;
+    emscripten_get_element_css_size("#canvas", &cssW, &cssH);
+    m_devicePixelRatio = static_cast<float>(emscripten_get_device_pixel_ratio());
+    if (m_devicePixelRatio <= 0.f)
+        m_devicePixelRatio = 1.f;
+    const int w = static_cast<int>(cssW * m_devicePixelRatio);
+    const int h = static_cast<int>(cssH * m_devicePixelRatio);
+    if (!initial && m_size.width() == w && m_size.height() == h)
+        return;
+
+    emscripten_set_canvas_element_size("#canvas", w, h);
+    m_size = Size(w, h);
+
+    // altura logica alvo no celular: 440 (com teto para nao ficar borrado em tablets)
+    static constexpr float MOBILE_LOGICAL_HEIGHT = 440.f;
+    float density = m_devicePixelRatio;
+    if (g_platform.isMobile() && h > 0)
+        density = std::max(1.f, static_cast<float>(h) / MOBILE_LOGICAL_HEIGHT);
+    m_inputScale = m_devicePixelRatio / density;
+    m_displayDensity = density; // sem o setter: o resize logo abaixo ja aplica
+
+    if (!initial) {
+        glViewport(0, 0, w, h);
+        m_onResize(m_size);
+    }
+}
+
 void BrowserWindow::internalInitGL() {
-    double w, h;
-    emscripten_get_element_css_size("#canvas", &w, &h);
-    m_size = Size(int(w), int(h));
-    emscripten_set_canvas_element_size("#canvas", int(w), int(h));
+    applyCanvasSize(true);
 
 
     EmscriptenWebGLContextAttributes attr;
@@ -180,7 +207,7 @@ void BrowserWindow::internalInitGL() {
     emscripten_webgl_make_context_current(ctx);
 
 
-    glViewport(0, 0, int(w), int(h));
+    glViewport(0, 0, m_size.width(), m_size.height());
 }
 
 void BrowserWindow::poll() {
@@ -364,20 +391,13 @@ void BrowserWindow::handleMouseWheelCallback(const EmscriptenWheelEvent* event) 
 
 
 void BrowserWindow::handleResizeCallback(const EmscriptenUiEvent* event) {
-    double w, h;
-    emscripten_get_element_css_size("#canvas", &w, &h);
-    if (m_size.width() != int(w) || m_size.height() != int(h)) {
-        emscripten_set_canvas_element_size("#canvas", int(w), int(h));
-        glViewport(0, 0, int(w), int(h));
-        m_size = Size(int(w), int(h));
-        m_onResize(m_size);
-    }
+    applyCanvasSize(false);
 }
 
 void BrowserWindow::handleMouseMotionCallback(const EmscriptenMouseEvent* mouseEvent) {
     m_inputEvent.reset();
     m_inputEvent.type = Fw::MouseMoveInputEvent;
-    Point newMousePos(mouseEvent->clientX / m_displayDensity, mouseEvent->clientY / m_displayDensity);
+    Point newMousePos(static_cast<int>(mouseEvent->clientX * m_inputScale), static_cast<int>(mouseEvent->clientY * m_inputScale));
     m_inputEvent.mouseMoved = newMousePos - m_inputEvent.mousePos;
     m_inputEvent.mousePos = newMousePos;
     if (m_onInputEvent)
@@ -394,7 +414,7 @@ void BrowserWindow::handleTouchCallback(int eventType, const EmscriptenTouchEven
         };
         g_dispatcher.addEvent([this, eventType, event] {
             m_inputEvent.reset();
-            Point newMousePos(event->touches->targetX / m_displayDensity, event->touches->targetY / m_displayDensity);
+            Point newMousePos(static_cast<int>(event->touches->targetX * m_inputScale), static_cast<int>(event->touches->targetY * m_inputScale));
             m_inputEvent.mouseButton = Fw::MouseLeftButton;
             if (eventType == EMSCRIPTEN_EVENT_TOUCHSTART) {
                 m_clickTimer.restart();
@@ -417,7 +437,7 @@ void BrowserWindow::handleTouchCallback(int eventType, const EmscriptenTouchEven
 void BrowserWindow::updateTouchPosition(const EmscriptenTouchEvent* event) {
     g_dispatcher.addEvent([this, event] {
         m_inputEvent.reset();
-        Point newMousePos(event->touches->targetX / m_displayDensity, event->touches->targetY / m_displayDensity);
+        Point newMousePos(static_cast<int>(event->touches->targetX * m_inputScale), static_cast<int>(event->touches->targetY * m_inputScale));
         m_inputEvent.mouseMoved = newMousePos - m_inputEvent.mousePos;
         m_inputEvent.mousePos = newMousePos;
         m_inputEvent.type = Fw::MouseMoveInputEvent;

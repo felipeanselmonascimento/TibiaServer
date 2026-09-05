@@ -60,9 +60,19 @@ public:
 #ifndef __EMSCRIPTEN__
         return m_device.type == Mobile;
 #else
-        return MAIN_THREAD_EM_ASM_INT({
-            return (/iphone|ipod|ipad|android/i).test(navigator.userAgent);
-        }) == 1;
+        // O UIWidget consulta isto a cada atualizacao de estado ($mobile no OTUI):
+        // calcular UMA vez (a versao original fazia um MAIN_THREAD_EM_ASM sincrono
+        // por chamada). TIBIASERVER_MOBILE=1/0 (ENV da pagina, ?mobile na URL)
+        // forca o modo para testar no PC.
+        static const bool mobile = [] {
+            if (const char* env = std::getenv("TIBIASERVER_MOBILE"); env && env[0] != '\0')
+                return env[0] == '1';
+            return MAIN_THREAD_EM_ASM_INT({
+                return (/iphone|ipod|ipad|android/i).test(navigator.userAgent) ||
+                       (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent)); // iPad em modo desktop
+            }) == 1;
+        }();
+        return mobile;
 #endif
     }
     bool isBrowser() { return m_device.type == Browser; }

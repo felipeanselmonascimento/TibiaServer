@@ -57,9 +57,11 @@ void webTextInputShow(UITextEdit* edit)
     const std::string text = std::string(edit->getText());
     // SINCRONO de proposito: a versao ASYNC executa depois que `text` morreu (o JS
     // recebia lixo). Custo: uma ida a thread principal por foco/tecla — irrelevante.
+    // rect e' logico; css = logico * density / devicePixelRatio — o JS (thread
+    // principal, que tem `window`) faz a divisao; aqui vai so' a density
     MAIN_THREAD_EM_ASM({
-        if (window.otcTextInput) window.otcTextInput.show($0, $1, $2, $3, $4 === 1, UTF8ToString($5));
-    }, rect.x(), rect.y(), rect.width(), rect.height(), edit->isTextHidden() ? 1 : 0, text.c_str());
+        if (window.otcTextInput) window.otcTextInput.show($0, $1, $2, $3, $4 === 1, UTF8ToString($5), $6 / (window.devicePixelRatio || 1));
+    }, rect.x(), rect.y(), rect.width(), rect.height(), edit->isTextHidden() ? 1 : 0, text.c_str(), static_cast<double>(g_window.getDisplayDensity()));
 }
 
 void webTextInputHide()

@@ -358,7 +358,7 @@ end
 function load()
 	local var_15_0 = g_settings.getNode("game_interface")
 
-	if var_15_0 and var_15_0.splitterMarginBottom then
+	if var_15_0 and var_15_0.splitterMarginBottom and not g_app.isMobile() then
 		bottomSplitter:setMarginBottom(var_15_0.splitterMarginBottom)
 	end
 end
@@ -2321,6 +2321,10 @@ function refreshViewMode()
 
 		if g_app.isMobile() then
 			gameMapPanel:setMarginTop(-32)
+			-- o splitter inferior guarda os 200px do console do desktop; no mobile o
+			-- console fica oculto (gameBottomPanel com altura 0) e o mapa parava 170px
+			-- acima da action bar (faixa preta). Encostar o splitter no rodape.
+			bottomSplitter:setMarginBottom(0)
 		end
 
 		if modules.game_console then

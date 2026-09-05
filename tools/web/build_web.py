@@ -60,6 +60,23 @@ def ensure_container():
         run(["docker", "start", CONTAINER])
 
 
+def make_icons():
+    """icon-192/512.png a partir do brasao (tools/branding/elysera_crest.png), fundo preto."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("aviso: PIL ausente, sem icones do PWA")
+        return
+    crest = Image.open(ROOT / "tools/branding/elysera_crest.png").convert("RGBA")
+    for size in (192, 512):
+        bg = Image.new("RGBA", (size, size), (0, 0, 0, 255))
+        pad = size // 10
+        c = crest.copy()
+        c.thumbnail((size - 2 * pad, size - 2 * pad))
+        bg.alpha_composite(c, ((size - c.width) // 2, (size - c.height) // 2))
+        bg.convert("RGB").save(OUT / f"icon-{size}.png")
+
+
 def make_dev_html():
     html = (OUT / "otclient.html").read_text(encoding="utf-8")
     anchor = 'document.getElementById("start").style.display="block"'
@@ -79,14 +96,38 @@ def make_dev_html():
     env_prerun = ('function(){ENV.TIBIASERVER_LOGIN_URL=location.origin+"/login";'
                   'ENV.TIBIASERVER_UPDATE_URL=location.origin+"/updates";'
                   'ENV.TIBIASERVER_GAUTH_URL=location.origin+"/gauth";'
-                  'ENV.TIBIASERVER_THINGS_URL=location.origin+"/things/1525"},')
+                  'ENV.TIBIASERVER_THINGS_URL=location.origin+"/things/1525";'
+                  # ?mobile / ?mobile=0 forca o modo mobile (teste no PC); ?autologin=email:senha
+                  # so' automatiza o que o usuario digitaria (sonda web-only, browser/lua-overrides)
+                  'var q=new URLSearchParams(location.search);'
+                  'if(q.has("mobile"))ENV.TIBIASERVER_MOBILE=(q.get("mobile")==="0")?"0":"1";'
+                  'if(q.get("autologin"))ENV.TIBIASERVER_AUTOLOGIN=q.get("autologin");'
+                  'if(q.has("dump"))ENV.TIBIASERVER_AUTOLOGIN_DUMP="1"},')
     if "preRun:[" not in dev:
         sys.exit("otclient.html mudou: preRun nao encontrado")
     dev = dev.replace("preRun:[", "preRun:[" + env_prerun, 1)
+    # PWA: "Adicionar a Tela de Inicio" abre em tela cheia (sem barras do Safari);
+    # o manifest pede paisagem (Android respeita; iOS ignora orientation, mas o
+    # standalone ja tira as barras). Icones gerados do brasao (tools/branding).
+    pwa = ('<link rel="manifest" href="manifest.webmanifest">'
+           '<meta name="apple-mobile-web-app-capable" content="yes">'
+           '<meta name="mobile-web-app-capable" content="yes">'
+           '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+           '<meta name="apple-mobile-web-app-title" content="Elysera">'
+           '<link rel="apple-touch-icon" href="icon-192.png">'
+           '<meta name="theme-color" content="#000000">')
+    dev = dev.replace("<title>", pwa + "<title>", 1)
     (OUT / "dev.html").write_text(dev, encoding="utf-8", newline="\n")
     # a pagina normal (botao Start) tambem precisa dos things e das URLs
     plain = html.replace(script, "<script src=webinput.js></script><script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
     plain = plain.replace("preRun:[", "preRun:[" + env_prerun, 1)
+    plain = plain.replace("<title>", pwa + "<title>", 1)
+    (OUT / "manifest.webmanifest").write_text(
+        '{"name":"Elysera","short_name":"Elysera","start_url":"dev.html","scope":"./","display":"fullscreen",'
+        '"orientation":"landscape","background_color":"#000000","theme_color":"#000000",'
+        '"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},'
+        '{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}', encoding="utf-8")
+    make_icons()
     (OUT / "otclient.html").write_text(plain, encoding="utf-8", newline="\n")
 
 

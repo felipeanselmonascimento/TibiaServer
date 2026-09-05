@@ -77,7 +77,8 @@
       hudEl.style.cssText = "position:fixed;left:4px;bottom:4px;z-index:9;color:#0f0;background:rgba(0,0,0,.7);font:12px monospace;padding:4px;pointer-events:none;max-width:95vw;white-space:pre-wrap;";
       document.body.appendChild(hudEl);
     }
-    hudEl.textContent = msg;
+    var t = ((performance.now() / 1000) | 0) + "s ";
+    hudEl.textContent = (hudEl.textContent + "\n" + t + msg).split("\n").slice(-8).join("\n");
   }
   if (debug) {
     document.addEventListener("touchstart", function (ev) {
@@ -96,15 +97,16 @@
 
   window.otcTextInput = {
     // x,y,w,h em pixels do canvas (o BrowserWindow usa o tamanho CSS do canvas, 1:1)
-    show: function (x, y, w, h, isPassword, text) {
+    show: function (x, y, w, h, isPassword, text, scale) {
+      scale = scale || 1; // px logicos do client -> px CSS
       if (window.otcTextInputDebug) console.log("otcTextInput.show", x, y, w, h, isPassword, JSON.stringify(text));
       hud("show " + x + "," + y + " " + w + "x" + h + (isPassword ? " senha" : "") + " canvas=" + (canvas() ? Math.round(canvas().getBoundingClientRect().width) + "x" + Math.round(canvas().getBoundingClientRect().height) : "?"));
       var e = ensure();
       var r = canvas() ? canvas().getBoundingClientRect() : { left: 0, top: 0 };
-      e.style.left = (r.left + x) + "px";
-      e.style.top = (r.top + y) + "px";
-      e.style.width = Math.max(w, 1) + "px";
-      e.style.height = Math.max(h, 1) + "px";
+      e.style.left = (r.left + x * scale) + "px";
+      e.style.top = (r.top + y * scale) + "px";
+      e.style.width = Math.max(w * scale, 1) + "px";
+      e.style.height = Math.max(h * scale, 1) + "px";
       var type = isPassword ? "password" : "text";
       if (e.type !== type) e.type = type;
       e.setAttribute("autocomplete", isPassword ? "current-password" : "off");
@@ -119,6 +121,7 @@
     },
     hide: function () {
       if (window.otcTextInputDebug) console.log("otcTextInput.hide", visible);
+      hud("hide (visivel=" + visible + ")");
       if (!el || !visible) return;
       visible = false;
       el.style.display = "none";

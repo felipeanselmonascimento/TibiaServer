@@ -1,0 +1,73 @@
+-- Build web (browser/lua-overrides): faz o login sozinho quando a pagina veio com
+-- ?autologin=email:senha (build_web.py poe isso em TIBIASERVER_AUTOLOGIN). So'
+-- automatiza o que o usuario digitaria; sem a env nao faz nada. Usado pela
+-- sonda headless (tools/web/headless_probe.mjs) para chegar em jogo.
+local spec = os.getenv("TIBIASERVER_AUTOLOGIN")
+local tries = 0
+
+local function log(msg) g_logger.error("WEBPROBE: " .. tostring(msg)) end
+
+local function poll()
+  tries = tries + 1
+  local L = modules.client_login
+  if g_game.isOnline() then
+    local p = g_game.getLocalPlayer()
+    local pos = p and p:getPosition()
+    if tries % 10 == 0 or not L.__loggedOnline then
+      local first = not L.__loggedOnline
+      L.__loggedOnline = true
+      log(string.format("ONLINE t=%d name=%s pos=%s", tries, p and p:getName() or "?",
+        pos and (pos.x .. "," .. pos.y .. "," .. pos.z) or "?"))
+      if first and os.getenv("TIBIASERVER_AUTOLOGIN_DUMP") then
+        -- arvore rasa do gameRootPanel: id + rect + visivel (diagnostico de layout)
+        local root = modules.game_interface.getRootPanel()
+        local function r(w) local q = w:getRect() return string.format("%d,%d %dx%d", q.x, q.y, q.width, q.height) end
+        log("window=" .. g_window.getWidth() .. "x" .. g_window.getHeight() .. " density=" .. tostring(g_window.getDisplayDensity())
+          .. " mobile=" .. tostring(g_app.isMobile()) .. " root=" .. r(root))
+        for _, c in ipairs(root:getChildren()) do
+          log(string.format("  %-28s %-20s vis=%s", tostring(c:getId()), r(c), tostring(c:isVisible())))
+          if c:getId() == "gameMapPanel" or c:getId() == "gameBottomPanel" then
+            for _, cc in ipairs(c:getChildren()) do
+              log(string.format("      %-24s %-20s vis=%s", tostring(cc:getId()), r(cc), tostring(cc:isVisible())))
+            end
+          end
+        end
+      end
+    end
+  else
+    local chars = L and L.G and L.G.characters
+    if chars and #chars > 0 and not L.__probeEntered then
+      L.__probeEntered = true
+      local c = chars[1]
+      local ok, err = pcall(function()
+        L.CharacterList.doLoginNeutral(c.vocation or c.vocationName or 0, {
+          worldIp = c.worldIp or c.worldHost, worldPort = c.worldPort,
+          worldName = c.worldName or c.gameworldName, worldId = c.worldId,
+          characterName = c.name or c.characterName })
+      end)
+      log("doLoginNeutral ok=" .. tostring(ok) .. " err=" .. tostring(err))
+    end
+  end
+  if tries < 300 then scheduleEvent(poll, 1000) end
+end
+
+function init()
+  if not spec or spec == "" then return end
+  local email, password = spec:match("^(.-):(.*)$")
+  if not email then log("TIBIASERVER_AUTOLOGIN sem ':' (email:senha)") return end
+  local function tryStart(n)
+    if g_game.getClientVersion() == 0 and n < 30 then
+      scheduleEvent(function() tryStart(n + 1) end, 1000)
+      return
+    end
+    local L = modules.client_login
+    if not L then log("modules.client_login ausente") return end
+    L.CharacterList.exitLagLoaded = true
+    local ok, err = pcall(function() L.EnterGame.doLogin(email, password) end)
+    log("doLogin(" .. email .. ") ok=" .. tostring(ok) .. " err=" .. tostring(err))
+    scheduleEvent(poll, 1000)
+  end
+  scheduleEvent(function() tryStart(0) end, 8000)
+end
+
+function terminate() end

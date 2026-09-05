@@ -219,6 +219,20 @@ local marketCategoryNames = {
     [31] = "Unassigned"
 }
 
+-- ===== g_app.isMobile: o modo mobile do RubinOT (app Android deles) =====
+--
+-- gameinterface/console/healthinfo/walking/... testam g_app.isMobile() em ~30
+-- pontos (processMobileMapClick, gameLeftActions, zoom 9 + aware range 22x18,
+-- console em modo mobile, scrollbars de 24px...). No engine deles e' C++; aqui
+-- caia no auto-stub (nil = desktop sempre). Segue o g_platform (no browser: UA
+-- do telefone, ou TIBIASERVER_MOBILE=1 via ?mobile na URL para testar no PC).
+if g_app and not rawget(g_app, "isMobile") then
+    local function isMobile()
+        return g_platform.isMobile()
+    end
+    g_app.isMobile = isMobile
+end
+
 -- ===== g_game: a superficie de protocolo deles (159 funcoes a mais) =====
 --
 -- O protocolo do RubinOT tem ~159 g_game.* que o nosso C++ nao tem (request*,

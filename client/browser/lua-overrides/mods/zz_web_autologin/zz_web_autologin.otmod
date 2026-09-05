@@ -1,0 +1,10 @@
+Module
+  name: zz_web_autologin
+  description: Build web: login automatico quando a pagina traz ?autologin=email:senha (sonda headless)
+  author: elysera
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ zz_web_autologin ]
+  @onLoad: init()
+  @onUnload: terminate()
