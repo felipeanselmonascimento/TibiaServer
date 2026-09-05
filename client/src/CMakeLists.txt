@@ -317,7 +317,18 @@ else()
     endif()
     find_package(LuaJIT REQUIRED)
   else()
-    set(LUA_LIBRARY ${LUA_LIBRARY} ${CMAKE_SOURCE_DIR}/browser/include/lua51/liblua.a)
+    # Lua 5.1.5 compilado do FONTE como C++ (browser/lua51-src): com __cplusplus o
+    # luaconf.h troca longjmp por throw/try, o mesmo mecanismo de excecao dos nossos
+    # frames C++ (-fexceptions). O liblua.a pre-compilado do OTArchive usava longjmp
+    # do emscripten atravessando frames C++ e deixava a pilha do VM corrompida
+    # (trap "memory access out of bounds" em luaV_gettable apos erro num handler).
+    file(GLOB LUA51_SOURCES ${CMAKE_SOURCE_DIR}/browser/lua51-src/*.c)
+    set_source_files_properties(${LUA51_SOURCES} PROPERTIES LANGUAGE CXX)
+    add_library(lua51 STATIC ${LUA51_SOURCES})
+    target_include_directories(lua51 PRIVATE ${CMAKE_SOURCE_DIR}/browser/include/lua51)
+    target_compile_options(lua51 PRIVATE -x c++ -fexceptions -Wno-deprecated -Wno-everything)
+    set_target_properties(lua51 PROPERTIES UNITY_BUILD OFF)
+    set(LUA_LIBRARY ${LUA_LIBRARY} lua51)
     set(BROWSER_INCLUDE_DIR ${BROWSER_INCLUDE_DIR} ${CMAKE_SOURCE_DIR}/browser/include)
   endif()
 endif()
@@ -955,6 +966,7 @@ elseif(WASM)
           -sINITIAL_MEMORY=1073741824
           --preload-file=../otclientrc.lua@otclientrc.lua
           --preload-file=../init.lua@init.lua
+          --preload-file=../config.ini@config.ini
           --preload-file=../data@data
           --preload-file=../mods@mods
           --preload-file=../modules@modules

@@ -504,6 +504,7 @@ function CyclopediaItems.showNpcData(arg_18_0)
 	local var_18_4 = false
 
 	for iter_18_0, iter_18_1 in pairs(var_18_0) do
+		repeat
 		local var_18_5 = iter_18_1.buyPrice
 		local var_18_6 = iter_18_1.salePrice
 		local var_18_7 = iter_18_1.name
@@ -511,7 +512,7 @@ function CyclopediaItems.showNpcData(arg_18_0)
 
 		if var_18_5 ~= 0 then
 			if var_18_7 == "Rashid" and var_18_3 or var_18_7 == "Yasir" and var_18_4 then
-				goto label_18_0
+				break
 			end
 
 			if var_18_7 == "Rashid" then
@@ -570,7 +571,7 @@ function CyclopediaItems.showNpcData(arg_18_0)
 			var_18_2 = var_18_2 + 1
 		end
 
-		::label_18_0::
+		until true
 	end
 
 	function VisibleCyclopediaPanel.panelitemshide.sellToList.onChildFocusChange(arg_19_0, arg_19_1)
@@ -1065,6 +1066,7 @@ function CyclopediaItems.onRedirect(arg_38_0)
 	CyclopediaItems.loadItems()
 	CyclopediaItems.showCategories()
 
+	local found_38_0 = false
 	for iter_38_0, iter_38_1 in orderedNumber(MarketCategory, true, {
 		[MarketCategory.MetaWeapons] = true
 	}) do
@@ -1083,12 +1085,12 @@ function CyclopediaItems.onRedirect(arg_38_0)
 
 				var_38_0:setBackgroundColor("#404040")
 
-				goto label_38_0
+				found_38_0 = true break
 			end
 		end
+		if found_38_0 then break end
 	end
 
-	::label_38_0::
 
 	local var_38_1 = VisibleCyclopediaPanel.leftInfo.itemList:getChildren()[1]
 

@@ -234,8 +234,6 @@ config.otml
 # ...e os da build de browser (Emscripten), que moram em browser/overlay-ports/ —
 # sem eles o vcpkg falha em 'Could not find patch' (ficaram de fora na importacao).
 !browser/overlay-ports/**/*.patch
-# Lua 5.1 pre-compilado para wasm32 da build de browser (o *.a acima o escondia).
-!browser/include/lua51/liblua.a
 
 ## Cmake cache
 CMakeLists.txt.user

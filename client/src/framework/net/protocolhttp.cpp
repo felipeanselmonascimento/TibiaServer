@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #ifdef __EMSCRIPTEN__
+#include <emscripten/threading.h>
 #include <cstring>
 #include <limits>
 #else
@@ -206,6 +207,33 @@ void Http::onFetchProgress(emscripten_fetch_t* fetch)
     });
 }
 
+namespace {
+struct PendingFetch
+{
+    emscripten_fetch_attr_t attr;
+    std::string url;
+    void* context; // Http::FetchContext (privado; cast dentro do membro)
+};
+}
+
+void Http::startFetch(const emscripten_fetch_attr_t& attr, const std::string& url, FetchContext* context)
+{
+    auto* pending = new PendingFetch{ attr, url, context };
+    if (emscripten_is_main_runtime_thread()) {
+        startFetchOnMainThread(pending);
+        return;
+    }
+    emscripten_dispatch_to_thread_async(emscripten_main_runtime_thread_id(), EM_FUNC_SIG_VI,
+                                        reinterpret_cast<void*>(&Http::startFetchOnMainThread), nullptr, pending);
+}
+
+void Http::startFetchOnMainThread(void* p)
+{
+    std::unique_ptr<PendingFetch> pending(static_cast<PendingFetch*>(p));
+    if (!emscripten_fetch(&pending->attr, pending->url.c_str()))
+        g_http.completeFetch(static_cast<FetchContext*>(pending->context), nullptr, "http_error::queue");
+}
+
 void Http::completeFetch(FetchContext* rawContext, emscripten_fetch_t* fetch, std::string error)
 {
     std::unique_ptr<FetchContext> context(rawContext);
@@ -313,11 +341,7 @@ int Http::get(const std::string& url, int timeout)
     attr.onerror = &Http::onFetchError;
     attr.onprogress = &Http::onFetchProgress;
 
-    if (!emscripten_fetch(&attr, url.c_str())) {
-        completeFetch(context.release(), nullptr, "http_error::queue");
-    } else {
-        context.release();
-    }
+    startFetch(attr, url, context.release());
 
     return operationId;
 }
@@ -372,11 +396,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
     attr.onerror = &Http::onFetchError;
     attr.onprogress = &Http::onFetchProgress;
 
-    if (!emscripten_fetch(&attr, url.c_str())) {
-        completeFetch(context.release(), nullptr, "http_error::queue");
-    } else {
-        context.release();
-    }
+    startFetch(attr, url, context.release());
 
     return operationId;
 }
@@ -421,11 +441,7 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
     attr.onerror = &Http::onFetchError;
     attr.onprogress = &Http::onFetchProgress;
 
-    if (!emscripten_fetch(&attr, url.c_str())) {
-        completeFetch(context.release(), nullptr, "http_error::queue");
-    } else {
-        context.release();
-    }
+    startFetch(attr, url, context.release());
 
     return operationId;
 }

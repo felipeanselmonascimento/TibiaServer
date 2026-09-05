@@ -4175,6 +4175,7 @@ function checkMagicShooter()
 	local var_198_28 = var_0_0:getHarmony()
 
 	for iter_198_19, iter_198_20 in ipairs(var_198_15) do
+		repeat
 		if var_0_17 then
 			-- block empty
 		else
@@ -4196,13 +4197,13 @@ function checkMagicShooter()
 				local var_198_38 = var_0_59(var_198_34) and (var_198_35.castMode or 0) or 0
 
 				if var_0_0:getMana() < var_198_34.mana or var_198_37 and not var_198_31 and var_198_38 == 0 then
-					goto label_198_0
+					break
 				elseif not table.contains(var_198_34.vocations, translateVocation(var_198_1:getVocation())) then
-					goto label_198_0
+					break
 				elseif not var_0_42(var_198_1, var_198_34.id) then
-					goto label_198_0
+					break
 				elseif var_198_34.spender and var_198_28 < 5 then
-					goto label_198_0
+					break
 				end
 
 				if var_198_35 and var_198_27 >= var_198_35.percent then
@@ -4216,13 +4217,13 @@ function checkMagicShooter()
 						end
 
 						if not var_198_39 or not var_198_34.area then
-							goto label_198_0
+							break
 						end
 
 						var_198_36 = var_0_78(var_198_39, 1, var_198_34.area, var_198_7, true)
 					elseif var_198_38 == 2 then
 						if not var_198_34.area then
-							goto label_198_0
+							break
 						end
 
 						var_198_39 = var_198_5
@@ -4237,7 +4238,7 @@ function checkMagicShooter()
 						end
 					elseif var_198_37 then
 						if not var_198_32 or var_198_32.z ~= var_198_5.z or not var_198_31:canBeSeen() then
-							goto label_198_0
+							break
 						end
 
 						local var_198_40 = var_198_34.range or 3
@@ -4353,7 +4354,7 @@ function checkMagicShooter()
 			end
 		end
 
-		::label_198_0::
+		until true
 	end
 end
 

@@ -58,24 +58,25 @@ function WheelOfDestiny.getSliceIndex(arg_1_0)
 	local var_1_7 = Circle.new(var_1_0, var_1_1, SMALL_CIRCLE)
 
 	for iter_1_0, iter_1_1 in pairs(var_1_2) do
+		repeat
 		if WheelButtons[iter_1_1] then
 			local var_1_8 = WheelButtons[iter_1_1].radius
 			local var_1_9 = Circle.new(var_1_0, var_1_1, var_1_8)
 
 			if var_1_8 == BIG_LARGE_CIRCLE and (var_1_4:inArea(arg_1_0) or var_1_5:inArea(arg_1_0) or var_1_6:inArea(arg_1_0) or var_1_7:inArea(arg_1_0)) then
-				goto label_1_0
+				break
 			elseif var_1_8 == BIG_LARGE_CIRCLE then
 				var_1_9 = var_1_3
 			elseif var_1_8 == LARGE_CIRCLE and (var_1_5:inArea(arg_1_0) or var_1_6:inArea(arg_1_0) or var_1_7:inArea(arg_1_0)) then
-				goto label_1_0
+				break
 			elseif var_1_8 == LARGE_CIRCLE then
 				var_1_9 = var_1_4
 			elseif var_1_8 == BIG_MEDIUM_CIRCLE and (var_1_6:inArea(arg_1_0) or var_1_7:inArea(arg_1_0)) then
-				goto label_1_0
+				break
 			elseif var_1_8 == BIG_MEDIUM_CIRCLE then
 				var_1_9 = var_1_5
 			elseif var_1_8 == MEDIUM_CIRCLE and var_1_7:inArea(arg_1_0) then
-				goto label_1_0
+				break
 			elseif var_1_8 == MEDIUM_CIRCLE then
 				var_1_9 = var_1_6
 			elseif var_1_8 == SMALL_CIRCLE then
@@ -87,7 +88,7 @@ function WheelOfDestiny.getSliceIndex(arg_1_0)
 			end
 		end
 
-		::label_1_0::
+		until true
 	end
 
 	return 0

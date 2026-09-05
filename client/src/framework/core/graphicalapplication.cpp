@@ -43,6 +43,7 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
+#include <emscripten/threading.h>
 #endif
 #include <framework/html/htmlmanager.h>
 #include <framework/platform/platformwindow.h>
@@ -208,6 +209,14 @@ void GraphicalApplication::run()
 
         g_luaThreadId = g_eventThreadId = stdext::getThreadId();
         while (!m_stopping) {
+#ifdef __EMSCRIPTEN__
+            // Callbacks do emscripten_fetch (e o que for despachado a esta thread via
+            // emscripten_dispatch_to_thread) entram na fila de proxy DESTA pthread e so'
+            // rodam quando ela bloqueia ou drena a fila explicitamente. Na tela de login
+            // o loop nao bloqueia nunca (tasks.wait() so' com mapa) e a resposta do POST
+            // de login ficava presa para sempre ("Connecting to login server...").
+            emscripten_current_thread_process_queued_calls();
+#endif
             poll();
 
             if (!g_window.isVisible()) {

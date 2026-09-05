@@ -113,6 +113,12 @@ private:
     struct FetchContext;
     struct WebSocketContext;
 
+    // O XHR do emscripten_fetch vive na thread que o chamou e so' completa quando
+    // ela volta ao event loop do Worker — a thread de Lua/eventos nunca volta
+    // (loop sincrono no pool). Por isso o fetch e' emitido na thread principal do
+    // runtime (a do main(), que cede a cada frame do emscripten_set_main_loop).
+    static void startFetch(const emscripten_fetch_attr_t& attr, const std::string& url, FetchContext* context);
+    static void startFetchOnMainThread(void* pending);
     static void onFetchSuccess(emscripten_fetch_t* fetch);
     static void onFetchError(emscripten_fetch_t* fetch);
     static void onFetchProgress(emscripten_fetch_t* fetch);

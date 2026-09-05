@@ -323,6 +323,7 @@ function refreshStashItems(arg_20_0)
 	end
 
 	for iter_20_0, iter_20_1 in pairs(var_0_0) do
+		repeat
 		local var_20_2 = Item.create
 		local var_20_3 = iter_20_1.itemId
 		local var_20_4 = var_20_2(var_20_3, iter_20_1.itemCount)
@@ -333,7 +334,7 @@ function refreshStashItems(arg_20_0)
 			var_20_3 = 0
 
 			if var_20_3 < var_20_5 and not matchText(arg_20_0, iter_20_1.marketData.name) then
-				goto label_20_0
+				break
 			end
 		end
 
@@ -351,17 +352,17 @@ function refreshStashItems(arg_20_0)
 			end
 
 			if not var_20_6 then
-				goto label_20_0
+				break
 			end
 		end
 
 		if var_0_2.currentIndex ~= 1 then
 			if var_0_2:getCurrentOption().text == "Show Imbuement Items" then
 				if not table.contains(var_0_4, iter_20_1.itemId) then
-					goto label_20_0
+					break
 				end
 			elseif not string.find(var_0_2:getCurrentOption().text:lower(), iter_20_1.marketData.categoryName:lower()) then
-				goto label_20_0
+				break
 			end
 		end
 
@@ -432,7 +433,7 @@ function refreshStashItems(arg_20_0)
 			end
 		end
 
-		::label_20_0::
+		until true
 	end
 
 	var_20_0:enableUpdates()

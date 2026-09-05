@@ -32,11 +32,10 @@
 #elif __has_include(<lua.hpp>)
 #include <lua.hpp>
 #elif defined(__EMSCRIPTEN__)
-extern "C" {
+// Lua 5.1.5 compilado como C++ (browser/lua51-src) -> linkage C++, sem extern "C"
 #include <lua51/lua.h>
 #include <lua51/lualib.h>
 #include <lua51/lauxlib.h>
-}
 #define LUAJIT_VERSION = "LUA 5.1"
 #else
 #error "Cannot detect luajit library"

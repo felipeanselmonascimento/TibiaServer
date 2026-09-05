@@ -119,6 +119,7 @@ function Bosstiary.configureBossList(arg_3_0, arg_3_1)
 	local var_3_2 = 0
 
 	for iter_3_2, iter_3_3 in pairs(arg_3_0) do
+		local skip_3_0 = false
 		local var_3_3 = iter_3_3[1]
 		local var_3_4 = iter_3_3[2]
 		local var_3_5 = iter_3_3[3]
@@ -133,46 +134,47 @@ function Bosstiary.configureBossList(arg_3_0, arg_3_1)
 			for iter_3_4, iter_3_5 in pairs(var_0_2) do
 				if not iter_3_5 then
 					if iter_3_4 == var_3_4 + 1 or iter_3_4 == 6 and var_3_5 == 0 then
-						goto label_3_0
+						skip_3_0 = true break
 					end
 
 					local var_3_8 = baseKillData[var_3_4 + 1]
 
 					if iter_3_4 == 7 and var_3_5 > 0 and var_3_5 < var_3_8.firstUnlock then
-						goto label_3_0
+						skip_3_0 = true break
 					end
 
 					if iter_3_4 == 8 and var_3_5 > 0 and var_3_5 >= var_3_8.firstUnlock and var_3_5 < var_3_8.secondUnlock then
-						goto label_3_0
+						skip_3_0 = true break
 					end
 
 					if iter_3_4 == 9 and var_3_5 > 0 and var_3_5 >= var_3_8.secondUnlock and var_3_5 < var_3_8.thirdUnlock or iter_3_4 == 10 and var_3_5 >= var_3_8.thirdUnlock then
-						goto label_3_0
+						skip_3_0 = true break
 					end
 				end
 			end
 
-			if var_3_2 >= 8 then
-				var_3_1 = var_3_1 + 1
-				var_3_2 = 0
+			if not skip_3_0 then
+				if var_3_2 >= 8 then
+					var_3_1 = var_3_1 + 1
+					var_3_2 = 0
+				end
+
+				if var_0_0[var_3_1] == nil then
+					var_0_0[var_3_1] = {}
+				end
+
+				var_3_2 = var_3_2 + 1
+
+				table.insert(var_0_0[var_3_1], {
+					bossID = var_3_3,
+					category = var_3_4,
+					kills = var_3_5,
+					isTracked = var_3_6,
+					outfit = var_3_7
+				})
 			end
-
-			if var_0_0[var_3_1] == nil then
-				var_0_0[var_3_1] = {}
-			end
-
-			var_3_2 = var_3_2 + 1
-
-			table.insert(var_0_0[var_3_1], {
-				bossID = var_3_3,
-				category = var_3_4,
-				kills = var_3_5,
-				isTracked = var_3_6,
-				outfit = var_3_7
-			})
 		end
 
-		::label_3_0::
 	end
 end
 

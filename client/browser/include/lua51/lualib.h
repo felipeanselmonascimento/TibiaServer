@@ -1,5 +1,5 @@
 /*
-** $Id: lualib.h,v 1.36 2005/12/27 17:12:00 roberto Exp $
+** $Id: lualib.h,v 1.36.1.1 2007/12/27 13:02:25 roberto Exp $
 ** Lua standard libraries
 ** See Copyright Notice in lua.h
 */
@@ -36,14 +36,8 @@ LUALIB_API int (luaopen_math) (lua_State *L);
 #define LUA_DBLIBNAME	"debug"
 LUALIB_API int (luaopen_debug) (lua_State *L);
 
-#define LUA_LFSLIBNAME   "lfs"
-LUALIB_API int (luaopen_lfs) (lua_State *L);
-
 #define LUA_LOADLIBNAME	"package"
 LUALIB_API int (luaopen_package) (lua_State *L);
-
-#define LUA_STRUCTLIBNAME "struct"
-LUALIB_API int (luaopen_struct) (lua_State *L);
 
 
 /* open all previous libraries */

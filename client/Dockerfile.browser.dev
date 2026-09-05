@@ -88,11 +88,14 @@ COPY <<'EOF' /opt/webdev/sync.sh
 set -euo pipefail
 rsync -a --delete \
   --exclude '/.git/' --exclude '/build/' --exclude '/build-*/' --exclude '/vcpkg_installed/' \
-  --exclude '/android/' --exclude '/data/things/' --exclude '/data/sounds/' \
+  --exclude '/android/' --exclude '/data/things/' --exclude '/data/sounds/1525/' \
   --exclude '/minimap-pack/' --exclude '/records/' --exclude '/tests/' \
   --exclude '*.exe' --exclude '*.dll' --exclude '*.pdb' --exclude '*.log' --exclude '*.ilk' --exclude '*.obj' --exclude '*.lib' --exclude '*.exp' \
   /src/ /workspace/
-echo "sync ok: $(find /workspace/src -name '*.cpp' | wc -l) .cpp"
+# Lua so' da build de browser por cima do fonte: os arquivos que no desktop sao
+# bytecode LuaJIT (o Lua 5.1 puro nao le) entram aqui como texto decompilado.
+cp -a /src/browser/lua-overrides/. /workspace/
+echo "sync ok: $(find /workspace/src -name '*.cpp' | wc -l) .cpp, overrides: $(find /src/browser/lua-overrides -type f | wc -l)"
 EOF
 COPY <<'EOF' /opt/webdev/build.sh
 #!/bin/bash

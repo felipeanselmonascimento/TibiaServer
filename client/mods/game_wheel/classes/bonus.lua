@@ -2663,6 +2663,7 @@ function getVesselBonus()
 	end
 
 	for iter_12_0, iter_12_1 in pairs(WheelOfDestiny.equipedGemBonuses) do
+		repeat
 		if iter_12_1.bonusID == -1 then
 			-- block empty
 		else
@@ -2695,7 +2696,7 @@ function getVesselBonus()
 							}
 						end
 
-						goto label_12_0
+						break
 					end
 
 					local var_12_10 = getBonusValueUpgrade(iter_12_1.bonusID, iter_12_1.gemID, iter_12_1.supreme, true)
@@ -2824,7 +2825,7 @@ function getVesselBonus()
 			end
 		end
 
-		::label_12_0::
+		until true
 	end
 
 	if #var_12_1 > 0 then

@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Build do client web (Emscripten) de ponta a ponta, pelo container de dev.
+
+    python tools/web/build_web.py            # sync + build incremental + deploy
+    python tools/web/build_web.py --relink   # forca relink (mudou so' Lua/data/mods)
+    python tools/web/build_web.py --things   # (re)gera o pacote things.data (546 MB -> 350 MB)
+    python tools/web/build_web.py --serve    # depois do deploy, sobe o serve_web.py
+
+Passos:
+  1. garante a imagem `otclient-web-dev` (client/Dockerfile.browser.dev) e o container
+     `otclient-web-dev` (fonte por bind mount em /src, build dir num volume nomeado);
+  2. /opt/webdev/sync.sh  — rsync /src -> /workspace + browser/lua-overrides por cima;
+  3. /opt/webdev/build.sh — cmake (1a vez) + ninja otclient. Com --relink apaga
+     bin/otclient.html e .data antes, porque o ninja NAO sabe que o .data depende de
+     data/ modules/ mods/;
+  4. --things: file_packager dos assets 15.25 num pacote separado (fica fora do
+     --preload-file do CMake de proposito — veja Dockerfile.browser.dockerignore);
+  5. copia bin/otclient.{html,js,wasm,data} (+ things.*) para client/build-emscripten-web/
+     e gera dev.html (autostart quando o runtime inicializa + things.js antes do
+     otclient.js + sem o onAbort que o ASSERTIONS rejeita).
+
+Armadilha do Git Bash: docker exec com caminho /opt/... vira C:/Program Files/Git/opt
+sem MSYS_NO_PATHCONV=1 — aqui a chamada e' pelo subprocess, sem shell, entao nao sofre.
+"""
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CLIENT = ROOT / "client"
+IMAGE = "otclient-web-dev"
+CONTAINER = "otclient-web-dev"
+VOLUME = "otclient-web-build"
+BIN = "/workspace/build-emscripten/bin"
+OUT = CLIENT / "build-emscripten-web"
+THINGS_VERSION = "1525"
+
+
+def run(cmd, check=True, capture=False):
+    print("$", " ".join(cmd), flush=True)
+    return subprocess.run(cmd, check=check, text=True, capture_output=capture)
+
+
+def dexec(*args, check=True, capture=False):
+    return run(["docker", "exec", CONTAINER, *args], check=check, capture=capture)
+
+
+def ensure_container():
+    have = run(["docker", "images", "-q", IMAGE], capture=True).stdout.strip()
+    if not have:
+        run(["docker", "build", "-t", IMAGE, "-f", "Dockerfile.browser.dev", "."], check=True)
+    state = run(["docker", "inspect", "-f", "{{.State.Running}}", CONTAINER], check=False, capture=True)
+    if state.returncode != 0:
+        run(["docker", "run", "-d", "--name", CONTAINER,
+             "-v", f"{CLIENT.as_posix()}:/src:ro", "-v", f"{VOLUME}:/workspace/build-emscripten",
+             IMAGE, "sleep", "infinity"])
+    elif state.stdout.strip() != "true":
+        run(["docker", "start", CONTAINER])
+
+
+def make_dev_html():
+    html = (OUT / "otclient.html").read_text(encoding="utf-8")
+    anchor = 'document.getElementById("start").style.display="block"'
+    if anchor not in html:
+        sys.exit("otclient.html mudou: ancora do botao Start nao encontrada")
+    autostart = (',window.__started||(window.__started=1,(function w(){'
+                 '(typeof runtimeInitialized!=="undefined"&&runtimeInitialized)?startGame():setTimeout(w,100)})())')
+    dev = html.replace(anchor, anchor + autostart, 1)
+    script = "<script async src=otclient.js>"
+    if script not in dev:
+        sys.exit("otclient.html mudou: tag do otclient.js nao encontrada")
+    dev = dev.replace(script, "<script src=things.js></script>" + script, 1)
+    dev = dev.replace("onAbort:", "onAbort_ignored:")
+    (OUT / "dev.html").write_text(dev, encoding="utf-8", newline="\n")
+    # a pagina normal (botao Start) tambem precisa dos things
+    plain = html.replace(script, "<script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
+    (OUT / "otclient.html").write_text(plain, encoding="utf-8", newline="\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--relink", action="store_true", help="apaga bin/otclient.html e .data antes (mudou Lua/data/mods)")
+    ap.add_argument("--things", action="store_true", help="(re)gera things.data/things.js")
+    ap.add_argument("--serve", action="store_true", help="sobe tools/web/serve_web.py no fim")
+    ap.add_argument("--no-build", action="store_true", help="so' deploy do que ja esta no container")
+    args = ap.parse_args()
+
+    os.chdir(CLIENT)
+    ensure_container()
+
+    if not args.no_build:
+        dexec("/opt/webdev/sync.sh")
+        if args.relink:
+            dexec("rm", "-f", f"{BIN}/otclient.html", f"{BIN}/otclient.data")
+        dexec("/opt/webdev/build.sh")
+
+    if args.things:
+        dexec("bash", "-lc",
+              f"source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1; cd {BIN} && "
+              f"python3 /opt/emsdk/upstream/emscripten/tools/file_packager.py things.data "
+              f"--preload /src/data/things/{THINGS_VERSION}@/data/things/{THINGS_VERSION} "
+              f"--js-output=things.js --use-preload-cache --no-node")
+
+    OUT.mkdir(exist_ok=True)
+    files = ["otclient.html", "otclient.js", "otclient.wasm", "otclient.data"]
+    if args.things or not (OUT / "things.data").exists():
+        files += ["things.data", "things.js"]
+    for f in files:
+        run(["docker", "cp", f"{CONTAINER}:{BIN}/{f}", str(OUT / f)])
+    make_dev_html()
+    print(f"\nok: {OUT}")
+    print("  dev.html      = autostart (abre direto na tela de login)")
+    print("  otclient.html = botao Start")
+
+    if args.serve:
+        os.execv(sys.executable, [sys.executable, str(ROOT / "tools/web/serve_web.py"), "--root", str(OUT)])
+
+
+if __name__ == "__main__":
+    main()

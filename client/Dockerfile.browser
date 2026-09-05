@@ -49,6 +49,8 @@ RUN git clone --filter=blob:none https://github.com/microsoft/vcpkg.git ${VCPKG_
 WORKDIR /workspace
 # NOSONAR: .dockerignore constrains the build context to tracked source assets required for this build stage
 COPY . /workspace
+# Lua so' da build de browser (bytecode LuaJIT do desktop -> texto decompilado)
+RUN cp -a /workspace/browser/lua-overrides/. /workspace/
 
 ARG BUILD_TYPE=Release
 ENV BUILD_DIR=/workspace/build-emscripten
