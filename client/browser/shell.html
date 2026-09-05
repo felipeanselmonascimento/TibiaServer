@@ -8,10 +8,20 @@
     />
     <title>Loading</title>
     <style>
-      body {
+      /* celular: sem pull-to-refresh, sem rubber band, sem zoom/callout de
+         toque longo — a pagina e' o jogo, nao rola */
+      html, body {
         margin: 0;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        position: fixed;
         background-color: black;
-        overscroll-behavior: contain;
+        overscroll-behavior: none;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
       }
       .backbuffer {
         position: absolute;
@@ -99,21 +109,24 @@
           title.innerHTML = "Runtime error – check console";
         }
       }
+      // touchmove desde o carregamento (arrastar a pagina para baixo = F5 no
+      // Chrome/Safari mobile). { passive: false }: sem isso o listener de
+      // documento e' passivo e o preventDefault e' IGNORADO — era o caso.
+      document.addEventListener("touchmove", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }, { passive: false });
       function startGame() {
         document.getElementById("start").style.display = "none";
         callMain();
         document.addEventListener("touchstart", function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
-        });
-        document.addEventListener("touchmove", function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-        });
+        }, { passive: false });
         document.addEventListener("touchend", function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
-        });
+        }, { passive: false });
         document.addEventListener("keyup", function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
