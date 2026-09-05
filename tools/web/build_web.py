@@ -88,7 +88,7 @@ def make_dev_html():
     script = "<script async src=otclient.js>"
     if script not in dev:
         sys.exit("otclient.html mudou: tag do otclient.js nao encontrada")
-    dev = dev.replace(script, "<script src=webinput.js></script><script src=things.js></script>" + script, 1)
+    dev = dev.replace(script, "<script src=loading.js></script><script src=webinput.js></script><script src=things.js></script>" + script, 1)
     dev = dev.replace("onAbort:", "onAbort_ignored:")
     # URLs de login/updates/gauth = a origem da pagina (serve_web.py e o Caddy fazem
     # reverse proxy em /login, /updates/, /gauth/) — o init.lua le essas envs, e o
@@ -119,7 +119,7 @@ def make_dev_html():
     dev = dev.replace("<title>", pwa + "<title>", 1)
     (OUT / "dev.html").write_text(dev, encoding="utf-8", newline="\n")
     # a pagina normal (botao Start) tambem precisa dos things e das URLs
-    plain = html.replace(script, "<script src=webinput.js></script><script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
+    plain = html.replace(script, "<script src=loading.js></script><script src=webinput.js></script><script src=things.js></script>" + script, 1).replace("onAbort:", "onAbort_ignored:")
     plain = plain.replace("preRun:[", "preRun:[" + env_prerun, 1)
     plain = plain.replace("<title>", pwa + "<title>", 1)
     (OUT / "manifest.webmanifest").write_text(
@@ -166,6 +166,9 @@ def main():
         run(["docker", "cp", f"{CONTAINER}:{BIN}/{f}", str(OUT / f)])
     # teclado do celular: <input> real sobre o campo focado (tools/web/webinput.js)
     (OUT / "webinput.js").write_bytes((ROOT / "tools/web/webinput.js").read_bytes())
+    # tela de carregamento (brasao + barra) e o brasao com fundo transparente
+    (OUT / "loading.js").write_bytes((ROOT / "tools/web/loading.js").read_bytes())
+    (OUT / "logo.png").write_bytes((ROOT / "tools/branding/elysera_crest.png").read_bytes())
     make_dev_html()
     print(f"\nok: {OUT}")
     print("  dev.html      = autostart (abre direto na tela de login)")

@@ -675,6 +675,11 @@ end
 function EnterGame.show()
 	G.characters = nil
 
+	-- client web: a tela de carregamento da pagina some quando o login aparece
+	if g_platform.webCall then
+		g_platform.webCall("loginReady")
+	end
+
 	if var_0_14 then
 		removeEvent(var_0_14)
 

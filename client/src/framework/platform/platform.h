@@ -76,6 +76,19 @@ public:
 #endif
     }
     bool isBrowser() { return m_device.type == Browser; }
+    // Gancho Lua -> pagina (client web): chama window.otcHooks[name]() na thread
+    // principal do browser. No-op fora do Emscripten. Ex.: "loginReady" apaga a
+    // tela de carregamento (tools/web/loading.js).
+    void webCall(const std::string& name) {
+#ifdef __EMSCRIPTEN__
+        MAIN_THREAD_EM_ASM({
+            var n = UTF8ToString($0);
+            if (window.otcHooks && typeof window.otcHooks[n] === "function") window.otcHooks[n]();
+        }, name.c_str());
+#else
+        (void)name;
+#endif
+    }
     bool isConsole() { return m_device.type == Console; }
     std::string getDeviceShortName(DeviceType type = DeviceUnknown);
     std::string getOsShortName(OperatingSystem os = OsUnknown);
