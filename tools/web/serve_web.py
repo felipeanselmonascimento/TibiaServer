@@ -50,6 +50,8 @@ PROXIES = {
     "/gauth/": ("127.0.0.1", 8093, True),
 }
 GAME_TARGET = ("127.0.0.1", 7172)
+THINGS_DIR = None            # pasta com os assets 15.25 crus (folhas .lzma etc.), servida em /things/1525/
+THINGS_PREFIX = "/things/1525/"
 
 
 # ---------------------------------------------------------------- handler --
@@ -68,7 +70,8 @@ class WebHandler(SimpleHTTPRequestHandler):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
-        self.send_header("Cache-Control", "no-cache")
+        if not getattr(self, "_immutable", False):
+            self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def log_message(self, fmt, *args):  # menos ruido: so' o que nao for 2xx/304
@@ -78,6 +81,9 @@ class WebHandler(SimpleHTTPRequestHandler):
     # -- despacho ------------------------------------------------------------
     def _route(self):
         path = self.path.split("?", 1)[0]
+        if THINGS_DIR and path.startswith(THINGS_PREFIX) and self.command in ("GET", "HEAD"):
+            self._serve_things(path[len(THINGS_PREFIX):])
+            return True
         if path == "/game" and "websocket" in self.headers.get("Upgrade", "").lower():
             self._game_bridge()
             return True
@@ -103,6 +109,31 @@ class WebHandler(SimpleHTTPRequestHandler):
         if not self._route():
             self.send_response(204)
             self.end_headers()
+
+    # -- assets lazy (nome com hash -> cache imutavel) ---------------------------
+    def _serve_things(self, name):
+        if "/" in name or name.startswith(".") or not name:
+            self.send_error(404)
+            return
+        full = os.path.join(THINGS_DIR, name)
+        if not os.path.isfile(full):
+            self.send_error(404)
+            return
+        size = os.path.getsize(full)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+        self._immutable = True
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with open(full, "rb") as f:
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
 
     # -- reverse proxy ---------------------------------------------------------
     def _proxy(self, host, port, strip, prefix):
@@ -289,6 +320,7 @@ def main():
     ap.add_argument("--login", default="127.0.0.1:8088", help="upstream de /login (login-server)")
     ap.add_argument("--updates", default="127.0.0.1:8090", help="upstream de /updates/ (nginx updates)")
     ap.add_argument("--gauth", default="127.0.0.1:8093", help="upstream de /gauth/ (gauth)")
+    ap.add_argument("--things-dir", default=None, help="pasta data/things/1525 crua, servida em /things/1525/ (assets lazy)")
     ap.add_argument("--make-certs", action="store_true", help="gera CA + certificado (openssl) e sai")
     ap.add_argument("--ip", action="append", help="IP extra no certificado (repetivel); padrao: IPs da maquina")
     args = ap.parse_args()
@@ -301,8 +333,9 @@ def main():
     def hp(v):
         h, p = v.rsplit(":", 1)
         return h, int(p)
-    global GAME_TARGET
+    global GAME_TARGET, THINGS_DIR
     GAME_TARGET = hp(args.game)
+    THINGS_DIR = args.things_dir
     PROXIES["/login"] = (*hp(args.login), False)
     PROXIES["/updates/"] = (*hp(args.updates), True)
     PROXIES["/gauth/"] = (*hp(args.gauth), True)

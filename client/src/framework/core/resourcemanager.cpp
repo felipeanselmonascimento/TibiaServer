@@ -33,6 +33,72 @@
 #include "framework/platform/platform.h"
 #include "framework/util/crypt.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/fetch.h>
+#include <emscripten/threading.h>
+#include <cstring>
+#include <mutex>
+#include <unordered_set>
+
+namespace {
+// Assets "lazy" do client web: os arquivos grandes de /data/things/<versao>/ (folhas
+// de sprite .lzma, hdmap.bin, minimap/satellite) ficam FORA do pacote pre-carregado
+// (630 MB -> ~80 MB no primeiro acesso) e sao buscados na PRIMEIRA leitura em
+// <TIBIASERVER_THINGS_URL>/<nome>, gravados no MEMFS e dai em diante lidos como
+// arquivo normal — o mesmo "ler do disco quando precisa" do desktop, so' que do
+// servidor (Cache-Control imutavel: o nome tem o hash). Fetch sincrono so' e'
+// permitido fora da thread principal do browser; as leituras de sprite rodam no
+// pool, entao serve. Serializado por mutex (uma folha tem ~36 KB, nao vale mais).
+std::mutex g_lazyThingsMutex;
+std::unordered_set<std::string> g_lazyThingsFailed;
+
+bool ensureLazyThingsFile(const std::string& fullPath)
+{
+    static const std::string prefix = "/data/things/";
+    if (fullPath.compare(0, prefix.size(), prefix) != 0)
+        return false;
+    if (PHYSFS_exists(fullPath.c_str()))
+        return true;
+    const char* base = std::getenv("TIBIASERVER_THINGS_URL");
+    if (!base || !base[0] || emscripten_is_main_browser_thread())
+        return false;
+
+    std::lock_guard lock(g_lazyThingsMutex);
+    if (PHYSFS_exists(fullPath.c_str()))
+        return true;
+    if (g_lazyThingsFailed.count(fullPath))
+        return false;
+
+    const std::string url = std::string(base) + fullPath.substr(fullPath.find_last_of('/'));
+    emscripten_fetch_attr_t attr;
+    emscripten_fetch_attr_init(&attr);
+    std::strcpy(attr.requestMethod, "GET");
+    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
+    emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
+    if (!fetch) {
+        g_lazyThingsFailed.insert(fullPath);
+        return false;
+    }
+    const bool ok = fetch->status == 200 && fetch->numBytes > 0;
+    if (ok) {
+        // o FS mora na thread principal (do worker as chamadas sao proxied): grava la
+        MAIN_THREAD_EM_ASM({
+            var path = UTF8ToString($0);
+            var dir = path.substring(0, path.lastIndexOf('/'));
+            try { FS.mkdirTree(dir); } catch (e) {}
+            FS.writeFile(path, HEAPU8.slice($1, $1 + $2));
+        }, fullPath.c_str(), fetch->data, static_cast<int>(fetch->numBytes));
+    } else {
+        g_logger.warning("lazy things: {} -> HTTP {}", url, fetch->status);
+        g_lazyThingsFailed.insert(fullPath);
+    }
+    emscripten_fetch_close(fetch);
+    return ok;
+}
+}
+#endif
+
 #ifndef USE_PRECOMPILED_HEADERS
 #include <array>
 #include <cctype>
@@ -487,6 +553,9 @@ bool ResourceManager::fileExists(const std::string& fileName)
     if (fileName.find("/downloads") != std::string::npos)
         return g_http.getFile(fileName.substr(10)) != nullptr;
 
+#ifdef __EMSCRIPTEN__
+    ensureLazyThingsFile(resolvePath(fileName));
+#endif
     return (PHYSFS_exists(resolvePath(fileName).c_str()) && !directoryExists(fileName));
 }
 
@@ -536,6 +605,9 @@ std::string ResourceManager::readFileContents(const std::string& fileName)
             return std::string(dfile->response.begin(), dfile->response.end());
     }
 
+#ifdef __EMSCRIPTEN__
+    ensureLazyThingsFile(fullPath);
+#endif
     PHYSFS_File* file = PHYSFS_openRead(fullPath.c_str());
     if (!file)
         throw Exception("unable to open file '{}': {}", fullPath, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
@@ -624,6 +696,9 @@ FileStreamPtr ResourceManager::openFile(const std::string& fileName)
 {
     const std::string fullPath = resolvePath(fileName);
 
+#ifdef __EMSCRIPTEN__
+    ensureLazyThingsFile(fullPath);
+#endif
     PHYSFS_File* file = PHYSFS_openRead(fullPath.c_str());
     if (!file)
         throw Exception("unable to open file '{}': {}", fullPath, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));

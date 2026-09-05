@@ -78,7 +78,8 @@ def make_dev_html():
     # emscripten expoe getenv() pelo objeto ENV preenchido no preRun.
     env_prerun = ('function(){ENV.TIBIASERVER_LOGIN_URL=location.origin+"/login";'
                   'ENV.TIBIASERVER_UPDATE_URL=location.origin+"/updates";'
-                  'ENV.TIBIASERVER_GAUTH_URL=location.origin+"/gauth"},')
+                  'ENV.TIBIASERVER_GAUTH_URL=location.origin+"/gauth";'
+                  'ENV.TIBIASERVER_THINGS_URL=location.origin+"/things/1525"},')
     if "preRun:[" not in dev:
         sys.exit("otclient.html mudou: preRun nao encontrado")
     dev = dev.replace("preRun:[", "preRun:[" + env_prerun, 1)
@@ -111,6 +112,9 @@ def main():
               f"source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1; cd {BIN} && "
               f"python3 /opt/emsdk/upstream/emscripten/tools/file_packager.py things.data "
               f"--preload /src/data/things/{THINGS_VERSION}@/data/things/{THINGS_VERSION} "
+              # folhas .lzma, hdmap.bin, minimap etc. ficam FORA: o client busca sob demanda
+              # de /things/1525/ (ensureLazyThingsFile no resourcemanager.cpp)
+              f"--exclude '*.lzma' '*hdmap.bin' '*.bak-flag' '*.jpg' "
               f"--js-output=things.js --use-preload-cache --no-node")
 
     OUT.mkdir(exist_ok=True)
