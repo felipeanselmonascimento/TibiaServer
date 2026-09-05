@@ -853,7 +853,7 @@ elseif(WASM)
   option(WASM_USE_WASM_EXCEPTIONS "Use native WebAssembly exception handling" ON)
 
   set(_WASM_LONGJMP_MODE "emscripten")
-  set(_WASM_EXPORTED_FUNCTIONS "_main,_paste_return")
+  set(_WASM_EXPORTED_FUNCTIONS "_main,_paste_return,_otc_web_text_set")
   set(_WASM_CXX_FLAGS "-O3 -ffast-math -frtti -pthread -fexceptions")
   if(WASM_USE_WASM_EXCEPTIONS)
     set(_WASM_LONGJMP_MODE "wasm")

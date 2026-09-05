@@ -139,8 +139,38 @@ try {
   // o jogo roda em workers (PROXY_TO_PTHREAD): anexar a cada um para receber
   // console/excecoes com stack de dentro deles (o pai so ve "worker sent an error")
   await send(ws, "Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
+  await send(ws, "Page.addScriptToEvaluateOnNewDocument", { source: "window.otcTextInputDebug = true;" });
   await send(ws, "Page.navigate", { url });
-  await sleep(seconds * 1000);
+  // PROBE_CLICKS="x,y@seg;x,y@seg": cliques (CSS px) em instantes dados, para testar UI
+  const clicks = (process.env.PROBE_CLICKS || "").split(";").filter(Boolean).map((c) => {
+    const [xy, at] = c.split("@");
+    const [x, y] = xy.split(",").map(Number);
+    return { x, y, at: Number(at) };
+  }).sort((a, b) => a.at - b.at);
+  let elapsed = 0;
+  for (const c of clicks) {
+    if (c.at > elapsed) { await sleep((c.at - elapsed) * 1000); elapsed = c.at; }
+    // o BrowserWindow le a posicao do ultimo mousemove: mover antes de clicar
+    await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
+    await sleep(150);
+    for (const type of ["mousePressed", "mouseReleased"])
+      await send(ws, "Input.dispatchMouseEvent", { type, x: c.x, y: c.y, button: "left", clickCount: 1 });
+    log(`[click] ${c.x},${c.y} @${c.at}s`);
+  }
+  // PROBE_TYPE="texto@seg": foca o overlay do teclado (webinput.js) e digita nele
+  if (process.env.PROBE_TYPE) {
+    const i = process.env.PROBE_TYPE.lastIndexOf("@");
+    const text = process.env.PROBE_TYPE.slice(0, i), at = process.env.PROBE_TYPE.slice(i + 1);
+    if (Number(at) > elapsed) { await sleep((Number(at) - elapsed) * 1000); elapsed = Number(at); }
+    await send(ws, "Runtime.evaluate", { expression: "document.getElementById('otc-text-input') && document.getElementById('otc-text-input').focus()" });
+    await send(ws, "Input.insertText", { text });
+    log(`[type] ${JSON.stringify(text)} @${at}s`);
+  }
+  if (seconds > elapsed) await sleep((seconds - elapsed) * 1000);
+  // overlay do teclado (tools/web/webinput.js), se existir
+  const ov = await send(ws, "Runtime.evaluate", { returnByValue: true, expression:
+    "(function(){var e=document.getElementById('otc-text-input'); if(!e) return 'sem overlay'; var r=e.getBoundingClientRect(); return 'overlay type='+e.type+' display='+e.style.display+' rect='+[r.left,r.top,r.width,r.height].map(Math.round).join(',')+' value='+JSON.stringify(e.value)+' focused='+(document.activeElement===e);})()" });
+  log(`teclado: ${ov.result.value}`);
   // estado final da pagina
   const title = await send(ws, "Runtime.evaluate", {
     expression: "document.getElementById('title-text')?.innerText + ' | crossOriginIsolated=' + crossOriginIsolated + ' | SAB=' + (typeof SharedArrayBuffer)",

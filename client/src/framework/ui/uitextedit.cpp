@@ -32,8 +32,59 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
+#include <framework/core/eventdispatcher.h>
 #endif
 #include <framework/platform/platformwindow.h>
+
+#ifdef __EMSCRIPTEN__
+// Teclado do celular: o campo desenhado no canvas nao e' um <input>, entao o
+// navegador nunca sobe o teclado virtual. A pagina (tools/web/webinput.js) mantem
+// um <input> real por cima do UITextEdit FOCADO — daqui vai posicao/tipo/texto;
+// de la' volta o texto digitado (otc_web_text_set) e Enter/Escape como teclas.
+namespace {
+std::weak_ptr<UITextEdit> g_webFocusedTextEdit;
+
+void webTextInputHide();
+
+void webTextInputShow(UITextEdit* edit)
+{
+    // campo oculto (ex.: linha de chat fora da tela de login) nao ganha overlay
+    if (!edit->isVisible()) {
+        webTextInputHide();
+        return;
+    }
+    const auto& rect = edit->getRect();
+    const std::string text = std::string(edit->getText());
+    // SINCRONO de proposito: a versao ASYNC executa depois que `text` morreu (o JS
+    // recebia lixo). Custo: uma ida a thread principal por foco/tecla — irrelevante.
+    MAIN_THREAD_EM_ASM({
+        if (window.otcTextInput) window.otcTextInput.show($0, $1, $2, $3, $4 === 1, UTF8ToString($5));
+    }, rect.x(), rect.y(), rect.width(), rect.height(), edit->isTextHidden() ? 1 : 0, text.c_str());
+}
+
+void webTextInputHide()
+{
+    MAIN_THREAD_ASYNC_EM_ASM({ if (window.otcTextInput) window.otcTextInput.hide(); });
+}
+}
+
+extern "C" {
+    // chamado pela pagina a cada tecla digitada no <input> (thread principal do
+    // browser): entrega o texto inteiro ao campo focado pela thread de eventos.
+    EMSCRIPTEN_KEEPALIVE void otc_web_text_set(const char* utf8)
+    {
+        std::string text(utf8 ? utf8 : "");
+        g_dispatcher.addEvent([text = std::move(text)] {
+            if (const auto edit = g_webFocusedTextEdit.lock()) {
+                if (edit->getText() != text) {
+                    edit->setText(text);
+                    edit->setCursorPos(text.length());
+                }
+            }
+        });
+    }
+}
+#endif
 #ifdef ANDROID
 #include <framework/platform/androidmanager.h>
 #endif
@@ -1360,6 +1411,10 @@ void UITextEdit::onStyleApply(const std::string_view styleName, const OTMLNodePt
 void UITextEdit::onGeometryChange(const Rect& oldRect, const Rect& newRect)
 {
     update(true);
+#ifdef __EMSCRIPTEN__
+    if (isFocused() && getProp(PropEditable))
+        webTextInputShow(this);
+#endif
     UIWidget::onGeometryChange(oldRect, newRect);
 }
 
@@ -1386,6 +1441,19 @@ void UITextEdit::onFocusChange(const bool focused, const Fw::FocusReason reason)
 #ifdef ANDROID
     if (!focused && getProp(PropEditable))
         g_androidManager.hideInputPreview();
+#endif
+#ifdef __EMSCRIPTEN__
+    if (getProp(PropEditable)) {
+        if (focused) {
+            g_webFocusedTextEdit = static_self_cast<UITextEdit>();
+            webTextInputShow(this);
+        } else if (g_webFocusedTextEdit.lock().get() == this) {
+            // o engine foca o widget NOVO antes de avisar o antigo: so' esconder se
+            // o que perdeu o foco ainda e' o rastreado (senao apagava o overlay recem-criado)
+            g_webFocusedTextEdit.reset();
+            webTextInputHide();
+        }
+    }
 #endif
     UIWidget::onFocusChange(focused, reason);
 }
@@ -1760,6 +1828,10 @@ bool UITextEdit::onDoubleClick(const Point& mousePos)
 
 void UITextEdit::onTextChange(const std::string_view text, const std::string_view oldText)
 {
+#ifdef __EMSCRIPTEN__
+    if (isFocused() && getProp(PropEditable))
+        webTextInputShow(this);
+#endif
     UIWidget::onTextChange(text, oldText);
 #ifdef ANDROID
     if (getProp(PropEditable) && isActive())
