@@ -172,10 +172,9 @@
       var r = ev && ev.reason;
       crash("unhandledrejection: " + (r && (r.stack || r.message) || r));
     });
-    if (typeof Module === "object") {
-      var origAbort = Module.onAbort;
-      Module.onAbort = function (reason) { crash("abort: " + reason); if (origAbort) return origAbort(reason); };
-    }
+    // NAO embrulhar Module.onAbort: o runtime (INCOMING_MODULE_JS_API) aborta na
+    // largada se o campo existir vindo da pagina — foi o que derrubou o iPhone em
+    // 2026-09-05 21:21. O abort chega como RuntimeError em window.onerror.
     // ultima queda (se houve): mostra no rodape e no console, depois limpa
     try {
       var last = localStorage.getItem(KEY);
