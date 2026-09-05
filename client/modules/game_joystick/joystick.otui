@@ -1,8 +1,8 @@
 // Joystick virtual do modo mobile (game_joystick/joystick.lua).
-// Zona de toque transparente no canto inferior esquerdo do mapa; a base aparece
-// onde o dedo encosta (flutuante, presa dentro da zona) e o knob segue o dedo.
+// Zona de toque transparente na quina inferior esquerda do mapa; a base e' FIXA
+// no centro da zona e so' o knob segue o dedo.
 JoystickZone < UIWidget
-  size: 230 230
+  size: 176 176
   focusable: false
   phantom: false
 
