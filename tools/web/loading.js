@@ -44,6 +44,7 @@
   var dots = 0;
   var lastActivity = Date.now(); // ultimo sinal de progresso (watchdog por inatividade)
   var bytesText = "";          // "12.3 / 98.2 MB" durante o download
+  var pkgs = {};               // total -> baixado, por pacote (things.data, otclient.data)
 
   function mount() {
     if (root.parentNode) return;
@@ -81,13 +82,20 @@
     onStatus: function (text) {
       var m = /Downloading data\.\.\. \((\d+)\/(\d+)\)/.exec(text || "");
       if (m) {
+        // Sao DOIS pacotes (things.data ~12 MB e otclient.data ~82 MB), cada um
+        // reportando o proprio (baixado/total). Somar pelos totais: sem isso o
+        // menor terminava, a barra ficava em 80% e o texto "recomecava" do zero
+        // no maior — parecia que estava baixando tudo de novo.
         var got = +m[1], total = Math.max(1, +m[2]);
-        bytesText = (got / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB";
+        pkgs[total] = Math.min(got, total);
+        var sumGot = 0, sumTotal = 0, allDone = true;
+        for (var k in pkgs) { sumGot += pkgs[k]; sumTotal += +k; if (pkgs[k] < +k) allDone = false; }
+        bytesText = (sumGot / 1048576).toFixed(1) + " / " + (sumTotal / 1048576).toFixed(1) + " MB";
         // Safari conta `loaded` descomprimido contra `total` comprimido: a razao
         // passa de 1. Teto em 80 e, com tudo baixado, a fase vira "gravando no
         // cache" (o IndexedDB do --use-preload-cache e' o gargalo no iOS).
-        if (got >= total) { bytesText = ""; setProgress(80, "cache"); }
-        else setProgress(Math.min(80, 80 * (got / total)), "download");
+        if (allDone) { bytesText = ""; setProgress(80, "cache"); }
+        else { lastActivity = Date.now(); phase = "download"; progress = Math.min(80, 80 * (sumGot / sumTotal)); render(); }
         return;
       }
       if (/Running\.\.\./.test(text)) setProgress(85, "init");
