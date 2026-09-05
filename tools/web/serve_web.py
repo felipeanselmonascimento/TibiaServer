@@ -286,6 +286,9 @@ def main():
     ap.add_argument("--port", type=int, default=8096)
     ap.add_argument("--tls", action="store_true", help="https com tools/web/certs/server.pem")
     ap.add_argument("--game", default="127.0.0.1:7172", help="host:porta TCP do game server")
+    ap.add_argument("--login", default="127.0.0.1:8088", help="upstream de /login (login-server)")
+    ap.add_argument("--updates", default="127.0.0.1:8090", help="upstream de /updates/ (nginx updates)")
+    ap.add_argument("--gauth", default="127.0.0.1:8093", help="upstream de /gauth/ (gauth)")
     ap.add_argument("--make-certs", action="store_true", help="gera CA + certificado (openssl) e sai")
     ap.add_argument("--ip", action="append", help="IP extra no certificado (repetivel); padrao: IPs da maquina")
     args = ap.parse_args()
@@ -295,10 +298,14 @@ def main():
         return
     if not args.root or not os.path.isdir(args.root):
         sys.exit("--root obrigatorio (pasta com o build)")
-    host, port = args.game.rsplit(":", 1)
-    GAME_TARGET_ = (host, int(port))
+    def hp(v):
+        h, p = v.rsplit(":", 1)
+        return h, int(p)
     global GAME_TARGET
-    GAME_TARGET = GAME_TARGET_
+    GAME_TARGET = hp(args.game)
+    PROXIES["/login"] = (*hp(args.login), False)
+    PROXIES["/updates/"] = (*hp(args.updates), True)
+    PROXIES["/gauth/"] = (*hp(args.gauth), True)
 
     httpd = ThreadingHTTPServer((args.bind, args.port), partial(WebHandler, directory=args.root))
     httpd.daemon_threads = True

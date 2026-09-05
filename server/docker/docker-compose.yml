@@ -199,6 +199,32 @@ services:
     networks:
       - canary-net
 
+  # Client no BROWSER (build Emscripten, tools/web/build_web.py): pagina + proxies
+  # de /login, /updates/, /gauth/ e a ponte WebSocket->TCP do jogo em /game, tudo
+  # numa origem so' (tools/web/serve_web.py). Em producao fica atras do Caddy em
+  # https://play.elysera.online; WEBCLIENT_DIR e' a pasta com otclient.{html,js,
+  # wasm,data} + things.{js,data} (sobe por scp — ~450 MB, nao vai no git).
+  # Perfil "web" para ligar no dev local sem o resto do prod.
+  webclient:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    profiles: ["prod", "web"]
+    volumes:
+      - '../../tools/web/serve_web.py:/srv/serve_web.py:ro'
+      - '${WEBCLIENT_DIR:-../../client/build-emscripten-web}:/srv/web:ro'
+    command: >
+      python /srv/serve_web.py --root /srv/web --bind 0.0.0.0 --port 8096
+      --login login-server:8088 --updates updates:80 --gauth gauth:8093
+      --game server:${CANARY_GAME_PORT:-7172}
+    ports:
+      - '127.0.0.1:${WEBCLIENT_HTTP_PORT:-8096}:8096'
+    networks:
+      - canary-net
+    depends_on:
+      - login-server
+      - updates
+      - gauth
+
   # Proxy HTTPS de producao (Caddy, certificados automaticos). So sobe com
   # COMPOSE_PROFILES=prod no .env — no dev local nao existe.
   caddy:
@@ -224,6 +250,7 @@ services:
       - login-server
       - updates
       - gauth
+      - webclient
 
   login-server:
     # Fork PROPRIO (login-server/ na raiz do repo, vindo de opentibiabr/
