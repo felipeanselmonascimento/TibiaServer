@@ -154,3 +154,34 @@
     }
   };
 })();
+
+// --- abrir link (Google login, Create account, Forgot password): o client chama
+// g_platform.openUrl -> aqui. window.open fora do gesto do usuario e' bloqueado
+// (iOS sempre; Chrome as vezes): nesse caso um botao na pagina, que o toque abre.
+window.otcOpenUrl = function (url) {
+  var w = null;
+  try { w = window.open(url, "_blank", "noopener"); } catch (_) {}
+  if (w) return;
+  var old = document.getElementById("otc-open-url");
+  if (old) old.remove();
+  var box = document.createElement("div");
+  box.id = "otc-open-url";
+  box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:35;" +
+    "background:rgba(10,8,14,.96);border:2px solid #f0c75e;border-radius:12px;padding:18px 22px;color:#e8d9b0;" +
+    "font-family:Georgia,serif;text-align:center;max-width:86vw;box-shadow:0 0 24px rgba(240,199,94,.35)";
+  var host = "";
+  try { host = new URL(url).host; } catch (_) { host = url; }
+  box.innerHTML =
+    '<div style="font-size:15px;margin-bottom:12px;letter-spacing:.06em">Abrir <b>' + host + '</b> em outra aba?</div>' +
+    '<a id="otc-open-url-go" href="' + url.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener" ' +
+    'style="display:inline-block;background:#d99a1e;color:#1a0f00;font-weight:bold;padding:12px 26px;border-radius:8px;text-decoration:none;font-size:16px;margin-right:10px">ABRIR</a>' +
+    '<a id="otc-open-url-no" href="#" style="display:inline-block;color:#9a8a6a;padding:12px 10px;text-decoration:none;font-size:14px">cancelar</a>';
+  document.body.appendChild(box);
+  var close = function () { if (box.parentNode) box.parentNode.removeChild(box); };
+  document.getElementById("otc-open-url-go").addEventListener("click", function () { setTimeout(close, 300); });
+  document.getElementById("otc-open-url-no").addEventListener("click", function (ev) { ev.preventDefault(); close(); });
+  // o toque no botao nao pode cair no preventDefault do shell (touchstart/touchend)
+  ["touchstart", "touchmove", "touchend", "mousedown", "mouseup", "click"].forEach(function (t) {
+    box.addEventListener(t, function (ev) { ev.stopPropagation(); });
+  });
+};

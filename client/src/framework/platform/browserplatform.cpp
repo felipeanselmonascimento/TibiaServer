@@ -24,6 +24,7 @@
 
 #include "platform.h"
 #include <cstring>
+#include <emscripten.h>
 #include <fstream>
 #include <unistd.h>
 #include <framework/stdext/stdext.h>
@@ -93,8 +94,21 @@ ticks_t Platform::getFileModificationTime(std::string file)
     return 0;
 }
 
+// Abre a URL numa aba nova pela pagina (window.otcOpenUrl em tools/web/webinput.js:
+// tenta window.open e, se o navegador bloquear o popup — o toque chega aqui pela
+// thread do jogo, fora do gesto —, mostra um botao na pagina para o usuario tocar).
+// E' o que faz Google login, "Create account" e "Forgot password" funcionarem no web.
 bool Platform::openUrl(std::string url, bool now)
 {
+    if (url.empty())
+        return false;
+    char* copy = strdup(url.c_str()); // o JS roda depois do retorno: copia no heap
+    MAIN_THREAD_ASYNC_EM_ASM({
+        var u = UTF8ToString($0);
+        if (typeof _free === "function") _free($0);
+        if (window.otcOpenUrl) window.otcOpenUrl(u);
+        else window.open(u, "_blank");
+    }, copy);
     return true;
 }
 
