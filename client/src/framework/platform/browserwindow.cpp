@@ -470,8 +470,11 @@ void BrowserWindow::handleTouchCallback(const int eventType, const EmscriptenTou
         const auto& t = event->touches[i];
         touches.push_back({ t.identifier, static_cast<int>(t.targetX * m_inputScale), static_cast<int>(t.targetY * m_inputScale), t.isChanged != 0 });
     }
-    // o EmscriptenTouchEvent so' vale durante o callback: copiado acima
-    g_dispatcher.addEvent([this, eventType, touches = std::move(touches)] {
+    // o EmscriptenTouchEvent so' vale durante o callback: copiado acima. O instante
+    // tambem: a thread do jogo pode processar este evento com atraso e um tap curto
+    // pareceria longo se medido na hora do processamento
+    const double nowMs = emscripten_get_now();
+    g_dispatcher.addEvent([this, eventType, nowMs, touches = std::move(touches)] {
         for (const auto& t : touches) {
             if (!t.changed)
                 continue;
@@ -489,6 +492,7 @@ void BrowserWindow::handleTouchCallback(const int eventType, const EmscriptenTou
                 m_uiTouchId = t.id;
                 m_uiTouchStart = p;
                 m_uiTouchMoved = false;
+                m_uiTouchStartMs = nowMs;
                 m_clickTimer.restart();
                 emitTouchMouse(Fw::MousePressInputEvent, p);
             } else if (eventType == EMSCRIPTEN_EVENT_TOUCHMOVE) {
@@ -517,7 +521,7 @@ void BrowserWindow::handleTouchCallback(const int eventType, const EmscriptenTou
                     // dedo passava disso e virava menu em vez de clique
                     static constexpr int LONG_TOUCH_MS = 450;
                     const bool longTouch = eventType == EMSCRIPTEN_EVENT_TOUCHEND && !m_uiTouchMoved
-                        && m_clickTimer.running() && m_clickTimer.ticksElapsed() >= LONG_TOUCH_MS;
+                        && m_clickTimer.running() && (nowMs - m_uiTouchStartMs) >= LONG_TOUCH_MS;
                     emitTouchMouse(Fw::MouseReleaseInputEvent, releaseAt);
                     if (longTouch)
                         processLongTouch();

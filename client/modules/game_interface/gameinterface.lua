@@ -328,11 +328,81 @@ local function stopMobileFit()
 	end
 end
 
+-- Celular: painel direito (inventario/minimapa/botoes, 178 px por painel) como
+-- GAVETA — uma aba na borda do mapa abre/fecha; fechado, o painel desliza para
+-- fora da tela (margem negativa) e o mapa, ancorado nele, ganha o espaco.
+local mobileDrawerHandle = nil
+local mobileDrawerOpen = true
+
+function toggleMobileRightDrawer(open)
+	if not gameRightPanels then
+		return
+	end
+
+	if open == nil then
+		open = not mobileDrawerOpen
+	end
+
+	mobileDrawerOpen = open
+
+	local width = gameRightPanels:getWidth()
+
+	gameRightPanels:setMarginRight(open and 0 or -width)
+
+	if mobileDrawerHandle then
+		mobileDrawerHandle:setText(open and ">" or "<")
+		mobileDrawerHandle:raise()
+	end
+
+	g_settings.set("mobileRightDrawer", open)
+end
+
+local function setupMobileDrawer()
+	if not g_app.isMobile() or mobileDrawerHandle then
+		return
+	end
+
+	mobileDrawerHandle = g_ui.createWidget("UIButton", gameRootPanel)
+	mobileDrawerHandle:setId("mobileRightDrawerHandle")
+	mobileDrawerHandle:setSize({
+		width = 24,
+		height = 72
+	})
+	mobileDrawerHandle:addAnchor(AnchorRight, "gameRightPanels", AnchorLeft)
+	mobileDrawerHandle:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
+	mobileDrawerHandle:setBackgroundColor("#0a0a12cc")
+	mobileDrawerHandle:setBorderWidth(1)
+	mobileDrawerHandle:setBorderColor("#f0c75ecc")
+	mobileDrawerHandle:setColor("#f0c75e")
+	mobileDrawerHandle:setFont("rajdhani-semibold-20")
+	mobileDrawerHandle:setFocusable(false)
+	mobileDrawerHandle:setPhantom(false)
+
+	function mobileDrawerHandle.onClick()
+		toggleMobileRightDrawer()
+	end
+
+	toggleMobileRightDrawer(g_settings.getBoolean("mobileRightDrawer", true))
+end
+
+local function destroyMobileDrawer()
+	if mobileDrawerHandle then
+		mobileDrawerHandle:destroy()
+
+		mobileDrawerHandle = nil
+	end
+
+	if gameRightPanels then
+		gameRightPanels:setMarginRight(0)
+	end
+end
+
 function onGameStart()
 	refreshViewMode()
 	show()
 	onCinematicView(false)
 	startMobileFit()
+	setupMobileDrawer()
 
 	if not g_game.isOfficialTibia() then
 		g_game.enableFeature(GameForceFirstAutoWalkStep)
@@ -359,6 +429,7 @@ end
 
 function onGameEnd()
 	stopMobileFit()
+	destroyMobileDrawer()
 	g_game.disableFeature(GameExevoVisHur)
 	g_game.disableFeature(GameGroupInMessage)
 	hide()

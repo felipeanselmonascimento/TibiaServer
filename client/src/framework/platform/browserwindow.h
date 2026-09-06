@@ -88,6 +88,7 @@ public:
     long m_uiTouchId{ -1 };  // identifier do dedo que virou "mouse" na UI
     Point m_uiTouchStart;    // onde esse dedo encostou (tap = solta ali mesmo)
     bool m_uiTouchMoved{ false }; // ja' andou mais que a tremida de um tap
+    double m_uiTouchStartMs{ 0 }; // emscripten_get_now() no touchstart (tempo do EVENTO, nao do processamento)
 
     Size getDisplaySize() override;
     std::string getClipboardText() override;
