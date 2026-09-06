@@ -21,6 +21,7 @@
  */
 
 #include "texture.h"
+#include <atomic>
 
 #include "drawpoolmanager.h"
 #include "graphics.h"
@@ -63,8 +64,14 @@ Texture::Texture(const ImagePtr& image, const bool buildMipmaps, const bool comp
     setupSize(image->getSize());
 }
 
+namespace { std::atomic<size_t> g_textureBytes{ 0 }; }
+
+size_t Texture::getTotalMemory() { return g_textureBytes.load(std::memory_order_relaxed); }
+
 Texture::~Texture()
 {
+    if (m_gpuBytes)
+        g_textureBytes.fetch_sub(m_gpuBytes, std::memory_order_relaxed);
 #ifndef NDEBUG
     assert(!g_app.isTerminated());
 #endif
@@ -256,6 +263,15 @@ void Texture::setupPixels(const int level, const Size& size, const uint8_t* pixe
 #endif
 ) const
 {
+    if (level == 0) {
+        const size_t bytes = static_cast<size_t>(size.area()) * static_cast<size_t>(channels);
+        auto* self = const_cast<Texture*>(this);
+        if (self->m_gpuBytes)
+            g_textureBytes.fetch_sub(self->m_gpuBytes, std::memory_order_relaxed);
+        self->m_gpuBytes = bytes;
+        g_textureBytes.fetch_add(bytes, std::memory_order_relaxed);
+    }
+
     GLenum format = 0;
     GLenum internalFormat = GL_R8;
     switch (channels) {

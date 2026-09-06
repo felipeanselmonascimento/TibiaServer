@@ -934,6 +934,32 @@ elseif(WASM)
 
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${_WASM_CXX_FLAGS}")
 
+# Pacote PROTEGIDO (tools/web/build_web.py --protect): Lua/OTUI/styles viram
+# bytecode + containers cifrados (boot.epk com chave embutida, assets.epk com a
+# chave remota do login) em /workspace/protected, e so' isso entra no
+# otclient.data — nada de fonte em texto no pacote. Imagens/fontes seguem no
+# assets.data (arte, nao e' a joia). Sem a opcao (dev), a arvore crua.
+option(WEB_PROTECTED "Web: preload the protected staging (bytecode + .epk) instead of the raw tree" OFF)
+if(WEB_PROTECTED)
+  set(WEB_PRELOAD_FLAGS
+      --preload-file=../protected/otclientrc.lua@otclientrc.lua
+      --preload-file=../protected/init.lua@init.lua
+      --preload-file=../protected/boot.epk@boot.epk
+      --preload-file=../protected/assets.epk@assets.epk)
+else()
+  set(WEB_PRELOAD_FLAGS
+      --preload-file=../otclientrc.lua@otclientrc.lua
+      --preload-file=../init.lua@init.lua
+      --preload-file=../data@data
+      # imagens (65 MB) e fontes (10 MB) mudam raro: vao no assets.data separado
+      # (tools/web/build_web.py --assets) para um deploy de Lua nao rebaixar tudo
+      --exclude-file=../data/images/*
+      --exclude-file=../data/fonts/*
+      --preload-file=../mods@mods
+      --preload-file=../modules@modules)
+endif()
+
+
   set(WASM_LINK_OPTIONS
           -sINVOKE_RUN=0
           -sEXIT_RUNTIME=1
@@ -964,16 +990,8 @@ elseif(WASM)
           # ("ArrayBuffer value must not be resizable"). Use a fixed heap.
           -sALLOW_MEMORY_GROWTH=0
           -sINITIAL_MEMORY=1073741824
-          --preload-file=../otclientrc.lua@otclientrc.lua
-          --preload-file=../init.lua@init.lua
           --preload-file=../config.ini@config.ini
-          --preload-file=../data@data
-          # imagens (65 MB) e fontes (10 MB) mudam raro: vao no assets.data separado
-          # (tools/web/build_web.py --assets) para um deploy de Lua nao rebaixar tudo
-          --exclude-file=../data/images/*
-          --exclude-file=../data/fonts/*
-          --preload-file=../mods@mods
-          --preload-file=../modules@modules
+          ${WEB_PRELOAD_FLAGS}
           --shell-file=../browser/shell.html
           --use-preload-cache
   )

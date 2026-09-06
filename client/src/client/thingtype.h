@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <unordered_map>
+
 #include "declarations.h"
 #ifdef FRAMEWORK_PROTOBUF
 #include <appearances.pb.h>
@@ -206,6 +208,9 @@ public:
         for (auto& data : m_textureData) {
             data.source = nullptr;
         }
+#ifdef __EMSCRIPTEN__
+        m_patternTextures.clear();
+#endif
     }
 
     PLAYER_ACTION getDefaultAction() { return m_defaultAction; }
@@ -297,6 +302,21 @@ private:
 
     std::vector<uint32_t> m_spritesIndex;
     std::vector<TextureData> m_textureData;
+
+#ifdef __EMSCRIPTEN__
+    // Textura "leve" de UM padrao (x,y,z) de uma fase: as 5 camadas (base + 4
+    // mascaras de cor) lado a lado -- ~80 KB num outfit de 64 px contra os 2-8 MB
+    // da textura completa (120 padroes) que getTexture() compoe. E' o que as
+    // miniaturas/preview da UI (pool FOREGROUND) usam no client web: a janela de
+    // outfit no celular estourava a memoria da aba (iOS recarregava a pagina).
+    struct PatternTexture
+    {
+        TexturePtr source;
+        std::vector<TextureData::Pos> pos; // uma por camada
+    };
+    std::unordered_map<uint32_t, PatternTexture> m_patternTextures;
+    const PatternTexture* getPatternTexture(int animationPhase, int xPattern, int yPattern, int zPattern);
+#endif
 
     std::atomic_bool m_loading{ false };
     std::atomic_bool m_prefetched{ false }; // client web: folhas ja' pedidas

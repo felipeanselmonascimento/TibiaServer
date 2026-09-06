@@ -21,6 +21,7 @@
  */
 
 #include "thingtypemanager.h"
+#include <atomic>
 
 #include <nlohmann/json.hpp>
 
@@ -786,3 +787,12 @@ void ThingTypeManager::loadXml(const std::string& file)
 #endif
 
 /* vim: set ts=4 sw=4 et: */
+
+extern std::atomic<uint32_t> g_fullTextureComposes;
+extern std::atomic<size_t> g_fullTextureBytes;
+extern std::atomic<uint32_t> g_patternTextureComposes;
+
+std::string ThingTypeManager::getComposeStats() const
+{
+    return fmt::format("full={} fullMB={} pattern={}", g_fullTextureComposes.load(), g_fullTextureBytes.load() / 1048576, g_patternTextureComposes.load());
+}

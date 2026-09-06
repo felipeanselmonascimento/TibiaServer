@@ -21,6 +21,7 @@
  */
 
 #include "graphics.h"
+#include "texture.h"
 
 #include "fontmanager.h"
 #include "painter.h"
@@ -100,3 +101,5 @@ void Graphics::terminate()
 }
 
 void Graphics::resize(const Size& size) { m_viewportSize = size; }
+
+double Graphics::getTextureMemory() const { return static_cast<double>(Texture::getTotalMemory()); }

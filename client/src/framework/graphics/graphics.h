@@ -36,6 +36,8 @@ public:
     void resize(const Size& size);
 
     int getMaxTextureSize() const { return m_maxTextureSize; }
+    // bytes vivos em texturas (Texture::getTotalMemory) — [stats] gpu= no client web
+    double getTextureMemory() const;
     const Size& getViewportSize() { return m_viewportSize; }
 
     std::string getVendor() { return m_vendor; }

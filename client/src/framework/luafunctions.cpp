@@ -466,6 +466,7 @@ void Application::registerLuaFunctions()
     g_lua.registerSingletonClass("g_graphics");
     g_lua.bindSingletonFunction("g_graphics", "getViewportSize", &Graphics::getViewportSize, &g_graphics);
     g_lua.bindSingletonFunction("g_graphics", "getVendor", &Graphics::getVendor, &g_graphics);
+    g_lua.bindSingletonFunction("g_graphics", "getTextureMemory", &Graphics::getTextureMemory, &g_graphics);
     g_lua.bindSingletonFunction("g_graphics", "getRenderer", &Graphics::getRenderer, &g_graphics);
     g_lua.bindSingletonFunction("g_graphics", "getVersion", &Graphics::getVersion, &g_graphics);
 

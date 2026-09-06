@@ -1103,9 +1103,16 @@ std::string ResourceManager::bootMasterKey()
             std::string(ENCRYPTION_MASTER_KEY_B) +
             std::string(ENCRYPTION_MASTER_KEY_C);
         static const std::string salt(ENCRYPTION_HKDF_SALT);
-        const std::string textHash = textSectionHash();
+        std::string textHash = textSectionHash();
+        // Builder selando para o client WEB (tools/web/build_web.py --protect): o
+        // wasm nao tem secao .text (textSectionHash vazio), entao o master dele e'
+        // HKDF sem o hash. O otclient.exe do desktop e' quem roda --pack/--encrypt
+        // e precisa produzir exatamente essa chave — TIBIASERVER_SEAL_TARGET=web.
+        // (Consequencia: o boot-tier web fica sem a camada 4 — nao ha' .text a amarrar.)
+        if (const char* target = std::getenv("TIBIASERVER_SEAL_TARGET"); target && std::string(target) == "web")
+            textHash.clear();
 #ifdef WIN32
-        if (textHash.empty())
+        else if (textHash.empty())
             g_logger.error("Camada 4: falha ao hashear a secao .text — boot-tier SEM anti-tamper");
 #endif
         // O textHash entra no info do HKDF: patchar o codigo muda o info -> chave

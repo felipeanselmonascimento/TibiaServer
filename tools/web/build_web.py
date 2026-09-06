@@ -164,6 +164,130 @@ def make_dev_html():
     (OUT / "otclient.html").write_text(plain, encoding="utf-8", newline="\n")
 
 
+
+# ---------------------------------------------------------------- protecao ---
+# Pacote PROTEGIDO (--protect): o mesmo esquema do desktop (publish_client.ps1),
+# adaptado ao browser:
+#   1. bytecode: o client web roda Lua 5.1 PURO (nao LuaJIT) -> o `luac` tem que
+#      ser um 5.1 de 32 bits com o MESMO layout (int 4, size_t 4, double 8). O mais
+#      seguro e' compilar o luac das proprias fontes do container (/tmp/lua-5.1.5)
+#      com o emcc e rodar em node (luac.js, NODERAWFS): bytecode wasm32 garantido.
+#   2. containers: `otclient.exe --pack` (desktop, no Windows) sela boot.epk (chave
+#      embutida) e assets.epk (chave REMOTA = server/docker/asset-key.txt, a mesma
+#      que o login-server do live entrega — TEM que ser a mesma, senao o mount
+#      apos o login falha). O leitor (epkarchiver/AEAD) e' o mesmo C++ no wasm.
+#   3. soltos: init.lua e otclientrc.lua cifrados com --encrypt (o boot le pelo
+#      g_resources, que decifra). config.ini fica em claro (leitor proprio).
+#   4. o CMake (WEB_PROTECTED=ON) pre-carrega so' /workspace/protected: nada de
+#      fonte no otclient.data. Imagens/fontes continuam no assets.data (arte).
+# A chave mestra vive no wasm (config.h) — quem tem o binario e paciencia extrai;
+# a joia (mods game_*) so' abre com a chave que vem depois do login.
+ASSET_MODS = "game_store,game_wheel,game_forge,game_taskboard,game_tibia_market,game_huntfinder"
+PROTECT_SRC = "/workspace/protected-src"
+PROTECT_DIR = "/workspace/protected"
+LUAC_JS = "/opt/webdev/luac.js"
+
+
+def ensure_luac_js():
+    """luac 5.1 compilado com emcc (roda em node): bytecode com o layout do wasm32."""
+    r = dexec("bash", "-lc", f"test -f {LUAC_JS} && echo yes || echo no", capture=True)
+    if r.stdout.strip() == "yes":
+        return
+    print("== compilando luac.js (Lua 5.1 -> wasm32, uma vez) ==", flush=True)
+    # ldump.c: com -s o luac do PUC apaga tambem o NOME DO CHUNK (source), e o
+    # luaU_undump ignora o chunkname para binarios (LuaJIT nao) — o engine acha o
+    # diretorio do modulo pelo source ("@/modules/corelib/x.lua"), entao sem ele
+    # `dofile('ui/uiwindow')` virava '/uiwindow.lua'. Manter o source; linhas,
+    # locais e upvalues continuam stripped. (sed idempotente; o container e' efemero)
+    sed = ("sed -i 's/DumpString((f->source==p || D->strip) ? NULL : f->source,D);/"
+           "DumpString((f->source==p) ? NULL : f->source,D); \\/* elysera: mantem o source com -s *\\//' ldump.c")
+    dexec("bash", "-lc",
+          "source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1; cd /tmp/lua-5.1.5/src && " + sed + " && "
+          "grep -q 'elysera: mantem o source' ldump.c && "
+          "emcc -O2 -sNODERAWFS=1 -sEXIT_RUNTIME=1 -sALLOW_MEMORY_GROWTH=1 -DLUA_USE_POSIX "
+          "$(ls *.c | grep -v '^lua\\.c$' | tr '\\n' ' ') -o " + LUAC_JS)
+
+
+def compile_lua_in_container():
+    """Copia data/modules/mods (sem imagens/fontes/things/sounds) + init/otclientrc
+    para PROTECT_SRC e troca cada .lua pelo bytecode stripped. Aborta se algum falhar."""
+    dexec("bash", "-lc",
+          f"rm -rf {PROTECT_SRC} && mkdir -p {PROTECT_SRC} && cd /workspace && "
+          f"rsync -a --exclude '/data/images/' --exclude '/data/fonts/' --exclude '/data/things/' "
+          f"--exclude '/data/sounds/' data modules mods init.lua otclientrc.lua {PROTECT_SRC}/")
+    # o luac grava o nome do chunk = caminho que recebe; o engine acha o diretorio
+    # do modulo por ele ("@/modules/corelib/corelib.lua" -> /modules/corelib), entao
+    # o caminho passado tem que ser o VIRTUAL absoluto: symlinks na raiz do container
+    script = (
+        "set -e; NODE=$(ls /opt/emsdk/node/*/bin/node | head -1); cd " + PROTECT_SRC + "; "
+        "for d in data modules mods init.lua otclientrc.lua; do ln -sfn " + PROTECT_SRC + "/$d /$d; done; "
+        "total=0; fail=0; "
+        "while IFS= read -r f; do total=$((total+1)); "
+        # BOM UTF-8 (muitos fontes do RubinOT comecam com EF BB BF): o loader do engine
+        # tolera, o luac do PUC nao — tira antes de compilar
+        "  if [ \"$(head -c3 \"$f\" | od -An -tx1 | tr -d ' \n')\" = efbbbf ]; then tail -c +4 \"$f\" > \"$f.nobom\" && mv \"$f.nobom\" \"$f\"; fi; "
+        "  v=\"/${f#./}\"; "
+        "  if $NODE " + LUAC_JS + " -s -o \"$f.bc\" \"$v\" >/dev/null 2>&1; then mv \"$f.bc\" \"$f\"; "
+        "  else echo \"FALHOU: $f\"; fail=$((fail+1)); fi; "
+        "done < <(find . -name '*.lua' -type f); "
+        "echo \"bytecode: $total arquivos, $fail falhas\"; test $fail -eq 0; "
+        "head -c 4 init.lua | od -c | head -1"
+    )
+    r = dexec("bash", "-c", script, capture=True)
+    print(r.stdout.strip(), flush=True)
+    if "falhas" not in r.stdout or " 0 falhas" not in r.stdout:
+        sys.exit("compilacao de bytecode falhou")
+
+
+def pack_on_windows():
+    """--pack (boot + asset) e --encrypt com o otclient.exe do desktop, numa staging local."""
+    import shutil
+    staging = OUT / "protected-staging"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    run(["docker", "cp", f"{CONTAINER}:{PROTECT_SRC}/.", str(staging)])
+    exe = CLIENT / "otclient.exe"
+    if not exe.exists():
+        sys.exit(f"{exe} nao existe (build do desktop faz o --pack)")
+    key_file = ROOT / "server" / "docker" / "asset-key.txt"
+    if not key_file.exists():
+        sys.exit(f"{key_file} nao existe: a chave do asset-tier tem que ser a do live")
+    asset_key = key_file.read_text(encoding="utf-8").strip()
+    # TIBIASERVER_SEAL_TARGET=web: o builder do desktop sela com a chave que o wasm
+    # deriva (sem hash de .text) — ver ResourceManager::bootMasterKey
+    env = dict(os.environ, TIBIASERVER_DEV="1", TIBIASERVER_SEAL_TARGET="web")
+    print("== --pack boot.epk ==", flush=True)
+    subprocess.run([str(exe), "--pack", str(staging), str(staging / "boot.epk"), "boot", ASSET_MODS],
+                   cwd=staging, env=env, check=True)
+    print("== --pack assets.epk (chave do live) ==", flush=True)
+    subprocess.run([str(exe), "--pack", str(staging), str(staging / "assets.epk"), "asset", ASSET_MODS],
+                   cwd=staging, env=dict(env, TIBIASERVER_ASSET_KEY=asset_key), check=True)
+    for d in ("data", "modules", "mods"):
+        shutil.rmtree(staging / d)
+    for f in ("boot.epk", "assets.epk"):
+        if not (staging / f).exists() or (staging / f).stat().st_size < 1024:
+            sys.exit(f"{f} nao foi gerado")
+    print("== --encrypt (init.lua, otclientrc.lua) ==", flush=True)
+    subprocess.run([str(exe), "--encrypt"], cwd=staging, env=env, check=True)
+    for f in ("init.lua", "otclientrc.lua"):
+        head = (staging / f).read_bytes()[:16]
+        if b"--" in head or b"local" in head or b"\x1bLua" in head:
+            sys.exit(f"{f} nao saiu cifrado")
+    dexec("bash", "-lc", f"rm -rf {PROTECT_DIR} && mkdir -p {PROTECT_DIR}")
+    for f in ("boot.epk", "assets.epk", "init.lua", "otclientrc.lua"):
+        run(["docker", "cp", str(staging / f), f"{CONTAINER}:{PROTECT_DIR}/{f}"])
+    sizes = {f: (staging / f).stat().st_size for f in ("boot.epk", "assets.epk", "init.lua", "otclientrc.lua")}
+    print("protegido:", sizes, flush=True)
+
+
+def configure_protected(enabled: bool):
+    """Reconfigura o cmake (cache existente) com WEB_PROTECTED ON/OFF."""
+    dexec("bash", "-lc",
+          "source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1; "
+          f"cmake -B /workspace/build-emscripten -DWEB_PROTECTED={'ON' if enabled else 'OFF'} >/dev/null")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--relink", action="store_true", help="apaga bin/otclient.html e .data antes (mudou Lua/data/mods)")
@@ -171,6 +295,7 @@ def main():
     ap.add_argument("--assets", action="store_true", help="(re)gera assets.data/assets.js (data/images + data/fonts)")
     ap.add_argument("--serve", action="store_true", help="sobe tools/web/serve_web.py no fim")
     ap.add_argument("--no-build", action="store_true", help="so' deploy do que ja esta no container")
+    ap.add_argument("--protect", action="store_true", help="pacote protegido: bytecode + boot.epk/assets.epk cifrados (sem fonte no .data)")
     args = ap.parse_args()
 
     os.chdir(CLIENT)
@@ -178,8 +303,17 @@ def main():
 
     if not args.no_build:
         dexec("/opt/webdev/sync.sh")
-        if args.relink:
+        if args.protect:
+            ensure_luac_js()
+            compile_lua_in_container()
+            pack_on_windows()
+        if args.relink or args.protect:
             dexec("rm", "-f", f"{BIN}/otclient.html", f"{BIN}/otclient.data")
+        # o preload (arvore crua x /workspace/protected) e' decidido no configure:
+        # sempre re-afirmar, senao um build normal depois de um --protect (ou o
+        # contrario) sai com o pacote errado
+        if dexec("bash", "-lc", "test -f /workspace/build-emscripten/build.ninja && echo yes || echo no", capture=True).stdout.strip() == "yes":
+            configure_protected(args.protect)
         dexec("/opt/webdev/build.sh")
 
     if args.things:

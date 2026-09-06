@@ -21,6 +21,14 @@
  */
 
 #include "thingtype.h"
+#include <atomic>
+
+// diagnostico ([stats] compose= no client web): quantas texturas COMPLETAS foram
+// compostas e quantos bytes de imagem isso custou; e quantas texturas leves
+std::atomic<uint32_t> g_fullTextureComposes{ 0 };
+std::atomic<size_t> g_fullTextureBytes{ 0 };
+std::atomic<uint32_t> g_patternTextureComposes{ 0 };
+
 
 #include "animator.h"
 #include "game.h"
@@ -787,6 +795,34 @@ void ThingType::draw(const Point& dest, const int layer, const int xPattern, con
     // this line fixes a bug that makes them disappear while moving
     int animationFrameId = animationPhase % m_animationPhases;
 
+#ifdef __EMSCRIPTEN__
+    // UI (miniaturas da janela de outfit, preview, battle list...): so' o padrao
+    // pedido, nunca a textura completa -- ver PatternTexture no header
+    if (m_category == ThingCategoryCreature && g_game.isUsingProtobuf() && m_customImage.empty()
+        && g_drawPool.getCurrentType() == DrawPoolType::FOREGROUND) {
+        const auto* pattern = getPatternTexture(animationFrameId, xPattern, yPattern, zPattern);
+        if (!pattern || !pattern->source || static_cast<size_t>(layer) >= pattern->pos.size()) {
+            g_drawPool.resetOnlyOnceParameters();
+            return;
+        }
+
+        const auto& textureOffset = pattern->pos[layer].offsets;
+        const auto& textureRect = pattern->pos[layer].rects;
+        const Rect screenRect(dest + (textureOffset - m_displacement - (m_size.toPoint() - Point(1)) * g_gameConfig.getSpriteSize()) * g_drawPool.getScaleFactor(), textureRect.size() * g_drawPool.getScaleFactor());
+
+        if (drawThings) {
+            const auto& newColor = m_opacity < 1.0f ? Color(color, m_opacity) : color;
+            if (g_drawPool.shaderNeedFramebuffer())
+                drawWithFrameBuffer(pattern->source, screenRect, textureRect, newColor);
+            else
+                g_drawPool.addTexturedRect(screenRect, pattern->source, textureRect, newColor);
+        } else {
+            g_drawPool.resetOnlyOnceParameters();
+        }
+        return;
+    }
+#endif
+
     const auto& texture = getTexture(animationFrameId);
     if (!texture) {
         // Reset any pending onlyOnce state to prevent stale opacity/shader
@@ -901,6 +937,82 @@ void ThingType::prefetchSprites()
 #endif
 }
 
+#ifdef __EMSCRIPTEN__
+const ThingType::PatternTexture* ThingType::getPatternTexture(const int animationPhase, const int xPattern, const int yPattern, const int zPattern)
+{
+    if (m_null || xPattern < 0 || yPattern < 0 || zPattern < 0 || xPattern >= m_numPatternX || yPattern >= m_numPatternY || zPattern >= m_numPatternZ)
+        return nullptr;
+
+    const uint32_t key = (static_cast<uint32_t>(animationPhase) << 12) | (static_cast<uint32_t>(xPattern) << 8) | (static_cast<uint32_t>(yPattern) << 4) | static_cast<uint32_t>(zPattern);
+    if (const auto it = m_patternTextures.find(key); it != m_patternTextures.end())
+        return &it->second;
+
+    const int numLayers = (m_layers >= 2) ? 5 : 1; // base + 4 mascaras de cor
+    const int spriteSize = g_gameConfig.getSpriteSize();
+
+    // folhas ainda no servidor: pede e desenha vazio (o FOREGROUND redesenha a 10 fps)
+    std::vector<uint32_t> ids;
+    ids.reserve(numLayers);
+    for (int l = 0; l < numLayers; ++l) {
+        const uint32_t spriteIndex = getSpriteIndex(-1, -1, l > 0 ? 1 : 0, xPattern, yPattern, zPattern, animationPhase);
+        if (spriteIndex >= m_spritesIndex.size())
+            return nullptr;
+        ids.push_back(m_spritesIndex[spriteIndex]);
+    }
+    if (!g_spriteAppearances.areSheetsInMemory(ids)) {
+        g_spriteAppearances.prefetchSheetsForSprites(ids);
+        return nullptr;
+    }
+
+    static Color maskColors[] = { Color::red, Color::green, Color::blue, Color::yellow };
+
+    const Size frameSize(m_size.width() * spriteSize, m_size.height() * spriteSize);
+    const auto& image = std::make_shared<Image>(Size(frameSize.width() * numLayers, frameSize.height()));
+    PatternTexture pattern;
+    pattern.pos.resize(numLayers);
+
+    for (int l = 0; l < numLayers; ++l) {
+        bool isLoading = false;
+        const auto& spriteImage = g_sprites.getSpriteImage(ids[l], isLoading);
+        if (isLoading)
+            return nullptr;
+
+        const Point framePos(l * frameSize.width(), 0);
+        auto& posData = pattern.pos[l];
+        posData.rects = { framePos + Point(frameSize.width(), frameSize.height()) - Point(1), framePos };
+
+        if (spriteImage) {
+            if (l > 0)
+                spriteImage->overwriteMask(maskColors[l - 1]);
+
+            const auto spriteDim = spriteImage->getSize() / spriteSize;
+            const Point spritePos = Point(m_size.width() - spriteDim.width(), m_size.height() - spriteDim.height()) * spriteSize;
+            image->blit(framePos + spritePos, spriteImage);
+
+            for (int fx = framePos.x; fx < framePos.x + frameSize.width(); ++fx) {
+                for (int fy = framePos.y; fy < framePos.y + frameSize.height(); ++fy) {
+                    const uint8_t* p = image->getPixel(fx, fy);
+                    if (p[3] == 0x00)
+                        continue;
+                    posData.rects.setTop(std::min<int>(fy, posData.rects.top()));
+                    posData.rects.setLeft(std::min<int>(fx, posData.rects.left()));
+                    posData.rects.setBottom(std::max<int>(fy, posData.rects.bottom()));
+                    posData.rects.setRight(std::max<int>(fx, posData.rects.right()));
+                }
+            }
+        }
+
+        posData.originRects = Rect(framePos, frameSize);
+        posData.offsets = posData.rects.topLeft() - framePos;
+    }
+
+    pattern.source = std::make_shared<Texture>(image, false, false);
+    pattern.source->allowAtlasCache();
+    g_patternTextureComposes.fetch_add(1, std::memory_order_relaxed);
+    return &m_patternTextures.emplace(key, std::move(pattern)).first->second;
+}
+#endif
+
 void ThingType::loadTexture(const int animationPhase)
 {
     auto& textureData = m_textureData[animationPhase];
@@ -921,6 +1033,9 @@ void ThingType::loadTexture(const int animationPhase)
     const auto& textureSize = getBestTextureDimension(m_size.width(), m_size.height(), indexSize);
     const auto& fullImage = useCustomImage ? Image::load(m_customImage) : std::make_shared<Image>(textureSize * g_gameConfig.getSpriteSize());
     const bool protobufSupported = g_game.isUsingProtobuf();
+    g_fullTextureComposes.fetch_add(1, std::memory_order_relaxed);
+    if (fullImage)
+        g_fullTextureBytes.fetch_add(static_cast<size_t>(fullImage->getSize().area()) * 4, std::memory_order_relaxed);
 
     static Color maskColors[] = { Color::red, Color::green, Color::blue, Color::yellow };
 
@@ -1103,6 +1218,22 @@ int ThingType::getExactSize(const int layer, const int xPattern, const int yPatt
 {
     if (m_null)
         return 0;
+
+#ifdef __EMSCRIPTEN__
+    // UI no client web: a medida sai da textura leve do padrao (ver PatternTexture),
+    // senao cada miniatura da janela de outfit compunha a textura COMPLETA (2-8 MB)
+    // so' para medir — era o que ainda estourava a memoria do celular
+    if (m_category == ThingCategoryCreature && g_game.isUsingProtobuf() && m_customImage.empty()
+        && g_drawPool.getCurrentType() == DrawPoolType::FOREGROUND) {
+        const auto* pattern = getPatternTexture(animationPhase % std::max<int>(1, m_animationPhases), xPattern, yPattern, zPattern);
+        if (!pattern || pattern->pos.empty())
+            return 0;
+
+        const auto& posData = pattern->pos[std::min<size_t>(static_cast<size_t>(layer), pattern->pos.size() - 1)];
+        const auto& size = posData.originRects.size() - posData.offsets.toSize();
+        return std::max<int>(size.width(), size.height());
+    }
+#endif
 
     if (!getTexture(animationPhase)) // we must calculate it anyway.
         return 0;

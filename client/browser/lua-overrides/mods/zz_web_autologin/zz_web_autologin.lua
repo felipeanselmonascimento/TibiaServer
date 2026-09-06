@@ -92,8 +92,10 @@ local function statsTick()
   local heap = g_platform.getMemoryUsage and (g_platform.getMemoryUsage() / 1048576) or -1 -- MB alocados no heap WASM (fixo de 1 GB)
   local brk = g_platform.getTotalSystemMemory and (g_platform.getTotalSystemMemory() / 1048576) or -1 -- MB ja' tomados do heap (sbrk): OOM quando passa de 1024
   local lua = collectgarbage("count") / 1024 -- MB do estado Lua (dentro do heap acima)
-  g_logger.warning(string.format("[stats] fps=%d ping=%d canvas=%dx%d density=%.2f heap=%dMB brk=%dMB lua=%dMB", -- warning: info nao chega ao console/?console
-    fps, ping, g_window.getWidth(), g_window.getHeight(), g_window.getDisplayDensity(), heap, brk, lua))
+  local gpu = g_graphics and g_graphics.getTextureMemory and (g_graphics.getTextureMemory() / 1048576) or -1 -- MB em texturas (GPU)
+  local compose = g_things.getComposeStats and g_things.getComposeStats() or ""
+  g_logger.warning(string.format("[stats] fps=%d ping=%d canvas=%dx%d density=%.2f heap=%dMB brk=%dMB lua=%dMB gpu=%dMB %s", -- warning: info nao chega ao console/?console
+    fps, ping, g_window.getWidth(), g_window.getHeight(), g_window.getDisplayDensity(), heap, brk, lua, gpu, compose))
   scheduleEvent(statsTick, 2000)
 end
 

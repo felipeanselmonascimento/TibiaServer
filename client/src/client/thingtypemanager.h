@@ -34,6 +34,7 @@ class ThingTypeManager
 public:
     void init();
     void terminate();
+    std::string getComposeStats() const; // diagnostico: texturas completas/leves compostas
 
     bool loadDat(std::string file);
     bool loadOtml(std::string file);

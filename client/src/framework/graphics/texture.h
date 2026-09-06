@@ -36,6 +36,9 @@ public:
     virtual void create();
     void uploadPixels(const ImagePtr& image, bool buildMipmaps = false, bool compress = false);
     void updateImage(const ImagePtr& image);
+    // bytes de textura vivos na GPU (todas as Texture): diagnostico de memoria do
+    // client web no celular — o heap WASM nao mostra o que vira textura
+    static size_t getTotalMemory();
     // guarda so' o caminho e solta a imagem decodificada; create() (thread GL, 1o
     // desenho) decodifica de novo e sobe. Arte de janela que nunca abre nao custa
     // nem heap nem GPU — no client web (heap fixo de 1 GB, iPhone) eram ~250 MB
@@ -97,6 +100,7 @@ protected:
     uint16_t m_transformMatrixId{ 0 };
 
     ImagePtr m_image;
+    size_t m_gpuBytes{ 0 };
     std::string m_lazySource;
 
     enum Prop : uint16_t
