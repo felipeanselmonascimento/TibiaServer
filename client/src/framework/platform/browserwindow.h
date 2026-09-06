@@ -86,6 +86,8 @@ public:
     Rect m_joyRect;          // joystick virtual (logico); invalido = desligado
     long m_joyTouchId{ -1 }; // identifier do dedo que esta no joystick
     long m_uiTouchId{ -1 };  // identifier do dedo que virou "mouse" na UI
+    Point m_uiTouchStart;    // onde esse dedo encostou (tap = solta ali mesmo)
+    bool m_uiTouchMoved{ false }; // ja' andou mais que a tremida de um tap
 
     Size getDisplaySize() override;
     std::string getClipboardText() override;

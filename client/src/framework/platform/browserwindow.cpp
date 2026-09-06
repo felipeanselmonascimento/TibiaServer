@@ -487,12 +487,21 @@ void BrowserWindow::handleTouchCallback(const int eventType, const EmscriptenTou
                 if (m_uiTouchId >= 0)
                     continue; // um dedo ja' e' o mouse; o terceiro nao faz nada
                 m_uiTouchId = t.id;
+                m_uiTouchStart = p;
+                m_uiTouchMoved = false;
                 m_clickTimer.restart();
                 emitTouchMouse(Fw::MousePressInputEvent, p);
             } else if (eventType == EMSCRIPTEN_EVENT_TOUCHMOVE) {
                 if (t.id == m_joyTouchId) {
                     g_lua.callGlobalField("g_joystick", "onTouch", std::string("move"), t.x, t.y);
                 } else if (t.id == m_uiTouchId) {
+                    // tremida de um tap (ate' TAP_SLOP px logicos) nao e' arrasto: sem ela
+                    // o UIManager comecava um drag (itens/containers sao arrastaveis) e o
+                    // clique sumia — "tenho que tocar varias vezes"
+                    static constexpr int TAP_SLOP = 12;
+                    if (!m_uiTouchMoved && (p - m_uiTouchStart).length() < TAP_SLOP)
+                        continue;
+                    m_uiTouchMoved = true;
                     m_clickTimer.stop();
                     emitTouchMouse(Fw::MouseMoveInputEvent, p);
                 }
@@ -502,8 +511,15 @@ void BrowserWindow::handleTouchCallback(const int eventType, const EmscriptenTou
                     g_lua.callGlobalField("g_joystick", "onTouch", std::string("release"), t.x, t.y);
                 } else if (t.id == m_uiTouchId) {
                     m_uiTouchId = -1;
-                    emitTouchMouse(Fw::MouseReleaseInputEvent, p);
-                    if (eventType == EMSCRIPTEN_EVENT_TOUCHEND && m_clickTimer.running() && m_clickTimer.ticksElapsed() >= 200)
+                    // tap: solta onde encostou (o clique cai no mesmo widget do press)
+                    const Point releaseAt = m_uiTouchMoved ? p : m_uiTouchStart;
+                    // toque longo = botao direito (menu). Era 200 ms — um tap "pesado" de
+                    // dedo passava disso e virava menu em vez de clique
+                    static constexpr int LONG_TOUCH_MS = 450;
+                    const bool longTouch = eventType == EMSCRIPTEN_EVENT_TOUCHEND && !m_uiTouchMoved
+                        && m_clickTimer.running() && m_clickTimer.ticksElapsed() >= LONG_TOUCH_MS;
+                    emitTouchMouse(Fw::MouseReleaseInputEvent, releaseAt);
+                    if (longTouch)
                         processLongTouch();
                     m_clickTimer.stop();
                 }
