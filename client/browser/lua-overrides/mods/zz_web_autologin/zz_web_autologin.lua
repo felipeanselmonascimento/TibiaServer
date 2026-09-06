@@ -48,7 +48,7 @@ local function poll()
     end
   else
     local chars = L and L.G and L.G.characters
-    if chars and #chars > 0 and not L.__probeEntered then
+    if chars and #chars > 0 and not L.__probeEntered and not os.getenv("TIBIASERVER_AUTOLOGIN_STAY") then -- ?stay: fica na lista de personagens
       L.__probeEntered = true
       local c = chars[1]
       local ok, err = pcall(function()

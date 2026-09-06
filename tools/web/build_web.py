@@ -107,7 +107,8 @@ def make_dev_html():
                   'if(q.get("open"))ENV.TIBIASERVER_AUTOLOGIN_OPEN=q.get("open");'
                   # ?stats: fps/ping/densidade a cada 2 s no log (ver no ?console do celular)
                   'if(q.has("stats"))ENV.TIBIASERVER_WEB_STATS="1";'
-                  'if(q.has("joydbg"))ENV.TIBIASERVER_JOYDBG="1"},')
+                  'if(q.has("joydbg"))ENV.TIBIASERVER_JOYDBG="1";'
+                  'if(q.has("stay"))ENV.TIBIASERVER_AUTOLOGIN_STAY="1"},')
     if "preRun:[" not in dev:
         sys.exit("otclient.html mudou: preRun nao encontrado")
     dev = dev.replace("preRun:[", "preRun:[" + env_prerun, 1)

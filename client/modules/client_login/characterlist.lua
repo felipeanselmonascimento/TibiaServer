@@ -141,6 +141,23 @@ local var_0_43 = {
 	altarWidth = 566
 }
 
+-- celular: ENTER/EXIT menores, centrados na barra de 48 px (ver updateLayout)
+function applyMobileBottomButtons()
+	if not g_app.isMobile() then
+		return
+	end
+
+	for _, btn in ipairs({ var_0_28, var_0_29 }) do
+		if btn then
+			btn:setSize({
+				width = 110,
+				height = 36
+			})
+			btn:setMarginTop(0)
+		end
+	end
+end
+
 function updateLayout()
 	if not var_0_3 then
 		return
@@ -186,6 +203,69 @@ function updateLayout()
 	if var_4_9 then
 		var_4_9:setMarginRight(var_4_4)
 		var_4_9:setMarginTop(var_4_11 and 243 or 93)
+	end
+
+	-- celular (browser, paisagem: ~1080x500 logicos na escala do login): tudo
+	-- menor e sem as margens de desktop. g_window.getWidth() aqui e' FISICO (ate'
+	-- 2x a largura logica), por isso o layout de cima estourava a tela.
+	if g_app.isMobile() then
+		local root = g_ui.getRootWidget()
+		local W, H = root:getWidth(), root:getHeight()
+
+		if var_4_7 then
+			var_4_7:setWidth(math.min(360, math.floor(W * 0.36)))
+			var_4_7:setMarginLeft(10)
+			var_4_7:setMarginTop(8)
+			var_4_7:setMarginBottom(56)
+		end
+
+		if var_4_9 then
+			-- o centerPanel ancora a direita no eventsPanel: encolhe a zero em vez de so' esconder
+			var_4_9:setVisible(false)
+			var_4_9:setWidth(0)
+			var_4_9:setMarginRight(0)
+		end
+
+		if var_4_8 then
+			var_4_8:setMarginTop(8)
+			var_4_8:setMarginLeft(6)
+			var_4_8:setMarginRight(6)
+			var_4_8:setMarginBottom(52)
+		end
+
+		if var_4_10 then
+			var_4_10:setMarginRight(10)
+			var_4_10:setMarginTop(8)
+		end
+
+		if var_0_5 then
+			local side = math.max(200, math.min(330, H - 120))
+
+			var_0_5:setImageAutoResize(false) -- senao trocar de altar (setas) volta aos 626 px
+			var_0_5:setSize({
+				width = side,
+				height = math.floor(side * 612 / 626)
+			})
+			var_0_5:setMarginTop(-10)
+			var_0_5:setMarginLeft(-20)
+
+			local creature = var_0_3:recursiveGetChildById("previewCreature")
+			local effect = var_0_3:recursiveGetChildById("previewEffect")
+
+			if creature then
+				creature:setMarginTop(-30)
+				creature:setMarginLeft(-35)
+			end
+
+			if effect then
+				effect:setMarginTop(-30)
+				effect:setMarginLeft(-35)
+			end
+		end
+
+		applyMobileBottomButtons()
+
+		return
 	end
 
 	if var_0_5 then
@@ -1516,6 +1596,7 @@ function swapBottomBarToCharList()
 	end
 
 	var_0_28:setVisible(true)
+	applyMobileBottomButtons()
 
 	if not var_0_29 then
 		var_0_29 = g_ui.createWidget("EntergameButton", var_69_1)
