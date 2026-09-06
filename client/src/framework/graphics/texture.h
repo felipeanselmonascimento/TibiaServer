@@ -36,6 +36,11 @@ public:
     virtual void create();
     void uploadPixels(const ImagePtr& image, bool buildMipmaps = false, bool compress = false);
     void updateImage(const ImagePtr& image);
+    // guarda so' o caminho e solta a imagem decodificada; create() (thread GL, 1o
+    // desenho) decodifica de novo e sobe. Arte de janela que nunca abre nao custa
+    // nem heap nem GPU — no client web (heap fixo de 1 GB, iPhone) eram ~250 MB
+    // decodificados desde o boot.
+    void setLazySource(const std::string& path) { m_lazySource = path; m_image = nullptr; }
     void updatePixels(uint8_t* pixels, int level = 0, int channels = 4, bool compress = false);
 
     virtual void buildHardwareMipmaps();
@@ -92,6 +97,7 @@ protected:
     uint16_t m_transformMatrixId{ 0 };
 
     ImagePtr m_image;
+    std::string m_lazySource;
 
     enum Prop : uint16_t
     {

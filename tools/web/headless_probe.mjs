@@ -142,6 +142,12 @@ try {
   // console/excecoes com stack de dentro deles (o pai so ve "worker sent an error")
   await send(ws, "Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
   await send(ws, "Page.addScriptToEvaluateOnNewDocument", { source: "window.otcTextInputDebug = true;" });
+  // PROBE_LATENCY=ms: latencia de rede emulada (CDP) — simula o RTT ate' o VPS para
+  // medir folha lazy/download sem sair do servidor local
+  if (process.env.PROBE_LATENCY) {
+    await send(ws, "Network.enable");
+    await send(ws, "Network.emulateNetworkConditions", { offline: false, latency: Number(process.env.PROBE_LATENCY), downloadThroughput: -1, uploadThroughput: -1 });
+  }
   await send(ws, "Page.navigate", { url });
   // PROBE_CLICKS="x,y@seg;x,y@seg": cliques (CSS px) em instantes dados, para testar UI
   const clicks = (process.env.PROBE_CLICKS || "").split(";").filter(Boolean).map((c) => {

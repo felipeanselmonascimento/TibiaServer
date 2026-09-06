@@ -21,6 +21,7 @@
  */
 
 #include "drawpoolmanager.h"
+#include "framework/platform/platform.h"
 
 #include "graphics.h"
 #include "painter.h"
@@ -48,6 +49,17 @@ void DrawPoolManager::init(const uint16_t spriteSize)
 
     if (foregroundAtlasSize == 0)
         foregroundAtlasSize = g_graphics.getMaxTextureSize();
+
+#ifdef __EMSCRIPTEN__
+    // Celular: o atlas do mapa em 8192x8192 RGBA e' 256 MB de GPU reservados no
+    // boot (memoria unificada no iPhone — conta no limite do processo, e o iOS
+    // mata a aba: "A problem repeatedly occurred"). 4096 (64 MB) ainda cabe
+    // 4096 sprites de 64 px; o que nao couber no atlas e' desenhado direto.
+    if (g_platform.isMobile()) {
+        mapAtlasSize = std::min<int>(mapAtlasSize, 4096);
+        foregroundAtlasSize = std::min<int>(foregroundAtlasSize, 2048);
+    }
+#endif
 
     auto atlasMap = mapAtlasSize > 0 ? std::make_shared<TextureAtlas>(Fw::TextureAtlasType::MAP, mapAtlasSize) : nullptr;
     auto atlasForeground = foregroundAtlasSize > 0 ? std::make_shared<TextureAtlas>(Fw::TextureAtlasType::FOREGROUND, foregroundAtlasSize, true) : nullptr;

@@ -69,8 +69,11 @@ end
 local function statsTick()
   local fps = g_app.getFps and g_app.getFps() or -1
   local ping = g_game.isOnline() and g_game.getPing() or -1
-  g_logger.warning(string.format("[stats] fps=%d ping=%d canvas=%dx%d density=%.2f", -- warning: info nao chega ao console/?console
-    fps, ping, g_window.getWidth(), g_window.getHeight(), g_window.getDisplayDensity()))
+  local heap = g_platform.getMemoryUsage and (g_platform.getMemoryUsage() / 1048576) or -1 -- MB alocados no heap WASM (fixo de 1 GB)
+  local brk = g_platform.getTotalSystemMemory and (g_platform.getTotalSystemMemory() / 1048576) or -1 -- MB ja' tomados do heap (sbrk): OOM quando passa de 1024
+  local lua = collectgarbage("count") / 1024 -- MB do estado Lua (dentro do heap acima)
+  g_logger.warning(string.format("[stats] fps=%d ping=%d canvas=%dx%d density=%.2f heap=%dMB brk=%dMB lua=%dMB", -- warning: info nao chega ao console/?console
+    fps, ping, g_window.getWidth(), g_window.getHeight(), g_window.getDisplayDensity(), heap, brk, lua))
   scheduleEvent(statsTick, 2000)
 end
 

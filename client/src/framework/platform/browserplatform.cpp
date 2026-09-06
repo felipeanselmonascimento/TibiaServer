@@ -25,6 +25,9 @@
 #include "platform.h"
 #include <cstring>
 #include <emscripten.h>
+#include <emscripten/heap.h>
+#include <malloc.h>
+#include <unistd.h>
 #include <fstream>
 #include <unistd.h>
 #include <framework/stdext/stdext.h>
@@ -122,14 +125,21 @@ std::string Platform::getCPUName()
     return std::string();
 }
 
+// heap WASM: fixo (sem ALLOW_MEMORY_GROWTH — ver src/CMakeLists.txt); o "total"
+// e' o tamanho dele e o "uso" e' o que o dlmalloc tem alocado — e' isso que estoura
+// no "Cannot enlarge memory arrays (OOM)"
 double Platform::getTotalSystemMemory()
 {
-    return 0;
+    // ate' onde o alocador ja' avancou no heap (sbrk): e' ESTE numero que, ao
+    // passar do heap fixo, vira o "Cannot enlarge memory arrays (OOM)" — o
+    // mallinfo abaixo diz o que esta' vivo, mas o alocador nao devolve paginas
+    return static_cast<double>(reinterpret_cast<uintptr_t>(sbrk(0)));
 }
 
 double Platform::getMemoryUsage()
 {
-    return 0;
+    const auto info = mallinfo();
+    return static_cast<double>(static_cast<size_t>(info.uordblks));
 }
 
 std::string Platform::getOSName()

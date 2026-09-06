@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include <mutex>
 #include <memory>
 
@@ -141,6 +143,9 @@ public:
     ImagePtr getSpriteImage(int id, bool& isLoading);
     // client web: dispara o download das folhas destes sprites (sem esperar); no-op no desktop
     void prefetchSheetsForSprites(const std::vector<uint32_t>& ids);
+    // client web: true so' se TODAS as folhas destes sprites ja' estao descompactadas
+    // na memoria (carregar nao vai bloquear); sempre true no desktop
+    bool areSheetsInMemory(const std::vector<uint32_t>& ids);
 
     // LRU das folhas DESCOMPACTADAS (590 KB cada): o client web tem heap fixo de
     // 1 GB e acumulava todas as folhas visitadas ate estourar (OOM apos ~10 min de
@@ -148,6 +153,13 @@ public:
     // estado NONE e e' recarregada do arquivo (ja' em cache) quando precisar.
     std::shared_ptr<uint8_t[]> acquireSheetData(const SpriteSheetPtr& sheet);
     void evictSheets() const;
+
+private:
+    // percorre as folhas de uma lista de sprites (ids de um thing sao contiguos:
+    // so' consulta m_sheets quando sai da faixa da folha atual)
+    void forEachSheetOf(const std::vector<uint32_t>& ids, const std::function<void(const SpriteSheetPtr&)>& fn);
+
+public:
     size_t getLoadedSheetsCount() { std::lock_guard lock(m_loadedMutex); return m_loadedSheets.size(); }
     void saveSpriteToFile(int id, const std::string& file);
 

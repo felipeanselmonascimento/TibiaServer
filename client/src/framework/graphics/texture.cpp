@@ -79,6 +79,10 @@ Texture::~Texture()
 
 void Texture::create()
 {
+    if (!m_image && !m_lazySource.empty()) {
+        m_image = Image::load(m_lazySource);
+        m_lazySource.clear();
+    }
     if (m_image) {
         createTexture();
         uploadPixels(m_image, getProp(buildMipmaps), getProp(compress));

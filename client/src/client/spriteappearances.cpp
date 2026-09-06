@@ -27,6 +27,7 @@
 #include "gameconfig.h"
 #include "framework/core/filestream.h"
 #include "framework/core/resourcemanager.h"
+#include "framework/platform/platform.h"
 #include "framework/graphics/image.h"
 
  // warnings related to protobuf
@@ -246,31 +247,55 @@ bool SpriteAppearances::loadSpriteSheet(const SpriteSheetPtr& sheet) const
     }
 }
 
-void SpriteAppearances::prefetchSheetsForSprites(const std::vector<uint32_t>& ids)
+void SpriteAppearances::forEachSheetOf(const std::vector<uint32_t>& ids, const std::function<void(const SpriteSheetPtr&)>& fn)
 {
-#ifdef __EMSCRIPTEN__
     if (ids.empty() || m_sheets.empty())
         return;
-    // sprites de um thing sao (quase sempre) contiguos: amostrar a cada 16 + o ultimo
-    // cobre as folhas sem varrer centenas de ids contra milhares de folhas
-    const auto probe = [this](const int id) {
+    SpriteSheetPtr current;
+    for (const auto rawId : ids) {
+        const int id = static_cast<int>(rawId);
         if (id <= 0)
-            return;
+            continue;
+        if (current && id >= current->firstId && id <= current->lastId)
+            continue;
         const auto it = std::ranges::find_if(m_sheets, [=](const SpriteSheetPtr& sheet) {
             return id >= sheet->firstId && id <= sheet->lastId;
         });
         if (it == m_sheets.end())
-            return;
-        const auto& sheet = *it;
+            continue;
+        current = *it;
+        fn(current);
+    }
+}
+
+void SpriteAppearances::prefetchSheetsForSprites(const std::vector<uint32_t>& ids)
+{
+#ifdef __EMSCRIPTEN__
+    forEachSheetOf(ids, [this](const SpriteSheetPtr& sheet) {
         if (sheet->data || sheet->m_prefetched.exchange(true))
             return;
         g_resources.prefetchFile(fmt::format("{}{}", getPath(), sheet->file));
-    };
-    for (size_t i = 0; i < ids.size(); i += 16)
-        probe(static_cast<int>(ids[i]));
-    probe(static_cast<int>(ids.back()));
+    });
 #else
     (void)ids;
+#endif
+}
+
+bool SpriteAppearances::areSheetsInMemory(const std::vector<uint32_t>& ids)
+{
+#ifdef __EMSCRIPTEN__
+    bool inMemory = true;
+    forEachSheetOf(ids, [&](const SpriteSheetPtr& sheet) {
+        if (!inMemory)
+            return;
+        std::lock_guard lock(m_loadedMutex);
+        if (!sheet->data)
+            inMemory = false;
+    });
+    return inMemory;
+#else
+    (void)ids;
+    return true;
 #endif
 }
 
@@ -303,7 +328,9 @@ std::shared_ptr<uint8_t[]> SpriteAppearances::acquireSheetData(const SpriteSheet
 void SpriteAppearances::evictSheets() const
 {
 #ifdef __EMSCRIPTEN__
-    static constexpr size_t MAX_LOADED_SHEETS = 160;  // ~94 MB no heap fixo de 1 GB
+    // ~94 MB no heap fixo de 1 GB; no celular 48 (~28 MB): a folha descompactada
+    // so' serve para COMPOR a textura do thing, recarregar do arquivo e' barato
+    static const size_t MAX_LOADED_SHEETS = g_platform.isMobile() ? 48 : 160;
 #else
     static constexpr size_t MAX_LOADED_SHEETS = 1024; // ~600 MB
 #endif

@@ -132,6 +132,10 @@ TexturePtr TextureManager::getTexture(const std::string& fileName, const bool sm
             std::stringstream fin;
             g_resources.readFileStream(filePathEx, fin);
             texture = loadTexture(fin);
+            // a imagem decodificada so' e' precisa no 1o desenho (ver Texture::setLazySource);
+            // a animada (apng) guarda os quadros nas proprias texturas
+            if (texture && !std::dynamic_pointer_cast<AnimatedTexture>(texture))
+                texture->setLazySource(filePathEx);
         } catch (const stdext::exception& e) {
             g_logger.error("Unable to load texture '{}': {}", fileName, e.what());;
         }

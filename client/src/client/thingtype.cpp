@@ -843,19 +843,46 @@ const TexturePtr& ThingType::getTexture(const int animationPhase)
         if (g_game.isUsingProtobuf() && g_drawPool.getCurrentType() == DrawPoolType::FOREGROUND)
             async = false;
 
+#ifdef __EMSCRIPTEN__
+        // UI (pool FOREGROUND) carrega textura na propria thread de desenho. No web
+        // isso somava, POR FOLHA e em serie, o download (loadSpriteSheet espera o
+        // arquivo lazy chegar — um RTT cada) e a descompressao LZMA (590 KB): a
+        // janela de outfit, com ~100 miniaturas e 161 folhas, travava o jogo por
+        // segundos (ping de 2 s). Folha ainda fora da memoria = pede todas de uma
+        // vez e carrega no pool async como o mapa faz; o FOREGROUND redesenha a
+        // 10 fps e a miniatura aparece quando a textura fica pronta.
+        if (!async && !g_spriteAppearances.areSheetsInMemory(m_spritesIndex)) {
+            g_spriteAppearances.prefetchSheetsForSprites(m_spritesIndex);
+            async = true;
+        }
+#endif
+
         if (!async) {
             loadTexture(animationPhase);
             m_loading.store(false, std::memory_order_release);
             return textureData.source;
         }
 
-        auto action = [this] {
+        auto action = [this, animationPhase] {
+#ifdef __EMSCRIPTEN__
+            // Web (heap fixo de 1 GB): so' a fase pedida. A imagem composta de cada
+            // fase (5 camadas x padroes, ~2 MB numa criatura de 64, 8 MB numa de 128)
+            // so' sai do heap quando a Texture sobe para a GPU, e isso acontece ao
+            // DESENHAR aquela fase — fase composta e nunca desenhada (walk de quem so'
+            // ficou parado, miniatura da janela de outfit) ficava presa para sempre:
+            // ~10 min de jogo estouravam o heap. As outras fases vem sob demanda pelo
+            // mesmo caminho (o m_loading libera abaixo).
+            (void)m_animationPhases;
+            loadTexture(animationPhase);
+#else
             // int (nao int_fast8_t): com mais de 127 fases o contador de 8 bits
             // estourava para -128 e o m_textureData[-128] derrubava o client — as
             // auras portadas do RubinOT (Frost Shards 232, Arcane Bloom 392 fases
             // somando idle+moving) foram as primeiras a passar desse teto.
+            (void)animationPhase;
             for (int i = -1; ++i < m_animationPhases;)
                 loadTexture(i);
+#endif
             m_loading.store(false, std::memory_order_release);
         };
 
