@@ -267,6 +267,29 @@ function getConsole()
 	return var_0_0:recursiveGetChildById("consoleTextEdit")
 end
 
+-- Celular: o init() esconde o console inteiro (var_0_0) e o botao CHAT da coluna
+-- da esquerda so' dava altura ao gameBottomPanel -- abria uma faixa vazia ("chat
+-- invisivel"). O botao mostra/esconde por aqui e foca a linha de texto, que no
+-- browser e' o que faz o <input> (teclado) aparecer.
+function setConsoleVisible(arg_visible)
+	if not var_0_0 then
+		return
+	end
+
+	var_0_0:setVisible(arg_visible)
+
+	-- sem focar a linha por aqui: o iOS rola a pagina para mostrar um <input> focado
+	-- (o overlay do teclado) e todo toque passa a cair deslocado; o teclado so' abre
+	-- com o toque na propria linha (webinput.js), que e' quando o foco faz sentido
+	if arg_visible then
+		if ConsoleTextEdit then
+			ConsoleTextEdit:setEnabled(true)
+		end
+	elseif ConsoleTextEdit and ConsoleTextEdit:isFocused() then
+		m_interface.getRootPanel():focus()
+	end
+end
+
 function sendCurrentMessage(arg_23_0)
 	if #ConsoleTextEdit:getText() == 0 then
 		if arg_23_0 and var_0_1 then

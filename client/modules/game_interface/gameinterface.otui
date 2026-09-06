@@ -1312,8 +1312,11 @@ UIWidget
     image-border: 1
     margin-bottom: 16
     padding-left: 3
+    // celular: a action bar 1 (a de baixo no desktop) vira VERTICAL aqui, colada
+    // na gaveta direita — abre e fecha com ela (game_actionbar.createActionBars)
     $mobile:
-      visible: false
+      margin-bottom: 0
+      margin-right: 0
     layout:
       type: horizontalBox
       fit-children: true
@@ -1406,6 +1409,8 @@ UIWidget
       anchors.left: gameLeftPanels.right
       anchors.right: gameRightPanels.left
       anchors.bottom: gameBottomPanel.top
+      visible: false
+      height: 0
     layout:
       type: verticalBox
       fit-children: true

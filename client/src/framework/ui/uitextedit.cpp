@@ -33,6 +33,7 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #include <framework/core/eventdispatcher.h>
+#include "uimanager.h"
 #endif
 #include <framework/platform/platformwindow.h>
 
@@ -44,7 +45,7 @@
 namespace {
 std::weak_ptr<UITextEdit> g_webFocusedTextEdit;
 
-void webTextInputHide();
+void webTextInputHide(const char* reason);
 
 void webTextInputShow(UITextEdit* edit)
 {
@@ -52,23 +53,35 @@ void webTextInputShow(UITextEdit* edit)
     // (chat em "Off": o console continua FOCADO, so' desabilitado — com o <input>
     // aberto o W/A/S/D ia parar nele e o webinput.js engolia as teclas) nao ganha overlay
     if (!edit->isVisible() || !edit->isEnabled()) {
-        webTextInputHide();
+        // campo escondido/desabilitado que ainda esta' "focado" na propria janela
+        // (e-mail da tela de login, que fica oculta em jogo) NAO pode apagar o
+        // overlay de outro campo (a linha do chat): so' esconde se for o rastreado
+        if (g_webFocusedTextEdit.lock().get() == edit)
+            webTextInputHide(!edit->isVisible() ? "show:invisivel" : "show:desabilitado");
         return;
     }
     const auto& rect = edit->getRect();
     const std::string text = std::string(edit->getText());
     // SINCRONO de proposito: a versao ASYNC executa depois que `text` morreu (o JS
     // recebia lixo). Custo: uma ida a thread principal por foco/tecla — irrelevante.
-    // rect e' logico; css = logico * density / devicePixelRatio — o JS (thread
-    // principal, que tem `window`) faz a divisao; aqui vai so' a density
+    // rect e' logico; css = logico * (largura CSS do canvas / largura logica). NAO
+    // usar window.devicePixelRatio: no celular o backing store e' capado em 2x
+    // (BrowserWindow::applyCanvasSize) e num iPhone 3x a conta com o DPR real punha o
+    // <input> a 2/3 da posicao certa — nenhum toque acertava o campo (nem no login).
+    // A largura logica vai daqui; o JS mede o canvas em CSS e divide.
+    const double logicalWidth = static_cast<double>(g_window.getWidth()) / std::max<double>(g_window.getDisplayDensity(), 0.01);
     MAIN_THREAD_EM_ASM({
-        if (window.otcTextInput) window.otcTextInput.show($0, $1, $2, $3, $4 === 1, UTF8ToString($5), $6 / (window.devicePixelRatio || 1));
-    }, rect.x(), rect.y(), rect.width(), rect.height(), edit->isTextHidden() ? 1 : 0, text.c_str(), static_cast<double>(g_window.getDisplayDensity()));
+        if (window.otcTextInput) {
+            var c = document.getElementById("canvas");
+            var cssW = c ? c.getBoundingClientRect().width : 0;
+            window.otcTextInput.show($0, $1, $2, $3, $4 === 1, UTF8ToString($5), (cssW > 0 && $6 > 0) ? cssW / $6 : 1);
+        }
+    }, rect.x(), rect.y(), rect.width(), rect.height(), edit->isTextHidden() ? 1 : 0, text.c_str(), logicalWidth);
 }
 
-void webTextInputHide()
+void webTextInputHide(const char* reason)
 {
-    MAIN_THREAD_ASYNC_EM_ASM({ if (window.otcTextInput) window.otcTextInput.hide(); });
+    MAIN_THREAD_ASYNC_EM_ASM({ if (window.otcTextInput) window.otcTextInput.hide(UTF8ToString($0)); }, reason);
 }
 }
 
@@ -79,11 +92,33 @@ extern "C" {
     {
         std::string text(utf8 ? utf8 : "");
         g_dispatcher.addEvent([text = std::move(text)] {
-            if (const auto edit = g_webFocusedTextEdit.lock()) {
+            auto edit = g_webFocusedTextEdit.lock();
+            // o rastreado pode ser um campo oculto que continua "focado" na janela
+            // dele (e-mail do login em jogo): o texto ia parar la' e o chat ficava
+            // vazio. Vale o campo que tem o foco DE VERDADE na arvore da UI.
+            if (!edit || !edit->isVisible() || !edit->isEnabled() || !edit->isFocused()) {
+                UIWidgetPtr w = g_ui.getRootWidget();
+                while (w) {
+                    const auto& child = w->getFocusedChild();
+                    if (!child)
+                        break;
+                    w = child;
+                }
+                if (const auto leaf = w ? w->dynamic_self_cast<UITextEdit>() : nullptr) {
+                    if (leaf->isVisible() && leaf->isEnabled() && leaf->isEditable()) {
+                        edit = leaf;
+                        g_webFocusedTextEdit = leaf;
+                    }
+                }
+            }
+            if (edit) {
                 if (edit->getText() != text) {
                     edit->setText(text);
                     edit->setCursorPos(text.length());
                 }
+                g_logger.warning("web text set: '{}' -> {} (focado={}, len {})", edit->getId(), edit->getText() == text ? "ok" : "RECUSADO", edit->isFocused(), text.size());
+            } else {
+                g_logger.warning("web text set: sem campo rastreado (len {})", text.size());
             }
         });
     }
@@ -1448,14 +1483,14 @@ void UITextEdit::onFocusChange(const bool focused, const Fw::FocusReason reason)
 #endif
 #ifdef __EMSCRIPTEN__
     if (getProp(PropEditable)) {
-        if (focused) {
+        if (focused && isVisible()) {
             g_webFocusedTextEdit = static_self_cast<UITextEdit>();
             webTextInputShow(this);
         } else if (g_webFocusedTextEdit.lock().get() == this) {
             // o engine foca o widget NOVO antes de avisar o antigo: so' esconder se
             // o que perdeu o foco ainda e' o rastreado (senao apagava o overlay recem-criado)
             g_webFocusedTextEdit.reset();
-            webTextInputHide();
+            webTextInputHide("perdeu-foco");
         }
     }
 #endif
@@ -1471,7 +1506,7 @@ void UITextEdit::setEnabled(const bool enabled)
         if (enabled)
             webTextInputShow(this);
         else
-            webTextInputHide();
+            webTextInputHide("setEnabled(false)");
     }
 }
 #endif
@@ -1754,13 +1789,13 @@ bool UITextEdit::onMousePress(const Point& mousePos, const Fw::MouseButton butto
             }
         }
 #ifdef __EMSCRIPTEN__
-        if (g_window.isVisible()) {
-            MAIN_THREAD_ASYNC_EM_ASM({
-                if (navigator && "virtualKeyboard" in navigator) {
-                    document.getElementById("title-text").focus();
-                    navigator.virtualKeyboard.show();
-                }
-            });
+        // toque num campo que JA' tem o foco (e-mail auto-focado na tela de login,
+        // linha do chat focada ao abrir o console) nao gera onFocusChange, e o
+        // overlay do teclado, se ja' tinha sido escondido, nunca voltava: sem
+        // <input> visivel nao ha' teclado. Re-mostrar a cada toque resolve.
+        if (isFocused() && getProp(PropEditable)) {
+            g_webFocusedTextEdit = static_self_cast<UITextEdit>();
+            webTextInputShow(this);
         }
 #endif
         return true;

@@ -4,6 +4,11 @@ MainWindow
   size: 780 630
   margin-top: -50
   margin-left: -30
+  // celular: a janela ocupa a tela inteira (zoom afastado); o deslocamento do
+  // desktop jogava o topo (titulo/abas) 46 px para fora da tela
+  $mobile:
+    margin-top: 0
+    margin-left: 0
   @onEscape: modules.game_store.closeStore()
   @onEnter: modules.game_store.onEnterSearch()
   Panel

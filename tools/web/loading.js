@@ -157,22 +157,88 @@
         return orig.apply(console, arguments);
       };
     });
+    // Pacotes pre-carregados ficam no IndexedDB (--use-preload-cache) e o loader
+    // do Emscripten so' confere o uuid do pacote, nao o tamanho: um blob gravado
+    // pela metade (iOS matou a aba no "Gravando no cache", 2026-09-06 03:20)
+    // passa por valido e o primeiro arquivo lido vira lixo ("OTML error in
+    // gamelib.otmod: indentation with tabs"). Apagar o banco forca o download.
+    function wipeCache(cb) {
+      var done = false;
+      function finish() { if (!done) { done = true; cb(); } }
+      // deleteDatabase fica BLOQUEADO enquanto a propria pagina tem o banco aberto
+      // (o loader do Emscripten deixa aberto) e a versao anterior recarregava no
+      // onblocked: a pagina nova reabria o blob podre antes da exclusao. Limpar os
+      // object stores por transacao nao bloqueia; a exclusao fica so' de brinde.
+      setTimeout(finish, 6000);
+      try {
+        var req = indexedDB.open("EM_PRELOAD_CACHE", 1);
+        req.onsuccess = function () {
+          var db = req.result;
+          try {
+            var names = Array.prototype.slice.call(db.objectStoreNames);
+            if (!names.length) { db.close(); finish(); return; }
+            var tx = db.transaction(names, "readwrite");
+            names.forEach(function (n) { tx.objectStore(n).clear(); });
+            tx.oncomplete = function () {
+              db.close();
+              try { indexedDB.deleteDatabase("EM_PRELOAD_CACHE"); } catch (_) {}
+              finish();
+            };
+            tx.onerror = tx.onabort = function () { db.close(); finish(); };
+          } catch (_) { try { db.close(); } catch (__) {} finish(); }
+        };
+        req.onerror = req.onblocked = finish;
+      } catch (_) { finish(); }
+    }
+    function wipeAndReload() {
+      try {
+        var hist = JSON.parse(localStorage.getItem("otc-cache-wipes") || "[]");
+        hist.push(Date.now());
+        localStorage.setItem("otc-cache-wipes", JSON.stringify(hist.slice(-5)));
+      } catch (_) {}
+      wipeCache(function () { location.reload(); });
+    }
+    // no maximo 2 limpezas automaticas em 10 min: se a causa for outra, nao entra em loop
+    function autoWipeAllowed() {
+      try {
+        var hist = JSON.parse(localStorage.getItem("otc-cache-wipes") || "[]");
+        var now = Date.now();
+        return hist.filter(function (t) { return now - t < 10 * 60 * 1000; }).length < 2;
+      } catch (_) { return false; }
+    }
+    window.otcWipeCache = wipeAndReload;
     function panel(msg) {
       if (shown) return; shown = true;
       var el = document.createElement("div");
       el.id = "otc-crash";
       el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(80,0,0,.92);color:#ffd0d0;" +
         "font:12px monospace;padding:10px 12px;max-height:45%;overflow:auto;white-space:pre-wrap;border-top:2px solid #f08080";
-      el.textContent = "O jogo parou (" + new Date().toLocaleTimeString() + "):\n" + msg + "\n\n[toque aqui para recarregar]";
-      el.addEventListener("click", function () { location.reload(); });
+      var text = document.createElement("div");
+      text.textContent = "O jogo parou (" + new Date().toLocaleTimeString() + "):\n" + msg;
+      var reload = document.createElement("div");
+      reload.style.cssText = "margin-top:10px;padding:8px 0;color:#fff;font-weight:bold;cursor:pointer";
+      reload.textContent = "[toque aqui para recarregar]";
+      reload.addEventListener("click", function () { location.reload(); });
+      var wipe = document.createElement("div");
+      wipe.style.cssText = "padding:8px 0;color:#ffe08a;cursor:pointer";
+      wipe.textContent = "[limpar o cache do jogo e recarregar (baixa tudo de novo)]";
+      wipe.addEventListener("click", function (ev) { ev.stopPropagation(); wipeAndReload(); });
+      el.appendChild(text); el.appendChild(reload); el.appendChild(wipe);
       document.body.appendChild(el);
     }
     function crash(msg) {
       msg = String(msg || "erro desconhecido").slice(0, 1500);
-      if (/^Uncaught unwind$|^unwind$/.test(msg)) msg = "o runtime encerrou (exit) — veja a causa nas linhas abaixo";
+      if (/^Uncaught unwind$|^unwind$/.test(msg)) msg = "o runtime encerrou (exit) \u2014 veja a causa nas linhas abaixo";
       if (recent.length) msg += "\n--- ultimas mensagens de erro ---\n" + recent.join("\n");
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), msg: msg, ua: navigator.userAgent })); } catch (_) {}
       console.error("[crash] " + msg);
+      // assinatura de pacote corrompido no cache: limpa e recarrega sozinho, UMA vez
+      // por aba (sessionStorage) para nao entrar em loop se a causa for outra
+      if (autoWipeAllowed() && /Unable to discover module|OTML error|indentation with tabs|Unable to read package|Unable to load package/i.test(msg)) {
+        if (document.body) panel("cache do jogo corrompido \u2014 limpando e recarregando...\n\n" + msg);
+        wipeAndReload();
+        return;
+      }
       if (document.body) panel(msg); else document.addEventListener("DOMContentLoaded", function () { panel(msg); });
     }
     window.otcCrash = crash;

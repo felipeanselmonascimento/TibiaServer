@@ -1988,7 +1988,94 @@ function usePotion(arg_78_0)
 	helperConfig.magicShooterOnHold = false
 end
 
+-- Celular: nada de mira. O "Assign Potion"/"Select exercise weapon" do desktop
+-- esconde o Helper e espera um clique no item; no celular a janela sumindo
+-- re-zooma a tela 600 ms depois (poll do gameinterface), a bag pode estar na
+-- gaveta fechada e nao ha' dica nenhuma do que fazer -- o toque cai fora e so'
+-- aparece um "Invalid potion!" fugaz. Aqui: lista o que o jogador TEM (slots do
+-- corpo + containers abertos) num menu e o toque na opcao atribui direto.
+local function findOwnedItems(arg_pred)
+	local var_seen = {}
+	local var_found = {}
+	local function add(arg_item)
+		if arg_item and not var_seen[arg_item:getId()] and arg_pred(arg_item:getId()) then
+			var_seen[arg_item:getId()] = true
+			table.insert(var_found, arg_item)
+		end
+	end
+	local var_player = g_game.getLocalPlayer()
+	if var_player then
+		for iter_slot = InventorySlotFirst, InventorySlotLast do
+			add(var_player:getInventoryItem(iter_slot))
+		end
+	end
+	for iter_i, iter_container in pairs(g_game.getContainers()) do
+		for iter_j, iter_item in ipairs(iter_container:getItems()) do
+			add(iter_item)
+		end
+	end
+	return var_found
+end
+
+local function mobilePickItem(arg_slot, arg_pred, arg_label, arg_onPick, arg_emptyMsg)
+	local var_items = findOwnedItems(arg_pred)
+	local var_menu = g_ui.createWidget("PopupMenu")
+	var_menu:setGameMenu(true)
+	if #var_items == 0 then
+		-- o client so' conhece o conteudo de container ABERTO: o aviso vai no proprio
+		-- menu (o displayFailureMessage sai no mapa, que a janela do Helper cobre no
+		-- celular -- parecia que o toque nao fazia nada)
+		var_menu:addOption(tr(arg_emptyMsg), function() end)
+		var_menu:addOption(tr("Open the backpack or bag that holds it and try again."), function() end)
+		var_menu:display({
+			x = arg_slot:getX(),
+			y = arg_slot:getY() + arg_slot:getHeight()
+		})
+		return
+	end
+	for iter_i, iter_item in ipairs(var_items) do
+		local var_id = iter_item:getId()
+		var_menu:addOption(arg_label(iter_item), function()
+			arg_onPick(arg_slot, var_id)
+		end)
+	end
+	var_menu:display({
+		x = arg_slot:getX(),
+		y = arg_slot:getY() + arg_slot:getHeight()
+	})
+end
+
+-- nome: o que o chamador ja' sabe (tabela de pocoes do Helper); sem ele, o do market
+local function itemLabel(arg_item, arg_name)
+	local var_name = arg_name
+	if not var_name then
+		local var_ok, var_data = pcall(function() return arg_item:getMarketData() end)
+		if var_ok and type(var_data) == "table" and var_data.name and var_data.name ~= "" then
+			var_name = var_data.name
+		else
+			var_name = "Exercise weapon #" .. arg_item:getId()
+		end
+	end
+	if arg_item:getCount() > 1 then
+		return string.format("%s (x%d)", var_name, arg_item:getCount())
+	end
+	return var_name
+end
+
 function assignPotionEvent(arg_79_0)
+	if g_app.isMobile() then
+		mobilePickItem(arg_79_0, function(arg_id)
+			return getPotionInfoById(arg_id)
+		end, function(arg_item)
+			local var_ok, var_name = getPotionInfoById(arg_item:getId())
+			return itemLabel(arg_item, var_name)
+		end, function(arg_slot, arg_id)
+			local var_ok, var_name = getPotionInfoById(arg_id)
+			updatePotionButton(arg_slot, arg_id, var_name)
+		end, "No potion found in your equipment or open containers.")
+		return
+	end
+
 	g_mouse.updateGrabber(var_0_3, "target")
 	var_0_3:grabMouse()
 	var_0_4:hide()
@@ -6444,7 +6531,34 @@ end
 
 var_0_34.checkExerciseEvent.action = checkExerciseEvent
 
+function updateExerciseButton(arg_slot, arg_id)
+	arg_slot:setImageSource("/images/ui/item")
+
+	if not arg_slot:getChildById("potionItem") then
+		local var_widget = g_ui.createWidget("PotionItem", arg_slot)
+
+		if var_widget then
+			var_widget:setId("potionItem")
+		end
+	end
+
+	local var_item = arg_slot:getChildById("potionItem")
+
+	if var_item then
+		var_item:setItemId(arg_id)
+	end
+end
+
 function assignExerciseEvent(arg_248_0)
+	if g_app.isMobile() then
+		mobilePickItem(arg_248_0, function(arg_id)
+			return table.find(var_0_57, arg_id) ~= nil
+		end, function(arg_item)
+			return itemLabel(arg_item, nil)
+		end, updateExerciseButton, "No exercise weapon found in your equipment or open containers.")
+		return
+	end
+
 	g_mouse.updateGrabber(var_0_3, "target")
 	var_0_3:grabMouse()
 	var_0_4:hide()
@@ -6487,21 +6601,7 @@ function onAssignExercise(arg_250_0, arg_250_1, arg_250_2, arg_250_3)
 	end
 
 	if table.find(var_0_57, var_250_2) then
-		arg_250_3:setImageSource("/images/ui/item")
-
-		if not arg_250_3:getChildById("potionItem") then
-			local var_250_4 = g_ui.createWidget("PotionItem", arg_250_3)
-
-			if var_250_4 then
-				var_250_4:setId("potionItem")
-			end
-		end
-
-		local var_250_5 = arg_250_3:getChildById("potionItem")
-
-		if var_250_5 then
-			var_250_5:setItemId(var_250_2)
-		end
+		updateExerciseButton(arg_250_3, var_250_2)
 	else
 		modules.game_textmessage.displayFailureMessage(tr("Invalid exercise!"))
 	end

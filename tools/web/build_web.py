@@ -23,6 +23,7 @@ Armadilha do Git Bash: docker exec com caminho /opt/... vira C:/Program Files/Gi
 sem MSYS_NO_PATHCONV=1 — aqui a chamada e' pelo subprocess, sem shell, entao nao sofre.
 """
 import argparse
+import re
 import os
 import subprocess
 import sys
@@ -77,6 +78,30 @@ def make_icons():
         bg.convert("RGB").save(OUT / f"icon-{size}.png")
 
 
+# O loader do file_packager (--use-preload-cache) aceita o pacote guardado no
+# IndexedDB so' pelo uuid: um blob gravado pela metade (iOS matou a aba no
+# "Gravando no cache", 2026-09-06 03:20) passa por valido e o primeiro arquivo
+# lido vira lixo ("OTML error in gamelib.otmod: indentation with tabs"). Confere
+# o tamanho contra o remote_package_size e, se nao bater, baixa de novo.
+CACHE_CHECK_RE = re.compile(
+    r"if\s*\(useCached\)\s*\{\s*await processPackageData\(await fetchCachedPackage\(db,\s*PACKAGE_PATH\s*\+\s*PACKAGE_NAME,\s*pkgMetadata\)\);?\s*\}\s*else\s*\{")
+CACHE_CHECK_JS = (
+    'if(useCached){var cachedPkg=await fetchCachedPackage(db,PACKAGE_PATH+PACKAGE_NAME,pkgMetadata);'
+    'if(cachedPkg&&cachedPkg.byteLength===REMOTE_PACKAGE_SIZE){await processPackageData(cachedPkg)}'
+    'else{console.warn("preload cache: "+PACKAGE_NAME+" com "+(cachedPkg&&cachedPkg.byteLength)+" bytes, esperado "+REMOTE_PACKAGE_SIZE+" - baixando de novo");useCached=false}}'
+    'if(!useCached){')
+
+
+def patch_preload_cache_check(path):
+    js = path.read_text(encoding="utf-8")
+    if "cachedPkg.byteLength===REMOTE_PACKAGE_SIZE" in js:
+        return
+    js2, n = CACHE_CHECK_RE.subn(CACHE_CHECK_JS, js, count=1)
+    if n != 1:
+        sys.exit(f"{path.name}: loader do file_packager mudou, ponto do cache check nao encontrado")
+    path.write_text(js2, encoding="utf-8", newline="\n")
+
+
 def make_dev_html():
     html = (OUT / "otclient.html").read_text(encoding="utf-8")
     anchor = 'document.getElementById("start").style.display="block"'
@@ -103,6 +128,8 @@ def make_dev_html():
                   'if(q.has("mobile"))ENV.TIBIASERVER_MOBILE=(q.get("mobile")==="0")?"0":"1";'
                   'if(q.get("autologin"))ENV.TIBIASERVER_AUTOLOGIN=q.get("autologin");'
                   'if(q.has("dump"))ENV.TIBIASERVER_AUTOLOGIN_DUMP="1";'
+                  'if(q.get("dumpat"))ENV.TIBIASERVER_AUTOLOGIN_DUMPAT=q.get("dumpat");'
+                  'if(q.get("lua"))ENV.TIBIASERVER_AUTOLOGIN_LUA=q.get("lua");'
                   # ?open=modulo.funcao[,modulo.funcao]: a sonda chama ao entrar em jogo
                   'if(q.get("open"))ENV.TIBIASERVER_AUTOLOGIN_OPEN=q.get("open");'
                   # ?stats: fps/ping/densidade a cada 2 s no log (ver no ?console do celular)
@@ -182,6 +209,9 @@ def main():
         files += ["assets.data", "assets.js"]
     for f in files:
         run(["docker", "cp", f"{CONTAINER}:{BIN}/{f}", str(OUT / f)])
+    for f in ("otclient.js", "assets.js", "things.js"):
+        if (OUT / f).exists():
+            patch_preload_cache_check(OUT / f)
     # teclado do celular: <input> real sobre o campo focado (tools/web/webinput.js)
     (OUT / "webinput.js").write_bytes((ROOT / "tools/web/webinput.js").read_bytes())
     # tela de carregamento (brasao + barra) e o brasao com fundo transparente

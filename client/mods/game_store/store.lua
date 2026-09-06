@@ -68,6 +68,7 @@ function init()
 
 	connect(g_game, {
 		onStoreInit = onStoreInit,
+		onGameStart = onGameStart,
 		onGameEnd = onGameEnd,
 		onCoinBalance = onCoinBalance,
 		onStoreCategories = onStoreCategories,
@@ -261,10 +262,8 @@ function onUpdateWorldTransferPrice(arg_5_0, arg_5_1)
 end
 
 function showStoreWindow()
-	if g_app.isMobile() then
-		return
-	end
-
+	-- (o RubinOT devolvia aqui em isMobile(); no celular a janela cabe porque o
+	-- gameinterface afasta o zoom enquanto ela esta' aberta — como o outfit)
 	StoreWindow:show(true)
 	StoreWindow:raise()
 	StoreWindow:focus()
@@ -281,15 +280,105 @@ end
 
 function onStoreInit(arg_7_0, arg_7_1)
 	Store.url = arg_7_0
+
+	-- Client no browser: o coinImagesURL do servidor (https://updates.elysera.online/
+	-- store/) e' outra origem e o navegador barra o fetch (CORS, net::ERR_FAILED —
+	-- loja abria sem nenhuma imagem). A pagina ja' tem o proxy de mesma origem
+	-- /updates (TIBIASERVER_UPDATE_URL, dev.html/serve_web/Caddy): troca a base.
+	local updateUrl = os.getenv and os.getenv("TIBIASERVER_UPDATE_URL") or ""
+
+	if g_app.getOs and g_app.getOs() == "browser" or (updateUrl ~= "" and updateUrl:find("^https?://[^/]+/updates")) then
+		if updateUrl ~= "" then
+			Store.url = updateUrl:gsub("/$", "") .. "/store/"
+		end
+	end
 	Store.coinsPacketSize = arg_7_1
 end
 
+-- Assinatura barata de um pacote (tabelas aninhadas, chaves ordenadas): serve
+-- para NAO reconstruir a UI quando o servidor manda exatamente o mesmo conteudo.
+local function packetSignature(value, depth)
+	depth = depth or 0
+
+	if type(value) ~= "table" then
+		return tostring(value)
+	end
+
+	if depth > 6 then
+		return "{...}"
+	end
+
+	local keys = {}
+
+	for k in pairs(value) do
+		keys[#keys + 1] = k
+	end
+
+	table.sort(keys, function(a, b)
+		return tostring(a) < tostring(b)
+	end)
+
+	local parts = {}
+
+	for _, k in ipairs(keys) do
+		parts[#parts + 1] = tostring(k) .. "=" .. packetSignature(value[k], depth + 1)
+	end
+
+	return "{" .. table.concat(parts, ",") .. "}"
+end
+
+-- Loja pre-aquecida: montar a janela custa ~1 s de Lua no browser (categorias
+-- 614 ms + home 368 ms, sem LuaJIT) e no celular vira segundos de tela travada.
+-- (1) a UI so' e' reconstruida se o pacote mudou (assinatura acima); (2) alguns
+-- segundos apos entrar no jogo o client pede a loja com a janela ESCONDIDA
+-- (storePrewarming): categorias, home e imagens ficam prontas; a abertura de
+-- verdade vem com os mesmos pacotes e nao reconstroi nada.
+-- (locais: a tabela Store so' nasce em classes/Store.lua, carregado DEPOIS deste)
+local storePrewarming = false
+local storePrewarmed = false
+local lastCategoriesSignature = nil
+local lastHomeSignature = nil
+
 function onStoreCategories(arg_8_0)
-	if not StoreWindow:isVisible() then
+	if not StoreWindow:isVisible() and not storePrewarming then
 		showStoreWindow()
 	end
 
+	local signature = packetSignature(arg_8_0)
+
+	if signature == lastCategoriesSignature and StoreWindow.categories and StoreWindow.categories:getChildCount() > 0 then
+		return
+	end
+
+	lastCategoriesSignature = signature
+
 	Categories:configure(arg_8_0)
+end
+
+function prewarmStore()
+	if storePrewarmed or not g_game.isOnline() or StoreWindow:isVisible() then
+		return
+	end
+
+	storePrewarmed = true
+	storePrewarming = true
+
+	g_game.openStore()
+
+	-- rede de seguranca: se a resposta nao vier, nao deixar a loja "muda" para
+	-- a proxima abertura de verdade
+	scheduleEvent(function()
+		storePrewarming = false
+	end, 15000)
+end
+
+function onGameStart()
+	storePrewarmed = false
+	storePrewarming = false
+	lastCategoriesSignature = nil
+	lastHomeSignature = nil
+
+	scheduleEvent(prewarmStore, 6000)
 end
 
 function onCoinBalance(arg_9_0, arg_9_1, arg_9_2)
@@ -346,6 +435,24 @@ function onCoinBalanceUpdate(arg_10_0)
 end
 
 function onStoreHomeOffers(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_11_6)
+	local signature = packetSignature({ arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_11_6 })
+	local wasPrewarming = storePrewarming
+
+	storePrewarming = false
+
+	-- mesmo pacote e o painel da Home ainda montado (o jogador fechou a loja na
+	-- Home): nada a refazer
+	if signature == lastHomeSignature and Offers.displayPanel and not Offers.displayPanel:isDestroyed()
+		and Offers.displayPanel:getId() == arg_11_1 then
+		if not wasPrewarming then
+			Offers.displayPanel:show()
+		end
+
+		return
+	end
+
+	lastHomeSignature = signature
+
 	HomeOffer:configure(arg_11_0, arg_11_1, arg_11_2, arg_11_3, arg_11_4, arg_11_5, arg_11_6)
 end
 

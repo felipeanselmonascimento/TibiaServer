@@ -316,6 +316,11 @@ function onCreateActionBars()
 		local var_13_3 = var_0_0[iter_13_0]
 		local var_13_4 = Options.actionBar[iter_13_0].isVisible
 
+		-- celular: barras 2 e 3 (as outras de baixo) nunca aparecem
+		if g_app.isMobile() and (iter_13_0 == 2 or iter_13_0 == 3) then
+			var_13_4 = false
+		end
+
 		var_13_3:setOn(var_13_4)
 		setupActionBar(iter_13_0)
 
@@ -356,9 +361,18 @@ function createActionBars()
 		local var_14_6
 		local var_14_7
 
-		if iter_14_0 <= 3 then
+		if iter_14_0 == 1 and g_app.isMobile() then
+			-- celular: a barra 1 (a mesma configuracao/hotkeys da barra de baixo do
+			-- desktop) desenha VERTICAL no painel colado a gaveta direita; embaixo
+			-- nao fica barra nenhuma (gameBottomActionPanel oculto no $mobile)
+			var_14_3 = var_14_2
+			var_14_4 = 1
+			var_14_5 = "sideactionbar"
+			var_14_7 = true
+		elseif iter_14_0 <= 3 then
 			var_14_3 = var_14_0
-			var_14_4 = iter_14_0
+			-- (no celular a barra 1 nao esta' neste painel: as outras descem um indice)
+			var_14_4 = g_app.isMobile() and iter_14_0 - 1 or iter_14_0
 			var_14_5 = "actionbar"
 			var_14_7 = false
 		elseif iter_14_0 <= 6 then

@@ -31,11 +31,11 @@ local function poll()
           end
         end, 2000)
       end
-      if first and os.getenv("TIBIASERVER_AUTOLOGIN_DUMP") then
-        -- arvore rasa do gameRootPanel: id + rect + visivel (diagnostico de layout)
+      -- arvore rasa do gameRootPanel: id + rect + visivel (diagnostico de layout)
+      local function dumpTree(tag)
         local root = modules.game_interface.getRootPanel()
         local function r(w) local q = w:getRect() return string.format("%d,%d %dx%d", q.x, q.y, q.width, q.height) end
-        log("window=" .. g_window.getWidth() .. "x" .. g_window.getHeight() .. " density=" .. tostring(g_window.getDisplayDensity())
+        log(tag .. " window=" .. g_window.getWidth() .. "x" .. g_window.getHeight() .. " density=" .. tostring(g_window.getDisplayDensity())
           .. " mobile=" .. tostring(g_app.isMobile()) .. " root=" .. r(root))
         for _, c in ipairs(root:getChildren()) do
           log(string.format("  %-28s %-20s vis=%s class=%s style=%s phantom=%s", tostring(c:getId()), r(c), tostring(c:isVisible()), tostring(c:getClassName()), tostring(c:getStyleName()), tostring(c:isPhantom())))
@@ -45,6 +45,26 @@ local function poll()
             end
           end
         end
+      end
+      if first and os.getenv("TIBIASERVER_AUTOLOGIN_LUA") then
+        -- ?lua=<codigo>[@seg]: roda Lua no ambiente deste mod N s depois de entrar (diagnostico
+        -- da sonda: ler geometria, chamar handler). So' no client do proprio jogador.
+        local spec = os.getenv("TIBIASERVER_AUTOLOGIN_LUA")
+        local code, at = spec:match("^(.*)@(%d+)$")
+        code = code or spec
+        scheduleEvent(function()
+          local f, err = loadstring(code)
+          if not f then log("lua: erro de sintaxe: " .. tostring(err)) return end
+          local ok, res = pcall(f)
+          log("lua: ok=" .. tostring(ok) .. " -> " .. tostring(res))
+        end, tonumber(at or 4) * 1000)
+      end
+      if first and os.getenv("TIBIASERVER_AUTOLOGIN_DUMPAT") then
+        -- ?dumpat=seg: a mesma arvore, N segundos depois de entrar (depois de um toque da sonda)
+        scheduleEvent(function() dumpTree("dumpat") end, tonumber(os.getenv("TIBIASERVER_AUTOLOGIN_DUMPAT")) * 1000)
+      end
+      if first and os.getenv("TIBIASERVER_AUTOLOGIN_DUMP") then
+        dumpTree("dump")
       end
     end
   else

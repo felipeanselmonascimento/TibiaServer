@@ -149,96 +149,115 @@ try {
     await send(ws, "Network.emulateNetworkConditions", { offline: false, latency: Number(process.env.PROBE_LATENCY), downloadThroughput: -1, uploadThroughput: -1 });
   }
   await send(ws, "Page.navigate", { url });
-  // PROBE_CLICKS="x,y@seg;x,y@seg": cliques (CSS px) em instantes dados, para testar UI
-  const clicks = (process.env.PROBE_CLICKS || "").split(";").filter(Boolean).map((c) => {
-    const [xy, at] = c.split("@");
-    const [x, y] = xy.split(",").map(Number);
-    return { x, y, at: Number(at) };
-  }).sort((a, b) => a.at - b.at);
-  let elapsed = 0;
-  for (const c of clicks) {
-    if (c.at > elapsed) { await sleep((c.at - elapsed) * 1000); elapsed = c.at; }
-    // o BrowserWindow le a posicao do ultimo mousemove: mover antes de clicar
-    await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
-    await sleep(150);
-    for (const type of ["mousePressed", "mouseReleased"])
-      await send(ws, "Input.dispatchMouseEvent", { type, x: c.x, y: c.y, button: "left", clickCount: 1 });
-    log(`[click] ${c.x},${c.y} @${c.at}s`);
+  // ---- acoes agendadas: TODAS num so' cronograma, ordenado por @seg -------------
+  // (antes cada grupo rodava na ordem do codigo — cliques, teclas, toques, hold, type —
+  // e o "@seg" so' esperava dentro do grupo: um Enter@24 disparava antes do CHAT@18.)
+  const actions = [];
+  const f0 = (x, y, id) => ({ x, y, id: id || 0, radiusX: 8, radiusY: 8, force: 1 });
+  // PROBE_CLICKS="x,y@seg;x,y@seg": cliques de MOUSE (CSS px)
+  for (const c of (process.env.PROBE_CLICKS || "").split(";").filter(Boolean)) {
+    const [xy, at] = c.split("@"); const [x, y] = xy.split(",").map(Number);
+    actions.push({ at: Number(at), run: async () => {
+      // o BrowserWindow le a posicao do ultimo mousemove: mover antes de clicar
+      await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await sleep(150);
+      for (const type of ["mousePressed", "mouseReleased"])
+        await send(ws, "Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+      log(`[click] ${x},${y} @${at}s`);
+    } });
   }
-  // PROBE_KEYS="w@seg;a@seg": tecla FISICA (keydown/keyup na pagina, como o teclado
-  // do PC) — diferente do PROBE_TYPE, que digita no overlay de texto. Teste do WASD.
-  const keys = (process.env.PROBE_KEYS || "").split(";").filter(Boolean).map((c) => {
+  // PROBE_KEYS="w@seg;Enter@seg": tecla FISICA (keydown/keyup no elemento focado)
+  for (const c of (process.env.PROBE_KEYS || "").split(";").filter(Boolean)) {
     const [key, at] = c.split("@");
-    return { key, at: Number(at) };
-  }).sort((a, b) => a.at - b.at);
-  for (const k of keys) {
-    if (k.at > elapsed) { await sleep((k.at - elapsed) * 1000); elapsed = k.at; }
-    const code = k.key.length === 1 ? "Key" + k.key.toUpperCase() : k.key;
-    const vk = k.key.length === 1 ? k.key.toUpperCase().charCodeAt(0) : 0;
-    await send(ws, "Input.dispatchKeyEvent", { type: "keyDown", key: k.key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
-    await sleep(80);
-    await send(ws, "Input.dispatchKeyEvent", { type: "keyUp", key: k.key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
-    log(`[key] ${k.key} @${k.at}s`);
+    actions.push({ at: Number(at), run: async () => {
+      const code = key.length === 1 ? "Key" + key.toUpperCase() : key;
+      const vk = key.length === 1 ? key.toUpperCase().charCodeAt(0) : (key === "Enter" ? 13 : 0);
+      const extra = key === "Enter" ? { text: "\r", unmodifiedText: "\r" } : {};
+      await send(ws, "Input.dispatchKeyEvent", Object.assign({ type: "keyDown", key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }, extra));
+      await sleep(80);
+      await send(ws, "Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+      log(`[key] ${key} @${at}s`);
+    } });
   }
-  // PROBE_HOLD="x,y>x2,y2@seg~ms": aperta em x,y, arrasta ate x2,y2, segura ms e solta (joystick)
-  if (process.env.PROBE_HOLD) {
-    const m = process.env.PROBE_HOLD.match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);
+  // PROBE_TOUCHES="x,y~ms@seg;...": toques de UM dedo (encosta, segura ms, solta);
+  // ms 10 = tap, 600 = toque longo (menu de contexto no celular)
+  for (const c of (process.env.PROBE_TOUCHES || "").split(";").filter(Boolean)) {
+    const m = c.match(/^(\d+),(\d+)~(\d+)@([\d.]+)$/);
+    if (!m) continue;
+    const x = +m[1], y = +m[2], ms = +m[3], at = +m[4];
+    actions.push({ at, run: async () => {
+      await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x, y)] });
+      await sleep(ms);
+      await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      log(`[touches] ${x},${y} por ${ms}ms @${at}s`);
+    } });
+  }
+  // PROBE_HOLD="x,y>x2,y2@seg~ms": MOUSE: aperta, arrasta, segura ms, solta (joystick no PC)
+  {
+    const m = (process.env.PROBE_HOLD || "").match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);
     if (m) {
       const [x1, y1, x2, y2, at, hold] = m.slice(1).map(Number);
-      if (at > elapsed) { await sleep((at - elapsed) * 1000); elapsed = at; }
-      await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: x1, y: y1 });
-      await sleep(100);
-      await send(ws, "Input.dispatchMouseEvent", { type: "mousePressed", x: x1, y: y1, button: "left", clickCount: 1 });
-      await sleep(100);
-      await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: x2, y: y2, button: "left" });
-      await sleep(hold);
-      await send(ws, "Input.dispatchMouseEvent", { type: "mouseReleased", x: x2, y: y2, button: "left", clickCount: 1 });
-      elapsed += (hold + 200) / 1000;
-      log(`[hold] ${x1},${y1} -> ${x2},${y2} por ${hold}ms @${at}s`);
+      actions.push({ at, run: async () => {
+        await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: x1, y: y1 });
+        await sleep(100);
+        await send(ws, "Input.dispatchMouseEvent", { type: "mousePressed", x: x1, y: y1, button: "left", clickCount: 1 });
+        await sleep(100);
+        await send(ws, "Input.dispatchMouseEvent", { type: "mouseMoved", x: x2, y: y2, button: "left" });
+        await sleep(hold);
+        await send(ws, "Input.dispatchMouseEvent", { type: "mouseReleased", x: x2, y: y2, button: "left", clickCount: 1 });
+        log(`[hold] ${x1},${y1} -> ${x2},${y2} por ${hold}ms @${at}s`);
+      } });
     }
   }
-  // PROBE_TOUCH="x,y>x2,y2@seg~ms": TOQUE de verdade (Input.dispatchTouchEvent, dedo 0):
-  // encosta em x,y, arrasta ate x2,y2, segura ms e solta. PROBE_TOUCHTAP="x,y@offsetms":
-  // durante o hold, um SEGUNDO dedo (id 1) toca em x,y (multi-touch, como no celular).
-  if (process.env.PROBE_TOUCH) {
-    const m = process.env.PROBE_TOUCH.match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);
+  // PROBE_TOUCH="x,y>x2,y2@seg~ms": TOQUE (dedo 0) que encosta, arrasta e segura;
+  // PROBE_TOUCHTAP="x,y@offsetms": durante o hold um SEGUNDO dedo (id 1) toca em x,y
+  {
+    const m = (process.env.PROBE_TOUCH || "").match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);
     if (m) {
       const [x1, y1, x2, y2, at, ms] = m.slice(1).map(Number);
-      if (at > elapsed) { await sleep((at - elapsed) * 1000); elapsed = at; }
-      const f0 = (x, y) => ({ x, y, id: 0, radiusX: 8, radiusY: 8, force: 1 });
-      await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x1, y1)] });
-      const steps = 8;
-      for (let i = 1; i <= steps; i++) {
-        await sleep(40);
-        await send(ws, "Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [f0(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps)] });
-      }
-      log(`[touch] ${x1},${y1} -> ${x2},${y2} por ${ms}ms @${at}s`);
-      let held = 0;
-      const tap = (process.env.PROBE_TOUCHTAP || "").match(/^(\d+),(\d+)@(\d+)$/);
-      if (tap) {
-        const [tx, ty, toff] = tap.slice(1).map(Number);
-        await sleep(Math.min(toff, ms)); held += Math.min(toff, ms);
-        const f1 = { x: tx, y: ty, id: 1, radiusX: 8, radiusY: 8, force: 1 };
-        await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x2, y2), f1] });
-        await sleep(120); held += 120;
-        // solta so' o dedo 1: touchEnd com o dedo 0 ainda na lista
-        await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [f0(x2, y2)] });
-        log(`[touch] tap 2o dedo ${tx},${ty} @+${toff}ms`);
-      }
-      if (ms > held) await sleep(ms - held);
-      await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      log(`[touch] solto`);
-      elapsed += ms / 1000;
+      actions.push({ at, run: async () => {
+        await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x1, y1)] });
+        const steps = 8;
+        for (let i = 1; i <= steps; i++) {
+          await sleep(40);
+          await send(ws, "Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [f0(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps)] });
+        }
+        log(`[touch] ${x1},${y1} -> ${x2},${y2} por ${ms}ms @${at}s`);
+        let held = 0;
+        const tap = (process.env.PROBE_TOUCHTAP || "").match(/^(\d+),(\d+)@(\d+)$/);
+        if (tap) {
+          const [tx, ty, toff] = tap.slice(1).map(Number);
+          await sleep(Math.min(toff, ms)); held += Math.min(toff, ms);
+          await send(ws, "Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [f0(x2, y2), f0(tx, ty, 1)] });
+          await sleep(120); held += 120;
+          // solta so' o dedo 1: touchEnd com o dedo 0 ainda na lista
+          await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [f0(x2, y2)] });
+          log(`[touch] tap 2o dedo ${tx},${ty} @+${toff}ms`);
+        }
+        if (ms > held) await sleep(ms - held);
+        await send(ws, "Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        log(`[touch] solto`);
+      } });
     }
   }
   // PROBE_TYPE="texto@seg": foca o overlay do teclado (webinput.js) e digita nele
   if (process.env.PROBE_TYPE) {
     const i = process.env.PROBE_TYPE.lastIndexOf("@");
-    const text = process.env.PROBE_TYPE.slice(0, i), at = process.env.PROBE_TYPE.slice(i + 1);
-    if (Number(at) > elapsed) { await sleep((Number(at) - elapsed) * 1000); elapsed = Number(at); }
-    await send(ws, "Runtime.evaluate", { expression: "document.getElementById('otc-text-input') && document.getElementById('otc-text-input').focus()" });
-    await send(ws, "Input.insertText", { text });
-    log(`[type] ${JSON.stringify(text)} @${at}s`);
+    const text = process.env.PROBE_TYPE.slice(0, i), at = Number(process.env.PROBE_TYPE.slice(i + 1));
+    actions.push({ at, run: async () => {
+      await send(ws, "Runtime.evaluate", { expression: "document.getElementById('otc-text-input') && document.getElementById('otc-text-input').focus()" });
+      await send(ws, "Input.insertText", { text });
+      log(`[type] ${JSON.stringify(text)} @${at}s`);
+    } });
+  }
+  actions.sort((a, b) => a.at - b.at);
+  let elapsed = 0;
+  // t0 = instante do Page.navigate (o mesmo relogio dos timestamps do log)
+  for (const a of actions) {
+    const now = (Date.now() - t0) / 1000;
+    if (a.at > now) await sleep((a.at - now) * 1000);
+    await a.run();
+    elapsed = (Date.now() - t0) / 1000;
   }
   if (seconds > elapsed) await sleep((seconds - elapsed) * 1000);
   // overlay do teclado (tools/web/webinput.js), se existir

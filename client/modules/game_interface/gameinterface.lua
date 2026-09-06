@@ -302,6 +302,25 @@ local function mobileFitBigWindows()
 	if need ~= mobileFitCurrent then
 		mobileFitCurrent = need
 		g_window.setMobileLogicalShortSide(need)
+
+		-- janela centralizada pelo root ANTIGO (Store 780x630 centrada num root de
+		-- 439 fica em y=-46) nao se recentra sozinha quando o zoom muda: no quadro
+		-- seguinte, o que estiver fora da tela volta para dentro
+		scheduleEvent(function()
+			local rw, rh = root:getWidth(), root:getHeight()
+
+			for _, w in ipairs(root:getChildren()) do
+				if w:isVisible() and not w:isPhantom() and w ~= gameRootPanel and (w:getHeight() > 200 or w:getWidth() > 400) then
+					local x, y = w:getX(), w:getY()
+					local nx = math.max(0, math.min(x, rw - w:getWidth()))
+					local ny = math.max(0, math.min(y, rh - w:getHeight()))
+
+					if nx ~= x or ny ~= y then
+						w:setPosition({ x = nx, y = ny })
+					end
+				end
+			end
+		end, 50)
 	end
 end
 
@@ -333,37 +352,6 @@ end
 -- fora da tela (margem negativa) e o mapa, ancorado nele, ganha o espaco.
 local mobileDrawerHandle = nil
 local mobileDrawerOpen = true
-local mobileHelperIcon = nil      -- icone redondo do Helper que pisca com a gaveta fechada
-local mobileHelperBlinkEvent = nil
-
-local function setMobileHelperIconVisible(visible)
-	if not mobileHelperIcon then
-		return
-	end
-
-	mobileHelperIcon:setVisible(visible)
-
-	if mobileHelperBlinkEvent then
-		removeEvent(mobileHelperBlinkEvent)
-
-		mobileHelperBlinkEvent = nil
-	end
-
-	if visible then
-		local dim = false
-
-		mobileHelperBlinkEvent = cycleEvent(function()
-			if not mobileHelperIcon then
-				return
-			end
-
-			dim = not dim
-
-			mobileHelperIcon:setOpacity(dim and 0.35 or 1)
-		end, 550)
-	end
-end
-
 function toggleMobileRightDrawer(open)
 	if not gameRightPanels then
 		return
@@ -377,19 +365,20 @@ function toggleMobileRightDrawer(open)
 
 	local width = gameRightPanels:getWidth()
 
-	gameRightPanels:setMarginRight(open and 0 or -width)
+	-- o gameRightTopBar e a barra vertical de acoes (gameRightActionPanel) ficam
+	-- colados a esquerda do painel e andam com ele. Fechada, a gaveta leva o
+	-- painel e o top bar para fora da tela, mas a BARRA DE ACOES FICA colada na
+	-- borda direita (pedido do Felipe: soltar magia com o inventario escondido):
+	-- a margem negativa cobre so' painel + top bar + a margem da barra.
+	-- (-2: a barra tem 2 px de borda/espaco a direita; com +2 ela passava 4 px da borda)
+	local rightTopBar = gameRootPanel:getChildById("gameRightTopBar")
+	local extra = (rightTopBar and rightTopBar:getWidth() or 0) - 2
+
+	gameRightPanels:setMarginRight(open and 0 or -(width + extra))
 
 	if mobileDrawerHandle then
 		mobileDrawerHandle:setText(open and ">" or "<")
 		mobileDrawerHandle:raise()
-	end
-
-	-- gaveta fechada: so' o icone do Helper fica a vista (piscando), para abrir o
-	-- Helper sem reabrir o painel
-	setMobileHelperIconVisible(not open)
-
-	if mobileHelperIcon then
-		mobileHelperIcon:raise()
 	end
 
 	g_settings.set("mobileRightDrawer", open)
@@ -406,7 +395,9 @@ local function setupMobileDrawer()
 		width = 24,
 		height = 72
 	})
-	mobileDrawerHandle:addAnchor(AnchorRight, "gameRightPanels", AnchorLeft)
+	-- a barra vertical (gameRightActionPanel) fica a esquerda da gaveta e anda com
+	-- ela; a aba encosta nela, nao no painel
+	mobileDrawerHandle:addAnchor(AnchorRight, "gameRightActionPanel", AnchorLeft)
 	mobileDrawerHandle:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
 	mobileDrawerHandle:setBackgroundColor("#0a0a12cc")
 	mobileDrawerHandle:setBorderWidth(1)
@@ -420,36 +411,10 @@ local function setupMobileDrawer()
 		toggleMobileRightDrawer()
 	end
 
-	mobileHelperIcon = g_ui.createWidget("UIButton", gameRootPanel)
-	mobileHelperIcon:setId("mobileHelperIcon")
-	mobileHelperIcon:setImageSource("/images/topbuttons/helperDialog") -- a arte do botao do Helper (20x40 = 2 estados)
-	mobileHelperIcon:setImageClip({ x = 0, y = 0, width = 20, height = 20 })
-	mobileHelperIcon:setSize({ width = 40, height = 40 }) -- 2x para o dedo
-	mobileHelperIcon:addAnchor(AnchorRight, "gameRightPanels", AnchorLeft)
-	mobileHelperIcon:addAnchor(AnchorBottom, "mobileRightDrawerHandle", AnchorTop)
-	mobileHelperIcon:setMarginBottom(10)
-	mobileHelperIcon:setMarginRight(2)
-	mobileHelperIcon:setFocusable(false)
-	mobileHelperIcon:setVisible(false)
-
-	function mobileHelperIcon.onClick()
-		if modules.game_helper and modules.game_helper.toggle then
-			modules.game_helper.toggle()
-		end
-	end
-
 	toggleMobileRightDrawer(g_settings.getBoolean("mobileRightDrawer", true))
 end
 
 local function destroyMobileDrawer()
-	setMobileHelperIconVisible(false)
-
-	if mobileHelperIcon then
-		mobileHelperIcon:destroy()
-
-		mobileHelperIcon = nil
-	end
-
 	if mobileDrawerHandle then
 		mobileDrawerHandle:destroy()
 
@@ -2809,15 +2774,32 @@ function setupLeftActions()
 		end
 	end
 
+	-- ATTACK abre o Helper (pedido do Felipe: tocar no bicho ja' ataca, o modo era
+	-- inutil). Icone e nome ficam; o toque abre/fecha a janela em vez de virar modo.
+	if gameLeftActions.attack then
+		function gameLeftActions.attack.onClick()
+			gameLeftActions.attack.image:setChecked(false)
+
+			if modules.game_helper and modules.game_helper.toggle then
+				modules.game_helper.toggle()
+			end
+		end
+	end
+
 	if not gameLeftActions.chat then
 		return
 	end
 
 	function gameLeftActions.chat.onClick()
-		if gameBottomPanel:getHeight() <= 5 then
-			gameBottomPanel:setHeight(90)
-		else
-			gameBottomPanel:setHeight(0)
+		local opening = gameBottomPanel:getHeight() <= 5
+
+		gameBottomPanel:setHeight(opening and 110 or 0)
+		gameLeftActions.chat.image:setChecked(opening)
+
+		-- o console em si fica oculto no celular (game_console.init); sem isto a
+		-- faixa abria vazia
+		if modules.game_console and modules.game_console.setConsoleVisible then
+			modules.game_console.setConsoleVisible(opening)
 		end
 	end
 end
