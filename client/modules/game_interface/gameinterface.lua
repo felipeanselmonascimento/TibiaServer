@@ -333,6 +333,36 @@ end
 -- fora da tela (margem negativa) e o mapa, ancorado nele, ganha o espaco.
 local mobileDrawerHandle = nil
 local mobileDrawerOpen = true
+local mobileHelperIcon = nil      -- icone redondo do Helper que pisca com a gaveta fechada
+local mobileHelperBlinkEvent = nil
+
+local function setMobileHelperIconVisible(visible)
+	if not mobileHelperIcon then
+		return
+	end
+
+	mobileHelperIcon:setVisible(visible)
+
+	if mobileHelperBlinkEvent then
+		removeEvent(mobileHelperBlinkEvent)
+
+		mobileHelperBlinkEvent = nil
+	end
+
+	if visible then
+		local dim = false
+
+		mobileHelperBlinkEvent = cycleEvent(function()
+			if not mobileHelperIcon then
+				return
+			end
+
+			dim = not dim
+
+			mobileHelperIcon:setOpacity(dim and 0.35 or 1)
+		end, 550)
+	end
+end
 
 function toggleMobileRightDrawer(open)
 	if not gameRightPanels then
@@ -352,6 +382,14 @@ function toggleMobileRightDrawer(open)
 	if mobileDrawerHandle then
 		mobileDrawerHandle:setText(open and ">" or "<")
 		mobileDrawerHandle:raise()
+	end
+
+	-- gaveta fechada: so' o icone do Helper fica a vista (piscando), para abrir o
+	-- Helper sem reabrir o painel
+	setMobileHelperIconVisible(not open)
+
+	if mobileHelperIcon then
+		mobileHelperIcon:raise()
 	end
 
 	g_settings.set("mobileRightDrawer", open)
@@ -382,10 +420,36 @@ local function setupMobileDrawer()
 		toggleMobileRightDrawer()
 	end
 
+	mobileHelperIcon = g_ui.createWidget("UIButton", gameRootPanel)
+	mobileHelperIcon:setId("mobileHelperIcon")
+	mobileHelperIcon:setImageSource("/images/topbuttons/helperDialog") -- a arte do botao do Helper (20x40 = 2 estados)
+	mobileHelperIcon:setImageClip({ x = 0, y = 0, width = 20, height = 20 })
+	mobileHelperIcon:setSize({ width = 40, height = 40 }) -- 2x para o dedo
+	mobileHelperIcon:addAnchor(AnchorRight, "gameRightPanels", AnchorLeft)
+	mobileHelperIcon:addAnchor(AnchorBottom, "mobileRightDrawerHandle", AnchorTop)
+	mobileHelperIcon:setMarginBottom(10)
+	mobileHelperIcon:setMarginRight(2)
+	mobileHelperIcon:setFocusable(false)
+	mobileHelperIcon:setVisible(false)
+
+	function mobileHelperIcon.onClick()
+		if modules.game_helper and modules.game_helper.toggle then
+			modules.game_helper.toggle()
+		end
+	end
+
 	toggleMobileRightDrawer(g_settings.getBoolean("mobileRightDrawer", true))
 end
 
 local function destroyMobileDrawer()
+	setMobileHelperIconVisible(false)
+
+	if mobileHelperIcon then
+		mobileHelperIcon:destroy()
+
+		mobileHelperIcon = nil
+	end
+
 	if mobileDrawerHandle then
 		mobileDrawerHandle:destroy()
 

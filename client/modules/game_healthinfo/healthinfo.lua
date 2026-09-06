@@ -331,13 +331,10 @@ end
 
 function onOverlayGeometryChange()
 	if g_app.isMobile() then
-		topHealthBar:setMarginTop(35)
-		topManaBar:setMarginTop(35)
-
-		local var_22_0 = overlay:getWidth() / 3 + 10
-
-		topHealthBar:setMarginLeft(var_22_0)
-		topManaBar:setMarginRight(var_22_0)
+		-- celular: as barras flutuantes sobre o mapa saem (a barra do topo ja' mostra
+		-- vida/mana; o Felipe pediu para tirar)
+		topHealthBar:setVisible(false)
+		topManaBar:setVisible(false)
 
 		return
 	end
