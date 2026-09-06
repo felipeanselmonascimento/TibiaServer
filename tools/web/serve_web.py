@@ -93,7 +93,15 @@ class WebHandler(SimpleHTTPRequestHandler):
                 return True
         return False
 
+    def list_directory(self, path):
+        # sem listagem de diretorio (a raiz mostrava os arquivos do pacote)
+        self.send_error(404, "File not found")
+        return None
+
     def do_GET(self):
+        # raiz = o jogo (autostart)
+        if self.path in ("/", ""):
+            self.path = "/dev.html"
         if not self._route():
             super().do_GET()
 
