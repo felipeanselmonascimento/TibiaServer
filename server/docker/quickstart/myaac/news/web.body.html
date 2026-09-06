@@ -1,0 +1,103 @@
+<!--
+  Corpo da noticia "Elysera no navegador e no celular" (myaac_news id 3) — fonte da
+  verdade no repo. Aplicar com:  python tools/site/apply_news.py web --id 3 --create
+  Prefixo elw- (as noticias dividem a home; cada uma tem o proprio <style>).
+  A foto e' quickstart/myaac/news/web_mobile.jpg (o Dockerfile do MyAAC copia
+  *.gif e *.jpg para /var/www/html/images/news/elysera/).
+-->
+<style>
+.elw { font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; color: #3d2f18; line-height: 1.6; }
+.elw * { box-sizing: border-box; }
+
+/* ---------- hero ---------- */
+.elw-hero {
+	position: relative; overflow: hidden; margin: 4px 0 14px 0; padding: 24px 26px 22px 26px;
+	border: 2px solid #c4a24d; border-radius: 9px; text-align: center;
+	background:
+		radial-gradient(120% 140% at 50% -10%, rgba(255,183,45,.22) 0%, rgba(255,183,45,0) 60%),
+		linear-gradient(180deg, #2a5a8f 0%, #1e3a5f 55%, #101f34 100%);
+	box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 0 0 2px rgba(196,162,77,.25);
+}
+.elw-kicker { color: #9fc0e2; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+.elw-hero h2 {
+	margin: 0 0 8px 0; font-family: Cinzel, Georgia, serif; font-weight: 900;
+	font-size: 36px; line-height: 1.15; letter-spacing: 3px; color: #ffb72d;
+	text-shadow: 0 2px 0 #7a4a08, 0 4px 14px rgba(0,0,0,.6), 0 0 26px rgba(255,183,45,.35);
+}
+.elw-hero p { margin: 12px auto 0 auto; max-width: 620px; color: #dbe7f5; font-size: 14px; }
+.elw-live {
+	display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+	background: rgba(34,197,94,.16); border: 1px solid rgba(34,197,94,.55);
+	color: #7ee08d; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+}
+.elw-live i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 9px #22c55e; }
+
+/* ---------- proximos mapas ---------- */
+.elw-next {
+	padding: 14px 16px; border-radius: 7px; font-size: 13px;
+	background: #eef3fa; border: 1px solid #9fb4d6; border-left: 5px solid #2a5a8f;
+}
+.elw-next b { color: #1e3a5f; }
+
+/* ---------- rodape ---------- */
+.elw-cta {
+	display: block; margin: 20px auto 4px auto; max-width: 340px; padding: 12px 20px;
+	border: 2px solid #c4a24d; border-radius: 7px; text-align: center; color: #fff !important;
+	font-weight: bold; font-size: 14px; letter-spacing: 1px; text-decoration: none !important;
+	background: linear-gradient(180deg, #3a8a4a 0%, #2a6f3a 55%, #1a5528 100%);
+	box-shadow: 0 6px 16px rgba(0,0,0,.45); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.elw-cta:hover { filter: brightness(1.15); }
+.elw-sign { text-align: center; font-family: Cinzel, Georgia, serif; font-size: 15px; color: #6b4d10; margin: 12px 0 2px 0; }
+.elw-sign small { display: block; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #8b7355; letter-spacing: 1px; }
+
+/* titulo cabe na coluna da home (o da Thais, 36px, estoura com 'NAVEGADOR') */
+.elw-hero h2 { font-size: 26px; letter-spacing: 2px; }
+/* ---------- foto ---------- */
+.elw-shot { margin: 0 0 14px 0; border: 2px solid #c4a24d; border-radius: 9px; overflow: hidden; background: #000;
+	box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+.elw-shot img { display: block; width: 100%; height: auto; }
+.elw-shot figcaption { padding: 7px 10px; font-size: 12px; color: #dbe7f5; background: #101f34; text-align: center; }
+.elw-steps { display: flex; gap: 10px; margin: 0 0 14px 0; flex-wrap: wrap; }
+.elw-step { flex: 1 1 160px; padding: 12px 14px; border: 1px solid #c4a24d; border-radius: 8px; background: #fff8e6; font-size: 13px; }
+.elw-step > b:first-of-type { display: block; font-family: Cinzel, Georgia, serif; color: #1e3a5f; font-size: 14px; margin-bottom: 4px; }
+.elw-cta2 { display: block; text-align: center; margin: -6px 0 14px 0; font-size: 13px; }
+.elw-cta2 a { color: #1e3a5f; font-weight: bold; }
+.elw-warn { margin: 0 0 14px 0; padding: 10px 14px; border-left: 4px solid #e0a020; background: #fff3d6; color: #5a4a20; font-size: 13px; border-radius: 4px; }
+</style>
+
+<div class="elw">
+
+	<div class="elw-hero">
+		<div class="elw-kicker">Novidade</div>
+		<h2>ELYSERA NO NAVEGADOR</h2>
+		<div><span class="elw-live"><i></i>J&Aacute; NO AR &#128293;</span></div>
+		<p>Agora d&aacute; para jogar <b>direto do navegador</b>, no PC ou no <b>celular</b> &mdash;
+		sem baixar nada. &Eacute; s&oacute; acessar o site, criar a conta e entrar.</p>
+	</div>
+
+	<figure class="elw-shot">
+		<img src="/images/news/elysera/web_mobile.jpg" alt="Elysera rodando no navegador do celular">
+		<figcaption>Elysera rodando no Safari do iPhone &mdash; joystick, action bar e chat feitos para o toque.</figcaption>
+	</figure>
+
+	<div class="elw-steps">
+		<div class="elw-step"><b>1. Crie a conta</b> Aqui no site, em segundos.</div>
+		<div class="elw-step"><b>2. Abra play.elysera.online</b> No PC ou no celular (vire na horizontal).</div>
+		<div class="elw-step"><b>3. Jogue</b> Mesmo mundo, mesmos personagens do launcher.</div>
+	</div>
+
+	<a class="elw-cta" href="https://play.elysera.online">JOGAR NO NAVEGADOR</a>
+	<div class="elw-cta2">Ainda n&atilde;o tem conta? <a href="/account/create">Criar conta</a></div>
+
+	<div class="elw-warn">
+		A vers&atilde;o para navegador &eacute; nova: a equipe ainda est&aacute; resolvendo alguns bugs que
+		aparecem por l&aacute;, mas j&aacute; d&aacute; para jogar &mdash; e o launcher para PC continua funcionando normalmente.
+	</div>
+
+	<div class="elw-sign">
+		Nos vemos em Elysera &mdash; agora em qualquer tela.
+		<small>&mdash; Equipe Elysera</small>
+	</div>
+
+</div>

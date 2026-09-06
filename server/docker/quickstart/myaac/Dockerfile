@@ -77,6 +77,7 @@ COPY --chown=www-data:www-data quickstart/myaac/monsters/ /var/www/html/images/m
 # por tools/site/make_outfit_gifs.py a partir de tools/outfits/source. Subpasta
 # propria: images/news/ ja e do MyAAC (icones de categoria icon_N.gif).
 COPY --chown=www-data:www-data quickstart/myaac/news/*.gif /var/www/html/images/news/elysera/
+COPY --chown=www-data:www-data quickstart/myaac/news/*.jpg /var/www/html/images/news/elysera/
 # Imagens dos itens equipaveis, extraidas dos nossos assets por
 # tools/site/make_item_images.py (o MyAAC so traz os no_*.gif de slot vazio).
 COPY --chown=www-data:www-data quickstart/myaac/items/ /var/www/html/images/items/
