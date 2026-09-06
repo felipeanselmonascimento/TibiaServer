@@ -159,6 +159,21 @@ try {
       await send(ws, "Input.dispatchMouseEvent", { type, x: c.x, y: c.y, button: "left", clickCount: 1 });
     log(`[click] ${c.x},${c.y} @${c.at}s`);
   }
+  // PROBE_KEYS="w@seg;a@seg": tecla FISICA (keydown/keyup na pagina, como o teclado
+  // do PC) — diferente do PROBE_TYPE, que digita no overlay de texto. Teste do WASD.
+  const keys = (process.env.PROBE_KEYS || "").split(";").filter(Boolean).map((c) => {
+    const [key, at] = c.split("@");
+    return { key, at: Number(at) };
+  }).sort((a, b) => a.at - b.at);
+  for (const k of keys) {
+    if (k.at > elapsed) { await sleep((k.at - elapsed) * 1000); elapsed = k.at; }
+    const code = k.key.length === 1 ? "Key" + k.key.toUpperCase() : k.key;
+    const vk = k.key.length === 1 ? k.key.toUpperCase().charCodeAt(0) : 0;
+    await send(ws, "Input.dispatchKeyEvent", { type: "keyDown", key: k.key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+    await sleep(80);
+    await send(ws, "Input.dispatchKeyEvent", { type: "keyUp", key: k.key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+    log(`[key] ${k.key} @${k.at}s`);
+  }
   // PROBE_HOLD="x,y>x2,y2@seg~ms": aperta em x,y, arrasta ate x2,y2, segura ms e solta (joystick)
   if (process.env.PROBE_HOLD) {
     const m = process.env.PROBE_HOLD.match(/^(\d+),(\d+)>(\d+),(\d+)@(\d+)~(\d+)$/);

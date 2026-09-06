@@ -25,7 +25,8 @@ local function poll()
         scheduleEvent(function()
           for item in spec:gmatch("[^,]+") do
             local m, f = item:match("^([%w_]+)%.([%w_]+)$")
-            local ok, err = pcall(function() modules[m][f]() end)
+            -- g_game.funcao tambem serve (ex.: ?open=g_game.requestOutfit abre o Customise Character)
+            local ok, err = pcall(function() if m == "g_game" then g_game[f](0) else modules[m][f]() end end)
             log("open " .. item .. " ok=" .. tostring(ok) .. " err=" .. tostring(err))
           end
         end, 2000)

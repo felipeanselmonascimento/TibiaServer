@@ -433,7 +433,7 @@ public:
     bool setRect(const Rect& rect);
     void setStyle(std::string_view styleName);
     void setStyleFromNode(const OTMLNodePtr& styleNode);
-    void setEnabled(bool enabled);
+    virtual void setEnabled(bool enabled);
     void setDisabled(bool disabled) { setEnabled(!disabled); }
     void setVisible(bool visible);
     void setOn(bool on);

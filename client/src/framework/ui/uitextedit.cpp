@@ -48,8 +48,10 @@ void webTextInputHide();
 
 void webTextInputShow(UITextEdit* edit)
 {
-    // campo oculto (ex.: linha de chat fora da tela de login) nao ganha overlay
-    if (!edit->isVisible()) {
+    // campo oculto (ex.: linha de chat fora da tela de login) ou desabilitado
+    // (chat em "Off": o console continua FOCADO, so' desabilitado — com o <input>
+    // aberto o W/A/S/D ia parar nele e o webinput.js engolia as teclas) nao ganha overlay
+    if (!edit->isVisible() || !edit->isEnabled()) {
         webTextInputHide();
         return;
     }
@@ -1459,6 +1461,20 @@ void UITextEdit::onFocusChange(const bool focused, const Fw::FocusReason reason)
 #endif
     UIWidget::onFocusChange(focused, reason);
 }
+
+#ifdef __EMSCRIPTEN__
+void UITextEdit::setEnabled(const bool enabled)
+{
+    UIWidget::setEnabled(enabled);
+    // desabilitar nao tira o foco: o overlay tem que acompanhar o estado (chat On/Off)
+    if (isFocused() && getProp(PropEditable)) {
+        if (enabled)
+            webTextInputShow(this);
+        else
+            webTextInputHide();
+    }
+}
+#endif
 
 bool UITextEdit::onKeyPress(const uint8_t keyCode, const int keyboardModifiers, const int autoRepeatTicks)
 {

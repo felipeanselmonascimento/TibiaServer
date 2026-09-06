@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(docker restart otbr-server-1)"
+      "PowerShell(docker restart otbr-server-1)",
+      "Bash(/c/Users/felip/Desktop/RubinOT-Assets/_tools/brute_zlib.exe:*)",
+      "Bash(scp * root@179.198.108.111:/opt/tibiaserver/webclient/*)"
     ]
   }
 }

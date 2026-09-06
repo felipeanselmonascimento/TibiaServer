@@ -102,6 +102,9 @@ protected:
     void onStyleApply(std::string_view styleName, const OTMLNodePtr& styleNode) override;
     void onGeometryChange(const Rect& oldRect, const Rect& newRect) override;
     void onFocusChange(bool focused, Fw::FocusReason reason) override;
+#ifdef __EMSCRIPTEN__
+    void setEnabled(bool enabled) override;
+#endif
     bool onKeyText(std::string_view keyText) override;
     bool onKeyPress(uint8_t keyCode, int keyboardModifiers, int autoRepeatTicks) override;
     bool onMousePress(const Point& mousePos, Fw::MouseButton button) override;

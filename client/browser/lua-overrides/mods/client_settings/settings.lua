@@ -213,6 +213,20 @@ function init()
     end
 
     GameOptions:setLoadedWindow(loadedWindows)
+    -- CustomHotkeys.createList (classes/custom-hotkeys.lua) reconstroi a lista da
+    -- janela de Custom Hotkeys e e' chamado pelo game_actionbar.switchChatMode a cada
+    -- Chat On/Off. Sem a janela ele estourava em `loadedWindows.customHotkeys` e o
+    -- erro abortava o toggleChat do console ANTES do enableWSAD: o botao dizia
+    -- "Chat Off" e o W/A/S/D continuava morto. Sem janela nao ha' lista a montar.
+    if CustomHotkeys and CustomHotkeys.createList then
+        local createList = CustomHotkeys.createList
+        CustomHotkeys.createList = function(...)
+            if not loadedWindows.customHotkeys then
+                return
+            end
+            return createList(...)
+        end
+    end
     -- varios `apply` do dataset.lua atualizam labels da janela de opcoes
     -- (GameOptions:getLoadedWindow("effects"):recursiveGetChildById(...)) e falham sem
     -- janela — por isso o loop abaixo aplica cada opcao em pcall proprio. (Um widget-nulo

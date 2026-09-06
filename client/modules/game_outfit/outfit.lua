@@ -200,10 +200,8 @@ end
 -- que mandava a tabela do outfit e as listas em outra ordem. Traduzir na entrada
 -- mantem o resto do modulo igual ao que veio de la.
 function create(previewPlayer, outfitList, mountCreature, mountList, familiarList, wingList, auraList, effectList, shaderList)
-	if g_app and g_app.isMobile and g_app:isMobile() then
-		return
-	end
-
+	-- (O RubinOT devolvia aqui em isMobile(); no celular a janela de 756x565 cabe
+	-- porque o gameinterface afasta o zoom enquanto ela esta' aberta.)
 	if ignoreNextOutfitWindow and g_clock.millis() < ignoreNextOutfitWindow + 1000 then
 		return
 	end
