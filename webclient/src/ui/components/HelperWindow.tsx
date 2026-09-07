@@ -8,18 +8,70 @@ import { SpellCatalog, type SpellInfo } from "@/core/helper/SpellCatalog";
 import { OutfitPreview } from "./OutfitWindow";
 import { ItemIcon } from "./ItemIcon";
 
-/** icone de spell recortado da folha spell-icons-32x32 (mesma do .exe) */
+/** icone de spell recortado da folha spell-icons-32x32 (a mesma do .exe) */
 function SpellIcon({ spell }: { spell: SpellInfo | undefined }) {
-  if (!spell) return <span className="ic" style={{ backgroundImage: "none" }} />;
+  if (!spell) return null;
   const c = SpellCatalog.iconClip(spell);
-  return <span className="ic" style={{ backgroundPosition: `-${c.x}px -${c.y}px` }} title={`${spell.name} (${spell.words})`} />;
+  return <span className="ic" style={{ backgroundPosition: `-${c.x}px -${c.y}px` }} />;
 }
 
 /** icone de item (potion/runa) pela folha do jogo */
 function ItemPic({ id, scene }: { id: number; scene: MapScene }) {
   const type = id ? scene.things.get(id, ThingCategory.Item) : undefined;
-  if (!type) return <span className="ic" style={{ backgroundImage: "none" }} />;
+  if (!type) return null;
   return <ItemIcon item={new Item(type)} sheets={scene.sheets} sheetUrl={(f) => scene.sheetUrl(f)} draggable={false} />;
+}
+
+/** slot 40x40: vazio = tracejado com "+", cheio = icone com anel dourado */
+function Slot({ children, filled, title, onClick, turn, badges, testId, disabled }: { children: ReactNode; filled: boolean; title?: string | undefined; onClick?(e: React.MouseEvent): void; turn?: boolean | undefined; badges?: ReactNode; testId?: string | undefined; disabled?: boolean | undefined }) {
+  return (
+    <button type="button" className={`slot ${filled ? "filled" : ""} ${turn ? "turn" : ""}`} title={title} onClick={onClick} data-testid={testId} disabled={disabled}>
+      {filled ? children : <span className="plus">+</span>}
+      {badges}
+    </button>
+  );
+}
+
+/** interruptor */
+function Toggle({ checked, onChange, label, testId, small }: { checked: boolean; onChange(v: boolean): void; label?: ReactNode; testId?: string; small?: boolean }) {
+  return (
+    <label className={`tg ${small ? "small" : ""}`}>
+      <input type="checkbox" checked={checked} data-testid={testId} onChange={(e) => onChange(e.target.checked)} />
+      <span className="track"><span className="knob" /></span>
+      {label && <span className="tg-label">{label}</span>}
+    </label>
+  );
+}
+
+/** stepper de porcentagem */
+function Pct({ value, onChange, min = 0, max = 100, step = 5, prefix, testId }: { value: number; onChange(v: number): void; min?: number; max?: number; step?: number; prefix?: string; testId?: string }) {
+  return (
+    <span className="stp">
+      {prefix && <span className="stp-prefix">{prefix}</span>}
+      <button type="button" onClick={() => onChange(Math.max(min, value - step))} aria-label="menos">−</button>
+      <span className="stp-val" data-testid={testId}>{value}%</span>
+      <button type="button" onClick={() => onChange(Math.min(max, value + step))} aria-label="mais">+</button>
+    </span>
+  );
+}
+
+function Sel<T extends string | number>({ value, options, onChange, testId, title }: { value: T; options: Array<{ value: T; label: string }>; onChange(v: T): void; testId?: string; title?: string }) {
+  return (
+    <span className="sel" title={title}>
+      <select value={value} data-testid={testId} onChange={(e) => onChange((typeof value === "number" ? Number(e.target.value) : e.target.value) as T)}>
+        {options.map((o) => <option key={String(o.value)} value={o.value}>{o.label}</option>)}
+      </select>
+    </span>
+  );
+}
+
+function Card({ title, right, children, className = "" }: { title: string; right?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`card ${className}`}>
+      <header><h3>{title}</h3><span className="spacer" />{right}</header>
+      <div className="card-body">{children}</div>
+    </section>
+  );
 }
 
 /** lista flutuante para escolher spell (com icone) ou item */
@@ -34,36 +86,27 @@ function Picker<T extends { key: number; label: string; sub?: string }>({ items,
   const f = q.trim().toLowerCase();
   const list = f ? items.filter((it) => it.label.toLowerCase().includes(f) || (it.sub ?? "").toLowerCase().includes(f)) : items;
   return (
-    <div className="hw-picker" ref={box} data-testid="helper-picker">
-      <input type="text" placeholder="filtrar..." autoFocus value={q} onChange={(e) => setQ(e.target.value)} />
+    <div className="picker" ref={box} data-testid="helper-picker">
+      <input type="text" placeholder="Buscar…" autoFocus value={q} onChange={(e) => setQ(e.target.value)} />
       <ul>
-        <li onClick={() => onPick(0)}><span className="ic" style={{ backgroundImage: "none" }} /><span>— nenhum —</span></li>
-        {list.map((it) => <li key={it.key} onClick={() => onPick(it.key)}>{render(it)}<span>{it.label}</span>{it.sub && <span className="muted">{it.sub}</span>}</li>)}
+        <li className="none" onClick={() => onPick(0)}><span className="pk-ic" /><span>Nenhum</span></li>
+        {list.map((it) => <li key={it.key} onClick={() => onPick(it.key)}><span className="pk-ic">{render(it)}</span><span className="pk-name">{it.label}</span>{it.sub && <span className="pk-sub">{it.sub}</span>}</li>)}
       </ul>
     </div>
   );
 }
 
-function Pct({ value, onChange, min = 0, max = 100, step = 5, testId }: { value: number; onChange(v: number): void; min?: number; max?: number; step?: number; testId?: string }) {
-  return (
-    <span className="hw-pct">
-      <button type="button" className="rmv" title="-" onClick={() => onChange(Math.max(min, value - step))} />
-      <span className="bg" data-testid={testId}>{value}%</span>
-      <button type="button" className="add" title="+" onClick={() => onChange(Math.min(max, value + step))} />
-    </span>
-  );
-}
-
-const CREATURE_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8];
-const PERCENTS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: n, label: String(n) }));
+const PRIOS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: n, label: String(n) }));
+const REPEATS = [0, 1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: n ? `a cada ${n}` : "sempre" }));
+const PERCENTS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => ({ value: n, label: `${n}%` }));
 
 type PickTarget = { kind: "heal" | "training" | "haste"; i: number } | { kind: "potion"; i: number } | { kind: "shooter"; i: number } | { kind: "rune"; i: number };
 
 /**
- * Janela do Helper com a cara do .exe (mods/game_helper helper.otui): painel de info a esquerda
- * (avatar, preset, status, auto haste, others tools), a direita Healing (spell/potion com slots
- * e botoes de %), Mana/Exercise Training, sio em amigo, presets do shooter, tabela de spells
- * (Spell | Mana % | Creatures | Priority) e runas. Slot clicado abre a lista com icones.
+ * Janela do Helper: mesma organizacao do mods/game_helper do .exe (info do personagem, cura,
+ * mana, amigos, presets do shooter, tabela de spells, runas, auto target), com a cara do
+ * resto do client. Toda mudanca vai para `session.helper.update` (persistida por personagem).
  */
 export function HelperWindow({ session, scene, onClose }: { session: GameSession; scene: MapScene; onClose(): void }) {
   const h = session.helper;
@@ -75,11 +118,14 @@ export function HelperWindow({ session, scene, onClose }: { session: GameSession
   const healing = h.healingSpells();
   const offensive = h.offensiveSpells();
   const [pick, setPick] = useState<PickTarget | null>(null);
+  const [pickPos, setPickPos] = useState({ x: 0, y: 0 });
   const [io, setIo] = useState<string | null>(null);
-  const [pickPos, setPickPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const openPick = (t: PickTarget) => (e: React.MouseEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setPickPos({ x: r.left, y: r.bottom + 2 }); setPick(t); };
+  const openPick = (t: PickTarget) => (e: React.MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setPickPos({ x: Math.min(r.left, window.innerWidth - 320), y: Math.min(r.bottom + 4, window.innerHeight - 340) });
+    setPick(t);
+  };
   const closePick = () => setPick(null);
-
   const applyPick = (key: number) => {
     if (!pick) return;
     const t = pick;
@@ -93,7 +139,6 @@ export function HelperWindow({ session, scene, onClose }: { session: GameSession
     });
     setPick(null);
   };
-
   const newProfile = () => {
     const name = window.prompt("Nome do preset:", `Preset ${profileNames.length + 1}`)?.trim();
     if (!name || c.shooterProfiles[name]) return;
@@ -108,178 +153,160 @@ export function HelperWindow({ session, scene, onClose }: { session: GameSession
     if (profileNames.length <= 1 || !window.confirm(`Apagar o preset "${c.selectedShooterProfile}"?`)) return;
     upd((cfg) => { delete cfg.shooterProfiles[cfg.selectedShooterProfile]; cfg.selectedShooterProfile = Object.keys(cfg.shooterProfiles)[0]!; });
   };
-
-  const spellSlot = (id: number, t: PickTarget, extra?: ReactNode, cls = "", testId?: string) => (
-    <button type="button" className={`hw-slot ${cls}`} data-testid={testId} onClick={openPick(t)}><SpellIcon spell={h.catalog.get(id)} />{extra}</button>
+  const spellSlot = (id: number, t: PickTarget, opts: { turn?: boolean; badges?: ReactNode; testId?: string } = {}) => {
+    const s = h.catalog.get(id);
+    return <Slot filled={!!s} title={s ? `${s.name} — ${s.words}` : "escolher spell"} onClick={openPick(t)} turn={opts.turn} badges={opts.badges} testId={opts.testId}><SpellIcon spell={s} /></Slot>;
+  };
+  const itemSlot = (id: number, t: PickTarget, testId?: string, name?: string) => (
+    <Slot filled={!!(id && scene.things.get(id, ThingCategory.Item))} title={name ?? (id ? `item ${id}` : "escolher")} onClick={openPick(t)} testId={testId}><ItemPic id={id} scene={scene} /></Slot>
   );
+  const potionName = (id: number) => POTIONS.find((p) => p.id === id)?.name;
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <section className="panel-box helper-window" data-testid="helper-window" onMouseDown={(e) => e.stopPropagation()}>
-        <header>
-          <span>Helper</span>
-          <span className="hw-hint">{h.status.lastAction}</span>
+      <section className="hw" data-testid="helper-window" onMouseDown={(e) => e.stopPropagation()}>
+        <header className="hw-head">
+          <div className="hw-brand"><span className="hw-title">Helper</span><span className="hw-sub">{session.player.name}</span></div>
+          <Toggle checked={h.enabled} onChange={(v) => h.setEnabled(v)} label={h.enabled ? "Ligado" : "Desligado"} testId="helper-master" />
+          <span className="hw-last" data-testid="helper-last">{h.status.lastAction}</span>
           <span className="spacer" />
-          <button type="button" onClick={() => setIo(io === null ? h.toJSON() : null)}>Export/Import</button>
-          <button type="button" title="Fechar" onClick={onClose}>×</button>
+          <button type="button" className="ghost" onClick={() => setIo(io === null ? h.toJSON() : null)}>Exportar / Importar</button>
+          <button type="button" className="ghost close" title="Fechar" onClick={onClose}>×</button>
         </header>
         {io !== null && (
           <div className="hw-io">
             <textarea value={io} onChange={(e) => setIo(e.target.value)} spellCheck={false} />
-            <div className="actions">
-              <button type="button" className="hw-btn" onClick={() => { void navigator.clipboard?.writeText(io); }}>Copiar</button>
-              <button type="button" className="hw-btn blue" onClick={() => { h.load(io); h.update(() => { /* persiste */ }); setIo(null); }}>Aplicar</button>
-              <button type="button" className="hw-btn" onClick={() => setIo(null)}>Fechar</button>
+            <div className="hw-io-actions">
+              <span className="hint">Mesmo formato do helper.json do client desktop.</span>
+              <span className="spacer" />
+              <button type="button" className="ghost" onClick={() => { void navigator.clipboard?.writeText(io); }}>Copiar</button>
+              <button type="button" className="primary" onClick={() => { h.load(io); h.update(() => { /* persiste */ }); setIo(null); }}>Aplicar</button>
             </div>
           </div>
         )}
-        <div className="hw-body">
-          {/* ---- HelperInfoPanel (222x316) */}
-          <div className="hw-frame hw-info">
-            <div className="hw-name">{session.player.name}</div>
-            <div className="hw-avatar"><OutfitPreview scene={scene} outfit={session.player.outfit} mounted={false} walking={false} direction={2} /></div>
-            <div className="hw-kv"><b>Preset:</b><span>{c.selectedShooterProfile}</span></div>
-            <div className="hw-kv"><b>Helper Status:</b><span>{h.enabled ? "Active" : "Inactive"}</span>
-              <button type="button" className={`mw-toggle ${h.enabled ? "" : "off"}`} style={{ marginLeft: 7 }} data-testid="helper-master" onClick={() => h.setEnabled(!h.enabled)} /></div>
-            <div className="hw-sep" />
-            <div className="hw-title">Auto Haste</div>
-            <div className="hw-row" style={{ marginLeft: 10 }}>
-              {spellSlot(c.haste[0]?.id ?? 0, { kind: "haste", i: 0 }, undefined, "", "haste-slot")}
-              <div>
-                <label><input type="checkbox" data-testid="haste-enable" checked={c.haste[0]?.enabled ?? false} onChange={(e) => upd((cfg) => { cfg.haste[0]!.enabled = e.target.checked; if (e.target.checked) cfg.training[0]!.enabled = false; })} /> Enable</label><br />
-                <label><input type="checkbox" checked={c.haste[0]?.safecast ?? false} onChange={(e) => upd((cfg) => { cfg.haste[0]!.safecast = e.target.checked; })} /> PZ Cast</label>
+        <div className="hw-grid">
+          <div className="hw-left">
+            <Card title="Personagem" className="hw-char">
+              <div className="hw-avatar"><OutfitPreview scene={scene} outfit={session.player.outfit} mounted={false} walking={false} direction={2} /></div>
+              <div className="hw-charname">{session.player.name}</div>
+              <div className="hw-charmeta"><span className="pill">{c.selectedShooterProfile}</span><span className={`pill ${h.enabled ? "ok" : "off"}`}>{h.enabled ? "Ativo" : "Inativo"}</span></div>
+            </Card>
+            <Card title="Auto haste" right={<Toggle small checked={c.haste[0]?.enabled ?? false} testId="haste-enable" onChange={(v) => upd((cfg) => { cfg.haste[0]!.enabled = v; if (v) cfg.training[0]!.enabled = false; })} />}>
+              <div className="row">
+                {spellSlot(c.haste[0]?.id ?? 0, { kind: "haste", i: 0 }, { testId: "haste-slot" })}
+                <div className="col">
+                  <span className="name">{h.catalog.get(c.haste[0]?.id ?? 0)?.name ?? <span className="hint">nenhuma spell</span>}</span>
+                  <Toggle small checked={c.haste[0]?.safecast ?? false} label="tambem em PZ" onChange={(v) => upd((cfg) => { cfg.haste[0]!.safecast = v; })} />
+                </div>
               </div>
-            </div>
-            <div className="hw-title">Others Tools <span className="help" title="Ferramentas que rodam a cada segundo" /></div>
-            <div style={{ marginLeft: 10 }}>
-              <label className="hw-row"><input type="checkbox" checked={c.autoChangeGold} onChange={(e) => upd((cfg) => { cfg.autoChangeGold = e.target.checked; })} /> Change Gold</label>
-              <label className="hw-row"><input type="checkbox" checked={c.autoEatFood} onChange={(e) => upd((cfg) => { cfg.autoEatFood = e.target.checked; })} /> Auto Eat Food</label>
-              <label className="hw-row"><input type="checkbox" checked={c.autoReconnect} onChange={(e) => upd((cfg) => { cfg.autoReconnect = e.target.checked; })} /> Auto Reconnect</label>
-            </div>
+            </Card>
+            <Card title="Ferramentas">
+              <div className="list">
+                <Toggle small checked={c.autoChangeGold} label="Trocar moedas" onChange={(v) => upd((cfg) => { cfg.autoChangeGold = v; })} />
+                <Toggle small checked={c.autoEatFood} label="Comer sozinho" onChange={(v) => upd((cfg) => { cfg.autoEatFood = v; })} />
+                <Toggle small checked={c.autoReconnect} label="Reconectar sozinho" onChange={(v) => upd((cfg) => { cfg.autoReconnect = v; })} />
+              </div>
+            </Card>
+            <Card title="Mana training" right={<Toggle small checked={c.training[0]?.enabled ?? false} onChange={(v) => upd((cfg) => { cfg.training[0]!.enabled = v; if (v) cfg.haste[0]!.enabled = false; })} />}>
+              <div className="row">
+                {spellSlot(c.training[0]?.id ?? 0, { kind: "training", i: 0 })}
+                <div className="col">
+                  <span className="name">{h.catalog.get(c.training[0]?.id ?? 0)?.name ?? <span className="hint">nenhuma spell</span>}</span>
+                  <span className="hint">solta com mana ≥ <Sel value={c.training[0]?.percent ?? 0} options={PERCENTS} onChange={(v) => upd((cfg) => { cfg.training[0]!.percent = v; })} /></span>
+                </div>
+              </div>
+            </Card>
           </div>
 
-          {/* ---- painel direito */}
-          <div>
-            <div className="hw-frame">
-              <div className="hw-cols">
-                <div>
-                  <div className="hw-title" style={{ margin: "0 0 6px 0" }}>Spell Healing</div>
-                  {c.spells.map((s, i) => (
-                    <div className="hw-row" key={i}>
-                      {spellSlot(s.id, { kind: "heal", i }, undefined, "", `heal-slot-${i}`)}
-                      <Pct value={s.percent} testId={`heal-percent-${i}`} onChange={(v) => upd((cfg) => { cfg.spells[i]!.percent = v; })} />
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <div className="hw-title" style={{ margin: "0 0 6px 0" }}>Potion Healing</div>
-                  {c.potions.map((p, i) => (
-                    <div className="hw-row" key={i}>
-                      <button type="button" className="hw-slot" data-testid={`potion-slot-${i}`} onClick={openPick({ kind: "potion", i })}><ItemPic id={p.id} scene={scene} /></button>
-                      <Pct value={p.percent} testId={`potion-percent-${i}`} onChange={(v) => upd((cfg) => { cfg.potions[i]!.percent = v; })} />
-                      <select value={p.priority} title="0/1 = vida (ordem), mana = pela mana" onChange={(e) => upd((cfg) => { cfg.potions[i]!.priority = Number(e.target.value); })}>
-                        <option value={0}>HP 1</option><option value={1}>HP 2</option><option value={2}>Mana</option>
-                      </select>
-                    </div>
-                  ))}
-                  <div className="hw-hint">Conta o que esta' equipado e nas mochilas abertas.</div>
-                </div>
-              </div>
-              <div className="hw-cols" style={{ marginTop: 10 }}>
-                <div>
-                  <div className="hw-title" style={{ margin: "0 0 6px 0" }}>Mana Training</div>
-                  <div className="hw-row">
-                    {spellSlot(c.training[0]?.id ?? 0, { kind: "training", i: 0 })}
-                    <label><input type="checkbox" checked={c.training[0]?.enabled ?? false} onChange={(e) => upd((cfg) => { cfg.training[0]!.enabled = e.target.checked; if (e.target.checked) cfg.haste[0]!.enabled = false; })} /> Enable</label>
-                    <select value={c.training[0]?.percent ?? 0} onChange={(e) => upd((cfg) => { cfg.training[0]!.percent = Number(e.target.value); })}>
-                      {PERCENTS.map((v) => <option key={v} value={v}>{v}%</option>)}
-                    </select>
+          <div className="hw-right">
+            <div className="hw-two">
+              <Card title="Cura por spell">
+                {c.spells.map((s, i) => (
+                  <div className="row3" key={i}>
+                    {spellSlot(s.id, { kind: "heal", i }, { testId: `heal-slot-${i}` })}
+                    <span className="name">{h.catalog.get(s.id)?.name ?? <span className="hint">vazio</span>}<small>{h.catalog.get(s.id)?.words ?? "clique no slot para escolher"}</small></span>
+                    <Pct prefix="vida ≤" value={s.percent} testId={`heal-percent-${i}`} onChange={(v) => upd((cfg) => { cfg.spells[i]!.percent = v; })} />
                   </div>
-                </div>
-                <div>
-                  <div className="hw-title" style={{ margin: "0 0 6px 0" }}>Exercise Training</div>
-                  <div className="hw-row"><button type="button" className="hw-slot" disabled title="em breve"><span className="ic" style={{ backgroundImage: "none" }} /></button><span className="hw-hint">em breve</span></div>
-                </div>
-              </div>
-              <div className="hw-title" style={{ margin: "10px 0 4px 0" }}>Sio Friend List</div>
-              <table className="hw-table"><tbody>
-                {c.friendhealing.map((f, i) => (
-                  <tr key={`s${i}`}>
-                    <td>sio</td>
-                    <td><input type="text" placeholder="nome" value={f.name} style={{ width: 110 }} onChange={(e) => upd((cfg) => { cfg.friendhealing[i]!.name = e.target.value; })} /></td>
-                    <td><Pct value={f.percent} onChange={(v) => upd((cfg) => { cfg.friendhealing[i]!.percent = v; })} /></td>
-                    <td><label><input type="checkbox" checked={f.enabled} onChange={(e) => upd((cfg) => { cfg.friendhealing[i]!.enabled = e.target.checked; })} /> Enable</label></td>
-                  </tr>
                 ))}
-                {c.gransiohealing.map((f, i) => (
-                  <tr key={`g${i}`}>
-                    <td>gran sio</td>
-                    <td><input type="text" placeholder="nome" value={f.name} style={{ width: 110 }} onChange={(e) => upd((cfg) => { cfg.gransiohealing[i]!.name = e.target.value; })} /></td>
-                    <td><Pct value={f.percent} onChange={(v) => upd((cfg) => { cfg.gransiohealing[i]!.percent = v; })} /></td>
-                    <td><label><input type="checkbox" checked={f.enabled} onChange={(e) => upd((cfg) => { cfg.gransiohealing[i]!.enabled = e.target.checked; })} /> Enable</label></td>
-                  </tr>
+              </Card>
+              <Card title="Potions" right={<span className="hint">so' o que esta' equipado ou em mochila aberta</span>}>
+                {c.potions.map((p, i) => (
+                  <div className="row3" key={i}>
+                    {itemSlot(p.id, { kind: "potion", i }, `potion-slot-${i}`, potionName(p.id))}
+                    <span className="name">{potionName(p.id) ?? <span className="hint">vazio</span>}
+                      <small><Sel value={p.priority} title="ordem entre as de vida / mana" options={[{ value: 0, label: "vida · 1a" }, { value: 1, label: "vida · 2a" }, { value: 2, label: "mana" }]} onChange={(v) => upd((cfg) => { cfg.potions[i]!.priority = v; })} /></small>
+                    </span>
+                    <Pct prefix={p.priority === 2 ? "mana ≤" : "vida ≤"} value={p.percent} testId={`potion-percent-${i}`} onChange={(v) => upd((cfg) => { cfg.potions[i]!.percent = v; })} />
+                  </div>
                 ))}
-              </tbody></table>
+              </Card>
             </div>
-
-            <div className="hw-frame" style={{ marginTop: 8 }}>
-              <div className="hw-row">
-                <span style={{ color: "#f4f4f4" }}>Presets:</span>
-                <select value={c.selectedShooterProfile} data-testid="shooter-preset" style={{ width: 110 }} onChange={(e) => upd((cfg) => { cfg.selectedShooterProfile = e.target.value; })}>
-                  {profileNames.map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-                <button type="button" className="hw-btn rmv" title="Apagar preset" onClick={removeProfile} disabled={profileNames.length <= 1} />
-                <button type="button" className="hw-btn" onClick={renameProfile}>Rename Preset</button>
-                <button type="button" className="hw-btn blue" onClick={newProfile}>New Preset</button>
-                <span className="spacer" />
-                <label><input type="checkbox" data-testid="shooter-enable" checked={c.magicShooterEnabled} onChange={(e) => upd((cfg) => { cfg.magicShooterEnabled = e.target.checked; })} /> Shooter</label>
-                <label><input type="checkbox" data-testid="target-enable" checked={c.autoTargetEnabled} onChange={(e) => upd((cfg) => { cfg.autoTargetEnabled = e.target.checked; })} /> Auto Target</label>
+            <Card title="Cura em amigo" right={<span className="hint">so' em party, com o amigo a vista</span>}>
+              <div className="hw-friends">
+                {([...c.friendhealing.map((f, i) => ({ f, i, kind: "sio" as const })), ...c.gransiohealing.map((f, i) => ({ f, i, kind: "gran" as const }))]).map(({ f, i, kind }) => (
+                  <div className="row" key={`${kind}${i}`}>
+                    <span className={`pill ${kind === "gran" ? "purple" : ""}`}>{kind === "gran" ? "gran sio" : "sio"}</span>
+                    <input type="text" className="txt" placeholder="nome do amigo" value={f.name} onChange={(e) => upd((cfg) => { (kind === "sio" ? cfg.friendhealing : cfg.gransiohealing)[i]!.name = e.target.value; })} />
+                    <Pct prefix="vida ≤" value={f.percent} onChange={(v) => upd((cfg) => { (kind === "sio" ? cfg.friendhealing : cfg.gransiohealing)[i]!.percent = v; })} />
+                    <Toggle small checked={f.enabled} onChange={(v) => upd((cfg) => { (kind === "sio" ? cfg.friendhealing : cfg.gransiohealing)[i]!.enabled = v; })} />
+                  </div>
+                ))}
               </div>
-              <div className="hw-row">
-                <label><input type="checkbox" checked={c.magicShooterStrictOrder} onChange={(e) => upd((cfg) => { cfg.magicShooterStrictOrder = e.target.checked; })} /> Strict order</label>
-                <label><input type="checkbox" checked={c.magicShooterHotkeyPriority} onChange={(e) => upd((cfg) => { cfg.magicShooterHotkeyPriority = e.target.checked; })} /> Hotkey priority</label>
+            </Card>
+            <Card title="Shooter" className="hw-shooter" right={
+              <>
+                <Toggle small checked={c.autoTargetEnabled} label="Auto target" testId="target-enable" onChange={(v) => upd((cfg) => { cfg.autoTargetEnabled = v; })} />
+                <Toggle small checked={c.magicShooterEnabled} label="Shooter" testId="shooter-enable" onChange={(v) => upd((cfg) => { cfg.magicShooterEnabled = v; })} />
+              </>
+            }>
+              <div className="row presets">
+                <span className="lbl">Preset</span>
+                <Sel value={c.selectedShooterProfile} testId="shooter-preset" options={profileNames.map((n) => ({ value: n, label: n }))} onChange={(v) => upd((cfg) => { cfg.selectedShooterProfile = v; })} />
+                <button type="button" className="ghost" onClick={newProfile}>Novo</button>
+                <button type="button" className="ghost" onClick={renameProfile}>Renomear</button>
+                <button type="button" className="ghost danger" onClick={removeProfile} disabled={profileNames.length <= 1}>Apagar</button>
                 <span className="spacer" />
-                <span style={{ color: "#f4f4f4" }}>Target:</span>
-                <select value={c.autoTargetMode} data-testid="target-mode" onChange={(e) => upd((cfg) => { cfg.autoTargetMode = Number(e.target.value); })}>
-                  {AUTO_TARGET_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                </select>
+                <span className="lbl">Alvo</span>
+                <Sel value={c.autoTargetMode} testId="target-mode" options={AUTO_TARGET_MODES} onChange={(v) => upd((cfg) => { cfg.autoTargetMode = v; })} />
               </div>
-              <table className="hw-table hw-shooter">
-                <thead><tr><th>Spell</th><th>Mana %</th><th>Creatures</th><th>Priority</th><th>Force</th><th>Cycle</th><th>Repeat</th><th>Cast</th></tr></thead>
-                <tbody>
-                  {profile.spells.map((s, i) => {
-                    const spell = h.catalog.get(s.id);
-                    const badges = <>{spell?.castOnPosition && s.castMode > 0 && <span className="badge cast">{s.castMode === 1 ? "T" : "S"}</span>}{s.repeatEvery > 0 && <span className="badge rep">{s.repeatEvery}</span>}{s.outOfCycle && <span className="badge cyc">∞</span>}</>;
-                    return (
-                      <tr key={i}>
-                        <td>{spellSlot(s.id, { kind: "shooter", i }, badges, h.status.turnSlot === i && c.magicShooterEnabled ? "turn" : "", `shooter-slot-${i}`)}</td>
-                        <td><Pct value={s.percent} step={5} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.percent = v; })} /></td>
-                        <td><select value={s.creatures} data-testid={`shooter-creatures-${i}`} onChange={(e) => upd((cfg) => { prof(cfg).spells[i]!.creatures = Number(e.target.value); })}>{CREATURE_COUNTS.map((n) => <option key={n} value={n}>{n}</option>)}</select></td>
-                        <td><select value={s.priority} onChange={(e) => upd((cfg) => { prof(cfg).spells[i]!.priority = Number(e.target.value); })}>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option key={n} value={n}>{n}</option>)}</select></td>
-                        <td><input type="checkbox" title="solta mesmo com 1 bicho" checked={s.forceCast} onChange={(e) => upd((cfg) => { prof(cfg).spells[i]!.forceCast = e.target.checked; })} /></td>
-                        <td><input type="checkbox" title="fora do ciclo (ordem estrita)" checked={s.outOfCycle} onChange={(e) => upd((cfg) => { prof(cfg).spells[i]!.outOfCycle = e.target.checked; })} /></td>
-                        <td><select title="repete a cada N voltas" value={s.repeatEvery} onChange={(e) => upd((cfg) => { prof(cfg).spells[i]!.repeatEvery = Number(e.target.value); })}>{[0, 1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n || "-"}</option>)}</select></td>
-                        <td>{spell?.castOnPosition ? (
-                          <select value={s.castMode} onChange={(e) => upd((cfg) => { prof(cfg).spells[i]!.castMode = Number(e.target.value); })}>
-                            <option value={0}>alvo</option><option value={1}>pos. alvo</option><option value={2}>em mim</option>
-                          </select>) : <span className="hw-hint">-</span>}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <div className="hw-title" style={{ margin: "8px 0 4px 0" }}>Runes</div>
-              <div className="hw-row">
+              <div className="row">
+                <Toggle small checked={c.magicShooterStrictOrder} label="Ordem estrita" onChange={(v) => upd((cfg) => { cfg.magicShooterStrictOrder = v; })} />
+                <Toggle small checked={c.magicShooterHotkeyPriority} label="Hotkey tem prioridade" onChange={(v) => upd((cfg) => { cfg.magicShooterHotkeyPriority = v; })} />
+                <span className="spacer" />
+                <span className="hint">alvo atual: {h.status.targetName || "—"}</span>
+              </div>
+              <div className="stable">
+                <div className="sh-head"><span>Spell</span><span>Mana ≥</span><span>Bichos</span><span>Prio</span><span title="solta mesmo com 1 bicho">Forcar</span><span title="fora da rotacao (ordem estrita): solta sempre que puder">Livre</span><span>Repete</span><span>Modo</span></div>
+                {profile.spells.map((s, i) => {
+                  const spell = h.catalog.get(s.id);
+                  const badges = <>{spell?.castOnPosition && s.castMode > 0 && <span className="badge cast">{s.castMode === 1 ? "T" : "S"}</span>}{s.repeatEvery > 0 && <span className="badge rep">{s.repeatEvery}</span>}{s.outOfCycle && <span className="badge cyc">∞</span>}</>;
+                  const turn = h.status.turnSlot === i && c.magicShooterEnabled;
+                  return (
+                    <div className={`sh-row ${turn ? "turn" : ""} ${spell ? "" : "empty"}`} key={i}>
+                      <span className="sh-spell">{spellSlot(s.id, { kind: "shooter", i }, { turn, badges, testId: `shooter-slot-${i}` })}<span className="name">{spell?.name ?? <span className="hint">vazio</span>}<small>{spell?.words}</small></span></span>
+                      <Pct value={s.percent} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.percent = v; })} />
+                      <Sel value={s.creatures} testId={`shooter-creatures-${i}`} options={COUNTS} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.creatures = v; })} />
+                      <Sel value={s.priority} options={PRIOS} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.priority = v; })} />
+                      <Toggle small checked={s.forceCast} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.forceCast = v; })} />
+                      <Toggle small checked={s.outOfCycle} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.outOfCycle = v; })} />
+                      <Sel value={s.repeatEvery} options={REPEATS} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.repeatEvery = v; })} />
+                      {spell?.castOnPosition ? <Sel value={s.castMode} options={[{ value: 0, label: "no alvo" }, { value: 1, label: "posicao do alvo" }, { value: 2, label: "em mim" }]} onChange={(v) => upd((cfg) => { prof(cfg).spells[i]!.castMode = v; })} /> : <span className="hint">—</span>}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="row runes">
+                <span className="lbl">Runas</span>
                 {profile.runes.map((r, i) => (
-                  <span key={i} className="hw-row" style={{ marginTop: 0 }}>
-                    <button type="button" className="hw-slot" data-testid={`rune-slot-${i}`} onClick={openPick({ kind: "rune", i })}><ItemPic id={r.id} scene={scene} /></button>
-                    <select value={r.creatures} title="criaturas" onChange={(e) => upd((cfg) => { prof(cfg).runes[i]!.creatures = Number(e.target.value); })}>{CREATURE_COUNTS.map((n) => <option key={n} value={n}>{n}</option>)}</select>
-                    <label title="solta mesmo com 1 bicho"><input type="checkbox" checked={r.forceCast} onChange={(e) => upd((cfg) => { prof(cfg).runes[i]!.forceCast = e.target.checked; })} />F</label>
+                  <span className="rune" key={i}>
+                    {itemSlot(r.id, { kind: "rune", i }, `rune-slot-${i}`, h.catalog.rune(r.id)?.name)}
+                    <Sel value={r.creatures} title="bichos na area" options={COUNTS} onChange={(v) => upd((cfg) => { prof(cfg).runes[i]!.creatures = v; })} />
+                    <Toggle small checked={r.forceCast} label="forcar" onChange={(v) => upd((cfg) => { prof(cfg).runes[i]!.forceCast = v; })} />
                   </span>
                 ))}
               </div>
-              <div className="hw-hint">Shooter e Auto Target desligam sozinhos em zona de protecao. Alvo atual: {h.status.targetName || "—"}</div>
-            </div>
+              <div className="hint">Shooter e auto target desligam sozinhos ao entrar em zona de protecao.</div>
+            </Card>
           </div>
         </div>
         {pick && (
