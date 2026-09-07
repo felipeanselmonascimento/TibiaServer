@@ -32,11 +32,12 @@ export class Chat {
   get activeTab(): ChatTab { return this.tab(this.activeTabId) ?? this.tabs[0]!; }
   tab(id: string): ChatTab | undefined { return this.tabs.find((t) => t.id === id); }
 
-  openChannel(channelId: number, name: string): ChatTab {
+  /** canal aberto pelo servidor (0xAC); so' vira a aba ativa se o jogador pediu (join) */
+  openChannel(channelId: number, name: string, activate = false): ChatTab {
     const id = `ch:${channelId}`;
     let tab = this.tab(id);
     if (!tab) { tab = { id, name, channelId, receiver: "", lines: [], unread: 0 }; this.tabs.push(tab); }
-    this.activeTabId = id;
+    if (activate) this.activeTabId = id;
     this.version++;
     return tab;
   }

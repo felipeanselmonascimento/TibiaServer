@@ -63,7 +63,7 @@ const AUTOWALK_BYTE: Record<DirectionValue, number> = {
 };
 
 /** modos de fala que o client manda no 0x96 (SpeakClasses do Canary) */
-export const TalkMode = { Say: 1, Whisper: 2, Yell: 3, PrivateTo: 5, Channel: 7 } as const;
+export const TalkMode = { Say: 1, Whisper: 2, Yell: 3, PrivateTo: 5, Channel: 7, NpcTo: 12 } as const;
 
 /**
  * Uma sessao com o game server: liga transporte, framing, handshake (challenge ->
@@ -80,6 +80,8 @@ export class GameSession {
   readonly hotkeys = new Hotkeys();
   /** loja de NPC aberta (0x7A) + o que o jogador tem para vender (0x7B) */
   npcTrade: (NpcTradeOffer & { goods: Map<number, number> }) | null = null;
+  /** botoes do dialogo de NPC aberto (0x1C): clicar = falar o texto */
+  npcButtons: Array<{ id: number; text: string }> = [];
   readonly events = new EventBus<GameSessionEvents>();
   state: SessionState = "idle";
   /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
@@ -123,6 +125,7 @@ export class GameSession {
         onOpenNpcTrade: (t) => { this.npcTrade = { ...t, goods: new Map() }; this.changed(); },
         onPlayerGoods: (goods) => { if (this.npcTrade) { this.npcTrade.goods = new Map(goods.map((g) => [g.itemId, g.amount])); this.changed(); } },
         onCloseNpcTrade: () => { this.npcTrade = null; this.changed(); },
+        onNpcChatWindow: (d) => { this.npcButtons = d ? d.buttons : []; this.changed(); },
         onWalkId: (id) => { this.walkId = id; },
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
@@ -153,7 +156,9 @@ export class GameSession {
         onContainerRemoveItem: (id, slot, last) => { this.containers.get(id)?.onRemoveItem(slot, last); this.changed(); },
         onInventoryChange: () => this.changed(),
         onChannelList: (list) => { this.chat.channels = list; this.chat.version++; this.changed(); },
-        onOpenChannel: (id, name) => { this.chat.openChannel(id, name); this.changed(); },
+        // canais que o servidor abre sozinho no login (World Chat, Advertising...) NAO roubam a
+        // aba ativa: senao o "hi" para o NPC ia parar no canal de anuncios ("one offer in two minutes")
+        onOpenChannel: (id, name) => { this.chat.openChannel(id, name, this.pendingJoins.delete(id)); this.changed(); },
         onOpenPrivateChannel: (name) => { this.chat.openPrivate(name, true); this.changed(); },
         onCloseChannel: (id) => { this.chat.closeChannel(id); this.changed(); },
         onClearTarget: (seq) => {
@@ -472,6 +477,8 @@ export class GameSession {
     if (text.startsWith("#y ")) { mode = TalkMode.Yell; text = text.slice(3); }
     else if (text.startsWith("#w ")) { mode = TalkMode.Whisper; text = text.slice(3); }
     if (tab.channelId) { this.talk(TalkMode.Channel, text, tab.channelId); return; }
+    // dialogo de NPC aberto (0x1C): a conversa segue pelo canal do NPC (TALKTYPE_PRIVATE_PN)
+    if (this.npcButtons.length > 0 && mode === TalkMode.Say) { this.talkToNpc(text); return; }
     if (tab.receiver) {
       this.talk(TalkMode.PrivateTo, text, 0, tab.receiver);
       this.chat.push(tab.id, "private", `${this.player.name}: ${text}`, this.now());
@@ -479,6 +486,14 @@ export class GameSession {
       return;
     }
     this.talk(mode, text);
+  }
+
+  /** fala com o NPC em foco (12 = PRIVATE_PN); o eco vem como NpcTo/NpcFrom no 0xAA */
+  talkToNpc(text: string): void {
+    if (!this.isOnline || !text) return;
+    this.talk(TalkMode.NpcTo, text);
+    this.chat.push("default", "npc", `${this.player.name}: ${text}`, this.now());
+    this.changed();
   }
 
   talk(mode: number, text: string, channelId = 0, receiver = ""): void {
@@ -491,7 +506,12 @@ export class GameSession {
   }
 
   requestChannels(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestChannels).toBytes()); }
-  joinChannel(id: number): void { if (this.isOnline) this.send(new OutputMessage(4).addU8(ClientOpcode.JoinChannel).addU16(id).toBytes()); }
+  private readonly pendingJoins = new Set<number>();
+  joinChannel(id: number): void {
+    if (!this.isOnline) return;
+    this.pendingJoins.add(id);
+    this.send(new OutputMessage(4).addU8(ClientOpcode.JoinChannel).addU16(id).toBytes());
+  }
   leaveChannel(id: number): void {
     if (!this.isOnline) return;
     this.send(new OutputMessage(4).addU8(ClientOpcode.LeaveChannel).addU16(id).toBytes());

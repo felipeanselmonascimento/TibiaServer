@@ -76,6 +76,8 @@ export interface ParserEvents {
   onOpenNpcTrade?(trade: NpcTradeOffer): void;
   onPlayerGoods?(goods: Array<{ itemId: number; amount: number }>): void;
   onCloseNpcTrade?(): void;
+  /** dialogo de NPC (0x1C): botoes de resposta; null = fechar */
+  onNpcChatWindow?(data: { npcIds: number[]; buttons: Array<{ id: number; text: string }> } | null): void;
   onWalkId?(walkId: number): void;
   onFeatures?(features: Set<number>): void;
   onUnknownOpcode?(opcode: number, offset: number, payload: Uint8Array, trace: string): void;
@@ -185,6 +187,16 @@ export class GameParser {
       case ServerOpcode.SessionEnd: { const r = msg.getU8(); this.events.onSessionEnd?.(r); return; }
       case ServerOpcode.StoreButtonIndicators: msg.getU8(); msg.getU8(); return;
       case ServerOpcode.BugReport: this.player.canReportBugs = msg.getU8() > 0; return;
+      case ServerOpcode.NpcChatWindow: { // botoes do dialogo de NPC (13+): status, npcs, botoes [id, texto]
+        const status = msg.getU8();
+        if (status !== 0) { this.events.onNpcChatWindow?.(null); return; }
+        const npcs = msg.getU8(); const npcIds: number[] = [];
+        for (let i = 0; i < npcs; i++) npcIds.push(msg.getU32());
+        const n = msg.getU8(); const buttons: Array<{ id: number; text: string }> = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU8(); const text = msg.getString(); buttons.push({ id, text }); }
+        this.events.onNpcChatWindow?.({ npcIds, buttons });
+        return;
+      }
       // GameClientPing ligado: 0x1E = resposta ao nosso ping; 0x1D = ping do servidor
       case ServerOpcode.Ping: this.events.onPingBack?.(); return;
       case ServerOpcode.PingBack: this.events.onPing?.(); return;

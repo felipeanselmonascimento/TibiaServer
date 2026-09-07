@@ -4,8 +4,8 @@
 #   bash tools/webclient/probe_m1.sh [segundos=40] ["Knight 2"] ["ArrowRight@22;ArrowLeft@24"]
 # Precisa: stack docker no ar, serve_web.py na 8096, `npm run dev` no webclient.
 S="${PROBE_OUT:-${TEMP:-/tmp}/elysera-webclient-probe}"; mkdir -p "$S"
-SECS=${1:-40}; CHAR=${2:-"Knight 2"}; KEYS=${3:-"ArrowRight@22;ArrowRight@24;ArrowDown@26;ArrowLeft@28"}
-LOGIN='(function(){function set(id,v){var e=document.getElementById(id);var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;s.call(e,v);e.dispatchEvent(new Event("input",{bubbles:true}));}set("email","@test2");set("password","test");document.querySelector("[data-testid=login-submit]").click();return "login enviado";})()'
+SECS=${1:-40}; CHAR=${2:-"Knight 2"}; ACCOUNT=${PROBE_ACCOUNT:-@test2}; KEYS=${3:-"ArrowRight@22;ArrowRight@24;ArrowDown@26;ArrowLeft@28"}
+LOGIN='(function(){function set(id,v){var e=document.getElementById(id);var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;s.call(e,v);e.dispatchEvent(new Event("input",{bubbles:true}));}set("email","'"$ACCOUNT"'");set("password","test");document.querySelector("[data-testid=login-submit]").click();return "login enviado";})()'
 ENTER='(function(){var li=[...document.querySelectorAll("[data-testid=character-list] li button")].find(function(l){return l.textContent.indexOf("'"$CHAR"'")>=0});if(!li)return "sem personagem: "+document.body.innerText.slice(0,200);li.click();return new Promise(function(r){setTimeout(function(){document.querySelector("[data-testid=enter-game]").click();r("entrou com '"$CHAR"'")},200)})})()'
 STATE='(function(){var q=function(s){var e=document.querySelector(s);return e?e.textContent:null};return {state:q("[data-testid=session-state]"),stats:q("[data-testid=hud-stats]"),console:q("[data-testid=console]")}})()'
 BYE='(function(){if(window.__game){window.__game.disconnect();return "logout enviado"}return "sem sessao"})()'

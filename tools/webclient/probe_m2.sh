@@ -4,8 +4,8 @@
 #   bash tools/webclient/probe_m2.sh ["Knight 2"]
 # Saida: $PROBE_OUT/probe_m2.log + shot_m2.png (padrao $TEMP/elysera-webclient-probe)
 S="${PROBE_OUT:-${TEMP:-/tmp}/elysera-webclient-probe}"; mkdir -p "$S"
-CHAR=${1:-"Knight 2"}
-LOGIN='(function(){function set(id,v){var e=document.getElementById(id);var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;s.call(e,v);e.dispatchEvent(new Event("input",{bubbles:true}));}set("email","@test2");set("password","test");document.querySelector("[data-testid=login-submit]").click();return "login enviado";})()'
+CHAR=${1:-"Knight 2"}; ACCOUNT=${PROBE_ACCOUNT:-@test2}
+LOGIN='(function(){function set(id,v){var e=document.getElementById(id);var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;s.call(e,v);e.dispatchEvent(new Event("input",{bubbles:true}));}set("email","'"$ACCOUNT"'");set("password","test");document.querySelector("[data-testid=login-submit]").click();return "login enviado";})()'
 ENTER='(function(){var li=[...document.querySelectorAll("[data-testid=character-list] li button")].find(function(l){return l.textContent.indexOf("'"$CHAR"'")>=0});if(!li)return "sem personagem";li.click();return new Promise(function(r){setTimeout(function(){document.querySelector("[data-testid=enter-game]").click();r("entrou com '"$CHAR"'")},200)})})()'
 TRACE='(function(){var g=window.__game;if(!g)return "sem sessao";g.traceOpcodes=true;return "trace on"})()'
 OPENBP='(function(){var g=window.__game;var bp=g.player.inventory[3];if(!bp)return "sem mochila";g.use(bp);return "use mochila "+bp.id})()'
