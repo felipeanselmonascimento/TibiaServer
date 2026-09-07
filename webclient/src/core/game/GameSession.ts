@@ -16,12 +16,13 @@ import { findPath, isWalkable } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
-import { encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
+import { encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
 import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
 import { Blessings } from "./Blessings";
+import { Imbuing } from "./Imbuement";
 import { Prey } from "./Prey";
 import { QuestLog } from "./QuestLog";
 import type { Creature, Item, Thing } from "./Thing";
@@ -100,6 +101,8 @@ export class GameSession {
   /** bestiario + charms + tracker (0xD5..0xD9, 0xB9); `bestiaryOpen` = janela na tela */
   readonly bestiary = new Bestiary();
   bestiaryOpen = false;
+  /** imbuement (0xEB/0xEC/0xED); `imbuing.open` = janela na tela */
+  readonly imbuing = new Imbuing();
   /** blessings (0x9B/0x9C); `blessings.open` = janela na tela */
   readonly blessings = new Blessings();
   /** loja (0xFB..0xFE); `store.open` = janela na tela */
@@ -124,6 +127,9 @@ export class GameSession {
   /** ultimos payloads decifrados (diagnostico/fixtures): ligar com __game.recordPayloads = true */
   recordPayloads = false;
   readonly recordedPayloads: Uint8Array[] = [];
+  /** com recordPayloads: cada opcode parseado com o payload e o intervalo dele (fixtures fatiadas por opcode) */
+  readonly recordedOpcodes: Array<{ payload: Uint8Array; opcode: number; offset: number; length: number }> = [];
+  private recording: Uint8Array | null = null;
   private readonly encoder = new FrameEncoder();
   private readonly decoder: FrameDecoder;
   private readonly reader = new FrameReader();
@@ -174,6 +180,9 @@ export class GameSession {
         onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
         onCharacterInfo: () => this.changed(),
         onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
+        onImbuementWindow: (d) => { this.imbuing.set(d); this.changed(); },
+        onCloseImbuementWindow: () => { this.imbuing.close(); this.changed(); },
+        onImbuementResult: (m) => { this.imbuing.message = m; this.chat.push("server", "info", m, this.now()); this.changed(); },
         onBlessings: (bits, state) => { this.blessings.setStatus(bits, state); this.changed(); },
         onBlessDialog: (d) => { this.blessings.setDialog(d); this.changed(); },
         onStoreInit: (url, packet) => { this.store.imagesUrl = url; this.store.coinsPacketSize = packet; },
@@ -236,7 +245,10 @@ export class GameSession {
           this.changed();
         },
         onPlayerModes: () => this.changed(),
-        onOpcode: (opcode, offset, length) => { if (this.traceOpcodes) this.logger.debug(`<- ${serverOpcodeName(opcode)} @${offset} (${length} bytes)`); },
+        onOpcode: (opcode, offset, length) => {
+          if (this.traceOpcodes) this.logger.debug(`<- ${serverOpcodeName(opcode)} @${offset} (${length} bytes)`);
+          if (this.recording) { this.recordedOpcodes.push({ payload: this.recording, opcode, offset, length }); if (this.recordedOpcodes.length > 2048) this.recordedOpcodes.shift(); }
+        },
         onUnknownOpcode: (opcode, offset, payload, trace) => {
           if (!this.unknownOpcodes.has(opcode)) {
             this.unknownOpcodes.add(opcode);
@@ -276,6 +288,15 @@ export class GameSession {
   }
 
   get isOnline(): boolean { return this.state === "online"; }
+
+  /** fatias (opcode + corpo) dos opcodes pedidos, em base64 — fixture de teste sem o resto do pacote */
+  recordedSlices(opcodes: number[]): string[] {
+    return this.recordedOpcodes.filter((r) => opcodes.includes(r.opcode)).map((r) => {
+      const bytes = r.payload.subarray(r.offset, r.offset + r.length);
+      let str = ""; for (const b of bytes) str += String.fromCharCode(b);
+      return btoa(str);
+    });
+  }
 
   // ------------------------------------------------------------------ andar
   /**
@@ -528,6 +549,18 @@ export class GameSession {
     this.setTrackedMissions(ids);
   }
 
+  // ------------------------------------------------------------------ imbuement
+  /** escolhe o item para imbuir (0xB2 acao 1); o servidor responde 0xEB acao 1 ou o 0xED "not imbuable" */
+  imbuingPick(item: Item): void { if (this.isOnline) this.send(encodeImbuementAction(1, item.position, item.id, item.stackPos)); }
+  imbuingScroll(): void { if (this.isOnline) this.send(encodeImbuementAction(2)); }
+  imbuingApply(slot: number, imbuementId: number): void { if (this.isOnline) this.send(encodeApplyImbuement(slot, imbuementId)); }
+  imbuingClear(slot: number): void { if (this.isOnline) this.send(encodeClearImbuement(slot)); }
+  closeImbuing(): void {
+    if (this.isOnline && this.imbuing.open) this.send(new OutputMessage(2).addU8(ClientOpcode.CloseImbuingWindow).toBytes());
+    this.imbuing.close();
+    this.changed();
+  }
+
   // ------------------------------------------------------------------ blessings
   /** 0xCF: o Canary responde o 0x9B (abre a janela) */
   requestBlessings(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestBless).toBytes()); }
@@ -544,7 +577,7 @@ export class GameSession {
   // ------------------------------------------------------------------ loja
   /** 0xFA: o Canary responde 0xFB (categorias) e a Home (0xFC) */
   openStore(): void { if (!this.isOnline) return; this.store.loading = true; this.send(encodeOpenStore()); this.changed(); }
-  closeStore(): void { this.store.close(); this.blessings.close(); this.changed(); }
+  closeStore(): void { this.store.close(); this.blessings.close(); if (this.imbuing.open) this.closeImbuing(); this.changed(); }
   storeHome(): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenHome)); }
   storeCategory(name: string, parent = ""): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenCategory, parent ? parent : name, parent ? name : "")); }
   storeSearch(text: string): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenSearch, text)); }
@@ -616,7 +649,7 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open; }
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open; }
   closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }
@@ -749,7 +782,8 @@ export class GameSession {
     for (const frame of frames) {
       try {
         const { payload } = this.decoder.decode(frame);
-        if (this.recordPayloads) { this.recordedPayloads.push(payload.slice()); if (this.recordedPayloads.length > 64) this.recordedPayloads.shift(); }
+        this.recording = null;
+        if (this.recordPayloads) { const copy = payload.slice(); this.recording = copy; this.recordedPayloads.push(copy); if (this.recordedPayloads.length > 64) this.recordedPayloads.shift(); }
         this.parser.parse(payload);
       } catch (e) {
         this.logger.error(`pacote descartado: ${(e as Error).message}`);

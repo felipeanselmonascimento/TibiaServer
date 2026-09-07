@@ -310,3 +310,21 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .bless-log { max-height: 160px; overflow-y: auto; }
 .bless-btn-2 { color: #f0c75e !important; } .bless-btn-3 { color: #6fd36f !important; }
 .bless-state-3 { color: #6fd36f; }
+
+/* M3: imbuement */
+.imb-window { width: min(760px, 96vw); }
+.imb-body { display: flex; flex-direction: column; gap: 8px; font-size: 12px; max-height: 70vh; min-height: 0; }
+.imb-pick { font-size: 12px; }
+.imb-candidates { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.imb-candidates button { background: #1a2230; border: 1px solid #2c3646; border-radius: 3px; padding: 2px; cursor: pointer; }
+.imb-slots { display: flex; gap: 6px; }
+.imb-slot { flex: 1; background: #0b1018; border: 1px solid #2c3646; border-radius: 4px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.imb-slot.on { border-color: #f0c75e; } .imb-slot.active { background: #10201a; }
+.imb-slot button, .imb-list button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; align-self: flex-start; }
+.imb-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.imb-list li { background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 5px 8px; display: flex; flex-direction: column; gap: 3px; }
+.imb-list li.ok { border-color: #3f6b3f; }
+.imb-sources { display: flex; flex-wrap: wrap; gap: 10px; }
+.imb-sources span { display: inline-flex; align-items: center; gap: 4px; }
+.imb-sources .have { color: #6fd36f; } .imb-sources .miss { color: #ff8a8a; }
+.imb-list button:disabled { opacity: 0.5; cursor: default; }

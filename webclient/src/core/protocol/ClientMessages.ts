@@ -2,6 +2,7 @@ import { ClientOpcode } from "./opcodes";
 import { OutputMessage } from "./OutputMessage";
 import type { Outfit } from "../game/Outfit";
 import type { ThingTypes } from "../assets/ThingTypes";
+import type { Position } from "../game/Position";
 import { ThingCategory } from "../assets/ThingTypes";
 
 /**
@@ -146,4 +147,18 @@ export function encodeOpenTransactionHistory(entriesPerPage = 10): Uint8Array {
 }
 export function encodeRequestTransactionHistory(page: number, entriesPerPage = 10): Uint8Array {
   return new OutputMessage(6).addU8(ClientOpcode.RequestTransactionHistory).addU32(page).addU8(entriesPerPage).toBytes();
+}
+
+/** 0xB2: acao 1 = escolher item (posicao + id + stackpos), acao 2 = pergaminhos */
+export function encodeImbuementAction(action: number, pos?: Position, itemId = 0, stackPos = 0): Uint8Array {
+  const m = new OutputMessage(12).addU8(ClientOpcode.ImbuementWindowAction).addU8(action);
+  if (action === 1 && pos) m.addU16(pos.x).addU16(pos.y).addU8(pos.z).addU16(itemId).addU8(stackPos);
+  return m.toBytes();
+}
+/** 0xD5 (>= 1510: id u32, sem o byte de protecao) */
+export function encodeApplyImbuement(slot: number, imbuementId: number): Uint8Array {
+  return new OutputMessage(6).addU8(ClientOpcode.ApplyImbuement).addU8(slot).addU32(imbuementId).toBytes();
+}
+export function encodeClearImbuement(slot: number): Uint8Array {
+  return new OutputMessage(2).addU8(ClientOpcode.ClearImbuement).addU8(slot).toBytes();
 }

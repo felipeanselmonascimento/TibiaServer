@@ -12,6 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type ImbuementWindowData } from "../game/Imbuement";
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
 import { StoreShow, StoreState, type StoreBanner, type StoreCategory, type StoreHistoryEntry, type StoreOffer, type StorePage, type StoreSubOffer } from "../game/Store";
 import { MARKET_DETAIL_LABELS, MarketRequest, type DepotItem, type MarketDetail, type MarketOffer, type MarketStats } from "../game/Market";
@@ -100,6 +101,10 @@ export interface ParserEvents {
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
+  /** imbuement: janela (0xEB, por acao), fechar (0xEC) e mensagem de resultado (0xED tipo 1) */
+  onImbuementWindow?(data: ImbuementWindowData): void;
+  onCloseImbuementWindow?(): void;
+  onImbuementResult?(message: string): void;
   /** blessings: status (0x9C: bits + estado visual 1/2/3) e a janela (0x9B) */
   onBlessings?(bits: number, state: number): void;
   onBlessDialog?(dialog: BlessDialog): void;
@@ -668,7 +673,9 @@ export class GameParser {
       case ServerOpcode.SendPreyData: this.parsePreyData(msg); return;
       case ServerOpcode.SendPreyRerollPrice: { const price = msg.getU32(); const wc = msg.getU8(); const direct = msg.getU8(); this.events.onPreyPrices?.(price, wc, direct); return; } // GameTaskboard: sem os precos do task hunting
       case ServerOpcode.SendShowDescription: msg.getU32(); msg.getString(); return;
-      case ServerOpcode.SendError: msg.getU8(); msg.getString(); return;
+      case ServerOpcode.SendError: { const code = msg.getU8(); const text = msg.getString(); if (code === 1) this.events.onImbuementResult?.(text); else this.events.onTextMessage?.(MessageMode.Failure, text); return; }
+      case ServerOpcode.SendImbuementWindow: this.events.onImbuementWindow?.(this.parseImbuementWindow(msg)); return;
+      case ServerOpcode.SendCloseImbuementWindow: this.events.onCloseImbuementWindow?.(); return;
       case ServerOpcode.ResourceBalance: {
         const type = msg.getU8();
         // charm/minor/max charm/max minor (30..33) e bounty points/soulseals (86/87) sao u32; o resto u64
@@ -1439,6 +1446,40 @@ export class GameParser {
       if (name === "Search") tooManyResults = msg.getU8() === 1;
     }
     return { name, redirectId, disableReasons, offers, banners, bannerDelay, tooManyResults };
+  }
+
+  /** info de um imbuement (addImbuementInfo do Canary, >= 1510): id, nome, descricao, tier, icone, duracao, materiais, custo */
+  private readImbuementInfo(msg: InputMessage): ImbuementInfo {
+    const id = msg.getU32(); const name = msg.getString(); const description = msg.getString(); const tier = msg.getU8();
+    const iconId = msg.getU16(); const duration = msg.getU32();
+    const n = msg.getU8(); const sources = [];
+    for (let i = 0; i < n; i++) { const itemId = msg.getU16(); const sname = msg.getString(); const count = msg.getU16(); sources.push({ itemId, name: sname, count }); }
+    const cost = msg.getU32();
+    return { id, name, description, tier, iconId, duration, sources, cost };
+  }
+
+  /** 0xEB (openImbuementWindow): u8 acao, u8 tem pergaminho em branco, corpo da acao, u32 materiais que o jogador tem */
+  private parseImbuementWindow(msg: InputMessage): ImbuementWindowData {
+    const action = msg.getU8(); const hasEmptyScrolls = msg.getU8() !== 0;
+    const d: ImbuementWindowData = { action, hasEmptyScrolls, itemId: 0, tier: 0, slots: [], imbuements: [], needed: new Map(), freeSlots: false };
+    if (action === ImbuementAction.Open) { msg.getU16(); }
+    else if (action === ImbuementAction.PickItem) {
+      d.itemId = msg.getU16();
+      const type = this.things.get(d.itemId, ThingCategory.Item);
+      if (type && type.classification > 0) d.tier = msg.getU8();
+      const slots = msg.getU8();
+      for (let i = 0; i < slots; i++) {
+        if (msg.getU8() === 1) { const imbuement = this.readImbuementInfo(msg); const duration = msg.getU32(); const removeCost = msg.getU32(); d.slots.push({ imbuement, duration, removeCost } as ImbuementSlot); }
+        else d.slots.push(null);
+      }
+      const n = msg.getU16(); for (let i = 0; i < n; i++) d.imbuements.push(this.readImbuementInfo(msg));
+    } else if (action === ImbuementAction.Scroll) {
+      d.freeSlots = msg.getU8() !== 0; msg.getU8();
+      const n = msg.getU16(); for (let i = 0; i < n; i++) d.imbuements.push(this.readImbuementInfo(msg));
+    } else throw new Error(`imbuement action ${action}`);
+    const nn = msg.getU32();
+    for (let i = 0; i < nn; i++) { const itemId = msg.getU16(); const count = msg.getU16(); d.needed.set(itemId, count); }
+    return d;
   }
 
   /** tier do market: so' vem quando o item tem classificacao (upgradeClassification > 0) */
