@@ -22,6 +22,7 @@ import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
 import { Blessings } from "./Blessings";
+import { HUD_WINDOW_TIMEOUT_MS, hudWindowReady, type HudWindow } from "./HudWindows";
 import { Imbuing } from "./Imbuement";
 import { Forge, ForgeAction } from "./Forge";
 import { Prey } from "./Prey";
@@ -121,6 +122,9 @@ export class GameSession {
   preyOpen = false;
   /** janela de outfit aberta (0xC8); null = fechada */
   outfitWindow: OutfitWindowData | null = null;
+  /** janela do HUD pedida e ainda nao pronta: a UI bloqueia tudo com o overlay de carregando */
+  pendingWindow: HudWindow | null = null;
+  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   /** botoes do dialogo de NPC aberto (0x1C): clicar = falar o texto */
   npcButtons: Array<{ id: number; text: string }> = [];
   readonly events = new EventBus<GameSessionEvents>();
@@ -523,6 +527,7 @@ export class GameSession {
   /** pede a janela de outfit (0xD2); o servidor responde com o 0xC8 */
   requestOutfit(): void {
     if (!this.isOnline) return;
+    this.beginWindow("outfit");
     this.send(new OutputMessage(2).addU8(ClientOpcode.RequestOutfit).toBytes());
   }
 
@@ -545,7 +550,11 @@ export class GameSession {
 
   // ------------------------------------------------------------------ quest log / tracker
   /** pede o quest log (0xF0); o 0xF0 de volta abre a janela */
-  requestQuestLog(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestQuestLog).toBytes()); }
+  requestQuestLog(): void {
+    if (!this.isOnline) return;
+    this.beginWindow("quests");
+    this.send(new OutputMessage(2).addU8(ClientOpcode.RequestQuestLog).toBytes());
+  }
   requestQuestLine(questId: number): void { if (this.isOnline) this.send(new OutputMessage(4).addU8(ClientOpcode.RequestQuestLine).addU16(questId).toBytes()); }
   closeQuestLog(): void { this.questLogOpen = false; this.changed(); }
   /** troca a lista rastreada (0xD0); o servidor responde com a lista inteira */
@@ -584,7 +593,11 @@ export class GameSession {
 
   // ------------------------------------------------------------------ blessings
   /** 0xCF: o Canary responde o 0x9B (abre a janela) */
-  requestBlessings(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestBless).toBytes()); }
+  requestBlessings(): void {
+    if (!this.isOnline) return;
+    this.beginWindow("blessings");
+    this.send(new OutputMessage(2).addU8(ClientOpcode.RequestBless).toBytes());
+  }
   closeBlessings(): void { this.blessings.close(); this.changed(); }
   /** comprar blessing = loja em OPEN_USEFUL_THINGS com a sub-acao da blessing (o Canary abre a categoria Blessings) */
   buyBlessing(subAction: number): void {
@@ -597,7 +610,7 @@ export class GameSession {
 
   // ------------------------------------------------------------------ loja
   /** 0xFA: o Canary responde 0xFB (categorias) e a Home (0xFC) */
-  openStore(): void { if (!this.isOnline) return; this.store.loading = true; this.send(encodeOpenStore()); this.changed(); }
+  openStore(): void { if (!this.isOnline) return; this.beginWindow("store"); this.store.loading = true; this.send(encodeOpenStore()); this.changed(); }
   closeStore(): void { this.store.close(); this.blessings.close(); if (this.imbuing.open) this.closeImbuing(); this.forge.close(); this.changed(); }
   storeHome(): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenHome)); }
   storeCategory(name: string, parent = ""): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenCategory, parent ? parent : name, parent ? name : "")); }
@@ -613,6 +626,7 @@ export class GameSession {
   /** o market abre pelo USE no objeto de market (12903) perto do jogador; o servidor responde 0xF6 */
   openMarket(): boolean {
     if (!this.isOnline) return false;
+    this.beginWindow("market");
     const p = this.player.visualPosition;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const tile = this.map.getTile({ x: p.x + dx, y: p.y + dy, z: p.z });
@@ -640,7 +654,7 @@ export class GameSession {
 
   // ------------------------------------------------------------------ cyclopedia > character
   /** abre a janela (limpa o cache: os dados envelhecem) — cada aba pede o proprio tipo */
-  openCharacterInfo(): void { if (!this.isOnline) return; this.characterInfo.clear(); this.characterOpen = true; this.changed(); }
+  openCharacterInfo(): void { if (!this.isOnline) return; this.beginWindow("character"); this.characterInfo.clear(); this.characterOpen = true; this.changed(); }
   closeCharacterInfo(): void { this.characterOpen = false; this.changed(); }
   requestCharacterInfo(type: number, page = 1): void { if (this.isOnline) this.send(encodeCharacterInfoRequest(0, type, 30, page)); }
 
@@ -648,6 +662,7 @@ export class GameSession {
   /** abre a Cyclopedia e pede as classes (0xE1); o Canary responde 0xD5 + 0xD8 (charms) */
   requestBestiary(): void {
     if (!this.isOnline) return;
+    this.beginWindow("bestiary");
     this.bestiaryOpen = true;
     this.send(new OutputMessage(2).addU8(ClientOpcode.BestiaryRequest).toBytes());
     this.changed();
@@ -662,6 +677,7 @@ export class GameSession {
   /** abre a janela e pede os slots (0xED); o servidor reenvia 0xE8 x3 + 0xE9 */
   requestPrey(): void {
     if (!this.isOnline) return;
+    this.beginWindow("prey");
     this.preyOpen = true;
     this.send(new OutputMessage(2).addU8(ClientOpcode.PreyRequest).toBytes());
     this.changed();
@@ -671,7 +687,24 @@ export class GameSession {
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
   get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open; }
-  closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  closeModal(): void { this.finishWindow(); this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+
+  // ------------------------------------------------------------------ overlay de carregando
+  /** marca a janela pedida; o overlay fica ate' `windowReady` (a UI chama `finishWindow` depois de pintar) ou o timeout */
+  private beginWindow(kind: HudWindow): void {
+    if (this.pendingTimer) clearTimeout(this.pendingTimer);
+    this.pendingWindow = kind;
+    this.pendingTimer = setTimeout(() => this.finishWindow(), HUD_WINDOW_TIMEOUT_MS);
+    this.changed();
+  }
+  /** a janela pendente ja' tem os dados de abertura (o servidor respondeu) */
+  windowReady(kind: HudWindow = this.pendingWindow ?? "outfit"): boolean { return hudWindowReady(kind, this); }
+  finishWindow(): void {
+    if (this.pendingTimer) { clearTimeout(this.pendingTimer); this.pendingTimer = null; }
+    if (this.pendingWindow === null) return;
+    this.pendingWindow = null;
+    this.changed();
+  }
 
   addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }
   removeVip(id: number): void {
@@ -850,6 +883,7 @@ export class GameSession {
 
   private setState(state: SessionState, detail?: string): void {
     this.state = state;
+    if (state !== "online") this.finishWindow();
     this.logger.info(`sessao: ${state}${detail ? ` — ${detail}` : ""}`);
     this.events.emit("state", state, detail);
   }

@@ -129,6 +129,12 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .npc-buttons button { font: inherit; font-size: 11px; background: #2a3a55; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; padding: 1px 8px; cursor: pointer; }
 
 /* M3: janela de outfit (modal sobre o mapa) */
+/* overlay bloqueante de carregando (janelas do HUD): acima de toda modal e menu */
+.loading-overlay { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(0, 0, 0, 0.6); cursor: wait; user-select: none; touch-action: none; }
+.loading-crest { width: 140px; height: 140px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.9)); animation: loading-pulse 1.2s ease-in-out infinite; }
+.loading-text { font-size: 15px; color: #e8dcc0; letter-spacing: 0.5px; text-shadow: 0 0 4px #000, 0 0 4px #000; animation: loading-blink 1.2s ease-in-out infinite; }
+@keyframes loading-pulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes loading-blink { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 .modal-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.45); display: grid; place-items: center; }
 .outfit-window { width: min(640px, 96vw); max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
 .outfit-body { display: flex; gap: 10px; min-height: 0; }

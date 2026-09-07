@@ -25,6 +25,8 @@ import { StoreWindow } from "../components/StoreWindow";
 import { BlessingsWindow } from "../components/BlessingsWindow";
 import { ImbuementWindow } from "../components/ImbuementWindow";
 import { ForgeWindow } from "../components/ForgeWindow";
+import { LoadingOverlay } from "../components/LoadingOverlay";
+import { HUD_WINDOW_LABEL } from "@/core/game/HudWindows";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
@@ -257,6 +259,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
+      {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
     </main>
   );
 }
