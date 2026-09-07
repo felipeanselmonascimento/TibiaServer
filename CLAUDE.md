@@ -619,3 +619,16 @@ e o vazio é preto a ~30%.
 - Os `.gitignore` de `client/` e `server/` (herdados dos upstreams) já excluem builds, binários, vcpkg_installed,
   assets baixados (`data/things/*/`, `data/sounds/*/`), mapa `otservbr.otbm` e `config.lua`
 - Commits em Conventional Commits (`feat:`, `fix:`, `chore:`...)
+
+## Autopilot (idle: o servidor caca com o personagem) — 2026-09-07
+
+Primeira fatia do "idle diferenciado". `server/data-otservbr-global/scripts/systems/autopilot.lua`
+(maquina de estados, tick 400 ms) + `lib/core/autopilot_hunts.lua` GERADO por
+`python tools/gen_autopilot_hunts.py` (waypoints = centros de spawn do `otservbr-monster.xml`;
+loja lida do `npcConfig.shop`). Exige os 4 binds C++ de `player_functions.cpp`
+(`Player:castSpellWords/useItemOnCreature/walkTo/setFightModes`) — **live so' com "Build server
+image" + "Deploy server"**. Comandos `!autopilot start|stop|status|list`; o webclient fala pelo
+opcode estendido 118 (aba Autopilot do Helper, que manda o preset de cura/shooter junto).
+E2E: `tools/webclient/probe_autopilot.sh`. Regras aprendidas: so' vender loot da sessao (nunca item
+do jogador), banir alvo cuja vida nao muda em 8 s, saquear corpo adjacente mesmo em combate. NAO
+testar com conta God (mana infinita, sem cooldown, monstros ignoram).
