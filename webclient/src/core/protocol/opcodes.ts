@@ -9,6 +9,7 @@ export const ClientOpcode = {
   LeaveGame: 0x14,
   Ping: 0x1d,
   PingBack: 0x1e,
+  NewWalk: 0x45,
   AutoWalk: 0x64,
   WalkNorth: 0x65,
   WalkEast: 0x66,

@@ -54,7 +54,10 @@ export class Creature {
   masterId = 0;
   position: Position = { x: 0, y: 0, z: 0 };
   stackPos = -1;
-  outfit: Outfit = { lookType: 0, lookTypeEx: 0, head: 0, body: 0, legs: 0, feet: 0, addons: 0, mount: 0 };
+  outfit: Outfit = { lookType: 0, lookTypeEx: 0, head: 0, body: 0, legs: 0, feet: 0, addons: 0, mount: 0, wings: 0, aura: 0, effect: 0, shader: "" };
+  /** modo OTCR: shader da criatura e ids de attached effects (auras etc.) */
+  shader = "";
+  attachedEffects: number[] = [];
   healthPercent = 100;
   direction: DirectionValue = Direction.South;
   speed = 0;

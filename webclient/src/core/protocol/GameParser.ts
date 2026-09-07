@@ -68,6 +68,10 @@ export interface ParserEvents {
   onPlayerModes?(chase: number, safe: boolean, pvp: number): void;
   /** o jogador local andou (confirmado pelo servidor); `predicted` = casou com o prewalk */
   onLocalPlayerMoved?(from: Position, to: Position, predicted: boolean): void;
+  /** New Walking (OTCv8): 0x45 rejeitou o passo previsto; 0x47 = walkId autoritativo */
+  onNewCancelWalk?(direction: DirectionValue): void;
+  onWalkId?(walkId: number): void;
+  onFeatures?(features: Set<number>): void;
   onUnknownOpcode?(opcode: number, offset: number, payload: Uint8Array, trace: string): void;
   /** cada opcode parseado com sucesso (diagnostico) */
   onOpcode?(opcode: number, offset: number, length: number): void;
@@ -80,7 +84,14 @@ export interface ParserDeps {
   events: ParserEvents;
   /** relogio (ms) para animacoes; injetado para testes */
   now?: () => number;
+  /** wire do modo OTCR (OS >= 10): shader em todo item/outfit/criatura, duracao no 0x6D */
+  otcr?: boolean;
 }
+
+/** ids de feature que o 0x43 liga/desliga (Otc::GameFeature) */
+export const GameFeature = {
+  ItemShader: 101, CreatureShader: 102, CreatureAttachedEffect: 103, WingsAurasEffectsShader: 118, NewWalking: 137,
+} as const;
 
 /** modos de mensagem (Otc::MessageMode) na numeracao do 12.x+ que o servidor manda */
 export const MessageMode = {
@@ -104,6 +115,9 @@ export class GameParser {
   private readonly now: () => number;
   private mapKnown = false;
   gameStarted = false;
+  readonly otcr: boolean;
+  /** features ligadas pelo servidor (0x43); no OTCR o wire dos extras vale sempre */
+  readonly features = new Set<number>();
 
   constructor(deps: ParserDeps) {
     this.map = deps.map;
@@ -111,7 +125,10 @@ export class GameParser {
     this.things = deps.things;
     this.events = deps.events;
     this.now = deps.now ?? (() => Date.now());
+    this.otcr = deps.otcr ?? false;
   }
+
+  hasFeature(id: number): boolean { return this.features.has(id); }
 
   /** parseia um payload inteiro (varios opcodes); descarta o resto em opcode desconhecido */
   parse(payload: Uint8Array): void {
@@ -188,7 +205,27 @@ export class GameParser {
         };
         return;
       }
-      case ServerOpcode.Features: { const n = msg.getU16(); for (let i = 0; i < n; i++) { msg.getU8(); msg.getU8(); } return; }
+      case ServerOpcode.Features: {
+        const n = msg.getU16();
+        for (let i = 0; i < n; i++) { const id = msg.getU8(); const on = msg.getU8() !== 0; if (on) this.features.add(id); else this.features.delete(id); }
+        this.events.onFeatures?.(this.features);
+        return;
+      }
+      case ServerOpcode.NewCancelWalk: { const d = msg.getU8() as DirectionValue; this.events.onNewCancelWalk?.(d); return; }
+      case ServerOpcode.PredictiveWalkCancel: { this.getPosition(msg); msg.getU8(); return; }
+      case ServerOpcode.WalkId: { const id = msg.getU32(); this.events.onWalkId?.(id); return; }
+      case ServerOpcode.AttachedEffect: {
+        const c = this.creatureById(msg); const id = msg.getU16();
+        if (c && !c.attachedEffects.includes(id)) c.attachedEffects.push(id);
+        return;
+      }
+      case ServerOpcode.DetachEffect: {
+        const c = this.creatureById(msg); const id = msg.getU16();
+        if (c) c.attachedEffects = c.attachedEffects.filter((e) => e !== id);
+        return;
+      }
+      case ServerOpcode.CreatureShader: { const c = this.creatureById(msg); const s = msg.getString(); if (c) c.shader = s; return; }
+      case ServerOpcode.MapShader: msg.getString(); return;
       case ServerOpcode.FloorDescription: this.parseFloorDescription(msg); return;
       case ServerOpcode.WeaponProficiencyExperience: msg.getU16(); msg.getU32(); msg.getU8(); return;
       case ServerOpcode.ImbuementDurations: this.parseImbuementDurations(msg); return;
@@ -559,6 +596,8 @@ export class GameParser {
   private parseCreatureMove(msg: InputMessage): void {
     const thing = this.getMappedThing(msg);
     const newPos = this.getPosition(msg);
+    // New Walking (OTCR): o servidor manda a duracao crua do passo; o client anima nesse tempo
+    const serverStepDuration = this.otcr ? msg.getU16() : 0;
     if (!thing || !thing.isCreature) return;
     const oldPos = thing.position;
     if (!this.map.removeThing(thing)) return;
@@ -574,7 +613,7 @@ export class GameParser {
         p.preWalks = [];
         p.predictedPosition = null;
         creature.direction = directionBetween(oldPos, newPos);
-        const duration = this.stepDuration(creature, newPos);
+        const duration = serverStepDuration || this.stepDuration(creature, newPos);
         creature.walk = { from: oldPos, to: newPos, direction: creature.direction, startedAt: this.now(), duration };
         creature.lastStepDuration = duration;
       }
@@ -584,7 +623,7 @@ export class GameParser {
       return;
     }
     creature.direction = directionBetween(oldPos, newPos);
-    const duration = this.stepDuration(creature, newPos);
+    const duration = serverStepDuration || this.stepDuration(creature, newPos);
     creature.walk = { from: oldPos, to: newPos, direction: creature.direction, startedAt: this.now(), duration };
     creature.lastStepDuration = duration;
     this.map.addThing(creature, newPos, -1);
@@ -665,11 +704,12 @@ export class GameParser {
     if (type.hasClockExpire || type.hasExpire || type.hasExpireStop) { item.duration = msg.getU32(); msg.getU8(); }
     if (type.hasWearOut) { item.charges = msg.getU32(); msg.getU8(); }
     if (type.isDecoKit) msg.getU16();
+    if (this.otcr) msg.getString(); // GameItemShader: o Canary manda em TODO item no modo OTCR
     return item;
   }
 
   getOutfit(msg: InputMessage, parseMount = true): Outfit {
-    const outfit: Outfit = { lookType: 0, lookTypeEx: 0, head: 0, body: 0, legs: 0, feet: 0, addons: 0, mount: 0 };
+    const outfit: Outfit = { lookType: 0, lookTypeEx: 0, head: 0, body: 0, legs: 0, feet: 0, addons: 0, mount: 0, wings: 0, aura: 0, effect: 0, shader: "" };
     const lookType = msg.getU16();
     if (lookType !== 0) {
       outfit.head = msg.getU8();
@@ -686,6 +726,14 @@ export class GameParser {
       const mount = msg.getU16();
       if (mount !== 0) msg.skip(4); // cores da montaria
       outfit.mount = mount;
+      if (this.otcr) {
+        // AddOutfitCustomOTCR: so' nos outfits completos (AddOutfit); prey e kill tracker
+        // escrevem o looktype a mao, sem o bloco — igual ao getOutfit(msg, false) do OTClient
+        outfit.wings = msg.getU16();
+        outfit.aura = msg.getU16();
+        outfit.effect = msg.getU16();
+        outfit.shader = msg.getString();
+      }
     }
     return outfit;
   }
@@ -743,7 +791,17 @@ export class GameParser {
       const mark = msg.getU8(); // GameThingMarks
       msg.getU8(); // inspection type
       const unpass = msg.getU8() !== 0;
+      let shader = "";
+      let attached: number[] = [];
+      if (this.otcr) { // GameCreatureShader + GameCreatureAttachedEffect
+        shader = msg.getString();
+        const n = msg.getU8();
+        attached = [];
+        for (let i = 0; i < n; i++) attached.push(msg.getU16());
+      }
       if (creature) {
+        creature.shader = shader;
+        creature.attachedEffects = attached;
         creature.healthPercent = healthPercent;
         creature.direction = direction;
         creature.outfit = outfit;

@@ -99,7 +99,7 @@ describe("buildLoginPacket", () => {
     });
     const v = new DataView(p.buffer);
     expect(p[0]).toBe(0x0a);
-    expect(v.getUint16(1, true)).toBe(5); // os
+    expect(v.getUint16(1, true)).toBe(11); // os (OTClient Windows -> modo OTCR)
     expect(v.getUint16(3, true)).toBe(1525);
     expect(v.getUint32(5, true)).toBe(1525);
     // "1525" + asset id vazio + preview state

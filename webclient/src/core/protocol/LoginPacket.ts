@@ -7,14 +7,17 @@ import type { XteaKey } from "./crypto/xtea";
  * Constantes do protocolo que este client fala. Espelho do que o OTClient manda
  * para o Canary com versao 1525 (features.lua + protocolgamesend.cpp).
  *
- * OS 5 = "novo Windows" (o que o client oficial manda). Com OS >= 10 o Canary
- * liga o modo OTCR (item shader em todo item, 0x43 com features, 0x6D com
- * duracao do passo) — fica para quando o client web quiser auras/effects.
+ * OS 11 = CLIENTOS_OTCLIENT_WINDOWS: o Canary liga o modo OTCR (sendClientLoginPreamble):
+ * 0x43 com as features do config (101 item shader, 102/103 creature shader e attached
+ * effects, 118 wings/auras/effects/shader no outfit), 0x32 0x00 de preambulo, string de
+ * shader em TODO item, bloco custom em TODO outfit e u16 de duracao do passo no 0x6D.
+ * E' o wire do nosso OTClient — o que destrava auras e os mods Lua do RubinOT.
+ * OS 5 (client oficial) da' o wire stock, sem nada disso.
  */
 export const PROTOCOL = {
   clientVersion: 1525,
   protocolVersion: 1525,
-  os: 5,
+  os: 11,
   assetIdentifier: "",
 } as const;
 

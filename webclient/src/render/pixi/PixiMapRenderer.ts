@@ -362,7 +362,7 @@ export class PixiMapRenderer implements IMapRenderer {
     if (!c.walk) return { x: 0, y: 0 };
     const t = c.walkProgress(now);
     if (t >= 1) {
-      // prewalk ainda nao confirmado: fica parado no destino previsto ate' o 0x6D/0xB5
+      // prewalk ainda nao confirmado: fica parado no destino previsto ate' o 0x6D/0x45
       if (!(c.isLocalPlayer && (c as { preWalks?: Position[] }).preWalks?.length)) c.walk = null;
       return { x: 0, y: 0 };
     }

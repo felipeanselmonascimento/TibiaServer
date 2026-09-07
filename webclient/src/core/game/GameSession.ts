@@ -94,6 +94,10 @@ export class GameSession {
   private unknownOpcodes = new Set<number>();
   private attackSeq = 0;
   private autoWalkPath: DirectionValue[] | null = null;
+  /** New Walking (OTCv8): geracao do walk (o servidor sobe no cancel e devolve no 0x47) */
+  private walkId = 0;
+  /** passos previstos permitidos na fila (g_game.setWalkMaxSteps(2) no features.lua) */
+  private readonly walkMaxSteps = 2;
 
   constructor(opts: GameSessionOptions) {
     this.connection = opts.connection;
@@ -105,7 +109,11 @@ export class GameSession {
       player: this.player,
       things: opts.things,
       now: this.now,
+      otcr: true, // OS 11 (LoginPacket.PROTOCOL.os): o servidor fala o wire OTCR
       events: {
+        onNewCancelWalk: (dir) => this.cancelWalk(dir),
+        onWalkId: (id) => { this.walkId = id; },
+        onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
         onPendingGame: () => { this.setState("pending"); this.send(new OutputMessage(2).addU8(ClientOpcode.EnterGame).toBytes()); },
         onEnterGame: () => this.setState("online"),
@@ -146,7 +154,7 @@ export class GameSession {
         onUnknownOpcode: (opcode, offset, payload, trace) => {
           if (!this.unknownOpcodes.has(opcode)) {
             this.unknownOpcodes.add(opcode);
-            const lo = Math.max(0, offset - 24);
+            const lo = Math.max(0, offset - 64);
             const hex = Array.from(payload.subarray(lo, Math.min(payload.length, offset + 40)), (b) => b.toString(16).padStart(2, "0")).join(" ");
             this.logger.warn(`opcode nao portado ${serverOpcodeName(opcode)} @${offset}/${payload.length}; resto do pacote descartado [antes: ${trace}] bytes[${lo}..]: ${hex}`);
           }
@@ -184,7 +192,12 @@ export class GameSession {
   get isOnline(): boolean { return this.state === "online"; }
 
   // ------------------------------------------------------------------ andar
-  /** passo manual com prewalk classico: anima ja' e espera o 0x6D (ou o 0xB5) */
+  /**
+   * Passo manual com New Walking (OTCv8): anima ja' e manda o 0x45 com a geracao
+   * (walkId), a posicao de onde o passo parte e a direcao; ate' 2 passos previstos
+   * na fila, o proximo liberado quando a animacao do atual termina (sem esperar o
+   * 0x6D). O servidor confirma com 0x6D ou rejeita com 0x45 (+0x47).
+   */
   walk(direction: DirectionValue): void {
     if (!this.isOnline) return;
     this.autoWalkPath = null;
@@ -194,6 +207,7 @@ export class GameSession {
     const [dx, dy] = DIRECTION_DELTA[direction];
     const to = { x: from.x + dx, y: from.y + dy, z: from.z };
     p.direction = direction;
+    let flags = 0;
     // so' preve quando o tile de destino e' conhecido e andavel; senao manda e espera
     if (isWalkable(this.map.getTile(to))) {
       const duration = this.parser.stepDuration(p, to);
@@ -201,15 +215,19 @@ export class GameSession {
       p.lastStepDuration = duration;
       p.preWalks.push(to);
       p.predictedPosition = to;
+      flags |= 0x01; // prewalk manual
     }
-    this.send(new OutputMessage(2).addU8(WALK_OPCODE[direction]).toBytes());
+    const m = new OutputMessage(24).addU8(ClientOpcode.NewWalk).addU32(this.walkId).addU32(0);
+    this.addPosition(m, from);
+    m.addU8(flags).addU16(1).addU8(AUTOWALK_BYTE[direction]);
+    this.send(m.toBytes());
   }
 
   private canWalk(): boolean {
     const p = this.player;
     const now = this.now();
     if (now < p.walkLockedUntil) return false;
-    if (p.preWalks.length >= 1) return false; // classico: 1 passo previsto por vez
+    if (p.preWalks.length >= this.walkMaxSteps) return false;
     if (p.walk && now - p.walk.startedAt < p.walk.duration) return false;
     return true;
   }

@@ -9,8 +9,13 @@ export interface Outfit {
   feet: number;
   addons: number;
   mount: number;
+  /** extras do modo OTCR (attachedeffects.xml): 0/"" quando nao ha' */
+  wings: number;
+  aura: number;
+  effect: number;
+  shader: string;
 }
 
 export const EMPTY_OUTFIT: Readonly<Outfit> = Object.freeze({
-  lookType: 0, lookTypeEx: 0, head: 0, body: 0, legs: 0, feet: 0, addons: 0, mount: 0,
+  lookType: 0, lookTypeEx: 0, head: 0, body: 0, legs: 0, feet: 0, addons: 0, mount: 0, wings: 0, aura: 0, effect: 0, shader: "",
 });
