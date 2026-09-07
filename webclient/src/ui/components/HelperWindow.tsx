@@ -11,6 +11,9 @@ import { ItemIcon } from "./ItemIcon";
 import "./controls.css";
 import "./HelperWindow.css";
 
+// a folha de icones entra no cache antes da primeira janela (senao o primeiro paint sai em branco)
+if (typeof Image !== "undefined") new Image().src = "/ui/helper/spell-icons-32x32.png";
+
 // ------------------------------------------------------------------ pecas
 export function SpellIcon({ spell, size = 32 }: { spell: SpellInfo | undefined; size?: number }) {
   if (!spell) return null;
