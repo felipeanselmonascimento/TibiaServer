@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import "./LoadingOverlay.css";
 
 /**
  * Overlay bloqueante de "carregando": brasao pulsando no centro e nada por

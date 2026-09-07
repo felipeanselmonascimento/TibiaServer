@@ -4,7 +4,7 @@ import type { Container } from "../game/Container";
 import type { Creature, Item, Thing } from "../game/Thing";
 import { Direction, type DirectionValue, type Position } from "../game/Position";
 import { SpellCatalog, countInArea, areaCells, type SpellInfo, type RuneInfo, type MonsterRef } from "./SpellCatalog";
-import { defaultHelperConfig, normalizeHelperConfig, isHealthPotion, isManaPotion, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
+import { defaultHelperConfig, normalizeHelperConfig, isHealthPotion, isManaPotion, potionById, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
 
 /** o que o motor precisa do jogo — GameSession implementa; testes passam um fake */
 export interface HelperHost {
@@ -46,13 +46,22 @@ interface RuneEntry { kind: "rune"; rune: RuneInfo; config: ShooterRune; slot: n
 type Entry = ShooterEntry | RuneEntry;
 interface Planned { entry: Entry; seqStep?: number }
 
+export type HelperLogKind = "heal" | "potion" | "shooter" | "rune" | "target" | "haste" | "tool" | "friend" | "warn" | "error";
+export interface HelperLogEntry { at: number; kind: HelperLogKind; text: string }
 export interface HelperStatus {
   enabled: boolean;
   targetName: string;
+  targetId: number;
   lastAction: string;
   lastActionAt: number;
   /** slot do shooter que esta' na vez (destaque na UI) */
   turnSlot: number;
+  /** por que cada funcao esta' parada agora (vazio = agindo / nada a fazer) */
+  reasons: { shooter: string; target: string; heal: string; mana: string };
+  /** motivo por slot do shooter (ultima passada) */
+  slotReasons: string[];
+  /** ultimas acoes, a mais nova por ultimo (max 40) */
+  log: HelperLogEntry[];
 }
 
 /**
@@ -67,7 +76,7 @@ export class HelperEngine {
   readonly catalog = new SpellCatalog();
   /** chamado depois de qualquer mudanca de config (a UI persiste) */
   onSave: ((json: string) => void) | null = null;
-  readonly status: HelperStatus = { enabled: true, targetName: "", lastAction: "", lastActionAt: 0, turnSlot: -1 };
+  readonly status: HelperStatus = { enabled: true, targetName: "", targetId: 0, lastAction: "", lastActionAt: 0, turnSlot: -1, reasons: { shooter: "", target: "", heal: "", mana: "" }, slotReasons: [], log: [] };
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private readonly elapsed: Record<CheckName, number> = { health: 0, mana: 0, routine: 0, friend: 0, haste: 0, shooter: 0, target: 0 };
@@ -147,10 +156,15 @@ export class HelperEngine {
     }
   }
 
-  private note(action: string): void {
+  private note(action: string, kind: HelperLogKind = "tool"): void {
     this.status.lastAction = action;
     this.status.lastActionAt = this.host.now();
+    this.status.log.push({ at: this.host.now(), kind, text: action });
+    if (this.status.log.length > 40) this.status.log.shift();
     this.host.changed();
+  }
+  private reason(key: keyof HelperStatus["reasons"], text: string): void {
+    if (this.status.reasons[key] !== text) { this.status.reasons[key] = text; this.host.changed(); }
   }
 
   // ------------------------------------------------------------------ util
@@ -212,7 +226,7 @@ export class HelperEngine {
     }
     this.host.say(spell.words);
     this.markCast(spell);
-    this.note(`${what}: ${spell.words}`);
+    this.note(`${what}: ${spell.name} (${spell.words})`, what === "cura" ? "heal" : what === "haste" ? "haste" : "shooter");
     return true;
   }
 
@@ -222,7 +236,7 @@ export class HelperEngine {
     if (!this.hasItem(itemId)) return false;
     this.host.useOnSelf(itemId);
     this.potionUntil = now + POTION_EXHAUST;
-    this.note(`potion ${itemId}`);
+    this.note(`${potionById(itemId)?.name ?? `potion ${itemId}`} (vida ${Math.round(this.healthPercent())}%, mana ${Math.round(this.manaPercent())}%)`, "potion");
     return true;
   }
 
@@ -231,6 +245,9 @@ export class HelperEngine {
   private checkHealthHealing(): void {
     if (!this.enabled) return;
     const hp = this.healthPercent();
+    const rules = [...this.config.spells.filter((s) => s.id !== 0).map((s) => s.percent), ...this.config.potions.filter((p) => p.id !== 0 && p.priority < 2).map((p) => p.percent)];
+    if (rules.length === 0) this.reason("heal", "nada configurado");
+    else this.reason("heal", hp > Math.max(...rules) ? `vida ${Math.round(hp)}% - cura abaixo de ${Math.max(...rules)}%` : `vida ${Math.round(hp)}% - curando`);
     const potions = this.config.potions.filter((p) => p.priority < 2).sort((a, b) => (a.percent === b.percent ? a.priority - b.priority : a.percent - b.percent));
     for (const p of potions) {
       if (this.hasItem(p.id) && isHealthPotion(p.id) && hp <= p.percent) this.usePotion(p.id);
@@ -256,6 +273,8 @@ export class HelperEngine {
         if (this.hasItem(p.id) && mp <= p.percent) { this.usePotion(p.id); break; }
       }
     }
+    const manaRules = this.config.potions.filter((p) => p.id !== 0 && (isManaPotion(p.id) || p.priority === 2)).map((p) => p.percent);
+    this.reason("mana", manaRules.length === 0 ? "sem potion de mana" : mp > Math.max(...manaRules) ? `mana ${Math.round(mp)}% - potion abaixo de ${Math.max(...manaRules)}%` : `mana ${Math.round(mp)}% - bebendo`);
     const t = this.config.training[0];
     if (t && t.enabled && t.id !== 0 && s.maxMana > 0 && mp >= t.percent) this.castSpell(t.id, "treino");
   }
@@ -275,7 +294,7 @@ export class HelperEngine {
       if (this.inventoryCount(id) > 0) {
         this.host.useItemById(id);
         this.foodUntil = now + FOOD_EXHAUST;
-        this.note(`comeu ${id}`);
+        this.note("comeu", "tool");
         return;
       }
     }
@@ -286,7 +305,7 @@ export class HelperEngine {
     if (!this.config.autoChangeGold) return;
     for (const c of this.host.containers.values()) {
       for (const it of c.items) {
-        if ((it.id === 3031 || it.id === 3035) && it.count >= 100) { this.host.useItem(it); this.note("trocou moedas"); return; }
+        if ((it.id === 3031 || it.id === 3035) && it.count >= 100) { this.host.useItem(it); this.note("trocou 100 moedas", "tool"); return; }
       }
     }
   }
@@ -341,7 +360,7 @@ export class HelperEngine {
     if (!this.healthPriorityOk() || this.isSpellOnCooldown(spell)) return;
     this.host.say(`${spell.words} "${friend.name}"`);
     this.markCast(spell);
-    this.note(`${spell.words} em ${friend.name}`);
+    this.note(`${spell.words} em ${friend.name}`, "friend");
   }
   private useUhOn(friend: Creature): void {
     if (!this.healthPriorityOk() || !this.hasItem(UH_RUNE)) return;
@@ -349,17 +368,17 @@ export class HelperEngine {
     if (this.multiUseUntil > now) return;
     this.host.useItemByIdWith(UH_RUNE, friend);
     this.multiUseUntil = now + 1000;
-    this.note(`UH em ${friend.name}`);
+    this.note(`UH em ${friend.name}`, "friend");
   }
 
   // ------------------------------------------------------------------ auto target
   private disableAutoTarget(reason: string): void {
     this.update((c) => { c.autoTargetEnabled = false; });
-    this.note(`auto target desligado: ${reason}`);
+    this.note(`auto target desligado: ${reason}`, "warn");
   }
 
   private checkAutoTarget(): void {
-    if (!this.enabled || !this.config.autoTargetEnabled) return;
+    if (!this.enabled || !this.config.autoTargetEnabled) { this.reason("target", this.enabled ? "desligado" : "helper desligado"); return; }
     const p = this.player;
     if (p.isInPz) { this.disableAutoTarget("zona de protecao"); return; }
     const me = p.position;
@@ -368,10 +387,12 @@ export class HelperEngine {
     // alvo atual valido e ainda a vista: mantem (a menos que a regra de troca abaixo mande)
     if (current && current.id !== this.lastTargetId && current.healthPercent > 0 && inView(me, current.position) && this.host.map.isSightClear(me, current.position)) {
       this.config.currentLockedTargetId = current.id;
-      this.status.targetName = current.name;
+      this.status.targetName = current.name; this.status.targetId = current.id;
+      this.reason("target", `atacando ${current.name}`);
       return;
     }
     const monsters = this.monstersAround();
+    if (monsters.length === 0) { this.reason("target", "nenhum monstro a vista"); if (!current) { this.status.targetName = ""; this.status.targetId = 0; } }
     const refs: MonsterRef[] = monsters.map((m) => ({ position: m.position, id: m.id }));
     const aoeArea = this.catalog.area(SpellCatalog.translateVocation(p.vocation) === 7 ? "AREA_CIRCLE2X2" : "AREA_CIRCLE3X3") ?? [[1, 1, 1], [1, 3, 1], [1, 1, 1]];
     type Cand = { id: number; distance: number; health: number };
@@ -425,15 +446,16 @@ export class HelperEngine {
       this.host.attack(chosen.id);
       this.config.currentLockedTargetId = chosen.id;
       this.lastTargetId = chosen.id;
-      this.status.targetName = chosen.name;
-      this.note(`alvo: ${chosen.name}`);
-    }
+      this.status.targetName = chosen.name; this.status.targetId = chosen.id;
+      this.reason("target", `atacando ${chosen.name}`);
+      this.note(`alvo: ${chosen.name}`, "target");
+    } else if (current) { this.status.targetName = current.name; this.status.targetId = current.id; this.reason("target", `atacando ${current.name}`); }
   }
 
   // ------------------------------------------------------------------ shooter
   private disableShooter(reason: string): void {
     this.update((c) => { c.magicShooterEnabled = false; });
-    this.note(`shooter desligado: ${reason}`);
+    this.note(`shooter desligado: ${reason}`, "warn");
   }
 
   /** var_0_47: ordem da rotacao com repeatEvery */
@@ -456,12 +478,12 @@ export class HelperEngine {
   }
 
   private checkMagicShooter(): void {
-    if (!this.enabled || !this.config.magicShooterEnabled) return;
+    if (!this.enabled || !this.config.magicShooterEnabled) { this.reason("shooter", this.enabled ? "desligado" : "helper desligado"); return; }
     const p = this.player;
     if (p.isInPz) { this.disableShooter("zona de protecao"); return; }
     if (p.followingId) { this.disableShooter("seguindo alguem"); return; }
     const now = this.host.now();
-    if (this.config.magicShooterHotkeyPriority && now - this.lastManualAt < 1000) return;
+    if (this.config.magicShooterHotkeyPriority && now - this.lastManualAt < 1000) { this.reason("shooter", "esperando: voce usou uma hotkey"); return; }
     const profile = this.profile;
     const me = p.position;
     const monsters = this.monstersAround();
@@ -510,17 +532,24 @@ export class HelperEngine {
     const voc = SpellCatalog.translateVocation(p.vocation);
     const target = this.attacking();
     const targetPos = target?.position;
+    const slotReasons: string[] = new Array<string>(profile.spells.length).fill("");
+    const why = (slot: number, text: string) => { if (slot >= 0 && slot < slotReasons.length) slotReasons[slot] = text; };
+    if (planned.length === 0) this.reason("shooter", "nenhuma spell no preset");
+    else if (monsters.length === 0) this.reason("shooter", "nenhum monstro a vista");
+    else this.reason("shooter", `${nearby} bicho${nearby === 1 ? "" : "s"} perto`);
+    this.status.slotReasons = slotReasons;
     for (const { entry, seqStep } of planned) {
       if (entry.kind === "spell") {
         const { spell, config } = entry;
+        const slot = entry.slot;
         const targetLike = SpellCatalog.needsTarget(spell);
         const castMode = spell.castOnPosition ? (config.castMode || 0) : 0;
-        if (p.stats.mana < spell.mana) continue;
-        if (targetLike && !target && castMode === 0) continue;
-        if (spell.vocations.length > 0 && !spell.vocations.includes(voc)) continue;
-        if (p.knownSpells.length > 0 && !p.knownSpells.includes(spell.id)) continue;
-        if (spell.spender) continue; // harmonia (monk) nao chega ao web client ainda
-        if (manaPct < config.percent) continue;
+        if (p.stats.mana < spell.mana) { why(slot, `sem mana (${spell.mana})`); continue; }
+        if (targetLike && !target && castMode === 0) { why(slot, "precisa de alvo"); continue; }
+        if (spell.vocations.length > 0 && !spell.vocations.includes(voc)) { why(slot, "nao e' da sua vocacao"); continue; }
+        if (p.knownSpells.length > 0 && !p.knownSpells.includes(spell.id)) { why(slot, "spell nao aprendida"); continue; }
+        if (spell.spender) { why(slot, "precisa de harmonia"); continue; } // harmonia (monk) nao chega ao web client ainda
+        if (manaPct < config.percent) { why(slot, `mana abaixo de ${config.percent}%`); continue; }
         let count = 0;
         if (castMode === 1) {
           // sem mouse: "posicao apontada" = a do alvo atual
@@ -540,12 +569,14 @@ export class HelperEngine {
           count = countInArea(me, p.direction as DirectionValue, spell.area, refs, false, sight);
         }
         const singleTargetHold = castMode === 0 && !SpellCatalog.isAreaSpell(spell) && !spell.chain && !TARGET_LIKE.has(spell.id) && !config.forceCast && nearby > 1;
-        if (count < config.creatures || singleTargetHold) continue;
-        if (this.isSpellOnCooldown(spell)) continue;
+        if (count < config.creatures) { why(slot, `esperando ${config.creatures} na area (tem ${count})`); continue; }
+        if (singleTargetHold) { why(slot, "segurando: mais de 1 bicho perto"); continue; }
+        if (this.isSpellOnCooldown(spell)) { why(slot, "cooldown"); continue; }
         this.lastCastAt = now;
         this.host.say(spell.words);
         this.markCast(spell);
-        this.note(`shooter: ${spell.words}`);
+        why(slot, "soltou agora");
+        this.note(`${spell.name} (${spell.words}) - ${count} na area`, "shooter");
         if (this.config.magicShooterStrictOrder) { this.advanceRotation(seqStep, order.length); return; }
         this.lastShooterSpell = config;
       } else {
@@ -572,7 +603,7 @@ export class HelperEngine {
         this.lastCastAt = now;
         this.host.useItemByIdWith(config.id, thing);
         this.localGroupUntil.set(String(rune.group), now + 500);
-        this.note(`runa ${rune.name}`);
+        this.note(`${rune.name} em ${thing.isCreature ? thing.name : "posicao"}`, "rune");
         if (this.config.magicShooterStrictOrder) { this.advanceRotation(seqStep, order.length); return; }
       }
     }
