@@ -8,7 +8,7 @@ import { ClientOpcode, ThingMarker, serverOpcodeName } from "../protocol/opcodes
 import type { ThingTypes } from "../assets/ThingTypes";
 import { GameMap } from "./GameMap";
 import { LocalPlayer } from "./LocalPlayer";
-import { DIRECTION_DELTA, Direction, positionEquals, type DirectionValue, type Position } from "./Position";
+import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionValue, type Position } from "./Position";
 import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
 import type { Container } from "./Container";
@@ -342,12 +342,15 @@ export class GameSession {
     this.send(m.toBytes());
   }
 
-  private canWalk(): boolean {
+  /** pode mandar o proximo passo manual? (a UI polla isto a cada frame com a tecla segurada) */
+  canWalk(): boolean {
     const p = this.player;
     const now = this.now();
     if (now < p.walkLockedUntil) return false;
     if (p.preWalks.length >= this.walkMaxSteps) return false;
-    if (p.walk && now - p.walk.startedAt < p.walk.duration) return false;
+    // proximo passo liberado quando a animacao do atual termina (New Walking: sem esperar o
+    // 0x6D); a diagonal anima em 1x mas custa 3x no servidor, entao o cooldown e' 3x
+    if (p.walk && now - p.walk.startedAt < p.walk.duration * (isDiagonal(p.walk.direction) ? 3 : 1)) return false;
     return true;
   }
 

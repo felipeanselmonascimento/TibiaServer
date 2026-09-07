@@ -73,11 +73,16 @@ export class LocalPlayer extends Creature {
   /** onde o jogador "esta'" para a camera e o desenho (previsao vence) */
   get visualPosition(): Position { return this.predictedPosition ?? this.position; }
 
-  /** velocidade calculada do OTClient (Creature::m_calculatedStepSpeed) */
+  /**
+   * Velocidade calculada da "new speed law" — a MESMA conta do Canary
+   * (Creature::getStepDuration: a*ln(stepSpeed + b) + c com o valor que ele manda no
+   * wire, sem /2). O OTClient usa speed/2 (herança do wire do TFS, que manda a metade) e
+   * subestima: lvl 8 (117) dava 150 -> 1000 ms/tile contra 294 -> 510 ms do servidor.
+   */
   calculatedStepSpeed(speed: number): number {
     const f = this.speedFormula;
     if (!f || f.a === 0 || f.b === 0 || f.c === 0) return speed;
     if (speed <= -f.b) return 1;
-    return Math.max(1, Math.floor(f.a * Math.log(speed / 2 + f.b) + f.c + 0.5));
+    return Math.max(1, Math.floor(f.a * Math.log(speed + f.b) + f.c + 0.5));
   }
 }

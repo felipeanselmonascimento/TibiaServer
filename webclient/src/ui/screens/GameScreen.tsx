@@ -81,7 +81,15 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   useEffect(() => {
     const session = game.session;
     if (!session) return;
+    // Setas seguradas, na ordem em que foram apertadas (a ultima vence, como o walking.lua
+    // do .exe). O passo seguinte NAO depende do auto-repeat do sistema (~500 ms ate' o 2o
+    // evento): um ticker por frame encadeia assim que a sessao libera (fim da animacao).
+    // Tap = exatamente 1 sqm: so' encadeia se o apertar ja' dura >= 150 ms.
+    const held: Array<{ key: string; dir: DirectionValue; since: number }> = [];
+    const keyOf = (ev: KeyboardEvent) => ev.code.startsWith("Numpad") ? ev.code : ev.key;
+    const walkingBlocked = () => chatFocused.current || session.modalOpen || session.pendingWindow !== null;
     const onKey = (ev: KeyboardEvent) => {
+      if (session.pendingWindow) { ev.preventDefault(); return; } // janela carregando: teclado inteiro desligado
       const hk = Hotkeys.keyName(ev);
       if (hk) { // F1..F12 valem mesmo com o chat focado
         const hotkey = session.hotkeys.get(hk);
@@ -93,14 +101,54 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       if (session.modalOpen) { if (ev.key === "Escape") session.closeModal(); return; }
       if (ev.key === "Enter") { setChatFocus((n) => n + 1); ev.preventDefault(); return; }
       if (ev.key === "Escape") { session.cancelAttackAndFollow(); setMenu(null); return; }
-      const dir = KEY_TO_DIRECTION[ev.code.startsWith("Numpad") ? ev.code : ev.key];
+      const key = keyOf(ev);
+      const dir = KEY_TO_DIRECTION[key];
       if (dir === undefined) return;
       ev.preventDefault();
-      if (ev.ctrlKey) session.turn(dir); else session.walk(dir);
+      if (ev.repeat) return; // o ticker cuida do hold
+      if (ev.ctrlKey) { session.turn(dir); return; }
+      const i = held.findIndex((h) => h.key === key);
+      if (i >= 0) held.splice(i, 1);
+      held.push({ key, dir, since: performance.now() });
+      session.walk(dir);
     };
+    const onKeyUp = (ev: KeyboardEvent) => {
+      const key = keyOf(ev);
+      const i = held.findIndex((h) => h.key === key);
+      if (i >= 0) held.splice(i, 1);
+    };
+    const release = () => { held.length = 0; };
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const top = held[held.length - 1];
+      if (!top) return;
+      if (walkingBlocked()) { release(); return; }
+      if (performance.now() - top.since < 150) return;
+      if (session.canWalk()) session.walk(top.dir);
+    };
+    raf = requestAnimationFrame(tick);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", release);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", release);
+    };
   }, [game.session]);
+
+  // overlay de carregando: some so' DEPOIS que a janela pedida montou e pintou (2 frames apos
+  // os dados chegarem) — e' a montagem dessas janelas que pesa, nao so' a espera do servidor
+  const pendingWindow = game.session?.pendingWindow ?? null;
+  useEffect(() => {
+    const session = game.session;
+    if (!session || !pendingWindow || !session.windowReady(pendingWindow)) return;
+    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => session.finishWindow()); });
+    return () => cancelAnimationFrame(raf);
+  }, [game.session, game.version, pendingWindow]);
+  useEffect(() => { if (pendingWindow) setMenu(null); }, [pendingWindow]);
 
   /** coisas do tile clicado: topo da pilha primeiro (criatura > item de cima > chao) */
   const thingsAt = useCallback((pos: Position): Thing[] => {

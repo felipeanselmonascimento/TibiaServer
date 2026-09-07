@@ -881,9 +881,14 @@ export class GameParser {
       const p = this.player;
       const predicted = p.preWalks.length > 0 && positionEquals(p.preWalks[0]!, newPos);
       if (predicted) {
-        // o passo ja esta animando desde o prewalk: so confirma
+        // o passo ja esta animando desde o prewalk: so confirma — e adota a duracao que o
+        // servidor mandou (e' ela que dita a cadencia real; a previsao e' so' o chute inicial)
         p.preWalks.shift();
         if (p.preWalks.length === 0) p.predictedPosition = null;
+        if (serverStepDuration > 0 && p.walk && positionEquals(p.walk.to, newPos)) {
+          p.walk.duration = serverStepDuration;
+          p.lastStepDuration = serverStepDuration;
+        }
       } else {
         p.preWalks = [];
         p.predictedPosition = null;
@@ -904,16 +909,17 @@ export class GameParser {
     this.map.addThing(creature, newPos, -1);
   }
 
-  /** Creature::getStepDuration sem New Walking: 1000*groundSpeed/speed, arredondado ao beat */
+  /**
+   * Duracao de UM passo reto, igual ao Canary sob New Walking: floor(1000*groundSpeed /
+   * calculatedStepSpeed), SEM arredondar ao beat (o servidor tambem nao arredonda). A
+   * diagonal anima em 1x (como o .exe/OTCv8); o custo 3x dela e' so' o cooldown do
+   * proximo passo (GameSession.canWalk).
+   */
   stepDuration(c: Creature, to: Position): number {
     if (c.speed < 1) return 0;
     const ground = this.map.getTile(to)?.groundSpeed || 150;
-    const speed = c.isLocalPlayer ? this.player.calculatedStepSpeed(c.speed) : this.player.calculatedStepSpeed(c.speed);
-    let d = Math.floor((1000 * ground) / Math.max(1, speed));
-    const beat = this.player.serverBeat || 50;
-    d = Math.floor((d + beat - 1) / beat) * beat;
-    if (c.direction >= Direction.NorthEast) d *= 3; // diagonal-walk-speed: 3
-    return d;
+    const speed = this.player.calculatedStepSpeed(c.speed);
+    return Math.max(1, Math.floor((1000 * ground) / Math.max(1, speed)));
   }
 
   // ------------------------------------------------------------------ things
