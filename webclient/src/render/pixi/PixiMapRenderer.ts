@@ -3,7 +3,7 @@ import type { IMapRenderer, MapScene } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
 import { OutfitColorizer } from "./OutfitColorizer";
 import { ThingCategory, FrameGroupType, type ThingType, type FrameGroup } from "@/core/assets/ThingTypes";
-import { Direction, positionEquals, type Position } from "@/core/game/Position";
+import { Direction, positionEquals, positionKey, type Position } from "@/core/game/Position";
 import { MAP_AWARE_UNDERGROUND_RANGE, MAP_MAX_Z, MAP_SEA_FLOOR, MAP_UNDERGROUND_FLOOR } from "@/core/game/GameMap";
 import type { Tile } from "@/core/game/Tile";
 import { Creature, Item, StackPriority, type Effect, type Missile, type Thing } from "@/core/game/Thing";
@@ -39,6 +39,15 @@ export class PixiMapRenderer implements IMapRenderer {
   private iconsUsed = 0;
   private readonly iconTextures = new Map<string, Texture | null>();
   /** luz: canvas em 1/4 de resolucao escurecido pela luz do mundo e "furado" pelas fontes */
+  /**
+   * Criaturas andando "emprestadas" a outro tile neste frame. Como o OTClient
+   * (Creature::updateWalkingTile), quem desenha a criatura e' o tile que contem o canto
+   * inferior-direito do sprite dela — senao, ao andar para norte/oeste, o tile de origem
+   * (desenhado DEPOIS do destino) cobria a parte do sprite que ainda estava sobre ele.
+   * chave = positionKey do tile que desenha; ddx/ddy = tile da criatura menos esse tile.
+   */
+  private readonly borrowed = new Map<number, Array<{ c: Creature; ddx: number; ddy: number }>>();
+  private readonly borrowedIds = new Set<number>();
   private lightCanvas: HTMLCanvasElement | null = null;
   private lightSprite: Sprite | null = null;
   private lightSource: ImageSource | null = null;
@@ -114,6 +123,7 @@ export class PixiMapRenderer implements IMapRenderer {
     const rangeY = Math.ceil(app.screen.height / scale / TILE / 2) + 2;
 
     const seenCreatures = new Set<number>();
+    this.collectWalking(scene, now);
     let playerDrawn = false;
     for (let z = lastFloor; z >= firstFloor; z--) {
       // MapView::updateVisibleTiles: o tile do andar iz que cai na celula (ix,iy) da tela e'
@@ -127,8 +137,9 @@ export class PixiMapRenderer implements IMapRenderer {
           const dy = originY + (y - cam.y + shift) * TILE;
           // so' o que o servidor descreve para este andar (senao sobra tile velho ao andar)
           if (tile && map.isAwareOfPosition(tile.position)) playerDrawn = this.drawTile(tile, dx, dy, now, seenCreatures) || playerDrawn;
+          else if (this.borrowed.size) playerDrawn = this.drawBorrowed({ x, y, z }, dx, dy, 0, now, seenCreatures) || playerDrawn;
           // jogador num "tile virtual" (prewalk): desenha onde a previsao o poe
-          if (!playerDrawn && z === cam.z && player.predictedPosition && positionEquals(player.predictedPosition, { x, y, z })) {
+          if (!playerDrawn && z === cam.z && player.predictedPosition && !this.borrowedIds.has(player.id) && positionEquals(player.predictedPosition, { x, y, z })) {
             this.drawCreature(player, dx, dy, 0, now);
             seenCreatures.add(player.id);
             playerDrawn = true;
@@ -287,10 +298,12 @@ export class PixiMapRenderer implements IMapRenderer {
       if (!thing.isCreature) continue;
       // o jogador local em prewalk e' desenhado no tile previsto, nao no do servidor
       if (thing === player && player.predictedPosition && !positionEquals(player.predictedPosition, tile.position)) continue;
+      if (this.borrowedIds.has(thing.id)) continue; // andando: outro tile desenha
       this.drawCreature(thing, dx, dy, elevation, now);
       seen.add(thing.id);
       if (thing === player) drewPlayer = true;
     }
+    if (this.borrowed.size) drewPlayer = this.drawBorrowed(tile.position, dx, dy, elevation, now, seen) || drewPlayer;
     for (const effect of tile.effects) this.drawEffect(effect, dx, dy, now);
     for (const thing of things) {
       if (thing.isItem && thing.type.isOnTop) this.drawItem(thing, dx, dy, 0, now);
@@ -316,6 +329,47 @@ export class PixiMapRenderer implements IMapRenderer {
     const phase = Math.min(group.phases - 1, Math.floor((now - effect.startedAt) / this.phaseDuration(group, 0)));
     const spriteId = effect.type.spriteId(group, 0, 0, 0, 0, phase);
     this.blit(this.sheets!.get(spriteId), effect.type, dx, dy);
+  }
+
+  /** tile (relativo a onde a criatura e' desenhada) que contem o canto inferior-direito do sprite dela */
+  private walkAnchor(c: Creature, now: number): { ax: number; ay: number } {
+    const off = this.walkOffset(c, now);
+    if (off.x === 0 && off.y === 0) return { ax: 0, ay: 0 };
+    const type = c.outfit.lookType ? this.scene!.things.get(c.outfit.lookType, ThingCategory.Creature) : undefined;
+    const dispX = type?.displacementX ?? 8;
+    const dispY = type?.displacementY ?? 8;
+    return { ax: Math.floor((TILE - 1 + off.x - dispX) / TILE), ay: Math.floor((TILE - 1 + off.y - dispY) / TILE) };
+  }
+
+  /** acha as criaturas andando cujo sprite ja' esta' (ou ainda esta') sobre outro tile */
+  private collectWalking(scene: MapScene, now: number): void {
+    this.borrowed.clear();
+    this.borrowedIds.clear();
+    const player = scene.player;
+    for (const c of scene.map.allCreatures()) {
+      if (!c.walk) continue;
+      const { ax, ay } = this.walkAnchor(c, now);
+      if (ax === 0 && ay === 0) continue;
+      const at = c === player && player.predictedPosition ? player.predictedPosition : c.position;
+      const key = positionKey({ x: at.x + ax, y: at.y + ay, z: at.z });
+      let list = this.borrowed.get(key);
+      if (!list) this.borrowed.set(key, list = []);
+      list.push({ c, ddx: -ax, ddy: -ay });
+      this.borrowedIds.add(c.id);
+    }
+  }
+
+  /** desenha as criaturas emprestadas a este tile; true se uma delas e' o jogador local */
+  private drawBorrowed(pos: Position, dx: number, dy: number, elevation: number, now: number, seen: Set<number>): boolean {
+    const list = this.borrowed.get(positionKey(pos));
+    if (!list) return false;
+    let drewPlayer = false;
+    for (const { c, ddx, ddy } of list) {
+      this.drawCreature(c, dx + ddx * TILE, dy + ddy * TILE, elevation, now);
+      seen.add(c.id);
+      if (c === this.scene!.player) drewPlayer = true;
+    }
+    return drewPlayer;
   }
 
   private drawCreature(c: Creature, dx: number, dy: number, elevation: number, now: number): void {

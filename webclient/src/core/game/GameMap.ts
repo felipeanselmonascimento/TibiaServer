@@ -94,6 +94,8 @@ export class GameMap {
 
   addCreature(creature: Creature): void { this.creatures.set(creature.id, creature); }
   getCreatureById(id: number): Creature | undefined { return this.creatures.get(id); }
+  /** todas as criaturas conhecidas (o renderer procura as que estao andando) */
+  allCreatures(): IterableIterator<Creature> { return this.creatures.values(); }
 
   removeCreatureById(id: number): void {
     const c = this.creatures.get(id);
