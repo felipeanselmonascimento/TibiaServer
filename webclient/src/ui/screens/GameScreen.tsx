@@ -31,6 +31,7 @@ import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, readItemDrag } from "../dnd";
+import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 
 const HOTKEYS_SETTING = "hotkeys";
 
@@ -69,6 +70,23 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   }, [createMapRenderer]);
 
   useEffect(() => { rendererRef.current?.setScene(game.scene); }, [game.scene]);
+
+  // monitor de engasgadas (F12: __perf.enable() / __perf.dump() / __perf.disable())
+  useEffect(() => {
+    const session = game.session;
+    const renderer = rendererRef.current;
+    if (!session || !renderer) return;
+    const perf = new PerfMonitor(session, renderer);
+    const w = window as unknown as { __perf?: unknown };
+    w.__perf = {
+      enable: () => { try { localStorage.setItem(PerfMonitor.STORAGE_KEY, "1"); } catch { /* sem storage */ } perf.start(); },
+      disable: () => { try { localStorage.removeItem(PerfMonitor.STORAGE_KEY); } catch { /* sem storage */ } perf.stop(); },
+      dump: () => perf.dump(),
+      monitor: perf,
+    };
+    if (PerfMonitor.wanted()) perf.start();
+    return () => { perf.stop(); delete w.__perf; };
+  }, [game.session]);
 
   // hotkeys persistidas no browser (ISettings); recarregadas quando a sessao nasce
   useEffect(() => { game.session?.hotkeys.load(settings.get(HOTKEYS_SETTING)); }, [game.session, settings]);

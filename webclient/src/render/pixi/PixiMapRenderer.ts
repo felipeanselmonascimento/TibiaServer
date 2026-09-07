@@ -1,5 +1,5 @@
 import { Application, Assets, Container, Graphics, Sprite, Text, TextStyle, Texture, ImageSource } from "pixi.js";
-import type { IMapRenderer, MapScene } from "../IMapRenderer";
+import type { IMapRenderer, MapScene, RendererStats } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
 import { OutfitColorizer } from "./OutfitColorizer";
 import { ThingCategory, FrameGroupType, type ThingType, type FrameGroup } from "@/core/assets/ThingTypes";
@@ -30,6 +30,7 @@ export class PixiMapRenderer implements IMapRenderer {
   private readonly marks = new Graphics();
   private readonly spritePool: Sprite[] = [];
   private spritesUsed = 0;
+  private lastDrawMs = 0;
   private readonly labels = new Map<number, { text: Text; bar: Graphics }>();
   private readonly nameStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fill: 0x00ff00, stroke: { color: 0x000000, width: 2 } });
   private readonly animTextStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fontWeight: "bold", fill: 0xffffff, stroke: { color: 0x000000, width: 2 } });
@@ -63,9 +64,11 @@ export class PixiMapRenderer implements IMapRenderer {
     this.lightSource = new ImageSource({ resource: this.lightCanvas, scaleMode: "linear" });
     this.lightSprite = new Sprite(new Texture({ source: this.lightSource }));
     app.stage.addChild(this.world, this.marks, this.lightSprite, this.overlay);
-    app.ticker.add(() => this.draw());
+    app.ticker.add(() => { const t = performance.now(); this.draw(); this.lastDrawMs = performance.now() - t; });
     this.app = app;
   }
+
+  stats(): RendererStats { return { sheetsLoaded: this.sheets?.loaded ?? 0, spritesDrawn: this.spritesUsed, drawMs: this.lastDrawMs }; }
 
   setScene(scene: MapScene | null): void {
     this.sheets?.destroy();

@@ -17,8 +17,16 @@ export interface MapScene {
   sheetUrl(file: string): string;
 }
 
+/** contadores do ultimo frame (monitor de engasgadas) */
+export interface RendererStats {
+  sheetsLoaded: number;
+  spritesDrawn: number;
+  drawMs: number;
+}
+
 export interface IMapRenderer {
   mount(container: HTMLElement): Promise<void>;
+  stats(): RendererStats;
   setScene(scene: MapScene | null): void;
   resize(width: number, height: number): void;
   destroy(): void;
