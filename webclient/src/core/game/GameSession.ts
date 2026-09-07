@@ -47,6 +47,17 @@ export type GameSessionEvents = {
 
 /** opcode estendido do autopilot (scripts/systems/autopilot.lua) */
 export const AUTOPILOT_OPCODE = 118;
+/** opcode estendido da escolha de vocacao da Newhaven (quests/newhaven/creaturescripts_vocation_opcode.lua) */
+export const VOCATION_OPCODE = 117;
+export interface AutopilotHunt {
+  key: string;
+  name: string;
+  minLevel: number;
+  maxLevel: number;
+  town: string;
+  description: string;
+  monsters: string[];
+}
 export interface AutopilotState {
   phase: string;
   text: string;
@@ -54,8 +65,24 @@ export interface AutopilotState {
   kills: number;
   potions: number;
   gold: number;
-  hunts: Array<{ key: string; name: string }>;
+  /** hunt em andamento (key), vazia quando parado */
+  hunt: string;
+  hunts: AutopilotHunt[];
   updatedAt: number;
+}
+
+/** um registro do "hunts|..." do servidor: campos separados por TAB (o formato antigo "key=nome" tambem passa) */
+export function parseAutopilotHunt(entry: string): AutopilotHunt | undefined {
+  if (entry.includes("\t")) {
+    const [key = "", name = "", min = "0", max = "0", town = "", description = "", monsters = ""] = entry.split("\t");
+    if (!key) return undefined;
+    return { key, name, minLevel: Number(min) || 0, maxLevel: Number(max) || 0, town, description, monsters: monsters.split(",").map((m) => m.trim()).filter(Boolean) };
+  }
+  const i = entry.indexOf("=");
+  if (i <= 0) return undefined;
+  const raw = entry.slice(i + 1);
+  const lv = /\s*\(lv (\d+)-(\d+)\)\s*$/.exec(raw);
+  return { key: entry.slice(0, i), name: lv ? raw.slice(0, lv.index) : raw, minLevel: lv ? Number(lv[1]) : 0, maxLevel: lv ? Number(lv[2]) : 0, town: "", description: "", monsters: [] };
 }
 
 export interface GameSessionOptions {
@@ -142,7 +169,9 @@ export class GameSession {
   pendingWindow: HudWindow | null = null;
   /** Helper (port do mods/game_helper do .exe): cura/potions/shooter/auto target; roda so' online */
   /** estado do autopilot (o servidor caca com o personagem); alimentado pelo opcode 118 */
-  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, potions: 0, gold: 0, hunts: [], updatedAt: 0 };
+  /** janela de escolha de vocacao (Newhaven, altar do level 2): o servidor manda "show"/"hide" no opcode 117 */
+  vocationOpen = false;
+  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, potions: 0, gold: 0, hunt: "", hunts: [], updatedAt: 0 };
   readonly helper: HelperEngine = new HelperEngine({
     now: () => this.now(),
     isOnline: () => this.isOnline,
@@ -724,7 +753,7 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open; }
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen; }
   closeModal(): void { this.finishWindow(); this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
@@ -735,22 +764,33 @@ export class GameSession {
 
   private onExtendedOpcode(op: number, buf: string): void {
     this.events.emit("extended", op, buf);
+    if (op === VOCATION_OPCODE) {
+      if (buf === "show") this.vocationOpen = true;
+      else if (buf === "hide") this.vocationOpen = false;
+      this.changed();
+      return;
+    }
     if (op !== AUTOPILOT_OPCODE) return;
     const a = this.autopilot;
     const parts = buf.split("|");
     if (parts[0] === "state") {
       a.phase = parts[1] ?? "stopped"; a.text = parts[2] ?? ""; a.target = parts[3] ?? "";
       a.kills = Number(parts[4] ?? 0); a.potions = Number(parts[5] ?? 0); a.gold = Number(parts[6] ?? 0);
+      if (parts[7] !== undefined) a.hunt = parts[7];
+      if (a.phase === "stopped") a.hunt = "";
       a.updatedAt = this.now();
     } else if (parts[0] === "hunts") {
-      a.hunts = (parts[1] ?? "").split(";").filter(Boolean).map((e) => { const i = e.indexOf("="); return { key: e.slice(0, i), name: e.slice(i + 1) }; });
+      a.hunts = (parts[1] ?? "").split(";").filter(Boolean).map(parseAutopilotHunt).filter((h): h is AutopilotHunt => !!h);
     }
     this.changed();
   }
 
+  /** escolha confirmada de vocacao (base id: 1 sorcerer, 2 druid, 3 paladin, 4 knight, 9 monk); quem valida e' o servidor */
+  pickVocation(baseId: number): void { this.sendExtendedOpcode(VOCATION_OPCODE, `pick|${baseId}`); this.vocationOpen = false; this.changed(); }
+
   /** manda o preset do Helper (cura/potions/shooter) para o servidor cacar com ele */
   sendAutopilotPreset(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, `preset|${this.helper.presetWire()}`); }
-  autopilotStart(hunt: string): void { this.sendAutopilotPreset(); this.sendExtendedOpcode(AUTOPILOT_OPCODE, `start|${hunt}`); }
+  autopilotStart(hunt: string): void { this.autopilot.hunt = hunt; this.sendAutopilotPreset(); this.sendExtendedOpcode(AUTOPILOT_OPCODE, `start|${hunt}`); this.changed(); }
   autopilotStop(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, "stop"); }
   autopilotRequestHunts(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, "hunts"); this.sendExtendedOpcode(AUTOPILOT_OPCODE, "status"); }
   get autopilotRunning(): boolean { return this.autopilot.phase !== "stopped" && this.autopilot.phase !== ""; }

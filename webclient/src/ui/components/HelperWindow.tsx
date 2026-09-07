@@ -8,7 +8,6 @@ import { SpellCatalog, type SpellInfo } from "@/core/helper/SpellCatalog";
 import type { HelperLogKind } from "@/core/helper/HelperEngine";
 import { OutfitPreview } from "./OutfitWindow";
 import { ItemIcon } from "./ItemIcon";
-import { AutopilotTab } from "./AutopilotTab";
 import "./controls.css";
 import "./HelperWindow.css";
 
@@ -111,7 +110,7 @@ const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: n, label: String(n)
 const PRIOS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: n, label: String(n) }));
 const REPEATS = [0, 1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: n ? `a cada ${n}` : "sempre" }));
 const PERCENTS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => ({ value: n, label: `${n}%` }));
-const TABS = [["autopilot", "Autopilot"], ["cura", "Cura"], ["shooter", "Shooter"], ["amigos", "Amigos"], ["extras", "Extras"]] as const;
+const TABS = [["cura", "Cura"], ["shooter", "Shooter"], ["amigos", "Amigos"], ["extras", "Extras"]] as const;
 type Tab = (typeof TABS)[number][0];
 type PickTarget = { kind: "heal" | "training" | "haste"; i: number } | { kind: "potion"; i: number } | { kind: "shooter"; i: number } | { kind: "rune"; i: number };
 export const ago = (now: number, at: number) => { const s = Math.max(0, Math.round((now - at) / 1000)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}min`; };
@@ -132,7 +131,7 @@ export function HelperWindow({ session, scene, onClose }: { session: GameSession
   const profileNames = Object.keys(c.shooterProfiles);
   const healing = h.healingSpells();
   const offensive = h.offensiveSpells();
-  const [tab, setTab] = useState<Tab>("autopilot");
+  const [tab, setTab] = useState<Tab>("cura");
   const [pick, setPick] = useState<PickTarget | null>(null);
   const [pickPos, setPickPos] = useState({ x: 0, y: 0 });
   const [io, setIo] = useState<string | null>(null);
@@ -271,8 +270,6 @@ export function HelperWindow({ session, scene, onClose }: { session: GameSession
         <nav className="tabs">
           {TABS.map(([id, label]) => <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{label}</button>)}
         </nav>
-
-        {tab === "autopilot" && <AutopilotTab session={session} />}
 
         {tab === "cura" && (
           <div className="hw-two">

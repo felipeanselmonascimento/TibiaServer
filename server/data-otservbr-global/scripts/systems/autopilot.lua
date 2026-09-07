@@ -9,8 +9,8 @@
 --
 -- Comandos: !autopilot start [hunt] | stop | status | list
 -- Opcode estendido 118 (webclient): C->S "start|<hunt>", "stop", "preset|<...>"
---                                     S->C "state|<fase>|<texto>|<alvo>|<kills>|<potions>|<ouro>"
---                                          "hunts|<key>=<nome>;..."
+--                                     S->C "state|<fase>|<texto>|<alvo>|<kills>|<potions>|<ouro>|<hunt>"
+--                                          "hunts|<key>	<nome>	<lvmin>	<lvmax>	<cidade>	<descricao>	<monstro,...>;..."
 
 local OPCODE = 118
 local TICK_MS = 400
@@ -63,7 +63,7 @@ end
 local function report(st, player, text)
 	st.text = text or st.text or ""
 	local target = player:getTarget()
-	send(player, string.format("state|%s|%s|%s|%d|%d|%d", st.phase, st.text, target and target:getName() or "", st.kills, player:getItemCount(st.potionId), st.gold))
+	send(player, string.format("state|%s|%s|%s|%d|%d|%d|%s", st.phase, st.text, target and target:getName() or "", st.kills, player:getItemCount(st.potionId), st.gold, st.hunt or ""))
 end
 
 local function say(st, player, text)
@@ -554,6 +554,34 @@ local function huntList()
 	return table.concat(parts, ";")
 end
 
+-- catalogo para a janela Hunts do webclient: um registro por hunt, campos separados por TAB
+-- (key, nome, level min, level max, cidade, descricao, monstros separados por virgula)
+local function huntCatalog()
+	local keys = {}
+	for key in pairs(AutopilotHunts) do
+		table.insert(keys, key)
+	end
+	table.sort(keys, function(a, b)
+		local ha, hb = AutopilotHunts[a], AutopilotHunts[b]
+		if ha.minLevel ~= hb.minLevel then return ha.minLevel < hb.minLevel end
+		return a < b
+	end)
+	local parts = {}
+	for _, key in ipairs(keys) do
+		local h = AutopilotHunts[key]
+		local monsters = {}
+		for name in pairs(h.monsters or {}) do
+			table.insert(monsters, name)
+		end
+		table.sort(monsters)
+		local clean = function(s) return (tostring(s or ""):gsub("[\t;|]", " ")) end
+		table.insert(parts, table.concat({
+			key, clean(h.name), tostring(h.minLevel), tostring(h.maxLevel), clean(h.town), clean(h.description), clean(table.concat(monsters, ",")),
+		}, "\t"))
+	end
+	return table.concat(parts, ";")
+end
+
 -- ---------------------------------------------------------------- talkaction
 local talk = TalkAction("!autopilot")
 function talk.onSay(player, words, param)
@@ -589,7 +617,7 @@ function opcode.onExtendedOpcode(player, op, buffer)
 	elseif cmd == "status" then
 		Autopilot.status(player)
 	elseif cmd == "hunts" then
-		send(player, "hunts|" .. huntList())
+		send(player, "hunts|" .. huntCatalog())
 	elseif cmd == "preset" then
 		Autopilot.setPreset(player, "|" .. rest)
 	end

@@ -34,6 +34,9 @@ import { acceptItemDrag, readItemDrag } from "../dnd";
 import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 import { HelperWindow } from "../components/HelperWindow";
 import { HelperPanel } from "../components/HelperPanel";
+import { HuntsPanel } from "../components/HuntsPanel";
+import { HuntsWindow } from "../components/HuntsWindow";
+import { VocationWindow } from "../components/VocationWindow";
 
 const HOTKEYS_SETTING = "hotkeys";
 const helperSettingKey = (playerId: number) => `helper.${playerId}`;
@@ -62,6 +65,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [menu, setMenu] = useState<Menu | null>(null);
   const [chatFocus, setChatFocus] = useState(0);
   const [helperOpen, setHelperOpen] = useState(false);
+  const [huntsOpen, setHuntsOpen] = useState(false);
   const chatFocused = useRef(false);
 
   useEffect(() => {
@@ -319,6 +323,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         {game.session && game.scene && (
           <aside className="left-panel" data-testid="left-panel">
             <HelperPanel session={game.session} onOpen={() => setHelperOpen(true)} />
+            <HuntsPanel session={game.session} onOpen={() => setHuntsOpen(true)} />
           </aside>
         )}
         <div className="map-column">
@@ -353,6 +358,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && helperOpen && <HelperWindow session={game.session} scene={game.scene} onClose={() => setHelperOpen(false)} />}
+      {game.session && huntsOpen && <HuntsWindow session={game.session} onClose={() => setHuntsOpen(false)} />}
+      {game.session && game.session.vocationOpen && <VocationWindow session={game.session} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
     </main>

@@ -1,0 +1,20 @@
+/* VocationWindow: escolha de vocacao da Newhaven — a arte ja traz o texto, o CSS so' posiciona */
+.vocation-backdrop { background: rgba(0, 0, 0, 0.7); z-index: 25; }
+.voc-board { position: relative; transform-origin: center center; user-select: none; -webkit-user-select: none; image-rendering: pixelated; }
+.voc-goal { position: absolute; top: 0; left: 50%; width: 504px; height: 44px; margin-left: -252px; }
+.voc-cards { position: absolute; top: 54px; left: 0; display: flex; gap: 0; }
+.voc-card { position: relative; width: 179px; height: 359px; flex: none; }
+.voc-card img { position: absolute; display: block; }
+.voc-backdrop { top: 0; left: 0; width: 179px; height: 359px; }
+.voc-info { bottom: 0; left: 0; width: 179px; height: 227px; }
+.voc-banner { top: 0; left: 50%; transform: translateX(-50%); }
+.voc-btn { position: absolute; left: 50%; margin-left: -54px; width: 108px; height: 20px; padding: 0; border: 0; background-color: transparent; background-repeat: no-repeat; background-position: 0 0; cursor: pointer; }
+/* folha do Select: 108x60 = normal / pressionado / desabilitado (20 px cada) */
+.voc-select { bottom: 45px; }
+.voc-select:hover:not(:disabled) { filter: brightness(0.89); }
+.voc-select:active:not(:disabled) { background-position: 0 -20px; filter: none; }
+.voc-select:disabled { background-position: 0 -40px; cursor: default; }
+/* folha do Confirm: 108x40 = normal / pressionado */
+.voc-confirm { bottom: 20px; }
+.voc-confirm:hover { filter: brightness(0.89); }
+.voc-confirm:active { background-position: 0 -20px; filter: none; }

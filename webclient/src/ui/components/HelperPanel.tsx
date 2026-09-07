@@ -36,10 +36,6 @@ export function HelperPanel({ session, onOpen }: { session: GameSession; onOpen(
         <span className="hp-k">Shooter</span>
         {shooterOn ? <span className="hp-v">{turnSpell && <SpellIcon spell={turnSpell} size={18} />}<span>{(st.turnSlot >= 0 && st.slotReasons[st.turnSlot]) || st.reasons.shooter || "pronto"}</span></span> : <span className="hp-v muted">off</span>}
       </div>
-      <div className={`hp-line ${session.autopilotRunning ? "on" : ""}`}>
-        <span className="hp-k">Auto</span>
-        <span className={`hp-v ${session.autopilotRunning ? "" : "muted"}`}>{session.autopilotRunning ? `${session.autopilot.phase}: ${session.autopilot.text}` : "off"}</span>
-      </div>
       <div className={`hp-line ${h.enabled ? "on" : ""}`}>
         <span className="hp-k">Cura</span>
         <span className="hp-v muted">{h.enabled ? st.reasons.heal || "nada configurado" : "off"}</span>
