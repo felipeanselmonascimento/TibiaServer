@@ -1,0 +1,149 @@
+import { describe, it, expect } from "vitest";
+import { HelperEngine, type HelperHost } from "@/core/helper/HelperEngine";
+import { normalizeHelperConfig, defaultHelperConfig } from "@/core/helper/HelperConfig";
+import { rotateArea, countInArea, SpellCatalog } from "@/core/helper/SpellCatalog";
+import { GameMap } from "@/core/game/GameMap";
+import { LocalPlayer } from "@/core/game/LocalPlayer";
+import { Creature, Item } from "@/core/game/Thing";
+import { ThingTypes } from "@/core/assets/ThingTypes";
+import type { Container } from "@/core/game/Container";
+import { Direction } from "@/core/game/Position";
+
+const things = new ThingTypes({ version: "t", objects: [[1, { g: 100 }, [], "chao"], [7643, {}, [], "ultimate health potion"]], outfits: [], effects: [], missiles: [] });
+
+/** mundo de mentira: jogador em (100,100,7), chao em volta, monstros onde o teste quiser */
+function world() {
+  const map = new GameMap();
+  const player = new LocalPlayer();
+  player.id = 1; player.name = "Eu"; player.position = { x: 100, y: 100, z: 7 }; player.vocation = 1; // knight
+  player.stats.health = 1000; player.stats.maxHealth = 1000; player.stats.mana = 500; player.stats.maxMana = 500;
+  map.setCentralPosition(player.position);
+  for (let y = 95; y <= 105; y++) for (let x = 95; x <= 105; x++) map.addThing(new Item(things.get(1, 0)!), { x, y, z: 7 }, 0);
+  map.addCreature(player); map.addThing(player, player.position, -1);
+  const containers = new Map<number, Container>();
+  const log: string[] = [];
+  let now = 100000;
+  const host: HelperHost = {
+    now: () => now, isOnline: () => true, player, map, containers,
+    say: (w) => log.push(`say ${w}`), useOnSelf: (id) => log.push(`self ${id}`), useItemById: (id) => log.push(`use ${id}`),
+    useItemByIdWith: (id, t) => log.push(`usewith ${id} ${t.isCreature ? t.name : t.id}`), useItem: (i) => log.push(`useitem ${i.id}`),
+    attack: (id) => { player.attackingId = id; log.push(`attack ${id}`); }, cancelAttackAndFollow: () => log.push("cancel"), changed: () => {},
+  };
+  const engine = new HelperEngine(host);
+  let nextId = 10;
+  const monster = (x: number, y: number, hp = 100) => {
+    const c = new Creature(); c.id = nextId++; c.name = `Rato${c.id}`; c.creatureType = 1; c.healthPercent = hp; c.position = { x, y, z: 7 };
+    map.addCreature(c); map.addThing(c, c.position, -1); return c;
+  };
+  const tick = (ms: number) => { for (let t = 0; t < ms; t += 50) { now += 50; (engine as unknown as { cycle(): void }).cycle(); } };
+  return { engine, player, map, log, monster, tick, advance: (ms: number) => { now += ms; } };
+}
+
+describe("HelperConfig", () => {
+  it("normaliza um helper.json do .exe (campos faltando viram default, presets preservados)", () => {
+    const raw = { autoTargetEnabled: true, spells: [{ percent: "70", id: 123 }], shooterProfiles: { Hunt: { spells: [{ id: 80, priority: 1 }], runes: [] } }, selectedShooterProfile: "Hunt" };
+    const c = normalizeHelperConfig(raw);
+    expect(c.autoTargetEnabled).toBe(true);
+    expect(c.spells[0]).toEqual({ percent: 70, id: 123 });
+    expect(c.spells.length).toBe(3);
+    expect(c.selectedShooterProfile).toBe("Hunt");
+    expect(c.shooterProfiles.Hunt!.spells[0]).toMatchObject({ id: 80, priority: 1, creatures: 1, percent: 5 });
+    expect(c.shooterProfiles.Hunt!.spells.length).toBe(5);
+    expect(normalizeHelperConfig(null)).toEqual(defaultHelperConfig());
+  });
+});
+
+describe("SpellCatalog / areas", () => {
+  it("exori e' de area (3x3) e exura ico e' de cura; vocacao knight = EK (8)", () => {
+    const cat = new SpellCatalog();
+    const exori = cat.spells.find((s) => s.words === "exori")!;
+    expect(SpellCatalog.isOffensive(exori)).toBe(true);
+    expect(SpellCatalog.isAreaSpell(exori)).toBe(true);
+    expect(exori.vocations).toContain(8);
+    expect(SpellCatalog.translateVocation(1)).toBe(8);
+    expect(SpellCatalog.translateVocation(11)).toBe(8);
+    const ico = cat.spells.find((s) => s.words === "exura ico")!;
+    expect(SpellCatalog.isOffensive(ico)).toBe(false);
+    expect(cat.rune(3160)?.name.toLowerCase()).toContain("ultimate healing");
+  });
+  it("gira a area e conta criaturas na direcao", () => {
+    const wave = [[1, 1, 1], [0, 1, 0], [0, 3, 0]]; // ondinha para o norte: origem embaixo
+    expect(rotateArea(wave, Direction.South)).toEqual([[0, 3, 0], [0, 1, 0], [1, 1, 1]]);
+    const monsters = [{ position: { x: 100, y: 98, z: 7 }, id: 1 }, { position: { x: 100, y: 102, z: 7 }, id: 2 }];
+    const sight = () => true;
+    expect(countInArea({ x: 100, y: 100, z: 7 }, Direction.North, wave, monsters, false, sight)).toBe(1);
+    expect(countInArea({ x: 100, y: 100, z: 7 }, Direction.South, wave, monsters, false, sight)).toBe(1);
+    expect(countInArea({ x: 100, y: 100, z: 7 }, Direction.East, wave, monsters, false, sight)).toBe(0);
+  });
+});
+
+describe("HelperEngine", () => {
+  it("cura por spell e potion nos limites; respeita o cooldown local e a exaustao da potion", () => {
+    const w = world();
+    const ico = w.engine.catalog.spells.find((s) => s.words === "exura ico")!.id;
+    w.player.inventory[3] = new Item(things.get(7643, 0)!); w.player.inventory[3]!.count = 5;
+    w.engine.update((c) => { c.spells[0] = { id: ico, percent: 60 }; c.potions[0] = { id: 7643, percent: 40, priority: 0 }; });
+    w.tick(300);
+    expect(w.log).toEqual([]); // vida cheia: nada
+    w.player.stats.health = 500; // 50%: spell sim, potion nao
+    w.tick(300);
+    expect(w.log).toEqual(["say exura ico"]);
+    w.tick(600);
+    expect(w.log.length).toBeGreaterThanOrEqual(2); // 500 ms de cooldown local passaram: fala de novo
+    w.player.stats.health = 300; // 30%: potion tambem
+    w.tick(250);
+    expect(w.log.filter((l) => l === "self 7643").length).toBe(1);
+    w.tick(500);
+    expect(w.log.filter((l) => l === "self 7643").length).toBe(1); // exaustao de 1 s
+    w.tick(600);
+    expect(w.log.filter((l) => l === "self 7643").length).toBe(2);
+  });
+
+  it("auto target: escolhe o mais perto com linha de visao e nao reataca o mesmo alvo", () => {
+    const w = world();
+    w.monster(104, 100);
+    const near = w.monster(101, 100);
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; });
+    w.tick(300);
+    expect(w.log).toEqual([`attack ${near.id}`]);
+    w.tick(600);
+    expect(w.log.length).toBe(1);
+  });
+
+  it("shooter: exori so' com bicho na area, respeita mana, cooldown do servidor e ordem estrita", () => {
+    const w = world();
+    const cat = w.engine.catalog;
+    const exori = cat.spells.find((s) => s.words === "exori")!;
+    const hur = cat.spells.find((s) => s.words === "exori hur")!;
+    w.engine.update((c) => { c.magicShooterEnabled = true; const p = c.shooterProfiles.Default!; p.spells[0]!.id = exori.id; p.spells[0]!.percent = 1; p.spells[0]!.forceCast = true; });
+    w.tick(200);
+    expect(w.log).toEqual([]); // sem monstro
+    const m = w.monster(101, 101);
+    w.tick(200);
+    expect(w.log).toEqual(["say exori"]);
+    // cooldown vindo do servidor (0xA4) segura a proxima
+    w.player.spellCooldowns.set(exori.id, 100000 + 5000);
+    w.tick(1000);
+    expect(w.log.length).toBe(1);
+    w.player.spellCooldowns.clear();
+    w.player.stats.mana = 10; // sem mana
+    w.tick(1000);
+    expect(w.log.length).toBe(1);
+    w.player.stats.mana = 500;
+    // ordem estrita: hur (prio 1) e exori (prio 2) alternam; hur precisa de alvo
+    w.player.attackingId = m.id;
+    w.engine.update((c) => { c.magicShooterStrictOrder = true; const p = c.shooterProfiles.Default!; p.spells[0]!.priority = 2; p.spells[1]!.id = hur.id; p.spells[1]!.priority = 1; p.spells[1]!.percent = 1; p.spells[1]!.forceCast = true; });
+    w.log.length = 0;
+    w.tick(200); w.advance(600); w.tick(200); w.advance(600); w.tick(200);
+    expect(w.log.slice(0, 3)).toEqual(["say exori hur", "say exori", "say exori hur"]);
+  });
+
+  it("shooter e auto target desligam sozinhos em zona de protecao", () => {
+    const w = world();
+    w.engine.update((c) => { c.magicShooterEnabled = true; c.autoTargetEnabled = true; });
+    w.player.states = 1n << 14n;
+    w.tick(300);
+    expect(w.engine.config.magicShooterEnabled).toBe(false);
+    expect(w.engine.config.autoTargetEnabled).toBe(false);
+  });
+});

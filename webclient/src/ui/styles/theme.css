@@ -349,3 +349,35 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .forge-convert button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 8px; margin-left: 6px; }
 .forge-convert button:disabled { opacity: 0.5; cursor: default; }
 .forge-history { font-size: 12px; max-height: 60vh; overflow-y: auto; }
+
+/* Helper (port do mods/game_helper) */
+.helper-window { width: min(1040px, 96vw); max-height: 92vh; overflow: auto; font-size: 12px; }
+.helper-window header .hp-master { padding: 0 8px; }
+.helper-window header .hp-master.on { background: #1f5f2a; border-color: #2f8f40; }
+.helper-window header .hp-master.off { background: #5a1f1f; border-color: #8f2f2f; }
+.helper-window .hp-last { max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-body { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.hp-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hp-section { background: #131a26; border: 1px solid #2c3646; border-radius: 4px; padding: 6px; }
+.hp-section > header { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 6px; }
+.hp-section > header .spacer { flex: 1; }
+.hp-table { width: 100%; border-collapse: collapse; }
+.hp-table td, .hp-table th { padding: 2px 4px; text-align: left; white-space: nowrap; }
+.hp-table th { color: var(--muted); font-weight: 500; }
+.hp-table tr.turn td { background: rgba(80, 140, 255, 0.15); }
+.hp-spell { max-width: 240px; }
+.hp-num { font: inherit; background: #0f1520; color: inherit; border: 1px solid #3a4658; border-radius: 3px; padding: 1px 4px; }
+.hp-name { width: 120px; font: inherit; background: #0f1520; color: inherit; border: 1px solid #3a4658; border-radius: 3px; padding: 1px 4px; }
+.hp-inline { margin-right: 10px; }
+.hp-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.hp-opts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hp-opts label { white-space: nowrap; }
+.hp-hint { font-size: 11px; }
+.hp-io { margin-bottom: 8px; }
+.hp-io textarea { width: 100%; height: 160px; font: 11px/1.3 monospace; background: #0f1520; color: inherit; border: 1px solid #3a4658; }
+.helper-window select, .helper-window button { font: inherit; }
+.helper-panel .hp-stat { display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; }
+.helper-panel .hp-stat .on { color: #6fd36f; }
+.helper-panel .hp-stat .off { color: #8fa3bf; }
+.helper-panel header button.on { background: #1f5f2a; border-color: #2f8f40; }
+.helper-panel .hp-open { width: 100%; margin-top: 4px; }

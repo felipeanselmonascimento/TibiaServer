@@ -23,6 +23,7 @@ import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
 import { Blessings } from "./Blessings";
 import { HUD_WINDOW_TIMEOUT_MS, hudWindowReady, type HudWindow } from "./HudWindows";
+import { HelperEngine } from "../helper/HelperEngine";
 import { Imbuing } from "./Imbuement";
 import { Forge, ForgeAction } from "./Forge";
 import { Prey } from "./Prey";
@@ -124,6 +125,22 @@ export class GameSession {
   outfitWindow: OutfitWindowData | null = null;
   /** janela do HUD pedida e ainda nao pronta: a UI bloqueia tudo com o overlay de carregando */
   pendingWindow: HudWindow | null = null;
+  /** Helper (port do mods/game_helper do .exe): cura/potions/shooter/auto target; roda so' online */
+  readonly helper: HelperEngine = new HelperEngine({
+    now: () => this.now(),
+    isOnline: () => this.isOnline,
+    player: this.player,
+    map: this.map,
+    containers: this.containers,
+    say: (words) => this.say(words),
+    useOnSelf: (itemId) => this.useItemByIdWith(itemId, this.player),
+    useItemById: (itemId) => this.useItemById(itemId),
+    useItemByIdWith: (itemId, target) => this.useItemByIdWith(itemId, target),
+    useItem: (item) => this.use(item),
+    attack: (id) => this.attack(id),
+    cancelAttackAndFollow: () => this.cancelAttackAndFollow(),
+    changed: () => this.changed(),
+  });
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   /** botoes do dialogo de NPC aberto (0x1C): clicar = falar o texto */
   npcButtons: Array<{ id: number; text: string }> = [];
@@ -864,6 +881,7 @@ export class GameSession {
     this.decoder.enableXtea(key);
     this.decoder.enableSequence();
     this.startPing();
+    this.helper.start();
   }
 
   private send(payload: Uint8Array): void {
@@ -882,6 +900,7 @@ export class GameSession {
   private stopPing(): void {
     if (this.pingTimer) clearInterval(this.pingTimer);
     this.pingTimer = null;
+    this.helper.stop();
   }
 
   private setState(state: SessionState, detail?: string): void {

@@ -12,6 +12,8 @@ export interface GameSessionView {
   /** incrementa a cada mudanca de modelo (chat, containers, inventario, alvo, stats) */
   version: number;
   status: string;
+  /** refaz a conexao com o mesmo personagem (auto reconnect do helper) */
+  reconnect(): void;
 }
 
 /**
@@ -27,7 +29,8 @@ export function useGameSession(): GameSessionView {
   const services = useServices();
   const session = useSessionStore((s) => s.session);
   const character = useSessionStore((s) => s.selectedCharacter);
-  const [view, setView] = useState<GameSessionView>({ session: null, scene: null, state: "idle", detail: undefined, version: 0, status: "" });
+  const [attempt, setAttempt] = useState(0);
+  const [view, setView] = useState<GameSessionView>({ session: null, scene: null, state: "idle", detail: undefined, version: 0, status: "", reconnect: () => setAttempt((a) => a + 1) });
 
   useEffect(() => {
     if (!session || !character) return;
@@ -71,7 +74,7 @@ export function useGameSession(): GameSessionView {
       offs.forEach((off) => off());
       game?.disconnect();
     };
-  }, [services, session, character]);
+  }, [services, session, character, attempt]);
 
   return view;
 }

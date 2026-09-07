@@ -40,6 +40,13 @@ export class LocalPlayer extends Creature {
   known = false;
   premium = false;
   states = 0n;
+  /** cooldown por spell (0xA4) e por grupo (0xA5): timestamp (ms) em que libera */
+  readonly spellCooldowns = new Map<number, number>();
+  readonly groupCooldowns = new Map<number, number>();
+  /** ids (client) das spells que o servidor diz que o personagem conhece (0x9F) */
+  knownSpells: number[] = [];
+  /** IconPz do OTClient (const.h): bit 14 dos player states */
+  get isInPz(): boolean { return (this.states & (1n << 14n)) !== 0n; }
   /** saldos do 0xEE por tipo (ResourceType); u64 do wire cabe em number para o que a UI mostra */
   readonly resources = new Map<number, number>();
   serverBeat = 50;

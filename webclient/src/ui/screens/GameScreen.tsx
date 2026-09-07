@@ -32,8 +32,11 @@ import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, readItemDrag } from "../dnd";
 import { PerfMonitor } from "@/infra/perf/PerfMonitor";
+import { HelperWindow } from "../components/HelperWindow";
+import { HelperPanel } from "../components/HelperPanel";
 
 const HOTKEYS_SETTING = "hotkeys";
+const helperSettingKey = (playerId: number) => `helper.${playerId}`;
 
 const KEY_TO_DIRECTION: Record<string, DirectionValue> = {
   ArrowUp: Direction.North, ArrowRight: Direction.East, ArrowDown: Direction.South, ArrowLeft: Direction.West,
@@ -58,6 +61,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const rendererRef = useRef<IMapRenderer | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [chatFocus, setChatFocus] = useState(0);
+  const [helperOpen, setHelperOpen] = useState(false);
   const chatFocused = useRef(false);
 
   useEffect(() => {
@@ -88,6 +92,25 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     return () => { perf.stop(); delete w.__perf; };
   }, [game.session]);
 
+  // helper: config por personagem (mesma forma do helper.json do .exe), carregada ao ficar online
+  useEffect(() => {
+    const session = game.session;
+    if (!session || game.state !== "online") return;
+    const key = helperSettingKey(session.player.id);
+    session.helper.load(settings.get(key));
+    session.helper.onSave = (json) => settings.set(key, json);
+    return () => { session.helper.onSave = null; };
+  }, [game.session, game.state, settings]);
+
+  // auto reconnect (helper): queda NAO pedida pelo jogador -> reconecta em 3 s com o mesmo personagem
+  const leaving = useRef(false);
+  useEffect(() => {
+    const session = game.session;
+    if (!session || game.state !== "closed" || leaving.current || !session.helper.config.autoReconnect) return;
+    const t = setTimeout(() => game.reconnect(), 3000);
+    return () => clearTimeout(t);
+  }, [game.session, game.state, game]);
+
   // hotkeys persistidas no browser (ISettings); recarregadas quando a sessao nasce
   useEffect(() => { game.session?.hotkeys.load(settings.get(HOTKEYS_SETTING)); }, [game.session, settings]);
   const saveHotkeys = useCallback(() => {
@@ -111,7 +134,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       const hk = Hotkeys.keyName(ev);
       if (hk) { // F1..F12 valem mesmo com o chat focado
         const hotkey = session.hotkeys.get(hk);
-        if (hotkey) { ev.preventDefault(); session.triggerHotkey(hotkey); }
+        if (hotkey) { ev.preventDefault(); session.helper.noteManualAction(); session.triggerHotkey(hotkey); }
         return;
       }
       if (chatFocused.current) return;
@@ -222,7 +245,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     const top = things[0];
     if (e.shiftKey && top) { session.look(top); return; }
     if (e.ctrlKey && top && top.isItem) { session.use(top); return; }
-    if (top && top.isCreature) { session.attack(top.id); return; }
+    if (top && top.isCreature) { session.helper.noteManualAction(); session.attack(top.id); return; }
     session.autoWalkTo(pos);
   };
 
@@ -290,7 +313,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="prey-button" onClick={() => game.session?.requestPrey()}>Prey</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="quests-button" onClick={() => game.session?.requestQuestLog()}>Quests</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="outfit-button" onClick={() => game.session?.requestOutfit()}>Outfit</button>}
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => { game.session?.disconnect(); onLeave(); }}>Sair</button>
+        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="helper-button" onClick={() => setHelperOpen(true)}>Helper</button>}
+        <button type="button" className="btn btn-secondary btn-small" onClick={() => { leaving.current = true; game.session?.disconnect(); onLeave(); }}>Sair</button>
       </div>
       <div className="game-body">
         <div className="map-column">
@@ -310,6 +334,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <QuestTrackerPanel session={game.session} />
             <BestiaryTrackerPanel session={game.session} scene={game.scene} />
             <VipPanel session={game.session} />
+            <HelperPanel session={game.session} onOpen={() => setHelperOpen(true)} />
             <HotkeysPanel session={game.session} onChange={saveHotkeys} />
           </aside>
         )}
@@ -324,6 +349,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.session.blessings.open && <BlessingsWindow session={game.session} />}
       {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
+      {game.session && helperOpen && <HelperWindow session={game.session} onClose={() => setHelperOpen(false)} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
     </main>

@@ -66,6 +66,7 @@ export class ThingType {
   get isSplash(): boolean { return this.flags.sp === 1; }
   get isFluidContainer(): boolean { return this.flags.fl === 1; }
   get isNotWalkable(): boolean { return this.flags.up === 1; }
+  get blocksProjectile(): boolean { return this.flags.bp === 1; }
   get isNotMoveable(): boolean { return this.flags.um === 1; }
   get isHangable(): boolean { return this.flags.hg === 1; }
   get isLyingCorpse(): boolean { return this.flags.ly === 1; }

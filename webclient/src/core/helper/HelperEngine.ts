@@ -1,0 +1,597 @@
+import type { LocalPlayer } from "../game/LocalPlayer";
+import type { GameMap } from "../game/GameMap";
+import type { Container } from "../game/Container";
+import type { Creature, Item, Thing } from "../game/Thing";
+import { Direction, type DirectionValue, type Position } from "../game/Position";
+import { SpellCatalog, countInArea, areaCells, type SpellInfo, type RuneInfo, type MonsterRef } from "./SpellCatalog";
+import { defaultHelperConfig, normalizeHelperConfig, isHealthPotion, isManaPotion, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
+
+/** o que o motor precisa do jogo — GameSession implementa; testes passam um fake */
+export interface HelperHost {
+  now(): number;
+  isOnline(): boolean;
+  readonly player: LocalPlayer;
+  readonly map: GameMap;
+  readonly containers: Map<number, Container>;
+  say(words: string): void;
+  /** usa item (pelo id, o servidor acha) em cima do proprio jogador */
+  useOnSelf(itemId: number): void;
+  useItemById(itemId: number): void;
+  useItemByIdWith(itemId: number, target: Thing): void;
+  useItem(item: Item): void;
+  attack(creatureId: number): void;
+  cancelAttackAndFollow(): void;
+  /** o modelo mudou (a UI redesenha) */
+  changed(): void;
+}
+
+/** intervalos do helper.lua (var_0_34) — o ciclo roda a cada 50 ms */
+const CYCLE_MS = 50;
+const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250 } as const;
+type CheckName = keyof typeof INTERVALS;
+const POTION_EXHAUST = 1000;
+const FOOD_EXHAUST = 1000;
+/** spells fixas do sio em amigo (client ids): exura sio, exura gran sio, exura tio sio (monk) */
+const SPELL_SIO = 84, SPELL_GRAN_SIO = 242, SPELL_TIO_SIO = 297;
+const UH_RUNE = 3160;
+/** helper.lua var_0_58 */
+const TARGET_LIKE = new Set([258]);
+
+const chebyshev = (a: Position, b: Position): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/** var_0_44: dentro da tela (7x5) e no mesmo andar */
+const inView = (a: Position, b: Position): boolean => Math.abs(a.x - b.x) <= 7 && Math.abs(a.y - b.y) <= 5 && a.z === b.z;
+
+interface ShooterEntry { kind: "spell"; spell: SpellInfo; config: ShooterSpell; slot: number }
+interface RuneEntry { kind: "rune"; rune: RuneInfo; config: ShooterRune; slot: number }
+type Entry = ShooterEntry | RuneEntry;
+interface Planned { entry: Entry; seqStep?: number }
+
+export interface HelperStatus {
+  enabled: boolean;
+  targetName: string;
+  lastAction: string;
+  lastActionAt: number;
+  /** slot do shooter que esta' na vez (destaque na UI) */
+  turnSlot: number;
+}
+
+/**
+ * Port do mods/game_helper do client .exe: um ciclo de 50 ms dispara cada
+ * checagem no proprio intervalo. Regras identicas ao Lua; o que o RubinOT fazia
+ * com pacote proprio (cast em posicao) vira `say`, que no Canary e' o unico jeito.
+ */
+export class HelperEngine {
+  config: HelperConfig = defaultHelperConfig();
+  /** chave mestra (o .exe nasce ligado; as ferramentas nascem desligadas) */
+  enabled = true;
+  readonly catalog = new SpellCatalog();
+  /** chamado depois de qualquer mudanca de config (a UI persiste) */
+  onSave: ((json: string) => void) | null = null;
+  readonly status: HelperStatus = { enabled: true, targetName: "", lastAction: "", lastActionAt: 0, turnSlot: -1 };
+
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private readonly elapsed: Record<CheckName, number> = { health: 0, mana: 0, routine: 0, friend: 0, haste: 0, shooter: 0, target: 0 };
+  /** cooldowns locais (500 ms apos soltar, potion/food exhaust) por cima dos do servidor */
+  private readonly localSpellUntil = new Map<number, number>();
+  private readonly localGroupUntil = new Map<string, number>();
+  private potionUntil = 0;
+  private foodUntil = 0;
+  private multiUseUntil = 0;
+  private lastHasteAt = 0;
+  private lastCastAt = 0;
+  private lastManualAt = 0;
+  private lastTargetId = 0;
+  private rotationStep = 0;
+  private lastShooterSpell: ShooterSpell | null = null;
+
+  constructor(private readonly host: HelperHost) {}
+
+  // ------------------------------------------------------------------ ciclo
+  start(): void {
+    if (this.timer) return;
+    this.timer = setInterval(() => this.cycle(), CYCLE_MS);
+  }
+  stop(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+  }
+  get running(): boolean { return this.timer !== null; }
+
+  /** o jogador fez algo na mao (hotkey/clique): com "hotkey priority" o shooter espera 1 s */
+  noteManualAction(): void { this.lastManualAt = this.host.now(); }
+  /** cooldown de uso multiplo (o servidor avisa "you are exhausted" — quem chama e' a UI/parsers) */
+  noteMultiUseCooldown(ms: number): void { this.multiUseUntil = this.host.now() + ms; }
+
+  setEnabled(v: boolean): void { this.enabled = v; this.status.enabled = v; this.host.changed(); }
+
+  load(json: string | null): void {
+    let raw: unknown = null;
+    if (json) { try { raw = JSON.parse(json); } catch { raw = null; } }
+    this.config = normalizeHelperConfig(raw);
+    this.host.changed();
+  }
+  toJSON(): string { return JSON.stringify(this.config, null, 2); }
+  /** muda a config e persiste */
+  update(fn: (c: HelperConfig) => void): void {
+    fn(this.config);
+    this.onSave?.(this.toJSON());
+    this.host.changed();
+  }
+  get profile(): ShooterProfile {
+    const p = this.config.shooterProfiles[this.config.selectedShooterProfile];
+    if (p) return p;
+    const first = Object.keys(this.config.shooterProfiles)[0];
+    if (first) { this.config.selectedShooterProfile = first; return this.config.shooterProfiles[first]!; }
+    return (this.config.shooterProfiles.Default = { aura: 0, instance: 0, autoTargetMode: 1, spells: [], runes: [] });
+  }
+
+  private cycle(): void {
+    if (!this.host.isOnline()) return;
+    for (const name of Object.keys(INTERVALS) as CheckName[]) {
+      this.elapsed[name] += CYCLE_MS;
+      if (this.elapsed[name] < INTERVALS[name]) continue;
+      this.elapsed[name] = 0;
+      try { this.run(name); } catch (e) { this.note(`erro em ${name}: ${(e as Error).message}`); }
+    }
+  }
+
+  private run(name: CheckName): void {
+    switch (name) {
+      case "health": return this.checkHealthHealing();
+      case "mana": return this.checkMana();
+      case "routine": return this.routineChecks();
+      case "friend": return this.checkFriendHealing();
+      case "haste": return this.checkAutoHaste();
+      case "shooter": return this.checkMagicShooter();
+      case "target": return this.checkAutoTarget();
+    }
+  }
+
+  private note(action: string): void {
+    this.status.lastAction = action;
+    this.status.lastActionAt = this.host.now();
+    this.host.changed();
+  }
+
+  // ------------------------------------------------------------------ util
+  private get player(): LocalPlayer { return this.host.player; }
+  private healthPercent(): number { const s = this.player.stats; return s.maxHealth > 0 ? (s.health / s.maxHealth) * 100 : 100; }
+  private manaPercent(): number { const s = this.player.stats; return s.maxMana > 0 ? (s.mana / s.maxMana) * 100 : 100; }
+
+  /** LocalPlayer::getInventoryCount: equipado + containers ABERTOS */
+  inventoryCount(itemId: number): number {
+    let n = 0;
+    for (const it of this.player.inventory) if (it && it.id === itemId) n += Math.max(1, it.count);
+    for (const c of this.host.containers.values()) for (const it of c.items) if (it.id === itemId) n += Math.max(1, it.count);
+    return n;
+  }
+  hasItem(itemId: number): boolean { return itemId > 0 && this.inventoryCount(itemId) > 0; }
+
+  private isSpellOnCooldown(spell: { id: number; group: Record<string, number> | number }): boolean {
+    const now = this.host.now();
+    const p = this.player;
+    if ((p.spellCooldowns.get(spell.id) ?? 0) > now || (this.localSpellUntil.get(spell.id) ?? 0) > now) return true;
+    const groups = typeof spell.group === "number" ? [String(spell.group)] : Object.keys(spell.group);
+    for (const g of groups) {
+      if ((p.groupCooldowns.get(Number(g)) ?? 0) > now || (this.localGroupUntil.get(g) ?? 0) > now) return true;
+    }
+    return false;
+  }
+  private markCast(spell: { id: number; group: Record<string, number> | number }, ms = 500): void {
+    const until = this.host.now() + ms;
+    this.localSpellUntil.set(spell.id, until);
+    const groups = typeof spell.group === "number" ? [String(spell.group)] : Object.keys(spell.group);
+    for (const g of groups) this.localGroupUntil.set(g, until);
+  }
+
+  /** var_0_45: monstros vivos, nao-summon, conhecidos no mapa (mesmo andar do jogador) */
+  private monstersAround(): Creature[] {
+    const out: Creature[] = [];
+    const z = this.player.position.z;
+    for (const c of this.host.map.allCreatures()) {
+      if (c === this.player || c.position.z !== z) continue;
+      if (c.creatureType !== 1 || c.healthPercent <= 0) continue; // 1 = monstro; 3/4 = summons
+      if (!this.host.map.getTile(c.position)) continue; // fora da janela conhecida
+      out.push(c);
+    }
+    return out;
+  }
+  private attacking(): Creature | undefined {
+    const id = this.player.attackingId;
+    return id ? this.host.map.getCreatureById(id) : undefined;
+  }
+
+  /** castHealingSpell: cooldown, soul e item-fonte; fala as palavras */
+  private castSpell(id: number, what: string): boolean {
+    const spell = this.catalog.get(id);
+    if (!spell || spell.id === 0) return false;
+    if (this.isSpellOnCooldown(spell)) return false;
+    if (spell.soul > 0) {
+      if (this.player.stats.soul < spell.soul) return false;
+      if (spell.source && !this.hasItem(spell.source)) return false;
+    }
+    this.host.say(spell.words);
+    this.markCast(spell);
+    this.note(`${what}: ${spell.words}`);
+    return true;
+  }
+
+  private usePotion(itemId: number): boolean {
+    const now = this.host.now();
+    if (this.potionUntil > now || this.multiUseUntil > now) return true;
+    if (!this.hasItem(itemId)) return false;
+    this.host.useOnSelf(itemId);
+    this.potionUntil = now + POTION_EXHAUST;
+    this.note(`potion ${itemId}`);
+    return true;
+  }
+
+  // ------------------------------------------------------------------ cura
+  /** checkHealthHealing: potions de vida (menor % primeiro) e spells de cura (menor % primeiro) */
+  private checkHealthHealing(): void {
+    if (!this.enabled) return;
+    const hp = this.healthPercent();
+    const potions = this.config.potions.filter((p) => p.priority < 2).sort((a, b) => (a.percent === b.percent ? a.priority - b.priority : a.percent - b.percent));
+    for (const p of potions) {
+      if (this.hasItem(p.id) && isHealthPotion(p.id) && hp <= p.percent) this.usePotion(p.id);
+    }
+    const spells = [...this.config.spells].sort((a, b) => (a.percent === b.percent ? a.id - b.id : a.percent - b.percent));
+    for (const s of spells) {
+      if (s.id === 0 || HEAL_SPELLS_EXCLUDED.has(s.id)) continue;
+      if (hp <= s.percent) this.castSpell(s.id, "cura");
+    }
+  }
+
+  /** checkMana: potion de mana (vida em risco tem prioridade) + mana training */
+  private checkMana(): void {
+    if (!this.enabled) return;
+    const s = this.player.stats;
+    const mp = this.manaPercent();
+    const hp = this.healthPercent();
+    // se uma potion de vida esta' devida, a de mana espera
+    const healthDue = this.config.potions.some((p) => this.hasItem(p.id) && isHealthPotion(p.id) && p.priority !== 2 && hp <= p.percent);
+    if (!healthDue) {
+      const manaPotions = this.config.potions.filter((p) => isManaPotion(p.id) || p.priority === 2).sort((a, b) => a.percent - b.percent);
+      for (const p of manaPotions) {
+        if (this.hasItem(p.id) && mp <= p.percent) { this.usePotion(p.id); break; }
+      }
+    }
+    const t = this.config.training[0];
+    if (t && t.enabled && t.id !== 0 && s.maxMana > 0 && mp >= t.percent) this.castSpell(t.id, "treino");
+  }
+
+  // ------------------------------------------------------------------ rotina (1 s)
+  private routineChecks(): void {
+    if (!this.enabled) return;
+    if (this.player.stats.regenerationTime <= 500) this.autoEatFood();
+    this.autoChangeGold();
+  }
+
+  private autoEatFood(): void {
+    if (!this.config.autoEatFood) return;
+    const now = this.host.now();
+    if (this.foodUntil >= now) return;
+    for (const id of FOOD_IDS) {
+      if (this.inventoryCount(id) > 0) {
+        this.host.useItemById(id);
+        this.foodUntil = now + FOOD_EXHAUST;
+        this.note(`comeu ${id}`);
+        return;
+      }
+    }
+  }
+
+  /** Helper.changeGold do compat: uma pilha fechada de 100 gold/platinum por vez, nos containers abertos */
+  private autoChangeGold(): void {
+    if (!this.config.autoChangeGold) return;
+    for (const c of this.host.containers.values()) {
+      for (const it of c.items) {
+        if ((it.id === 3031 || it.id === 3035) && it.count >= 100) { this.host.useItem(it); this.note("trocou moedas"); return; }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ haste
+  private checkAutoHaste(): void {
+    if (!this.enabled) return;
+    const h = this.config.haste[0];
+    if (!h || !h.enabled || h.id === 0) return;
+    if (!h.safecast && this.player.isInPz) return;
+    const spell = this.catalog.get(h.id);
+    if (!spell) return;
+    if (!this.healthPriorityOk()) return;
+    const now = this.host.now();
+    if (now < this.lastHasteAt + spell.duration) return;
+    if (this.castSpell(h.id, "haste")) this.lastHasteAt = now;
+  }
+
+  /** checkHealthPriority: com a vida abaixo de alguma regra de cura, nada de haste/sio */
+  private healthPriorityOk(): boolean {
+    const hp = this.healthPercent();
+    for (const s of this.config.spells) if (s.id !== 0 && hp <= s.percent) return false;
+    return true;
+  }
+
+  // ------------------------------------------------------------------ amigos (party)
+  private checkFriendHealing(): void {
+    if (!this.enabled) return;
+    if (this.player.shield < 3) return; // nao esta' em party
+    const [f1, f2] = this.config.friendhealing;
+    const [g1, g2] = this.config.gransiohealing;
+    const me = this.player.position;
+    const members = [...this.host.map.allCreatures()].filter((c) => c !== this.player && c.creatureType === 0 && c.shield >= 3);
+    members.sort((a, b) => (a.name === f1?.name ? -1 : b.name === f1?.name ? 1 : a.name.localeCompare(b.name)));
+    for (const m of members) {
+      const hp = m.healthPercent;
+      if (!this.host.map.isSightClear(me, m.position) || !inView(me, m.position)) continue;
+      if (g1?.enabled && m.name === g1.name && hp <= g1.percent) this.healFriend(m, SPELL_GRAN_SIO);
+      if (g2?.enabled && m.name === g2.name && hp <= g2.percent) this.healFriend(m, SPELL_GRAN_SIO);
+      for (const f of [f1, f2]) {
+        if (!f?.enabled || m.name !== f.name || hp > f.percent) continue;
+        const voc = SpellCatalog.translateVocation(this.player.vocation);
+        if (voc === 5) this.useUhOn(m);
+        else if (voc === 9) this.healFriend(m, SPELL_TIO_SIO);
+        else this.healFriend(m, SPELL_SIO);
+      }
+    }
+  }
+  private healFriend(friend: Creature, spellId: number): void {
+    const spell = this.catalog.get(spellId);
+    if (!spell) return;
+    if (!this.healthPriorityOk() || this.isSpellOnCooldown(spell)) return;
+    this.host.say(`${spell.words} "${friend.name}"`);
+    this.markCast(spell);
+    this.note(`${spell.words} em ${friend.name}`);
+  }
+  private useUhOn(friend: Creature): void {
+    if (!this.healthPriorityOk() || !this.hasItem(UH_RUNE)) return;
+    const now = this.host.now();
+    if (this.multiUseUntil > now) return;
+    this.host.useItemByIdWith(UH_RUNE, friend);
+    this.multiUseUntil = now + 1000;
+    this.note(`UH em ${friend.name}`);
+  }
+
+  // ------------------------------------------------------------------ auto target
+  private disableAutoTarget(reason: string): void {
+    this.update((c) => { c.autoTargetEnabled = false; });
+    this.note(`auto target desligado: ${reason}`);
+  }
+
+  private checkAutoTarget(): void {
+    if (!this.enabled || !this.config.autoTargetEnabled) return;
+    const p = this.player;
+    if (p.isInPz) { this.disableAutoTarget("zona de protecao"); return; }
+    const me = p.position;
+    const mode = this.config.autoTargetMode;
+    const current = this.attacking();
+    // alvo atual valido e ainda a vista: mantem (a menos que a regra de troca abaixo mande)
+    if (current && current.id !== this.lastTargetId && current.healthPercent > 0 && inView(me, current.position) && this.host.map.isSightClear(me, current.position)) {
+      this.config.currentLockedTargetId = current.id;
+      this.status.targetName = current.name;
+      return;
+    }
+    const monsters = this.monstersAround();
+    const refs: MonsterRef[] = monsters.map((m) => ({ position: m.position, id: m.id }));
+    const aoeArea = this.catalog.area(SpellCatalog.translateVocation(p.vocation) === 7 ? "AREA_CIRCLE2X2" : "AREA_CIRCLE3X3") ?? [[1, 1, 1], [1, 3, 1], [1, 1, 1]];
+    type Cand = { id: number; distance: number; health: number };
+    let closest: Cand | null = null, farthest: Cand | null = null, lowest: Cand | null = null, highest: Cand | null = null;
+    let closestLow: Cand | null = null, closestHigh: Cand | null = null, farthestLow: Cand | null = null, farthestHigh: Cand | null = null;
+    let bestAoe: { id: number; creatures: number } | null = null;
+    let currentSeen = false, currentDist = Infinity, currentHp = Infinity;
+    for (const m of monsters) {
+      const hp = m.healthPercent;
+      if (hp <= 0 || !inView(me, m.position) || !this.host.map.isSightClear(me, m.position)) continue;
+      const d = chebyshev(me, m.position);
+      if (current && m.id === current.id) { currentSeen = true; currentDist = d; currentHp = hp; }
+      const c: Cand = { id: m.id, distance: d, health: hp };
+      if (!closest || d < closest.distance) closest = c;
+      if (!farthest || d > farthest.distance) farthest = c;
+      if (!lowest || hp < lowest.health) lowest = c;
+      if (!highest || hp > highest.health) highest = c;
+      if (!closestLow || d < closestLow.distance || (d === closestLow.distance && hp < closestLow.health)) closestLow = c;
+      if (!closestHigh || d < closestHigh.distance || (d === closestHigh.distance && hp > closestHigh.health)) closestHigh = c;
+      if (!farthestLow || d > farthestLow.distance || (d === farthestLow.distance && hp < farthestLow.health)) farthestLow = c;
+      if (!farthestHigh || d > farthestHigh.distance || (d === farthestHigh.distance && hp > farthestHigh.health)) farthestHigh = c;
+      const n = countInArea(m.position, Direction.North, aoeArea, refs, true, (a, b) => this.host.map.isSightClear(a, b));
+      if (!bestAoe || n > bestAoe.creatures) bestAoe = { id: m.id, creatures: n };
+    }
+    const pick: Cand | { id: number; creatures: number } | null = ([null, closest, farthest, lowest, highest, bestAoe, closestLow, closestHigh, farthestLow, farthestHigh] as const)[mode] ?? closestLow;
+    const chosen = pick && pick.id ? this.host.map.getCreatureById(pick.id) : undefined;
+    const hysteresisModes = mode === 3 || mode === 4 || mode >= 6;
+    const HP_GAP = 15, DIST_GAP = 2;
+    if (hysteresisModes && currentSeen && pick && pick.id && current && pick.id !== current.id) {
+      // so' troca de alvo quando a vantagem e' clara (evita ping-pong)
+      const c = pick as Cand;
+      let switchOk = false;
+      if (mode === 3) switchOk = HP_GAP <= currentHp - c.health;
+      else if (mode === 4) switchOk = HP_GAP <= c.health - currentHp;
+      else {
+        const preferClose = mode === 6 || mode === 7;
+        const preferLow = mode === 6 || mode === 8;
+        if (preferClose && c.distance <= 1 && currentDist > 1) switchOk = true;
+        else {
+          const distGain = preferClose ? currentDist - c.distance : c.distance - currentDist;
+          const hpGain = preferLow ? currentHp - c.health : c.health - currentHp;
+          switchOk = DIST_GAP <= distGain || (Math.abs(c.distance - currentDist) <= 1 && HP_GAP <= hpGain);
+        }
+      }
+      if (!switchOk) { this.config.currentLockedTargetId = current.id; this.lastTargetId = current.id; return; }
+    } else if (hysteresisModes && currentSeen && pick && current && pick.id === current.id) {
+      this.config.currentLockedTargetId = current.id; this.lastTargetId = current.id; return;
+    }
+    if (chosen && (!current || current.id !== chosen.id)) {
+      if (p.followingId) this.host.cancelAttackAndFollow();
+      this.host.attack(chosen.id);
+      this.config.currentLockedTargetId = chosen.id;
+      this.lastTargetId = chosen.id;
+      this.status.targetName = chosen.name;
+      this.note(`alvo: ${chosen.name}`);
+    }
+  }
+
+  // ------------------------------------------------------------------ shooter
+  private disableShooter(reason: string): void {
+    this.update((c) => { c.magicShooterEnabled = false; });
+    this.note(`shooter desligado: ${reason}`);
+  }
+
+  /** var_0_47: ordem da rotacao com repeatEvery */
+  private rotationOrder(entries: Entry[]): number[] {
+    const items = entries.filter((e): e is ShooterEntry => e.kind === "spell" && !e.config.outOfCycle).map((e) => ({ priority: e.config.priority, repeatEvery: e.config.repeatEvery || 0 })).sort((a, b) => a.priority - b.priority);
+    const repeatOf = new Map<number, number>();
+    for (const it of items) repeatOf.set(it.priority, it.repeatEvery);
+    const order: number[] = [];
+    const counters = new Map<number, number>();
+    for (const it of items) {
+      order.push(it.priority);
+      if (it.repeatEvery > 0) counters.set(it.priority, it.repeatEvery);
+      for (const [prio, left] of counters) {
+        if (prio === it.priority) continue;
+        const next = left - 1;
+        if (next <= 0) { order.push(prio); counters.set(prio, repeatOf.get(prio) ?? 0); } else counters.set(prio, next);
+      }
+    }
+    return order;
+  }
+
+  private checkMagicShooter(): void {
+    if (!this.enabled || !this.config.magicShooterEnabled) return;
+    const p = this.player;
+    if (p.isInPz) { this.disableShooter("zona de protecao"); return; }
+    if (p.followingId) { this.disableShooter("seguindo alguem"); return; }
+    const now = this.host.now();
+    if (this.config.magicShooterHotkeyPriority && now - this.lastManualAt < 1000) return;
+    const profile = this.profile;
+    const me = p.position;
+    const monsters = this.monstersAround();
+    const refs: MonsterRef[] = monsters.map((m) => ({ position: m.position, id: m.id }));
+    let nearby = 0;
+    for (const m of monsters) if (chebyshev(me, m.position) <= 6) nearby++;
+    const sight = (a: Position, b: Position) => this.host.map.isSightClear(a, b);
+
+    const entries: Entry[] = [];
+    profile.spells.forEach((cfg, i) => { const spell = cfg.id ? this.catalog.get(cfg.id) : undefined; if (spell) entries.push({ kind: "spell", spell, config: cfg, slot: i }); });
+    profile.runes.forEach((cfg, i) => { const rune = cfg.id ? this.catalog.rune(cfg.id) : undefined; if (rune) entries.push({ kind: "rune", rune, config: cfg, slot: i }); });
+    entries.sort((a, b) => (a.kind === "spell" && b.kind === "spell" ? a.config.priority - b.config.priority : 0));
+
+    let planned: Planned[] = entries.map((e) => ({ entry: e }));
+    let order: number[] = [];
+    let turnSlot = -1;
+    if (this.config.magicShooterStrictOrder && entries.length > 0) {
+      planned = [];
+      const outOfCycle = entries.filter((e): e is ShooterEntry => e.kind === "spell" && e.config.outOfCycle).sort((a, b) => a.config.priority - b.config.priority);
+      for (const e of outOfCycle) planned.push({ entry: e });
+      order = this.rotationOrder(entries);
+      if (order.length > 0) {
+        if (this.rotationStep < 1 || order.length < this.rotationStep) this.rotationStep = 1;
+        const byPriority = new Map<number, ShooterEntry>();
+        for (const e of entries) if (e.kind === "spell" && !e.config.outOfCycle) byPriority.set(e.config.priority, e);
+        for (let i = 0; i < order.length; i++) {
+          const e = byPriority.get(order[this.rotationStep - 1]!);
+          if (e && SpellCatalog.isOffensive(e.spell) && !this.isSpellOnCooldown(e.spell)) break;
+          this.rotationStep = (this.rotationStep % order.length) + 1;
+        }
+        const e = byPriority.get(order[this.rotationStep - 1]!);
+        if (e) { planned.push({ entry: e, seqStep: this.rotationStep }); turnSlot = e.slot; }
+      }
+      for (const e of entries) if (e.kind === "rune") planned.push({ entry: e });
+    } else {
+      const spells = entries.filter((e): e is ShooterEntry => e.kind === "spell");
+      if (spells.length > 0) {
+        let idx = 0;
+        if (this.lastShooterSpell) { const i = spells.findIndex((e) => e.config === this.lastShooterSpell); if (i >= 0) idx = i; }
+        turnSlot = spells[(idx + 1) % spells.length]!.slot;
+      }
+    }
+    this.status.turnSlot = turnSlot;
+
+    const manaPct = this.manaPercent();
+    const voc = SpellCatalog.translateVocation(p.vocation);
+    const target = this.attacking();
+    const targetPos = target?.position;
+    for (const { entry, seqStep } of planned) {
+      if (entry.kind === "spell") {
+        const { spell, config } = entry;
+        const targetLike = SpellCatalog.needsTarget(spell);
+        const castMode = spell.castOnPosition ? (config.castMode || 0) : 0;
+        if (p.stats.mana < spell.mana) continue;
+        if (targetLike && !target && castMode === 0) continue;
+        if (spell.vocations.length > 0 && !spell.vocations.includes(voc)) continue;
+        if (p.knownSpells.length > 0 && !p.knownSpells.includes(spell.id)) continue;
+        if (spell.spender) continue; // harmonia (monk) nao chega ao web client ainda
+        if (manaPct < config.percent) continue;
+        let count = 0;
+        if (castMode === 1) {
+          // sem mouse: "posicao apontada" = a do alvo atual
+          if (!targetPos || !spell.area) continue;
+          count = countInArea(targetPos, Direction.North, spell.area, refs, true, sight);
+        } else if (castMode === 2) {
+          if (!spell.area) continue;
+          count = countInArea(me, Direction.North, spell.area, refs, true, sight);
+        } else if (spell.chain) {
+          if (target && targetPos) { if (inView(me, targetPos) && sight(me, targetPos)) count = Math.max(nearby, 1); }
+          else if (nearby > 0) count = nearby;
+        } else if (targetLike) {
+          if (!targetPos || targetPos.z !== me.z) continue;
+          const range = spell.range || 3;
+          if (chebyshev(me, targetPos) <= range) count = spell.area ? countInArea(targetPos, Direction.North, spell.area, refs, true, sight) : 1;
+        } else if (spell.area) {
+          count = countInArea(me, p.direction as DirectionValue, spell.area, refs, false, sight);
+        }
+        const singleTargetHold = castMode === 0 && !SpellCatalog.isAreaSpell(spell) && !spell.chain && !TARGET_LIKE.has(spell.id) && !config.forceCast && nearby > 1;
+        if (count < config.creatures || singleTargetHold) continue;
+        if (this.isSpellOnCooldown(spell)) continue;
+        this.lastCastAt = now;
+        this.host.say(spell.words);
+        this.markCast(spell);
+        this.note(`shooter: ${spell.words}`);
+        if (this.config.magicShooterStrictOrder) { this.advanceRotation(seqStep, order.length); return; }
+        this.lastShooterSpell = config;
+      } else {
+        const { rune, config } = entry;
+        if (this.inventoryCount(config.id) <= 0) continue;
+        let thing: Thing | undefined;
+        const castMode = config.castMode || 0;
+        if (castMode === 1 && rune.area) {
+          if (targetPos && countInArea(targetPos, Direction.North, rune.area, refs, true, sight) >= config.creatures) thing = this.topThingAt(targetPos);
+        } else if (castMode === 2 && rune.area) {
+          if (countInArea(me, Direction.North, rune.area, refs, true, sight) >= config.creatures) thing = this.topThingAt(me);
+        } else if (rune.area) {
+          // var_0_80: a criatura cuja area pega mais bichos
+          let best = 0;
+          for (const m of monsters) {
+            if (!inView(me, m.position) || !sight(me, m.position)) continue;
+            const n = countInArea(m.position, p.direction as DirectionValue, rune.area, refs, true, sight);
+            if (config.creatures <= n && best < n) { best = n; thing = m; }
+          }
+        } else if (target && targetPos && inView(me, targetPos) && sight(me, targetPos)) thing = target;
+        if (!thing || (!config.forceCast && !rune.area && nearby > 1)) continue;
+        if (this.isSpellOnCooldown(rune)) continue;
+        if (this.multiUseUntil > now) continue;
+        this.lastCastAt = now;
+        this.host.useItemByIdWith(config.id, thing);
+        this.localGroupUntil.set(String(rune.group), now + 500);
+        this.note(`runa ${rune.name}`);
+        if (this.config.magicShooterStrictOrder) { this.advanceRotation(seqStep, order.length); return; }
+      }
+    }
+  }
+
+  private advanceRotation(seqStep: number | undefined, steps: number): void {
+    if (seqStep === undefined) return;
+    this.rotationStep = steps < 1 ? 1 : (seqStep % steps) + 1;
+  }
+
+  private topThingAt(pos: Position): Thing | undefined {
+    const tile = this.host.map.getTile(pos);
+    if (!tile || tile.things.length === 0) return undefined;
+    return tile.things[tile.things.length - 1];
+  }
+
+  /** para a UI: spells que fazem sentido no shooter (ofensivas) e nas curas, ja' filtradas pela vocacao */
+  offensiveSpells(): SpellInfo[] { return this.catalog.forVocation(this.player.vocation).filter((s) => SpellCatalog.isOffensive(s)); }
+  healingSpells(): SpellInfo[] { return this.catalog.forVocation(this.player.vocation).filter((s) => s.type === "Instant" && !SpellCatalog.isOffensive(s)); }
+  /** area de uma spell/rune para preview (celulas 1/2/3) */
+  static cells(area: number[][] | null): number { return area ? areaCells(area) : 0; }
+}

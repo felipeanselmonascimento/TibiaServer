@@ -461,8 +461,8 @@ export class GameParser {
       case ServerOpcode.PlayerSkills: this.parsePlayerSkills(msg); return;
       case ServerOpcode.PlayerState: { this.player.states = msg.getU64(); msg.getU8(); return; }
       case ServerOpcode.ClearTarget: { const seq = msg.getU32(); this.events.onClearTarget?.(seq); return; }
-      case ServerOpcode.SpellDelay: msg.getU16(); msg.getU32(); return;
-      case ServerOpcode.SpellGroupDelay: msg.getU8(); msg.getU32(); return;
+      case ServerOpcode.SpellDelay: { const id = msg.getU16(); const ms = msg.getU32(); this.player.spellCooldowns.set(id, this.now() + ms); return; }
+      case ServerOpcode.SpellGroupDelay: { const g = msg.getU8(); const ms = msg.getU32(); this.player.groupCooldowns.set(g, this.now() + ms); return; }
       case ServerOpcode.MultiUseDelay: msg.getU32(); return;
       case ServerOpcode.PlayerModes: { // chase, safe, pvp (sem fight mode >= 1525)
         const chase = msg.getU8(); const safe = msg.getU8() !== 0; const pvp = msg.getU8();
@@ -1274,7 +1274,9 @@ export class GameParser {
     this.player.vocation = msg.getU8();
     msg.getU8(); // prey enabled
     const spells = msg.getU16();
-    for (let i = 0; i < spells; i++) msg.getU16();
+    const known: number[] = [];
+    for (let i = 0; i < spells; i++) known.push(msg.getU16());
+    this.player.knownSpells = known;
     msg.getU8(); // magic shield active
   }
 

@@ -19,6 +19,12 @@ export class Tile {
     return first && first.isItem && first.type.isGround ? first : undefined;
   }
 
+  /** Tile::isLookPossible: nenhum item que bloqueia projetil (parede, porta fechada...) */
+  get isLookPossible(): boolean {
+    for (const t of this.things) if (t.isItem && t.type.blocksProjectile) return false;
+    return true;
+  }
+
   get groundSpeed(): number {
     return this.ground?.type.groundSpeed || 100;
   }

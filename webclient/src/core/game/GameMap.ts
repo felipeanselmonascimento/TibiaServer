@@ -1,4 +1,4 @@
-import { positionKey, type Position } from "./Position";
+import { positionEquals, positionKey, type Position } from "./Position";
 import { Tile } from "./Tile";
 import { AnimatedText, Creature, Effect, Missile, type Thing } from "./Thing";
 
@@ -94,6 +94,28 @@ export class GameMap {
 
   addCreature(creature: Creature): void { this.creatures.set(creature.id, creature); }
   getCreatureById(id: number): Creature | undefined { return this.creatures.get(id); }
+  /** Map::isSightClear do OTClient: linha de Bresenham entre os dois tiles sem item que bloqueie projetil */
+  isSightClear(from: Position, to: Position): boolean {
+    if (positionEquals(from, to)) return true;
+    const start = { ...(from.z > to.z ? to : from) };
+    const dest = from.z > to.z ? from : to;
+    const mx = start.x < dest.x ? 1 : start.x === dest.x ? 0 : -1;
+    const my = start.y < dest.y ? 1 : start.y === dest.y ? 0 : -1;
+    const A = dest.y - start.y;
+    const B = start.x - dest.x;
+    const C = -(A * dest.x + B * dest.y);
+    while (start.x !== dest.x || start.y !== dest.y) {
+      const moveHor = Math.abs(A * (start.x + mx) + B * start.y + C);
+      const moveVer = Math.abs(A * start.x + B * (start.y + my) + C);
+      const moveCross = Math.abs(A * (start.x + mx) + B * (start.y + my) + C);
+      if (start.y !== dest.y && (start.x === dest.x || moveHor > moveVer || moveHor > moveCross)) start.y += my;
+      if (start.x !== dest.x && (start.y === dest.y || moveVer > moveHor || moveVer > moveCross)) start.x += mx;
+      const tile = this.getTile({ x: start.x, y: start.y, z: start.z });
+      if (tile && !tile.isLookPossible) return false;
+    }
+    return true;
+  }
+
   /** todas as criaturas conhecidas (o renderer procura as que estao andando) */
   allCreatures(): IterableIterator<Creature> { return this.creatures.values(); }
 
