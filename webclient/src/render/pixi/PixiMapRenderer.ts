@@ -3,13 +3,14 @@ import type { IMapRenderer, MapScene } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
 import { OutfitColorizer } from "./OutfitColorizer";
 import { ThingCategory, FrameGroupType, type ThingType, type FrameGroup } from "@/core/assets/ThingTypes";
-import { Direction, type Position } from "@/core/game/Position";
+import { Direction, positionEquals, type Position } from "@/core/game/Position";
 import { MAP_AWARE_UNDERGROUND_RANGE, MAP_MAX_Z, MAP_SEA_FLOOR, MAP_UNDERGROUND_FLOOR } from "@/core/game/GameMap";
 import type { Tile } from "@/core/game/Tile";
-import { Creature, Item, StackPriority, type Effect, type Thing } from "@/core/game/Thing";
+import { Creature, Item, StackPriority, type Effect, type Missile, type Thing } from "@/core/game/Thing";
 
 const TILE = 32;
 const MAX_ELEVATION = 24;
+const ANIMATED_TEXT_DURATION = 1000;
 const VISIBLE_W = 15;
 const VISIBLE_H = 11;
 
@@ -26,16 +27,21 @@ export class PixiMapRenderer implements IMapRenderer {
   private colorizer: OutfitColorizer | null = null;
   private readonly world = new Container();
   private readonly overlay = new Container();
+  private readonly marks = new Graphics();
   private readonly spritePool: Sprite[] = [];
   private spritesUsed = 0;
   private readonly labels = new Map<number, { text: Text; bar: Graphics }>();
   private readonly nameStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fill: 0x00ff00, stroke: { color: 0x000000, width: 2 } });
+  private readonly animTextStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fontWeight: "bold", fill: 0xffffff, stroke: { color: 0x000000, width: 2 } });
+  private readonly animTextPool: Text[] = [];
+  /** estado do ultimo frame para o hit-test */
+  private last = { scale: 1, originX: 0, originY: 0, cam: { x: 0, y: 0, z: 7 } as Position };
 
   async mount(container: HTMLElement): Promise<void> {
     const app = new Application();
     await app.init({ background: "#000000", resizeTo: container, antialias: false, preference: "webgl", roundPixels: true });
     container.appendChild(app.canvas);
-    app.stage.addChild(this.world, this.overlay);
+    app.stage.addChild(this.world, this.marks, this.overlay);
     app.ticker.add(() => this.draw());
     this.app = app;
   }
@@ -56,29 +62,39 @@ export class PixiMapRenderer implements IMapRenderer {
     this.app = null;
   }
 
+  pickTile(x: number, y: number): Position | null {
+    const { scale, originX, originY, cam } = this.last;
+    if (!this.scene) return null;
+    const tx = Math.floor((x / scale - originX) / TILE);
+    const ty = Math.floor((y / scale - originY) / TILE);
+    return { x: cam.x + tx, y: cam.y + ty, z: cam.z };
+  }
+
   // ------------------------------------------------------------------ frame
   private draw(): void {
     const app = this.app;
     const scene = this.scene;
     if (!app || !scene || !this.sheets) return;
-    const now = performance.now() + (Date.now() - performance.now()); // Date.now() alinhado ao relogio do modelo
+    const now = Date.now();
     const { map, player } = scene;
     const center = map.centralPosition;
     if (center.x === 0 && center.y === 0) return;
 
     this.beginSprites();
-    map.expire(now, (e) => this.effectDuration(e), 1000, 1000);
+    map.expire(now, (e) => this.effectDuration(e), Infinity, ANIMATED_TEXT_DURATION); // missiles expiram no drawMissiles
 
     // escala: a viewport 15x11 preenche a altura disponivel
     const scale = Math.max(1, Math.floor(Math.min(app.screen.width / (VISIBLE_W * TILE), app.screen.height / (VISIBLE_H * TILE))));
     this.world.scale.set(scale);
     this.overlay.scale.set(scale);
+    this.marks.scale.set(scale);
 
     // o jogador (com o passo em curso) fica no centro da tela
     const playerOffset = this.walkOffset(player, now);
+    const cam: Position = player.walk ? player.walk.to : player.visualPosition;
     const originX = Math.floor(app.screen.width / scale / 2) - TILE / 2 - playerOffset.x;
     const originY = Math.floor(app.screen.height / scale / 2) - TILE / 2 - playerOffset.y;
-    const cam: Position = player.walk ? player.walk.to : player.position;
+    this.last = { scale, originX, originY, cam };
 
     const firstFloor = this.firstVisibleFloor(scene, cam);
     const lastFloor = cam.z > MAP_SEA_FLOOR ? Math.min(cam.z + MAP_AWARE_UNDERGROUND_RANGE, MAP_MAX_Z) : MAP_SEA_FLOOR;
@@ -86,24 +102,78 @@ export class PixiMapRenderer implements IMapRenderer {
     const rangeY = Math.ceil(app.screen.height / scale / TILE / 2) + 2;
 
     const seenCreatures = new Set<number>();
+    let playerDrawn = false;
     for (let z = lastFloor; z >= firstFloor; z--) {
       const shift = cam.z - z; // andares acima aparecem deslocados para baixo/direita
       for (let y = cam.y - rangeY; y <= cam.y + rangeY; y++) {
         for (let x = cam.x - rangeX; x <= cam.x + rangeX; x++) {
           const tile = map.getTile({ x, y, z });
-          if (!tile) continue;
           const dx = originX + (x - cam.x + shift) * TILE;
           const dy = originY + (y - cam.y + shift) * TILE;
-          this.drawTile(tile, dx, dy, now, seenCreatures);
+          if (tile) playerDrawn = this.drawTile(tile, dx, dy, now, seenCreatures) || playerDrawn;
+          // jogador num "tile virtual" (prewalk): desenha onde a previsao o poe
+          if (!playerDrawn && z === cam.z && player.predictedPosition && positionEquals(player.predictedPosition, { x, y, z })) {
+            this.drawCreature(player, dx, dy, 0, now);
+            seenCreatures.add(player.id);
+            playerDrawn = true;
+          }
         }
       }
     }
+    this.drawMissiles(scene, cam, originX, originY, now);
     this.endSprites();
+    this.drawMarks(scene, cam, originX, originY, now);
     this.drawLabels(scene, cam, originX, originY, now, seenCreatures);
+    this.drawAnimatedTexts(scene, cam, originX, originY, now);
   }
 
-  private drawTile(tile: Tile, dx: number, dy: number, now: number, seen: Set<number>): void {
+  /** Missile::draw: interpola from -> to em 150ms*sqrt(distancia); padrao = direcao */
+  private drawMissiles(scene: MapScene, cam: Position, originX: number, originY: number, now: number): void {
+    const list = scene.map.missiles;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const m = list[i]!;
+      const dx = m.to.x - m.from.x;
+      const dy = m.to.y - m.from.y;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      const duration = 150 * Math.sqrt(len);
+      const t = duration > 0 ? (now - m.startedAt) / duration : 1;
+      if (t >= 1 || m.from.z !== cam.z) { list.splice(i, 1); continue; }
+      const g = m.type.groups[0];
+      if (!g) continue;
+      const [px, py] = missilePattern(m);
+      const x = originX + (m.from.x - cam.x) * TILE + dx * TILE * t;
+      const y = originY + (m.from.y - cam.y) * TILE + dy * TILE * t;
+      this.blit(this.sheets!.get(m.type.spriteId(g, 0, px % g.patternWidth, py % g.patternHeight, 0, 0)), m.type, Math.round(x), Math.round(y));
+    }
+  }
+
+  /** AnimatedText::drawText: sobe 48px em 1s e some no ultimo 1/6 */
+  private drawAnimatedTexts(scene: MapScene, cam: Position, originX: number, originY: number, now: number): void {
+    const list = scene.map.animatedTexts.filter((a) => a.position.z === cam.z);
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]!;
+      let text = this.animTextPool[i];
+      if (!text) { text = new Text({ text: "", style: this.animTextStyle.clone() }); text.resolution = 2; this.overlay.addChild(text); this.animTextPool.push(text); }
+      const t = now - a.startedAt;
+      if (text.text !== a.text) text.text = a.text;
+      text.style.fill = color8bit(a.color);
+      text.visible = true;
+      // textos no mesmo tile empilham para nao se sobrepor
+      let stack = 0;
+      for (let j = 0; j < i; j++) if (positionEquals(list[j]!.position, a.position)) stack++;
+      text.x = Math.round(originX + (a.position.x - cam.x) * TILE + 24 - text.width / 2);
+      text.y = Math.round(originY + (a.position.y - cam.y) * TILE + 8 - 48 * t / ANIMATED_TEXT_DURATION - stack * 12);
+      const t0 = ANIMATED_TEXT_DURATION / 1.2;
+      text.alpha = t > t0 ? 1 - (t - t0) / (ANIMATED_TEXT_DURATION - t0) : 1;
+    }
+    for (let i = list.length; i < this.animTextPool.length; i++) this.animTextPool[i]!.visible = false;
+  }
+
+  /** devolve true se desenhou o jogador local neste tile */
+  private drawTile(tile: Tile, dx: number, dy: number, now: number, seen: Set<number>): boolean {
+    const player = this.scene!.player;
     let elevation = 0;
+    let drewPlayer = false;
     const things = tile.things;
     // chao, bordas e bottom em ordem de pilha
     for (const thing of things) {
@@ -116,12 +186,18 @@ export class PixiMapRenderer implements IMapRenderer {
       if (thing.isItem && thing.isCommon) elevation = this.drawItem(thing, dx, dy, elevation, now);
     }
     for (const thing of things) {
-      if (thing.isCreature) { this.drawCreature(thing, dx, dy, elevation, now); seen.add(thing.id); }
+      if (!thing.isCreature) continue;
+      // o jogador local em prewalk e' desenhado no tile previsto, nao no do servidor
+      if (thing === player && player.predictedPosition && !positionEquals(player.predictedPosition, tile.position)) continue;
+      this.drawCreature(thing, dx, dy, elevation, now);
+      seen.add(thing.id);
+      if (thing === player) drewPlayer = true;
     }
     for (const effect of tile.effects) this.drawEffect(effect, dx, dy, now);
     for (const thing of things) {
       if (thing.isItem && thing.type.isOnTop) this.drawItem(thing, dx, dy, 0, now);
     }
+    return drewPlayer;
   }
 
   private drawItem(item: Item, dx: number, dy: number, elevation: number, now: number): number {
@@ -147,8 +223,8 @@ export class PixiMapRenderer implements IMapRenderer {
   private drawCreature(c: Creature, dx: number, dy: number, elevation: number, now: number): void {
     const scene = this.scene!;
     const off = this.walkOffset(c, now);
-    const x = dx + off.x - elevation;
-    const y = dy + off.y - elevation;
+    let x = dx + off.x - elevation;
+    let y = dy + off.y - elevation;
     if (c.outfit.lookType === 0) {
       if (c.outfit.lookTypeEx === 0) return; // invisivel
       const type = scene.things.get(c.outfit.lookTypeEx, ThingCategory.Item);
@@ -160,27 +236,43 @@ export class PixiMapRenderer implements IMapRenderer {
     const type = scene.things.get(c.outfit.lookType, ThingCategory.Creature);
     if (!type) return;
     const walking = c.walk !== null && now - c.walk.startedAt < c.walk.duration;
-    const group = walking ? type.group(FrameGroupType.Moving) : type.group(FrameGroupType.Idle);
-    let phase = 0;
-    if (walking && group.phases > 1) {
-      const footDelay = Math.max(20, Math.min(group.phases > 2 ? 80 : 205, Math.floor(c.walk!.duration / group.phases)));
-      phase = 1 + (Math.floor((now - c.walk!.startedAt) / footDelay) % Math.max(1, group.phases - 1));
-    } else if (!walking && group.phases > 1) {
-      phase = this.itemPhase(group, now);
+    const xPattern = directionPattern(c.direction);
+    const mountType = c.outfit.mount ? scene.things.get(c.outfit.mount, ThingCategory.Creature) : undefined;
+    // montaria: desenha primeiro (sem o displacement do cavaleiro), depois o outfit na pose montada (z=1)
+    let zPattern = 0;
+    if (mountType) {
+      const mg = walking ? mountType.group(FrameGroupType.Moving) : mountType.group(FrameGroupType.Idle);
+      const mphase = this.creaturePhase(c, mg, walking, now);
+      x -= mountType.displacementX;
+      y -= mountType.displacementY;
+      this.blit(this.sheets!.get(mountType.spriteId(mg, 0, xPattern % mg.patternWidth, 0, 0, mphase)), mountType, x + mountType.displacementX, y + mountType.displacementY);
+      x += type.displacementX;
+      y += type.displacementY;
+      zPattern = 1;
     }
-    const xPattern = directionPattern(c.direction) % group.patternWidth;
-    const zPattern = 0;
+    const group = walking ? type.group(FrameGroupType.Moving) : type.group(FrameGroupType.Idle);
+    const phase = this.creaturePhase(c, group, walking, now);
+    const zp = zPattern % group.patternDepth;
     for (let yPattern = 0; yPattern < group.patternHeight; yPattern++) {
       if (yPattern > 0 && !(c.outfit.addons & (1 << (yPattern - 1)))) continue;
-      const baseId = type.spriteId(group, 0, xPattern, yPattern, zPattern, phase);
+      const baseId = type.spriteId(group, 0, xPattern % group.patternWidth, yPattern, zp, phase);
       let tex: Texture | null = null;
       if (group.layers > 1) {
-        const maskId = type.spriteId(group, 1, xPattern, yPattern, zPattern, phase);
+        const maskId = type.spriteId(group, 1, xPattern % group.patternWidth, yPattern, zp, phase);
         tex = this.colorizer!.get(baseId, maskId, c.outfit.head, c.outfit.body, c.outfit.legs, c.outfit.feet);
       }
       tex ??= this.sheets!.get(baseId);
       this.blit(tex, type, x, y);
     }
+  }
+
+  private creaturePhase(c: Creature, group: FrameGroup, walking: boolean, now: number): number {
+    if (group.phases <= 1) return 0;
+    if (walking && c.walk) {
+      const footDelay = Math.max(20, Math.min(group.phases > 2 ? 80 : 205, Math.floor(c.walk.duration / group.phases)));
+      return 1 + (Math.floor((now - c.walk.startedAt) / footDelay) % Math.max(1, group.phases - 1));
+    }
+    return this.itemPhase(group, now);
   }
 
   /** desenha um sprite ancorado no canto inferior-direito do tile, como o OTClient */
@@ -192,13 +284,42 @@ export class PixiMapRenderer implements IMapRenderer {
     s.y = dy - type.displacementY - (type.height - 1) * TILE;
   }
 
+  // ------------------------------------------------------------------ marcas (alvo/seguir)
+  private drawMarks(scene: MapScene, cam: Position, originX: number, originY: number, now: number): void {
+    const { map, player } = scene;
+    this.marks.clear();
+    const mark = (id: number, color: number) => {
+      const c = map.getCreatureById(id);
+      if (!c || c.position.z !== cam.z) return;
+      const off = this.walkOffset(c, now);
+      const x = originX + (c.position.x - cam.x) * TILE + off.x;
+      const y = originY + (c.position.y - cam.y) * TILE + off.y;
+      this.marks.rect(x + 1, y + 1, TILE - 2, TILE - 2).stroke({ color, width: 2 });
+    };
+    if (player.attackingId) mark(player.attackingId, 0xff0000);
+    if (player.followingId) mark(player.followingId, 0x00ff00);
+    for (const c of scene.map.tilesInRange(cam, 12, 10, cam.z)) {
+      for (const t of c.things) {
+        if (!t.isCreature || t.id === player.attackingId || t.id === player.followingId) continue;
+        if (t.staticSquare !== null) {
+          const off = this.walkOffset(t, now);
+          const x = originX + (t.position.x - cam.x) * TILE + off.x;
+          const y = originY + (t.position.y - cam.y) * TILE + off.y;
+          this.marks.rect(x + 1, y + 1, TILE - 2, TILE - 2).stroke({ color: color8bit(t.staticSquare), width: 2 });
+        }
+      }
+    }
+  }
+
   // ------------------------------------------------------------------ rotulos
   private drawLabels(scene: MapScene, cam: Position, originX: number, originY: number, now: number, seen: Set<number>): void {
-    const { map } = scene;
+    const { map, player } = scene;
     const alive = new Set<number>();
     for (const id of seen) {
       const c = map.getCreatureById(id);
-      if (!c || c.position.z !== cam.z) continue;
+      if (!c) continue;
+      const pos = c === player ? player.visualPosition : c.position;
+      if (pos.z !== cam.z) continue;
       alive.add(id);
       let label = this.labels.get(id);
       if (!label) {
@@ -214,8 +335,8 @@ export class PixiMapRenderer implements IMapRenderer {
       const type = scene.things.get(c.outfit.lookType, ThingCategory.Creature);
       const dispX = type?.displacementX ?? 8;
       const dispY = type?.displacementY ?? 8;
-      const x = originX + (c.position.x - cam.x) * TILE + off.x - dispX + TILE / 2;
-      const y = originY + (c.position.y - cam.y) * TILE + off.y - dispY - 10;
+      const x = originX + (pos.x - cam.x) * TILE + off.x - dispX + TILE / 2;
+      const y = originY + (pos.y - cam.y) * TILE + off.y - dispY - 10;
       label.text.x = Math.round(x - label.text.width / 2);
       label.text.y = Math.round(y - 14);
       const color = healthColor(c.healthPercent);
@@ -236,7 +357,11 @@ export class PixiMapRenderer implements IMapRenderer {
   private walkOffset(c: Creature, now: number): { x: number; y: number } {
     if (!c.walk) return { x: 0, y: 0 };
     const t = c.walkProgress(now);
-    if (t >= 1) { c.walk = null; return { x: 0, y: 0 }; }
+    if (t >= 1) {
+      // prewalk ainda nao confirmado: fica parado no destino previsto ate' o 0x6D/0xB5
+      if (!(c.isLocalPlayer && (c as { preWalks?: Position[] }).preWalks?.length)) c.walk = null;
+      return { x: 0, y: 0 };
+    }
     const w = c.walk;
     const dx = (w.to.x - w.from.x) * TILE * (t - 1);
     const dy = (w.to.y - w.from.y) * TILE * (t - 1);
@@ -323,6 +448,13 @@ function limitsFloorsView(tile: Tile, isFreeView: boolean): boolean {
   return t.isGround || (isFreeView ? t.isOnBottom : t.isOnBottom && t.flags.bp === 1);
 }
 
+/** Missile::setDirection: padrao (x,y) pela direcao do tiro */
+function missilePattern(m: Missile): [number, number] {
+  const sx = Math.sign(m.to.x - m.from.x);
+  const sy = Math.sign(m.to.y - m.from.y);
+  return [sx + 1, sy + 1];
+}
+
 function directionPattern(d: number): number {
   switch (d) {
     case Direction.NorthEast: case Direction.SouthEast: return Direction.East;
@@ -332,7 +464,7 @@ function directionPattern(d: number): number {
 }
 
 /** Item::updatePatterns */
-function itemPatterns(item: Item, g: FrameGroup): [number, number, number] {
+export function itemPatterns(item: Item, g: FrameGroup): [number, number, number] {
   const t = item.type;
   if (t.isStackable && g.patternWidth === 4 && g.patternHeight === 2) {
     const n = item.count;
@@ -349,6 +481,7 @@ function itemPatterns(item: Item, g: FrameGroup): [number, number, number] {
     return [(color % 4) % g.patternWidth, Math.floor(color / 4) % g.patternHeight, 0];
   }
   const p = item.position;
+  if (p.x === 0xffff) return [0, 0, 0]; // inventario/container
   return [p.x % Math.max(1, g.patternWidth), p.y % Math.max(1, g.patternHeight), p.z % Math.max(1, g.patternDepth)];
 }
 
@@ -388,6 +521,15 @@ function healthColor(percent: number): number {
   if (percent > 8) return 0xbf0a0a;
   if (percent > 3) return 0x910f0f;
   return 0x850c0c;
+}
+
+/** Color::from8bit do OTClient (paleta 6x6x6 do Tibia) */
+function color8bit(c: number): number {
+  if (c >= 216 || c <= 0) return 0x000000;
+  const r = Math.floor(c / 36) % 6 * 51;
+  const g = Math.floor(c / 6) % 6 * 51;
+  const b = (c % 6) * 51;
+  return (r << 16) | (g << 8) | b;
 }
 
 export type { Thing };

@@ -2,25 +2,30 @@ import type { IGameConnection } from "../net/IGameConnection";
 import { FrameDecoder, FrameEncoder, FrameReader, type Inflate } from "../protocol/framing/FrameCodec";
 import { randomXteaKey } from "../protocol/crypto/xtea";
 import { buildLoginPacket } from "../protocol/LoginPacket";
-import { GameParser, type TalkEvent } from "../protocol/GameParser";
+import { GameParser, MessageMode, type TalkEvent } from "../protocol/GameParser";
 import { OutputMessage } from "../protocol/OutputMessage";
-import { ClientOpcode, serverOpcodeName } from "../protocol/opcodes";
+import { ClientOpcode, ThingMarker, serverOpcodeName } from "../protocol/opcodes";
 import type { ThingTypes } from "../assets/ThingTypes";
 import { GameMap } from "./GameMap";
 import { LocalPlayer } from "./LocalPlayer";
-import { Direction, type DirectionValue } from "./Position";
+import { DIRECTION_DELTA, Direction, positionEquals, type DirectionValue, type Position } from "./Position";
 import { EventBus } from "../events/EventBus";
+import { Chat } from "./Chat";
+import type { Container } from "./Container";
+import { findPath, isWalkable } from "./Pathfinder";
+import type { Creature, Item, Thing } from "./Thing";
 import type { ILogger } from "@/shared/logger";
 
 export type SessionState = "idle" | "connecting" | "handshake" | "pending" | "online" | "closed" | "error";
 
-export interface ConsoleLine { kind: "server" | "talk" | "system"; text: string; at: number }
-
 export type GameSessionEvents = {
   state: [SessionState, string | undefined];
-  console: [ConsoleLine];
+  /** qualquer mudanca de modelo que a UI mostra (chat, containers, inventario, alvo, stats) */
+  changed: [];
   stats: [];
   map: [];
+  /** texto de status (MessageStatus/Failure) para a barra inferior */
+  status: [string];
 };
 
 export interface GameSessionOptions {
@@ -49,17 +54,33 @@ const TURN_OPCODE: Partial<Record<DirectionValue, number>> = {
   [Direction.West]: ClientOpcode.TurnWest,
 };
 
+/** byte do 0x64 (auto walk) por direcao */
+const AUTOWALK_BYTE: Record<DirectionValue, number> = {
+  [Direction.East]: 1, [Direction.NorthEast]: 2, [Direction.North]: 3, [Direction.NorthWest]: 4,
+  [Direction.West]: 5, [Direction.SouthWest]: 6, [Direction.South]: 7, [Direction.SouthEast]: 8,
+};
+
+/** modos de fala que o client manda no 0x96 (SpeakClasses do Canary) */
+export const TalkMode = { Say: 1, Whisper: 2, Yell: 3, PrivateTo: 5, Channel: 7 } as const;
+
 /**
  * Uma sessao com o game server: liga transporte, framing, handshake (challenge ->
- * login RSA -> XTEA + sequencia) e parser ao modelo (GameMap/LocalPlayer).
- * O servidor e' a autoridade: andar = mandar o opcode e esperar o 0x6D.
+ * login RSA -> XTEA + sequencia) e parser ao modelo (GameMap/LocalPlayer/Chat/
+ * containers) e oferece as acoes do jogador. O servidor e' a autoridade: o
+ * prewalk so' anima o passo antes da confirmacao (0x6D) e desfaz no cancel (0xB5).
  */
 export class GameSession {
   readonly map = new GameMap();
   readonly player = new LocalPlayer();
+  readonly chat = new Chat();
+  readonly containers = new Map<number, Container>();
   readonly events = new EventBus<GameSessionEvents>();
-  readonly console: ConsoleLine[] = [];
   state: SessionState = "idle";
+  /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
+  traceOpcodes = false;
+  /** ultimos payloads decifrados (diagnostico/fixtures): ligar com __game.recordPayloads = true */
+  recordPayloads = false;
+  readonly recordedPayloads: Uint8Array[] = [];
   private readonly encoder = new FrameEncoder();
   private readonly decoder: FrameDecoder;
   private readonly reader = new FrameReader();
@@ -71,11 +92,8 @@ export class GameSession {
   private characterName = "";
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private unknownOpcodes = new Set<number>();
-  /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
-  traceOpcodes = false;
-  /** ultimos payloads decifrados (diagnostico/fixtures): ligar com __game.recordPayloads = true */
-  recordPayloads = false;
-  readonly recordedPayloads: Uint8Array[] = [];
+  private attackSeq = 0;
+  private autoWalkPath: DirectionValue[] | null = null;
 
   constructor(opts: GameSessionOptions) {
     this.connection = opts.connection;
@@ -92,16 +110,38 @@ export class GameSession {
         onPendingGame: () => { this.setState("pending"); this.send(new OutputMessage(2).addU8(ClientOpcode.EnterGame).toBytes()); },
         onEnterGame: () => this.setState("online"),
         onLoginSuccess: (id) => this.logger.info(`login ok, player id ${id}`),
-        onLoginError: (m) => { this.pushConsole("system", m); this.setState("error", m); },
-        onLoginAdvice: (m) => this.pushConsole("system", m),
+        onLoginError: (m) => { this.chat.push("server", "warning", m, this.now()); this.setState("error", m); },
+        onLoginAdvice: (m) => this.chat.push("server", "info", m, this.now()),
         onLoginWait: (m, s) => this.setState("error", `${m} (${s}s)`),
         onSessionEnd: (reason) => this.setState("closed", `sessao encerrada (${reason})`),
         onPing: () => this.send(new OutputMessage(2).addU8(ClientOpcode.PingBack).toBytes()),
-        onTextMessage: (_mode, text) => this.pushConsole("server", text),
-        onTalk: (t: TalkEvent) => this.pushConsole("talk", `${t.name}${t.level ? ` [${t.level}]` : ""}: ${t.text}`),
+        onTextMessage: (mode, text) => {
+          const where = this.chat.addMessage(mode, text, this.now());
+          if (where === "status") this.events.emit("status", text);
+          this.changed();
+        },
+        onTalk: (t: TalkEvent) => { this.chat.addTalk(t.mode, t.name, t.level, t.text, t.channelId, this.now()); this.changed(); },
         onMapDescription: () => this.events.emit("map"),
-        onStatsChanged: () => this.events.emit("stats"),
-        onDeath: () => this.pushConsole("system", "Voce morreu."),
+        onStatsChanged: () => { this.events.emit("stats"); this.changed(); },
+        onDeath: () => { this.chat.push("server", "warning", "Voce morreu.", this.now()); this.changed(); },
+        onCancelWalk: (dir) => this.cancelWalk(dir),
+        onWalkWait: (ms) => { this.player.walkLockedUntil = this.now() + ms; },
+        onLocalPlayerMoved: () => this.continueAutoWalk(),
+        onOpenContainer: (c) => { this.containers.set(c.id, c); this.changed(); },
+        onCloseContainer: (id) => { this.containers.delete(id); this.changed(); },
+        onContainerAddItem: (id, slot, item) => { this.containers.get(id)?.onAddItem(item, slot); this.changed(); },
+        onContainerUpdateItem: (id, slot, item) => { this.containers.get(id)?.onUpdateItem(slot, item); this.changed(); },
+        onContainerRemoveItem: (id, slot, last) => { this.containers.get(id)?.onRemoveItem(slot, last); this.changed(); },
+        onInventoryChange: () => this.changed(),
+        onChannelList: (list) => { this.chat.channels = list; this.chat.version++; this.changed(); },
+        onOpenChannel: (id, name) => { this.chat.openChannel(id, name); this.changed(); },
+        onOpenPrivateChannel: (name) => { this.chat.openPrivate(name, true); this.changed(); },
+        onCloseChannel: (id) => { this.chat.closeChannel(id); this.changed(); },
+        onClearTarget: (seq) => {
+          if (seq === 0 || seq === this.attackSeq) { this.player.attackingId = 0; this.player.followingId = 0; }
+          this.changed();
+        },
+        onPlayerModes: () => this.changed(),
         onOpcode: (opcode, offset, length) => { if (this.traceOpcodes) this.logger.debug(`<- ${serverOpcodeName(opcode)} @${offset} (${length} bytes)`); },
         onUnknownOpcode: (opcode, offset, payload, trace) => {
           if (!this.unknownOpcodes.has(opcode)) {
@@ -115,6 +155,7 @@ export class GameSession {
     });
   }
 
+  // ------------------------------------------------------------------ conexao
   async connect(url: string, sessionKey: string, characterName: string): Promise<void> {
     this.sessionKey = sessionKey;
     this.characterName = characterName;
@@ -135,27 +176,249 @@ export class GameSession {
     this.connection.close();
   }
 
+  get isOnline(): boolean { return this.state === "online"; }
+
+  // ------------------------------------------------------------------ andar
+  /** passo manual com prewalk classico: anima ja' e espera o 0x6D (ou o 0xB5) */
   walk(direction: DirectionValue): void {
-    if (this.state !== "online") return;
+    if (!this.isOnline) return;
+    this.autoWalkPath = null;
+    const p = this.player;
+    if (!this.canWalk()) return;
+    const from = p.visualPosition;
+    const [dx, dy] = DIRECTION_DELTA[direction];
+    const to = { x: from.x + dx, y: from.y + dy, z: from.z };
+    p.direction = direction;
+    // so' preve quando o tile de destino e' conhecido e andavel; senao manda e espera
+    if (isWalkable(this.map.getTile(to))) {
+      const duration = this.parser.stepDuration(p, to);
+      p.walk = { from, to, direction, startedAt: this.now(), duration };
+      p.lastStepDuration = duration;
+      p.preWalks.push(to);
+      p.predictedPosition = to;
+    }
     this.send(new OutputMessage(2).addU8(WALK_OPCODE[direction]).toBytes());
+  }
+
+  private canWalk(): boolean {
+    const p = this.player;
+    const now = this.now();
+    if (now < p.walkLockedUntil) return false;
+    if (p.preWalks.length >= 1) return false; // classico: 1 passo previsto por vez
+    if (p.walk && now - p.walk.startedAt < p.walk.duration) return false;
+    return true;
+  }
+
+  private cancelWalk(direction: DirectionValue): void {
+    const p = this.player;
+    // desfaz so' o que era previsao do client
+    if (p.preWalks.length > 0) {
+      p.preWalks = [];
+      p.predictedPosition = null;
+      p.walk = null;
+    }
+    p.direction = direction;
+    p.walkLockedUntil = this.now() + 250;
+    this.autoWalkPath = null;
+    this.events.emit("map");
   }
 
   turn(direction: DirectionValue): void {
     const opcode = TURN_OPCODE[direction];
-    if (this.state !== "online" || opcode === undefined) return;
+    if (!this.isOnline || opcode === undefined) return;
+    this.player.direction = direction;
     this.send(new OutputMessage(2).addU8(opcode).toBytes());
   }
 
   stopWalking(): void {
-    if (this.state !== "online") return;
+    if (!this.isOnline) return;
+    this.autoWalkPath = null;
     this.send(new OutputMessage(2).addU8(ClientOpcode.Stop).toBytes());
   }
 
-  say(text: string): void {
-    if (this.state !== "online" || !text) return;
-    // 0x96 [mode u8 = 1 say][texto]
-    this.send(new OutputMessage(64).addU8(ClientOpcode.Talk).addU8(1).addString(text).toBytes());
+  /** click-to-walk: A* nos tiles conhecidos, manda o caminho inteiro no 0x64 */
+  autoWalkTo(to: Position): boolean {
+    if (!this.isOnline) return false;
+    const from = this.player.visualPosition;
+    const path = findPath(this.map, from, to);
+    if (!path || path.length === 0) { this.events.emit("status", "There is no way."); return false; }
+    this.autoWalkPath = path;
+    const msg = new OutputMessage(8 + path.length).addU8(ClientOpcode.AutoWalk).addU8(Math.min(path.length, 255));
+    for (const d of path.slice(0, 255)) msg.addU8(AUTOWALK_BYTE[d]);
+    this.send(msg.toBytes());
+    return true;
   }
+
+  private continueAutoWalk(): void {
+    if (!this.autoWalkPath) return;
+    this.autoWalkPath.shift();
+    if (this.autoWalkPath.length === 0) this.autoWalkPath = null;
+  }
+
+  // ------------------------------------------------------------------ combate
+  attack(creatureId: number): void {
+    if (!this.isOnline || creatureId === this.player.id) return;
+    // atacar o mesmo alvo de novo cancela
+    const target = creatureId === this.player.attackingId ? 0 : creatureId;
+    if (target && this.player.followingId) this.player.followingId = 0;
+    this.player.attackingId = target;
+    if (target) this.attackSeq = target;
+    this.send(new OutputMessage(12).addU8(ClientOpcode.Attack).addU32(target).addU32(this.attackSeq).toBytes());
+    this.changed();
+  }
+
+  follow(creatureId: number): void {
+    if (!this.isOnline || creatureId === this.player.id) return;
+    const target = creatureId === this.player.followingId ? 0 : creatureId;
+    if (target && this.player.attackingId) this.player.attackingId = 0;
+    this.player.followingId = target;
+    if (target) this.attackSeq = target;
+    this.send(new OutputMessage(12).addU8(ClientOpcode.Follow).addU32(target).addU32(this.attackSeq).toBytes());
+    this.changed();
+  }
+
+  cancelAttackAndFollow(): void {
+    if (!this.isOnline) return;
+    this.player.attackingId = 0;
+    this.player.followingId = 0;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.CancelAttackAndFollow).toBytes());
+    this.changed();
+  }
+
+  setFightModes(chase: number, safe: boolean, pvp = this.player.pvpMode): void {
+    if (!this.isOnline) return;
+    this.player.chaseMode = chase;
+    this.player.safeFight = safe;
+    this.player.pvpMode = pvp;
+    this.send(new OutputMessage(5).addU8(ClientOpcode.ChangeFightModes).addU8(chase).addU8(safe ? 1 : 0).addU8(pvp).toBytes());
+    this.changed();
+  }
+
+  // ------------------------------------------------------------------ coisas
+  look(thing: Thing): void {
+    if (!this.isOnline) return;
+    if (thing.isCreature) { this.send(new OutputMessage(8).addU8(ClientOpcode.LookCreature).addU32(thing.id).toBytes()); return; }
+    const m = new OutputMessage(16).addU8(ClientOpcode.Look);
+    this.addPosition(m, thing.position);
+    m.addU16(thing.id).addU8(thing.stackPos);
+    this.send(m.toBytes());
+  }
+
+  /** usa um item; container abre no 1o id livre (ou por cima de `previous`, como o OTClient) */
+  use(item: Item, previous?: Container): void {
+    if (!this.isOnline) return;
+    const m = new OutputMessage(16).addU8(ClientOpcode.UseItem);
+    this.addPosition(m, item.position);
+    m.addU16(item.id).addU8(item.stackPos).addU8(previous ? previous.id : this.findEmptyContainerId());
+    this.send(m.toBytes());
+  }
+
+  useWith(item: Item, target: Thing): void {
+    if (!this.isOnline) return;
+    if (target.isCreature) {
+      const m = new OutputMessage(16).addU8(ClientOpcode.UseOnCreature);
+      this.addPosition(m, item.position);
+      m.addU16(item.id).addU8(item.stackPos).addU32(target.id);
+      this.send(m.toBytes());
+      return;
+    }
+    const m = new OutputMessage(24).addU8(ClientOpcode.UseItemWith);
+    this.addPosition(m, item.position);
+    m.addU16(item.id).addU8(item.stackPos);
+    this.addPosition(m, target.position);
+    m.addU16(target.id).addU8(target.stackPos);
+    this.send(m.toBytes());
+  }
+
+  move(thing: Thing, to: Position, count = 1): void {
+    if (!this.isOnline || positionEquals(thing.position, to)) return;
+    const m = new OutputMessage(20).addU8(ClientOpcode.Move);
+    this.addPosition(m, thing.position);
+    m.addU16(thing.isCreature ? ThingMarker.Creature : thing.id).addU8(thing.stackPos);
+    this.addPosition(m, to);
+    m.addU8(Math.max(1, Math.min(255, count)));
+    this.send(m.toBytes());
+  }
+
+  rotate(item: Item): void {
+    if (!this.isOnline) return;
+    const m = new OutputMessage(12).addU8(ClientOpcode.RotateItem);
+    this.addPosition(m, item.position);
+    m.addU16(item.id).addU8(item.stackPos);
+    this.send(m.toBytes());
+  }
+
+  closeContainer(id: number): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(3).addU8(ClientOpcode.CloseContainer).addU8(id).toBytes());
+  }
+
+  upContainer(id: number): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(3).addU8(ClientOpcode.UpContainer).addU8(id).toBytes());
+  }
+
+  private findEmptyContainerId(): number {
+    for (let id = 0; id < 16; id++) if (!this.containers.has(id)) return id;
+    return 0;
+  }
+
+  // ------------------------------------------------------------------ chat
+  /** fala na aba ativa: canal -> canal, privado -> receiver, senao say (ou "#y "/"#w ") */
+  say(text: string): void {
+    if (!this.isOnline) return;
+    text = text.trim();
+    if (!text) return;
+    const tab = this.chat.activeTab;
+    let mode: number = TalkMode.Say;
+    if (text.startsWith("#y ")) { mode = TalkMode.Yell; text = text.slice(3); }
+    else if (text.startsWith("#w ")) { mode = TalkMode.Whisper; text = text.slice(3); }
+    if (tab.channelId) { this.talk(TalkMode.Channel, text, tab.channelId); return; }
+    if (tab.receiver) {
+      this.talk(TalkMode.PrivateTo, text, 0, tab.receiver);
+      this.chat.push(tab.id, "private", `${this.player.name}: ${text}`, this.now());
+      this.changed();
+      return;
+    }
+    this.talk(mode, text);
+  }
+
+  talk(mode: number, text: string, channelId = 0, receiver = ""): void {
+    if (!this.isOnline || !text) return;
+    const m = new OutputMessage(64 + text.length).addU8(ClientOpcode.Talk).addU8(mode);
+    if (mode === TalkMode.PrivateTo) m.addString(receiver);
+    else if (mode === TalkMode.Channel) m.addU16(channelId);
+    m.addString(text.slice(0, 255));
+    this.send(m.toBytes());
+  }
+
+  requestChannels(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestChannels).toBytes()); }
+  joinChannel(id: number): void { if (this.isOnline) this.send(new OutputMessage(4).addU8(ClientOpcode.JoinChannel).addU16(id).toBytes()); }
+  leaveChannel(id: number): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(4).addU8(ClientOpcode.LeaveChannel).addU16(id).toBytes());
+    this.chat.closeChannel(id);
+    this.changed();
+  }
+  openPrivateChannel(name: string): void {
+    if (!this.isOnline || !name) return;
+    this.send(new OutputMessage(40).addU8(ClientOpcode.OpenPrivateChannel).addString(name).toBytes());
+  }
+  closeChatTab(id: string): void {
+    const tab = this.chat.tab(id);
+    if (!tab) return;
+    if (tab.channelId) this.leaveChannel(tab.channelId);
+    else { this.chat.closeTab(id); this.changed(); }
+  }
+
+  // ------------------------------------------------------------------ util
+  creatureById(id: number): Creature | undefined { return this.map.getCreatureById(id); }
+
+  private addPosition(m: OutputMessage, p: Position): void {
+    m.addU16(p.x).addU16(p.y).addU8(p.z);
+  }
+
+  private changed(): void { this.events.emit("changed"); }
 
   private onChunk(chunk: Uint8Array): void {
     let frames: Uint8Array[];
@@ -218,11 +481,6 @@ export class GameSession {
     this.logger.info(`sessao: ${state}${detail ? ` — ${detail}` : ""}`);
     this.events.emit("state", state, detail);
   }
-
-  private pushConsole(kind: ConsoleLine["kind"], text: string): void {
-    const line = { kind, text, at: this.now() };
-    this.console.push(line);
-    if (this.console.length > 200) this.console.shift();
-    this.events.emit("console", line);
-  }
 }
+
+export { MessageMode };

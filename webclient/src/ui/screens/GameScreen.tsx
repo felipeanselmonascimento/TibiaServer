@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { useServices } from "../ServicesContext";
 import { useSessionStore } from "@/state/sessionStore";
 import { useGameSession } from "../hooks/useGameSession";
-import { Direction, type DirectionValue } from "@/core/game/Position";
+import { Direction, type DirectionValue, type Position } from "@/core/game/Position";
+import type { Item, Thing } from "@/core/game/Thing";
+import type { Container } from "@/core/game/Container";
+import type { IMapRenderer } from "@/render/IMapRenderer";
+import { InventoryPanel } from "../components/InventoryPanel";
+import { ContainerPanel } from "../components/ContainerPanel";
+import { ChatPanel } from "../components/ChatPanel";
+import { ContextMenu, type MenuEntry } from "../components/ContextMenu";
+import { acceptItemDrag, readItemDrag } from "../dnd";
 
 const KEY_TO_DIRECTION: Record<string, DirectionValue> = {
   ArrowUp: Direction.North, ArrowRight: Direction.East, ArrowDown: Direction.South, ArrowLeft: Direction.West,
@@ -11,14 +19,23 @@ const KEY_TO_DIRECTION: Record<string, DirectionValue> = {
   Numpad9: Direction.NorthEast, Numpad3: Direction.SouthEast, Numpad1: Direction.SouthWest, Numpad7: Direction.NorthWest,
 };
 
-/** Tela de jogo: canvas do mapa + HUD minimo (M1: andar com setas/WASD, falar com Enter). */
+interface Menu { x: number; y: number; entries: MenuEntry[] }
+
+/**
+ * Tela de jogo: mapa (Pixi) + inventario/containers a direita + chat embaixo.
+ * Mouse no mapa: esquerdo em criatura = atacar, esquerdo em tile = andar ate' la',
+ * direito = menu (olhar/usar/abrir/atacar/seguir). Teclado: setas/WASD/numpad,
+ * Ctrl+seta vira, Enter foca o chat, Esc para de atacar.
+ */
 export function GameScreen({ onLeave }: { onLeave(): void }) {
   const { createMapRenderer } = useServices();
   const character = useSessionStore((s) => s.selectedCharacter);
   const host = useRef<HTMLDivElement>(null);
   const game = useGameSession();
-  const [chat, setChat] = useState<string | null>(null);
-  const rendererRef = useRef<ReturnType<typeof createMapRenderer> | null>(null);
+  const rendererRef = useRef<IMapRenderer | null>(null);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const [chatFocus, setChatFocus] = useState(0);
+  const chatFocused = useRef(false);
 
   useEffect(() => {
     const renderer = createMapRenderer();
@@ -34,8 +51,9 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     const session = game.session;
     if (!session) return;
     const onKey = (ev: KeyboardEvent) => {
-      if (chat !== null) return;
-      if (ev.key === "Enter") { setChat(""); ev.preventDefault(); return; }
+      if (chatFocused.current) return;
+      if (ev.key === "Enter") { setChatFocus((n) => n + 1); ev.preventDefault(); return; }
+      if (ev.key === "Escape") { session.cancelAttackAndFollow(); setMenu(null); return; }
       const dir = KEY_TO_DIRECTION[ev.code.startsWith("Numpad") ? ev.code : ev.key];
       if (dir === undefined) return;
       ev.preventDefault();
@@ -43,11 +61,106 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [game.session, chat]);
+  }, [game.session]);
+
+  /** coisas do tile clicado: topo da pilha primeiro (criatura > item de cima > chao) */
+  const thingsAt = useCallback((pos: Position): Thing[] => {
+    const tile = game.session?.map.getTile(pos);
+    if (!tile) return [];
+    const creatures = tile.things.filter((t) => t.isCreature && t.id !== game.session!.player.id);
+    const items = tile.things.filter((t): t is Item => t.isItem);
+    // item "de cima" = o ultimo item comum inserido (indice mais baixo entre os comuns) ou o topo da pilha
+    const top = items.find((i) => i.isCommon) ?? items[items.length - 1];
+    return [...creatures, ...(top ? [top] : [])];
+  }, [game.session]);
+
+  /** resolve o item arrastado (dnd.ts) de volta no modelo: inventario, container ou mapa */
+  const resolveDragged = useCallback((e: DragEvent): Item | null => {
+    const session = game.session;
+    const payload = readItemDrag(e);
+    if (!session || !payload) return null;
+    const { position, id, stackPos } = payload;
+    let item: Thing | null | undefined;
+    if (position.x === 0xffff) {
+      if (position.y & 0x40) item = session.containers.get(position.y & 0x0f)?.items[position.z];
+      else item = session.player.inventory[position.y];
+    } else {
+      item = session.map.getTile(position)?.things[stackPos];
+    }
+    return item && item.isItem && item.id === id ? item : null;
+  }, [game.session]);
+
+  const onMapDrop = (e: DragEvent) => {
+    e.preventDefault();
+    const session = game.session;
+    const renderer = rendererRef.current;
+    const item = resolveDragged(e);
+    if (!session || !renderer || !item) return;
+    const rect = host.current!.getBoundingClientRect();
+    const pos = renderer.pickTile(e.clientX - rect.left, e.clientY - rect.top);
+    if (pos) session.move(item, pos, readItemDrag(e)?.count ?? 1);
+  };
+
+  const canvasPoint = (e: ReactMouseEvent): { x: number; y: number } => {
+    const rect = host.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  const onMapClick = (e: ReactMouseEvent) => {
+    const session = game.session;
+    const renderer = rendererRef.current;
+    if (!session || !renderer || e.button !== 0) return;
+    const { x, y } = canvasPoint(e);
+    const pos = renderer.pickTile(x, y);
+    if (!pos) return;
+    const things = thingsAt(pos);
+    const top = things[0];
+    if (e.shiftKey && top) { session.look(top); return; }
+    if (e.ctrlKey && top && top.isItem) { session.use(top); return; }
+    if (top && top.isCreature) { session.attack(top.id); return; }
+    session.autoWalkTo(pos);
+  };
+
+  const onMapContextMenu = (e: ReactMouseEvent) => {
+    e.preventDefault();
+    const session = game.session;
+    const renderer = rendererRef.current;
+    if (!session || !renderer) return;
+    const { x, y } = canvasPoint(e);
+    const pos = renderer.pickTile(x, y);
+    if (!pos) return;
+    const entries: MenuEntry[] = [];
+    for (const t of thingsAt(pos)) {
+      if (t.isCreature) {
+        entries.push({ label: `Olhar ${t.name}`, onClick: () => session.look(t) });
+        entries.push({ label: t.id === session.player.attackingId ? `Parar de atacar` : `Atacar ${t.name}`, onClick: () => session.attack(t.id) });
+        entries.push({ label: t.id === session.player.followingId ? `Parar de seguir` : `Seguir ${t.name}`, onClick: () => session.follow(t.id) });
+      } else {
+        entries.push({ label: `Olhar ${t.type.name || t.id}`, onClick: () => session.look(t) });
+        if (t.type.isContainer) entries.push({ label: "Abrir", onClick: () => session.use(t) });
+        else if (t.type.flags.us || t.type.flags.fu || t.type.flags.mu) entries.push({ label: "Usar", onClick: () => session.use(t) });
+        if (t.type.flags.ro) entries.push({ label: "Girar", onClick: () => session.rotate(t) });
+        if (!t.type.isNotMoveable) entries.push({ label: "Trazer ate' mim", onClick: () => session.move(t, session.player.visualPosition, t.count) });
+      }
+    }
+    entries.push({ label: "Andar ate' aqui", onClick: () => session.autoWalkTo(pos) });
+    setMenu({ x: e.clientX, y: e.clientY, entries });
+  };
+
+  const onItemMenu = (e: ReactMouseEvent, item: Item, container?: Container) => {
+    const session = game.session;
+    if (!session) return;
+    const entries: MenuEntry[] = [{ label: `Olhar ${item.type.name || item.id}`, onClick: () => session.look(item) }];
+    if (item.type.isContainer) entries.push({ label: "Abrir", onClick: () => session.use(item, container) });
+    else entries.push({ label: "Usar", onClick: () => session.use(item) });
+    if (!item.type.isNotMoveable) entries.push({ label: "Largar no chao", onClick: () => session.move(item, session.player.visualPosition, item.count) });
+    setMenu({ x: e.clientX, y: e.clientY, entries });
+  };
 
   const stats = game.session?.player.stats;
-  const pos = game.session?.player.position;
+  const pos = game.session?.player.visualPosition;
   const busy = game.state === "connecting" || game.state === "handshake" || game.state === "pending";
+  const containers = game.session ? [...game.session.containers.values()] : [];
 
   return (
     <main className="screen screen-game">
@@ -61,24 +174,22 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
         <button type="button" className="btn btn-secondary btn-small" onClick={() => { game.session?.disconnect(); onLeave(); }}>Sair</button>
       </div>
-      <div className="map-host" ref={host} data-testid="map-host" />
-      {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
-      {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
-      <div className="console" data-testid="console">
-        {game.console.slice(-8).map((l, i) => <div key={i} className={`console-line console-${l.kind}`}>{l.text}</div>)}
-        {chat !== null && (
-          <input
-            className="chat-input"
-            autoFocus
-            value={chat}
-            onChange={(e) => setChat(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") { game.session?.say(chat); setChat(null); }
-              if (e.key === "Escape") setChat(null);
-            }}
-          />
+      <div className="game-body">
+        <div className="map-column">
+          <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
+          {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
+          {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
+          {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
+          {game.session && <ChatPanel session={game.session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />}
+        </div>
+        {game.session && game.scene && (
+          <aside className="side-panel" data-testid="side-panel">
+            <InventoryPanel session={game.session} scene={game.scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />
+            {containers.map((c) => <ContainerPanel key={c.id} container={c} session={game.session!} scene={game.scene!} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />)}
+          </aside>
         )}
       </div>
+      {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
     </main>
   );
 }

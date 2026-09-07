@@ -2,6 +2,7 @@ import type { GameMap } from "@/core/game/GameMap";
 import type { LocalPlayer } from "@/core/game/LocalPlayer";
 import type { ThingTypes } from "@/core/assets/ThingTypes";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
+import type { Position } from "@/core/game/Position";
 
 /** O que o renderer precisa para desenhar; tudo vem do core, o renderer so' le. */
 export interface MapScene {
@@ -17,4 +18,6 @@ export interface IMapRenderer {
   setScene(scene: MapScene | null): void;
   resize(width: number, height: number): void;
   destroy(): void;
+  /** tile (no andar do jogador) sob um ponto do canvas, em px CSS relativos ao canvas */
+  pickTile(x: number, y: number): Position | null;
 }

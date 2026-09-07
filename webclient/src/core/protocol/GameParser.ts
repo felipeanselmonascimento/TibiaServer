@@ -8,6 +8,7 @@ import {
 import { AnimatedText, Creature, Effect, Item, Missile, type Thing } from "../game/Thing";
 import type { LocalPlayer } from "../game/LocalPlayer";
 import type { Outfit } from "../game/Outfit";
+import { Container, inventorySlotPosition } from "../game/Container";
 
 /**
  * Parser das mensagens do game server (15.25 / Canary), port de
@@ -53,6 +54,20 @@ export interface ParserEvents {
   onStatsChanged?(): void;
   onDeath?(deathType: number, penalty: number): void;
   onExtendedOpcode?(opcode: number, buffer: string): void;
+  onOpenContainer?(container: Container): void;
+  onCloseContainer?(containerId: number): void;
+  onContainerAddItem?(containerId: number, slot: number, item: Item): void;
+  onContainerUpdateItem?(containerId: number, slot: number, item: Item): void;
+  onContainerRemoveItem?(containerId: number, slot: number, lastItem: Item | null): void;
+  onInventoryChange?(slot: number, item: Item | null): void;
+  onChannelList?(channels: Array<{ id: number; name: string }>): void;
+  onOpenChannel?(channelId: number, name: string): void;
+  onOpenPrivateChannel?(name: string): void;
+  onCloseChannel?(channelId: number): void;
+  onClearTarget?(seq: number): void;
+  onPlayerModes?(chase: number, safe: boolean, pvp: number): void;
+  /** o jogador local andou (confirmado pelo servidor); `predicted` = casou com o prewalk */
+  onLocalPlayerMoved?(from: Position, to: Position, predicted: boolean): void;
   onUnknownOpcode?(opcode: number, offset: number, payload: Uint8Array, trace: string): void;
   /** cada opcode parseado com sucesso (diagnostico) */
   onOpcode?(opcode: number, offset: number, length: number): void;
@@ -217,17 +232,26 @@ export class GameParser {
       }
       case ServerOpcode.MoveCreature: this.parseCreatureMove(msg); return;
       case ServerOpcode.OpenContainer: this.parseOpenContainer(msg); return;
-      case ServerOpcode.CloseContainer: msg.getU8(); return;
-      case ServerOpcode.CreateContainer: msg.getU8(); msg.getU16(); this.getItem(msg); return;
-      case ServerOpcode.ChangeInContainer: msg.getU8(); msg.getU16(); this.getItem(msg); return;
+      case ServerOpcode.CloseContainer: { const id = msg.getU8(); this.events.onCloseContainer?.(id); return; }
+      case ServerOpcode.CreateContainer: { const id = msg.getU8(); const slot = msg.getU16(); const item = this.getItem(msg); this.events.onContainerAddItem?.(id, slot, item); return; }
+      case ServerOpcode.ChangeInContainer: { const id = msg.getU8(); const slot = msg.getU16(); const item = this.getItem(msg); this.events.onContainerUpdateItem?.(id, slot, item); return; }
       case ServerOpcode.DeleteInContainer: {
-        msg.getU8(); msg.getU16();
+        const id = msg.getU8();
+        const slot = msg.getU16();
         const itemId = msg.getU16();
-        if (itemId !== 0) this.getItem(msg, itemId);
+        const last = itemId !== 0 ? this.getItem(msg, itemId) : null;
+        this.events.onContainerRemoveItem?.(id, slot, last);
         return;
       }
-      case ServerOpcode.SetInventory: msg.getU8(); this.getItem(msg); this.events.onStatsChanged?.(); return;
-      case ServerOpcode.DeleteInventory: msg.getU8(); return;
+      case ServerOpcode.SetInventory: {
+        const slot = msg.getU8();
+        const item = this.getItem(msg);
+        item.position = inventorySlotPosition(slot);
+        this.player.inventory[slot] = item;
+        this.events.onInventoryChange?.(slot, item);
+        return;
+      }
+      case ServerOpcode.DeleteInventory: { const slot = msg.getU8(); this.player.inventory[slot] = null; this.events.onInventoryChange?.(slot, null); return; }
       case ServerOpcode.Ambient: { const intensity = msg.getU8(); const color = msg.getU8(); this.map.light = { intensity, color }; return; }
       case ServerOpcode.GraphicalEffect: this.parseMagicEffect(msg); return;
       case ServerOpcode.TextEffect: { this.getPosition(msg); msg.getU16(); return; } // remove magic effect
@@ -267,25 +291,37 @@ export class GameParser {
       case ServerOpcode.PlayerData: this.parsePlayerStats(msg); return;
       case ServerOpcode.PlayerSkills: this.parsePlayerSkills(msg); return;
       case ServerOpcode.PlayerState: { this.player.states = msg.getU64(); msg.getU8(); return; }
-      case ServerOpcode.ClearTarget: msg.getU32(); return;
+      case ServerOpcode.ClearTarget: { const seq = msg.getU32(); this.events.onClearTarget?.(seq); return; }
       case ServerOpcode.SpellDelay: msg.getU16(); msg.getU32(); return;
       case ServerOpcode.SpellGroupDelay: msg.getU8(); msg.getU32(); return;
       case ServerOpcode.MultiUseDelay: msg.getU32(); return;
-      case ServerOpcode.PlayerModes: msg.getU8(); msg.getU8(); msg.getU8(); return; // chase, safe, pvp (sem fight mode >= 1525)
+      case ServerOpcode.PlayerModes: { // chase, safe, pvp (sem fight mode >= 1525)
+        const chase = msg.getU8(); const safe = msg.getU8() !== 0; const pvp = msg.getU8();
+        this.player.chaseMode = chase; this.player.safeFight = safe; this.player.pvpMode = pvp;
+        this.events.onPlayerModes?.(chase, safe, pvp);
+        return;
+      }
       case ServerOpcode.SetStoreDeepLink: msg.getU8(); return;
       case ServerOpcode.SendRestingAreaState: msg.getU8(); msg.getU8(); msg.getString(); return;
       case ServerOpcode.Talk: this.parseTalk(msg); return;
-      case ServerOpcode.Channels: { const n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getU16(); msg.getString(); } return; }
-      case ServerOpcode.OpenChannel: {
-        msg.getU16(); msg.getString();
-        let n = msg.getU16(); for (let i = 0; i < n; i++) msg.getString();
-        n = msg.getU16(); for (let i = 0; i < n; i++) msg.getString();
+      case ServerOpcode.Channels: {
+        const n = msg.getU8();
+        const list = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU16(); const name = msg.getString(); list.push({ id, name }); }
+        this.events.onChannelList?.(list);
         return;
       }
-      case ServerOpcode.OpenPrivateChannel: msg.getString(); return;
+      case ServerOpcode.OpenChannel: {
+        const id = msg.getU16(); const name = msg.getString();
+        let n = msg.getU16(); for (let i = 0; i < n; i++) msg.getString();
+        n = msg.getU16(); for (let i = 0; i < n; i++) msg.getString();
+        this.events.onOpenChannel?.(id, name);
+        return;
+      }
+      case ServerOpcode.OpenPrivateChannel: { const name = msg.getString(); this.events.onOpenPrivateChannel?.(name); return; }
       case ServerOpcode.ExperienceTracker: msg.getU64(); msg.getU64(); return;
-      case ServerOpcode.OpenOwnChannel: msg.getU16(); msg.getString(); return;
-      case ServerOpcode.CloseChannel: msg.getU16(); return;
+      case ServerOpcode.OpenOwnChannel: { const id = msg.getU16(); const name = msg.getString(); this.events.onOpenChannel?.(id, name); return; }
+      case ServerOpcode.CloseChannel: { const id = msg.getU16(); this.events.onCloseChannel?.(id); return; }
       case ServerOpcode.TextMessage: this.parseTextMessage(msg); return;
       case ServerOpcode.CancelWalk: { const d = msg.getU8() as DirectionValue; this.events.onCancelWalk?.(d); return; }
       case ServerOpcode.WalkWait: { const ms = msg.getU16(); this.events.onWalkWait?.(ms); return; }
@@ -512,16 +548,35 @@ export class GameParser {
     const oldPos = thing.position;
     if (!this.map.removeThing(thing)) return;
     const creature = thing;
+    if (creature === this.player) {
+      const p = this.player;
+      const predicted = p.preWalks.length > 0 && positionEquals(p.preWalks[0]!, newPos);
+      if (predicted) {
+        // o passo ja esta animando desde o prewalk: so confirma
+        p.preWalks.shift();
+        if (p.preWalks.length === 0) p.predictedPosition = null;
+      } else {
+        p.preWalks = [];
+        p.predictedPosition = null;
+        creature.direction = directionBetween(oldPos, newPos);
+        const duration = this.stepDuration(creature, newPos);
+        creature.walk = { from: oldPos, to: newPos, direction: creature.direction, startedAt: this.now(), duration };
+        creature.lastStepDuration = duration;
+      }
+      this.map.addThing(creature, newPos, -1);
+      this.events.onLocalPlayerMoved?.(oldPos, newPos, predicted);
+      this.events.onStatsChanged?.();
+      return;
+    }
     creature.direction = directionBetween(oldPos, newPos);
     const duration = this.stepDuration(creature, newPos);
     creature.walk = { from: oldPos, to: newPos, direction: creature.direction, startedAt: this.now(), duration };
     creature.lastStepDuration = duration;
     this.map.addThing(creature, newPos, -1);
-    if (creature === this.player) this.events.onStatsChanged?.();
   }
 
   /** Creature::getStepDuration sem New Walking: 1000*groundSpeed/speed, arredondado ao beat */
-  private stepDuration(c: Creature, to: Position): number {
+  stepDuration(c: Creature, to: Position): number {
     if (c.speed < 1) return 0;
     const ground = this.map.getTile(to)?.groundSpeed || 150;
     const speed = c.isLocalPlayer ? this.player.calculatedStepSpeed(c.speed) : this.player.calculatedStepSpeed(c.speed);
@@ -900,15 +955,26 @@ export class GameParser {
 
   // ------------------------------------------------------------------ diversos (so' consumo)
   private parseOpenContainer(msg: InputMessage): void {
-    msg.getU8(); this.getItem(msg); msg.getString(); msg.getU8(); msg.getU8();
+    const id = msg.getU8();
+    const containerItem = this.getItem(msg);
+    const name = msg.getString();
+    const capacity = msg.getU8();
+    const hasParent = msg.getU8() !== 0;
     msg.getU8(); // show search icon
-    msg.getU8(); msg.getU8(); msg.getU16(); msg.getU16(); // pagination
-    const items = msg.getU8();
-    for (let i = 0; i < items; i++) this.getItem(msg);
+    const isUnlocked = msg.getU8() !== 0;
+    const hasPages = msg.getU8() !== 0;
+    const size = msg.getU16();
+    const firstIndex = msg.getU16();
+    const count = msg.getU8();
+    const items: Item[] = [];
+    for (let i = 0; i < count; i++) items.push(this.getItem(msg));
     msg.getU8(); // category (GameContainerFilter)
     const categories = msg.getU8();
     for (let i = 0; i < categories; i++) { msg.getU8(); msg.getString(); }
     msg.getU8(); msg.getU8(); // isMoveable, isHolding (>= 1340)
+    const container = new Container(id, capacity, name, containerItem, hasParent, isUnlocked, hasPages, size, firstIndex);
+    container.addItems(items);
+    this.events.onOpenContainer?.(container);
   }
 
   private parseImbuementDurations(msg: InputMessage): void {

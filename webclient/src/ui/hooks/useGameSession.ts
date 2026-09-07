@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServices } from "../ServicesContext";
 import { useSessionStore } from "@/state/sessionStore";
-import type { GameSession, SessionState, ConsoleLine } from "@/core/game/GameSession";
+import type { GameSession, SessionState } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 
 export interface GameSessionView {
@@ -9,8 +9,9 @@ export interface GameSessionView {
   scene: MapScene | null;
   state: SessionState;
   detail: string | undefined;
-  console: ConsoleLine[];
-  statsVersion: number;
+  /** incrementa a cada mudanca de modelo (chat, containers, inventario, alvo, stats) */
+  version: number;
+  status: string;
 }
 
 /**
@@ -26,13 +27,14 @@ export function useGameSession(): GameSessionView {
   const services = useServices();
   const session = useSessionStore((s) => s.session);
   const character = useSessionStore((s) => s.selectedCharacter);
-  const [view, setView] = useState<GameSessionView>({ session: null, scene: null, state: "idle", detail: undefined, console: [], statsVersion: 0 });
+  const [view, setView] = useState<GameSessionView>({ session: null, scene: null, state: "idle", detail: undefined, version: 0, status: "" });
 
   useEffect(() => {
     if (!session || !character) return;
     let cancelled = false;
     let game: GameSession | null = null;
     const offs: Array<() => void> = [];
+    let statusTimer: ReturnType<typeof setTimeout> | null = null;
     const timer = setTimeout(async () => {
       try {
         setView((v) => ({ ...v, state: "connecting", detail: "carregando assets..." }));
@@ -40,10 +42,16 @@ export function useGameSession(): GameSessionView {
         if (cancelled) return;
         game = services.createGameSession(scene.things);
         const g = game;
+        const bump = () => setView((v) => ({ ...v, version: v.version + 1 }));
         offs.push(
           g.events.on("state", (state, detail) => setView((v) => ({ ...v, state, detail }))),
-          g.events.on("console", () => setView((v) => ({ ...v, console: [...g.console] }))),
-          g.events.on("stats", () => setView((v) => ({ ...v, statsVersion: v.statsVersion + 1 }))),
+          g.events.on("changed", bump),
+          g.events.on("stats", bump),
+          g.events.on("status", (text) => {
+            setView((v) => ({ ...v, status: text }));
+            if (statusTimer) clearTimeout(statusTimer);
+            statusTimer = setTimeout(() => setView((v) => ({ ...v, status: "" })), 4000);
+          }),
         );
         setView((v) => ({ ...v, session: g, scene: { ...scene, map: g.map, player: g.player } }));
         // sonda/devtools: a sessao fica acessivel em window.__game so' em dev
@@ -56,6 +64,7 @@ export function useGameSession(): GameSessionView {
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      if (statusTimer) clearTimeout(statusTimer);
       offs.forEach((off) => off());
       game?.disconnect();
     };

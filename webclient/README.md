@@ -21,7 +21,16 @@ A base e' `tools/web/headless_probe.mjs` com `PROBE_EVALS` (JS agendado por segu
 (`traceOpcodes = true` loga cada opcode; `recordPayloads = true` guarda os payloads
 decifrados para virar fixture).
 
-## Estado (M1 feito em 2026-09-07)
+## Estado (M1 e M2 feitos em 2026-09-07)
+
+M2 (em cima do M1): inventario e containers (0x6E..0x72, 0x78/0x79) com painel lateral,
+icones recortados das folhas por CSS e arrastar-e-soltar (inventario <-> container <->
+mapa); menu de contexto (olhar/usar/abrir/girar/atacar/seguir); ataque/seguir com
+quadrado de alvo e 0xA3; modos de luta (chase/safe); chat com abas (Default, Server Log,
+canais via 0xAB/0xAC, privados), textos animados e misseis; prewalk classico (anima o
+passo antes do 0x6D, desfaz no 0xB5); click-to-walk com A* nos tiles conhecidos (0x64);
+montaria desenhada (pose z=1). Sonda: `bash tools/webclient/probe_m2.sh`.
+
 
 - login HTTP -> lista de personagens -> WebSocket -> challenge 0x1F -> login RSA (0x0A,
   bloco de 128 bytes, chave do Elysera) -> XTEA + pacotes sequenciados + deflate por pacote
@@ -73,6 +82,6 @@ um servico de login novo nao toca a UI.
 
 ## Roadmap
 
-- M2: criaturas com animacao completa (montaria, addons ja' vao), chat com abas,
-  inventario, containers, ataque, prewalk/New Walking
+- M2 (pendencias): New Walking (OTCv8) em vez do prewalk classico, NPC trade, skills/
+  stats em painel, VIP, hotkeys, minimapa, luz/ambiente, sons
 - M3: store, helper, cyclopedia, market, wheel, forge... (os modulos Lua sao a especificacao)

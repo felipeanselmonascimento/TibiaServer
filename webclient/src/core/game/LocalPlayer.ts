@@ -1,4 +1,5 @@
-import { Creature } from "./Thing";
+import { Creature, type Item } from "./Thing";
+import type { Position } from "./Position";
 
 export interface PlayerStats {
   health: number;
@@ -23,7 +24,12 @@ export interface PlayerStats {
 
 export interface SkillInfo { level: number; baseLevel: number; percent: number }
 
-/** O personagem local: a criatura + os dados que so' ele recebe (stats, skills...). */
+export const InventorySlot = {
+  Head: 1, Neck: 2, Back: 3, Body: 4, Right: 5, Left: 6, Legs: 7, Feet: 8, Ring: 9, Ammo: 10,
+} as const;
+export const INVENTORY_SLOTS = 10;
+
+/** O personagem local: a criatura + os dados que so' ele recebe (stats, skills, inventario, prewalk). */
 export class LocalPlayer extends Creature {
   known = false;
   premium = false;
@@ -40,8 +46,24 @@ export class LocalPlayer extends Creature {
   skills: SkillInfo[] = [];
   /** speedA/B/C do "new speed law" (0x17) */
   speedFormula: { a: number; b: number; c: number } | null = null;
+  /** indice = slot (1..10); 0 fica vazio */
+  inventory: Array<Item | null> = new Array(INVENTORY_SLOTS + 1).fill(null);
+  /** prewalk classico: passos previstos ainda nao confirmados pelo 0x6D (o 1o e' o proximo) */
+  preWalks: Position[] = [];
+  /** posicao prevista (destino do prewalk) — null quando esta' sincronizado com o servidor */
+  predictedPosition: Position | null = null;
+  walkLockedUntil = 0;
+  /** ids de alvo/seguido (0 = nenhum) */
+  attackingId = 0;
+  followingId = 0;
+  chaseMode = 0;
+  safeFight = true;
+  pvpMode = 0;
 
   constructor() { super(true); }
+
+  /** onde o jogador "esta'" para a camera e o desenho (previsao vence) */
+  get visualPosition(): Position { return this.predictedPosition ?? this.position; }
 
   /** velocidade calculada do OTClient (Creature::m_calculatedStepSpeed) */
   calculatedStepSpeed(speed: number): number {
