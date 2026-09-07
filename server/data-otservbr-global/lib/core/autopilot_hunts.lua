@@ -6,7 +6,7 @@ AutopilotHunts["newhaven"] = {
 	description = "Os muglex da superficie de Newhaven. Para quem acabou de nascer.",
 	town = "NEWHAVEN",
 	temple = Position(32544, 32515, 7),
-	minLevel = 1, maxLevel = 15,
+	minLevel = 1, maxLevel = 30,
 	hpPotionPercent = 50,
 	monsters = { ["Muglex Clan Footman"] = true, ["Muglex Clan Assassin"] = true },
 	supplies = {

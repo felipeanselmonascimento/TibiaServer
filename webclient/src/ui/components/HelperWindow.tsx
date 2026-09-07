@@ -132,7 +132,7 @@ export function HelperWindow({ session, scene, onClose }: { session: GameSession
   const profileNames = Object.keys(c.shooterProfiles);
   const healing = h.healingSpells();
   const offensive = h.offensiveSpells();
-  const [tab, setTab] = useState<Tab>("cura");
+  const [tab, setTab] = useState<Tab>("autopilot");
   const [pick, setPick] = useState<PickTarget | null>(null);
   const [pickPos, setPickPos] = useState({ x: 0, y: 0 });
   const [io, setIo] = useState<string | null>(null);

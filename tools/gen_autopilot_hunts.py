@@ -24,7 +24,7 @@ HUNTS = [
         "description": "Os muglex da superficie de Newhaven. Para quem acabou de nascer.",
         "town": "NEWHAVEN",
         "temple": (32544, 32515, 7),
-        "levels": (1, 15),
+        "levels": (1, 30),
         "bbox": (32500, 32400, 32640, 32530),
         "floor": 7,
         "monsters": ["Muglex Clan Footman", "Muglex Clan Assassin"],
