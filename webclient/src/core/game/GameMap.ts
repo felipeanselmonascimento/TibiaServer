@@ -102,14 +102,34 @@ export class GameMap {
     this.dropFarTiles();
   }
 
+  /**
+   * Posicao "aterrada" no andar central: andar de cima (z menor) esta' deslocado
+   * +1,+1 por nivel no mundo (Position::coveredUp do OTClient e' x+n, y+n, z-n),
+   * entao o tile (x,y,6) fica sobre (x-1,y-1,7).
+   */
+  groundedPosition(pos: Position): Position {
+    const d = this.centralPosition.z - pos.z; // > 0 = andar acima
+    return { x: pos.x - d, y: pos.y - d, z: this.centralPosition.z };
+  }
+
+  /** Map::isAwareOfPosition: o tile esta' na janela que o servidor descreve (por andar) */
+  isAwareOfPosition(pos: Position): boolean {
+    const c = this.centralPosition;
+    if (c.z <= MAP_SEA_FLOOR) { if (pos.z > MAP_SEA_FLOOR) return false; }
+    else if (Math.abs(pos.z - c.z) > MAP_AWARE_UNDERGROUND_RANGE) return false;
+    const g = this.groundedPosition(pos);
+    const r = this.awareRange;
+    return g.x >= c.x - r.left && g.x <= c.x + r.right && g.y >= c.y - r.top && g.y <= c.y + r.bottom;
+  }
+
   /** descarta tiles fora do alcance (o servidor manda tudo de novo ao voltar) */
   private dropFarTiles(): void {
     const c = this.centralPosition;
     const dx = awareWidth(this.awareRange) + 2;
     const dy = awareHeight(this.awareRange) + 2;
     for (const [key, tile] of this.tiles) {
-      const p = tile.position;
-      if (Math.abs(p.x - c.x) > dx || Math.abs(p.y - c.y) > dy || Math.abs(p.z - c.z) > MAP_AWARE_UNDERGROUND_RANGE + 6) {
+      const p = this.groundedPosition(tile.position);
+      if (Math.abs(p.x - c.x) > dx || Math.abs(p.y - c.y) > dy || Math.abs(tile.position.z - c.z) > MAP_AWARE_UNDERGROUND_RANGE + 6) {
         for (const thing of tile.clean()) if (thing.isCreature) thing.walk = null;
         this.tiles.delete(key);
       }

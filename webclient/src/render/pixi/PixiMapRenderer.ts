@@ -104,13 +104,17 @@ export class PixiMapRenderer implements IMapRenderer {
     const seenCreatures = new Set<number>();
     let playerDrawn = false;
     for (let z = lastFloor; z >= firstFloor; z--) {
-      const shift = cam.z - z; // andares acima aparecem deslocados para baixo/direita
+      // MapView::updateVisibleTiles: o tile do andar iz que cai na celula (ix,iy) da tela e'
+      // camera.translated(ix,iy).coveredUp(camera.z - iz), e coveredUp e' (x+n, y+n, z-n) —
+      // ou seja, o andar de cima e' desenhado deslocado para CIMA/ESQUERDA
+      const shift = z - cam.z;
       for (let y = cam.y - rangeY; y <= cam.y + rangeY; y++) {
         for (let x = cam.x - rangeX; x <= cam.x + rangeX; x++) {
           const tile = map.getTile({ x, y, z });
           const dx = originX + (x - cam.x + shift) * TILE;
           const dy = originY + (y - cam.y + shift) * TILE;
-          if (tile) playerDrawn = this.drawTile(tile, dx, dy, now, seenCreatures) || playerDrawn;
+          // so' o que o servidor descreve para este andar (senao sobra tile velho ao andar)
+          if (tile && map.isAwareOfPosition(tile.position)) playerDrawn = this.drawTile(tile, dx, dy, now, seenCreatures) || playerDrawn;
           // jogador num "tile virtual" (prewalk): desenha onde a previsao o poe
           if (!playerDrawn && z === cam.z && player.predictedPosition && positionEquals(player.predictedPosition, { x, y, z })) {
             this.drawCreature(player, dx, dy, 0, now);
@@ -393,35 +397,35 @@ export class PixiMapRenderer implements IMapRenderer {
     return g.durations.reduce((n, [min]) => n + Math.max(1, min), 0);
   }
 
-  /** MapView::calcFirstVisibleFloor simplificado: andares acima cobertos por chao nao aparecem */
-  private firstVisibleFloor(scene: MapScene, cam: Position): number {
+  /** MapView::calcFirstVisibleFloor: andares acima cobertos por chao/parede nao aparecem */
+  firstVisibleFloor(scene: MapScene, cam: Position): number {
     const { map } = scene;
     let firstFloor = cam.z > MAP_SEA_FLOOR ? Math.max(cam.z - MAP_AWARE_UNDERGROUND_RANGE, MAP_UNDERGROUND_FLOOR) : 0;
-    if (cam.z > 0) {
-      for (let ix = -1; ix <= 1; ix++) {
-        for (let iy = -1; iy <= 1; iy++) {
-          const pos = { x: cam.x + ix, y: cam.y + iy, z: cam.z };
-          if (!((ix === 0 && iy === 0) || (Math.abs(ix) !== Math.abs(iy) && this.isLookPossible(scene, pos)))) continue;
-          let upper = pos;
-          let covered = pos;
-          while (covered.z - 1 >= 0 && upper.z - 1 >= firstFloor) {
-            covered = { x: covered.x - 1, y: covered.y - 1, z: covered.z - 1 };
-            upper = { x: upper.x, y: upper.y, z: upper.z - 1 };
-            const free = this.isLookPossible(scene, pos);
-            const upperTile = map.getTile(upper);
-            if (upperTile && limitsFloorsView(upperTile, !free)) { firstFloor = Math.max(firstFloor, upper.z + 1); break; }
-            const coveredTile = map.getTile(covered);
-            if (coveredTile && limitsFloorsView(coveredTile, free)) { firstFloor = Math.max(firstFloor, covered.z + 1); break; }
-          }
+    for (let ix = -1; ix <= 1 && firstFloor < cam.z; ix++) {
+      for (let iy = -1; iy <= 1 && firstFloor < cam.z; iy++) {
+        const pos = { x: cam.x + ix, y: cam.y + iy, z: cam.z };
+        const lookPossible = this.isLookPossible(scene, pos);
+        if (!((ix === 0 && iy === 0) || (Math.abs(ix) !== Math.abs(iy) && lookPossible))) continue;
+        let upper = pos;
+        let covered = pos;
+        // coveredUp = (x+1, y+1, z-1); up = (x, y, z-1)
+        while (covered.z - 1 >= 0 && upper.z - 1 >= firstFloor) {
+          covered = { x: covered.x + 1, y: covered.y + 1, z: covered.z - 1 };
+          upper = { x: upper.x, y: upper.y, z: upper.z - 1 };
+          const upperTile = map.getTile(upper);
+          if (upperTile && limitsFloorsView(upperTile, !lookPossible)) { firstFloor = upper.z + 1; break; }
+          const coveredTile = map.getTile(covered);
+          if (coveredTile && limitsFloorsView(coveredTile, lookPossible)) { firstFloor = covered.z + 1; break; }
         }
       }
     }
-    return Math.min(firstFloor, cam.z);
+    return Math.max(0, Math.min(firstFloor, MAP_MAX_Z));
   }
 
+  /** Map::isLookPossible: tile desconhecido NAO deixa olhar; parede/coisa que bloqueia projetil tambem nao */
   private isLookPossible(scene: MapScene, pos: Position): boolean {
     const tile = scene.map.getTile(pos);
-    if (!tile) return true;
+    if (!tile) return false;
     return !tile.things.some((t) => t.isItem && t.type.flags.bp === 1);
   }
 
@@ -440,12 +444,16 @@ export class PixiMapRenderer implements IMapRenderer {
   }
 }
 
+/** Tile::limitsFloorsView: chao e paredes (ate' o 1o item comum) limitam a vista */
 function limitsFloorsView(tile: Tile, isFreeView: boolean): boolean {
-  const first = tile.things[0];
-  if (!first || first.isCreature) return false;
-  const t = first.type;
-  if (t.flags.dh === 1) return false;
-  return t.isGround || (isFreeView ? t.isOnBottom : t.isOnBottom && t.flags.bp === 1);
+  for (const thing of tile.things) {
+    if (thing.isCreature) continue;
+    if (thing.isCommon) break;
+    const t = thing.type;
+    if (t.flags.dh === 1) continue;
+    if (t.isGround || (isFreeView ? t.isOnBottom : t.isOnBottom && t.flags.bp === 1)) return true;
+  }
+  return false;
 }
 
 /** Missile::setDirection: padrao (x,y) pela direcao do tiro */

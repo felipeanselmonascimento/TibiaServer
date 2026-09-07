@@ -169,10 +169,15 @@ export class GameSession {
   }
 
   disconnect(): void {
-    if (this.connection.isOpen && this.state === "online") {
-      this.send(new OutputMessage(2).addU8(ClientOpcode.LeaveGame).toBytes());
-    }
     this.stopPing();
+    if (this.connection.isOpen && this.state === "online") {
+      // manda o logout e da' tempo de o servidor processar antes de derrubar o socket;
+      // fechar na hora deixava o personagem "online" ate' o kick por timeout
+      this.send(new OutputMessage(2).addU8(ClientOpcode.LeaveGame).toBytes());
+      this.state = "closed";
+      setTimeout(() => this.connection.close(), 300);
+      return;
+    }
     this.connection.close();
   }
 
