@@ -250,6 +250,16 @@ try {
       log(`[type] ${JSON.stringify(text)} @${at}s`);
     } });
   }
+  // PROBE_EVALS="expr@seg;;expr@seg": avalia JS na pagina em instantes agendados
+  // (separador ";;" porque a expressao pode conter ";"); o resultado vai para o log
+  for (const c of (process.env.PROBE_EVALS || "").split(";;").filter(Boolean)) {
+    const i = c.lastIndexOf("@");
+    const expr = c.slice(0, i), at = Number(c.slice(i + 1));
+    actions.push({ at, run: async () => {
+      const ev = await send(ws, "Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+      log(`[eval@${at}s] ${ev.result ? JSON.stringify(ev.result.value) : JSON.stringify(ev)}`);
+    } });
+  }
   actions.sort((a, b) => a.at - b.at);
   let elapsed = 0;
   // t0 = instante do Page.navigate (o mesmo relogio dos timestamps do log)

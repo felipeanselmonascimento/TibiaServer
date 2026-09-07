@@ -42,3 +42,19 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .screen-game { padding: 0; grid-template-rows: auto 1fr; place-items: stretch; }
 .hud-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--panel); }
 .map-host { width: 100%; height: 100%; min-height: 60vh; }
+
+/* tela de jogo (M1) */
+.screen-game { position: relative; }
+.hud-top { gap: 12px; font-size: 13px; }
+.hud-name { font-weight: 600; }
+.hud-stats { color: var(--muted, #b8c0cc); font-variant-numeric: tabular-nums; }
+.hud-state { font-size: 12px; color: #8fa3bf; }
+.hud-state-online { color: #6fd36f; }
+.hud-state-error, .hud-state-closed { color: #e07070; }
+.overlay-status { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 12px 20px; background: rgba(10, 14, 22, 0.85); border: 1px solid #2c3646; border-radius: 6px; font-size: 14px; }
+.overlay-error { color: #ffb0b0; }
+.console { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+.console-line { font-size: 12px; text-shadow: 0 0 3px #000, 0 0 3px #000; color: #e8eef7; }
+.console-talk { color: #f6e27a; }
+.console-system { color: #ff9c9c; }
+.chat-input { pointer-events: auto; margin-top: 4px; padding: 6px 8px; background: rgba(10, 14, 22, 0.9); border: 1px solid #3a4658; color: #fff; border-radius: 4px; font: inherit; }

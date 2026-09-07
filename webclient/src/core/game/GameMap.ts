@@ -1,0 +1,139 @@
+import { positionKey, type Position } from "./Position";
+import { Tile } from "./Tile";
+import { AnimatedText, Creature, Effect, Missile, type Thing } from "./Thing";
+
+/** quantos tiles ao redor do centro o servidor descreve (setup.otml viewport 10x8 -> 22x18) */
+export interface AwareRange { left: number; top: number; right: number; bottom: number }
+
+export const MAP_SEA_FLOOR = 7;
+export const MAP_UNDERGROUND_FLOOR = 8;
+export const MAP_AWARE_UNDERGROUND_RANGE = 2;
+export const MAP_MAX_Z = 15;
+
+export function awareWidth(r: AwareRange): number { return r.left + r.right + 1; }
+export function awareHeight(r: AwareRange): number { return r.top + r.bottom + 1; }
+
+/**
+ * Mapa conhecido pelo client: tiles por posicao + criaturas por id. So' estado
+ * e regras de consistencia; quem enche e' o parser, quem le e' o renderer.
+ */
+export class GameMap {
+  private readonly tiles = new Map<number, Tile>();
+  private readonly creatures = new Map<number, Creature>();
+  readonly missiles: Missile[] = [];
+  readonly animatedTexts: AnimatedText[] = [];
+  centralPosition: Position = { x: 0, y: 0, z: 7 };
+  awareRange: AwareRange = { left: 10, top: 8, right: 11, bottom: 9 };
+  light = { intensity: 250, color: 215 };
+  /** incrementa a cada mudanca — o renderer usa para saber se ha' algo novo */
+  version = 0;
+
+  getTile(pos: Position): Tile | undefined { return this.tiles.get(positionKey(pos)); }
+
+  getOrCreateTile(pos: Position): Tile {
+    const key = positionKey(pos);
+    let tile = this.tiles.get(key);
+    if (!tile) { tile = new Tile(pos); this.tiles.set(key, tile); }
+    return tile;
+  }
+
+  *tilesInRange(center: Position, dx: number, dy: number, z: number): IterableIterator<Tile> {
+    for (let y = center.y - dy; y <= center.y + dy; y++) {
+      for (let x = center.x - dx; x <= center.x + dx; x++) {
+        const tile = this.tiles.get(positionKey({ x, y, z }));
+        if (tile) yield tile;
+      }
+    }
+  }
+
+  cleanTile(pos: Position): void {
+    const tile = this.getTile(pos);
+    if (!tile) return;
+    for (const thing of tile.clean()) {
+      if (thing.isCreature) this.detachCreature(thing);
+    }
+    this.version++;
+  }
+
+  addThing(thing: Thing, pos: Position, stackPos: number): void {
+    const tile = this.getOrCreateTile(pos);
+    if (thing.isCreature) {
+      // uma criatura mora num tile so'
+      const old = this.getTile(thing.position);
+      if (old && old !== tile) old.removeThing(thing);
+    }
+    tile.addThing(thing, stackPos);
+    this.version++;
+  }
+
+  addEffect(effect: Effect, pos: Position): void {
+    this.getOrCreateTile(pos).addEffect(effect);
+    this.version++;
+  }
+
+  removeThing(thing: Thing): boolean {
+    const tile = this.getTile(thing.position);
+    const ok = tile ? tile.removeThing(thing) : false;
+    if (ok) this.version++;
+    return ok;
+  }
+
+  getThing(pos: Position, stackPos: number): Thing | undefined {
+    return this.getTile(pos)?.getThing(stackPos);
+  }
+
+  addCreature(creature: Creature): void { this.creatures.set(creature.id, creature); }
+  getCreatureById(id: number): Creature | undefined { return this.creatures.get(id); }
+
+  removeCreatureById(id: number): void {
+    const c = this.creatures.get(id);
+    if (!c) return;
+    this.removeThing(c);
+    this.creatures.delete(id);
+  }
+
+  private detachCreature(c: Creature): void {
+    // o tile foi limpo; a criatura continua conhecida por id ate' o servidor mandar remover
+    c.walk = null;
+  }
+
+  setCentralPosition(pos: Position): void {
+    this.centralPosition = pos;
+    this.dropFarTiles();
+  }
+
+  /** descarta tiles fora do alcance (o servidor manda tudo de novo ao voltar) */
+  private dropFarTiles(): void {
+    const c = this.centralPosition;
+    const dx = awareWidth(this.awareRange) + 2;
+    const dy = awareHeight(this.awareRange) + 2;
+    for (const [key, tile] of this.tiles) {
+      const p = tile.position;
+      if (Math.abs(p.x - c.x) > dx || Math.abs(p.y - c.y) > dy || Math.abs(p.z - c.z) > MAP_AWARE_UNDERGROUND_RANGE + 6) {
+        for (const thing of tile.clean()) if (thing.isCreature) thing.walk = null;
+        this.tiles.delete(key);
+      }
+    }
+  }
+
+  clear(): void {
+    this.tiles.clear();
+    this.creatures.clear();
+    this.missiles.length = 0;
+    this.animatedTexts.length = 0;
+    this.version++;
+  }
+
+  /** remove efeitos/missiles/textos ja' terminados (chamado pelo renderer) */
+  expire(now: number, effectDuration: (e: Effect) => number, missileDuration: number, textDuration: number): void {
+    for (const tile of this.tiles.values()) {
+      if (tile.effects.length === 0) continue;
+      for (let i = tile.effects.length - 1; i >= 0; i--) {
+        const e = tile.effects[i]!;
+        if (now - e.startedAt >= effectDuration(e)) tile.effects.splice(i, 1);
+      }
+    }
+    for (let i = this.missiles.length - 1; i >= 0; i--) if (now - this.missiles[i]!.startedAt >= missileDuration) this.missiles.splice(i, 1);
+    for (let i = this.animatedTexts.length - 1; i >= 0; i--) if (now - this.animatedTexts[i]!.startedAt >= textDuration) this.animatedTexts.splice(i, 1);
+  }
+}

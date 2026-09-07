@@ -20,6 +20,11 @@ export class OutputMessage {
   addU64(v: bigint): this { this.grow(8); this.view.setBigUint64(this.pos, BigInt.asUintN(64, v), true); this.pos += 8; return this; }
   addI32(v: number): this { this.grow(4); this.view.setInt32(this.pos, v | 0, true); this.pos += 4; return this; }
   addF64(v: number): this { this.grow(8); this.view.setFloat64(this.pos, v, true); this.pos += 8; return this; }
+  /** "double" do Tibia (ver InputMessage.getDouble) */
+  addDouble(v: number, precision = 3): this {
+    this.addU8(precision);
+    return this.addU32(Math.round(v * Math.pow(10, precision)) + 0x7fffffff);
+  }
 
   addString(s: string): this {
     const bytes = new TextEncoder().encode(s);

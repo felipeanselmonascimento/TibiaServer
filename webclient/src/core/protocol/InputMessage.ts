@@ -29,6 +29,12 @@ export class InputMessage {
   getI16(): number { this.ensure(2); const v = this.view.getInt16(this.pos, true); this.pos += 2; return v; }
   getI32(): number { this.ensure(4); const v = this.view.getInt32(this.pos, true); this.pos += 4; return v; }
   getF64(): number { this.ensure(8); const v = this.view.getFloat64(this.pos, true); this.pos += 8; return v; }
+  /** "double" do Tibia: u8 precisao + u32 (valor*10^precisao + INT_MAX) — NAO e' IEEE (inputmessage.cpp getDouble) */
+  getDouble(): number {
+    const precision = this.getU8();
+    const v = this.getU32() - 0x7fffffff;
+    return v / Math.pow(10, precision);
+  }
 
   /** string = u16 tamanho + bytes (latin1/utf8 — o Canary manda utf8) */
   getString(): string {
@@ -47,6 +53,7 @@ export class InputMessage {
   }
 
   peekU8(): number { this.ensure(1); return this.view.getUint8(this.pos); }
+  peekU16(): number { this.ensure(2); return this.view.getUint16(this.pos, true); }
 
   private ensure(count: number): void {
     if (this.pos + count > this.bytes.length) {

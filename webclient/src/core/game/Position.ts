@@ -17,3 +17,31 @@ export function translated(p: Position, dx: number, dy: number, dz = 0): Positio
 export function positionEquals(a: Position, b: Position): boolean {
   return a.x === b.x && a.y === b.y && a.z === b.z;
 }
+
+export function positionKey(p: Position): number {
+  // x,y < 65536 e z < 16 cabem num inteiro seguro
+  return (p.z * 65536 + p.y) * 65536 + p.x;
+}
+
+export function directionTo(from: Position, to: Position): DirectionValue {
+  const dx = Math.sign(to.x - from.x);
+  const dy = Math.sign(to.y - from.y);
+  if (dx === 0 && dy < 0) return Direction.North;
+  if (dx > 0 && dy < 0) return Direction.NorthEast;
+  if (dx > 0 && dy === 0) return Direction.East;
+  if (dx > 0 && dy > 0) return Direction.SouthEast;
+  if (dx === 0 && dy > 0) return Direction.South;
+  if (dx < 0 && dy > 0) return Direction.SouthWest;
+  if (dx < 0 && dy === 0) return Direction.West;
+  if (dx < 0 && dy < 0) return Direction.NorthWest;
+  return Direction.South;
+}
+
+export function isDiagonal(d: DirectionValue): boolean {
+  return d >= Direction.NorthEast;
+}
+
+export const DIRECTION_DELTA: Record<DirectionValue, [number, number]> = {
+  [Direction.North]: [0, -1], [Direction.East]: [1, 0], [Direction.South]: [0, 1], [Direction.West]: [-1, 0],
+  [Direction.NorthEast]: [1, -1], [Direction.SouthEast]: [1, 1], [Direction.SouthWest]: [-1, 1], [Direction.NorthWest]: [-1, -1],
+};
