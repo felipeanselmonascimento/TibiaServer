@@ -31,6 +31,7 @@ export class PixiMapRenderer implements IMapRenderer {
   private readonly spritePool: Sprite[] = [];
   private spritesUsed = 0;
   private lastDrawMs = 0;
+  private resizeObserver: ResizeObserver | null = null;
   private readonly labels = new Map<number, { text: Text; bar: Graphics }>();
   private readonly nameStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fill: 0x00ff00, stroke: { color: 0x000000, width: 2 } });
   private readonly animTextStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fontWeight: "bold", fill: 0xffffff, stroke: { color: 0x000000, width: 2 } });
@@ -65,6 +66,10 @@ export class PixiMapRenderer implements IMapRenderer {
     this.lightSprite = new Sprite(new Texture({ source: this.lightSource }));
     app.stage.addChild(this.world, this.marks, this.lightSprite, this.overlay);
     app.ticker.add(() => { const t = performance.now(); this.draw(); this.lastDrawMs = performance.now() - t; });
+    // o resizeTo do Pixi so' ouve o resize da JANELA; a coluna do mapa muda de tamanho sozinha
+    // (painel lateral, layout estreito) e o canvas ficava com a largura velha, cortado a direita
+    this.resizeObserver = new ResizeObserver(() => { const r = container.getBoundingClientRect(); if (r.width > 0 && r.height > 0) app.renderer.resize(r.width, r.height); });
+    this.resizeObserver.observe(container);
     this.app = app;
   }
 
@@ -81,6 +86,8 @@ export class PixiMapRenderer implements IMapRenderer {
   resize(width: number, height: number): void { this.app?.renderer.resize(width, height); }
 
   destroy(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.setScene(null);
     this.app?.destroy(true, { children: true });
     this.app = null;

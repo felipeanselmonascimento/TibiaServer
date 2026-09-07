@@ -313,10 +313,14 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="prey-button" onClick={() => game.session?.requestPrey()}>Prey</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="quests-button" onClick={() => game.session?.requestQuestLog()}>Quests</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="outfit-button" onClick={() => game.session?.requestOutfit()}>Outfit</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="helper-button" onClick={() => setHelperOpen(true)}>Helper</button>}
         <button type="button" className="btn btn-secondary btn-small" onClick={() => { leaving.current = true; game.session?.disconnect(); onLeave(); }}>Sair</button>
       </div>
       <div className="game-body">
+        {game.session && game.scene && (
+          <aside className="left-panel" data-testid="left-panel">
+            <HelperPanel session={game.session} onOpen={() => setHelperOpen(true)} />
+          </aside>
+        )}
         <div className="map-column">
           <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
           {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
@@ -334,7 +338,6 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <QuestTrackerPanel session={game.session} />
             <BestiaryTrackerPanel session={game.session} scene={game.scene} />
             <VipPanel session={game.session} />
-            <HelperPanel session={game.session} onOpen={() => setHelperOpen(true)} />
             <HotkeysPanel session={game.session} onChange={saveHotkeys} />
           </aside>
         )}
@@ -349,7 +352,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.session.blessings.open && <BlessingsWindow session={game.session} />}
       {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
-      {game.session && helperOpen && <HelperWindow session={game.session} onClose={() => setHelperOpen(false)} />}
+      {game.session && game.scene && helperOpen && <HelperWindow session={game.session} scene={game.scene} onClose={() => setHelperOpen(false)} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
     </main>

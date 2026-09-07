@@ -16,5 +16,5 @@ local function enc(v, ind)
   elseif t == "number" or t == "boolean" then return tostring(v)
   else return "null" end
 end
-local out = { spells = SpellInfo.Default, areas = SpellAreas, groups = SpellGroups, runes = SpellRunesData, vocations = VocationNames }
+local out = { spells = SpellInfo.Default, areas = SpellAreas, groups = SpellGroups, runes = SpellRunesData, vocations = VocationNames, icons = SpellIcons }
 io.write(enc(out))

@@ -35,7 +35,7 @@ export interface SpellInfo {
 export interface RuneInfo { itemId: number; id: number; name: string; group: number; exhaustion: number; area: number[][] | null }
 
 type RawSpell = Record<string, unknown>;
-const raw = data as unknown as { spells: Record<string, RawSpell>; areas: Record<string, number[][]>; groups: string[]; runes: Record<string, RawSpell>; vocations: string[] };
+const raw = data as unknown as { spells: Record<string, RawSpell>; areas: Record<string, number[][]>; groups: string[]; runes: Record<string, RawSpell>; vocations: string[]; icons: Record<string, number[]> };
 
 const n = (v: unknown, d = 0): number => (typeof v === "number" ? v : d);
 const b = (v: unknown): boolean => v === true;
@@ -63,12 +63,23 @@ export class SpellCatalog {
 
   constructor() {
     this.spells = Object.values(raw.spells).map(toSpell).sort((a, c) => a.name.localeCompare(c.name));
-    for (const s of this.spells) this.byId.set(s.id, s);
+    for (const s of this.spells) if (s.id > 0) this.byId.set(s.id, s);
     this.runes = Object.entries(raw.runes).map(([itemId, r]) => ({ itemId: Number(itemId), id: n(r.id), name: String(r.name ?? ""), group: n(r.group), exhaustion: n(r.exhaustion), area: Array.isArray(r.area) ? (r.area as number[][]) : null })).sort((a, c) => a.name.localeCompare(c.name));
     for (const r of this.runes) this.runeByItem.set(r.itemId, r);
   }
 
-  get(id: number): SpellInfo | undefined { return this.byId.get(id); }
+  get(id: number): SpellInfo | undefined { return id > 0 ? this.byId.get(id) : undefined; }
+  /** indice do icone na folha spell-icons-32x32 (20 colunas): SpellIcons[nome][1] ou o proprio numero */
+  static iconIndex(s: SpellInfo): number {
+    const n = Number(s.icon);
+    if (Number.isFinite(n) && n > 0) return n;
+    return raw.icons[s.icon]?.[0] ?? s.id;
+  }
+  /** posicao do recorte na folha (Spells.getImageClipNormal): 32 px por icone, 20 por linha */
+  static iconClip(s: SpellInfo): { x: number; y: number } {
+    const i = SpellCatalog.iconIndex(s) - 1;
+    return { x: (i % 20) * 32, y: Math.floor(i / 20) * 32 };
+  }
   rune(itemId: number): RuneInfo | undefined { return this.runeByItem.get(itemId); }
   area(name: string): number[][] | undefined { return raw.areas[name]; }
   static get vocationNames(): string[] { return raw.vocations; }
