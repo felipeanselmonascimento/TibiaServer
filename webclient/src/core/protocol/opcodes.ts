@@ -48,6 +48,7 @@ export const ClientOpcode = {
   Follow: 0xa2,
   CancelAttackAndFollow: 0xbe,
   BestiaryTrackerStatus: 0x2a,
+  RequestBless: 0xcf,
   RequestTrackerQuestLog: 0xd0,
   RequestOutfit: 0xd2,
   ChangeOutfit: 0xd3,

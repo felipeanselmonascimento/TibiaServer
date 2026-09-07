@@ -1,0 +1,11 @@
+{
+ "source": "tools/webclient/probe_m3_bless.sh (@test3 Knight 3, 2026-09-07, Canary retro: 7 bencaos sem Twist of Fate)",
+ "payloads": [
+  "mwcEAAAACAAAABAAAAAgAAAAQAAAAIAAAAAAAQAAAB4AAABkZAAAAA=="
+ ],
+ "expect": {
+  "blessings": 7,
+  "owned": 0,
+  "equipLoss": 100
+ }
+}

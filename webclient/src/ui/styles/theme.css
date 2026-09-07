@@ -294,3 +294,19 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .store-pages { display: flex; gap: 4px; margin-top: 6px; }
 .store-pages button.on { background: #2f5d2f; }
 .market-offers td.neg { color: #ff6b6b; } .market-offers td.pos { color: #6fd36f; }
+
+/* M3: blessings */
+.blessings-window { width: min(760px, 96vw); }
+.bless-body { display: flex; gap: 10px; font-size: 12px; }
+.bless-list { list-style: none; margin: 0; padding: 0; width: 330px; flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; }
+.bless-list li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; color: #8a94a6; }
+.bless-list li.on { color: #e8eef7; border-color: #3f6b3f; }
+.bless-list li img { width: 24px; height: 24px; image-rendering: pixelated; }
+.bless-name { flex: 1; }
+.bless-list button, .bless-all button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; }
+.bless-info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.bless-info td.warn { color: #ff6b6b; }
+.bless-all { display: flex; gap: 6px; }
+.bless-log { max-height: 160px; overflow-y: auto; }
+.bless-btn-2 { color: #f0c75e !important; } .bless-btn-3 { color: #6fd36f !important; }
+.bless-state-3 { color: #6fd36f; }

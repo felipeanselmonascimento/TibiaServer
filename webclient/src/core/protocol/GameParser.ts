@@ -12,6 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
 import { StoreShow, StoreState, type StoreBanner, type StoreCategory, type StoreHistoryEntry, type StoreOffer, type StorePage, type StoreSubOffer } from "../game/Store";
 import { MARKET_DETAIL_LABELS, MarketRequest, type DepotItem, type MarketDetail, type MarketOffer, type MarketStats } from "../game/Market";
 import { CharacterInfoType, type CharacterAchievement, type CharacterInfo, type ElementValue, type ItemSummaryEntry, type SkillBonus, type AppearanceEntry, type InspectionItem, type Augment, type TimedEffect } from "../game/CharacterInfo";
@@ -99,6 +100,9 @@ export interface ParserEvents {
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
+  /** blessings: status (0x9C: bits + estado visual 1/2/3) e a janela (0x9B) */
+  onBlessings?(bits: number, state: number): void;
+  onBlessDialog?(dialog: BlessDialog): void;
   /** loja: URL das imagens (login), categorias (0xFB), pagina de ofertas (0xFC), historico (0xFD), compra ok (0xFE), erro (0xE0), pede dados (0xE1), saldo (0xDF), atualizando (0xF2) */
   onStoreInit?(imagesUrl: string, coinsPacketSize: number): void;
   onStoreCategories?(categories: StoreCategory[]): void;
@@ -409,7 +413,19 @@ export class GameParser {
       case ServerOpcode.PlayerHelpers: msg.getU32(); msg.getU16(); return;
       case ServerOpcode.CreatureType: { const c = this.creatureById(msg); const t = msg.getU8(); if (c) c.creatureType = t; return; }
       case ServerOpcode.SendGameNews: msg.getU32(); msg.getU8(); return;
-      case ServerOpcode.Blessings: msg.getU16(); msg.getU8(); return;
+      case ServerOpcode.Blessings: { const bits = msg.getU16(); const state = msg.getU8(); this.events.onBlessings?.(bits, state); return; }
+      case ServerOpcode.SendBlessDialog: {
+        const n = msg.getU8(); const blessings: BlessingEntry[] = [];
+        for (let i = 0; i < n; i++) { const value = blessingValueFromId(msg.getU16()); const count = msg.getU8(); const storeCount = msg.getU8(); blessings.push({ value, name: BLESSING_NAMES[value] ?? `#${value}`, count, storeCount }); }
+        const promoted = msg.getU8() !== 0; const promotionReduction = msg.getU8();
+        const pvpMinXpLoss = msg.getU8(); const pvpMaxXpLoss = msg.getU8(); const pveXpLoss = msg.getU8();
+        const equipPvpLoss = msg.getU8(); const equipPveLoss = msg.getU8();
+        const skull = msg.getU8() !== 0; const aol = msg.getU8() !== 0;
+        const nl = msg.getU8(); const logs = [];
+        for (let i = 0; i < nl; i++) { const timestamp = msg.getU32(); const color = msg.getU8(); const message = msg.getString(); logs.push({ timestamp, color, message }); }
+        this.events.onBlessDialog?.({ blessings, promoted, promotionReduction, pvpMinXpLoss, pvpMaxXpLoss, pveXpLoss, equipPvpLoss, equipPveLoss, skull, aol, logs });
+        return;
+      }
       case ServerOpcode.PremiumTrigger: { const n = msg.getU8(); msg.skip(n); return; }
       case ServerOpcode.PlayerDataBasic: this.parsePlayerInfo(msg); return;
       case ServerOpcode.PlayerData: this.parsePlayerStats(msg); return;

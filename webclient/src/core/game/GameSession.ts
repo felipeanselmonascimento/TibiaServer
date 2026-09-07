@@ -21,6 +21,7 @@ import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
+import { Blessings } from "./Blessings";
 import { Prey } from "./Prey";
 import { QuestLog } from "./QuestLog";
 import type { Creature, Item, Thing } from "./Thing";
@@ -99,6 +100,8 @@ export class GameSession {
   /** bestiario + charms + tracker (0xD5..0xD9, 0xB9); `bestiaryOpen` = janela na tela */
   readonly bestiary = new Bestiary();
   bestiaryOpen = false;
+  /** blessings (0x9B/0x9C); `blessings.open` = janela na tela */
+  readonly blessings = new Blessings();
   /** loja (0xFB..0xFE); `store.open` = janela na tela */
   readonly store = new Store();
   /** market (0xF6..0xF9); `market.open` = janela na tela */
@@ -171,6 +174,8 @@ export class GameSession {
         onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
         onCharacterInfo: () => this.changed(),
         onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
+        onBlessings: (bits, state) => { this.blessings.setStatus(bits, state); this.changed(); },
+        onBlessDialog: (d) => { this.blessings.setDialog(d); this.changed(); },
         onStoreInit: (url, packet) => { this.store.imagesUrl = url; this.store.coinsPacketSize = packet; },
         onStoreCategories: (c) => { this.store.setCategories(c); this.changed(); },
         onStorePage: (p) => { this.store.setPage(p); this.changed(); },
@@ -523,10 +528,23 @@ export class GameSession {
     this.setTrackedMissions(ids);
   }
 
+  // ------------------------------------------------------------------ blessings
+  /** 0xCF: o Canary responde o 0x9B (abre a janela) */
+  requestBlessings(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestBless).toBytes()); }
+  closeBlessings(): void { this.blessings.close(); this.changed(); }
+  /** comprar blessing = loja em OPEN_USEFUL_THINGS com a sub-acao da blessing (o Canary abre a categoria Blessings) */
+  buyBlessing(subAction: number): void {
+    if (!this.isOnline) return;
+    this.blessings.close();
+    if (!this.store.open) this.openStore();
+    this.send(encodeStoreOffers(StoreAction.OpenUsefulThings, subAction));
+    this.changed();
+  }
+
   // ------------------------------------------------------------------ loja
   /** 0xFA: o Canary responde 0xFB (categorias) e a Home (0xFC) */
   openStore(): void { if (!this.isOnline) return; this.store.loading = true; this.send(encodeOpenStore()); this.changed(); }
-  closeStore(): void { this.store.close(); this.changed(); }
+  closeStore(): void { this.store.close(); this.blessings.close(); this.changed(); }
   storeHome(): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenHome)); }
   storeCategory(name: string, parent = ""): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenCategory, parent ? parent : name, parent ? name : "")); }
   storeSearch(text: string): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenSearch, text)); }
@@ -598,7 +616,7 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open; }
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open; }
   closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }

@@ -22,6 +22,7 @@ import { BestiaryWindow } from "../components/BestiaryWindow";
 import { CharacterWindow } from "../components/CharacterWindow";
 import { MarketWindow } from "../components/MarketWindow";
 import { StoreWindow } from "../components/StoreWindow";
+import { BlessingsWindow } from "../components/BlessingsWindow";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
@@ -211,6 +212,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           </span>
         )}
         <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
+        {game.state === "online" && <button type="button" className={`btn btn-secondary btn-small bless-btn-${game.session?.blessings.visualState ?? 0}`} data-testid="blessings-button" onClick={() => game.session?.requestBlessings()}>Bless</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="store-button" onClick={() => game.session?.openStore()}>Store</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="market-button" onClick={() => game.session?.openMarket()}>Market</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="character-button" onClick={() => game.session?.openCharacterInfo()}>Character</button>}
@@ -249,6 +251,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.scene && game.session.characterOpen && <CharacterWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.market.open && <MarketWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.store.open && <StoreWindow session={game.session} scene={game.scene} />}
+      {game.session && game.session.blessings.open && <BlessingsWindow session={game.session} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
     </main>
   );
