@@ -6,6 +6,7 @@ import { GameMap } from "@/core/game/GameMap";
 import { LocalPlayer } from "@/core/game/LocalPlayer";
 import { ThingTypes } from "@/core/assets/ThingTypes";
 import type { RawAppearanceIndex } from "@/core/assets/AssetTypes";
+import { Prey } from "@/core/game/Prey";
 
 /**
  * Replay de bytes REAIS no modo OTCR (OS 11): 0x43 com features, shader em todo
@@ -26,12 +27,15 @@ describe.skipIf(!hasAssets)("replay da sessao real em modo OTCR (Knight Noob 2)"
     const unknown: string[] = [];
     let moves = 0;
     let features: Set<number> | null = null;
+    const prey = new Prey();
     const parser = new GameParser({
       map, player, things: new ThingTypes(index!), now: () => 0, otcr: true,
       events: {
         onUnknownOpcode: (op, off, _p, trace) => unknown.push(`${op}@${off} ${trace}`),
         onFeatures: (f) => { features = new Set(f); },
         onLocalPlayerMoved: () => moves++,
+        onPreyData: (s) => prey.setSlot(s),
+        onPreyPrices: (p, wc, d) => prey.setPrices(p, wc, d),
       },
     });
     for (const b64 of fixture.payloads) parser.parse(Uint8Array.from(Buffer.from(b64, "base64")));
@@ -47,5 +51,10 @@ describe.skipIf(!hasAssets)("replay da sessao real em modo OTCR (Knight Noob 2)"
     let known = 0;
     for (const t of map.tilesInRange(player.position, 10, 8, player.position.z)) if (t.things.length) known++;
     expect(known).toBeGreaterThan(300);
+    // o bundle do login traz os 3 slots de prey (0xE8) e os precos (0xE9)
+    expect(prey.loaded).toBe(true);
+    expect(prey.rerollPrice).toBeGreaterThan(0);
+    expect(prey.slots.every((s) => s.state >= 0 && s.state <= 6)).toBe(true);
+    expect(player.resources.size).toBeGreaterThan(0);
   });
 });

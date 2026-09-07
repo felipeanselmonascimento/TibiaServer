@@ -2,6 +2,8 @@ import type { GameMap } from "@/core/game/GameMap";
 import type { LocalPlayer } from "@/core/game/LocalPlayer";
 import type { ThingTypes } from "@/core/assets/ThingTypes";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
+import type { RaceIndex } from "@/core/assets/Races";
+import type { AchievementIndex } from "@/core/assets/Achievements";
 import type { Position } from "@/core/game/Position";
 
 /** O que o renderer precisa para desenhar; tudo vem do core, o renderer so' le. */
@@ -10,6 +12,8 @@ export interface MapScene {
   player: LocalPlayer;
   things: ThingTypes;
   sheets: SheetIndex;
+  races: RaceIndex;
+  achievements: AchievementIndex;
   sheetUrl(file: string): string;
 }
 

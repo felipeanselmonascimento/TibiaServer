@@ -47,10 +47,23 @@ export const ClientOpcode = {
   Attack: 0xa1,
   Follow: 0xa2,
   CancelAttackAndFollow: 0xbe,
+  BestiaryTrackerStatus: 0x2a,
+  RequestTrackerQuestLog: 0xd0,
   RequestOutfit: 0xd2,
+  ChangeOutfit: 0xd3,
+  ToggleMount: 0xd4,
   AddVip: 0xdc,
   RemoveVip: 0xdd,
   EditVip: 0xde,
+  BestiaryRequest: 0xe1,
+  BestiaryRequestOverview: 0xe2,
+  BestiaryRequestSearch: 0xe3,
+  BuyCharmRune: 0xe4,
+  CyclopediaRequestCharacterInfo: 0xe5,
+  PreyAction: 0xeb,
+  PreyRequest: 0xed,
+  RequestQuestLog: 0xf0,
+  RequestQuestLine: 0xf1,
 } as const;
 
 export const ServerOpcode = {

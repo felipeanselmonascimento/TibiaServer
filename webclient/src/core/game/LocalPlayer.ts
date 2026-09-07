@@ -29,11 +29,19 @@ export const InventorySlot = {
 } as const;
 export const INVENTORY_SLOTS = 10;
 
+/** tipos do 0xEE (Otc::ResourceTypes_t) que a UI usa */
+export const ResourceType = {
+  BankBalance: 0, GoldEquipped: 1, PreyWildcards: 10, DailyRewardStreak: 20, Charm: 30, TaskHunting: 50,
+  ForgeDust: 70, ForgeSliver: 71, ForgeCores: 72, WheelPoints: 80,
+} as const;
+
 /** O personagem local: a criatura + os dados que so' ele recebe (stats, skills, inventario, prewalk). */
 export class LocalPlayer extends Creature {
   known = false;
   premium = false;
   states = 0n;
+  /** saldos do 0xEE por tipo (ResourceType); u64 do wire cabe em number para o que a UI mostra */
+  readonly resources = new Map<number, number>();
   serverBeat = 50;
   canReportBugs = false;
   stats: PlayerStats = {

@@ -127,3 +127,109 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 
 .npc-buttons { display: flex; gap: 4px; padding: 3px 6px; flex-wrap: wrap; }
 .npc-buttons button { font: inherit; font-size: 11px; background: #2a3a55; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; padding: 1px 8px; cursor: pointer; }
+
+/* M3: janela de outfit (modal sobre o mapa) */
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.45); display: grid; place-items: center; }
+.outfit-window { width: min(640px, 96vw); max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+.outfit-body { display: flex; gap: 10px; min-height: 0; }
+.outfit-left { display: flex; flex-direction: column; gap: 6px; align-items: center; width: 290px; flex-shrink: 0; }
+.outfit-preview-box { width: 128px; height: 128px; background: #1a2230; border: 1px solid #2c3646; border-radius: 4px; display: grid; place-items: center; }
+.outfit-preview { image-rendering: pixelated; }
+.outfit-preview-tools { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+.outfit-preview-tools button, .outfit-parts button, .outfit-tabs button, .outfit-footer button { font: inherit; font-size: 12px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 1px 8px; }
+.outfit-parts button.on, .outfit-tabs button.on { background: #2f5d2f; color: #fff; }
+.outfit-name { font-size: 13px; font-weight: 600; min-height: 16px; }
+.outfit-parts { display: flex; gap: 4px; }
+.outfit-colors { display: grid; gap: 1px; }
+.outfit-colors button { width: 14px; height: 14px; padding: 0; border: 1px solid #0f1520; cursor: pointer; }
+.outfit-colors button.on { border-color: #fff; outline: 1px solid #fff; }
+.outfit-addons { display: flex; gap: 10px; font-size: 12px; flex-wrap: wrap; justify-content: center; }
+.outfit-right { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.outfit-tabs { display: flex; gap: 3px; flex-wrap: wrap; }
+.outfit-filter { font: inherit; font-size: 12px; padding: 2px 6px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
+.outfit-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; font-size: 12px; height: 300px; max-height: 60vh; border: 1px solid #2c3646; border-radius: 3px; }
+.outfit-list li { display: flex; justify-content: space-between; padding: 2px 6px; cursor: pointer; }
+.outfit-list li:hover { background: #1a2230; }
+.outfit-list li.selected { background: #1f2937; color: #fff; }
+.outfit-list li.store { color: #6b7686; cursor: default; }
+.outfit-footer { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.outfit-footer .btn-ok { background: #2f5d2f; color: #fff; }
+
+/* M3: quest log + tracker */
+.questlog-window { width: min(720px, 96vw); }
+.questlog-body { display: flex; gap: 10px; min-height: 0; height: 380px; max-height: 70vh; }
+.questlog-quests { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.questlog-quests .outfit-list { flex: 1; height: auto; max-height: none; }
+.questlog-quests li.done { color: #6fd36f; }
+.questlog-right { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.questlog-missions { list-style: none; margin: 0; padding: 0; font-size: 12px; border: 1px solid #2c3646; border-radius: 3px; max-height: 140px; overflow-y: auto; }
+.questlog-missions li { display: flex; align-items: center; gap: 6px; padding: 2px 6px; cursor: pointer; }
+.questlog-missions li.selected { background: #1f2937; color: #fff; }
+.questlog-missions li input { margin: 0; }
+.questlog-desc { flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.4; white-space: pre-wrap; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 6px; }
+.quest-tracker summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+.quest-tracker-list { list-style: none; margin: 4px 0 0; padding: 0; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+.quest-tracker-list li b { display: block; font-size: 11px; color: #f0c75e; }
+.quest-tracker-list li span { color: #b8c0cc; white-space: pre-wrap; }
+
+/* M3: prey */
+.prey-window { width: min(900px, 96vw); }
+.prey-slots { display: flex; gap: 8px; }
+.prey-slot { flex: 1; min-width: 0; background: #0b1018; border: 1px solid #2c3646; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-height: 300px; }
+.prey-slot-title { font-weight: 600; display: flex; justify-content: space-between; }
+.prey-monster { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.prey-monster canvas { width: 96px !important; height: 96px !important; }
+.prey-bonus { display: flex; flex-direction: column; gap: 3px; }
+.prey-stars { color: #f0c75e; letter-spacing: 1px; }
+.prey-candidates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.prey-candidates button { font: inherit; font-size: 10px; background: #131a26; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; overflow: hidden; }
+.prey-candidates button canvas { width: 48px !important; height: 48px !important; }
+.prey-candidates button.on { border-color: #fff; background: #1f2937; }
+.prey-candidates button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.prey-selection { display: flex; flex-direction: column; gap: 6px; }
+.prey-racelist { height: 180px; }
+.prey-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.prey-actions button, .prey-selection .btn-ok { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 1px 6px; }
+.prey-actions button:disabled, .prey-selection .btn-ok:disabled { opacity: 0.5; cursor: default; }
+.prey-selection .btn-ok { background: #2f5d2f; }
+
+/* M3: bestiario + charms */
+.bestiary-window { width: min(960px, 96vw); }
+.bestiary-window header button.on { background: #2f5d2f; }
+.bestiary-body { display: flex; gap: 8px; height: 420px; max-height: 70vh; min-height: 0; }
+.bestiary-classes { width: 190px; flex-shrink: 0; height: auto; max-height: none; }
+.bestiary-monsters { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.bestiary-monsters .outfit-list { flex: 1; height: auto; max-height: none; }
+.bestiary-detail { flex: 1; min-width: 0; overflow-y: auto; font-size: 12px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; }
+.monster-sheet { display: flex; flex-direction: column; gap: 8px; }
+.monster-head { display: flex; gap: 10px; align-items: flex-start; }
+.monster-head canvas { width: 96px !important; height: 96px !important; background: #1a2230; border-radius: 4px; }
+.monster-stats, .monster-elements { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.monster-elements .resist { color: #6fd36f; } .monster-elements .weak { color: #ff6b6b; }
+.monster-loot { display: flex; flex-wrap: wrap; gap: 3px; }
+.loot-entry { width: 28px; height: 28px; display: grid; place-items: center; background: #1a2230; border: 1px solid #2c3646; border-radius: 3px; }
+.loot-hidden { color: #6b7686; }
+.charms-body { display: flex; flex-direction: column; gap: 6px; font-size: 12px; height: 420px; max-height: 70vh; }
+.charms-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border: 1px solid #2c3646; border-radius: 3px; }
+.charms-list li { display: flex; gap: 8px; align-items: center; padding: 3px 6px; color: #8a94a6; }
+.charms-list li.unlocked { color: #e8eef7; }
+.charms-list button, .charm-assign button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; }
+.charm-assign { display: flex; gap: 6px; align-items: center; }
+.charm-assign select { font: inherit; font-size: 12px; background: #0f1520; color: #fff; border: 1px solid #3a4658; }
+
+/* M3: cyclopedia > character */
+.character-window { width: min(960px, 96vw); }
+.character-body { display: flex; gap: 10px; height: 440px; max-height: 72vh; min-height: 0; }
+.character-side { width: 150px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.character-side canvas { width: 128px !important; height: 128px !important; background: #1a2230; border-radius: 4px; }
+.character-tabs { flex-direction: column; width: 100%; }
+.character-tabs button { text-align: left; }
+.character-content { flex: 1; min-width: 0; overflow-y: auto; font-size: 12px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; }
+.character-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.kv { border-collapse: collapse; width: 100%; }
+.kv td { padding: 2px 4px; vertical-align: top; }
+.kv td:first-child { color: #b8c0cc; white-space: nowrap; width: 1%; }
+ul.plain { list-style: none; margin: 4px 0; padding: 0; }
+ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain li.store { color: #6b7686; }
+.items-group { margin-bottom: 8px; }
+.items-grid { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }

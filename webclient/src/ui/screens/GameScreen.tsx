@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEve
 import { useServices } from "../ServicesContext";
 import { useSessionStore } from "@/state/sessionStore";
 import { useGameSession } from "../hooks/useGameSession";
-import { Direction, type DirectionValue, type Position } from "@/core/game/Position";
+import { Direction, positionEquals, type DirectionValue, type Position } from "@/core/game/Position";
 import type { Item, Thing } from "@/core/game/Thing";
 import type { Container } from "@/core/game/Container";
 import type { IMapRenderer } from "@/render/IMapRenderer";
@@ -15,6 +15,13 @@ import { MinimapPanel } from "../components/MinimapPanel";
 import { VipPanel } from "../components/VipPanel";
 import { HotkeysPanel } from "../components/HotkeysPanel";
 import { NpcTradeWindow } from "../components/NpcTradeWindow";
+import { OutfitWindow } from "../components/OutfitWindow";
+import { QuestLogWindow } from "../components/QuestLogWindow";
+import { PreyWindow } from "../components/PreyWindow";
+import { BestiaryWindow } from "../components/BestiaryWindow";
+import { CharacterWindow } from "../components/CharacterWindow";
+import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
+import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, readItemDrag } from "../dnd";
 
@@ -75,6 +82,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         return;
       }
       if (chatFocused.current) return;
+      // janela modal aberta: Esc fecha, o resto do teclado e' dela (nada de andar por tras)
+      if (session.modalOpen) { if (ev.key === "Escape") session.closeModal(); return; }
       if (ev.key === "Enter") { setChatFocus((n) => n + 1); ev.preventDefault(); return; }
       if (ev.key === "Escape") { session.cancelAttackAndFollow(); setMenu(null); return; }
       const dir = KEY_TO_DIRECTION[ev.code.startsWith("Numpad") ? ev.code : ev.key];
@@ -166,6 +175,11 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         if (!t.type.isNotMoveable) entries.push({ label: "Trazer ate' mim", onClick: () => session.move(t, session.player.visualPosition, t.count) });
       }
     }
+    if (positionEquals(pos, session.player.visualPosition)) {
+      entries.push({ label: `Olhar ${session.player.name}`, onClick: () => session.look(session.player) });
+      entries.push({ label: "Trocar outfit", onClick: () => session.requestOutfit() });
+      entries.push({ label: session.player.outfit.mount ? "Desmontar" : "Montar", onClick: () => session.toggleMount() });
+    }
     entries.push({ label: "Andar ate' aqui", onClick: () => session.autoWalkTo(pos) });
     setMenu({ x: e.clientX, y: e.clientY, entries });
   };
@@ -195,6 +209,11 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           </span>
         )}
         <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
+        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="character-button" onClick={() => game.session?.openCharacterInfo()}>Character</button>}
+        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="bestiary-button" onClick={() => game.session?.requestBestiary()}>Bestiario</button>}
+        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="prey-button" onClick={() => game.session?.requestPrey()}>Prey</button>}
+        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="quests-button" onClick={() => game.session?.requestQuestLog()}>Quests</button>}
+        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="outfit-button" onClick={() => game.session?.requestOutfit()}>Outfit</button>}
         <button type="button" className="btn btn-secondary btn-small" onClick={() => { game.session?.disconnect(); onLeave(); }}>Sair</button>
       </div>
       <div className="game-body">
@@ -212,11 +231,18 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <InventoryPanel session={game.session} scene={game.scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />
             {game.session.npcTrade && <NpcTradeWindow session={game.session} scene={game.scene} />}
             {containers.map((c) => <ContainerPanel key={c.id} container={c} session={game.session!} scene={game.scene!} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />)}
+            <QuestTrackerPanel session={game.session} />
+            <BestiaryTrackerPanel session={game.session} scene={game.scene} />
             <VipPanel session={game.session} />
             <HotkeysPanel session={game.session} onChange={saveHotkeys} />
           </aside>
         )}
       </div>
+      {game.session && game.scene && game.session.outfitWindow && <OutfitWindow session={game.session} scene={game.scene} />}
+      {game.session && game.session.questLogOpen && <QuestLogWindow session={game.session} />}
+      {game.session && game.scene && game.session.preyOpen && <PreyWindow session={game.session} scene={game.scene} />}
+      {game.session && game.scene && game.session.bestiaryOpen && <BestiaryWindow session={game.session} scene={game.scene} />}
+      {game.session && game.scene && game.session.characterOpen && <CharacterWindow session={game.session} scene={game.scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
     </main>
   );

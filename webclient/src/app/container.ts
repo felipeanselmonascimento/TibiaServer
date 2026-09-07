@@ -11,6 +11,8 @@ import { PixiMapRenderer } from "@/render/pixi/PixiMapRenderer";
 import { ConsoleLogger, type ILogger } from "@/shared/logger";
 import { GameSession } from "@/core/game/GameSession";
 import { ThingTypes } from "@/core/assets/ThingTypes";
+import { RaceIndex } from "@/core/assets/Races";
+import { AchievementIndex } from "@/core/assets/Achievements";
 import { SheetIndex } from "@/core/assets/SheetIndex";
 import { fflateInflate } from "@/infra/compression/inflate";
 import { GameMap } from "@/core/game/GameMap";
@@ -50,12 +52,14 @@ export function createContainer(overrides: Partial<Services> = {}): Services {
     createMapRenderer: overrides.createMapRenderer ?? (() => new PixiMapRenderer()),
     loadScene: overrides.loadScene ?? (() => {
       scenePromise ??= (async () => {
-        const [index, rawSheets] = await Promise.all([assets.loadIndex(), assets.loadSheets()]);
+        const [index, rawSheets, rawRaces, rawAchievements] = await Promise.all([assets.loadIndex(), assets.loadSheets(), assets.loadRaces(), assets.loadAchievements()]);
         const things = new ThingTypes(index);
         const sheets = new SheetIndex(rawSheets);
         sheets.applySizes(things);
+        const races = new RaceIndex(rawRaces);
+        const achievements = new AchievementIndex(rawAchievements);
         logger.info(`assets: ${index.objects.length} itens, ${index.outfits.length} outfits, ${rawSheets.length} folhas`);
-        return { things, sheets, map: new GameMap(), player: new LocalPlayer(), sheetUrl: (f) => assets.sheetUrl(f) };
+        return { things, sheets, races, achievements, map: new GameMap(), player: new LocalPlayer(), sheetUrl: (f) => assets.sheetUrl(f) };
       })();
       return scenePromise;
     }),

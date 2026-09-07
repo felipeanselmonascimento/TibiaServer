@@ -7,8 +7,12 @@ import {
 } from "../game/GameMap";
 import { AnimatedText, Creature, Effect, Item, Missile, type Thing } from "../game/Thing";
 import type { LocalPlayer } from "../game/LocalPlayer";
-import type { Outfit } from "../game/Outfit";
+import type { AttachedChoice, Outfit, OutfitWindowData } from "../game/Outfit";
 import { Container, inventorySlotPosition } from "../game/Container";
+import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
+import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
+import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import { CharacterInfoType, type CharacterAchievement, type CharacterInfo, type ElementValue, type ItemSummaryEntry, type SkillBonus, type AppearanceEntry, type InspectionItem, type Augment, type TimedEffect } from "../game/CharacterInfo";
 
 /**
  * Parser das mensagens do game server (15.25 / Canary), port de
@@ -74,6 +78,30 @@ export interface ParserEvents {
   onVipState?(id: number, status: number): void;
   onVipGroups?(groups: Array<{ id: number; name: string; editable: boolean }>): void;
   onOpenNpcTrade?(trade: NpcTradeOffer): void;
+  /** janela de outfit (0xC8): outfit atual + tudo que o jogador pode vestir */
+  onOpenOutfitWindow?(data: OutfitWindowData): void;
+  /** quest log (0xF0) e missoes de uma quest (0xF1) */
+  onQuestLog?(quests: QuestEntry[]): void;
+  onQuestLine?(questId: number, missions: QuestMission[]): void;
+  /** quest tracker (0xD0): tipo 1 = lista inteira (+ vagas restantes); tipo 0 = uma missao atualizada */
+  onQuestTracker?(remaining: number, missions: TrackedMission[]): void;
+  onQuestTrackerUpdate?(mission: TrackedMission): void;
+  /** prey: um slot inteiro (0xE8), tempo restante (0xE7) e precos (0xE9) */
+  onPreyData?(slot: PreySlot): void;
+  onPreyTimeLeft?(slot: number, seconds: number): void;
+  onPreyPrices?(rerollPrice: number, bonusRerollWildcards: number, listAllWildcards: number): void;
+  /** bestiario (0xD5/0xD6/0xD7), charms (0xD8), tracker (0xB9) e estagio alcancado (0xD9) */
+  onBestiaryClasses?(classes: BestiaryClass[]): void;
+  onBestiaryOverview?(className: string, entries: BestiaryOverviewEntry[], animusPoints: number): void;
+  onBestiaryMonster?(monster: BestiaryMonster): void;
+  onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
+  onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
+  onBestiaryEntryChanged?(raceId: number): void;
+  /** Cyclopedia > Character (0xDA): o parser preenche `info` e avisa o tipo; erro = codigo do servidor */
+  onCharacterInfo?(type: number): void;
+  onCharacterInfoError?(type: number, error: number): void;
+  /** saldo de recurso (0xEE): tipo + valor (ja' gravado em player.resources) */
+  onResourceBalance?(type: number, value: number): void;
   onPlayerGoods?(goods: Array<{ itemId: number; amount: number }>): void;
   onCloseNpcTrade?(): void;
   /** dialogo de NPC (0x1C): botoes de resposta; null = fechar */
@@ -99,6 +127,8 @@ export interface ParserDeps {
   now?: () => number;
   /** wire do modo OTCR (OS >= 10): shader em todo item/outfit/criatura, duracao no 0x6D */
   otcr?: boolean;
+  /** destino do 0xDA (Cyclopedia > Character); opcional para os testes que nao usam */
+  characterInfo?: CharacterInfo;
 }
 
 /** ids de feature que o 0x43 liga/desliga (Otc::GameFeature) */
@@ -125,6 +155,7 @@ export class GameParser {
   private readonly player: LocalPlayer;
   private readonly things: ThingTypes;
   private readonly events: ParserEvents;
+  private readonly characterInfo: CharacterInfo | undefined;
   private readonly now: () => number;
   private mapKnown = false;
   gameStarted = false;
@@ -137,6 +168,7 @@ export class GameParser {
     this.player = deps.player;
     this.things = deps.things;
     this.events = deps.events;
+    this.characterInfo = deps.characterInfo;
     this.now = deps.now ?? (() => Date.now());
     this.otcr = deps.otcr ?? false;
   }
@@ -402,7 +434,50 @@ export class GameParser {
       case ServerOpcode.WalkWait: { const ms = msg.getU16(); this.events.onWalkWait?.(ms); return; }
       case ServerOpcode.UnjustifiedStats: msg.skip(7); return;
       case ServerOpcode.PvpSituations: msg.getU8(); return;
-      case ServerOpcode.BestiaryRefreshTracker: { msg.getU8(); const n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getU16(); msg.getU32(); msg.getU16(); msg.getU16(); msg.getU16(); msg.getU8(); } return; }
+      case ServerOpcode.BestiaryRefreshTracker: {
+        const isBoss = msg.getU8() !== 0; const n = msg.getU8(); const list: TrackedCreature[] = [];
+        for (let i = 0; i < n; i++) {
+          const raceId = msg.getU16(); const kills = msg.getU32();
+          const stages: [number, number, number] = [msg.getU16(), msg.getU16(), msg.getU16()];
+          const completed = msg.getU8() === 4;
+          list.push({ raceId, kills, stages, completed });
+        }
+        this.events.onBestiaryTracker?.(isBoss, list);
+        return;
+      }
+      case ServerOpcode.CyclopediaCharacterInfoData: this.parseCharacterInfo(msg); return;
+      case ServerOpcode.BestiaryRaces: {
+        const n = msg.getU16(); const classes: BestiaryClass[] = [];
+        for (let i = 0; i < n; i++) { const name = msg.getString(); const count = msg.getU16(); const unlocked = msg.getU16(); classes.push({ index: i, name, count, unlocked }); }
+        this.events.onBestiaryClasses?.(classes);
+        return;
+      }
+      case ServerOpcode.BestiaryOverview: {
+        const className = msg.getString(); const n = msg.getU16(); const entries: BestiaryOverviewEntry[] = [];
+        for (let i = 0; i < n; i++) {
+          const raceId = msg.getU16(); const progress = msg.getU8();
+          const occurrence = progress > 0 ? msg.getU8() : 0;
+          const animusBonus = msg.getU16();
+          entries.push({ raceId, progress, occurrence, animusBonus });
+        }
+        const animusPoints = msg.getU16();
+        this.events.onBestiaryOverview?.(className, entries, animusPoints);
+        return;
+      }
+      case ServerOpcode.BestiaryMonsterData: this.events.onBestiaryMonster?.(this.parseBestiaryMonster(msg)); return;
+      case ServerOpcode.BestiaryCharmsData: {
+        const resetAllCost = Number(msg.getU64()); const n = msg.getU8(); const charms: CharmData[] = [];
+        for (let i = 0; i < n; i++) {
+          const id = msg.getU8(); const tier = msg.getU8(); const assigned = msg.getU8() === 1;
+          let raceId = 0; let removeCost = 0;
+          if (assigned) { raceId = msg.getU16(); removeCost = msg.getU32(); }
+          charms.push({ id, tier, assigned, raceId, removeCost });
+        }
+        const slots = msg.getU8(); const nf = msg.getU16(); const finished: number[] = [];
+        for (let i = 0; i < nf; i++) finished.push(msg.getU32());
+        this.events.onBestiaryCharms?.(resetAllCost, charms, slots, finished);
+        return;
+      }
       case ServerOpcode.TaskHuntingBasicData: { const n = msg.getU16(); for (let i = 0; i < n; i++) msg.getU16(); return; } // GameTaskboard: mastered race ids
       case ServerOpcode.TaskHuntingData: this.parseTaskHuntingData(msg); return;
       case ServerOpcode.BosstiaryCooldownTimer: { const n = msg.getU16(); for (let i = 0; i < n; i++) { msg.getU32(); msg.getU64(); } return; }
@@ -436,7 +511,21 @@ export class GameParser {
       case ServerOpcode.SendUpdateSupplyTracker: msg.getU16(); return;
       case ServerOpcode.SendUpdateLootTracker: this.getItem(msg); msg.getString(); return;
       case ServerOpcode.QuestTracker: this.parseQuestTracker(msg); return;
+      case ServerOpcode.SpecialContainer: msg.getU8(); msg.getU8(); return; // supply stash / market disponiveis
+      case ServerOpcode.QuestLog: {
+        const n = msg.getU16(); const quests: QuestEntry[] = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU16(); const name = msg.getString(); const completed = msg.getU8() !== 0; quests.push({ id, name, completed }); }
+        this.events.onQuestLog?.(quests);
+        return;
+      }
+      case ServerOpcode.QuestLine: {
+        const questId = msg.getU16(); const n = msg.getU8(); const missions: QuestMission[] = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU16(); const name = msg.getString(); const description = msg.getString(); missions.push({ id, name, description }); }
+        this.events.onQuestLine?.(questId, missions);
+        return;
+      }
       case ServerOpcode.KillTracker: { msg.getString(); this.getOutfit(msg, false); const n = msg.getU8(); for (let i = 0; i < n; i++) this.getItem(msg); return; }
+      case ServerOpcode.ChooseOutfit: this.events.onOpenOutfitWindow?.(this.parseOutfitWindow(msg)); return;
       case ServerOpcode.VipAdd: {
         const id = msg.getU32(); const name = msg.getString(); const description = msg.getString();
         const iconId = msg.getU32(); const notifyLogin = msg.getU8() !== 0; const status = msg.getU8();
@@ -474,21 +563,23 @@ export class GameParser {
         return;
       }
       case ServerOpcode.CloseNpcTrade: this.events.onCloseNpcTrade?.(); return;
-      case ServerOpcode.BestiaryEntryChanged: msg.getU16(); return; // raceId (estagio do bestiary / eco do tracker)
+      case ServerOpcode.BestiaryEntryChanged: { const raceId = msg.getU16(); this.events.onBestiaryEntryChanged?.(raceId); return; } // estagio do bestiary / eco do tracker
       case ServerOpcode.TutorialHint: msg.getU8(); return;
       case ServerOpcode.AutomapFlag: { const sub = msg.getU8(); if (sub !== 0) throw new Error(`automap subtype ${sub}`); this.getPosition(msg); msg.getU8(); msg.getString(); return; }
       case ServerOpcode.SendDailyRewardCollectionState: msg.getU8(); return;
       case ServerOpcode.CoinBalance: { if (msg.getU8()) { msg.getU32(); msg.getU32(); msg.getU32(); } return; }
       case ServerOpcode.SendPreyFreeRerolls: msg.getU32(); return; // GameBosstiary: bosstiary entry changed
-      case ServerOpcode.SendPreyTimeLeft: msg.getU8(); msg.getU16(); return;
+      case ServerOpcode.SendPreyTimeLeft: { const slot = msg.getU8(); const t = msg.getU16(); this.events.onPreyTimeLeft?.(slot, t); return; }
       case ServerOpcode.SendPreyData: this.parsePreyData(msg); return;
-      case ServerOpcode.SendPreyRerollPrice: msg.getU32(); msg.getU8(); msg.getU8(); return; // GameTaskboard: sem os precos do task hunting
+      case ServerOpcode.SendPreyRerollPrice: { const price = msg.getU32(); const wc = msg.getU8(); const direct = msg.getU8(); this.events.onPreyPrices?.(price, wc, direct); return; } // GameTaskboard: sem os precos do task hunting
       case ServerOpcode.SendShowDescription: msg.getU32(); msg.getString(); return;
       case ServerOpcode.SendError: msg.getU8(); msg.getString(); return;
       case ServerOpcode.ResourceBalance: {
         const type = msg.getU8();
         // charm/minor/max charm/max minor (30..33) e bounty points/soulseals (86/87) sao u32; o resto u64
-        if ([30, 31, 32, 33, 86, 87].includes(type)) msg.getU32(); else msg.getU64();
+        const value = [30, 31, 32, 33, 86, 87].includes(type) ? msg.getU32() : Number(msg.getU64());
+        this.player.resources.set(type, value);
+        this.events.onResourceBalance?.(type, value);
         return;
       }
       case ServerOpcode.WorldTime: msg.getU8(); msg.getU8(); return;
@@ -764,6 +855,54 @@ export class GameParser {
     if (type.isDecoKit) msg.getU16();
     if (this.otcr) msg.getString(); // GameItemShader: o Canary manda em TODO item no modo OTCR
     return item;
+  }
+
+  /**
+   * 0xC8 (ChooseOutfit) do 15.25: outfit atual (com o bloco OTCR), cores da montaria
+   * (so' quando nao ha' montaria — o Canary sempre manda os 4 bytes nesse caso),
+   * familiar atual, listas de outfits/montarias/familiars com "mode" (1 = loja, com
+   * u32 de offerId), 3 flags (try outfit / mounted / random mount) e, no modo OTCR,
+   * as listas de wings/auras/effects/shaders (u8 de tamanho).
+   */
+  private parseOutfitWindow(msg: InputMessage): OutfitWindowData {
+    const current = this.getOutfit(msg);
+    const mountColors: [number, number, number, number] = [0, 0, 0, 0];
+    if (current.mount === 0) for (let i = 0; i < 4; i++) mountColors[i] = msg.getU8();
+    const familiar = msg.getU16();
+    const outfits: OutfitWindowData["outfits"] = [];
+    const nOutfits = msg.getU16();
+    for (let i = 0; i < nOutfits; i++) {
+      const id = msg.getU16(); const name = msg.getString(); const addons = msg.getU8(); const mode = msg.getU8();
+      if (mode === 1) msg.getU32();
+      outfits.push({ id, name, addons, mode });
+    }
+    const mounts: OutfitWindowData["mounts"] = [];
+    const nMounts = msg.getU16();
+    for (let i = 0; i < nMounts; i++) {
+      const id = msg.getU16(); const name = msg.getString(); const mode = msg.getU8();
+      if (mode === 1) msg.getU32();
+      mounts.push({ id, name, mode });
+    }
+    const familiars: OutfitWindowData["familiars"] = [];
+    const nFamiliars = msg.getU16();
+    for (let i = 0; i < nFamiliars; i++) {
+      const id = msg.getU16(); const name = msg.getString(); const mode = msg.getU8();
+      if (mode === 1) msg.getU32();
+      familiars.push({ id, name, mode });
+    }
+    msg.getU8(); // try outfit
+    const mounted = msg.getU8() !== 0;
+    const randomizeMount = msg.getU8() !== 0;
+    const attached = (): AttachedChoice[] => {
+      const n = msg.getU8(); const list: AttachedChoice[] = [];
+      for (let i = 0; i < n; i++) { const id = msg.getU16(); const name = msg.getString(); list.push({ id, name }); }
+      return list;
+    };
+    const wings = this.otcr ? attached() : [];
+    const auras = this.otcr ? attached() : [];
+    const effects = this.otcr ? attached() : [];
+    const shaders = this.otcr ? attached() : [];
+    return { current, mountColors, familiar, outfits, mounts, familiars, mounted, randomizeMount, wings, auras, effects, shaders };
   }
 
   getOutfit(msg: InputMessage, parseMount = true): Outfit {
@@ -1145,22 +1284,243 @@ export class GameParser {
     msg.skip(7); // normal/convergence dust fusion, normal/convergence transfer, chance base/improved, reduce tier loss
   }
 
-  private parsePreyData(msg: InputMessage): void {
-    msg.getU8(); // slot
-    const state = msg.getU8();
-    const monster = () => { msg.getString(); this.getOutfit(msg, false); };
-    const monsters = () => { const n = msg.getU8(); for (let i = 0; i < n; i++) monster(); };
-    const raceList = () => { const n = msg.getU16(); for (let i = 0; i < n; i++) msg.getU16(); };
-    switch (state) {
-      case 0: msg.getU8(); msg.getU32(); msg.getU8(); return; // locked
-      case 1: msg.getU32(); msg.getU8(); return; // inactive
-      case 2: monster(); msg.getU8(); msg.getU16(); msg.getU8(); msg.getU16(); msg.getU32(); msg.getU8(); return; // active
-      case 3: monsters(); msg.getU32(); msg.getU8(); return; // selection
-      case 4: msg.getU8(); msg.getU16(); msg.getU8(); monsters(); msg.getU32(); msg.getU8(); return;
-      case 5: raceList(); msg.getU32(); msg.getU8(); return;
-      case 6: msg.getU8(); msg.getU16(); msg.getU8(); raceList(); msg.getU32(); msg.getU8(); return;
-      default: throw new Error(`prey state ${state}`);
+  /** bloco OTCR que o Canary anexa em TODO AddOutfit (inclusive addMount=false) — tipos 0 e 9 do 0xDA */
+  private readOutfitOtcr(msg: InputMessage, outfit: Outfit): void {
+    if (!this.otcr) return;
+    outfit.wings = msg.getU16(); outfit.aura = msg.getU16(); outfit.effect = msg.getU16(); outfit.shader = msg.getString();
+  }
+
+  /**
+   * 0xDA (Cyclopedia > Character, 15.25): u8 tipo + u8 erro; o corpo de cada tipo e' o do
+   * parseCyclopediaCharacterInfo do OTClient JA' corrigido contra o Canary (achievements lia zero
+   * bytes, titles sem o id, defence com 10 bytes a mais). Tudo cai em `characterInfo`.
+   */
+  private parseCharacterInfo(msg: InputMessage): void {
+    const type = msg.getU8();
+    const error = msg.getU8();
+    const ci = this.characterInfo;
+    if (error > 0) { ci?.errors.set(type, error); this.events.onCharacterInfoError?.(type, error); return; }
+    const d = () => msg.getDouble();
+    const descriptions = (): Array<[string, string]> => { const n = msg.getU8(); const out: Array<[string, string]> = []; for (let i = 0; i < n; i++) { const k = msg.getString(); const v = msg.getString(); out.push([k, v]); } return out; };
+    const elementValues = (count: number): ElementValue[] => { const out: ElementValue[] = []; for (let i = 0; i < count; i++) { const element = msg.getU8(); const value = d(); out.push({ element, value }); } return out; };
+    const skillBonuses = (): SkillBonus[] => { const n = msg.getU8(); const out: SkillBonus[] = []; for (let i = 0; i < n; i++) { const skillId = msg.getU8(); const a = d(); const b = d(); out.push({ skillId, a, b }); } return out; };
+    const itemSummary = (): ItemSummaryEntry[] => {
+      const n = msg.getU16(); const out: ItemSummaryEntry[] = [];
+      for (let i = 0; i < n; i++) {
+        const itemId = msg.getU16(); const type = this.things.get(itemId, ThingCategory.Item);
+        const tier = type && type.classification > 0 ? msg.getU8() : 0;
+        const amount = msg.getU32(); out.push({ itemId, tier, amount });
+      }
+      return out;
+    };
+    const appearances = (withAddons: boolean): AppearanceEntry[] => {
+      const n = msg.getU16(); const out: AppearanceEntry[] = [];
+      for (let i = 0; i < n; i++) { const id = msg.getU16(); const name = msg.getString(); const addons = withAddons ? msg.getU8() : 0; const kind = msg.getU8(); const current = msg.getU32() === 1000; out.push({ id, name, addons, type: kind, current }); }
+      return out;
+    };
+    const colors = (): [number, number, number, number] => [msg.getU8(), msg.getU8(), msg.getU8(), msg.getU8()];
+    const timed = (): TimedEffect[] => { const n = msg.getU8(); const out: TimedEffect[] = []; for (let i = 0; i < n; i++) { const id = msg.getU16(); msg.getU8(); msg.getU8(); const duration = msg.getU32(); out.push({ id, duration }); } return out; };
+    const augments = (): Augment[] => { const n = msg.getU8(); const out: Augment[] = []; for (let i = 0; i < n; i++) { const spellId = msg.getU16(); const kind = msg.getU8(); const value = d(); out.push({ spellId, type: kind, value }); } return out; };
+    switch (type) {
+      case CharacterInfoType.BaseInformation: {
+        const name = msg.getString(); const vocation = msg.getString(); const level = msg.getU16();
+        const outfit = this.getOutfit(msg, false); this.readOutfitOtcr(msg, outfit);
+        msg.getU8(); const title = msg.getString();
+        if (ci) ci.base = { name, vocation, level, outfit, title };
+        break;
+      }
+      case CharacterInfoType.GeneralStats: {
+        const experience = msg.getU64(); const level = msg.getU16(); const levelPercent = msg.getU16() / 100; const baseXpGain = msg.getU16();
+        const lowLevelBonus = msg.getU16(); const xpBoostPercent = msg.getU16(); const staminaBonus = msg.getU16(); const xpBoostTime = msg.getU16(); const canBuyXpBoost = msg.getU8() !== 0;
+        const health = msg.getU32(); const maxHealth = msg.getU32(); const mana = msg.getU32(); const maxMana = msg.getU32(); const soul = msg.getU8(); const staminaMinutes = msg.getU16();
+        const regeneration = msg.getU16(); const offlineTraining = msg.getU16(); const speed = msg.getU16(); const baseSpeed = msg.getU16();
+        const capacity = msg.getU32(); const baseCapacity = msg.getU32(); const freeCapacity = msg.getU32(); msg.getU8(); msg.getU8();
+        const magicLevel = msg.getU16(); const baseMagicLevel = msg.getU16(); const loyaltyMagicLevel = msg.getU16(); const magicLevelPercent = msg.getU16() / 100;
+        const skills = [];
+        for (let i = 0; i < 7; i++) { const id = msg.getU8(); const lvl = msg.getU16(); const base = msg.getU16(); const loyalty = msg.getU16(); const percent = msg.getU16() / 100; skills.push({ id, level: lvl, base, loyalty, percent }); }
+        const n = msg.getU8(); const specializedMagic: Array<[number, number]> = [];
+        for (let i = 0; i < n; i++) { const e = msg.getU8(); const v = msg.getU16(); specializedMagic.push([e, v]); }
+        if (ci) ci.general = { experience, level, levelPercent, baseXpGain, lowLevelBonus, xpBoostPercent, staminaBonus, xpBoostTime, canBuyXpBoost, health, maxHealth, mana, maxMana, soul, staminaMinutes, regeneration, offlineTraining, speed, baseSpeed, capacity, baseCapacity, freeCapacity, magicLevel, baseMagicLevel, loyaltyMagicLevel, magicLevelPercent, skills, specializedMagic };
+        break;
+      }
+      case CharacterInfoType.RecentDeaths: {
+        const page = msg.getU16(); const pages = msg.getU16(); const n = msg.getU16(); const entries = [];
+        for (let i = 0; i < n; i++) { const timestamp = msg.getU32(); const cause = msg.getString(); entries.push({ timestamp, cause }); }
+        if (ci) ci.deaths = { page, pages, entries };
+        break;
+      }
+      case CharacterInfoType.RecentPvpKills: {
+        const page = msg.getU16(); const pages = msg.getU16(); const n = msg.getU16(); const entries = [];
+        for (let i = 0; i < n; i++) { const timestamp = msg.getU32(); const description = msg.getString(); const status = msg.getU8(); entries.push({ timestamp, description, status }); }
+        if (ci) ci.pvpKills = { page, pages, entries };
+        break;
+      }
+      case CharacterInfoType.Achievements: {
+        const points = msg.getU16(); const secretsUnlocked = msg.getU16(); const n = msg.getU16(); const list: CharacterAchievement[] = [];
+        for (let i = 0; i < n; i++) {
+          const id = msg.getU16(); const timestamp = msg.getU32(); const secret = msg.getU8() !== 0;
+          let name = ""; let description = ""; let grade = 0;
+          if (secret) { name = msg.getString(); description = msg.getString(); grade = msg.getU8(); }
+          list.push({ id, timestamp, secret, name, description, grade });
+        }
+        if (ci) ci.achievements = { points, secretsUnlocked, list };
+        break;
+      }
+      case CharacterInfoType.ItemSummary: {
+        const inventory = itemSummary(); const store = itemSummary(); const stash = itemSummary(); const depot = itemSummary(); const inbox = itemSummary();
+        if (ci) ci.items = { inventory, store, stash, depot, inbox };
+        break;
+      }
+      case CharacterInfoType.OutfitsMounts: {
+        const outfits = appearances(true); const c: [number, number, number, number] = outfits.length > 0 ? colors() : [0, 0, 0, 0];
+        const mounts = appearances(false); const mc: [number, number, number, number] = mounts.length > 0 ? colors() : [0, 0, 0, 0];
+        const familiars = appearances(false);
+        if (ci) ci.appearances = { outfits, colors: c, mounts, mountColors: mc, familiars };
+        break;
+      }
+      case CharacterInfoType.StoreSummary: {
+        const xpBoostTime = msg.getU32(); const dailyRewardXpBoostTime = msg.getU32();
+        const nb = msg.getU8(); const blessings = [];
+        for (let i = 0; i < nb; i++) { const name = msg.getString(); const obtained = msg.getU8(); blessings.push({ name, obtained }); }
+        // ORDEM DO CANARY (sendCyclopediaCharacterStoreSummary), nao a do OTClient: depois dos
+        // wildcards vem instantRewards, charmExpansion, hirelings e um byte reservado (0x00)
+        const preySlots = msg.getU8(); const preyWildcards = msg.getU8();
+        const instantRewards = msg.getU8(); const charmExpansion = msg.getU8() !== 0; const hirelings = msg.getU8(); msg.getU8();
+        const permanentWeeklyTask = false;
+        const ns = msg.getU8(); const hirelingSkills: number[] = []; for (let i = 0; i < ns; i++) hirelingSkills.push(msg.getU8());
+        const no = msg.getU8(); const hirelingOutfits: number[] = []; for (let i = 0; i < no; i++) hirelingOutfits.push(msg.getU8());
+        const nh = msg.getU16(); const houseItems = [];
+        for (let i = 0; i < nh; i++) { const itemId = msg.getU16(); const name = msg.getString(); const count = msg.getU8(); houseItems.push({ itemId, name, count }); }
+        if (ci) ci.store = { xpBoostTime, dailyRewardXpBoostTime, blessings, preySlots, preyWildcards, permanentWeeklyTask, instantRewards, charmExpansion, hirelings, hirelingSkills, hirelingOutfits, houseItems };
+        break;
+      }
+      case CharacterInfoType.Inspection: {
+        const n = msg.getU8(); const items: InspectionItem[] = [];
+        for (let i = 0; i < n; i++) {
+          const slot = msg.getU8(); const name = msg.getString(); const item = this.getItem(msg);
+          const ni = msg.getU8(); const imbuements: number[] = []; for (let j = 0; j < ni; j++) imbuements.push(msg.getU16());
+          items.push({ slot, name, item, imbuements, descriptions: descriptions() });
+        }
+        const playerName = msg.getString(); const outfit = this.getOutfit(msg, false); this.readOutfitOtcr(msg, outfit);
+        if (ci) ci.inspection = { items, playerName, outfit, descriptions: descriptions() }; else descriptions();
+        break;
+      }
+      case CharacterInfoType.Badges: {
+        const showAccount = msg.getU8() !== 0; const online = msg.getU8() !== 0; const premium = msg.getU8() !== 0; const loyaltyTitle = msg.getString();
+        const n = msg.getU8(); const badges = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU32(); const name = msg.getString(); badges.push({ id, name }); }
+        if (ci) ci.badges = { showAccount, online, premium, loyaltyTitle, badges };
+        break;
+      }
+      case CharacterInfoType.Titles: {
+        const current = msg.getU8(); const n = msg.getU8(); const titles = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU8(); const name = msg.getString(); const description = msg.getString(); const permanent = msg.getU8() !== 0; const unlocked = msg.getU8() !== 0; titles.push({ id, name, description, permanent, unlocked }); }
+        if (ci) ci.titles = { current, titles };
+        break;
+      }
+      case CharacterInfoType.Wheel: break;
+      case CharacterInfoType.OffenceStats: {
+        const critChance = { total: d(), equipment: d(), flat: d(), imbuement: d(), wheel: d(), concoction: d() };
+        const critDamage = { total: d(), equipment: d(), flat: d(), imbuement: d(), wheel: d(), concoction: d() };
+        const lifeLeech = { total: d(), equipment: d(), imbuement: d(), wheel: d(), event: d() };
+        const manaLeech = { total: d(), equipment: d(), imbuement: d(), wheel: d(), event: d() };
+        const onslaught = { total: d(), base: d(), bonus: d(), event: d() };
+        const cleave = d();
+        const perfectShot: number[] = []; for (let i = 0; i < 7; i++) perfectShot.push(msg.getU16());
+        const flatDamage = { total: msg.getU16(), base: msg.getU16(), wheel: msg.getU16() };
+        const weapon = { attack: msg.getU16(), flatModifier: msg.getU16(), damage: msg.getU16(), skillType: msg.getU8(), skillLevel: msg.getU16(), skillModifier: msg.getU16(), element: msg.getU8(), elementDamage: d(), elementType: msg.getU8() };
+        const na = msg.getU8(); const accuracy = []; for (let i = 0; i < na; i++) { const range = msg.getU8(); const chance = d(); accuracy.push({ range, chance }); }
+        const powerfulFoes = d();
+        const nt = msg.getU16(); const specificTargets = []; for (let i = 0; i < nt; i++) { const name = msg.getString(); const value = d(); specificTargets.push({ name, value }); }
+        const critChanceElements = elementValues(msg.getU8()); const runeCritChance = d(); const autoAttackCritChance = d();
+        const critDamageElements = elementValues(msg.getU8()); const runeCritDamage = d(); const autoAttackCritDamage = d();
+        const lifeGainHit = msg.getU16(); const manaGainHit = msg.getU16(); const lifeGainKill = msg.getU16(); const manaGainKill = msg.getU16();
+        const extraDamageSkills = skillBonuses(); const extraDamageSpells = skillBonuses(); const extraHealingSpells = skillBonuses();
+        const damageHighHp = d(); const damageLowHp = d(); const armorPenetration = d(); const elementalPierce = elementValues(msg.getU8());
+        if (ci) ci.offence = { critChance, critDamage, lifeLeech, manaLeech, onslaught, cleave, perfectShot, flatDamage, weapon, accuracy, powerfulFoes, specificTargets, critChanceElements, runeCritChance, autoAttackCritChance, critDamageElements, runeCritDamage, autoAttackCritDamage, lifeGainHit, manaGainHit, lifeGainKill, manaGainKill, extraDamageSkills, extraDamageSpells, extraHealingSpells, damageHighHp, damageLowHp, armorPenetration, elementalPierce };
+        break;
+      }
+      case CharacterInfoType.DefenceStats: {
+        const dodge = { total: d(), base: d(), bonus: d(), unused: d(), wheel: d() };
+        const magicShieldCapacity = msg.getU32(); const magicShieldFlat = msg.getU16(); const magicShieldPercent = d();
+        const reflectPhysical = msg.getU16(); const armor = msg.getU16(); const mantra = msg.getU16(); // GameVocationMonk
+        const defense = msg.getU16(); const defenseEquipment = msg.getU16(); const defenseSkillType = msg.getU8(); const shieldingSkill = msg.getU16(); const defenseWheel = msg.getU16();
+        const mitigation = { total: d(), base: d(), equipment: d(), shield: d(), wheel: d() };
+        const n = msg.getU8(); const resistances: ElementValue[] = [];
+        for (let i = 0; i < n; i++) { const kind = msg.getU8(); if (kind === 0x04) { const element = msg.getU8(); const value = d(); resistances.push({ element, value }); } }
+        if (ci) ci.defence = { dodge: { total: dodge.total, base: dodge.base, bonus: dodge.bonus, wheel: dodge.wheel }, magicShieldCapacity, magicShieldFlat, magicShieldPercent, reflectPhysical, armor, mantra, defense, defenseEquipment, defenseSkillType, shieldingSkill, defenseWheel, mitigation, resistances };
+        break;
+      }
+      case CharacterInfoType.MiscStats: {
+        const momentum = { total: d(), base: d(), bonus: d(), wheel: d() }; d();
+        const transcendence = { total: d(), base: d(), bonus: d(), wheel: d() };
+        const amplification = { total: d(), base: d(), bonus: d() };
+        const blessings = msg.getU8(); const totalBlessings = msg.getU8();
+        const concoctions = timed(); const foods = timed();
+        const weaponAugments = augments(); const wheelAugments = augments(); const equippedAugments = augments();
+        if (ci) ci.misc = { momentum, transcendence, amplification, blessings, totalBlessings, concoctions, foods, weaponAugments, wheelAugments, equippedAugments };
+        break;
+      }
+      default: throw new Error(`character info type ${type}`);
     }
+    this.events.onCharacterInfo?.(type);
+  }
+
+  /** 0xD7 (parseBestiarysendMonsterData do Canary, 15.25): loot sempre; stats a partir do estagio 2; elementos + local do 3 */
+  private parseBestiaryMonster(msg: InputMessage): BestiaryMonster {
+    const raceId = msg.getU16(); const className = msg.getString(); const currentLevel = msg.getU8();
+    const animusBonus = msg.getU16(); const animusPoints = msg.getU16();
+    const kills = msg.getU32(); const firstUnlock = msg.getU16(); const secondUnlock = msg.getU16(); const toUnlock = msg.getU16();
+    const stars = msg.getU8(); const occurrence = msg.getU8();
+    const nLoot = msg.getU8(); const loot: BestiaryLoot[] = [];
+    for (let i = 0; i < nLoot; i++) {
+      const itemId = msg.getU16(); const difficulty = msg.getU8(); const special = msg.getU8();
+      let name = ""; let stackable = false;
+      if (itemId !== 0) { name = msg.getString(); stackable = msg.getU8() !== 0; }
+      loot.push({ itemId, difficulty, special, name, stackable });
+    }
+    const m: BestiaryMonster = { raceId, className, currentLevel, animusBonus, animusPoints, kills, firstUnlock, secondUnlock, toUnlock, stars, occurrence, loot, stats: null, elements: null, location: "" };
+    if (currentLevel > 1) {
+      const charmPoints = msg.getU16(); const attackMode = msg.getU8(); msg.getU8();
+      const maxHealth = msg.getU32(); const experience = msg.getU32(); const speed = msg.getU16(); const armor = msg.getU16(); const mitigation = msg.getDouble();
+      m.stats = { charmPoints, attackMode, maxHealth, experience, speed, armor, mitigation };
+    }
+    if (currentLevel > 2) {
+      const n = msg.getU8(); const elements: Array<[number, number]> = [];
+      for (let i = 0; i < n; i++) { const id = msg.getU8(); const value = msg.getU16(); elements.push([id, value]); }
+      m.elements = elements;
+      const locs = msg.getU16();
+      if (locs > 0) m.location = msg.getString();
+    }
+    return m;
+  }
+
+  /**
+   * 0xE8 (sendPreyData do Canary, > 1149): slot, estado e o corpo do estado; no fim
+   * u32 segundos ate' o reroll gratis + u8 (option no ativo; wildcards nos outros —
+   * o Canary manda `slot->option` em todos, entao so' o ativo le como option).
+   */
+  private parsePreyData(msg: InputMessage): void {
+    const slot = emptyPreySlot(msg.getU8());
+    slot.state = msg.getU8();
+    const monster = (): PreyMonster => { const name = msg.getString(); const outfit = this.getOutfit(msg, false); return { name, outfit }; };
+    const monsters = () => { const n = msg.getU8(); const list: PreyMonster[] = []; for (let i = 0; i < n; i++) list.push(monster()); return list; };
+    const raceList = () => { const n = msg.getU16(); const list: number[] = []; for (let i = 0; i < n; i++) list.push(msg.getU16()); return list; };
+    const bonus = () => { const type = msg.getU8(); const value = msg.getU16(); const grade = msg.getU8(); return { type, value, grade }; };
+    switch (slot.state) {
+      case PreyState.Locked: slot.unlockState = msg.getU8(); break;
+      case PreyState.Inactive: break;
+      case PreyState.Active: slot.monster = monster(); slot.bonus = bonus(); slot.timeLeft = msg.getU16(); break;
+      case PreyState.Selection: slot.monsters = monsters(); break;
+      case PreyState.SelectionChangeMonster: slot.bonus = bonus(); slot.monsters = monsters(); break;
+      case PreyState.ListSelection: slot.raceIds = raceList(); break;
+      case PreyState.WildcardSelection: slot.bonus = bonus(); slot.raceIds = raceList(); break;
+      default: throw new Error(`prey state ${slot.state}`);
+    }
+    slot.nextFreeReroll = msg.getU32();
+    const tail = msg.getU8();
+    if (slot.state === PreyState.Active) slot.option = tail; else slot.wildcards = tail;
+    this.events.onPreyData?.(slot);
   }
 
   private parseTaskHuntingData(msg: InputMessage): void {
@@ -1219,14 +1579,22 @@ export class GameParser {
     }
   }
 
+  /** 0xD0: tipo 1 = [vagas restantes, n, (missionId, questId, quest, missao, descricao)*]; tipo 0 = (questId, missionId, ...) */
   private parseQuestTracker(msg: InputMessage): void {
     const type = msg.getU8();
     if (type === 1) {
-      msg.getU8();
-      const n = msg.getU8();
-      for (let i = 0; i < n; i++) { msg.getU16(); msg.getU16(); msg.getString(); msg.getString(); msg.getString(); }
+      const remaining = msg.getU8();
+      const n = msg.getU8(); const missions: TrackedMission[] = [];
+      for (let i = 0; i < n; i++) {
+        const missionId = msg.getU16(); const questId = msg.getU16();
+        const questName = msg.getString(); const missionName = msg.getString(); const description = msg.getString();
+        missions.push({ missionId, questId, questName, missionName, description });
+      }
+      this.events.onQuestTracker?.(remaining, missions);
     } else if (type === 0) {
-      msg.getU16(); msg.getU16(); msg.getString(); msg.getString(); msg.getString();
+      const questId = msg.getU16(); const missionId = msg.getU16();
+      const questName = msg.getString(); const missionName = msg.getString(); const description = msg.getString();
+      this.events.onQuestTrackerUpdate?.({ missionId, questId, questName, missionName, description });
     }
   }
 

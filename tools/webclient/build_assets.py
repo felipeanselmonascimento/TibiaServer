@@ -248,6 +248,34 @@ def sheet_to_png(job: tuple[str, str]) -> str | None:
         return f"{Path(src).name}: {e}"
 
 
+def build_races(staticdata: Path) -> list:
+    """[raceId, name, lookType, head, body, legs, feet, addons, lookItem, boss] de monsters (1) e bosses (4)."""
+    m = decode_message(staticdata.read_bytes())
+    out = []
+    for field, boss in ((1, 0), (4, 1)):
+        for raw in m.get(field, []):
+            c = decode_message(raw)
+            o = _sub(c, 3) or {}
+            colors = _sub(o, 2) or {}
+            name = c.get(2)
+            out.append([_uint(c, 1), name[-1].decode("utf-8", "replace") if name else "", _uint(o, 1),
+                        _uint(colors, 1), _uint(colors, 2), _uint(colors, 3), _uint(colors, 4), _uint(o, 3), _uint(o, 4), boss])
+    return out
+
+
+def build_achievements(staticdata: Path) -> list:
+    """[id, name, description, grade] do campo 2 (achievements) do staticdata.dat."""
+    m = decode_message(staticdata.read_bytes())
+    out = []
+    for raw in m.get(2, []):
+        a = decode_message(raw)
+        name = a.get(2)
+        desc = a.get(3)
+        out.append([_uint(a, 1), name[-1].decode("utf-8", "replace") if name else "",
+                    desc[-1].decode("utf-8", "replace") if desc else "", _uint(a, 4)])
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--things", default=str(THINGS))
@@ -269,6 +297,15 @@ def main() -> int:
     print(f"[index] objetos={len(index['objects'])} outfits={len(index['outfits'])} "
           f"efeitos={len(index['effects'])} missiles={len(index['missiles'])} "
           f"-> {(out / 'index.json').stat().st_size // 1024} KB")
+
+    static = next((e["file"] for e in catalog if e["type"] == "staticdata"), None)
+    if static:
+        races = build_races(things / static)
+        (out / "races.json").write_text(json.dumps(races, separators=(",", ":"), ensure_ascii=False), "utf-8")
+        print(f"[races] {len(races)} racas (monstros+bosses) do {static}")
+        achievements = build_achievements(things / static)
+        (out / "achievements.json").write_text(json.dumps(achievements, separators=(",", ":"), ensure_ascii=False), "utf-8")
+        print(f"[achievements] {len(achievements)} achievements")
 
     sheets = []
     jobs = []

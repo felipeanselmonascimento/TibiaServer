@@ -15,6 +15,12 @@ import type { Container } from "./Container";
 import { findPath, isWalkable } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
+import type { Outfit, OutfitWindowData } from "./Outfit";
+import { encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
+import { Bestiary } from "./Bestiary";
+import { CharacterInfo } from "./CharacterInfo";
+import { Prey } from "./Prey";
+import { QuestLog } from "./QuestLog";
 import type { Creature, Item, Thing } from "./Thing";
 import type { ILogger } from "@/shared/logger";
 
@@ -80,6 +86,20 @@ export class GameSession {
   readonly hotkeys = new Hotkeys();
   /** loja de NPC aberta (0x7A) + o que o jogador tem para vender (0x7B) */
   npcTrade: (NpcTradeOffer & { goods: Map<number, number> }) | null = null;
+  /** quest log + tracker (0xF0/0xF1/0xD0); `questLogOpen` = janela na tela */
+  readonly questLog = new QuestLog();
+  questLogOpen = false;
+  /** bestiario + charms + tracker (0xD5..0xD9, 0xB9); `bestiaryOpen` = janela na tela */
+  readonly bestiary = new Bestiary();
+  bestiaryOpen = false;
+  /** Cyclopedia > Character (0xDA); `characterOpen` = janela na tela */
+  readonly characterInfo = new CharacterInfo();
+  characterOpen = false;
+  /** prey (0xE8/0xE9); `preyOpen` = janela na tela */
+  readonly prey = new Prey();
+  preyOpen = false;
+  /** janela de outfit aberta (0xC8); null = fechada */
+  outfitWindow: OutfitWindowData | null = null;
   /** botoes do dialogo de NPC aberto (0x1C): clicar = falar o texto */
   npcButtons: Array<{ id: number; text: string }> = [];
   readonly events = new EventBus<GameSessionEvents>();
@@ -118,6 +138,7 @@ export class GameSession {
       things: opts.things,
       now: this.now,
       otcr: true, // OS 11 (LoginPacket.PROTOCOL.os): o servidor fala o wire OTCR
+      characterInfo: this.characterInfo,
       events: {
         onNewCancelWalk: (dir) => this.cancelWalk(dir),
         onVipAdd: (e) => { this.vip.set(e.id, e); this.changed(); },
@@ -125,6 +146,24 @@ export class GameSession {
         onOpenNpcTrade: (t) => { this.npcTrade = { ...t, goods: new Map() }; this.changed(); },
         onPlayerGoods: (goods) => { if (this.npcTrade) { this.npcTrade.goods = new Map(goods.map((g) => [g.itemId, g.amount])); this.changed(); } },
         onCloseNpcTrade: () => { this.npcTrade = null; this.changed(); },
+        onOpenOutfitWindow: (d) => { this.outfitWindow = d; this.changed(); },
+        onQuestLog: (q) => { this.questLog.setQuests(q); this.questLogOpen = true; this.changed(); },
+        onQuestLine: (id, m) => { this.questLog.setLine(id, m); this.changed(); },
+        onQuestTracker: (r, m) => { this.questLog.setTracked(r, m); this.changed(); },
+        onQuestTrackerUpdate: (m) => { this.questLog.updateTracked(m); this.changed(); },
+        onPreyData: (slot) => { this.prey.setSlot(slot); this.changed(); },
+        onPreyTimeLeft: (id, t) => { this.prey.setTimeLeft(id, t); this.changed(); },
+        onPreyPrices: (p, wc, d) => { this.prey.setPrices(p, wc, d); this.changed(); },
+        onResourceBalance: () => this.changed(),
+        onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
+        onCharacterInfo: () => this.changed(),
+        onCharacterInfoError: (t, e) => { this.chat.push("server", "warning", `Character info ${t}: erro ${e}`, this.now()); this.changed(); },
+        onBestiaryOverview: (n, e, p) => { this.bestiary.setOverview(n, e, p); this.changed(); },
+        onBestiaryMonster: (m) => { this.bestiary.setMonster(m); this.changed(); },
+        onBestiaryCharms: (cost, charms, slots, finished) => { this.bestiary.setCharms(cost, charms, slots, finished); this.changed(); },
+        onBestiaryTracker: (boss, list) => { this.bestiary.setTracker(boss, list); this.changed(); },
+        // estagio novo / eco do tracker: a ficha em cache envelheceu — recarrega se estiver na tela
+        onBestiaryEntryChanged: (raceId) => { if (this.bestiary.monsters.delete(raceId) && this.bestiaryOpen) this.requestBestiaryMonster(raceId); this.changed(); },
         onNpcChatWindow: (d) => { this.npcButtons = d ? d.buttons : []; this.changed(); },
         onWalkId: (id) => { this.walkId = id; },
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
@@ -419,6 +458,79 @@ export class GameSession {
     this.npcTrade = null;
     this.changed();
   }
+
+  // ------------------------------------------------------------------ outfit
+  /** pede a janela de outfit (0xD2); o servidor responde com o 0xC8 */
+  requestOutfit(): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.RequestOutfit).toBytes());
+  }
+
+  /** confirma a janela: manda o 0xD3 e fecha (o servidor ecoa o 0x8E com o outfit novo) */
+  changeOutfit(outfit: Outfit, mounted: boolean): void {
+    if (!this.isOnline) return;
+    const w = this.outfitWindow;
+    this.send(encodeChangeOutfit(outfit, mounted, w?.familiar ?? 0, w?.mountColors ?? [0, 0, 0, 0]));
+    this.outfitWindow = null;
+    this.changed();
+  }
+
+  closeOutfitWindow(): void { this.outfitWindow = null; this.changed(); }
+
+  /** monta/desmonta (0xD4) — o servidor responde "You are not mounted"/troca o outfit */
+  toggleMount(mount = this.player.outfit.mount === 0): void {
+    if (!this.isOnline) return;
+    this.send(encodeToggleMount(mount));
+  }
+
+  // ------------------------------------------------------------------ quest log / tracker
+  /** pede o quest log (0xF0); o 0xF0 de volta abre a janela */
+  requestQuestLog(): void { if (this.isOnline) this.send(new OutputMessage(2).addU8(ClientOpcode.RequestQuestLog).toBytes()); }
+  requestQuestLine(questId: number): void { if (this.isOnline) this.send(new OutputMessage(4).addU8(ClientOpcode.RequestQuestLine).addU16(questId).toBytes()); }
+  closeQuestLog(): void { this.questLogOpen = false; this.changed(); }
+  /** troca a lista rastreada (0xD0); o servidor responde com a lista inteira */
+  setTrackedMissions(missionIds: number[]): void { if (this.isOnline) this.send(encodeTrackedQuests(missionIds)); }
+  toggleTrackedMission(missionId: number): void {
+    const ids = this.questLog.trackedIds();
+    const i = ids.indexOf(missionId);
+    if (i >= 0) ids.splice(i, 1); else ids.push(missionId);
+    this.setTrackedMissions(ids);
+  }
+
+  // ------------------------------------------------------------------ cyclopedia > character
+  /** abre a janela (limpa o cache: os dados envelhecem) — cada aba pede o proprio tipo */
+  openCharacterInfo(): void { if (!this.isOnline) return; this.characterInfo.clear(); this.characterOpen = true; this.changed(); }
+  closeCharacterInfo(): void { this.characterOpen = false; this.changed(); }
+  requestCharacterInfo(type: number, page = 1): void { if (this.isOnline) this.send(encodeCharacterInfoRequest(0, type, 30, page)); }
+
+  // ------------------------------------------------------------------ bestiario / charms
+  /** abre a Cyclopedia e pede as classes (0xE1); o Canary responde 0xD5 + 0xD8 (charms) */
+  requestBestiary(): void {
+    if (!this.isOnline) return;
+    this.bestiaryOpen = true;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.BestiaryRequest).toBytes());
+    this.changed();
+  }
+  closeBestiary(): void { this.bestiaryOpen = false; this.changed(); }
+  requestBestiaryOverview(query: string | number[]): void { if (this.isOnline) this.send(encodeBestiaryOverview(query)); }
+  requestBestiaryMonster(raceId: number): void { if (this.isOnline) this.send(encodeBestiarySearch(raceId)); }
+  charmAction(action: number, charmId: number, raceId = 0): void { if (this.isOnline) this.send(encodeBuyCharmRune(action, charmId, raceId)); }
+  setBestiaryTracker(raceId: number, enabled: boolean): void { if (this.isOnline) this.send(encodeBestiaryTracker(raceId, enabled)); }
+
+  // ------------------------------------------------------------------ prey
+  /** abre a janela e pede os slots (0xED); o servidor reenvia 0xE8 x3 + 0xE9 */
+  requestPrey(): void {
+    if (!this.isOnline) return;
+    this.preyOpen = true;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.PreyRequest).toBytes());
+    this.changed();
+  }
+  closePrey(): void { this.preyOpen = false; this.changed(); }
+  preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
+
+  /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen; }
+  closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.changed(); }
 
   addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }
   removeVip(id: number): void {
