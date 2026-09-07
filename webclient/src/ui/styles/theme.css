@@ -233,3 +233,27 @@ ul.plain { list-style: none; margin: 4px 0; padding: 0; }
 ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain li.store { color: #6b7686; }
 .items-group { margin-bottom: 8px; }
 .items-grid { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+
+/* M3: market */
+.market-window { width: min(1040px, 97vw); }
+.market-window header button.on { background: #2f5d2f; }
+.market-body { display: flex; gap: 8px; height: 460px; max-height: 72vh; min-height: 0; font-size: 12px; }
+.market-body.single { overflow-y: auto; display: block; }
+.market-left { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.market-left select { font: inherit; font-size: 12px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
+.market-items { flex: 1; height: auto; max-height: none; }
+.market-items li { justify-content: flex-start; gap: 6px; } .market-items li span:nth-child(2) { flex: 1; }
+.market-center { flex: 1; min-width: 0; overflow-y: auto; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.market-title { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.market-detail { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #b8c0cc; }
+.market-offers { width: 100%; border-collapse: collapse; }
+.market-offers th { text-align: left; color: #b8c0cc; font-weight: 600; padding: 2px 4px; border-bottom: 1px solid #2c3646; }
+.market-offers td { padding: 2px 4px; }
+.market-item { display: inline-flex; align-items: center; gap: 4px; }
+.market-accept { display: inline-flex; gap: 4px; align-items: center; }
+.market-accept input { width: 56px; font: inherit; font-size: 11px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
+.market-offers button, .market-right button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; }
+.market-right { width: 200px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; }
+.market-right label { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
+.market-right input[type=number] { width: 90px; font: inherit; font-size: 11px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
+.market-right .btn-ok { background: #2f5d2f; padding: 3px; } .market-right .btn-ok:disabled { opacity: 0.5; cursor: default; }

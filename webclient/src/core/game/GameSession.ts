@@ -16,9 +16,10 @@ import { findPath, isWalkable } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
-import { encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
+import { encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
 import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
+import { Market, MarketRequest } from "./Market";
 import { Prey } from "./Prey";
 import { QuestLog } from "./QuestLog";
 import type { Creature, Item, Thing } from "./Thing";
@@ -68,6 +69,11 @@ const AUTOWALK_BYTE: Record<DirectionValue, number> = {
   [Direction.West]: 5, [Direction.SouthWest]: 6, [Direction.South]: 7, [Direction.SouthEast]: 8,
 };
 
+/** objeto de market do datapack (items.xml "market", actions/objects/market.lua -> player:openMarket()) */
+const MARKET_ITEM_ID = 12903;
+/** item negociavel qualquer (sword) para o browse que abre o market sem objeto por perto */
+const MARKET_PROBE_ITEM_ID = 3492;
+
 /** modos de fala que o client manda no 0x96 (SpeakClasses do Canary) */
 export const TalkMode = { Say: 1, Whisper: 2, Yell: 3, PrivateTo: 5, Channel: 7, NpcTo: 12 } as const;
 
@@ -92,6 +98,9 @@ export class GameSession {
   /** bestiario + charms + tracker (0xD5..0xD9, 0xB9); `bestiaryOpen` = janela na tela */
   readonly bestiary = new Bestiary();
   bestiaryOpen = false;
+  /** market (0xF6..0xF9); `market.open` = janela na tela */
+  readonly market = new Market();
+  private readonly things: ThingTypes;
   /** Cyclopedia > Character (0xDA); `characterOpen` = janela na tela */
   readonly characterInfo = new CharacterInfo();
   characterOpen = false;
@@ -132,6 +141,7 @@ export class GameSession {
     this.logger = opts.logger;
     this.now = opts.now ?? (() => Date.now());
     this.decoder = new FrameDecoder(opts.inflate);
+    this.things = opts.things;
     this.parser = new GameParser({
       map: this.map,
       player: this.player,
@@ -157,6 +167,10 @@ export class GameSession {
         onResourceBalance: () => this.changed(),
         onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
         onCharacterInfo: () => this.changed(),
+        onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
+        onMarketLeave: () => { this.market.leave(); this.changed(); },
+        onMarketDetail: (d) => { this.market.setDetail(d); this.changed(); },
+        onMarketOffers: (r, id, t, buy, sell) => { this.market.setOffers(r, id, t, buy, sell); this.changed(); },
         onCharacterInfoError: (t, e) => { this.chat.push("server", "warning", `Character info ${t}: erro ${e}`, this.now()); this.changed(); },
         onBestiaryOverview: (n, e, p) => { this.bestiary.setOverview(n, e, p); this.changed(); },
         onBestiaryMonster: (m) => { this.bestiary.setMonster(m); this.changed(); },
@@ -497,6 +511,35 @@ export class GameSession {
     this.setTrackedMissions(ids);
   }
 
+  // ------------------------------------------------------------------ market
+  /** o market abre pelo USE no objeto de market (12903) perto do jogador; o servidor responde 0xF6 */
+  openMarket(): boolean {
+    if (!this.isOnline) return false;
+    const p = this.player.visualPosition;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const tile = this.map.getTile({ x: p.x + dx, y: p.y + dy, z: p.z });
+      const item = tile?.things.find((t) => t.isItem && t.id === MARKET_ITEM_ID);
+      if (item && item.isItem) { this.use(item); return true; }
+    }
+    // sem objeto de market por perto: o parseMarketBrowse do Canary responde um browse por item com
+    // o 0xF6 (sendMarketEnter) antes das ofertas — e' o proprio servidor que autoriza abrir assim
+    this.marketBrowseItem(MARKET_PROBE_ITEM_ID);
+    return true;
+  }
+  leaveMarket(): void {
+    if (this.isOnline && this.market.open) this.send(new OutputMessage(2).addU8(ClientOpcode.MarketLeave).toBytes());
+    this.market.leave();
+    this.changed();
+  }
+  marketBrowseItem(itemId: number, tier = 0): void { if (this.isOnline) this.send(encodeMarketBrowse(this.things, MarketRequest.ItemBrowse, itemId, tier)); }
+  marketBrowseOwn(): void { if (this.isOnline) this.send(encodeMarketBrowse(this.things, MarketRequest.OwnOffers)); }
+  marketBrowseHistory(): void { if (this.isOnline) this.send(encodeMarketBrowse(this.things, MarketRequest.OwnHistory)); }
+  marketCreateOffer(type: number, itemId: number, tier: number, amount: number, price: bigint, anonymous: boolean): void {
+    if (this.isOnline) this.send(encodeMarketCreateOffer(this.things, type, itemId, tier, amount, price, anonymous));
+  }
+  marketCancelOffer(timestamp: number, counter: number): void { if (this.isOnline) this.send(encodeMarketCancelOffer(timestamp, counter)); }
+  marketAcceptOffer(timestamp: number, counter: number, amount: number): void { if (this.isOnline) this.send(encodeMarketAcceptOffer(timestamp, counter, amount)); }
+
   // ------------------------------------------------------------------ cyclopedia > character
   /** abre a janela (limpa o cache: os dados envelhecem) — cada aba pede o proprio tipo */
   openCharacterInfo(): void { if (!this.isOnline) return; this.characterInfo.clear(); this.characterOpen = true; this.changed(); }
@@ -529,8 +572,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen; }
-  closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.changed(); }
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open; }
+  closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.changed(); }
 
   addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }
   removeVip(id: number): void {

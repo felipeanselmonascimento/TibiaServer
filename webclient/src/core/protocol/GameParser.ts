@@ -12,6 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import { MARKET_DETAIL_LABELS, MarketRequest, type DepotItem, type MarketDetail, type MarketOffer, type MarketStats } from "../game/Market";
 import { CharacterInfoType, type CharacterAchievement, type CharacterInfo, type ElementValue, type ItemSummaryEntry, type SkillBonus, type AppearanceEntry, type InspectionItem, type Augment, type TimedEffect } from "../game/CharacterInfo";
 
 /**
@@ -97,6 +98,11 @@ export interface ParserEvents {
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
+  /** market: entrar (0xF6), sair (0xF7), ficha (0xF8), ofertas (0xF9: request = var; item/tier so' no browse por item) */
+  onMarketEnter?(offersCount: number, depotItems: DepotItem[]): void;
+  onMarketLeave?(): void;
+  onMarketDetail?(detail: MarketDetail): void;
+  onMarketOffers?(request: number, itemId: number, tier: number, buy: MarketOffer[], sell: MarketOffer[]): void;
   /** Cyclopedia > Character (0xDA): o parser preenche `info` e avisa o tipo; erro = codigo do servidor */
   onCharacterInfo?(type: number): void;
   onCharacterInfoError?(type: number, error: number): void;
@@ -446,6 +452,44 @@ export class GameParser {
         return;
       }
       case ServerOpcode.CyclopediaCharacterInfoData: this.parseCharacterInfo(msg); return;
+      case ServerOpcode.MarketEnter: {
+        const offersCount = msg.getU8(); const n = msg.getU16(); const depotItems: DepotItem[] = [];
+        for (let i = 0; i < n; i++) { const itemId = msg.getU16(); const tier = this.marketTier(msg, itemId); const count = msg.getU16(); depotItems.push({ itemId, tier, count }); }
+        this.events.onMarketEnter?.(offersCount, depotItems);
+        return;
+      }
+      case ServerOpcode.MarketLeave: this.events.onMarketLeave?.(); return;
+      case ServerOpcode.MarketDetail: {
+        const itemId = msg.getU16(); const tier = this.marketTier(msg, itemId);
+        const descriptions: Array<[string, string]> = [];
+        for (const label of MARKET_DETAIL_LABELS) { const v = msg.getString(); if (v) descriptions.push([label, v]); }
+        const stats = (): MarketStats[] => { const n = msg.getU8(); const out: MarketStats[] = []; for (let i = 0; i < n; i++) { const transactions = msg.getU32(); const total = msg.getU64(); const highest = msg.getU64(); const lowest = msg.getU64(); out.push({ transactions, total, highest, lowest }); } return out; };
+        const buyStats = stats(); const sellStats = stats();
+        this.events.onMarketDetail?.({ itemId, tier, descriptions, buyStats, sellStats });
+        return;
+      }
+      case ServerOpcode.MarketBrowse: {
+        const request = msg.getU8();
+        let itemId = 0; let tier = 0;
+        if (request === MarketRequest.ItemBrowse) { itemId = msg.getU16(); tier = this.marketTier(msg, itemId); }
+        const offers = (action: number): MarketOffer[] => {
+          const n = msg.getU32(); const out: MarketOffer[] = [];
+          for (let i = 0; i < n; i++) {
+            const timestamp = msg.getU32(); const counter = msg.getU16();
+            let id = itemId; let t = tier;
+            if (request !== MarketRequest.ItemBrowse) { id = msg.getU16(); t = this.marketTier(msg, id); }
+            const amount = msg.getU16(); const price = msg.getU64();
+            let playerName = ""; let state = 0;
+            if (request === MarketRequest.OwnHistory) state = msg.getU8();
+            else if (request === MarketRequest.ItemBrowse) playerName = msg.getString();
+            out.push({ timestamp, counter, action, itemId: id, tier: t, amount, price, playerName, state });
+          }
+          return out;
+        };
+        const buy = offers(0); const sell = offers(1);
+        this.events.onMarketOffers?.(request, itemId, tier, buy, sell);
+        return;
+      }
       case ServerOpcode.BestiaryRaces: {
         const n = msg.getU16(); const classes: BestiaryClass[] = [];
         for (let i = 0; i < n; i++) { const name = msg.getString(); const count = msg.getU16(); const unlocked = msg.getU16(); classes.push({ index: i, name, count, unlocked }); }
@@ -1282,6 +1326,12 @@ export class GameParser {
     msg.skip(4); // dust percent, dust->sliver, sliver->core, dust percent upgrade
     msg.getU16(); msg.getU16(); // max dust level/cap (>= 1316)
     msg.skip(7); // normal/convergence dust fusion, normal/convergence transfer, chance base/improved, reduce tier loss
+  }
+
+  /** tier do market: so' vem quando o item tem classificacao (upgradeClassification > 0) */
+  private marketTier(msg: InputMessage, itemId: number): number {
+    const type = this.things.get(itemId, ThingCategory.Item);
+    return type && type.classification > 0 ? msg.getU8() : 0;
   }
 
   /** bloco OTCR que o Canary anexa em TODO AddOutfit (inclusive addMount=false) — tipos 0 e 9 do 0xDA */

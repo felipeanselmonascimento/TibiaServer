@@ -62,6 +62,11 @@ export const ClientOpcode = {
   CyclopediaRequestCharacterInfo: 0xe5,
   PreyAction: 0xeb,
   PreyRequest: 0xed,
+  MarketLeave: 0xf4,
+  MarketBrowse: 0xf5,
+  MarketCreate: 0xf6,
+  MarketCancel: 0xf7,
+  MarketAccept: 0xf8,
   RequestQuestLog: 0xf0,
   RequestQuestLine: 0xf1,
 } as const;

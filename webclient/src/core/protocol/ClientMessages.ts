@@ -1,6 +1,8 @@
 import { ClientOpcode } from "./opcodes";
 import { OutputMessage } from "./OutputMessage";
 import type { Outfit } from "../game/Outfit";
+import type { ThingTypes } from "../assets/ThingTypes";
+import { ThingCategory } from "../assets/ThingTypes";
 
 /**
  * Encoders puros dos pacotes do client que tem corpo alem de 1-2 bytes — ficam
@@ -81,4 +83,32 @@ export function encodeCharacterInfoRequest(playerId: number, type: number, entri
   const m = new OutputMessage(10).addU8(ClientOpcode.CyclopediaRequestCharacterInfo).addU32(playerId).addU8(type);
   if (type === 3 || type === 4) m.addU16(entriesPerPage).addU16(page);
   return m.toBytes();
+}
+
+function hasTier(things: ThingTypes, itemId: number): boolean {
+  const t = things.get(itemId, ThingCategory.Item);
+  return !!t && t.classification > 0;
+}
+
+/** 0xF5: browseId 1 historico / 2 minhas ofertas / 3 item (u16 + tier se tem classificacao) */
+export function encodeMarketBrowse(things: ThingTypes, request: number, itemId = 0, tier = 0): Uint8Array {
+  const m = new OutputMessage(6).addU8(ClientOpcode.MarketBrowse).addU8(request);
+  if (request === 3) { m.addU16(itemId); if (hasTier(things, itemId)) m.addU8(tier); }
+  return m.toBytes();
+}
+
+/** 0xF6: tipo (0 compra / 1 venda), item (+tier), quantidade u16, preco unitario u64, anonimo */
+export function encodeMarketCreateOffer(things: ThingTypes, type: number, itemId: number, tier: number, amount: number, price: bigint, anonymous: boolean): Uint8Array {
+  const m = new OutputMessage(16).addU8(ClientOpcode.MarketCreate).addU8(type).addU16(itemId);
+  if (hasTier(things, itemId)) m.addU8(tier);
+  m.addU16(amount).addU64(price).addU8(anonymous ? 1 : 0);
+  return m.toBytes();
+}
+
+export function encodeMarketCancelOffer(timestamp: number, counter: number): Uint8Array {
+  return new OutputMessage(8).addU8(ClientOpcode.MarketCancel).addU32(timestamp).addU16(counter).toBytes();
+}
+
+export function encodeMarketAcceptOffer(timestamp: number, counter: number, amount: number): Uint8Array {
+  return new OutputMessage(10).addU8(ClientOpcode.MarketAccept).addU32(timestamp).addU16(counter).addU16(amount).toBytes();
 }
