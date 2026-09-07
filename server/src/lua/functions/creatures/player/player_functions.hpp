@@ -192,6 +192,12 @@ class PlayerFunctions {
 	static int luaPlayerAddMoney(lua_State* L);
 	static int luaPlayerRemoveMoney(lua_State* L);
 
+	// Autopilot (Elysera)
+	static int luaPlayerCastSpellWords(lua_State* L);
+	static int luaPlayerUseItemOnCreature(lua_State* L);
+	static int luaPlayerWalkTo(lua_State* L);
+	static int luaPlayerSetFightModes(lua_State* L);
+
 	static int luaPlayerShowTextDialog(lua_State* L);
 
 	static int luaPlayerSendTextMessage(lua_State* L);

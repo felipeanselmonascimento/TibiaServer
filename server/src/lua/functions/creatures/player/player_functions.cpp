@@ -286,6 +286,12 @@ void PlayerFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Player", "addMoney", PlayerFunctions::luaPlayerAddMoney);
 	Lua::registerMethod(L, "Player", "removeMoney", PlayerFunctions::luaPlayerRemoveMoney);
 
+	// Autopilot (Elysera): o servidor dirige o proprio jogador — mesmas entradas que o client usaria
+	Lua::registerMethod(L, "Player", "castSpellWords", PlayerFunctions::luaPlayerCastSpellWords);
+	Lua::registerMethod(L, "Player", "useItemOnCreature", PlayerFunctions::luaPlayerUseItemOnCreature);
+	Lua::registerMethod(L, "Player", "walkTo", PlayerFunctions::luaPlayerWalkTo);
+	Lua::registerMethod(L, "Player", "setFightModes", PlayerFunctions::luaPlayerSetFightModes);
+
 	Lua::registerMethod(L, "Player", "showTextDialog", PlayerFunctions::luaPlayerShowTextDialog);
 
 	Lua::registerMethod(L, "Player", "sendTextMessage", PlayerFunctions::luaPlayerSendTextMessage);
@@ -2657,6 +2663,83 @@ int PlayerFunctions::luaPlayerRemoveMoney(lua_State* L) {
 	} else {
 		lua_pushnil(L);
 	}
+	return 1;
+}
+
+// ---------------------------------------------------------------- Autopilot (Elysera)
+// Os quatro binds abaixo passam pelos MESMOS caminhos que um pacote do client percorreria
+// (Game::playerSay / playerUseWithCreature / playerAutoWalk / playerSetFightModes), entao
+// valem as mesmas regras: cooldown, mana, exhaust, PZ, cap. Nada de atalho.
+
+int PlayerFunctions::luaPlayerCastSpellWords(lua_State* L) {
+	// player:castSpellWords(words) -> como se o jogador tivesse falado as palavras
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	const std::string words = Lua::getString(L, 2);
+	g_game().playerSay(player->getID(), 0, TALKTYPE_SAY, "", words);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerUseItemOnCreature(lua_State* L) {
+	// player:useItemOnCreature(itemId, creature) -> "use with" por hotkey (o servidor acha o item na mochila)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	const uint16_t itemId = Lua::getNumber<uint16_t>(L, 2);
+	const auto &creature = Lua::getUserdataShared<Creature>(L, 3, "Creature");
+	if (!creature) {
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+	g_game().playerUseWithCreature(player->getID(), Position(0xFFFF, 0, 0), 0, creature->getID(), itemId);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerWalkTo(lua_State* L) {
+	// player:walkTo(position[, minTargetDist = 0[, maxTargetDist = 0[, maxSearchDist = 0]]]) -> bool
+	// calcula o caminho e entrega ao autowalk do servidor (mesmo ritmo do 0x64 do client)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	const Position &position = Lua::getPosition(L, 2);
+	FindPathParams fpp;
+	fpp.minTargetDist = Lua::getNumber<int32_t>(L, 3, 0);
+	fpp.maxTargetDist = Lua::getNumber<int32_t>(L, 4, 0);
+	fpp.maxSearchDist = Lua::getNumber<int32_t>(L, 5, 0);
+	fpp.fullPathSearch = true;
+	fpp.clearSight = false;
+	std::vector<Direction> dirList;
+	if (!player->getPathTo(position, dirList, fpp) || dirList.empty()) {
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+	// getPathTo devolve do destino para a origem; o autowalk consome do fim
+	g_game().playerAutoWalk(player->getID(), dirList);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerSetFightModes(lua_State* L) {
+	// player:setFightModes(fightMode, chaseMode, secureMode)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	const auto fightMode = Lua::getNumber<FightMode_t>(L, 2, FIGHTMODE_BALANCED);
+	const bool chase = Lua::getBoolean(L, 3, true);
+	const bool secure = Lua::getBoolean(L, 4, true);
+	g_game().playerSetFightModes(player->getID(), fightMode, chase, secure);
+	Lua::pushBoolean(L, true);
 	return 1;
 }
 

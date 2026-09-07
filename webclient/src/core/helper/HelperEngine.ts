@@ -620,6 +620,17 @@ export class HelperEngine {
     return tile.things[tile.things.length - 1];
   }
 
+  /**
+   * Preset no formato do autopilot.lua: "heal:<words>@<pct>;...|pot:<id>@<pct>;...|shoot:<words>@<bichos>@<mana%>;..."
+   * So' o que o servidor sabe usar: spells por palavras, potions de vida, spells ofensivas por prioridade.
+   */
+  presetWire(): string {
+    const heal = this.config.spells.map((s) => ({ s, spell: this.catalog.get(s.id) })).filter((x) => x.spell).map((x) => `${x.spell!.words}@${x.s.percent}`);
+    const pot = this.config.potions.filter((p) => p.id && p.priority < 2 && isHealthPotion(p.id)).map((p) => `${p.id}@${p.percent}`);
+    const shoot = [...this.profile.spells].filter((s) => s.id).sort((a, b) => a.priority - b.priority).map((s) => ({ s, spell: this.catalog.get(s.id) })).filter((x) => x.spell).map((x) => `${x.spell!.words}@${x.s.creatures}@${x.s.percent}`);
+    return `heal:${heal.join(";")}|pot:${pot.join(";")}|shoot:${shoot.join(";")}`;
+  }
+
   /** para a UI: spells que fazem sentido no shooter (ofensivas) e nas curas, ja' filtradas pela vocacao */
   offensiveSpells(): SpellInfo[] { return this.catalog.forVocation(this.player.vocation).filter((s) => SpellCatalog.isOffensive(s)); }
   healingSpells(): SpellInfo[] { return this.catalog.forVocation(this.player.vocation).filter((s) => s.type === "Instant" && !SpellCatalog.isOffensive(s)); }

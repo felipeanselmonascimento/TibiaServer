@@ -41,7 +41,22 @@ export type GameSessionEvents = {
   map: [];
   /** texto de status (MessageStatus/Failure) para a barra inferior */
   status: [string];
+  /** opcode estendido do servidor (0x32): opcode + texto */
+  extended: [number, string];
 };
+
+/** opcode estendido do autopilot (scripts/systems/autopilot.lua) */
+export const AUTOPILOT_OPCODE = 118;
+export interface AutopilotState {
+  phase: string;
+  text: string;
+  target: string;
+  kills: number;
+  potions: number;
+  gold: number;
+  hunts: Array<{ key: string; name: string }>;
+  updatedAt: number;
+}
 
 export interface GameSessionOptions {
   connection: IGameConnection;
@@ -126,6 +141,8 @@ export class GameSession {
   /** janela do HUD pedida e ainda nao pronta: a UI bloqueia tudo com o overlay de carregando */
   pendingWindow: HudWindow | null = null;
   /** Helper (port do mods/game_helper do .exe): cura/potions/shooter/auto target; roda so' online */
+  /** estado do autopilot (o servidor caca com o personagem); alimentado pelo opcode 118 */
+  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, potions: 0, gold: 0, hunts: [], updatedAt: 0 };
   readonly helper: HelperEngine = new HelperEngine({
     now: () => this.now(),
     isOnline: () => this.isOnline,
@@ -192,6 +209,7 @@ export class GameSession {
         onOpenNpcTrade: (t) => { this.npcTrade = { ...t, goods: new Map() }; this.changed(); },
         onPlayerGoods: (goods) => { if (this.npcTrade) { this.npcTrade.goods = new Map(goods.map((g) => [g.itemId, g.amount])); this.changed(); } },
         onCloseNpcTrade: () => { this.npcTrade = null; this.changed(); },
+        onExtendedOpcode: (op, buf) => this.onExtendedOpcode(op, buf),
         onOpenOutfitWindow: (d) => { this.outfitWindow = d; this.changed(); },
         onQuestLog: (q) => { this.questLog.setQuests(q); this.questLogOpen = true; this.changed(); },
         onQuestLine: (id, m) => { this.questLog.setLine(id, m); this.changed(); },
@@ -708,6 +726,34 @@ export class GameSession {
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
   get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open; }
   closeModal(): void { this.finishWindow(); this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+
+  // ------------------------------------------------------------------ opcode estendido / autopilot
+  sendExtendedOpcode(opcode: number, text: string): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(text.length + 8).addU8(ClientOpcode.ExtendedOpcode).addU8(opcode).addString(text).toBytes());
+  }
+
+  private onExtendedOpcode(op: number, buf: string): void {
+    this.events.emit("extended", op, buf);
+    if (op !== AUTOPILOT_OPCODE) return;
+    const a = this.autopilot;
+    const parts = buf.split("|");
+    if (parts[0] === "state") {
+      a.phase = parts[1] ?? "stopped"; a.text = parts[2] ?? ""; a.target = parts[3] ?? "";
+      a.kills = Number(parts[4] ?? 0); a.potions = Number(parts[5] ?? 0); a.gold = Number(parts[6] ?? 0);
+      a.updatedAt = this.now();
+    } else if (parts[0] === "hunts") {
+      a.hunts = (parts[1] ?? "").split(";").filter(Boolean).map((e) => { const i = e.indexOf("="); return { key: e.slice(0, i), name: e.slice(i + 1) }; });
+    }
+    this.changed();
+  }
+
+  /** manda o preset do Helper (cura/potions/shooter) para o servidor cacar com ele */
+  sendAutopilotPreset(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, `preset|${this.helper.presetWire()}`); }
+  autopilotStart(hunt: string): void { this.sendAutopilotPreset(); this.sendExtendedOpcode(AUTOPILOT_OPCODE, `start|${hunt}`); }
+  autopilotStop(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, "stop"); }
+  autopilotRequestHunts(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, "hunts"); this.sendExtendedOpcode(AUTOPILOT_OPCODE, "status"); }
+  get autopilotRunning(): boolean { return this.autopilot.phase !== "stopped" && this.autopilot.phase !== ""; }
 
   // ------------------------------------------------------------------ overlay de carregando
   /** marca a janela pedida; o overlay fica ate' `windowReady` (a UI chama `finishWindow` depois de pintar) ou o timeout */

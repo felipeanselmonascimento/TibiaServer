@@ -4,6 +4,8 @@
  * os parsers vao sendo implementados por milestone.
  */
 export const ClientOpcode = {
+  /** 0x32: opcode estendido (Lua onExtendedOpcode) — u8 opcode + string */
+  ExtendedOpcode: 0x32,
   PendingGame: 0x0a,
   EnterGame: 0x0f,
   LeaveGame: 0x14,
