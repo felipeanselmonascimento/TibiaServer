@@ -70,12 +70,23 @@ export interface ParserEvents {
   onLocalPlayerMoved?(from: Position, to: Position, predicted: boolean): void;
   /** New Walking (OTCv8): 0x45 rejeitou o passo previsto; 0x47 = walkId autoritativo */
   onNewCancelWalk?(direction: DirectionValue): void;
+  onVipAdd?(entry: VipEntry): void;
+  onVipState?(id: number, status: number): void;
+  onVipGroups?(groups: Array<{ id: number; name: string; editable: boolean }>): void;
+  onOpenNpcTrade?(trade: NpcTradeOffer): void;
+  onPlayerGoods?(goods: Array<{ itemId: number; amount: number }>): void;
+  onCloseNpcTrade?(): void;
   onWalkId?(walkId: number): void;
   onFeatures?(features: Set<number>): void;
   onUnknownOpcode?(opcode: number, offset: number, payload: Uint8Array, trace: string): void;
   /** cada opcode parseado com sucesso (diagnostico) */
   onOpcode?(opcode: number, offset: number, length: number): void;
 }
+
+export interface VipEntry { id: number; name: string; description: string; iconId: number; notifyLogin: boolean; status: number; groups: number[] }
+
+export interface NpcTradeItem { itemId: number; count: number; name: string; weight: number; buyPrice: number; sellPrice: number }
+export interface NpcTradeOffer { npcName: string; currency: number; currencyName: string; items: NpcTradeItem[] }
 
 export interface ParserDeps {
   map: GameMap;
@@ -414,9 +425,44 @@ export class GameParser {
       case ServerOpcode.SendUpdateLootTracker: this.getItem(msg); msg.getString(); return;
       case ServerOpcode.QuestTracker: this.parseQuestTracker(msg); return;
       case ServerOpcode.KillTracker: { msg.getString(); this.getOutfit(msg, false); const n = msg.getU8(); for (let i = 0; i < n; i++) this.getItem(msg); return; }
-      case ServerOpcode.VipAdd: { msg.getU32(); msg.getString(); msg.getString(); msg.getU32(); msg.getU8(); msg.getU8(); const n = msg.getU8(); msg.skip(n); return; }
-      case ServerOpcode.VipState: msg.getU32(); msg.getU8(); return;
-      case ServerOpcode.VipLogout: { const n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getU8(); msg.getString(); msg.getU8(); } msg.getU8(); return; }
+      case ServerOpcode.VipAdd: {
+        const id = msg.getU32(); const name = msg.getString(); const description = msg.getString();
+        const iconId = msg.getU32(); const notifyLogin = msg.getU8() !== 0; const status = msg.getU8();
+        const n = msg.getU8(); const groups: number[] = [];
+        for (let i = 0; i < n; i++) groups.push(msg.getU8());
+        this.events.onVipAdd?.({ id, name, description, iconId, notifyLogin, status, groups });
+        return;
+      }
+      case ServerOpcode.VipState: { const id = msg.getU32(); const status = msg.getU8(); this.events.onVipState?.(id, status); return; }
+      case ServerOpcode.VipLogout: { // GameVipGroups: lista de grupos
+        const n = msg.getU8(); const groups = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU8(); const name = msg.getString(); const editable = msg.getU8() !== 0; groups.push({ id, name, editable }); }
+        msg.getU8(); // grupos restantes
+        this.events.onVipGroups?.(groups);
+        return;
+      }
+      case ServerOpcode.OpenNpcTrade: {
+        const npcName = msg.getString();
+        const currency = msg.getU16(); const currencyName = msg.getString();
+        const n = msg.getU16(); const items: NpcTradeItem[] = [];
+        for (let i = 0; i < n; i++) {
+          const itemId = msg.getU16(); const count = msg.getU8(); const name = msg.getString();
+          const weight = msg.getU32(); let buyPrice = msg.getU32(); let sellPrice = msg.getU32();
+          if (buyPrice === 0xffffffff) buyPrice = 0;
+          if (sellPrice === 0xffffffff) sellPrice = 0;
+          items.push({ itemId, count, name, weight, buyPrice, sellPrice });
+        }
+        this.events.onOpenNpcTrade?.({ npcName, currency, currencyName, items });
+        return;
+      }
+      case ServerOpcode.PlayerGoods: { // >= 1281: sem o u64 de dinheiro; GameDoubleShopSellAmount: u16
+        const n = msg.getU16(); const goods = [];
+        for (let i = 0; i < n; i++) { const itemId = msg.getU16(); const amount = msg.getU16(); goods.push({ itemId, amount }); }
+        this.events.onPlayerGoods?.(goods);
+        return;
+      }
+      case ServerOpcode.CloseNpcTrade: this.events.onCloseNpcTrade?.(); return;
+      case ServerOpcode.BestiaryEntryChanged: msg.getU16(); return; // raceId (estagio do bestiary / eco do tracker)
       case ServerOpcode.TutorialHint: msg.getU8(); return;
       case ServerOpcode.AutomapFlag: { const sub = msg.getU8(); if (sub !== 0) throw new Error(`automap subtype ${sub}`); this.getPosition(msg); msg.getU8(); msg.getString(); return; }
       case ServerOpcode.SendDailyRewardCollectionState: msg.getU8(); return;

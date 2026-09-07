@@ -27,6 +27,8 @@ export class GameMap {
   light = { intensity: 250, color: 215 };
   /** incrementa a cada mudanca — o renderer usa para saber se ha' algo novo */
   version = 0;
+  /** cor de minimapa (byte 8-bit) conhecida por posicao; sobrevive ao tile sair da janela */
+  readonly minimapColors = new Map<number, number>();
 
   getTile(pos: Position): Tile | undefined { return this.tiles.get(positionKey(pos)); }
 
@@ -55,8 +57,16 @@ export class GameMap {
     this.version++;
   }
 
+  /** Tile::getMinimapColorByte: a ultima coisa com cor de automap manda */
+  private updateMinimap(tile: Tile): void {
+    let color = -1;
+    for (const t of tile.things) if (t.isItem && t.type.flags.am !== undefined) color = t.type.flags.am;
+    if (color >= 0) this.minimapColors.set(positionKey(tile.position), color);
+  }
+
   addThing(thing: Thing, pos: Position, stackPos: number): void {
     const tile = this.getOrCreateTile(pos);
+    if (thing.isItem) { tile.addThing(thing, stackPos); this.updateMinimap(tile); this.version++; return; }
     if (thing.isCreature) {
       // uma criatura mora num tile so'
       const old = this.getTile(thing.position);

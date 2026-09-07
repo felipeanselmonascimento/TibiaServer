@@ -43,10 +43,13 @@ export function useGameSession(): GameSessionView {
         game = services.createGameSession(scene.things);
         const g = game;
         const bump = () => setView((v) => ({ ...v, version: v.version + 1 }));
+        let mapTimer: ReturnType<typeof setTimeout> | null = null;
         offs.push(
           g.events.on("state", (state, detail) => setView((v) => ({ ...v, state, detail }))),
           g.events.on("changed", bump),
           g.events.on("stats", bump),
+          // o mapa muda a cada passo; o minimapa/HUD redesenham no maximo 4x por segundo
+          g.events.on("map", () => { if (!mapTimer) mapTimer = setTimeout(() => { mapTimer = null; bump(); }, 250); }),
           g.events.on("status", (text) => {
             setView((v) => ({ ...v, status: text }));
             if (statusTimer) clearTimeout(statusTimer);

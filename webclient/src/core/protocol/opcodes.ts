@@ -34,6 +34,10 @@ export const ClientOpcode = {
   UpContainer: 0x88,
   Look: 0x8c,
   LookCreature: 0x8d,
+  InspectNpcTrade: 0x79,
+  BuyItem: 0x7a,
+  SellItem: 0x7b,
+  CloseNpcTrade: 0x7c,
   Talk: 0x96,
   RequestChannels: 0x97,
   JoinChannel: 0x98,
@@ -44,6 +48,9 @@ export const ClientOpcode = {
   Follow: 0xa2,
   CancelAttackAndFollow: 0xbe,
   RequestOutfit: 0xd2,
+  AddVip: 0xdc,
+  RemoveVip: 0xdd,
+  EditVip: 0xde,
 } as const;
 
 export const ServerOpcode = {

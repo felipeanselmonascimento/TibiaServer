@@ -10,7 +10,15 @@ import { InventoryPanel } from "../components/InventoryPanel";
 import { ContainerPanel } from "../components/ContainerPanel";
 import { ChatPanel } from "../components/ChatPanel";
 import { ContextMenu, type MenuEntry } from "../components/ContextMenu";
+import { StatusPanel } from "../components/StatusPanel";
+import { MinimapPanel } from "../components/MinimapPanel";
+import { VipPanel } from "../components/VipPanel";
+import { HotkeysPanel } from "../components/HotkeysPanel";
+import { NpcTradeWindow } from "../components/NpcTradeWindow";
+import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, readItemDrag } from "../dnd";
+
+const HOTKEYS_SETTING = "hotkeys";
 
 const KEY_TO_DIRECTION: Record<string, DirectionValue> = {
   ArrowUp: Direction.North, ArrowRight: Direction.East, ArrowDown: Direction.South, ArrowLeft: Direction.West,
@@ -28,7 +36,7 @@ interface Menu { x: number; y: number; entries: MenuEntry[] }
  * Ctrl+seta vira, Enter foca o chat, Esc para de atacar.
  */
 export function GameScreen({ onLeave }: { onLeave(): void }) {
-  const { createMapRenderer } = useServices();
+  const { createMapRenderer, settings } = useServices();
   const character = useSessionStore((s) => s.selectedCharacter);
   const host = useRef<HTMLDivElement>(null);
   const game = useGameSession();
@@ -48,10 +56,24 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
 
   useEffect(() => { rendererRef.current?.setScene(game.scene); }, [game.scene]);
 
+  // hotkeys persistidas no browser (ISettings); recarregadas quando a sessao nasce
+  useEffect(() => { game.session?.hotkeys.load(settings.get(HOTKEYS_SETTING)); }, [game.session, settings]);
+  const saveHotkeys = useCallback(() => {
+    const session = game.session;
+    if (session) settings.set(HOTKEYS_SETTING, JSON.stringify(session.hotkeys.toJSON()));
+    session?.events.emit("changed");
+  }, [game.session, settings]);
+
   useEffect(() => {
     const session = game.session;
     if (!session) return;
     const onKey = (ev: KeyboardEvent) => {
+      const hk = Hotkeys.keyName(ev);
+      if (hk) { // F1..F12 valem mesmo com o chat focado
+        const hotkey = session.hotkeys.get(hk);
+        if (hotkey) { ev.preventDefault(); session.triggerHotkey(hotkey); }
+        return;
+      }
       if (chatFocused.current) return;
       if (ev.key === "Enter") { setChatFocus((n) => n + 1); ev.preventDefault(); return; }
       if (ev.key === "Escape") { session.cancelAttackAndFollow(); setMenu(null); return; }
@@ -185,8 +207,13 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         </div>
         {game.session && game.scene && (
           <aside className="side-panel" data-testid="side-panel">
+            <MinimapPanel session={game.session} version={game.version} />
+            <StatusPanel session={game.session} />
             <InventoryPanel session={game.session} scene={game.scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />
+            {game.session.npcTrade && <NpcTradeWindow session={game.session} scene={game.scene} />}
             {containers.map((c) => <ContainerPanel key={c.id} container={c} session={game.session!} scene={game.scene!} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />)}
+            <VipPanel session={game.session} />
+            <HotkeysPanel session={game.session} onChange={saveHotkeys} />
           </aside>
         )}
       </div>

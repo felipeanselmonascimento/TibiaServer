@@ -13,6 +13,8 @@ import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
 import type { Container } from "./Container";
 import { findPath, isWalkable } from "./Pathfinder";
+import { Hotkeys, type Hotkey } from "./Hotkeys";
+import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Creature, Item, Thing } from "./Thing";
 import type { ILogger } from "@/shared/logger";
 
@@ -74,6 +76,10 @@ export class GameSession {
   readonly player = new LocalPlayer();
   readonly chat = new Chat();
   readonly containers = new Map<number, Container>();
+  readonly vip = new Map<number, VipEntry>();
+  readonly hotkeys = new Hotkeys();
+  /** loja de NPC aberta (0x7A) + o que o jogador tem para vender (0x7B) */
+  npcTrade: (NpcTradeOffer & { goods: Map<number, number> }) | null = null;
   readonly events = new EventBus<GameSessionEvents>();
   state: SessionState = "idle";
   /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
@@ -112,6 +118,11 @@ export class GameSession {
       otcr: true, // OS 11 (LoginPacket.PROTOCOL.os): o servidor fala o wire OTCR
       events: {
         onNewCancelWalk: (dir) => this.cancelWalk(dir),
+        onVipAdd: (e) => { this.vip.set(e.id, e); this.changed(); },
+        onVipState: (id, status) => { const e = this.vip.get(id); if (e) { e.status = status; this.changed(); } },
+        onOpenNpcTrade: (t) => { this.npcTrade = { ...t, goods: new Map() }; this.changed(); },
+        onPlayerGoods: (goods) => { if (this.npcTrade) { this.npcTrade.goods = new Map(goods.map((g) => [g.itemId, g.amount])); this.changed(); } },
+        onCloseNpcTrade: () => { this.npcTrade = null; this.changed(); },
         onWalkId: (id) => { this.walkId = id; },
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
@@ -384,6 +395,70 @@ export class GameSession {
   private findEmptyContainerId(): number {
     for (let id = 0; id < 16; id++) if (!this.containers.has(id)) return id;
     return 0;
+  }
+
+  // ------------------------------------------------------------------ loja de NPC / VIP / hotkeys
+  buyItem(itemId: number, subType: number, amount: number, ignoreCapacity = false, buyWithBackpack = false): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(8).addU8(ClientOpcode.BuyItem).addU16(itemId).addU8(subType).addU16(amount).addU8(ignoreCapacity ? 1 : 0).addU8(buyWithBackpack ? 1 : 0).toBytes());
+  }
+
+  sellItem(itemId: number, subType: number, amount: number, ignoreEquipped = true): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(8).addU8(ClientOpcode.SellItem).addU16(itemId).addU8(subType).addU16(amount).addU8(ignoreEquipped ? 1 : 0).toBytes());
+  }
+
+  closeNpcTrade(): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.CloseNpcTrade).toBytes());
+    this.npcTrade = null;
+    this.changed();
+  }
+
+  addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }
+  removeVip(id: number): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(6).addU8(ClientOpcode.RemoveVip).addU32(id).toBytes());
+    this.vip.delete(id);
+    this.changed();
+  }
+
+  /** usa um item do inventario/mochilas pelo id (posicao virtual 0xFFFF,0,0 — o servidor acha o item) */
+  useItemById(itemId: number): void {
+    if (!this.isOnline) return;
+    const m = new OutputMessage(12).addU8(ClientOpcode.UseItem).addU16(0xffff).addU16(0).addU8(0).addU16(itemId).addU8(0).addU8(0);
+    this.send(m.toBytes());
+  }
+
+  useItemByIdWith(itemId: number, target: Thing): void {
+    if (!this.isOnline) return;
+    if (target.isCreature) {
+      this.send(new OutputMessage(16).addU8(ClientOpcode.UseOnCreature).addU16(0xffff).addU16(0).addU8(0).addU16(itemId).addU8(0).addU32(target.id).toBytes());
+      return;
+    }
+    const m = new OutputMessage(24).addU8(ClientOpcode.UseItemWith).addU16(0xffff).addU16(0).addU8(0).addU16(itemId).addU8(0);
+    this.addPosition(m, target.position);
+    m.addU16(target.id).addU8(target.stackPos);
+    this.send(m.toBytes());
+  }
+
+  /** dispara a hotkey: texto fala; item usa (em si, no alvo, ou simples) */
+  triggerHotkey(hotkey: Hotkey): boolean {
+    if (!this.isOnline) return false;
+    switch (hotkey.mode) {
+      case "text": if (hotkey.text) this.talk(TalkMode.Say, hotkey.text); return true;
+      case "textAuto": if (hotkey.text) this.talk(TalkMode.Say, hotkey.text); return true;
+      case "use": if (hotkey.itemId) this.useItemById(hotkey.itemId); return true;
+      case "useSelf": if (hotkey.itemId) this.useItemByIdWith(hotkey.itemId, this.player); return true;
+      case "useTarget": {
+        if (!hotkey.itemId) return true;
+        const target = this.player.attackingId ? this.map.getCreatureById(this.player.attackingId) : undefined;
+        if (!target) { this.events.emit("status", "Sem alvo."); return true; }
+        this.useItemByIdWith(hotkey.itemId, target);
+        return true;
+      }
+      default: return false;
+    }
   }
 
   // ------------------------------------------------------------------ chat

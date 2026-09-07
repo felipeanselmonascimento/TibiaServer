@@ -11,4 +11,4 @@ STATE='(function(){var q=function(s){var e=document.querySelector(s);return e?e.
 BYE='(function(){if(window.__game){window.__game.disconnect();return "logout enviado"}return "sem sessao"})()'
 TRACE='(function(){if(window.__game){window.__game.traceOpcodes=true;return "trace on"}return "sem sessao"})()'
 PROBE_EVALS="$LOGIN@3;;$ENTER@8;;$TRACE@12;;$STATE@18;;$STATE@30;;$BYE@$((SECS-2))" PROBE_KEYS="$KEYS" PROBE_EVAL="$STATE" \
-  node "$(dirname "$0")/../web/headless_probe.mjs" http://localhost:5173/ "$SECS" "$S/shot.png" "$S/probe.log" 2>&1 | grep -v "^\[attach\]" | tail -60
+  node "$(dirname "$0")/../web/headless_probe.mjs" http://localhost:5173/ "$SECS" "$S/shot.png" "$S/probe.log" 2>&1 | grep -v "^\[attach\]\|console.debug" | tail -80

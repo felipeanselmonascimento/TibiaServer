@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, Sprite, Text, TextStyle, type Texture } from "pixi.js";
+import { Application, Assets, Container, Graphics, Sprite, Text, TextStyle, Texture, ImageSource } from "pixi.js";
 import type { IMapRenderer, MapScene } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
 import { OutfitColorizer } from "./OutfitColorizer";
@@ -34,6 +34,14 @@ export class PixiMapRenderer implements IMapRenderer {
   private readonly nameStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fill: 0x00ff00, stroke: { color: 0x000000, width: 2 } });
   private readonly animTextStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fontWeight: "bold", fill: 0xffffff, stroke: { color: 0x000000, width: 2 } });
   private readonly animTextPool: Text[] = [];
+  /** icones (skull/party/emblema/tipo) ao lado do nome: um pool de sprites na overlay */
+  private readonly iconPool: Sprite[] = [];
+  private iconsUsed = 0;
+  private readonly iconTextures = new Map<string, Texture | null>();
+  /** luz: canvas em 1/4 de resolucao escurecido pela luz do mundo e "furado" pelas fontes */
+  private lightCanvas: HTMLCanvasElement | null = null;
+  private lightSprite: Sprite | null = null;
+  private lightSource: ImageSource | null = null;
   /** estado do ultimo frame para o hit-test */
   private last = { scale: 1, originX: 0, originY: 0, cam: { x: 0, y: 0, z: 7 } as Position };
 
@@ -41,7 +49,11 @@ export class PixiMapRenderer implements IMapRenderer {
     const app = new Application();
     await app.init({ background: "#000000", resizeTo: container, antialias: false, preference: "webgl", roundPixels: true });
     container.appendChild(app.canvas);
-    app.stage.addChild(this.world, this.marks, this.overlay);
+    this.lightCanvas = document.createElement("canvas");
+    this.lightCanvas.width = 64; this.lightCanvas.height = 64;
+    this.lightSource = new ImageSource({ resource: this.lightCanvas, scaleMode: "linear" });
+    this.lightSprite = new Sprite(new Texture({ source: this.lightSource }));
+    app.stage.addChild(this.world, this.marks, this.lightSprite, this.overlay);
     app.ticker.add(() => this.draw());
     this.app = app;
   }
@@ -126,9 +138,91 @@ export class PixiMapRenderer implements IMapRenderer {
     }
     this.drawMissiles(scene, cam, originX, originY, now);
     this.endSprites();
+    this.drawLight(scene, cam, originX, originY, scale, now);
     this.drawMarks(scene, cam, originX, originY, now);
+    this.iconsUsed = 0;
     this.drawLabels(scene, cam, originX, originY, now, seenCreatures);
+    for (let i = this.iconsUsed; i < this.iconPool.length; i++) this.iconPool[i]!.visible = false;
     this.drawAnimatedTexts(scene, cam, originX, originY, now);
+  }
+
+  // ------------------------------------------------------------------ luz
+  /**
+   * Luz simplificada: escurece a tela conforme a luz do mundo (0x82) e abre
+   * circulos radiais nas fontes (criaturas e itens com luz). Feito num canvas
+   * em 1/4 da resolucao e colado como sprite por cima do mapa (abaixo dos rotulos).
+   */
+  private drawLight(scene: MapScene, cam: Position, originX: number, originY: number, scale: number, _now: number): void {
+    const app = this.app!;
+    const canvas = this.lightCanvas;
+    const sprite = this.lightSprite;
+    if (!canvas || !sprite || !this.lightSource) return;
+    const { map } = scene;
+    const intensity = map.light.intensity;
+    const darkness = cam.z > MAP_SEA_FLOOR ? 0.85 : Math.min(0.85, Math.max(0, 1 - intensity / 255));
+    if (darkness <= 0.02) { sprite.visible = false; return; }
+    sprite.visible = true;
+    const DIV = 4;
+    const w = Math.max(1, Math.ceil(app.screen.width / DIV));
+    const h = Math.max(1, Math.ceil(app.screen.height / DIV));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+      // a fonte precisa saber do tamanho novo e a textura ganha um frame novo
+      this.lightSource.resize(w, h);
+      sprite.texture = new Texture({ source: this.lightSource });
+    }
+    const ctx = canvas.getContext("2d")!;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = `rgba(0,0,0,${darkness.toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "destination-out";
+    const punch = (tileX: number, tileY: number, radiusTiles: number, strength: number) => {
+      const cx = ((originX + (tileX - cam.x) * TILE + TILE / 2) * scale) / DIV;
+      const cy = ((originY + (tileY - cam.y) * TILE + TILE / 2) * scale) / DIV;
+      const r = ((radiusTiles + 0.5) * TILE * scale) / DIV;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(0,0,0,${Math.min(1, strength)})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    };
+    const rangeX = Math.ceil(app.screen.width / scale / TILE / 2) + 8;
+    const rangeY = Math.ceil(app.screen.height / scale / TILE / 2) + 8;
+    for (const tile of map.tilesInRange(cam, rangeX, rangeY, cam.z)) {
+      for (const t of tile.things) {
+        if (t.isCreature) { if (t.light.intensity > 0) punch(tile.position.x, tile.position.y, t.light.intensity, 1); }
+        else if (t.type.flags.li && t.type.flags.li[0] > 0) punch(tile.position.x, tile.position.y, t.type.flags.li[0], 1);
+      }
+    }
+    // o proprio jogador sempre enxerga um pouco em volta
+    const me = scene.player.visualPosition;
+    punch(me.x, me.y, Math.max(2, scene.player.light.intensity), 0.9);
+    this.lightSource.update();
+    sprite.width = app.screen.width;
+    sprite.height = app.screen.height;
+  }
+
+  // ------------------------------------------------------------------ icones de criatura
+  private iconTexture(path: string): Texture | null {
+    const cached = this.iconTextures.get(path);
+    if (cached !== undefined) return cached;
+    this.iconTextures.set(path, null);
+    void Assets.load<Texture>(path).then((t) => { t.source.scaleMode = "nearest"; this.iconTextures.set(path, t); }).catch(() => {});
+    return null;
+  }
+
+  private drawIcon(path: string, x: number, y: number): number {
+    const tex = this.iconTexture(path);
+    if (!tex) return 0;
+    let s = this.iconPool[this.iconsUsed];
+    if (!s) { s = new Sprite(); this.overlay.addChild(s); this.iconPool.push(s); }
+    this.iconsUsed++;
+    s.visible = true;
+    s.texture = tex;
+    s.x = Math.round(x);
+    s.y = Math.round(y);
+    return tex.width + 1;
   }
 
   /** Missile::draw: interpola from -> to em 150ms*sqrt(distancia); padrao = direcao */
@@ -348,6 +442,17 @@ export class PixiMapRenderer implements IMapRenderer {
       label.bar.clear();
       label.bar.rect(Math.round(x - 14), Math.round(y - 2), 28, 4).fill(0x000000);
       label.bar.rect(Math.round(x - 13), Math.round(y - 1), Math.round(26 * c.healthPercent / 100), 2).fill(color);
+      // skull / party / emblema / tipo, a direita da barra (como o Creature::drawInformation)
+      let ix = x + 16;
+      const iy = y - 6;
+      const skull = SKULL_FILES[c.skull];
+      if (skull) ix += this.drawIcon(`/ui/skulls/${skull}.png`, ix, iy);
+      const shield = SHIELD_FILES[c.shield];
+      if (shield) ix += this.drawIcon(`/ui/shields/${shield}.png`, ix, iy);
+      const emblem = EMBLEM_FILES[c.emblem];
+      if (emblem) ix += this.drawIcon(`/ui/emblems/${emblem}.png`, ix, iy);
+      if (c.creatureType === 3) ix += this.drawIcon("/ui/creaturetype/summon_own.png", ix, iy);
+      else if (c.creatureType === 4) ix += this.drawIcon("/ui/creaturetype/summon_other.png", ix, iy);
     }
     for (const [id, label] of this.labels) {
       if (alive.has(id)) continue;
@@ -445,6 +550,13 @@ export class PixiMapRenderer implements IMapRenderer {
 }
 
 /** Tile::limitsFloorsView: chao e paredes (ate' o 1o item comum) limitam a vista */
+const SKULL_FILES: Record<number, string> = { 1: "skull_yellow", 2: "skull_green", 3: "skull_white", 4: "skull_red", 5: "skull_black", 6: "skull_orange" };
+const SHIELD_FILES: Record<number, string> = {
+  1: "shield_yellow_white", 2: "shield_blue_white", 3: "shield_blue", 4: "shield_yellow", 5: "shield_blue_shared", 6: "shield_yellow_shared",
+  7: "shield_blue_not_shared", 8: "shield_yellow_not_shared", 9: "shield_blue_not_shared", 10: "shield_yellow_not_shared", 11: "shield_gray",
+};
+const EMBLEM_FILES: Record<number, string> = { 1: "emblem_green", 2: "emblem_red", 3: "emblem_blue", 4: "emblem_member", 5: "emblem_other" };
+
 function limitsFloorsView(tile: Tile, isFreeView: boolean): boolean {
   for (const thing of tile.things) {
     if (thing.isCreature) continue;
