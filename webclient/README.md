@@ -48,6 +48,13 @@ Opcode desconhecido NAO derruba a sessao: o parser descarta o resto daquele paco
 (o framing da' o proximo ponto de sincronia) e loga `opcode nao portado ... [antes: ...]`
 com hex — e' assim que a lista de parsers cresce.
 
+**Fatia 1 (2026-09-07)**: o client se apresenta como OTClient (OS 11) e fala o wire OTCR
+do Canary (0x43 features, shader em todo item, bloco wings/aura/effect/shader nos outfits
+completos, shader + attached effects nas criaturas, duracao do passo no 0x6D) — o mesmo
+wire do nosso OTClient; New Walking (0x45/0x47, fila de 2 passos); icones de skull/party/
+emblema; barras e painel de skills; luz (canvas 1/4); minimapa; VIP; loja de NPC com o
+dialogo de botoes (0x1C, conversa por TALKTYPE_PRIVATE_PN); hotkeys F1-F12 persistidas.
+
 ## Arquitetura (SOLID)
 
 | pasta | responsabilidade | regra |
