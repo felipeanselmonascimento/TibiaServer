@@ -74,6 +74,8 @@ um servico de login novo nao toca a UI.
 - **`a?.(msg.getU8())` nao le o byte quando `a` e' undefined**: ler em variavel antes.
 - **Folha com branco sob alpha 0** vira quadrado branco no blend premultiplicado: as
   folhas sao premultiplicadas no `createImageBitmap` e o conversor zera o RGB transparente.
+- **O BMP da folha e' bottom-up**: o OTClient inverte as linhas depois do LZMA; sem o flip
+  no conversor cada sprite sai de outra celula (chao de madeira virava pedra cinza).
 - **StrictMode monta/desmonta/remonta o efeito**: a conexao comeca num `setTimeout(0)`
   que o cleanup do 1o ciclo cancela.
 - **OS 5** (client oficial): o Canary NAO liga o modo OTCR (item shader em todo item,

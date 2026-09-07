@@ -202,6 +202,21 @@ export class GameParser {
       case ServerOpcode.BosstiarySlots: this.parseBosstiarySlots(msg); return;
       case ServerOpcode.TaskBoard: this.parseTaskBoard(msg); return;
       case ServerOpcode.SendClientCheck: { const n = msg.getU32(); msg.skip(n); return; }
+      case ServerOpcode.TakeScreenshot: { // 15.21+: "client event" (screenshot, achievement, level...)
+        const type = msg.getU8();
+        switch (type) { // Otc::ClientEventType_t (const.h): comeca em 1
+          case 1: msg.getU8(); break; // simple (screenshot type / evento)
+          case 2: case 3: msg.getString(); break; // achievement, title
+          case 4: msg.getU16(); break; // level
+          case 5: msg.getU8(); msg.getU16(); break; // skill
+          case 6: case 7: msg.getU16(); msg.getU8(); break; // bestiary, bosstiary
+          case 8: msg.getString(); msg.getU8(); break; // quest
+          case 9: msg.getU16(); msg.getString(); msg.getU8(); break; // cosmetic
+          case 10: msg.getU16(); msg.getString(); break; // proficiency
+          default: throw new Error(`client event ${type}`);
+        }
+        return;
+      }
       case ServerOpcode.FullMap: this.parseMapDescription(msg); return;
       case ServerOpcode.MapTopRow: this.parseMapMove(msg, 0, -1); return;
       case ServerOpcode.MapRightRow: this.parseMapMove(msg, 1, 0); return;

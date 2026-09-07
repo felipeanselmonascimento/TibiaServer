@@ -16,9 +16,10 @@ Uso:
   python tools/webclient/build_assets.py --index    # so index.json + sheets.json
   python tools/webclient/build_assets.py --force    # reconverte todas as folhas
 
-ARMADILHA: o BMP dentro da folha tem altura POSITIVA mas o OTClient le as linhas na
-ordem do arquivo como top-down (spriteappearances.cpp nao inverte). Copiar igual:
-NAO deixar o PIL "corrigir" a orientacao.
+ARMADILHA (custou uma rodada): o BMP dentro da folha e bottom-up de verdade — o
+OTClient faz "vertical flip" depois de descompactar (spriteappearances.cpp ~219) e o
+tools/otbm_render.py tambem (FLIP_TOP_BOTTOM). Sem inverter as linhas, o sprite N sai
+de outra celula da folha (chao de madeira virava pedra cinza; grama virava parede).
 """
 from __future__ import annotations
 
@@ -235,7 +236,7 @@ def sheet_to_png(job: tuple[str, str]) -> str | None:
         bmp = decompress_sheet(Path(src).read_bytes())
         off = struct.unpack_from("<I", bmp, 10)[0]
         px = np.frombuffer(bmp, dtype=np.uint8, count=SHEET * SHEET * 4, offset=off).reshape(SHEET, SHEET, 4)
-        rgba = px[:, :, [2, 1, 0, 3]].copy()  # BGRA -> RGBA, linhas na ordem do arquivo (top-down)
+        rgba = px[::-1, :, [2, 1, 0, 3]].copy()  # BGRA -> RGBA e BMP bottom-up -> top-down (flip vertical)
         magenta = (rgba[:, :, 0] == 255) & (rgba[:, :, 1] == 0) & (rgba[:, :, 2] == 255)
         rgba[magenta] = 0
         # pixel 100% transparente fica com RGB zero (ha' folhas com branco sob alpha 0;

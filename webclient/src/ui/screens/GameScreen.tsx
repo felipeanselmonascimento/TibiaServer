@@ -40,6 +40,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   useEffect(() => {
     const renderer = createMapRenderer();
     rendererRef.current = renderer;
+    if (import.meta.env.DEV) (window as unknown as { __renderer?: IMapRenderer }).__renderer = renderer;
     let alive = true;
     if (host.current) void renderer.mount(host.current).then(() => { if (!alive) renderer.destroy(); });
     return () => { alive = false; renderer.destroy(); rendererRef.current = null; };
