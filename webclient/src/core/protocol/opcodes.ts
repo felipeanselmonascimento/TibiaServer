@@ -48,6 +48,8 @@ export const ClientOpcode = {
   Follow: 0xa2,
   ImbuementWindowAction: 0xb2,
   CancelAttackAndFollow: 0xbe,
+  ForgeEnter: 0xbf,
+  ForgeBrowseHistory: 0xc0,
   ApplyImbuement: 0xd5,
   ClearImbuement: 0xd6,
   CloseImbuingWindow: 0xd7,

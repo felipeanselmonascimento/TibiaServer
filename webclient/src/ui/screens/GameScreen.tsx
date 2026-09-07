@@ -24,6 +24,7 @@ import { MarketWindow } from "../components/MarketWindow";
 import { StoreWindow } from "../components/StoreWindow";
 import { BlessingsWindow } from "../components/BlessingsWindow";
 import { ImbuementWindow } from "../components/ImbuementWindow";
+import { ForgeWindow } from "../components/ForgeWindow";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
@@ -254,6 +255,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.scene && game.session.store.open && <StoreWindow session={game.session} scene={game.scene} />}
       {game.session && game.session.blessings.open && <BlessingsWindow session={game.session} />}
       {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
+      {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
     </main>
   );

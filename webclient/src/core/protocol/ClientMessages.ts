@@ -162,3 +162,17 @@ export function encodeApplyImbuement(slot: number, imbuementId: number): Uint8Ar
 export function encodeClearImbuement(slot: number): Uint8Array {
   return new OutputMessage(2).addU8(ClientOpcode.ClearImbuement).addU8(slot).toBytes();
 }
+
+/** 0xBF (parseForgeEnter): acao; fusao/transferencia levam convergencia, item1 u16, tier u8, item2 u16; a fusao ainda leva usar core + reduzir perda */
+export function encodeForgeRequest(action: number, convergence = false, firstItemId = 0, tier = 0, secondItemId = 0, improveChance = false, tierLoss = false): Uint8Array {
+  const m = new OutputMessage(12).addU8(ClientOpcode.ForgeEnter).addU8(action);
+  if (action === 0 || action === 1) {
+    m.addU8(convergence ? 1 : 0).addU16(firstItemId).addU8(tier).addU16(secondItemId);
+    if (action === 0 && !convergence) m.addU8(improveChance ? 1 : 0).addU8(tierLoss ? 1 : 0);
+  }
+  return m.toBytes();
+}
+/** 0xC0: perfil 15.25 le um u16 (descartado) antes do byte da pagina */
+export function encodeForgeHistory(page: number): Uint8Array {
+  return new OutputMessage(4).addU8(ClientOpcode.ForgeBrowseHistory).addU16(0).addU8(page).toBytes();
+}

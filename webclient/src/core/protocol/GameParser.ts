@@ -12,6 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import type { ForgeConfig, ForgeHistoryEntry, ForgeItem, ForgeOpenData, ForgeResult, ForgeTransfer } from "../game/Forge";
 import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type ImbuementWindowData } from "../game/Imbuement";
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
 import { StoreShow, StoreState, type StoreBanner, type StoreCategory, type StoreHistoryEntry, type StoreOffer, type StorePage, type StoreSubOffer } from "../game/Store";
@@ -101,6 +102,12 @@ export interface ParserEvents {
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
+  /** forja: config (0x86), itens (0x87), historico (0x88), fechar (0x89), resultado (0x8A) */
+  onForgeConfig?(config: ForgeConfig): void;
+  onOpenForge?(data: ForgeOpenData): void;
+  onForgeHistory?(page: number, lastPage: number, entries: ForgeHistoryEntry[]): void;
+  onCloseForge?(): void;
+  onForgeResult?(result: ForgeResult): void;
   /** imbuement: janela (0xEB, por acao), fechar (0xEC) e mensagem de resultado (0xED tipo 1) */
   onImbuementWindow?(data: ImbuementWindowData): void;
   onCloseImbuementWindow?(): void;
@@ -389,7 +396,24 @@ export class GameParser {
       case ServerOpcode.GraphicalEffect: this.parseMagicEffect(msg); return;
       case ServerOpcode.TextEffect: { this.getPosition(msg); msg.getU16(); return; } // remove magic effect
       case ServerOpcode.MissleEffect: { const t = msg.getU8(); if (t <= 2) msg.getU16(); return; } // anthem
-      case ServerOpcode.ItemClasses: this.parseItemClasses(msg); return;
+      case ServerOpcode.ItemClasses: this.events.onForgeConfig?.(this.parseItemClasses(msg)); return;
+      case ServerOpcode.Trappers: this.events.onOpenForge?.(this.parseOpenForge(msg)); return; // 0x87 = sendOpenForge no 15.25
+      case ServerOpcode.BrowseForgeHistory: {
+        const page = msg.getU16(); const lastPage = msg.getU16(); const n = msg.getU8(); const entries: ForgeHistoryEntry[] = [];
+        for (let i = 0; i < n; i++) { const createdAt = msg.getU32(); const action = msg.getU8(); const description = msg.getString(); const bonus = msg.getU8() !== 0; entries.push({ createdAt, action, description, bonus }); }
+        this.events.onForgeHistory?.(page, lastPage, entries);
+        return;
+      }
+      case ServerOpcode.CloseForgeWindow: this.events.onCloseForge?.(); return;
+      case ServerOpcode.ForgeResult: {
+        const action = msg.getU8(); const convergence = msg.getU8() === 1; const success = msg.getU8() === 1;
+        let leftId = msg.getU16(); let leftTier = msg.getU8(); const rightId = msg.getU16(); const rightTier = msg.getU8();
+        let bonus = 0; let coreCount = 0;
+        if (action === 1) msg.getU8();
+        else { bonus = msg.getU8(); if (bonus === 2) coreCount = msg.getU8(); else if (bonus >= 4 && bonus <= 8) { leftId = msg.getU16(); leftTier = msg.getU8(); } }
+        this.events.onForgeResult?.({ action, convergence, success, leftId, leftTier, rightId, rightTier, bonus, coreCount });
+        return;
+      }
       case ServerOpcode.CreatureData: {
         const id = msg.getU32();
         const type = msg.getU8();
@@ -1373,17 +1397,45 @@ export class GameParser {
     if (msg.getU8()) { const n = msg.getU16(); for (let i = 0; i < n; i++) { msg.getU32(); msg.getU8(); } }
   }
 
-  private parseItemClasses(msg: InputMessage): void {
-    const classes = msg.getU8();
-    for (let i = 0; i < classes; i++) { msg.getU8(); const tiers = msg.getU8(); for (let j = 0; j < tiers; j++) { msg.getU8(); msg.getU64(); } }
+  /** 0x86 (sendForgingData): precos por classe/tier (tier-1 no wire), cores por tier, convergencia, custos e limites */
+  private parseItemClasses(msg: InputMessage): ForgeConfig {
+    const nc = msg.getU8(); const classes = [];
+    for (let i = 0; i < nc; i++) {
+      const classId = msg.getU8(); const nt = msg.getU8(); const tiers = [];
+      for (let j = 0; j < nt; j++) { const tier = msg.getU8(); const price = msg.getU64(); tiers.push({ tier, price }); }
+      classes.push({ classId, tiers });
+    }
     // GameDynamicForgeVariables + GameForgeConvergence
-    const grades = msg.getU8();
-    for (let i = 0; i < grades; i++) { msg.getU8(); msg.getU8(); }
-    let n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getU8(); msg.getU64(); }
-    n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getU8(); msg.getU64(); }
-    msg.skip(4); // dust percent, dust->sliver, sliver->core, dust percent upgrade
-    msg.getU16(); msg.getU16(); // max dust level/cap (>= 1316)
-    msg.skip(7); // normal/convergence dust fusion, normal/convergence transfer, chance base/improved, reduce tier loss
+    const ng = msg.getU8(); const fusionCores = [];
+    for (let i = 0; i < ng; i++) { const tier = msg.getU8(); const cores = msg.getU8(); fusionCores.push({ tier, cores }); }
+    const tierPrices = () => { const n = msg.getU8(); const out = []; for (let i = 0; i < n; i++) { const tier = msg.getU8(); const price = msg.getU64(); out.push({ tier, price }); } return out; };
+    const convergenceFusion = tierPrices(); const convergenceTransfer = tierPrices();
+    const dustToSliverCost = msg.getU8(); const sliverAmount = msg.getU8(); const sliverToCoreCost = msg.getU8(); const dustPercentUpgrade = msg.getU8();
+    const dustLevel = msg.getU16(); const maxDust = msg.getU16();
+    const fusionDust = msg.getU8(); const convergenceFusionDust = msg.getU8(); const transferDust = msg.getU8(); const convergenceTransferDust = msg.getU8();
+    const baseSuccessRate = msg.getU8(); const bonusSuccessRate = msg.getU8(); const tierLossReduction = msg.getU8();
+    return { classes, fusionCores, convergenceFusion, convergenceTransfer, dustToSliverCost, sliverAmount, sliverToCoreCost, dustPercentUpgrade, dustLevel, maxDust, fusionDust, convergenceFusionDust, transferDust, convergenceTransferDust, baseSuccessRate, bonusSuccessRate, tierLossReduction };
+  }
+
+  /** 0x87 (sendOpenForge): fusao (u8 1 + item/tier/count), convergencia por slot, transferencias (doadores + receptores) e limite de dust */
+  private parseOpenForge(msg: InputMessage): ForgeOpenData {
+    const item = (withTier = true): ForgeItem => { const id = msg.getU16(); const tier = withTier ? msg.getU8() : 0; const count = msg.getU16(); return { id, tier, count }; };
+    const nf = msg.getU16(); const fusion: ForgeItem[] = [];
+    for (let i = 0; i < nf; i++) { msg.getU8(); fusion.push(item()); }
+    const ncf = msg.getU16(); const convergenceFusion: ForgeItem[][] = [];
+    for (let i = 0; i < ncf; i++) { const n = msg.getU8(); const slot: ForgeItem[] = []; for (let j = 0; j < n; j++) slot.push(item()); convergenceFusion.push(slot); }
+    const transfers = (): ForgeTransfer[] => {
+      const n = msg.getU8(); const out: ForgeTransfer[] = [];
+      for (let i = 0; i < n; i++) {
+        const nd = msg.getU16(); const donors: ForgeItem[] = []; for (let j = 0; j < nd; j++) donors.push(item());
+        const nr = msg.getU16(); const receivers: ForgeItem[] = []; for (let j = 0; j < nr; j++) receivers.push(item(false));
+        out.push({ donors, receivers });
+      }
+      return out;
+    };
+    const t = transfers(); const ct = transfers();
+    const dustLevel = msg.getU16();
+    return { fusion, convergenceFusion, transfers: t, convergenceTransfers: ct, dustLevel };
   }
 
   /**
