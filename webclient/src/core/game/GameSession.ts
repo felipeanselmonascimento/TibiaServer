@@ -16,10 +16,11 @@ import { findPath, isWalkable } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
-import { encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
+import { encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
 import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
+import { Store, StoreAction } from "./Store";
 import { Prey } from "./Prey";
 import { QuestLog } from "./QuestLog";
 import type { Creature, Item, Thing } from "./Thing";
@@ -98,6 +99,8 @@ export class GameSession {
   /** bestiario + charms + tracker (0xD5..0xD9, 0xB9); `bestiaryOpen` = janela na tela */
   readonly bestiary = new Bestiary();
   bestiaryOpen = false;
+  /** loja (0xFB..0xFE); `store.open` = janela na tela */
+  readonly store = new Store();
   /** market (0xF6..0xF9); `market.open` = janela na tela */
   readonly market = new Market();
   private readonly things: ThingTypes;
@@ -168,6 +171,15 @@ export class GameSession {
         onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
         onCharacterInfo: () => this.changed(),
         onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
+        onStoreInit: (url, packet) => { this.store.imagesUrl = url; this.store.coinsPacketSize = packet; },
+        onStoreCategories: (c) => { this.store.setCategories(c); this.changed(); },
+        onStorePage: (p) => { this.store.setPage(p); this.changed(); },
+        onStoreHistory: (page, pages, entries) => { this.store.history = { page, pages, entries }; this.changed(); },
+        onStorePurchase: (m) => { this.store.purchaseMessage = m; this.store.purchaseRequest = null; this.changed(); },
+        onStoreError: (type, message) => { this.store.lastError = { type, message }; this.store.loading = false; this.changed(); },
+        onStoreRequestPurchaseData: (offerId, type) => { this.store.purchaseRequest = { offerId, type }; this.changed(); },
+        onCoinBalance: (c, t, a) => { this.store.setCoins(c, t, a); this.changed(); },
+        onCoinBalanceUpdating: (u) => { this.store.updating = u; this.changed(); },
         onMarketLeave: () => { this.market.leave(); this.changed(); },
         onMarketDetail: (d) => { this.market.setDetail(d); this.changed(); },
         onMarketOffers: (r, id, t, buy, sell) => { this.market.setOffers(r, id, t, buy, sell); this.changed(); },
@@ -511,6 +523,20 @@ export class GameSession {
     this.setTrackedMissions(ids);
   }
 
+  // ------------------------------------------------------------------ loja
+  /** 0xFA: o Canary responde 0xFB (categorias) e a Home (0xFC) */
+  openStore(): void { if (!this.isOnline) return; this.store.loading = true; this.send(encodeOpenStore()); this.changed(); }
+  closeStore(): void { this.store.close(); this.changed(); }
+  storeHome(): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenHome)); }
+  storeCategory(name: string, parent = ""): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenCategory, parent ? parent : name, parent ? name : "")); }
+  storeSearch(text: string): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenSearch, text)); }
+  storeOpenOffer(offerId: number): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenOffer, offerId)); }
+  storeBuy(offerId: number, productType = 0, name = ""): void { if (this.isOnline) this.send(encodeBuyStoreOffer(offerId, productType, name)); }
+  storeHistory(page = 1): void {
+    if (!this.isOnline) return;
+    this.send(page <= 1 ? encodeOpenTransactionHistory(10) : encodeRequestTransactionHistory(page, 10));
+  }
+
   // ------------------------------------------------------------------ market
   /** o market abre pelo USE no objeto de market (12903) perto do jogador; o servidor responde 0xF6 */
   openMarket(): boolean {
@@ -572,8 +598,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open; }
-  closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.changed(); }
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open; }
+  closeModal(): void { this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   addVip(name: string): void { if (this.isOnline && name) this.send(new OutputMessage(40).addU8(ClientOpcode.AddVip).addString(name).toBytes()); }
   removeVip(id: number): void {

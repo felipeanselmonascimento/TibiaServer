@@ -12,6 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import { StoreShow, StoreState, type StoreBanner, type StoreCategory, type StoreHistoryEntry, type StoreOffer, type StorePage, type StoreSubOffer } from "../game/Store";
 import { MARKET_DETAIL_LABELS, MarketRequest, type DepotItem, type MarketDetail, type MarketOffer, type MarketStats } from "../game/Market";
 import { CharacterInfoType, type CharacterAchievement, type CharacterInfo, type ElementValue, type ItemSummaryEntry, type SkillBonus, type AppearanceEntry, type InspectionItem, type Augment, type TimedEffect } from "../game/CharacterInfo";
 
@@ -98,6 +99,16 @@ export interface ParserEvents {
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
+  /** loja: URL das imagens (login), categorias (0xFB), pagina de ofertas (0xFC), historico (0xFD), compra ok (0xFE), erro (0xE0), pede dados (0xE1), saldo (0xDF), atualizando (0xF2) */
+  onStoreInit?(imagesUrl: string, coinsPacketSize: number): void;
+  onStoreCategories?(categories: StoreCategory[]): void;
+  onStorePage?(page: StorePage): void;
+  onStoreHistory?(page: number, pages: number, entries: StoreHistoryEntry[]): void;
+  onStorePurchase?(message: string): void;
+  onStoreError?(type: number, message: string): void;
+  onStoreRequestPurchaseData?(offerId: number, type: number): void;
+  onCoinBalance?(coins: number, transferable: number, auction: number): void;
+  onCoinBalanceUpdating?(updating: boolean): void;
   /** market: entrar (0xF6), sair (0xF7), ficha (0xF8), ofertas (0xF9: request = var; item/tier so' no browse por item) */
   onMarketEnter?(offersCount: number, depotItems: DepotItem[]): void;
   onMarketLeave?(): void;
@@ -452,6 +463,30 @@ export class GameParser {
         return;
       }
       case ServerOpcode.CyclopediaCharacterInfoData: this.parseCharacterInfo(msg); return;
+      case ServerOpcode.Store: {
+        const n = msg.getU16(); const categories: StoreCategory[] = [];
+        for (let i = 0; i < n; i++) {
+          const name = msg.getString(); const state = msg.getU8();
+          const ni = msg.getU8(); const icons: string[] = []; for (let j = 0; j < ni; j++) icons.push(msg.getString());
+          const parent = msg.getString();
+          categories.push({ name, state, icons, parent });
+        }
+        this.events.onStoreCategories?.(categories);
+        return;
+      }
+      case ServerOpcode.StoreOffers: this.events.onStorePage?.(this.parseStorePage(msg)); return;
+      case ServerOpcode.StoreTransactionHistory: {
+        const page = msg.getU32(); const pages = msg.getU32(); const n = msg.getU8(); const entries: StoreHistoryEntry[] = [];
+        for (let i = 0; i < n; i++) {
+          msg.getU32(); const time = msg.getU32(); const mode = msg.getU8(); const amount = msg.getI32(); const coinType = msg.getU8(); const description = msg.getString(); msg.getU8();
+          entries.push({ time, mode, amount, coinType, description });
+        }
+        this.events.onStoreHistory?.(page, pages, entries);
+        return;
+      }
+      case ServerOpcode.StoreCompletePurchase: { msg.getU8(); const message = msg.getString(); this.events.onStorePurchase?.(message); return; }
+      case ServerOpcode.StoreError: { const type = msg.getU8(); const message = msg.getString(); this.events.onStoreError?.(type, message); return; }
+      case ServerOpcode.RequestPurchaseData: { const offerId = msg.getU32(); const type = msg.getU8(); this.events.onStoreRequestPurchaseData?.(offerId, type); return; }
       case ServerOpcode.MarketEnter: {
         const offersCount = msg.getU8(); const n = msg.getU16(); const depotItems: DepotItem[] = [];
         for (let i = 0; i < n; i++) { const itemId = msg.getU16(); const tier = this.marketTier(msg, itemId); const count = msg.getU16(); depotItems.push({ itemId, tier, count }); }
@@ -611,7 +646,7 @@ export class GameParser {
       case ServerOpcode.TutorialHint: msg.getU8(); return;
       case ServerOpcode.AutomapFlag: { const sub = msg.getU8(); if (sub !== 0) throw new Error(`automap subtype ${sub}`); this.getPosition(msg); msg.getU8(); msg.getString(); return; }
       case ServerOpcode.SendDailyRewardCollectionState: msg.getU8(); return;
-      case ServerOpcode.CoinBalance: { if (msg.getU8()) { msg.getU32(); msg.getU32(); msg.getU32(); } return; }
+      case ServerOpcode.CoinBalance: { if (msg.getU8()) { const coins = msg.getU32(); const transferable = msg.getU32(); const auction = msg.getU32(); this.player.resources.set(90, coins); this.player.resources.set(91, transferable); this.player.resources.set(92, auction); this.events.onCoinBalance?.(coins, transferable, auction); } return; }
       case ServerOpcode.SendPreyFreeRerolls: msg.getU32(); return; // GameBosstiary: bosstiary entry changed
       case ServerOpcode.SendPreyTimeLeft: { const slot = msg.getU8(); const t = msg.getU16(); this.events.onPreyTimeLeft?.(slot, t); return; }
       case ServerOpcode.SendPreyData: this.parsePreyData(msg); return;
@@ -627,7 +662,7 @@ export class GameParser {
         return;
       }
       case ServerOpcode.WorldTime: msg.getU8(); msg.getU8(); return;
-      case ServerOpcode.CoinBalanceUpdating: { const action = msg.getU8(); if (action === 0) return; msg.getU8(); msg.getU8(); msg.getU32(); msg.getU32(); msg.getU32(); return; }
+      case ServerOpcode.CoinBalanceUpdating: { const action = msg.getU8(); this.events.onCoinBalanceUpdating?.(action === 0); return; } // o Canary manda so' o byte (0 = atualizando, 1 = pronto)
       case ServerOpcode.ChannelEvent: msg.getU16(); msg.getString(); msg.getU8(); return;
       case ServerOpcode.PlayerInventory: {
         const n = msg.getU16();
@@ -657,7 +692,7 @@ export class GameParser {
     // GameDynamicBugReporter ligado: sem o byte canReportBugs
     msg.getU8(); // can change pvp frame
     msg.getU8(); // expert mode
-    msg.getString(); // store url
+    { const url = msg.getString(); const packet = msg.getU16(); this.events.onStoreInit?.(url, packet); }
     msg.getU16(); // coins packet size
     msg.getU8(); // exiva enabled
     // GameTournamentPackets foi desligado >= 1314
@@ -1326,6 +1361,68 @@ export class GameParser {
     msg.skip(4); // dust percent, dust->sliver, sliver->core, dust percent upgrade
     msg.getU16(); msg.getU16(); // max dust level/cap (>= 1316)
     msg.skip(7); // normal/convergence dust fusion, normal/convergence transfer, chance base/improved, reduce tier loss
+  }
+
+  /**
+   * 0xFC (sendShowStoreOffers / sendHomePage do Canary): nome, redirect u32, window type,
+   * collections (u8 + string), u16 disable reasons, u16 ofertas. Oferta normal = nome + n sub-ofertas
+   * (id, count, preco, moeda, disabled[+u8+u16 idx], estado[+sale: ate', base]) + como desenhar +
+   * tryOn, collection, popularity, newUntil, configuravel, products (u16 n de string+u8+u16).
+   * "Home" = oferta simples (u8, id u32, u16, preco, moeda, disabled, u8, estado, desenho, 6 campos)
+   * + banners (imagem, tipo, offerId, 2 bytes) + delay. "Search" fecha com u8 "muitos resultados".
+   */
+  private parseStorePage(msg: InputMessage): StorePage {
+    const name = msg.getString(); const redirectId = msg.getU32();
+    msg.getU8(); // window type / sort
+    const nc = msg.getU8(); for (let i = 0; i < nc; i++) msg.getString(); // collections
+    msg.getString(); // collection name (u16 0 quando vazio)
+    const nr = msg.getU16(); const disableReasons: string[] = []; for (let i = 0; i < nr; i++) disableReasons.push(msg.getString());
+    const nOffers = msg.getU16(); const offers: StoreOffer[] = [];
+    const blank = (): StoreOffer => ({ name: "", subOffers: [], show: 0, icon: "", mountId: 0, itemId: 0, outfitId: 0, maleOutfitId: 0, femaleOutfitId: 0, colors: [0, 0, 0, 0], tryOnType: 0, collection: 0, popularity: 0, newUntil: 0, configurable: false });
+    const readShow = (o: StoreOffer) => {
+      o.show = msg.getU8();
+      if (o.show === StoreShow.None) o.icon = msg.getString();
+      else if (o.show === StoreShow.Mount) o.mountId = msg.getU16();
+      else if (o.show === StoreShow.Item) o.itemId = msg.getU16();
+      else if (o.show === StoreShow.Outfit) { o.outfitId = msg.getU16(); o.colors = [msg.getU8(), msg.getU8(), msg.getU8(), msg.getU8()]; }
+      else if (o.show === StoreShow.Hireling) { msg.getU8(); o.maleOutfitId = msg.getU16(); o.femaleOutfitId = msg.getU16(); o.colors = [msg.getU8(), msg.getU8(), msg.getU8(), msg.getU8()]; }
+    };
+    const readDisabled = (sub: StoreSubOffer) => {
+      sub.disabled = msg.getU8() === 1;
+      if (sub.disabled) { const n = msg.getU8(); for (let k = 0; k < n; k++) sub.disableReason = msg.getU16(); }
+    };
+    const banners: StoreBanner[] = []; let bannerDelay = 0; let tooManyResults = false;
+    if (name === "Home") {
+      for (let i = 0; i < nOffers; i++) {
+        const o = blank(); o.name = msg.getString(); msg.getU8();
+        const sub: StoreSubOffer = { id: msg.getU32(), count: msg.getU16(), price: msg.getU32(), coinType: msg.getU8(), disabled: false, disableReason: -1, state: 0, validUntil: 0, basePrice: 0 };
+        readDisabled(sub); sub.state = msg.getU8(); // (o OTClient chama este byte de unknownByte2; e' o estado)
+        o.subOffers = [sub]; readShow(o);
+        o.tryOnType = msg.getU8(); o.collection = msg.getU16(); o.popularity = msg.getU16(); o.newUntil = msg.getU32(); o.configurable = msg.getU8() === 1; msg.getU16();
+        offers.push(o);
+      }
+      const nb = msg.getU8();
+      for (let i = 0; i < nb; i++) { const image = msg.getString(); const type = msg.getU8(); const offerId = msg.getU32(); msg.getU8(); msg.getU8(); banners.push({ image, type, offerId }); }
+      bannerDelay = msg.getU8();
+    } else {
+      for (let i = 0; i < nOffers; i++) {
+        const o = blank(); o.name = msg.getString();
+        const ns = msg.getU8();
+        for (let j = 0; j < ns; j++) {
+          const sub: StoreSubOffer = { id: msg.getU32(), count: msg.getU16(), price: msg.getU32(), coinType: msg.getU8(), disabled: false, disableReason: -1, state: 0, validUntil: 0, basePrice: 0 };
+          readDisabled(sub);
+          sub.state = msg.getU8();
+          if (sub.state === StoreState.Sale) { sub.validUntil = msg.getU32(); sub.basePrice = msg.getU32(); }
+          o.subOffers.push(sub);
+        }
+        readShow(o);
+        o.tryOnType = msg.getU8(); o.collection = msg.getU16(); o.popularity = msg.getU16(); o.newUntil = msg.getU32(); o.configurable = msg.getU8() === 1;
+        const np = msg.getU16(); for (let j = 0; j < np; j++) { msg.getString(); msg.getU8(); msg.getU16(); }
+        offers.push(o);
+      }
+      if (name === "Search") tooManyResults = msg.getU8() === 1;
+    }
+    return { name, redirectId, disableReasons, offers, banners, bannerDelay, tooManyResults };
   }
 
   /** tier do market: so' vem quando o item tem classificacao (upgradeClassification > 0) */

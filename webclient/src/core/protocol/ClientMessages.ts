@@ -112,3 +112,38 @@ export function encodeMarketCancelOffer(timestamp: number, counter: number): Uin
 export function encodeMarketAcceptOffer(timestamp: number, counter: number, amount: number): Uint8Array {
   return new OutputMessage(10).addU8(ClientOpcode.MarketAccept).addU32(timestamp).addU16(counter).addU16(amount).toBytes();
 }
+
+/** 0xFA (GameIngameStoreServiceType): u8 tipo de servico + string categoria */
+export function encodeOpenStore(serviceType = 0, category = ""): Uint8Array {
+  return new OutputMessage(4 + category.length).addU8(ClientOpcode.OpenStore).addU8(serviceType).addString(category).toBytes();
+}
+
+/**
+ * 0xFB: u8 acao + argumentos + SEMPRE 2 bytes de cauda (sort, serviceType) — o
+ * parseRequestStoreOffersTail do Canary le os dois em toda acao, inclusive na Home.
+ */
+export function encodeStoreOffers(action: number, arg: string | number = "", sub = ""): Uint8Array {
+  const m = new OutputMessage(64).addU8(ClientOpcode.RequestStoreOffers).addU8(action);
+  if (action === 2) m.addString(String(arg)).addString(sub); // categoria + subcategoria (>= 1525)
+  else if (action === 1 || action === 3) m.addU8(Number(arg));
+  else if (action === 4) m.addU32(Number(arg));
+  else if (action === 5) m.addString(String(arg));
+  m.addU8(0).addU8(0);
+  return m.toBytes();
+}
+
+/** 0xFC: id da oferta + tipo de produto (0 normal; 1/2/4 levam nome; 3 nome + byte) */
+export function encodeBuyStoreOffer(offerId: number, productType = 0, name = "", extra = 0): Uint8Array {
+  const m = new OutputMessage(40).addU8(ClientOpcode.BuyStoreOffer).addU32(offerId).addU8(productType);
+  if (productType === 1 || productType === 2 || productType === 4) m.addString(name);
+  else if (productType === 3) m.addString(name).addU8(extra);
+  return m.toBytes();
+}
+
+/** 0xFD abre o historico (entradas por pagina); 0xFE pede outra pagina */
+export function encodeOpenTransactionHistory(entriesPerPage = 10): Uint8Array {
+  return new OutputMessage(2).addU8(ClientOpcode.OpenTransactionHistory).addU8(entriesPerPage).toBytes();
+}
+export function encodeRequestTransactionHistory(page: number, entriesPerPage = 10): Uint8Array {
+  return new OutputMessage(6).addU8(ClientOpcode.RequestTransactionHistory).addU32(page).addU8(entriesPerPage).toBytes();
+}
