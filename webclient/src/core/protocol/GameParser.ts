@@ -396,8 +396,8 @@ export class GameParser {
       case ServerOpcode.GraphicalEffect: this.parseMagicEffect(msg); return;
       case ServerOpcode.TextEffect: { this.getPosition(msg); msg.getU16(); return; } // remove magic effect
       case ServerOpcode.MissleEffect: { const t = msg.getU8(); if (t <= 2) msg.getU16(); return; } // anthem
-      case ServerOpcode.ItemClasses: this.events.onForgeConfig?.(this.parseItemClasses(msg)); return;
-      case ServerOpcode.Trappers: this.events.onOpenForge?.(this.parseOpenForge(msg)); return; // 0x87 = sendOpenForge no 15.25
+      case ServerOpcode.ItemClasses: { const data = this.parseItemClasses(msg); this.events.onForgeConfig?.(data); } return;
+      case ServerOpcode.Trappers: { const data = this.parseOpenForge(msg); this.events.onOpenForge?.(data); } return; // 0x87 = sendOpenForge no 15.25
       case ServerOpcode.BrowseForgeHistory: {
         const page = msg.getU16(); const lastPage = msg.getU16(); const n = msg.getU8(); const entries: ForgeHistoryEntry[] = [];
         for (let i = 0; i < n; i++) { const createdAt = msg.getU32(); const action = msg.getU8(); const description = msg.getString(); const bonus = msg.getU8() !== 0; entries.push({ createdAt, action, description, bonus }); }
@@ -519,7 +519,7 @@ export class GameParser {
         this.events.onStoreCategories?.(categories);
         return;
       }
-      case ServerOpcode.StoreOffers: this.events.onStorePage?.(this.parseStorePage(msg)); return;
+      case ServerOpcode.StoreOffers: { const data = this.parseStorePage(msg); this.events.onStorePage?.(data); } return;
       case ServerOpcode.StoreTransactionHistory: {
         const page = msg.getU32(); const pages = msg.getU32(); const n = msg.getU8(); const entries: StoreHistoryEntry[] = [];
         for (let i = 0; i < n; i++) {
@@ -588,7 +588,7 @@ export class GameParser {
         this.events.onBestiaryOverview?.(className, entries, animusPoints);
         return;
       }
-      case ServerOpcode.BestiaryMonsterData: this.events.onBestiaryMonster?.(this.parseBestiaryMonster(msg)); return;
+      case ServerOpcode.BestiaryMonsterData: { const data = this.parseBestiaryMonster(msg); this.events.onBestiaryMonster?.(data); } return;
       case ServerOpcode.BestiaryCharmsData: {
         const resetAllCost = Number(msg.getU64()); const n = msg.getU8(); const charms: CharmData[] = [];
         for (let i = 0; i < n; i++) {
@@ -649,7 +649,7 @@ export class GameParser {
         return;
       }
       case ServerOpcode.KillTracker: { msg.getString(); this.getOutfit(msg, false); const n = msg.getU8(); for (let i = 0; i < n; i++) this.getItem(msg); return; }
-      case ServerOpcode.ChooseOutfit: this.events.onOpenOutfitWindow?.(this.parseOutfitWindow(msg)); return;
+      case ServerOpcode.ChooseOutfit: { const data = this.parseOutfitWindow(msg); this.events.onOpenOutfitWindow?.(data); } return;
       case ServerOpcode.VipAdd: {
         const id = msg.getU32(); const name = msg.getString(); const description = msg.getString();
         const iconId = msg.getU32(); const notifyLogin = msg.getU8() !== 0; const status = msg.getU8();
@@ -698,7 +698,7 @@ export class GameParser {
       case ServerOpcode.SendPreyRerollPrice: { const price = msg.getU32(); const wc = msg.getU8(); const direct = msg.getU8(); this.events.onPreyPrices?.(price, wc, direct); return; } // GameTaskboard: sem os precos do task hunting
       case ServerOpcode.SendShowDescription: msg.getU32(); msg.getString(); return;
       case ServerOpcode.SendError: { const code = msg.getU8(); const text = msg.getString(); if (code === 1) this.events.onImbuementResult?.(text); else this.events.onTextMessage?.(MessageMode.Failure, text); return; }
-      case ServerOpcode.SendImbuementWindow: this.events.onImbuementWindow?.(this.parseImbuementWindow(msg)); return;
+      case ServerOpcode.SendImbuementWindow: { const data = this.parseImbuementWindow(msg); this.events.onImbuementWindow?.(data); } return;
       case ServerOpcode.SendCloseImbuementWindow: this.events.onCloseImbuementWindow?.(); return;
       case ServerOpcode.ResourceBalance: {
         const type = msg.getU8();
