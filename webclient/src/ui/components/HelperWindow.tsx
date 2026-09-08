@@ -85,7 +85,7 @@ const SKIPS = [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `${n} SQM` }));
 const DISTANCES = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} SQM` }));
 const FLEES = [0, 10, 20, 30, 40, 50, 60, 70].map((n) => ({ value: n, label: n ? `fugir com vida < ${n}%` : "nunca fugir" }));
 const PRIOS_STANCE = [0, 1, 2, 3, 4, 5].map((n) => ({ value: n, label: n ? `prio ${n}` : "prio normal" }));
-type Tab = (typeof TABS)[number][0];
+export type Tab = (typeof TABS)[number][0];
 type PickTarget = { kind: "heal" | "training" | "haste"; i: number } | { kind: "potion"; i: number } | { kind: "shooter"; i: number } | { kind: "rune"; i: number } | { kind: "exercise" };
 export const ago = (now: number, at: number) => { const s = Math.max(0, Math.round((now - at) / 1000)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}min`; };
 
@@ -95,15 +95,15 @@ export const ago = (now: number, at: number) => { const s = Math.max(0, Math.rou
  * Montado em cima do kit shadcn/ui (components/ui): Dialog, Tabs, Card, Switch, Button, Badge,
  * Tooltip, Popover (escolha de spell/item), Select e Number Field.
  */
-export function HelperWindow({ open, session, scene, onClose }: { open: boolean; session: GameSession; scene: MapScene; onClose(): void }) {
+export function HelperWindow({ open, session, scene, onClose, initialTab }: { open: boolean; session: GameSession; scene: MapScene; onClose(): void; initialTab?: Tab | undefined }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      {open && <HelperDialog session={session} scene={scene} />}
+      {open && <HelperDialog session={session} scene={scene} initialTab={initialTab} />}
     </Dialog>
   );
 }
 
-function HelperDialog({ session, scene }: { session: GameSession; scene: MapScene }) {
+function HelperDialog({ session, scene, initialTab }: { session: GameSession; scene: MapScene; initialTab?: Tab | undefined }) {
   const h = session.helper;
   const c = h.config;
   const st = h.status;
@@ -114,7 +114,7 @@ function HelperDialog({ session, scene }: { session: GameSession; scene: MapScen
   const profileNames = Object.keys(c.shooterProfiles);
   const healing = h.healingSpells();
   const offensive = h.offensiveSpells();
-  const [tab, setTab] = useState<Tab>("cura");
+  const [tab, setTab] = useState<Tab>(initialTab ?? "cura");
   const [pick, setPick] = useState<PickTarget | null>(null);
   const [pickAnchor, setPickAnchor] = useState<HTMLElement | null>(null);
   const [io, setIo] = useState<string | null>(null);

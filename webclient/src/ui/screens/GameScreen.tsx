@@ -35,10 +35,18 @@ import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 import { HelperWindow } from "../components/HelperWindow";
 import { HelperPanel } from "../components/HelperPanel";
 import { HuntsPanel } from "../components/HuntsPanel";
-import { TouchPad } from "../components/TouchPad";
 import { HuntsWindow } from "../components/HuntsWindow";
 import { VocationWindow } from "../components/VocationWindow";
 import { GiftButton, GiftsWindow } from "../components/Gifts";
+import { Sidebar, type RightTab } from "../shell/Sidebar";
+import { StatTiles } from "../shell/StatTiles";
+import { HelperQuick, type HelperTab } from "../shell/HelperQuick";
+import { MobileChip, MobileSheet, TabBar, type SheetTab } from "../shell/MobileSheet";
+import { TouchStick } from "../shell/TouchStick";
+import { Icon } from "../shell/icons";
+import { useIsMobile } from "../shell/useMediaQuery";
+import { PHASE_LABEL } from "../components/HuntsWindow";
+import "../shell/shell.css";
 
 const HOTKEYS_SETTING = "hotkeys";
 const helperSettingKey = (playerId: number) => `helper.${playerId}`;
@@ -68,8 +76,13 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [chatFocus, setChatFocus] = useState(0);
   const [helperOpen, setHelperOpen] = useState(false);
   const [huntsOpen, setHuntsOpen] = useState(false);
-  /** celular: qual gaveta esta' aberta (os paineis laterais viram gavetas abaixo de 760 px) */
-  const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
+  /** aba da janela do Helper que o celular pede ao abrir (linhas do Helper rapido) */
+  const [helperTab, setHelperTab] = useState<HelperTab>("cura");
+  /** celular: aba do sheet ("map" = sheet fechado); desktop: aba da coluna direita; mapa em tela cheia */
+  const mobile = useIsMobile();
+  const [sheet, setSheet] = useState<SheetTab>("map");
+  const [rightTab, setRightTab] = useState<RightTab>("auto");
+  const [mapFull, setMapFull] = useState(false);
   /**
    * tela de entrada: brasao pulsando por cima de tudo ate' (1) estar online, (2) o mapa ter
    * sido desenhado e (3) nenhuma folha de sprite estar em voo — 3 leituras seguidas, para
@@ -347,80 +360,192 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const loadingWorld = (!worldReady && game.state !== "error" && game.state !== "closed") || reconnecting;
   const loadingDetail = reconnecting ? `reconectando (${game.detail ?? game.state})` : game.state === "online" ? "desenhando o mundo" : (game.detail ?? game.state);
   const containers = game.session ? [...game.session.containers.values()] : [];
+  const session = game.session;
+  const scene = game.scene;
+  const isOnline = game.state === "online";
+  const leave = () => { leaving.current = true; game.session?.disconnect(); onLeave(); };
+  const openHelper = (tab: HelperTab = "cura") => { setHelperTab(tab); setHelperOpen(true); };
+  const running = session?.autopilotRunning ?? false;
+  const a = session?.autopilot;
+  const huntName = a ? (a.hunts.find((h) => h.key === a.hunt)?.name ?? a.hunt) : "";
+  const hp = stats?.maxHealth ? Math.round((stats.health / stats.maxHealth) * 100) : 0;
+  const mp = stats?.maxMana ? Math.round((stats.mana / stats.maxMana) * 100) : 0;
+  const unread = session ? session.chat.tabs.some((t) => t.unread > 0) : false;
+
+  /** celular: ataca o monstro mais perto (ou o proximo, se o atual ja' e' o mais perto); sem monstro = para */
+  const attackNearest = () => {
+    if (!session) return;
+    const me = session.player.visualPosition;
+    const mobs = [...session.map.allCreatures()]
+      .filter((c) => c.creatureType === 1 && c.healthPercent > 0 && c.position.z === me.z && c.id !== session.player.id)
+      .map((c) => ({ c, d: Math.max(Math.abs(c.position.x - me.x), Math.abs(c.position.y - me.y)) }))
+      .filter((m) => m.d <= 8)
+      .sort((x, y) => x.d - y.d);
+    if (mobs.length === 0) { session.cancelAttackAndFollow(); return; }
+    const current = session.player.attackingId;
+    const next = mobs.find((m) => m.c.id !== current) ?? mobs[0]!;
+    session.helper.noteManualAction();
+    session.attack(next.c.id);
+  };
+  const quick = (key: string) => { const hk = session?.hotkeys.get(key); if (session && hk) { session.helper.noteManualAction(); session.triggerHotkey(hk); } };
+
+  const helperPills = session && (
+    <>
+      <span className={`sh-pill ${session.helper.enabled && session.helper.config.spells.some((x) => x.id > 0) ? "ok" : "off"}`}><Icon name="heart" size={13} />Cura</span>
+      <span className={`sh-pill ${session.helper.enabled && session.helper.config.autoTargetEnabled ? "ok" : "off"}`}><Icon name="target" size={13} />{session.helper.status.targetName || "Alvo"}</span>
+      <span className={`sh-pill ${session.helper.enabled && session.helper.config.magicShooterEnabled ? "on" : "off"}`}><Icon name="zap" size={13} />Shooter</span>
+    </>
+  );
+
+  const bagPanels = session && scene && (
+    <>
+      <StatusPanel session={session} />
+      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />
+      {session.npcTrade && <NpcTradeWindow session={session} scene={scene} />}
+      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />)}
+    </>
+  );
+  const morePanels = session && scene && (
+    <>
+      <QuestTrackerPanel session={session} />
+      <BestiaryTrackerPanel session={session} scene={scene} />
+      <VipPanel session={session} />
+      <HotkeysPanel session={session} onChange={saveHotkeys} />
+    </>
+  );
 
   return (
-    <main className="screen screen-game">
-      <div className="hud-top">
-        <button type="button" className={`hud-drawer-btn mobile-only${drawer === "left" ? " active" : ""}`} data-testid="drawer-left" aria-label="Helper e Hunts" onClick={() => setDrawer(drawer === "left" ? null : "left")}>☰</button>
-        <span className="hud-name">{character?.name ?? "—"}</span>
-        {stats && game.state === "online" && (
-          <span className="hud-stats" data-testid="hud-stats">
-            HP {stats.health}/{stats.maxHealth} · MP {stats.mana}/{stats.maxMana} · Lv {stats.level} · {pos?.x},{pos?.y},{pos?.z}
-          </span>
+    <main className={`screen screen-game shell${mobile ? " mobile" : ""}${mapFull && !mobile ? " full" : ""}`}>
+      {!mobile && session && (
+        <Sidebar session={session} online={isOnline} tab={rightTab} onTab={(t) => { setRightTab(t); setMapFull(false); }} onHelper={() => openHelper()} onLeave={leave} />
+      )}
+      <div className="sh-main">
+        {!mobile && (
+          <header className="sh-head">
+            <span className="sh-title sh-display">{running ? "CAÇADA" : "ELYSERA"}</span>
+            {isOnline && (running
+              ? <span className="sh-pill ok" data-testid="hunt-state">{PHASE_LABEL[a!.phase] ?? a!.phase}{huntName ? ` · ${huntName}` : ""}</span>
+              : <span className="sh-pill off">Parado</span>)}
+            <span className="hud-name" hidden>{character?.name ?? "—"}</span>
+            {stats && isOnline && (
+              <span className="hud-stats" data-testid="hud-stats">
+                HP {stats.health}/{stats.maxHealth} · MP {stats.mana}/{stats.maxMana} · Lv {stats.level} · {pos?.x},{pos?.y},{pos?.z}
+              </span>
+            )}
+            <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
+            <span className="sh-spacer" />
+            {stats && (
+              <>
+                <div className="sh-vital"><span className="sh-label">Vida</span><div className="sbar life"><i style={{ width: `${hp}%` }} /></div><span className="val">{hp}%</span></div>
+                <div className="sh-vital"><span className="sh-label">Mana</span><div className="sbar mana"><i style={{ width: `${mp}%` }} /></div><span className="val">{mp}%</span></div>
+              </>
+            )}
+          </header>
         )}
-        <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
-        <div className="hud-actions">
-        {game.state === "online" && <button type="button" className={`btn btn-secondary btn-small bless-btn-${game.session?.blessings.visualState ?? 0}`} data-testid="blessings-button" onClick={() => game.session?.requestBlessings()}>Bless</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="store-button" onClick={() => game.session?.openStore()}>Store</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="market-button" onClick={() => game.session?.openMarket()}>Market</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="character-button" onClick={() => game.session?.openCharacterInfo()}>Character</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="bestiary-button" onClick={() => game.session?.requestBestiary()}>Bestiario</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="prey-button" onClick={() => game.session?.requestPrey()}>Prey</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="quests-button" onClick={() => game.session?.requestQuestLog()}>Quests</button>}
-        {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="outfit-button" onClick={() => game.session?.requestOutfit()}>Outfit</button>}
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => { leaving.current = true; game.session?.disconnect(); onLeave(); }}>Sair</button>
+        <div className="sh-content">
+          <div className="sh-left">
+            <div className="map-card sh-card">
+              <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
+              {!mobile && pos && isOnline && <div className="map-pos sh-glass">{pos.x}, {pos.y}, {pos.z}</div>}
+              {!mobile && session && isOnline && <div className="map-mini"><MinimapPanel session={session} version={game.version} /></div>}
+              {mobile && session && isOnline && <MobileChip session={session} mini={<MinimapPanel session={session} version={game.version} />} />}
+              {mobile && session && isOnline && <TouchStick session={session} />}
+              {mobile && session && isOnline && (
+                <div className="m-actions">
+                  <div className="m-quick">
+                    <button type="button" aria-label="hotkey F1" onPointerDown={(e) => { e.preventDefault(); quick("F1"); }}>F1</button>
+                    <button type="button" aria-label="hotkey F2" onPointerDown={(e) => { e.preventDefault(); quick("F2"); }}>F2</button>
+                  </div>
+                  <button type="button" className={`m-attack${session.player.attackingId ? " on" : ""}`} data-testid="attack-button" aria-label="atacar o mais perto" onPointerDown={(e) => { e.preventDefault(); attackNearest(); }}><Icon name="sword" size={30} /></button>
+                </div>
+              )}
+              {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
+              {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
+              {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
+              {session && session.gifts.pending.length > 0 && <GiftButton session={session} />}
+              {!mobile && session && (
+                <div className="map-foot">
+                  {helperPills}
+                  <span className="sh-spacer" />
+                  {running && <button type="button" className="sh-btn danger" data-testid="hunt-stop" onClick={() => session.autopilotStop()}><Icon name="stop" size={14} />Parar caçada</button>}
+                  {!running && isOnline && <button type="button" className="sh-btn gold" data-testid="hunt-pick" onClick={() => setHuntsOpen(true)}><Icon name="play" size={14} />Escolher hunt</button>}
+                  <button type="button" className="sh-btn icon" title={mapFull ? "Voltar ao painel" : "Mapa em tela cheia"} data-testid="map-full" onClick={() => setMapFull((v) => !v)}><Icon name={mapFull ? "collapse" : "expand"} size={16} /></button>
+                </div>
+              )}
+            </div>
+            {!mobile && !mapFull && session && <StatTiles session={session} />}
+            {!mobile && !mapFull && session && (
+              <div className="chat-card sh-card">
+                <ChatPanel session={session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />
+              </div>
+            )}
+          </div>
+          {!mobile && !mapFull && session && scene && (
+            <aside className="sh-right" data-testid="side-panel">
+              <div className="sh-rtabs">
+                <button type="button" className={`sh-rtab${rightTab === "auto" ? " active" : ""}`} onClick={() => setRightTab("auto")}>Automação</button>
+                <button type="button" className={`sh-rtab${rightTab === "bag" ? " active" : ""}`} onClick={() => setRightTab("bag")}>Mochila</button>
+                <button type="button" className={`sh-rtab${rightTab === "more" ? " active" : ""}`} onClick={() => setRightTab("more")}>Mais</button>
+              </div>
+              <div className="sh-rbody">
+                {rightTab === "auto" && (
+                  <>
+                    <HuntsPanel session={session} onOpen={() => setHuntsOpen(true)} />
+                    <HelperPanel session={session} onOpen={() => openHelper()} />
+                  </>
+                )}
+                {rightTab === "bag" && bagPanels}
+                {rightTab === "more" && morePanels}
+              </div>
+            </aside>
+          )}
         </div>
-        <button type="button" className={`hud-drawer-btn mobile-only${drawer === "right" ? " active" : ""}`} data-testid="drawer-right" aria-label="Inventario e mapa" onClick={() => setDrawer(drawer === "right" ? null : "right")}>🎒</button>
       </div>
-      <div className={`game-body${drawer ? ` drawer-${drawer}` : ""}`}>
-        {drawer && <div className="drawer-backdrop mobile-only" data-testid="drawer-backdrop" onClick={() => setDrawer(null)} />}
-        {game.session && game.scene && (
-          <aside className="left-panel" data-testid="left-panel">
-            <HelperPanel session={game.session} onOpen={() => { setDrawer(null); setHelperOpen(true); }} />
-            <HuntsPanel session={game.session} onOpen={() => { setDrawer(null); setHuntsOpen(true); }} />
-          </aside>
-        )}
-        <div className="map-column">
-          <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
-          {game.session && game.state === "online" && <TouchPad session={game.session} />}
-          {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
-          {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
-          {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
-          {game.session && game.session.gifts.pending.length > 0 && <GiftButton session={game.session} />}
-          {game.session && <ChatPanel session={game.session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />}
-        </div>
-        {game.session && game.scene && (
-          <aside className="side-panel" data-testid="side-panel">
-            <MinimapPanel session={game.session} version={game.version} />
-            <StatusPanel session={game.session} />
-            <InventoryPanel session={game.session} scene={game.scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />
-            {game.session.npcTrade && <NpcTradeWindow session={game.session} scene={game.scene} />}
-            {containers.map((c) => <ContainerPanel key={c.id} container={c} session={game.session!} scene={game.scene!} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />)}
-            <QuestTrackerPanel session={game.session} />
-            <BestiaryTrackerPanel session={game.session} scene={game.scene} />
-            <VipPanel session={game.session} />
-            <HotkeysPanel session={game.session} onChange={saveHotkeys} />
-          </aside>
-        )}
-      </div>
-      {game.session && game.scene && game.session.outfitWindow && <OutfitWindow session={game.session} scene={game.scene} />}
-      {game.session && game.session.questLogOpen && <QuestLogWindow session={game.session} />}
-      {game.session && game.scene && game.session.preyOpen && <PreyWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && game.session.bestiaryOpen && <BestiaryWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && game.session.characterOpen && <CharacterWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && game.session.market.open && <MarketWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && game.session.store.open && <StoreWindow session={game.session} scene={game.scene} />}
-      {game.session && game.session.blessings.open && <BlessingsWindow session={game.session} />}
-      {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && <HelperWindow open={helperOpen} session={game.session} scene={game.scene} onClose={() => setHelperOpen(false)} />}
-      {game.session && huntsOpen && <HuntsWindow session={game.session} onClose={() => setHuntsOpen(false)} />}
-      {game.session && game.session.vocationOpen && <VocationWindow session={game.session} />}
-      {game.session && game.scene && game.session.gifts.open && <GiftsWindow session={game.session} scene={game.scene} />}
+      {mobile && session && scene && sheet !== "map" && (
+        <MobileSheet>
+          {sheet === "helper" && <HelperQuick session={session} onOpen={(t) => openHelper(t)} onHunts={() => setHuntsOpen(true)} />}
+          {sheet === "bag" && bagPanels}
+          {sheet === "chat" && <ChatPanel session={session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />}
+          {sheet === "more" && (
+            <>
+              <HuntsPanel session={session} onOpen={() => setHuntsOpen(true)} />
+              <div className="m-grid2">
+                <button type="button" className="sh-btn" data-testid="character-button" disabled={!isOnline} onClick={() => session.openCharacterInfo()}><Icon name="user" />Personagem</button>
+                <button type="button" className="sh-btn" data-testid="quests-button" disabled={!isOnline} onClick={() => session.requestQuestLog()}><Icon name="quest" />Quests</button>
+                <button type="button" className="sh-btn" data-testid="prey-button" disabled={!isOnline} onClick={() => session.requestPrey()}><Icon name="prey" />Prey</button>
+                <button type="button" className="sh-btn" data-testid="bestiary-button" disabled={!isOnline} onClick={() => session.requestBestiary()}><Icon name="beast" />Bestiário</button>
+                <button type="button" className="sh-btn" data-testid="market-button" disabled={!isOnline} onClick={() => session.openMarket()}><Icon name="market" />Market</button>
+                <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
+                <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
+                <button type="button" className="sh-btn" data-testid="outfit-button" disabled={!isOnline} onClick={() => session.requestOutfit()}><Icon name="outfit" />Outfit</button>
+              </div>
+              {morePanels}
+              <span className="hud-stats" data-testid="hud-stats" hidden>{stats && `HP ${stats.health}/${stats.maxHealth} · MP ${stats.mana}/${stats.maxMana} · Lv ${stats.level} · ${pos?.x},${pos?.y},${pos?.z}`}</span>
+              <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
+              <button type="button" className="sh-btn danger big" data-testid="leave-button" onClick={leave}><Icon name="logout" />Sair do jogo</button>
+            </>
+          )}
+        </MobileSheet>
+      )}
+      {mobile && <TabBar tab={sheet} unread={unread} onTab={(t) => setSheet(t)} />}
+      {session && scene && session.outfitWindow && <OutfitWindow session={session} scene={scene} />}
+      {session && session.questLogOpen && <QuestLogWindow session={session} />}
+      {session && scene && session.preyOpen && <PreyWindow session={session} scene={scene} />}
+      {session && scene && session.bestiaryOpen && <BestiaryWindow session={session} scene={scene} />}
+      {session && scene && session.characterOpen && <CharacterWindow session={session} scene={scene} />}
+      {session && scene && session.market.open && <MarketWindow session={session} scene={scene} />}
+      {session && scene && session.store.open && <StoreWindow session={session} scene={scene} />}
+      {session && session.blessings.open && <BlessingsWindow session={session} />}
+      {session && scene && session.imbuing.open && <ImbuementWindow session={session} scene={scene} />}
+      {session && scene && session.forge.open && <ForgeWindow session={session} scene={scene} />}
+      {session && scene && <HelperWindow open={helperOpen} session={session} scene={scene} initialTab={helperTab} onClose={() => setHelperOpen(false)} />}
+      {session && huntsOpen && <HuntsWindow session={session} onClose={() => setHuntsOpen(false)} />}
+      {session && session.vocationOpen && <VocationWindow session={session} />}
+      {session && scene && session.gifts.open && <GiftsWindow session={session} scene={scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {loadingWorld && <LoadingOverlay full label="o jogo" detail={loadingDetail} />}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
-      {game.session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(game.session.autopilot.text) ? ` (${/(\d+)%/.exec(game.session.autopilot.text)![1]}%)` : ""}`} />}
+      {session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(session.autopilot.text) ? ` (${/(\d+)%/.exec(session.autopilot.text)![1]}%)` : ""}`} />}
     </main>
   );
 }

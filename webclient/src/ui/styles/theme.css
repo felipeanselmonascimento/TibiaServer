@@ -39,27 +39,15 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .character-meta { font-size: 12px; color: var(--muted); }
 .muted { color: var(--muted); }
 .actions { display: flex; gap: 10px; justify-content: flex-end; }
-.screen-game { padding: 0; grid-template-rows: auto 1fr; place-items: stretch; }
-.hud-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--panel); }
-.map-host { width: 100%; height: 100%; min-height: 60vh; }
+.screen-game { padding: 0; place-items: stretch; }
 
-/* tela de jogo (M1/M2) */
-.screen-game { position: relative; grid-template-rows: auto 1fr; height: 100vh; overflow: hidden; }
-.hud-top { gap: 12px; font-size: 13px; }
-.hud-name { font-weight: 600; }
-.hud-stats { color: var(--muted, #b8c0cc); font-variant-numeric: tabular-nums; }
-.hud-state { font-size: 12px; color: #8fa3bf; }
-.hud-state-online { color: #6fd36f; }
-.hud-state-error, .hud-state-closed { color: #e07070; }
-.game-body { display: grid; grid-template-columns: 176px 1fr 260px; min-height: 0; height: 100%; }
-.left-panel { overflow-y: auto; min-height: 0; background: #1c1c1c; border-right: 1px solid #2c3646; padding: 4px; display: flex; flex-direction: column; gap: 4px; }
-.left-panel > * { flex-shrink: 0; }
-.map-column { --chat-h: 160px; position: relative; display: grid; grid-template-rows: 1fr var(--chat-h); min-height: 0; }
+/* tela de jogo: o layout (sidebar, mapa em card, sheet do celular) mora em ui/shell/shell.css;
+   aqui ficam so' as pecas soltas que o mapa ainda usa */
 .map-host { width: 100%; height: 100%; min-height: 0; overflow: hidden; cursor: crosshair; }
 .map-host canvas { display: block; }
 .overlay-status { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 12px 20px; background: rgba(10, 14, 22, 0.85); border: 1px solid #2c3646; border-radius: 6px; font-size: 14px; }
 .overlay-error { color: #ffb0b0; }
-.status-text { position: absolute; left: 50%; bottom: calc(var(--chat-h) + 8px); transform: translateX(-50%); color: #fff; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
+.status-text { position: absolute; left: 50%; bottom: calc(var(--chat-h, 0px) + 8px); transform: translateX(-50%); color: #fff; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
 /* chat */
 .chat { display: flex; flex-direction: column; background: var(--panel); border-top: 1px solid #2c3646; min-height: 0; }
 .chat-tabs { display: flex; gap: 2px; padding: 2px 4px 0; overflow-x: auto; }
@@ -77,36 +65,10 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .channel-list { position: absolute; left: 8px; bottom: 60px; list-style: none; margin: 0; padding: 6px; background: #131a26; border: 1px solid #3a4658; border-radius: 4px; z-index: 5; }
 .channel-list button { display: block; width: 100%; text-align: left; font: inherit; font-size: 12px; color: #e8eef7; background: none; border: none; padding: 3px 6px; cursor: pointer; }
 .channel-list button:hover { background: #1f2937; }
-/* painel lateral */
-.side-panel { overflow-y: auto; min-height: 0; background: var(--panel); border-left: 1px solid #2c3646; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
-.side-panel > * { flex-shrink: 0; }
-.hud-actions { display: flex; gap: 8px; align-items: center; }
-.hud-drawer-btn { display: none; }
 .mobile-only { display: none; }
-
-/* ---------------- celular (ate' 760 px): mapa ocupa a tela, paineis viram gavetas ---------------- */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1100px) {
-  .screen-game { height: 100dvh; }
-  .hud-top { gap: 6px; padding: 4px 6px; font-size: 12px; overflow: hidden; }
-  .hud-name { flex: none; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hud-stats { display: none; }
-  .hud-state { display: none; }
-  .hud-actions { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .hud-actions::-webkit-scrollbar { display: none; }
-  .hud-actions > * { flex: none; }
-  .hud-drawer-btn, .mobile-only { display: inline-flex; }
-  .hud-drawer-btn { align-items: center; justify-content: center; width: 36px; height: 32px; flex: none; font: inherit; font-size: 17px; color: var(--gold); background: rgba(10, 14, 22, 0.9); border: 1px solid #3a4658; border-radius: 6px; padding: 0; }
-  .hud-drawer-btn.active { background: rgba(240, 199, 94, 0.2); border-color: var(--gold); }
-  .game-body { grid-template-columns: 1fr; position: relative; }
-  .left-panel, .side-panel { position: fixed; top: 0; bottom: 0; z-index: 40; width: min(84vw, 320px); transition: transform .18s ease; box-shadow: 0 0 30px rgba(0, 0, 0, .6); padding-top: 8px; }
-  .left-panel { left: 0; transform: translateX(-104%); border-right: 1px solid #3a4658; }
-  .side-panel { right: 0; transform: translateX(104%); border-left: 1px solid #3a4658; }
-  .game-body.drawer-left .left-panel, .game-body.drawer-right .side-panel { transform: none; }
-  .drawer-backdrop { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .45); display: block; }
-  .map-column { --chat-h: 112px; }
-  .gift-btn { right: auto; left: 10px; bottom: calc(var(--chat-h) + 10px); }
+  .mobile-only { display: inline-flex; }
   .chat-input { font-size: 16px; } /* 16 px: o iOS nao da' zoom no foco */
-  .hud-state-error, .hud-state-closed { display: inline; }
 }
 .panel-box { background: #0f1520; border: 1px solid #2c3646; border-radius: 6px; padding: 6px; }
 .panel-box header { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
