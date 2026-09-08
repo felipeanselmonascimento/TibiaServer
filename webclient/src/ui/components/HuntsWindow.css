@@ -83,7 +83,7 @@
 .hu-stop { align-self: flex-start; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 10px 18px; border-radius: 8px; border: 1px solid #8f2f2f; background: #2a1414; color: #ff9c9c; cursor: pointer; }
 .hu-stop:hover { background: #3a1a1a; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px) {
   .hu { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
   .hu-body { grid-template-columns: 1fr; }
   .hu-stats { grid-template-columns: repeat(2, 1fr); }
