@@ -43,7 +43,7 @@ export interface HelperHost {
 
 /** intervalos do helper.lua (var_0_34) — o ciclo roda a cada 50 ms */
 const CYCLE_MS = 50;
-const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250, exercise: 10000, posture: 200, route: 500 } as const;
+const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250, exercise: 10000, posture: 50, route: 500 } as const;
 type CheckName = keyof typeof INTERVALS;
 const POTION_EXHAUST = 1000;
 const FOOD_EXHAUST = 1000;
@@ -207,12 +207,17 @@ export class HelperEngine {
   // ------------------------------------------------------------------ postura (aba Targeting do ElfBot)
   private postureTargetId = 0;
   private postureChase: boolean | null = null;
+  /** ultimo passo da postura (momentum do kiting: seguir vale, inverter custa) */
+  private postureLastDir: DirectionValue | null = null;
+  private postureLastDirAt = 0;
   private checkPosture(): void {
     if (!this.enabled) { this.reason("posture", "helper desligado"); return; }
     const target = this.attacking();
     const p = this.player;
     if (!target || target.healthPercent <= 0) { this.postureTargetId = 0; this.reason("posture", "sem alvo"); return; }
-    const me = p.position;
+    // com passo previsto na fila (New Walking) o proximo passo parte do tile previsto — calcular
+    // dali, senao o mesmo passo e' repetido a partir de um tile que ja' nao e' o do personagem
+    const me = p.visualPosition;
     const monsters = this.monstersAround().filter((m) => inView(me, m.position));
     const countOf = (name: string) => monsters.filter((m) => m.name === name).length;
     const rule = stanceFor(target.name, target.healthPercent, countOf(target.name), this.config.stanceRules, this.config.stance);
@@ -226,7 +231,8 @@ export class HelperEngine {
     });
     const costMap = new CostMap(me, 9, (pos) => tileInfoFrom(this.host.map.getTile(pos)));
     costMap.addSources(sources);
-    const ctx: StepContext = { me, monsters: monsters.map((m) => m.position), target: target.position, setting: rule, cost: (pos) => costMap.cost(pos), costHere: costMap.costHere(me) };
+    const lastDir = this.host.now() - this.postureLastDirAt < 1500 ? this.postureLastDir : null;
+    const ctx: StepContext = { me, monsters: monsters.map((m) => m.position), target: target.position, setting: rule, cost: (pos) => costMap.cost(pos), costHere: costMap.costHere(me), walkable: (pos) => costMap.walkable(pos), lastDir };
     // fugir: vida abaixo da marca -> larga o alvo e se afasta de tudo
     const hpPct = p.stats.maxHealth > 0 ? (p.stats.health * 100) / p.stats.maxHealth : 100;
     if (rule.fleeBelow > 0 && hpPct < rule.fleeBelow) {
@@ -244,7 +250,7 @@ export class HelperEngine {
       if ((p.chaseMode === 1) !== wantChase) this.host.setChase?.(wantChase);
     }
     const dir = chooseStep(ctx);
-    if (dir !== null) this.host.walk?.(dir);
+    if (dir !== null) { this.host.walk?.(dir); this.postureLastDir = dir; this.postureLastDirAt = this.host.now(); }
     const label = rule.mode === "distance" ? `mantendo ${rule.distance} SQMs` : "melee";
     const bad = ctx.costHere >= 30 && rule.mode !== "distance" ? " (saindo do tile ruim)" : "";
     this.reason("posture", `${label} em ${target.name}${dir !== null ? " · andando" : ""}${bad}`);

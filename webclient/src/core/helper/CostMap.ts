@@ -98,6 +98,13 @@ export class CostMap {
   }
 
   canStep(pos: Position): boolean { return Number.isFinite(this.cost(pos)); }
+
+  /** o piso deixa andar, ignorando criaturas (por onde um monstro chega) */
+  walkable(pos: Position): boolean {
+    if (pos.z !== this.center.z) return false;
+    const t = this.info(pos);
+    return !!t && t.walkable;
+  }
 }
 
 /** a leitura do mapa que o CostMap precisa, a partir da GameMap do client (duck-typed: Tile/Thing) */

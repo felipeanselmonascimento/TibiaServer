@@ -47,7 +47,9 @@ describe("postura com mapa de custos", () => {
     // bicho a leste colado; oeste e' o passo natural, mas (99,100) e' campo: vai para a diagonal NW/SW ou fica no mais barato
     const field = (p: { x: number; y: number }) => (p.x === 99 && p.y === 100 ? 501 : 1);
     const dir = keepDistanceStep(ctx({ monsters: [{ x: 101, y: 100, z: 7 }], target: { x: 101, y: 100, z: 7 } }, field), 3);
-    expect([Direction.NorthWest, Direction.SouthWest]).toContain(dir);
+    // contorna pelo norte/sul (2 passos retos = 2 de tempo) ou pela diagonal (3): nunca pisa no campo
+    expect(dir).not.toBeNull();
+    expect([Direction.West, Direction.East, Direction.NorthEast, Direction.SouthEast]).not.toContain(dir);
   });
   it("melee num campo sem bicho perto: sai para o vizinho mais barato; em tile bom fica", () => {
     const dir = chooseStep(ctx({ setting: { mode: "chase", distance: 3, fleeBelow: 0, avoid: "none", danger: 1 }, costHere: 501 }));

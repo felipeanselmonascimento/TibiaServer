@@ -18,7 +18,7 @@ if (!url) {
   process.exit(2);
 }
 const seconds = Number(secondsArg || 30);
-const port = 9333;
+const port = Number(process.env.PROBE_PORT || 9333); // PROBE_PORT: duas sondas ao mesmo tempo (ex.: GM + jogador)
 const chromeCandidates = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
@@ -266,7 +266,8 @@ try {
     const expr = c.slice(0, i), at = Number(c.slice(i + 1));
     actions.push({ at, run: async () => {
       const ev = await send(ws, "Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
-      log(`[eval@${at}s] ${ev.result ? JSON.stringify(ev.result.value) : JSON.stringify(ev)}`);
+      if (ev.exceptionDetails) log(`[eval@${at}s] EXCEPTION: ${ev.exceptionDetails.text} ${ev.exceptionDetails.exception?.description || ""}`.slice(0, 600));
+      else log(`[eval@${at}s] ${ev.result ? JSON.stringify(ev.result.value) : JSON.stringify(ev)}`);
     } });
   }
   actions.sort((a, b) => a.at - b.at);

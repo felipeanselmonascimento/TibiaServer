@@ -65,6 +65,10 @@ export interface StepContext {
   cost: (pos: Position) => number;
   /** custo do tile atual */
   costHere: number;
+  /** o piso deixa andar (ignorando criaturas) — por onde os MONSTROS chegam; sem isso deriva de `cost` */
+  walkable?: (pos: Position) => boolean;
+  /** direcao do passo anterior da postura (ha' menos de ~1,5 s), para o momentum; null/undefined = nenhum */
+  lastDir?: DirectionValue | null;
 }
 
 /** regra que vale para um monstro agora: a mais especifica (maior minCount, faixa de HP mais estreita), senao o padrao */
@@ -122,32 +126,213 @@ export function approachStep(ctx: StepContext, keep: number): DirectionValue | n
   return bestNeighbour(ctx, score, score(ctx.me) - costPenalty(ctx.costHere));
 }
 
+/** tempo de um passo no servidor: reto = 1, diagonal = 3 (o client tambem trava 3x na diagonal) */
+const STEP_STRAIGHT = 1;
+const STEP_DIAGONAL = 3;
+/** ate' onde o jogador olha (peso do caminho: tempo + custo dos tiles) */
+const HORIZON = 9;
+/** raio da area analisada em volta do jogador (tiles) */
+const SEARCH_RADIUS = 8;
+/** ate' onde o monstro e' seguido no mapa (alem disso = longe) */
+const MONSTER_FAR = 30;
+/** raio do "espaco" medido em volta de um tile (quantos tiles se alcanca dali em N passos) */
+const ROOM_DEPTH = 3;
 /**
- * Kiting com o mapa de custos: com algum monstro mais perto que `keep`, escolhe o passo que
- * mais afasta os monstros proximos (distancia minima, depois quantos ficam colados, depois a
- * soma), preferindo nao sair do alcance do alvo e descontando o custo do tile (campo, wave,
- * perigo). Sem bicho colado: sai do tile se ele for ruim, senao vai ate' o alvo ficar a `keep`
- * SQMs (ele nao espera o bicho vir). null = fica.
+ * Velocidade suposta do monstro em relacao ao jogador (0.7 = ele anda 7 tiles enquanto o jogador
+ * anda 10). Quem mantem distancia costuma ser mais rapido (haste + vocacao ranged); e supor que
+ * ele e' mais lento e' o que faz o personagem CORRER para o espaco aberto em vez de esperar
+ * encostado na parede — com velocidade igual nenhum passo ganha folga e a busca ficaria parada.
+ */
+const MONSTER_SPEED = 0.7;
+/**
+ * Com bicho mais perto que `keep`, ficar parado paga isto: parado e' certeza de ser alcancado, entao
+ * so' fica quando todo passo possivel e' bem pior (ex.: o unico tile livre encosta num monstro).
+ */
+const STAY_PENALTY = 8;
+/** continuar na mesma direcao do passo anterior ganha isto; inverter perde (sem vai-e-volta) */
+const MOMENTUM = 10;
+
+/** grade em volta do jogador (raio SEARCH_RADIUS + 1 de borda para os vizinhos) */
+const GRID_R = SEARCH_RADIUS + 1;
+const GRID_W = GRID_R * 2 + 1;
+const GRID_N = GRID_W * GRID_W;
+/** vizinhos como deslocamento de indice na grade: [offset, dx, tempo do passo, direcao] */
+const NEIGHBOURS: Array<[number, number, number, DirectionValue]> = DIRS.map(([dx, dy, dir]) => [dx + dy * GRID_W, dx, dx !== 0 && dy !== 0 ? STEP_DIAGONAL : STEP_STRAIGHT, dir]);
+const NO_TIME = 0x7fff;
+
+/** Dijkstra na grade (fila por balde, pesos inteiros): tempo (reto 1, diagonal 3) + custo dos tiles */
+function search(sources: number[], passable: Uint8Array, penaltyAt: (i: number, arrival: number) => number, maxWeight: number, time: Int16Array, first: Int8Array, pathPenalty: Float32Array): void {
+  time.fill(NO_TIME);
+  const weight = new Int16Array(GRID_N).fill(NO_TIME);
+  const buckets: number[][] = [];
+  const push = (i: number, w: number, t: number, f: number, pen: number) => {
+    if (w >= weight[i]!) return;
+    weight[i] = w; time[i] = t; first[i] = f; pathPenalty[i] = pen;
+    (buckets[w] ??= []).push(i);
+  };
+  for (const s of sources) push(s, 0, 0, -1, 0);
+  const done = new Uint8Array(GRID_N);
+  for (let w = 0; w <= maxWeight; w++) {
+    const bucket = buckets[w];
+    if (!bucket) continue;
+    for (const i of bucket) {
+      if (done[i] || weight[i] !== w) continue;
+      done[i] = 1;
+      const x = i % GRID_W;
+      for (const [off, dx, step, dir] of NEIGHBOURS) {
+        const j = i + off, nx = x + dx;
+        if (nx < 0 || nx >= GRID_W || j < 0 || j >= GRID_N || !passable[j] || done[j]) continue;
+        const arrival = time[i]! + step;
+        const pen = penaltyAt(j, arrival);
+        const nw = w + step + Math.round(pen);
+        if (nw > maxWeight) continue;
+        push(j, nw, arrival, first[i] === -1 ? dir : first[i]!, pathPenalty[i]! + pen);
+      }
+    }
+  }
+}
+
+/**
+ * Kiting com busca de caminho (e nao so' o vizinho): com algum monstro mais perto que `keep`,
+ * olha todos os tiles alcancaveis ate' HORIZON e escolhe o destino com mais FOLGA — tempo que
+ * o monstro mais proximo leva para encostar nele (caminho real, contornando parede) menos o
+ * tempo que o jogador leva para chegar la' — desempatando por espaco em volta (nao entra em
+ * beco nem canto), "pista" (quantos tiles dali ainda afastam do bicho: correr reto contra a
+ * parede tem pista zero, e' o que faz virar antes de bater), caminho curto/barato (campo,
+ * wave, perigo) e alcance do alvo. Devolve o 1o passo desse caminho. Com bicho perto, ficar
+ * parado paga STAY_PENALTY: parado e' certeza de cerco. Sem bicho perto: sai do tile se ele
+ * for ruim, senao vai ate' o alvo ficar a `keep` SQMs. null = fica.
  */
 export function keepDistanceStep(ctx: StepContext, keep: number): DirectionValue | null {
-  const close = ctx.monsters.filter((m) => chebyshev(ctx.me, m) < keep);
-  if (close.length === 0) return leaveBadTile(ctx) ?? approachStep(ctx, keep);
-  const score = (pos: Position): number => {
-    let worst = 99, adjacent = 0, sum = 0;
-    for (const m of close) {
-      const d = chebyshev(pos, m);
-      worst = Math.min(worst, d);
-      if (d <= 1) adjacent++;
-      sum += d;
+  // REGRA DURA: bicho encostado (1 SQM) nunca fica no tile — sai sempre que houver para onde,
+  // mesmo com mais monstro chegando (keep 1 e' a excecao: ali "1 SQM" e' a distancia pedida)
+  const touching = keep > 1 ? ctx.monsters.filter((m) => m.z === ctx.me.z && chebyshev(ctx.me, m) <= 1).length : 0;
+  const close = ctx.monsters.filter((m) => m.z === ctx.me.z && chebyshev(ctx.me, m) < keep);
+  if (close.length === 0 && touching === 0) return leaveBadTile(ctx) ?? approachStep(ctx, keep);
+  const cx = ctx.me.x - GRID_R, cy = ctx.me.y - GRID_R, z = ctx.me.z;
+  const posOf = (i: number): Position => { const x = i % GRID_W; return { x: cx + x, y: cy + (i - x) / GRID_W, z }; };
+  const indexOf = (p: Position): number => {
+    const x = p.x - cx, y = p.y - cy;
+    return x < 0 || y < 0 || x >= GRID_W || y >= GRID_W ? -1 : x + y * GRID_W;
+  };
+  const meIdx = indexOf(ctx.me);
+  const monsters = ctx.monsters.filter((m) => m.z === z);
+  const monsterIdx = monsters.map(indexOf).filter((i) => i >= 0);
+  const monsterSet = new Set(monsterIdx);
+  // o jogador pisa onde o custo e' finito (sem criatura); o monstro pisa onde o piso deixa,
+  // inclusive onde ha' criatura (eles se empurram) e no tile do jogador (que vai sair dali)
+  const mine = new Uint8Array(GRID_N), theirs = new Uint8Array(GRID_N), penalty = new Float32Array(GRID_N);
+  for (let i = 0; i < GRID_N; i++) {
+    const p = posOf(i);
+    const c = i === meIdx ? ctx.costHere : ctx.cost(p);
+    const ok = Number.isFinite(c);
+    mine[i] = ok ? 1 : 0;
+    penalty[i] = ok ? costPenalty(c) : 0;
+    theirs[i] = (ctx.walkable ? ctx.walkable(p) : ok || monsterSet.has(i) || i === meIdx) ? 1 : 0;
+  }
+  const theirTime = new Int16Array(GRID_N);
+  search(monsterIdx, theirs, () => 0, MONSTER_FAR, theirTime, new Int8Array(GRID_N), new Float32Array(GRID_N));
+  // tempo ate' o monstro mais perto ENCOSTAR no tile (chegar a 1 SQM dele, que e' onde ele bate)
+  const threat = new Int16Array(GRID_N);
+  for (let i = 0; i < GRID_N; i++) {
+    let t = theirTime[i]!;
+    const x = i % GRID_W;
+    for (const [off, dx] of NEIGHBOURS) {
+      const j = i + off, nx = x + dx;
+      if (nx < 0 || nx >= GRID_W || j < 0 || j >= GRID_N) continue;
+      const tj = theirTime[j]!;
+      if (tj < t) t = tj;
     }
-    let sc = worst * 10 - adjacent * 3 + sum * 0.1;
+    threat[i] = t === NO_TIME ? MONSTER_FAR : t;
+  }
+  const threatHere = threat[meIdx]!;
+  // caminho do jogador: alem do custo do tile, paga por passar onde a folga fica PIOR do que a de
+  // agora (senao um destino longe e bom e' alcancado por um caminho que raspa no monstro). A referencia
+  // e' a folga atual, limitada a 1: ja' colado, tudo e' ruim e ficar parado nao pode virar a opcao boa
+  const safeMargin = Math.min(threatHere - MONSTER_SPEED, 1);
+  // espaco em volta de um tile: quantos se alcanca dali em ROOM_DEPTH passos (beco/canto = pouco) e,
+  // desses, quantos ainda afastam do bicho mais do que onde o jogador esta' agora (a pista)
+  const stamp = new Int32Array(GRID_N);
+  let stampId = 0;
+  const roomAround = (start: number): { room: number; runway: number } => {
+    stampId++;
+    stamp[start] = stampId;
+    let frontier = [start], room = 0, runway = 0;
+    for (let d = 0; d < ROOM_DEPTH && frontier.length; d++) {
+      const next: number[] = [];
+      for (const i of frontier) {
+        const x = i % GRID_W;
+        for (const [off, dx] of NEIGHBOURS) {
+          const j = i + off, nx = x + dx;
+          if (nx < 0 || nx >= GRID_W || j < 0 || j >= GRID_N || stamp[j] === stampId || !mine[j]) continue;
+          stamp[j] = stampId;
+          next.push(j);
+          room++;
+          if (threat[j]! > threatHere) runway++;
+        }
+      }
+      frontier = next;
+    }
+    return { room, runway };
+  };
+  // nota estatica de um destino alcancado em `t` de tempo com `pen` de custo acumulado
+  const staticScore = (i: number, t: number, pen: number): number => {
+    const p = posOf(i);
+    // folga: quanto o monstro ainda esta' longe quando o jogador chega la' (parado, ele anda 1)
+    const margin = threat[i]! - MONSTER_SPEED * Math.max(t, 1);
+    let sc = Math.min(margin, keep) * 10;
+    const { room, runway } = roomAround(i);
+    sc += room + runway;
+    let adjacent = 0;
+    for (const m of monsters) if (chebyshev(p, m) <= 1) adjacent++;
+    sc -= adjacent * 3;
+    sc -= t + pen;
     if (ctx.target) {
-      const d = chebyshev(pos, ctx.target);
+      const d = chebyshev(p, ctx.target);
       if (d > keep) sc -= (d - keep) * 6; // saiu do alcance: pesa, mas nao proibe
     }
     return sc;
   };
-  return bestNeighbour(ctx, score, score(ctx.me) - costPenalty(ctx.costHere));
+  const dangerAt = (i: number, arrival: number): number => penalty[i]! + Math.max(0, safeMargin - (threat[i]! - MONSTER_SPEED * arrival)) * 4;
+  // melhor nota estatica POR 1o PASSO: uma busca a partir de cada vizinho livre (senao a diagonal,
+  // que custa 3, nunca aparece como 1o passo — todo destino chega mais barato por reto+reto — e
+  // e' justamente ela que solta do bicho colado). -1 = ficar. O rollout entra por cima, por direcao.
+  const bestByDir = new Map<number, number>();
+  let anyFreeStep = false; // algum 1o passo que nao encosta em monstro
+  const myTime = new Int16Array(GRID_N), myFirst = new Int8Array(GRID_N), myPenalty = new Float32Array(GRID_N);
+  for (const [off, dx, step, dir] of NEIGHBOURS) {
+    const n = meIdx + off, nx = (meIdx % GRID_W) + dx;
+    if (nx < 0 || nx >= GRID_W || n < 0 || n >= GRID_N || !mine[n]) continue;
+    const pen0 = dangerAt(n, step);
+    search([n], mine, (i, arrival) => dangerAt(i, arrival + step), HORIZON - step - Math.round(pen0), myTime, myFirst, myPenalty);
+    // o 1o passo que ainda deixa bicho encostado e' o ultimo recurso (20 por monstro)
+    let touchPen = 0;
+    const np = posOf(n);
+    for (const m of monsters) if (chebyshev(np, m) <= 1) touchPen += 20;
+    if (touchPen === 0) anyFreeStep = true;
+    // momentum: seguir na direcao do passo anterior vale, inverter custa (senao ele treme no lugar)
+    if (ctx.lastDir !== undefined && ctx.lastDir !== null) {
+      const last = DIRS.find((d) => d[2] === ctx.lastDir)!;
+      const dy = (off - dx) / GRID_W;
+      if (dir === ctx.lastDir) touchPen -= MOMENTUM;
+      else if (last[0] === -dx && last[1] === -dy) touchPen += MOMENTUM;
+    }
+    let best = -Infinity;
+    for (let i = 0; i < GRID_N; i++) {
+      const t = myTime[i]!;
+      if (t === NO_TIME || i === meIdx) continue;
+      const sc = staticScore(i, t + step, myPenalty[i]! + pen0) - touchPen;
+      if (sc > best) best = sc;
+    }
+    bestByDir.set(dir, best);
+  }
+  // ficar so' entra na disputa sem bicho encostado E quando todo passo possivel encosta em alguem:
+  // com bicho mais perto que `keep`, parado e' certeza de cerco — o Helper anda
+  if (touching === 0 && !anyFreeStep) bestByDir.set(-1, staticScore(meIdx, 0, 0) - STAY_PENALTY - costPenalty(ctx.costHere));
+  if (bestByDir.size === 0) return null;
+  let bestDir = -1, bestScore = -Infinity;
+  for (const [d, sc] of bestByDir) if (sc > bestScore) { bestScore = sc; bestDir = d; }
+  return bestDir < 0 ? null : (bestDir as DirectionValue);
 }
 
 /** o passo da postura (null = nao anda); melee so' sai de tile ruim */
@@ -161,7 +346,9 @@ export function fleeStep(ctx: StepContext): DirectionValue | null {
 }
 
 /** compat: a assinatura antiga (sem mapa de custos) — usada nos testes e onde nao ha' mapa */
-export function chooseKiteStep(me: Position, monsters: Position[], target: Position | null, keep: number, canStep: (pos: Position) => boolean): DirectionValue | null {
-  const ctx: StepContext = { me, monsters, target, setting: { mode: "distance", distance: keep, fleeBelow: 0, avoid: "none", danger: 0 }, cost: (p) => (canStep(p) ? 1 : Infinity), costHere: 1 };
+export function chooseKiteStep(me: Position, monsters: Position[], target: Position | null, keep: number, canStep: (pos: Position) => boolean, lastDir: DirectionValue | null = null): DirectionValue | null {
+  const occupied = new Set(monsters.map((m) => `${m.x},${m.y}`));
+  const cost = (p: Position) => (canStep(p) && !occupied.has(`${p.x},${p.y}`) ? 1 : Infinity);
+  const ctx: StepContext = { me, monsters, target, setting: { mode: "distance", distance: keep, fleeBelow: 0, avoid: "none", danger: 0 }, cost, costHere: 1, walkable: (p) => canStep(p), lastDir };
   return keepDistanceStep(ctx, keep);
 }
