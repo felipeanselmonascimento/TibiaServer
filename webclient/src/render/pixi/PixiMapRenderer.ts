@@ -79,6 +79,10 @@ export class PixiMapRenderer implements IMapRenderer {
   isReady(): boolean { return this.frames >= 2 && !!this.sheets && this.sheets.pending === 0; }
 
   setScene(scene: MapScene | null): void {
+    // os sprites do pool ainda apontam para texturas da cena velha: soltar ANTES de destruir
+    // (senao o proximo frame explode no bind da textura morta — visto na reconexao)
+    for (const s of this.spritePool) { s.texture = Texture.EMPTY; s.visible = false; }
+    this.spritesUsed = 0;
     this.sheets?.destroy();
     this.colorizer?.destroy();
     this.scene = scene;

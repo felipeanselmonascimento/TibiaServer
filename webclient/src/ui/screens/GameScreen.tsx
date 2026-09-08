@@ -130,14 +130,35 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     return () => { session.helper.onSave = null; };
   }, [game.session, game.state, settings]);
 
-  // auto reconnect (helper): queda NAO pedida pelo jogador -> reconecta em 3 s com o mesmo personagem
+  /**
+   * Reconexao automatica em queda NAO pedida pelo jogador ("closed" ou "error" do WebSocket).
+   * No celular o browser congela o JS com o app atras / tela apagada: o ping de 5 s para, o
+   * Canary fecha o socket depois de 30 s sem pacote (CONNECTION_READ_TIMEOUT) e o personagem
+   * fica no mundo — a proxima conexao e' takeover. Entao: reconecta em 2 s (e na hora em que
+   * a aba volta a ficar visivel), com backoff ate' 5 tentativas; "sessao encerrada" (0x14 do
+   * servidor: kick/logout) e erro de login nao reconectam. A opcao Auto Reconnect do Helper
+   * continua valendo para o resto (ela so' forca o comportamento; aqui ja' e' o padrao).
+   */
   const leaving = useRef(false);
+  const retries = useRef(0);
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => { if (game.state === "online") { retries.current = 0; setGaveUp(false); } }, [game.state]);
   useEffect(() => {
     const session = game.session;
-    if (!session || game.state !== "closed" || leaving.current || !session.helper.config.autoReconnect) return;
-    const t = setTimeout(() => game.reconnect(), 3000);
-    return () => clearTimeout(t);
-  }, [game.session, game.state, game]);
+    const dropped = game.state === "closed" || game.state === "error";
+    if (!session || !dropped || leaving.current) return;
+    const detail = game.detail ?? "";
+    if (detail.startsWith("sessao encerrada") || detail.includes("Invalid") || detail.includes("banned")) return;
+    if (retries.current >= 5 && !session.helper.config.autoReconnect) { setGaveUp(true); return; }
+    const delay = Math.min(2000 * 2 ** Math.min(retries.current, 3), 16000);
+    let done = false;
+    const go = () => { if (done) return; done = true; retries.current++; game.reconnect(); };
+    const t = setTimeout(go, delay);
+    // app voltou para a frente: nao espera o timer
+    const onVisible = () => { if (document.visibilityState === "visible") go(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", onVisible); };
+  }, [game.session, game.state, game.detail, game]);
 
   // hotkeys persistidas no browser (ISettings); recarregadas quando a sessao nasce
   useEffect(() => { game.session?.hotkeys.load(settings.get(HOTKEYS_SETTING)); }, [game.session, settings]);
@@ -321,8 +342,10 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const stats = game.session?.player.stats;
   const pos = game.session?.player.visualPosition;
   const busy = game.state === "connecting" || game.state === "handshake" || game.state === "pending";
-  const loadingWorld = !worldReady && game.state !== "error" && game.state !== "closed";
-  const loadingDetail = game.state === "online" ? "desenhando o mundo" : (game.detail ?? game.state);
+  const dropped = (game.state === "error" || game.state === "closed") && !leaving.current;
+  const reconnecting = dropped && !gaveUp && !(game.detail ?? "").startsWith("sessao encerrada");
+  const loadingWorld = (!worldReady && game.state !== "error" && game.state !== "closed") || reconnecting;
+  const loadingDetail = reconnecting ? `reconectando (${game.detail ?? game.state})` : game.state === "online" ? "desenhando o mundo" : (game.detail ?? game.state);
   const containers = game.session ? [...game.session.containers.values()] : [];
 
   return (
