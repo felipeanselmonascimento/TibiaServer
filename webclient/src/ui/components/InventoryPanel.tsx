@@ -14,7 +14,7 @@ const SLOT_ART = ["", "head", "neck", "back", "torso", "right-hand", "left-hand"
 /** layout classico 3 colunas: [neck, head, back] / [left, body, right] / [ring, legs, ammo] / [-, feet, purse] */
 const LAYOUT = [2, 1, 3, 6, 4, 5, 9, 7, 10, 0, 8, -1];
 
-const ART = "/ui/inventory/";
+const ART = `${import.meta.env.BASE_URL}ui/inventory/`;
 if (typeof Image !== "undefined") for (const n of ["button-store-inbox-up", "button-store-inbox-down", ...SLOT_ART.filter(Boolean).map((a) => `inventory-${a}`)]) new Image().src = `${ART}${n}.png`;
 
 /**

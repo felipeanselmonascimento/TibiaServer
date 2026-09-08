@@ -24,7 +24,7 @@ import "./controls.css";
 import "./HelperWindow.css";
 
 // a folha de icones entra no cache antes da primeira janela (senao o primeiro paint sai em branco)
-if (typeof Image !== "undefined") new Image().src = "/ui/helper/spell-icons-32x32.png";
+if (typeof Image !== "undefined") new Image().src = `${import.meta.env.BASE_URL}ui/helper/spell-icons-32x32.png`;
 
 // ------------------------------------------------------------------ pecas do jogo (nao sao shadcn: slot de spell/item e icone da folha)
 export function SpellIcon({ spell, size = 32 }: { spell: SpellInfo | undefined; size?: number }) {

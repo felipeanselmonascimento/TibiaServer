@@ -515,8 +515,8 @@ export class PixiMapRenderer implements IMapRenderer {
       if (shield) ix += this.drawIcon(`/ui/shields/${shield}.png`, ix, iy);
       const emblem = EMBLEM_FILES[c.emblem];
       if (emblem) ix += this.drawIcon(`/ui/emblems/${emblem}.png`, ix, iy);
-      if (c.creatureType === 3) ix += this.drawIcon("/ui/creaturetype/summon_own.png", ix, iy);
-      else if (c.creatureType === 4) ix += this.drawIcon("/ui/creaturetype/summon_other.png", ix, iy);
+      if (c.creatureType === 3) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/creaturetype/summon_own.png`, ix, iy);
+      else if (c.creatureType === 4) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/creaturetype/summon_other.png`, ix, iy);
     }
     for (const [id, label] of this.labels) {
       if (alive.has(id)) continue;

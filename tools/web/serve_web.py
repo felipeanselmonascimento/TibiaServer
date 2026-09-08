@@ -51,6 +51,7 @@ PROXIES = {
 }
 GAME_TARGET = ("127.0.0.1", 7172)
 THINGS_DIR = None            # pasta com os assets 15.25 crus (folhas .lzma etc.), servida em /things/1525/
+MOUNTS = {}                  # "/beta" -> pasta estatica extra (o client web nativo em TS, build com base /beta/)
 THINGS_PREFIX = "/things/1525/"
 
 
@@ -87,11 +88,37 @@ class WebHandler(SimpleHTTPRequestHandler):
         if path == "/game" and "websocket" in self.headers.get("Upgrade", "").lower():
             self._game_bridge()
             return True
+        for prefix, root in MOUNTS.items():
+            if (path == prefix or path.startswith(prefix + "/")) and self.command in ("GET", "HEAD"):
+                self._serve_mount(prefix, root, path)
+                return True
         for prefix, (host, port, strip) in PROXIES.items():
             if path == prefix or path.startswith(prefix) or (not prefix.endswith("/") and path.startswith(prefix + "?")):
                 self._proxy(host, port, strip, prefix)
                 return True
         return False
+
+    def _serve_mount(self, prefix, root, path):
+        # pasta estatica num subcaminho: /beta -> /beta/index.html; arquivo com hash = cache longo
+        rel = path[len(prefix):].lstrip("/") or "index.html"
+        full = os.path.normpath(os.path.join(root, rel))
+        if not full.startswith(os.path.normpath(root)) or os.path.isdir(full):
+            full = os.path.join(root, "index.html")
+        if not os.path.isfile(full):
+            self.send_error(404, "File not found")
+            return
+        self._immutable = "/assets/" in path or "/webassets/sheets/" in path
+        ctype = self.guess_type(full)
+        with open(full, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        if self._immutable:
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+        self.end_headers()
+        if self.command == "GET":
+            self.wfile.write(data)
 
     def list_directory(self, path):
         # sem listagem de diretorio (a raiz mostrava os arquivos do pacote)
@@ -329,6 +356,7 @@ def main():
     ap.add_argument("--updates", default="127.0.0.1:8090", help="upstream de /updates/ (nginx updates)")
     ap.add_argument("--gauth", default="127.0.0.1:8093", help="upstream de /gauth/ (gauth)")
     ap.add_argument("--things-dir", default=None, help="pasta data/things/1525 crua, servida em /things/1525/ (assets lazy)")
+    ap.add_argument("--mount", action="append", default=[], metavar="/PREFIXO=PASTA", help="pasta estatica extra num subcaminho (ex.: /beta=webclient/dist)")
     ap.add_argument("--make-certs", action="store_true", help="gera CA + certificado (openssl) e sai")
     ap.add_argument("--ip", action="append", help="IP extra no certificado (repetivel); padrao: IPs da maquina")
     args = ap.parse_args()
@@ -344,6 +372,9 @@ def main():
     global GAME_TARGET, THINGS_DIR
     GAME_TARGET = hp(args.game)
     THINGS_DIR = args.things_dir
+    for m in args.mount:
+        prefix, root = m.split("=", 1)
+        MOUNTS["/" + prefix.strip("/")] = os.path.abspath(root)
     PROXIES["/login"] = (*hp(args.login), False)
     PROXIES["/updates/"] = (*hp(args.updates), True)
     PROXIES["/gauth/"] = (*hp(args.gauth), True)
@@ -362,7 +393,7 @@ def main():
     hosts = ["127.0.0.1"] + (lan_ips() if args.bind == "0.0.0.0" else [])
     for h in hosts:
         sys.stderr.write(f"[http] {scheme}://{h}:{args.port}/dev.html\n")
-    sys.stderr.write(f"[ws] /game -> tcp://{GAME_TARGET[0]}:{GAME_TARGET[1]}  | proxies: {', '.join(PROXIES)}\n")
+    sys.stderr.write(f"[ws] /game -> tcp://{GAME_TARGET[0]}:{GAME_TARGET[1]}  | proxies: {', '.join(PROXIES)}" + (f" | mounts: {MOUNTS}" if MOUNTS else "") + "\n")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

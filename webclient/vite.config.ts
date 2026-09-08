@@ -8,6 +8,8 @@ import { fileURLToPath, URL } from "node:url";
 const backend = process.env.ELYSERA_BACKEND ?? "http://127.0.0.1:8096";
 
 export default defineConfig({
+  // WEBCLIENT_BASE=/beta/ : build para morar num subcaminho do play (tools/web/serve_web.py --mount)
+  base: process.env.WEBCLIENT_BASE ?? "/",
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {

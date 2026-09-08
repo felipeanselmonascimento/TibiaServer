@@ -6,7 +6,7 @@ import { ThingCategory } from "@/core/assets/ThingTypes";
 import { ItemIcon } from "./ItemIcon";
 import "./Gifts.css";
 
-const ART = "/ui/gifts/";
+const ART = `${import.meta.env.BASE_URL}ui/gifts/`;
 /** mesma ordem de OPTIONS no level_reward_gift.lua (indice 1..7) */
 const WEAPONS = [
   { item: 28557, name: "Exercise Wand", voc: "Sorcerer" },

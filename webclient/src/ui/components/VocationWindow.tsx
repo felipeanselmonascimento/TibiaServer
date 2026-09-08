@@ -11,7 +11,7 @@ export const VOCATIONS = [
   { id: 9, key: "monk", name: "Monk" },
 ] as const;
 
-const IMG = "/ui/vocation/";
+const IMG = `${import.meta.env.BASE_URL}ui/vocation/`;
 /** tabuleiro na medida do .otui do desktop: pergaminho 504x44 + 10 px + 5 cards de 179x359 */
 const BOARD_W = 895, BOARD_H = 44 + 10 + 359;
 
