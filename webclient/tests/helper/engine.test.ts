@@ -9,7 +9,7 @@ import { ThingTypes } from "@/core/assets/ThingTypes";
 import type { Container } from "@/core/game/Container";
 import { Direction } from "@/core/game/Position";
 
-const things = new ThingTypes({ version: "t", objects: [[1, { g: 100 }, [], "chao"], [7643, {}, [], "ultimate health potion"]], outfits: [], effects: [], missiles: [] });
+const things = new ThingTypes({ version: "t", objects: [[1, { g: 100 }, [], "chao"], [7643, {}, [], "ultimate health potion"], [28540, {}, [], "training sword"], [28558, {}, [], "exercise dummy"]], outfits: [], effects: [], missiles: [] });
 
 /** mundo de mentira: jogador em (100,100,7), chao em volta, monstros onde o teste quiser */
 function world() {
@@ -145,5 +145,68 @@ describe("HelperEngine", () => {
     w.tick(300);
     expect(w.engine.config.magicShooterEnabled).toBe(false);
     expect(w.engine.config.autoTargetEnabled).toBe(false);
+  });
+
+  it("exercise training: usa a arma no dummy mais perto na hora e a cada 10 s; sem dummy desliga sozinho", () => {
+    const w = world();
+    w.player.inventory[5] = new Item(things.get(28540, 0)!); // training sword na mao
+    w.map.addThing(new Item(things.get(28558, 0)!), { x: 104, y: 100, z: 7 }, -1); // dummy a 4 SQMs
+    w.map.addThing(new Item(things.get(28558, 0)!), { x: 100, y: 102, z: 7 }, -1); // e outro a 2
+    expect(w.engine.exerciseWeaponsAvailable()).toEqual([{ id: 28540, count: 1, skill: "SKILL_SWORD", label: "exercise weapon de espada" }]);
+    w.engine.update((c) => { c.exercise.id = 28540; });
+    w.engine.setExerciseEnabled(true);
+    expect(w.log).toEqual(["usewith 28540 28558"]); // na hora, como o checkbox "Enable" do .exe
+    w.tick(9000);
+    expect(w.log.length).toBe(1);
+    w.tick(1000);
+    expect(w.log.length).toBe(2); // a cada 10 s
+    expect(w.engine.status.reasons.exercise).toContain("2 SQM");
+    // dummies longe demais (raio 5): desliga sozinho e avisa
+    w.map.removeThing(w.map.getTile({ x: 100, y: 102, z: 7 })!.things.at(-1)!);
+    w.map.removeThing(w.map.getTile({ x: 104, y: 100, z: 7 })!.things.at(-1)!);
+    w.tick(10000);
+    expect(w.log.length).toBe(2);
+    expect(w.engine.exerciseEnabled).toBe(false);
+    expect(w.engine.status.log.at(-1)?.kind).toBe("warn");
+    // sem a arma na mochila tambem nao liga
+    w.player.inventory[5] = null;
+    w.engine.setExerciseEnabled(true);
+    expect(w.engine.exerciseEnabled).toBe(false);
+  });
+
+  it("stance: com o shooter ligado solta a stance do preset e renova so' depois da duracao", () => {
+    const w = world(); // knight
+    const cat = w.engine.catalog;
+    const rage = cat.byName("Blood Rage")!;
+    expect(w.engine.stancesFor().map((s) => s.name)).toEqual(["Protector", "Blood Rage"]);
+    w.engine.update((c) => { c.shooterProfiles.Default!.instance = rage.id; });
+    w.tick(2000);
+    expect(w.log).toEqual([]); // shooter desligado: stance fica quieta
+    w.engine.update((c) => { c.magicShooterEnabled = true; });
+    w.tick(1000);
+    expect(w.log).toEqual(["say utito tempo"]);
+    expect(w.engine.stanceRemaining(rage.id)).toBeGreaterThan(8000);
+    w.tick(8000);
+    expect(w.log.length).toBe(1); // ativa por 10 s (CONDITION_PARAM_TICKS do blood_rage.lua)
+    w.tick(2500);
+    expect(w.log.length).toBe(2); // renovou
+    // trocar para Protector com o shooter ligado nao e' permitido pela UI; pelo motor a nova stance sai na hora
+    const prot = cat.byName("Protector")!;
+    w.engine.update((c) => { c.shooterProfiles.Default!.instance = prot.id; });
+    w.tick(1000);
+    expect(w.log.at(-1)).toBe("say utamo tempo");
+    expect(w.engine.stanceRemaining(rage.id)).toBe(0); // a anterior caiu
+  });
+
+  it("stance que o servidor ainda nao tem (Divine Defiance, do RubinOT) nao e' falada", () => {
+    const w = world();
+    w.player.vocation = 2; // paladin -> RP (7)
+    const dd = w.engine.catalog.byName("Divine Defiance")!;
+    expect(w.engine.stancesFor().map((s) => s.name)).toEqual(["Sharpshooter", "Divine Defiance"]);
+    expect(HelperEngine.stanceOnServer(dd)).toBe(false);
+    w.engine.update((c) => { c.magicShooterEnabled = true; c.shooterProfiles.Default!.instance = dd.id; });
+    w.tick(3000);
+    expect(w.log).toEqual([]);
+    expect(w.engine.status.reasons.stance).toContain("nao existe no servidor");
   });
 });

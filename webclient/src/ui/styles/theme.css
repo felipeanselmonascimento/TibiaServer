@@ -117,7 +117,6 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .hotkeys table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 4px; }
 .hk-key { color: #b8c0cc; white-space: nowrap; padding-right: 4px; }
 .hk-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 11px; padding: 1px 4px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
-.hotkeys select { font: inherit; font-size: 11px; background: #0f1520; color: #fff; border: 1px solid #3a4658; }
 .npc-trade header button.on { background: #2f5d2f; }
 .trade-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; font-size: 12px; }
 .trade-list li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; cursor: pointer; border-radius: 3px; }
@@ -217,7 +216,6 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .charms-list li.unlocked { color: #e8eef7; }
 .charms-list button, .charm-assign button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; }
 .charm-assign { display: flex; gap: 6px; align-items: center; }
-.charm-assign select { font: inherit; font-size: 12px; background: #0f1520; color: #fff; border: 1px solid #3a4658; }
 
 /* M3: cyclopedia > character */
 .character-window { width: min(960px, 96vw); }
@@ -242,7 +240,7 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .market-body { display: flex; gap: 8px; height: 460px; max-height: 72vh; min-height: 0; font-size: 12px; }
 .market-body.single { overflow-y: auto; display: block; }
 .market-left { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-.market-left select { font: inherit; font-size: 12px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
+.market-left .market-category { max-width: none; width: 100%; }
 .market-items { flex: 1; height: auto; max-height: none; }
 .market-items li { justify-content: flex-start; gap: 6px; } .market-items li span:nth-child(2) { flex: 1; }
 .market-center { flex: 1; min-width: 0; overflow-y: auto; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }

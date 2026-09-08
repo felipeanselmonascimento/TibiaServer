@@ -1,0 +1,28 @@
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { cn } from "./cn";
+import "./ui.css";
+
+/** shadcn/ui Tooltip (Base UI): Provider / Tooltip / TooltipTrigger / TooltipContent (com seta) */
+function TooltipProvider({ delay = 300, ...props }: TooltipPrimitive.Provider.Props) {
+  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
+}
+function Tooltip(props: TooltipPrimitive.Root.Props) {
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+}
+function TooltipTrigger(props: TooltipPrimitive.Trigger.Props) {
+  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+}
+function TooltipContent({ className, side = "top", sideOffset = 6, align = "center", alignOffset = 0, children, ...props }: TooltipPrimitive.Popup.Props & Pick<TooltipPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  return (
+    <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Positioner align={align} alignOffset={alignOffset} side={side} sideOffset={sideOffset} className="ui-tooltip-positioner">
+        <TooltipPrimitive.Popup data-slot="tooltip-content" className={cn("ui-tooltip", className as string)} {...props}>
+          {children}
+          <TooltipPrimitive.Arrow className="ui-tooltip-arrow" />
+        </TooltipPrimitive.Popup>
+      </TooltipPrimitive.Positioner>
+    </TooltipPrimitive.Portal>
+  );
+}
+
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

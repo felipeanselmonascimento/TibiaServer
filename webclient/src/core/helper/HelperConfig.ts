@@ -11,6 +11,12 @@ export interface PotionSlot { percent: number; priority: number; id: number }
 export interface TrainingSlot { enabled: boolean; percent: number; id: number }
 export interface HasteSlot { enabled: boolean; safecast: boolean; id: number }
 export interface FriendHealSlot { enabled: boolean; name: string; percent: number }
+/**
+ * Exercise Training: a arma escolhida (id do item). So' o web guarda isso — no .exe o slot
+ * e' de sessao. O "Enable" NAO persiste de proposito: e' arma com carga, ninguem quer o
+ * personagem gastando exercise weapon sozinho ao logar.
+ */
+export interface ExerciseSlot { id: number }
 
 /** spell do shooter (uma linha do preset) */
 export interface ShooterSpell {
@@ -57,6 +63,7 @@ export interface HelperConfig {
   haste: HasteSlot[];
   friendhealing: FriendHealSlot[];
   gransiohealing: FriendHealSlot[];
+  exercise: ExerciseSlot;
   shooterProfiles: Record<string, ShooterProfile>;
   autoTargetMode: number;
 }
@@ -135,6 +142,7 @@ export function defaultHelperConfig(): HelperConfig {
     haste: [{ enabled: false, safecast: false, id: 0 }],
     friendhealing: [{ enabled: false, name: "", percent: 0 }, { enabled: false, name: "", percent: 0 }],
     gransiohealing: [{ enabled: false, name: "", percent: 0 }, { enabled: false, name: "", percent: 0 }],
+    exercise: { id: 0 },
     shooterProfiles: { Default: defaultShooterProfile() },
     autoTargetMode: 6,
   };
@@ -184,6 +192,7 @@ export function normalizeHelperConfig(raw: unknown): HelperConfig {
     haste: slot(r.haste, d.haste, (x) => ({ enabled: bool(x.enabled, false), safecast: bool(x.safecast, false), id: num(x.id, 0) })),
     friendhealing: slot(r.friendhealing, d.friendhealing, (x) => ({ enabled: bool(x.enabled, false), name: str(x.name, ""), percent: num(x.percent, 0) })),
     gransiohealing: slot(r.gransiohealing, d.gransiohealing, (x) => ({ enabled: bool(x.enabled, false), name: str(x.name, ""), percent: num(x.percent, 0) })),
+    exercise: { id: num(obj(r.exercise).id, 0) },
     shooterProfiles: profiles,
     autoTargetMode: num(r.autoTargetMode, d.autoTargetMode),
   };

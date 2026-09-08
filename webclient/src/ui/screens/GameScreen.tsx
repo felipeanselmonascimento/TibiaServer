@@ -357,7 +357,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.session.blessings.open && <BlessingsWindow session={game.session} />}
       {game.session && game.scene && game.session.imbuing.open && <ImbuementWindow session={game.session} scene={game.scene} />}
       {game.session && game.scene && game.session.forge.open && <ForgeWindow session={game.session} scene={game.scene} />}
-      {game.session && game.scene && helperOpen && <HelperWindow session={game.session} scene={game.scene} onClose={() => setHelperOpen(false)} />}
+      {game.session && game.scene && <HelperWindow open={helperOpen} session={game.session} scene={game.scene} onClose={() => setHelperOpen(false)} />}
       {game.session && huntsOpen && <HuntsWindow session={game.session} onClose={() => setHuntsOpen(false)} />}
       {game.session && game.session.vocationOpen && <VocationWindow session={game.session} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}

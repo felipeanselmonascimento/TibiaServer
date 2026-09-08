@@ -6,6 +6,7 @@ import { Item } from "@/core/game/Thing";
 import { ResourceType } from "@/core/game/LocalPlayer";
 import { MARKET_CATEGORY_NAMES, MarketAction, OFFER_STATE_NAMES, type MarketOffer } from "@/core/game/Market";
 import { ItemIcon } from "./ItemIcon";
+import { SimpleSelect } from "./ui/select";
 
 type Tab = "browse" | "own" | "history";
 const gp = (v: bigint | number) => `${v.toLocaleString("en-US")} gp`;
@@ -81,9 +82,7 @@ export function MarketWindow({ session, scene }: { session: GameSession; scene: 
         {tab === "browse" && (
           <div className="market-body">
             <div className="market-left">
-              <select value={category} onChange={(e) => { setCategory(Number(e.target.value)); setFilter(""); }}>
-                {Object.entries(MARKET_CATEGORY_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-              </select>
+              <SimpleSelect value={category} className="market-category" onChange={(id) => { setCategory(id); setFilter(""); }} options={Object.entries(MARKET_CATEGORY_NAMES).map(([id, name]) => ({ value: Number(id), label: name }))} />
               <input className="outfit-filter" placeholder="buscar item..." value={filter} onChange={(e) => setFilter(e.target.value)} />
               <ul className="outfit-list market-items" data-testid="market-items">
                 {items.map((t) => <li key={t.id} className={selected?.id === t.id ? "selected" : ""} onClick={() => pick(t.id)}>{icon(t.id)}<span>{t.name}</span>{market.depotCount(t.id) > 0 && <span className="muted">x{market.depotCount(t.id)}</span>}</li>)}

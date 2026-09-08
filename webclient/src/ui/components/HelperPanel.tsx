@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import { KIND_ICON, SpellIcon, ago } from "./HelperWindow";
+import { Button } from "./ui/button";
 import "./controls.css";
 import "./HelperPanel.css";
 
@@ -26,7 +27,7 @@ export function HelperPanel({ session, onOpen }: { session: GameSession; onOpen(
       <header>
         <span className="hp-title">Helper</span>
         <span className="spacer" />
-        <button type="button" className={`power mini ${h.enabled ? "on" : ""}`} data-testid="helper-master-panel" onClick={() => h.setEnabled(!h.enabled)}><span className="power-dot" />{h.enabled ? "ON" : "OFF"}</button>
+        <Button variant="outline" size="xs" className={`hp-power ${h.enabled ? "on" : ""}`} data-testid="helper-master-panel" onClick={() => h.setEnabled(!h.enabled)}><span className="power-dot" />{h.enabled ? "ON" : "OFF"}</Button>
       </header>
       <div className={`hp-line ${targetOn ? "on" : ""}`}>
         <span className="hp-k">Alvo</span>
@@ -45,7 +46,7 @@ export function HelperPanel({ session, onOpen }: { session: GameSession; onOpen(
           {feed.map((e, i) => <li key={`${e.at}-${i}`} className={`k-${e.kind}`}><span className="feed-ic">{KIND_ICON[e.kind]}</span><span className="feed-txt">{e.text}</span><span className="feed-ago">{ago(now, e.at)}</span></li>)}
         </ul>
       )}
-      <button type="button" className="hp-open" data-testid="helper-open" onClick={onOpen}>Abrir Helper</button>
+      <Button size="sm" className="hp-open" data-testid="helper-open" onClick={onOpen}>Abrir Helper</Button>
     </div>
   );
 }

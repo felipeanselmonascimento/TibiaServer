@@ -5,6 +5,7 @@ import type { Creature, Item, Thing } from "../game/Thing";
 import { Direction, type DirectionValue, type Position } from "../game/Position";
 import { SpellCatalog, countInArea, areaCells, type SpellInfo, type RuneInfo, type MonsterRef } from "./SpellCatalog";
 import { defaultHelperConfig, normalizeHelperConfig, isHealthPotion, isManaPotion, potionById, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
+import { EXERCISE_DUMMIES, EXERCISE_WEAPONS, STANCE_NAMES, STANCES_ON_SERVER } from "./training_ids";
 
 /** o que o motor precisa do jogo — GameSession implementa; testes passam um fake */
 export interface HelperHost {
@@ -27,10 +28,32 @@ export interface HelperHost {
 
 /** intervalos do helper.lua (var_0_34) — o ciclo roda a cada 50 ms */
 const CYCLE_MS = 50;
-const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250 } as const;
+const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250, exercise: 10000 } as const;
 type CheckName = keyof typeof INTERVALS;
 const POTION_EXHAUST = 1000;
 const FOOD_EXHAUST = 1000;
+/** raio (SQMs) em que o Auto Training procura o dummy (g_map.findItemsById(id, 5) do helper.lua) */
+const EXERCISE_DUMMY_RANGE = 5;
+const DUMMY_IDS = new Set(EXERCISE_DUMMIES);
+/**
+ * Quanto tempo cada stance fica ativa no NOSSO servidor (CONDITION_PARAM_TICKS dos scripts em
+ * server/data/scripts/spells/support). Infinity = virtude do monk: alterna e fica ate' trocar
+ * (setVirtue). O .exe nao sabe se a stance esta' ativa (LocalPlayer:isInstanceActive e' stub
+ * "false" no rubinot_compat) e recasta a cada cooldown — aqui a renovacao espera a duracao.
+ * Stance sem entrada aqui recasta pelo proprio cooldown (exhaustion), como o .exe.
+ */
+const STANCE_DURATION: Record<string, number> = {
+  "Protector": 13000,
+  "Blood Rage": 10000,
+  "Sharpshooter": 10000,
+  "Virtue of Harmony": Infinity,
+  "Virtue of Justice": Infinity,
+  "Virtue of Sustain": Infinity,
+};
+const STANCES_ON_SERVER_SET = new Set(STANCES_ON_SERVER);
+/** rotulo do skill que a exercise weapon treina (constantes do exercise_training_weapons.lua) */
+const EXERCISE_SKILL_LABEL: Record<string, string> = { SKILL_FIST: "punho", SKILL_SWORD: "espada", SKILL_AXE: "machado", SKILL_CLUB: "clava", SKILL_SHIELD: "escudo", SKILL_DISTANCE: "distancia", SKILL_MAGLEVEL: "magia" };
+export interface ExerciseWeaponAvailable { id: number; count: number; skill: string; label: string }
 /** spells fixas do sio em amigo (client ids): exura sio, exura gran sio, exura tio sio (monk) */
 const SPELL_SIO = 84, SPELL_GRAN_SIO = 242, SPELL_TIO_SIO = 297;
 const UH_RUNE = 3160;
@@ -46,7 +69,7 @@ interface RuneEntry { kind: "rune"; rune: RuneInfo; config: ShooterRune; slot: n
 type Entry = ShooterEntry | RuneEntry;
 interface Planned { entry: Entry; seqStep?: number }
 
-export type HelperLogKind = "heal" | "potion" | "shooter" | "rune" | "target" | "haste" | "tool" | "friend" | "warn" | "error";
+export type HelperLogKind = "heal" | "potion" | "shooter" | "rune" | "target" | "haste" | "tool" | "friend" | "exercise" | "stance" | "warn" | "error";
 export interface HelperLogEntry { at: number; kind: HelperLogKind; text: string }
 export interface HelperStatus {
   enabled: boolean;
@@ -57,7 +80,7 @@ export interface HelperStatus {
   /** slot do shooter que esta' na vez (destaque na UI) */
   turnSlot: number;
   /** por que cada funcao esta' parada agora (vazio = agindo / nada a fazer) */
-  reasons: { shooter: string; target: string; heal: string; mana: string };
+  reasons: { shooter: string; target: string; heal: string; mana: string; exercise: string; stance: string };
   /** motivo por slot do shooter (ultima passada) */
   slotReasons: string[];
   /** ultimas acoes, a mais nova por ultimo (max 40) */
@@ -76,10 +99,14 @@ export class HelperEngine {
   readonly catalog = new SpellCatalog();
   /** chamado depois de qualquer mudanca de config (a UI persiste) */
   onSave: ((json: string) => void) | null = null;
-  readonly status: HelperStatus = { enabled: true, targetName: "", targetId: 0, lastAction: "", lastActionAt: 0, turnSlot: -1, reasons: { shooter: "", target: "", heal: "", mana: "" }, slotReasons: [], log: [] };
+  readonly status: HelperStatus = { enabled: true, targetName: "", targetId: 0, lastAction: "", lastActionAt: 0, turnSlot: -1, reasons: { shooter: "", target: "", heal: "", mana: "", exercise: "", stance: "" }, slotReasons: [], log: [] };
+  /** Exercise Training ligado (estado de sessao, como o checkbox "Enable" do .exe — nao persiste) */
+  exerciseEnabled = false;
 
   private timer: ReturnType<typeof setInterval> | null = null;
-  private readonly elapsed: Record<CheckName, number> = { health: 0, mana: 0, routine: 0, friend: 0, haste: 0, shooter: 0, target: 0 };
+  private readonly elapsed: Record<CheckName, number> = { health: 0, mana: 0, routine: 0, friend: 0, haste: 0, shooter: 0, target: 0, exercise: 0 };
+  /** quando cada stance/aura foi solta (id da spell -> ms); vazio = nunca nesta sessao */
+  private readonly stanceCastAt = new Map<number, number>();
   /** cooldowns locais (500 ms apos soltar, potion/food exhaust) por cima dos do servidor */
   private readonly localSpellUntil = new Map<number, number>();
   private readonly localGroupUntil = new Map<string, number>();
@@ -98,6 +125,7 @@ export class HelperEngine {
   // ------------------------------------------------------------------ ciclo
   start(): void {
     if (this.timer) return;
+    this.stanceCastAt.clear(); // sessao nova: o servidor nao carrega stance com o personagem
     this.timer = setInterval(() => this.cycle(), CYCLE_MS);
   }
   stop(): void {
@@ -153,6 +181,7 @@ export class HelperEngine {
       case "haste": return this.checkAutoHaste();
       case "shooter": return this.checkMagicShooter();
       case "target": return this.checkAutoTarget();
+      case "exercise": return this.checkExercise();
     }
   }
 
@@ -282,8 +311,114 @@ export class HelperEngine {
   // ------------------------------------------------------------------ rotina (1 s)
   private routineChecks(): void {
     if (!this.enabled) return;
+    this.renewStances();
     if (this.player.stats.regenerationTime <= 500) this.autoEatFood();
     this.autoChangeGold();
+  }
+
+  // ------------------------------------------------------------------ stance / aura (painel do shooter)
+  /** spells de Stance/Aura da vocacao do jogador (helper.lua var_0_49), na ordem do painel */
+  stancesFor(serverVocation = this.player.vocation): SpellInfo[] {
+    const names = STANCE_NAMES[SpellCatalog.translateVocation(serverVocation)] ?? [];
+    return names.map((n) => this.catalog.byName(n)).filter((s): s is SpellInfo => !!s);
+  }
+  /** "Aura ..." vai no slot de aura (so' MS); o resto e' stance */
+  static isAura(s: SpellInfo): boolean { return s.name.startsWith("Aura "); }
+  /** a stance existe no nosso datapack (as do RubinOT que faltam sao dispensadas em vez de gritar no chat) */
+  static stanceOnServer(s: SpellInfo): boolean { return STANCES_ON_SERVER_SET.has(s.name); }
+  /** ms que a stance ainda dura (0 = nao esta' ativa; Infinity = virtude, fica ate' trocar) */
+  stanceRemaining(id: number): number {
+    const at = this.stanceCastAt.get(id);
+    const spell = this.catalog.get(id);
+    if (at === undefined || !spell) return 0;
+    const duration = STANCE_DURATION[spell.name] ?? spell.exhaustion;
+    if (duration === Infinity) return Infinity;
+    return Math.max(0, at + duration - this.host.now());
+  }
+
+  /**
+   * renewSelectedInstances + processPendingInstance do helper.lua: com o shooter ligado, a stance e
+   * a aura do preset ficam sempre no ar. Uma por segundo, so' com mana e fora do cooldown.
+   */
+  private renewStances(): void {
+    if (!this.config.magicShooterEnabled) { this.reason("stance", ""); return; }
+    const profile = this.profile;
+    const list = this.stancesFor();
+    const p = this.player;
+    let why = "";
+    for (const id of [profile.instance, profile.aura]) {
+      if (!id) continue;
+      const spell = list.find((s) => s.id === id);
+      if (!spell) continue; // stance de outra vocacao no preset: ignora
+      if (!HelperEngine.stanceOnServer(spell)) { why = `${spell.name} ainda nao existe no servidor`; continue; }
+      if (this.stanceRemaining(id) > 0) { why = why || `${spell.name} ativa`; continue; }
+      if (p.stats.mana < spell.mana) { why = `${spell.name}: sem mana (${spell.mana})`; continue; }
+      if (this.isSpellOnCooldown(spell)) { why = `${spell.name}: cooldown`; continue; }
+      this.host.say(spell.words);
+      this.markCast(spell);
+      this.stanceCastAt.set(id, this.host.now());
+      // a nova stance derruba a anterior do mesmo tipo (virtude troca virtude): a antiga volta a "nunca solta"
+      for (const other of list) if (other.id !== id && HelperEngine.isAura(other) === HelperEngine.isAura(spell)) this.stanceCastAt.delete(other.id);
+      this.note(`${spell.name} (${spell.words})`, "stance");
+      this.reason("stance", `${spell.name} ativa`);
+      return;
+    }
+    this.reason("stance", why);
+  }
+
+  // ------------------------------------------------------------------ exercise training (10 s)
+  setExerciseEnabled(v: boolean): void {
+    this.exerciseEnabled = v;
+    this.reason("exercise", v ? "procurando dummy" : "");
+    if (v) this.checkExercise(); // o checkbox do .exe chama checkExerciseEvent() na hora
+    this.host.changed();
+  }
+
+  /** exercise weapons no equipamento/mochilas abertas (o picker so' oferece o que existe) */
+  exerciseWeaponsAvailable(): ExerciseWeaponAvailable[] {
+    const counts = new Map<number, number>();
+    const add = (it: Item | null | undefined) => { if (it && EXERCISE_WEAPONS[it.id]) counts.set(it.id, (counts.get(it.id) ?? 0) + Math.max(1, it.count)); };
+    for (const it of this.player.inventory) add(it);
+    for (const c of this.host.containers.values()) for (const it of c.items) add(it);
+    return [...counts].map(([id, count]) => { const skill = EXERCISE_WEAPONS[id] ?? ""; return { id, count, skill, label: `exercise weapon de ${EXERCISE_SKILL_LABEL[skill] ?? skill.toLowerCase()}` }; });
+  }
+  static exerciseLabel(id: number): string | undefined {
+    const skill = EXERCISE_WEAPONS[id];
+    return skill ? `exercise weapon de ${EXERCISE_SKILL_LABEL[skill] ?? skill.toLowerCase()}` : undefined;
+  }
+
+  /** getExerciseDummy: dummy mais perto (ate' 5 SQMs, mesmo andar) com linha de visao ate' o jogador */
+  private findExerciseDummy(): Item | undefined {
+    const me = this.player.position;
+    const found: Array<{ item: Item; d: number }> = [];
+    for (const tile of this.host.map.tilesInRange(me, EXERCISE_DUMMY_RANGE, EXERCISE_DUMMY_RANGE, me.z)) {
+      for (const t of tile.things) if (t.isItem && DUMMY_IDS.has(t.id)) found.push({ item: t, d: chebyshev(me, tile.position) });
+    }
+    found.sort((a, b) => a.d - b.d);
+    for (const f of found) if (this.host.map.isSightClear(f.item.position, me)) return f.item;
+    return undefined;
+  }
+
+  /** checkExerciseEvent: usa a arma no dummy; sem arma ou sem dummy, desliga sozinho (como o .exe) */
+  private checkExercise(): void {
+    if (!this.enabled || !this.exerciseEnabled) return;
+    const id = this.config.exercise.id;
+    if (!id || this.inventoryCount(id) === 0) {
+      this.exerciseEnabled = false;
+      this.reason("exercise", "arma nao esta' no equipamento nem em mochila aberta");
+      this.note("exercise desligado: arma nao encontrada", "warn");
+      return;
+    }
+    const dummy = this.findExerciseDummy();
+    if (!dummy) {
+      this.exerciseEnabled = false;
+      this.reason("exercise", `nenhum dummy a ate' ${EXERCISE_DUMMY_RANGE} SQMs`);
+      this.note("exercise desligado: nenhum dummy por perto", "warn");
+      return;
+    }
+    this.host.useItemByIdWith(id, dummy);
+    this.reason("exercise", `treinando no dummy a ${chebyshev(this.player.position, dummy.position)} SQM`);
+    this.note(`${HelperEngine.exerciseLabel(id) ?? `item ${id}`} no dummy`, "exercise");
   }
 
   private autoEatFood(): void {

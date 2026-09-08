@@ -8,6 +8,7 @@ import { ThingCategory } from "@/core/assets/ThingTypes";
 import { Item } from "@/core/game/Thing";
 import { ItemIcon } from "./ItemIcon";
 import { OutfitPreview } from "./OutfitWindow";
+import { SimpleSelect } from "./ui/select";
 
 type Tab = "bestiary" | "charms";
 
@@ -151,10 +152,8 @@ function CharmsTab({ session, scene }: { session: GameSession; scene: MapScene }
       {assignFor !== null && (
         <div className="charm-assign">
           <span>Atribuir {charmName(assignFor)} a: </span>
-          <select value={pick ?? ""} onChange={(e) => setPick(Number(e.target.value))}>
-            <option value="">(bestiario completo)</option>
-            {b.finishedRaceIds.map((id) => <option key={id} value={id}>{scene.races.nameOf(id)}</option>)}
-          </select>
+          <SimpleSelect size="sm" value={pick} placeholder="escolher" onChange={(v) => setPick(v)}
+            options={[{ value: 0, label: "(bestiario completo)" }, ...b.finishedRaceIds.map((id) => ({ value: id, label: scene.races.nameOf(id) }))]} />
           <button type="button" disabled={pick === null} onClick={() => { if (pick !== null) session.charmAction(CharmAction.Assign, assignFor, pick); setAssignFor(null); }}>OK</button>
           <button type="button" onClick={() => setAssignFor(null)}>cancelar</button>
         </div>

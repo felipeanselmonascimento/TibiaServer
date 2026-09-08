@@ -59,16 +59,20 @@ export class SpellCatalog {
   readonly spells: SpellInfo[];
   readonly runes: RuneInfo[];
   private readonly byId = new Map<number, SpellInfo>();
+  private readonly byNameMap = new Map<string, SpellInfo>();
   private readonly runeByItem = new Map<number, RuneInfo>();
 
   constructor() {
     this.spells = Object.values(raw.spells).map(toSpell).sort((a, c) => a.name.localeCompare(c.name));
     for (const s of this.spells) if (s.id > 0) this.byId.set(s.id, s);
+    for (const s of this.spells) this.byNameMap.set(s.name, s);
     this.runes = Object.entries(raw.runes).map(([itemId, r]) => ({ itemId: Number(itemId), id: n(r.id), name: String(r.name ?? ""), group: n(r.group), exhaustion: n(r.exhaustion), area: Array.isArray(r.area) ? (r.area as number[][]) : null })).sort((a, c) => a.name.localeCompare(c.name));
     for (const r of this.runes) this.runeByItem.set(r.itemId, r);
   }
 
   get(id: number): SpellInfo | undefined { return id > 0 ? this.byId.get(id) : undefined; }
+  /** pelo nome de exibicao (SpellInfo.Default["Blood Rage"] do gamelib) */
+  byName(name: string): SpellInfo | undefined { return this.byNameMap.get(name); }
   /** indice do icone na folha spell-icons-32x32 (20 colunas): SpellIcons[nome][1] ou o proprio numero */
   static iconIndex(s: SpellInfo): number {
     const n = Number(s.icon);

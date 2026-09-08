@@ -3,6 +3,7 @@ import type { GameSession } from "@/core/game/GameSession";
 import type { Hotkey, HotkeyMode } from "@/core/game/Hotkeys";
 import { HOTKEY_KEYS } from "@/core/game/Hotkeys";
 import { readItemDrag, acceptItemDrag } from "../dnd";
+import { SimpleSelect } from "./ui/select";
 
 const MODES: Array<[HotkeyMode, string]> = [["text", "texto"], ["use", "usar"], ["useSelf", "usar em mim"], ["useTarget", "usar no alvo"]];
 
@@ -31,9 +32,7 @@ export function HotkeysPanel({ session, onChange }: { session: GameSession; onCh
                   </td>
                   <td>
                     {h.itemId > 0 && (
-                      <select value={h.mode} onChange={(e) => save({ ...h, mode: e.target.value as HotkeyMode })}>
-                        {MODES.filter(([m]) => m !== "text").map(([m, label]) => <option key={m} value={m}>{label}</option>)}
-                      </select>
+                      <SimpleSelect<HotkeyMode> size="sm" value={h.mode} onChange={(mode) => save({ ...h, mode })} options={MODES.filter(([m]) => m !== "text").map(([value, label]) => ({ value, label }))} />
                     )}
                   </td>
                   <td><button type="button" title="Limpar" onClick={() => save({ ...h, text: "", itemId: 0 })}>×</button></td>
