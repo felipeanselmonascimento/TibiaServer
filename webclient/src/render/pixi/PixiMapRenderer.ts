@@ -11,7 +11,6 @@ import { Creature, Item, StackPriority, type Effect, type Missile, type Thing } 
 const TILE = 32;
 const MAX_ELEVATION = 24;
 const ANIMATED_TEXT_DURATION = 1000;
-const VISIBLE_W = 15;
 const VISIBLE_H = 11;
 
 /**
@@ -123,8 +122,15 @@ export class PixiMapRenderer implements IMapRenderer {
     this.beginSprites();
     map.expire(now, (e) => this.effectDuration(e), Infinity, ANIMATED_TEXT_DURATION); // missiles expiram no drawMissiles
 
-    // escala: a viewport 15x11 preenche a altura disponivel
-    const scale = Math.max(1, Math.floor(Math.min(app.screen.width / (VISIBLE_W * TILE), app.screen.height / (VISIBLE_H * TILE))));
+    // escala (fracionaria): 11 tiles de altura como o client classico, a largura vai ate' o que a
+    // tela pede — mas nunca alem do que o servidor manda (aware range centrado no jogador), senao
+    // sobra faixa preta nos lados em tela larga/celular deitado (era floor + 15x11 fixos)
+    // (-1 tile de folga: durante o passo a camera ja' esta' no destino e o deslocamento puxa
+    // a borda de tras para dentro da tela — sem a folga aparecia uma coluna preta ao andar)
+    const r = map.awareRange;
+    const maxW = 2 * (Math.min(r.left, r.right) - 1) + 1;
+    const maxH = 2 * (Math.min(r.top, r.bottom) - 1) + 1;
+    const scale = Math.max(0.5, app.screen.height / (VISIBLE_H * TILE), app.screen.width / (maxW * TILE), app.screen.height / (maxH * TILE));
     this.world.scale.set(scale);
     this.overlay.scale.set(scale);
     this.marks.scale.set(scale);

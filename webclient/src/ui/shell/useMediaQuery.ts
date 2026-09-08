@@ -18,4 +18,10 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-export const useIsMobile = () => useMediaQuery(MOBILE_QUERY);
+/** `?ui=mobile` / `?ui=desktop` na URL forcam o modo (sondas headless nao tem pointer: coarse) */
+const forcedUi = (): boolean | null => {
+  if (typeof location === "undefined") return null;
+  const v = new URLSearchParams(location.search).get("ui");
+  return v === "mobile" ? true : v === "desktop" ? false : null;
+};
+export const useIsMobile = (): boolean => { const m = useMediaQuery(MOBILE_QUERY); return forcedUi() ?? m; };

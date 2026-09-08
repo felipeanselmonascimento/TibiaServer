@@ -41,10 +41,11 @@ import { GiftButton, GiftsWindow } from "../components/Gifts";
 import { Sidebar, type RightTab } from "../shell/Sidebar";
 import { StatTiles } from "../shell/StatTiles";
 import { HelperQuick, type HelperTab } from "../shell/HelperQuick";
-import { MobileChip, MobileSheet, TabBar, type SheetTab } from "../shell/MobileSheet";
+import { Drawer, MobileChip, Rail, RotateOverlay, TapModes, type MobilePanel, type TapMode } from "../shell/MobileHud";
 import { TouchStick } from "../shell/TouchStick";
 import { Icon } from "../shell/icons";
-import { useIsMobile } from "../shell/useMediaQuery";
+import { Switch } from "../components/ui/switch";
+import { useIsMobile, useMediaQuery } from "../shell/useMediaQuery";
 import { PHASE_LABEL } from "../components/HuntsWindow";
 import "../shell/shell.css";
 
@@ -78,9 +79,12 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [huntsOpen, setHuntsOpen] = useState(false);
   /** aba da janela do Helper que o celular pede ao abrir (linhas do Helper rapido) */
   const [helperTab, setHelperTab] = useState<HelperTab>("cura");
-  /** celular: aba do sheet ("map" = sheet fechado); desktop: aba da coluna direita; mapa em tela cheia */
+  /** celular (so' deitado): painel lateral aberto; desktop: aba da coluna direita; mapa em tela cheia */
   const mobile = useIsMobile();
-  const [sheet, setSheet] = useState<SheetTab>("map");
+  const portrait = useMediaQuery("(orientation: portrait)");
+  const [panel, setPanel] = useState<MobilePanel | null>(null);
+  /** celular: View/Use armados — o proximo toque no mapa olha/usa a coisa tocada e desarma */
+  const [tapMode, setTapMode] = useState<TapMode | null>(null);
   const [rightTab, setRightTab] = useState<RightTab>("auto");
   const [mapFull, setMapFull] = useState(false);
   /**
@@ -305,6 +309,13 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     if (!pos) return;
     const things = thingsAt(pos);
     const top = things[0];
+    if (tapMode) {
+      setTapMode(null);
+      if (tapMode === "look") { const t = top ?? session.map.getTile(pos)?.things[0]; if (t) session.look(t); return; }
+      const item = things.find((t) => t.isItem) ?? [...(session.map.getTile(pos)?.things ?? [])].reverse().find((t) => t.isItem);
+      if (item) session.use(item);
+      return;
+    }
     if (e.shiftKey && top) { session.look(top); return; }
     if (e.ctrlKey && top && top.isItem) { session.use(top); return; }
     if (top && top.isCreature) { session.helper.noteManualAction(); session.attack(top.id); return; }
@@ -396,6 +407,21 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       <span className={`sh-pill ${session.helper.enabled && session.helper.config.magicShooterEnabled ? "on" : "off"}`}><Icon name="zap" size={13} />Shooter</span>
     </>
   );
+  /** celular: o que o Helper esta' fazendo, em palavras, embaixo do chip */
+  const mobilePills = session && (() => {
+    const h = session.helper;
+    const tgt = h.status.targetId ? session.map.getCreatureById(h.status.targetId) : undefined;
+    const turn = h.status.turnSlot >= 0 ? h.profile.spells[h.status.turnSlot] : undefined;
+    const turnSpell = turn ? h.catalog.get(turn.id) : undefined;
+    return (
+      <>
+        <span className={`sh-pill ${h.enabled ? "ok" : "off"}`}><Icon name="shield" size={13} />{h.enabled ? "Helper ligado" : "Helper desligado"}</span>
+        {h.enabled && h.config.autoTargetEnabled && <span className={`sh-pill ${tgt ? "ok" : "off"}`}><Icon name="target" size={13} />{tgt ? `${tgt.name} ${tgt.healthPercent}%` : "procurando alvo"}</span>}
+        {h.enabled && h.config.magicShooterEnabled && turnSpell && <span className="sh-pill on"><Icon name="zap" size={13} />{turnSpell.words || turnSpell.name}</span>}
+        {running && <span className="sh-pill on"><Icon name="route" size={13} />{PHASE_LABEL[a!.phase] ?? a!.phase} · {a!.kills} kills</span>}
+      </>
+    );
+  })();
 
   const bagPanels = session && scene && (
     <>
@@ -448,15 +474,23 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
               {!mobile && pos && isOnline && <div className="map-pos sh-glass">{pos.x}, {pos.y}, {pos.z}</div>}
               {!mobile && session && isOnline && <div className="map-mini"><MinimapPanel session={session} version={game.version} /></div>}
-              {mobile && session && isOnline && <MobileChip session={session} mini={<MinimapPanel session={session} version={game.version} />} />}
+              {mobile && session && isOnline && <MobileChip session={session} pills={mobilePills} />}
+              {mobile && session && isOnline && <Rail panel={panel} unread={unread} mini={<MinimapPanel session={session} version={game.version} />} onPanel={setPanel} />}
               {mobile && session && isOnline && <TouchStick session={session} />}
+              {mobile && session && isOnline && <TapModes mode={tapMode} onMode={setTapMode} />}
               {mobile && session && isOnline && (
                 <div className="m-actions">
-                  <div className="m-quick">
-                    <button type="button" aria-label="hotkey F1" onPointerDown={(e) => { e.preventDefault(); quick("F1"); }}>F1</button>
-                    <button type="button" aria-label="hotkey F2" onPointerDown={(e) => { e.preventDefault(); quick("F2"); }}>F2</button>
-                  </div>
                   <button type="button" className={`m-attack${session.player.attackingId ? " on" : ""}`} data-testid="attack-button" aria-label="atacar o mais perto" onPointerDown={(e) => { e.preventDefault(); attackNearest(); }}><Icon name="sword" size={30} /></button>
+                  <div className="m-quick">
+                    {["F1", "F2", "F3", "F4", "F5"].map((k) => {
+                      const hk = session.hotkeys.get(k);
+                      return (
+                        <button key={k} type="button" className={hk ? "set" : ""} aria-label={`hotkey ${k}`} onPointerDown={(e) => { e.preventDefault(); quick(k); }}>
+                          <b>{k}</b>{hk && <small>{hk.mode === "text" || hk.mode === "textAuto" ? hk.text : "item"}</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
               {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
@@ -501,33 +535,39 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           )}
         </div>
       </div>
-      {mobile && session && scene && sheet !== "map" && (
-        <MobileSheet>
-          {sheet === "helper" && <HelperQuick session={session} onOpen={(t) => openHelper(t)} onHunts={() => setHuntsOpen(true)} />}
-          {sheet === "bag" && bagPanels}
-          {sheet === "chat" && <ChatPanel session={session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />}
-          {sheet === "more" && (
-            <>
-              <HuntsPanel session={session} onOpen={() => setHuntsOpen(true)} />
-              <div className="m-grid2">
-                <button type="button" className="sh-btn" data-testid="character-button" disabled={!isOnline} onClick={() => session.openCharacterInfo()}><Icon name="user" />Personagem</button>
-                <button type="button" className="sh-btn" data-testid="quests-button" disabled={!isOnline} onClick={() => session.requestQuestLog()}><Icon name="quest" />Quests</button>
-                <button type="button" className="sh-btn" data-testid="prey-button" disabled={!isOnline} onClick={() => session.requestPrey()}><Icon name="prey" />Prey</button>
-                <button type="button" className="sh-btn" data-testid="bestiary-button" disabled={!isOnline} onClick={() => session.requestBestiary()}><Icon name="beast" />Bestiário</button>
-                <button type="button" className="sh-btn" data-testid="market-button" disabled={!isOnline} onClick={() => session.openMarket()}><Icon name="market" />Market</button>
-                <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
-                <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
-                <button type="button" className="sh-btn" data-testid="outfit-button" disabled={!isOnline} onClick={() => session.requestOutfit()}><Icon name="outfit" />Outfit</button>
-              </div>
-              {morePanels}
-              <span className="hud-stats" data-testid="hud-stats" hidden>{stats && `HP ${stats.health}/${stats.maxHealth} · MP ${stats.mana}/${stats.maxMana} · Lv ${stats.level} · ${pos?.x},${pos?.y},${pos?.z}`}</span>
-              <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
-              <button type="button" className="sh-btn danger big" data-testid="leave-button" onClick={leave}><Icon name="logout" />Sair do jogo</button>
-            </>
-          )}
-        </MobileSheet>
+      {mobile && session && scene && panel === "helper" && (
+        <Drawer title="HELPER" icon="shield" onClose={() => setPanel(null)} head={
+          <label className={`m-power${session.helper.enabled ? " on" : ""}`}><b>{session.helper.enabled ? "LIGADO" : "DESLIGADO"}</b><Switch checked={session.helper.enabled} data-testid="helper-master-quick" onCheckedChange={(v) => session.helper.setEnabled(v)} /></label>
+        }>
+          <HelperQuick session={session} onOpen={(t) => openHelper(t)} onHunts={() => setHuntsOpen(true)} />
+        </Drawer>
       )}
-      {mobile && <TabBar tab={sheet} unread={unread} onTab={(t) => setSheet(t)} />}
+      {mobile && session && scene && panel === "bag" && <Drawer title="MOCHILA" icon="bag" onClose={() => setPanel(null)}>{bagPanels}</Drawer>}
+      {mobile && session && scene && panel === "chat" && (
+        <Drawer title="CHAT" icon="chat" onClose={() => setPanel(null)}>
+          <ChatPanel session={session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />
+        </Drawer>
+      )}
+      {mobile && session && scene && panel === "more" && (
+        <Drawer title="MAIS" icon="more" onClose={() => setPanel(null)}>
+          <HuntsPanel session={session} onOpen={() => setHuntsOpen(true)} />
+          <div className="m-grid2">
+            <button type="button" className="sh-btn" data-testid="character-button" disabled={!isOnline} onClick={() => session.openCharacterInfo()}><Icon name="user" />Personagem</button>
+            <button type="button" className="sh-btn" data-testid="quests-button" disabled={!isOnline} onClick={() => session.requestQuestLog()}><Icon name="quest" />Quests</button>
+            <button type="button" className="sh-btn" data-testid="prey-button" disabled={!isOnline} onClick={() => session.requestPrey()}><Icon name="prey" />Prey</button>
+            <button type="button" className="sh-btn" data-testid="bestiary-button" disabled={!isOnline} onClick={() => session.requestBestiary()}><Icon name="beast" />Bestiário</button>
+            <button type="button" className="sh-btn" data-testid="market-button" disabled={!isOnline} onClick={() => session.openMarket()}><Icon name="market" />Market</button>
+            <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
+            <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
+            <button type="button" className="sh-btn" data-testid="outfit-button" disabled={!isOnline} onClick={() => session.requestOutfit()}><Icon name="outfit" />Outfit</button>
+          </div>
+          {morePanels}
+          <span className="hud-stats" data-testid="hud-stats" hidden>{stats && `HP ${stats.health}/${stats.maxHealth} · MP ${stats.mana}/${stats.maxMana} · Lv ${stats.level} · ${pos?.x},${pos?.y},${pos?.z}`}</span>
+          <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
+          <button type="button" className="sh-btn danger big" data-testid="leave-button" onClick={leave}><Icon name="logout" />Sair do jogo</button>
+        </Drawer>
+      )}
+      {mobile && portrait && <RotateOverlay />}
       {session && scene && session.outfitWindow && <OutfitWindow session={session} scene={scene} />}
       {session && session.questLogOpen && <QuestLogWindow session={session} />}
       {session && scene && session.preyOpen && <PreyWindow session={session} scene={scene} />}

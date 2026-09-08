@@ -3,9 +3,9 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { Direction, type DirectionValue } from "@/core/game/Position";
 import type { GameSession } from "@/core/game/GameSession";
 
-const RADIUS = 62; // metade do aro (124 px)
+const RADIUS = 54; // metade do aro (108 px)
 const DEAD = 14;   // zona morta no centro, em px
-const KNOB_MAX = 34; // ate' onde o botao anda
+const KNOB_MAX = 30; // ate' onde o botao anda
 
 /** angulo (rad, y para baixo) -> 8 direcoes do jogo */
 function dirOf(dx: number, dy: number): DirectionValue {

@@ -29,6 +29,8 @@ const PATHS = {
   bless: "M12 3v18M5 9h14M8 15h8",
   logout: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
   x: "M6 6l12 12M18 6L6 18",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z",
+  hand: "M8 13V6a2 2 0 014 0v5M12 11V4a2 2 0 014 0v7M16 11V6a2 2 0 014 0v8a7 7 0 01-7 7h-1a7 7 0 01-5.7-2.9l-3.2-4.6a2 2 0 013.1-2.5L8 13",
 } as const;
 
 export type IconName = keyof typeof PATHS;

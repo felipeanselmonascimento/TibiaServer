@@ -1,13 +1,37 @@
+import type { ReactNode } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import { Switch } from "../components/ui/switch";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { PHASE_LABEL } from "../components/HuntsWindow";
 
 export type HelperTab = "cura" | "shooter" | "postura" | "rota" | "amigos" | "extras";
 
+/** cartao de uma funcao do Helper: nome em portugues, UMA frase do que ela faz agora e o interruptor */
+function Fn({ icon, color, name, text, on, toggle, testId, onOpen }: { icon: IconName; color: string; name: string; text: string; on: boolean; toggle?: ((v: boolean) => void) | undefined; testId?: string; onOpen(): void }) {
+  return (
+    <div className={`hq-fn sh-card${on ? " on" : ""}`}>
+      <div className="hq-fn-top">
+        <span style={{ color }}><Icon name={icon} size={20} /></span>
+        {toggle ? <Switch size="sm" checked={on} data-testid={testId} onCheckedChange={toggle} /> : <button type="button" className="hq-fn-go" aria-label={`configurar ${name}`} onClick={onOpen}><Icon name="chev" size={16} /></button>}
+      </div>
+      <button type="button" className="hq-fn-txt" onClick={onOpen}><b>{name}</b><small>{text}</small></button>
+    </div>
+  );
+}
+
+function Row({ icon, color, name, value, ok, onClick }: { icon: IconName; color: string; name: string; value: ReactNode; ok?: boolean; onClick(): void }) {
+  return (
+    <button type="button" className="hq-row" onClick={onClick}>
+      <span className="l"><span style={{ color }}><Icon name={icon} size={16} /></span>{name}</span>
+      <span className={`r${ok ? " ok" : ""}`}>{value}<Icon name="chev" size={14} /></span>
+    </button>
+  );
+}
+
 /**
- * Helper resumido da aba Helper do celular: interruptor geral, os tres cartoes grandes
- * (Cura, Alvo, Shooter) e as linhas que abrem a janela completa na aba certa.
+ * Helper resumido do painel lateral do celular: cabecalho com LIGADO/DESLIGADO, os tres cartoes
+ * (Cura / Ataca sozinho / Solta magias) com a frase do que cada um faz agora, e as linhas que
+ * abrem a janela completa na aba certa.
  */
 export function HelperQuick({ session, onOpen, onHunts }: { session: GameSession; onOpen(tab: HelperTab): void; onHunts(): void }) {
   const h = session.helper;
@@ -17,52 +41,27 @@ export function HelperQuick({ session, onOpen, onHunts }: { session: GameSession
   const healSpell = heal ? h.catalog.get(heal.id) : undefined;
   const potion = c.potions.find((p) => p.id > 0);
   const target = st.targetId ? session.map.getCreatureById(st.targetId) : undefined;
-  const turnCfg = st.turnSlot >= 0 ? h.profile.spells[st.turnSlot] : undefined;
-  const turnSpell = turnCfg ? h.catalog.get(turnCfg.id) : undefined;
+  const profileSpells = h.profile.spells.map((s) => h.catalog.get(s.id)?.words ?? "").filter(Boolean);
   const a = session.autopilot;
   const running = session.autopilotRunning;
   const stance = c.stance;
+  const healText = heal ? `${healSpell?.words ?? healSpell?.name ?? "spell"} com vida abaixo de ${heal.percent}%` : "toque para escolher a magia de cura";
+  const targetText = c.autoTargetEnabled ? (target ? `o monstro mais perto · agora: ${target.name}` : `o monstro mais perto · ${st.reasons.target || "procurando"}`) : "desligado: você escolhe o alvo";
+  const shooterText = c.magicShooterEnabled ? `preset ${c.selectedShooterProfile}${profileSpells.length ? ` · ${profileSpells.slice(0, 2).join(", ")}` : ""}` : "desligado: você solta as magias";
   return (
     <div className="hq" data-testid="helper-quick">
-      <div className="hq-head">
-        <div className="sh-display"><Icon name="shield" size={20} />HELPER <span className={`sh-pill ${h.enabled ? "ok" : "off"}`}>{h.enabled ? "Ativo" : "Desligado"}</span></div>
-        <Switch checked={h.enabled} data-testid="helper-master-quick" onCheckedChange={(v) => h.setEnabled(v)} />
-      </div>
-      <div className="hq-cards">
-        <button type="button" className={`hq-card sh-card${h.enabled && heal ? " on" : ""}`} onClick={() => onOpen("cura")}>
-          <Icon name="heart" size={22} className="ic-heart" /><b>Cura</b><small>{heal ? `${healSpell?.name ?? "spell"} ≤ ${heal.percent}%` : "configurar"}</small>
-        </button>
-        <div className={`hq-card sh-card${h.enabled && c.autoTargetEnabled ? " on" : ""}`}>
-          <Icon name="target" size={22} className="ic-target" /><b>Alvo</b><small>{target ? target.name : c.autoTargetEnabled ? st.reasons.target || "procurando" : "desligado"}</small>
-          <Switch size="sm" checked={c.autoTargetEnabled} data-testid="quick-autotarget" onCheckedChange={(v) => h.update((cfg) => { cfg.autoTargetEnabled = v; })} />
-        </div>
-        <div className={`hq-card sh-card${h.enabled && c.magicShooterEnabled ? " on" : ""}`}>
-          <Icon name="zap" size={22} className="ic-zap" /><b>Shooter</b><small>{turnSpell?.name ?? c.selectedShooterProfile ?? "preset"}</small>
-          <Switch size="sm" checked={c.magicShooterEnabled} data-testid="quick-shooter" onCheckedChange={(v) => h.update((cfg) => { cfg.magicShooterEnabled = v; })} />
-        </div>
+      <div className="hq-fns">
+        <Fn icon="heart" color="#e8474b" name="Cura" text={healText} on={h.enabled && !!heal} onOpen={() => onOpen("cura")} />
+        <Fn icon="target" color="var(--sh-gold)" name="Ataca sozinho" text={targetText} on={h.enabled && c.autoTargetEnabled} testId="quick-autotarget" toggle={(v) => h.update((cfg) => { cfg.autoTargetEnabled = v; })} onOpen={() => onOpen("postura")} />
+        <Fn icon="zap" color="#3f8cff" name="Solta magias" text={shooterText} on={h.enabled && c.magicShooterEnabled} testId="quick-shooter" toggle={(v) => h.update((cfg) => { cfg.magicShooterEnabled = v; })} onOpen={() => onOpen("shooter")} />
       </div>
       <div className="hq-rows">
-        <button type="button" className="hq-row" onClick={onHunts}>
-          <span className="l"><Icon name="route" className="ic-route" />Caçada</span>
-          <span className="r">{running ? `${PHASE_LABEL[a.phase] ?? a.phase} · ${a.kills} kills` : "escolher hunt"}<Icon name="chev" /></span>
-        </button>
-        <button type="button" className="hq-row" onClick={() => onOpen("cura")}>
-          <span className="l"><Icon name="flask" className="ic-flask" />Poções</span>
-          <span className="r">{potion ? `vida ≤ ${potion.percent}%` : "configurar"}<Icon name="chev" /></span>
-        </button>
-        <button type="button" className="hq-row" onClick={() => onOpen("postura")}>
-          <span className="l"><Icon name="shield" className="ic-shield" />Postura</span>
-          <span className="r">{`distância ${stance.distance}${stance.fleeBelow ? ` · foge em ${stance.fleeBelow}%` : ""}`}<Icon name="chev" /></span>
-        </button>
-        <button type="button" className="hq-row" onClick={() => onOpen("rota")}>
-          <span className="l"><Icon name="route" className="ic-route" />Rota</span>
-          <span className="r">{c.route.follow ? `segue a rota · pula ${c.route.skipNearby} SQM` : "desligada"}<Icon name="chev" /></span>
-        </button>
-        <button type="button" className="hq-row" onClick={() => onOpen("extras")}>
-          <span className="l"><Icon name="settings" className="ic-settings" />Extras</span>
-          <span className="r">gold, comida, reconectar<Icon name="chev" /></span>
-        </button>
+        <Row icon="flask" color="#3f8cff" name="Poções" value={potion ? `vida ≤ ${potion.percent}%` : "configurar"} onClick={() => onOpen("cura")} />
+        <Row icon="shield" color="var(--sh-ok)" name="Postura" value={stance.fleeBelow ? `foge em ${stance.fleeBelow}%` : `distância ${stance.distance}`} onClick={() => onOpen("postura")} />
+        <Row icon="route" color="var(--sh-gold)" name="Caçada" ok={running} value={running ? `${PHASE_LABEL[a.phase] ?? a.phase} · ${a.kills} kills` : "escolher hunt"} onClick={onHunts} />
+        <Row icon="settings" color="var(--muted)" name="Extras" value="gold, comida, reconectar" onClick={() => onOpen("extras")} />
       </div>
+      <button type="button" className="sh-btn hq-all" data-testid="helper-open" onClick={() => onOpen("cura")}>Configuração completa <Icon name="chev" size={14} /></button>
     </div>
   );
 }
