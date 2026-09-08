@@ -41,6 +41,9 @@ export function VocationWindow({ session }: { session: GameSession }) {
   }, []);
   return (
     <div className="modal-backdrop vocation-backdrop">
+      {/* a caixa de layout tem o tamanho JA' escalado: com o tabuleiro cru (895x413) maior que a
+          tela, a trilha do grid crescia ate' ele e o centro ia parar fora da tela (celular deitado) */}
+      <div className="voc-fit" style={{ width: Math.round(BOARD_W * scale), height: Math.round(BOARD_H * scale) }}>
       <div className="voc-board" data-testid="vocation-window" style={{ width: BOARD_W, height: BOARD_H, transform: `scale(${scale})` }}>
         <img className="voc-goal" src={`${IMG}goal_banner.png`} alt="Your goal: reach level 8 and head for the main continent." draggable={false} />
         <div className="voc-cards">
@@ -84,6 +87,7 @@ export function VocationWindow({ session }: { session: GameSession }) {
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );

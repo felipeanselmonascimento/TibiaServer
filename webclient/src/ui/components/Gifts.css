@@ -4,10 +4,14 @@
 .gift-btn:hover .gift-art { transform: scale(1.06); }
 .gift-btn:active .gift-art, .gift-btn.down .gift-art { background-image: url("/ui/gifts/reward-down.png"); transform: none; }
 /* o brilho: halo dourado pulsando por tras + um "raio" que atravessa a caixa */
-.gift-glow { position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,102,.75) 0%, rgba(255,190,60,.35) 40%, transparent 70%); animation: gift-pulse 1.6s ease-in-out infinite; pointer-events: none; }
-.gift-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); background-size: 250% 100%; animation: gift-shine 2.4s linear infinite; mix-blend-mode: screen; }
+/* so' transform/opacity nas animacoes (compostas na GPU): background-position + mix-blend-mode
+   repintava a caixa a cada frame e no celular parecia que o icone ficava "redesenhando" */
+.gift-glow { position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,102,.75) 0%, rgba(255,190,60,.35) 40%, transparent 70%); animation: gift-pulse 1.6s ease-in-out infinite; pointer-events: none; will-change: transform, opacity; }
+/* a mascara fica no .gift-art (parado): recorta o raio que anda por dentro dele so' nos pixels da caixa */
+.gift-art { overflow: hidden; -webkit-mask: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; mask: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; }
+.gift-art::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%; background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%); transform: translateX(-120%); animation: gift-shine 2.4s linear infinite; will-change: transform; }
 @keyframes gift-pulse { 0%, 100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.15); opacity: 1; } }
-@keyframes gift-shine { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+@keyframes gift-shine { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(320%); } }
 .gift-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e8474b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #0e1017; }
 
 /* ---- janela */
