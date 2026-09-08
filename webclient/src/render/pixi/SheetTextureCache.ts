@@ -13,6 +13,8 @@ export class SheetTextureCache {
   private readonly missing = new Set<number>();
   /** contador de folhas prontas — o renderer redesenha quando muda */
   loaded = 0;
+  /** folhas pedidas e ainda em voo (a tela de carregando espera zerar) */
+  pending = 0;
 
   constructor(private readonly sheets: SheetIndex, private readonly urlOf: (file: string) => string) {}
 
@@ -51,6 +53,7 @@ export class SheetTextureCache {
   private load(file: string): Promise<void> {
     let p = this.loading.get(file);
     if (p) return p;
+    this.pending++;
     p = (async () => {
       try {
         const res = await fetch(this.urlOf(file));
@@ -64,6 +67,8 @@ export class SheetTextureCache {
         this.loaded++;
       } catch (e) {
         console.warn(`folha ${file}: ${(e as Error).message}`);
+      } finally {
+        this.pending--;
       }
     })();
     this.loading.set(file, p);

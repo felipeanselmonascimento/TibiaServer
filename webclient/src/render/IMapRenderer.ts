@@ -32,4 +32,9 @@ export interface IMapRenderer {
   destroy(): void;
   /** tile (no andar do jogador) sob um ponto do canvas, em px CSS relativos ao canvas */
   pickTile(x: number, y: number): Position | null;
+  /**
+   * o mapa ja' foi desenhado com TODAS as folhas que ele pediu (nenhuma em voo):
+   * a tela de carregando da entrada so' sai quando isso vira true
+   */
+  isReady(): boolean;
 }

@@ -30,6 +30,8 @@ export class PixiMapRenderer implements IMapRenderer {
   private readonly marks = new Graphics();
   private readonly spritePool: Sprite[] = [];
   private spritesUsed = 0;
+  /** frames desenhados de verdade (com mapa) desde o setScene */
+  private frames = 0;
   private lastDrawMs = 0;
   private resizeObserver: ResizeObserver | null = null;
   private readonly labels = new Map<number, { text: Text; bar: Graphics }>();
@@ -74,11 +76,13 @@ export class PixiMapRenderer implements IMapRenderer {
   }
 
   stats(): RendererStats { return { sheetsLoaded: this.sheets?.loaded ?? 0, spritesDrawn: this.spritesUsed, drawMs: this.lastDrawMs }; }
+  isReady(): boolean { return this.frames >= 2 && !!this.sheets && this.sheets.pending === 0; }
 
   setScene(scene: MapScene | null): void {
     this.sheets?.destroy();
     this.colorizer?.destroy();
     this.scene = scene;
+    this.frames = 0;
     this.sheets = scene ? new SheetTextureCache(scene.sheets, (f) => scene.sheetUrl(f)) : null;
     this.colorizer = this.sheets ? new OutfitColorizer(this.sheets) : null;
   }
@@ -110,6 +114,7 @@ export class PixiMapRenderer implements IMapRenderer {
     const { map, player } = scene;
     const center = map.centralPosition;
     if (center.x === 0 && center.y === 0) return;
+    this.frames++;
 
     this.beginSprites();
     map.expire(now, (e) => this.effectDuration(e), Infinity, ANIMATED_TEXT_DURATION); // missiles expiram no drawMissiles

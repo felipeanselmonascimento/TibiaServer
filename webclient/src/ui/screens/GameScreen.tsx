@@ -70,6 +70,23 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [huntsOpen, setHuntsOpen] = useState(false);
   /** celular: qual gaveta esta' aberta (os paineis laterais viram gavetas abaixo de 760 px) */
   const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
+  /**
+   * tela de entrada: brasao pulsando por cima de tudo ate' (1) estar online, (2) o mapa ter
+   * sido desenhado e (3) nenhuma folha de sprite estar em voo — 3 leituras seguidas, para
+   * o primeiro frame nao "passar" antes de pedir as folhas. Teto de 30 s por seguranca.
+   */
+  const [worldReady, setWorldReady] = useState(false);
+  useEffect(() => {
+    if (game.state !== "online") { setWorldReady(false); return; }
+    let ok = 0;
+    const started = performance.now();
+    const t = setInterval(() => {
+      const r = rendererRef.current;
+      ok = r?.isReady() ? ok + 1 : 0;
+      if (ok >= 3 || performance.now() - started > 30000) { setWorldReady(true); clearInterval(t); }
+    }, 100);
+    return () => clearInterval(t);
+  }, [game.state, game.session]);
   // presentes pendentes: o servidor manda no onLogin, mas reconexao (takeover) nao passa por ele
   const online = game.session?.isOnline ?? false;
   useEffect(() => { if (online) game.session?.requestGifts(); }, [online, game.session]);
@@ -304,6 +321,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const stats = game.session?.player.stats;
   const pos = game.session?.player.visualPosition;
   const busy = game.state === "connecting" || game.state === "handshake" || game.state === "pending";
+  const loadingWorld = !worldReady && game.state !== "error" && game.state !== "closed";
+  const loadingDetail = game.state === "online" ? "desenhando o mundo" : (game.detail ?? game.state);
   const containers = game.session ? [...game.session.containers.values()] : [];
 
   return (
@@ -376,6 +395,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.session.vocationOpen && <VocationWindow session={game.session} />}
       {game.session && game.scene && game.session.gifts.open && <GiftsWindow session={game.session} scene={game.scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
+      {loadingWorld && <LoadingOverlay full label="o jogo" detail={loadingDetail} />}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
       {game.session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(game.session.autopilot.text) ? ` (${/(\d+)%/.exec(game.session.autopilot.text)![1]}%)` : ""}`} />}
     </main>

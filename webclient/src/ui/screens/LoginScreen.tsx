@@ -18,7 +18,7 @@ export function LoginScreen() {
   return (
     <main className="screen screen-login">
       <div className="panel panel-login">
-        <img className="crest" src="/logo.png" alt="Elysera" />
+        <img className="crest" src={`${import.meta.env.BASE_URL}logo.png`} alt="Elysera" />
         <h1 className="title">Elysera</h1>
         <form onSubmit={onSubmit} className="form" data-testid="login-form" noValidate>
           <TextField id="email" label="E-mail" type="text" autoComplete="username" inputMode="email" autoCapitalize="none"

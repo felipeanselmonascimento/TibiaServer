@@ -5,3 +5,10 @@
 .loading-text { font-size: 15px; color: #e8dcc0; letter-spacing: 0.5px; text-shadow: 0 0 4px #000, 0 0 4px #000; animation: loading-blink 1.2s ease-in-out infinite; }
 @keyframes loading-pulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.08); opacity: 1; } }
 @keyframes loading-blink { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+/* entrada no jogo: opaco, com o fundo do login, e o brasao maior; some so' com tudo carregado */
+.loading-overlay-full { background: var(--ink, #0a0a12) url("/background.png") center / cover no-repeat; z-index: 120; cursor: default; }
+.loading-overlay-full::before { content: ""; position: absolute; inset: 0; background: rgba(4, 6, 14, 0.55); }
+.loading-overlay-full > * { position: relative; }
+.loading-overlay-full .loading-crest { width: 180px; height: 180px; }
+.loading-overlay-full .loading-text { font-size: 17px; letter-spacing: 1px; }
+.loading-detail { font-size: 12px; color: #9a9484; letter-spacing: 0.5px; }
