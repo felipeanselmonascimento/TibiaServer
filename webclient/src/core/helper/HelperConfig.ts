@@ -45,8 +45,17 @@ export interface ShooterProfile {
   runes: ShooterRune[];
 }
 
+import type { StanceRule, StanceSetting } from "./Stance";
+import { DEFAULT_ROUTE_CONFIG, type RouteConfig } from "./Route";
+
 export interface HelperConfig {
   terms: boolean;
+  /** postura padrao com qualquer monstro (aba Postura) */
+  stance: StanceSetting;
+  /** excecoes por monstro */
+  stanceRules: StanceRule[];
+  /** rota por nodes (a do catalogo da hunt, mandada pelo servidor ao entrar na instancia) */
+  route: RouteConfig;
   currentLockedTargetId: number;
   autoTargetEnabled: boolean;
   magicShooterOnHold: boolean;
@@ -123,9 +132,23 @@ export function defaultShooterProfile(): ShooterProfile {
   return { aura: 0, instance: 0, autoTargetMode: 1, spells, runes };
 }
 
+function loadStance(o: Record<string, unknown>, d: StanceSetting): StanceSetting {
+  const m = o.mode;
+  const mode: StanceSetting["mode"] = m === "chase" || m === "distance" ? m : d.mode;
+  const distance = Math.max(1, Math.min(6, num(o.distance, d.distance)));
+  const fleeBelow = Math.max(0, Math.min(90, num(o.fleeBelow, d.fleeBelow)));
+  const av = o.avoid;
+  const avoid: StanceSetting["avoid"] = av === "wave" || av === "beam" ? av : "none";
+  const danger = Math.max(0, Math.min(5, num(o.danger, d.danger)));
+  return { mode, distance, fleeBelow, avoid, danger };
+}
+
 export function defaultHelperConfig(): HelperConfig {
   return {
     terms: false,
+    stance: { mode: "chase", distance: 3, fleeBelow: 0, avoid: "none", danger: 1 },
+    stanceRules: [],
+    route: { ...DEFAULT_ROUTE_CONFIG },
     currentLockedTargetId: 0,
     autoTargetEnabled: false,
     magicShooterOnHold: false,
@@ -176,6 +199,9 @@ export function normalizeHelperConfig(raw: unknown): HelperConfig {
   const selected = str(r.selectedShooterProfile, "Default");
   return {
     terms: bool(r.terms, false),
+    stance: loadStance(obj(r.stance), d.stance),
+    stanceRules: Array.isArray(r.stanceRules) ? (r.stanceRules as unknown[]).map((x) => { const o = obj(x); return { ...loadStance(o, d.stance), name: str(o.name, ""), priority: num(o.priority, 0), enabled: bool(o.enabled, true), minCount: Math.max(1, Math.min(8, num(o.minCount, 1))), hpMin: Math.max(0, Math.min(100, num(o.hpMin, 0))), hpMax: Math.max(0, Math.min(100, num(o.hpMax, 100))) }; }).filter((x) => x.name) : [],
+    route: { follow: bool(obj(r.route).follow, d.route.follow), skipNearby: Math.max(1, Math.min(5, num(obj(r.route).skipNearby, d.route.skipNearby))) },
     currentLockedTargetId: 0,
     autoTargetEnabled: bool(r.autoTargetEnabled, false),
     magicShooterOnHold: false,

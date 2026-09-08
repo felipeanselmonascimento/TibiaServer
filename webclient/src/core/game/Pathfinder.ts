@@ -2,6 +2,19 @@ import type { GameMap } from "./GameMap";
 import { DIRECTION_DELTA, Direction, positionKey, type DirectionValue, type Position } from "./Position";
 import type { Tile } from "./Tile";
 
+/** corta um caminho no primeiro tile que o client ainda nao viu (o servidor nao anda no escuro) */
+export function knownPrefix(map: GameMap, from: Position, path: DirectionValue[]): DirectionValue[] {
+  const out: DirectionValue[] = [];
+  let p = from;
+  for (const d of path) {
+    const [dx, dy] = DIRECTION_DELTA[d];
+    p = { x: p.x + dx, y: p.y + dy, z: p.z };
+    if (map.getTile(p) === undefined) break;
+    out.push(d);
+  }
+  return out;
+}
+
 /** tile andavel para o click-to-walk (Tile::isWalkable do OTClient) */
 export function isWalkable(tile: Tile | undefined, ignoreCreatures = false): boolean {
   if (!tile || !tile.ground) return false;
@@ -12,14 +25,22 @@ export function isWalkable(tile: Tile | undefined, ignoreCreatures = false): boo
   return true;
 }
 
+export interface PathOptions {
+  /** tile que o client ainda nao viu conta como andavel (custo 2): e' como um bot anda para longe
+   *  sem ter o mapa inteiro — manda o trecho conhecido e recalcula conforme a tela revela */
+  optimistic?: boolean;
+}
+
 /**
  * A* nos tiles conhecidos do andar. Diagonal custa 3x (o servidor tambem atrasa o
  * passo diagonal). Devolve as direcoes ate' `to` ou null se nao ha' caminho.
  */
-export function findPath(map: GameMap, from: Position, to: Position, maxSteps = 128): DirectionValue[] | null {
+export function findPath(map: GameMap, from: Position, to: Position, maxSteps = 128, opts: PathOptions = {}): DirectionValue[] | null {
   if (from.z !== to.z) return null;
   if (from.x === to.x && from.y === to.y) return [];
-  if (!isWalkable(map.getTile(to), true)) return null; // destino com criatura: o servidor para ao lado
+  const optimistic = opts.optimistic === true;
+  const known = (p: Position) => map.getTile(p) !== undefined;
+  if (known(to) ? !isWalkable(map.getTile(to), true) : !optimistic) return null; // destino com criatura: o servidor para ao lado
   const dirs: DirectionValue[] = [Direction.North, Direction.East, Direction.South, Direction.West, Direction.NorthEast, Direction.SouthEast, Direction.SouthWest, Direction.NorthWest];
   const start = positionKey(from);
   const goal = positionKey(to);
@@ -48,8 +69,11 @@ export function findPath(map: GameMap, from: Position, to: Position, maxSteps = 
       const nk = positionKey(np);
       if (closed.has(nk)) continue;
       const isGoal = nk === goal;
-      if (!isWalkable(map.getTile(np), isGoal)) continue;
-      const cost = g + (d >= Direction.NorthEast ? 3 : 1);
+      const tile = map.getTile(np);
+      let step = d >= Direction.NorthEast ? 3 : 1;
+      if (tile === undefined) { if (!optimistic) continue; step += 1; }
+      else if (!isWalkable(tile, isGoal)) continue;
+      const cost = g + step;
       if (cost >= (gScore.get(nk) ?? Infinity)) continue;
       gScore.set(nk, cost);
       cameFrom.set(nk, [cur.key, d]);

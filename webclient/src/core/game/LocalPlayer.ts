@@ -28,6 +28,8 @@ export const InventorySlot = {
   Head: 1, Neck: 2, Back: 3, Body: 4, Right: 5, Left: 6, Legs: 7, Feet: 8, Ring: 9, Ammo: 10,
 } as const;
 export const INVENTORY_SLOTS = 10;
+/** slot 11 = purse (Store Inbox): onde chegam as compras da loja e onde a Loot Pouch mora */
+export const INVENTORY_SLOT_PURSE = 11;
 
 /** tipos do 0xEE (Otc::ResourceTypes_t) que a UI usa */
 export const ResourceType = {
@@ -62,7 +64,7 @@ export class LocalPlayer extends Creature {
   /** speedA/B/C do "new speed law" (0x17) */
   speedFormula: { a: number; b: number; c: number } | null = null;
   /** indice = slot (1..10); 0 fica vazio */
-  inventory: Array<Item | null> = new Array(INVENTORY_SLOTS + 1).fill(null);
+  inventory: Array<Item | null> = new Array(INVENTORY_SLOT_PURSE + 1).fill(null);
   /** prewalk classico: passos previstos ainda nao confirmados pelo 0x6D (o 1o e' o proximo) */
   preWalks: Position[] = [];
   /** posicao prevista (destino do prewalk) — null quando esta' sincronizado com o servidor */

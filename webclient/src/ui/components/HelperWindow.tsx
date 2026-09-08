@@ -4,6 +4,7 @@ import type { MapScene } from "@/render/IMapRenderer";
 import { Item } from "@/core/game/Thing";
 import { ThingCategory } from "@/core/assets/ThingTypes";
 import { AUTO_TARGET_MODES, POTIONS, defaultShooterProfile, type HelperConfig } from "@/core/helper/HelperConfig";
+import { AVOID_MODES, STANCE_MODES } from "@/core/helper/Stance";
 import { SpellCatalog, type SpellInfo } from "@/core/helper/SpellCatalog";
 import { HelperEngine, type HelperLogKind } from "@/core/helper/HelperEngine";
 import { OutfitPreview } from "./OutfitWindow";
@@ -76,7 +77,14 @@ const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: n, label: String(n)
 const PRIOS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: n, label: String(n) }));
 const REPEATS = [0, 1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: n ? `a cada ${n}` : "sempre" }));
 const PERCENTS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => ({ value: n, label: `${n}%` }));
-const TABS = [["cura", "Cura"], ["shooter", "Shooter"], ["amigos", "Amigos"], ["extras", "Extras"]] as const;
+const TABS = [["cura", "Cura"], ["shooter", "Shooter"], ["postura", "Postura"], ["rota", "Rota"], ["amigos", "Amigos"], ["extras", "Extras"]] as const;
+const COUNTS_MIN = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: n === 1 ? "qualquer qtd" : `${n}+ na tela` }));
+const HPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => ({ value: n, label: `${n}%` }));
+const DANGERS = [0, 1, 2, 3, 4, 5].map((n) => ({ value: n, label: n === 0 ? "perigo 0" : `perigo ${n}` }));
+const SKIPS = [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `${n} SQM` }));
+const DISTANCES = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} SQM` }));
+const FLEES = [0, 10, 20, 30, 40, 50, 60, 70].map((n) => ({ value: n, label: n ? `fugir com vida < ${n}%` : "nunca fugir" }));
+const PRIOS_STANCE = [0, 1, 2, 3, 4, 5].map((n) => ({ value: n, label: n ? `prio ${n}` : "prio normal" }));
 type Tab = (typeof TABS)[number][0];
 type PickTarget = { kind: "heal" | "training" | "haste"; i: number } | { kind: "potion"; i: number } | { kind: "shooter"; i: number } | { kind: "rune"; i: number } | { kind: "exercise" };
 export const ago = (now: number, at: number) => { const s = Math.max(0, Math.round((now - at) / 1000)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}min`; };
@@ -403,6 +411,85 @@ function HelperDialog({ session, scene }: { session: GameSession; scene: MapScen
                   <span className="spacer" />
                   <span className="hint">Shooter e auto target desligam sozinhos em zona de protecao.</span>
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="postura" className="hw-two">
+            <Card accent="#f0c75e">
+              <CardHeader><CardTitle>Como agir com o monstro</CardTitle><CardDescription>{st.reasons.posture || "vale para qualquer monstro sem regra propria"}</CardDescription></CardHeader>
+              <CardContent>
+                <div className="row">
+                  <span className="lbl">Padrao</span>
+                  <Sel value={c.stance.mode} testId="stance-mode" options={STANCE_MODES} onChange={(v) => upd((cfg) => { cfg.stance.mode = v; })} />
+                  {c.stance.mode === "distance" && <Sel value={c.stance.distance} testId="stance-distance" options={DISTANCES} onChange={(v) => upd((cfg) => { cfg.stance.distance = v; })} />}
+                  <Sel value={c.stance.fleeBelow} options={FLEES} onChange={(v) => upd((cfg) => { cfg.stance.fleeBelow = v; })} />
+                  <Sel value={c.stance.avoid} options={AVOID_MODES} onChange={(v) => upd((cfg) => { cfg.stance.avoid = v; })} />
+                  <Sel value={c.stance.danger} options={DANGERS} onChange={(v) => upd((cfg) => { cfg.stance.danger = v; })} />
+                </div>
+                <div className="hw-explain">
+                  <p><b>Antes de cada passo o Helper monta um mapa de custos</b> em volta de voce: tile bloqueado, criatura, campo de fogo/veneno/energia, o <b>perigo</b> em volta de cada monstro e, se o bicho solta <b>wave ou beam</b>, as linhas na frente dele. Toda postura escolhe o passo mais barato nesse mapa, entao ele sai do fogo e nao fica na frente do dragao sem voce configurar nada.</p>
+                  <ul>
+                    <li><b>Melee (persegue)</b>: o chase do jogo cola no alvo e voce bate. So' sai do lugar se estiver num campo ou numa wave. Para knight e monk.</li>
+                    <li><b>Manter distancia</b>: vai ate' o alvo e para a N SQMs dele (nao espera o bicho vir); se algum chega mais perto que isso, da' o passo que mais afasta sem sair do alcance de tiro. Mago e paladino.</li>
+                    <li><b>Fugir</b>: com a sua vida abaixo da marca, larga o alvo e se afasta de tudo.</li>
+                    <li><b>Perigo</b> (0 a 5): o quanto ele evita ficar perto daquele monstro. <b>Solta wave/beam</b>: marca as linhas na frente do bicho como perigo.</li>
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+            <Card accent="#c9a6ff">
+              <CardHeader><CardTitle>Regras por monstro</CardTitle><CardDescription>uma linha por situacao: quantos na tela e a vida do alvo</CardDescription><CardAction><Button variant="outline" size="sm" data-testid="stance-add" onClick={() => upd((cfg) => { cfg.stanceRules.push({ name: "", mode: "distance", distance: 4, fleeBelow: 0, avoid: "none", danger: 1, priority: 0, enabled: true, minCount: 1, hpMin: 0, hpMax: 100 }); })}>Adicionar</Button></CardAction></CardHeader>
+              <CardContent>
+                <div className="hw-explain">
+                  <p>Como no ElfBot: a regra vale quando ha' <b>pelo menos N</b> desse monstro na tela e a <b>vida do alvo</b> esta' na faixa. Havendo mais de uma que sirva, ganha a mais especifica. Exemplos: "Dragon, qualquer qtd, 0 a 100%: manter 4" e "Dragon, 3+ na tela: fugir com vida abaixo de 50%" e "Dragon, 0 a 20%: melee" para terminar o que ja' esta' quase morto. <b>Prio</b> faz o alvo automatico preferir esse monstro.</p>
+                </div>
+                {c.stanceRules.length === 0 && <div className="hint">Nenhuma regra. Sem regra, vale o padrao de cima.</div>}
+                {c.stanceRules.map((r, i) => (
+                  <div className="hw-rule" key={i} data-testid={`stance-rule-${i}`}>
+                    <div className="row">
+                      <Switch size="sm" checked={r.enabled} onCheckedChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.enabled = v; })} />
+                      <Input type="text" placeholder="nome do monstro" value={r.name} data-testid={`stance-rule-name-${i}`} onChange={(e) => upd((cfg) => { cfg.stanceRules[i]!.name = e.target.value; })} />
+                      <Sel size="sm" value={r.minCount} options={COUNTS_MIN} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.minCount = v; })} />
+                      <span className="hint">vida</span>
+                      <Sel size="sm" value={r.hpMin} options={HPS} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.hpMin = v; })} />
+                      <span className="hint">a</span>
+                      <Sel size="sm" value={r.hpMax} options={HPS} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.hpMax = v; })} />
+                      <Sel size="sm" value={r.priority} options={PRIOS_STANCE} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.priority = v; })} />
+                      <Button variant="ghost" size="sm" title="Remover" onClick={() => upd((cfg) => { cfg.stanceRules.splice(i, 1); })}>×</Button>
+                    </div>
+                    <div className="row">
+                      <span className="hint">faz</span>
+                      <Sel size="sm" value={r.mode} options={STANCE_MODES} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.mode = v; })} />
+                      {r.mode === "distance" && <Sel size="sm" value={r.distance} options={DISTANCES} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.distance = v; })} />}
+                      <Sel size="sm" value={r.fleeBelow} options={FLEES} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.fleeBelow = v; })} />
+                      <Sel size="sm" value={r.avoid} options={AVOID_MODES} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.avoid = v; })} />
+                      <Sel size="sm" value={r.danger} options={DANGERS} onChange={(v) => upd((cfg) => { cfg.stanceRules[i]!.danger = v; })} />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="rota" className="hw-two">
+            <Card accent="#4fb0e6">
+              <CardHeader><CardTitle>Rota por nodes</CardTitle><CardDescription>{st.reasons.route || "a rota vem do servidor ao ligar uma hunt"}</CardDescription><CardAction><Switch size="sm" checked={c.route.follow} data-testid="route-follow" onCheckedChange={(v) => upd((cfg) => { cfg.route.follow = v; })} /></CardAction></CardHeader>
+              <CardContent>
+                <div className="row">
+                  <span className="lbl">Perto = </span>
+                  <Sel value={c.route.skipNearby} testId="route-skip" options={SKIPS} onChange={(v) => upd((cfg) => { cfg.route.skipNearby = v; })} />
+                  <span className="hint">node atual: <b>{st.routeNode || "—"}</b>{session.autopilot.route.length ? ` de ${session.autopilot.route.length}` : ""}</span>
+                </div>
+                <div className="hw-explain">
+                  <p><b>Como funciona:</b> ao ligar uma hunt, o servidor manda os pontos de spawn da area como <b>nodes</b>. Node e' referencia, nao trilho: chegar a "Perto" SQMs de um ja' conta como cumprido, e se depois de uma luta houver um node mais a frente a essa distancia, ele pula direto para o seguinte. Por isso o personagem anda em curvas e nao volta correndo para o ponto exato onde parou.</p>
+                  <p>A rota <b>pausa enquanto voce tem alvo</b> e retoma quando o Helper nao marca ninguem. Se ficar 3,5 s travado num node, pula para o proximo. Desligue o interruptor para andar na mao dentro da hunt.</p>
+                </div>
+                {session.autopilot.route.length > 0 && (
+                  <ol className="hw-nodes">
+                    {session.autopilot.route.map((n, i) => <li key={i} className={st.routeNode === i + 1 ? "now" : ""}>{i + 1}. {n.x},{n.y},{n.z}</li>)}
+                  </ol>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

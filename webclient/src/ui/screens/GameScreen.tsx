@@ -35,8 +35,10 @@ import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 import { HelperWindow } from "../components/HelperWindow";
 import { HelperPanel } from "../components/HelperPanel";
 import { HuntsPanel } from "../components/HuntsPanel";
+import { TouchPad } from "../components/TouchPad";
 import { HuntsWindow } from "../components/HuntsWindow";
 import { VocationWindow } from "../components/VocationWindow";
+import { GiftButton, GiftsWindow } from "../components/Gifts";
 
 const HOTKEYS_SETTING = "hotkeys";
 const helperSettingKey = (playerId: number) => `helper.${playerId}`;
@@ -66,6 +68,11 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [chatFocus, setChatFocus] = useState(0);
   const [helperOpen, setHelperOpen] = useState(false);
   const [huntsOpen, setHuntsOpen] = useState(false);
+  /** celular: qual gaveta esta' aberta (os paineis laterais viram gavetas abaixo de 760 px) */
+  const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
+  // presentes pendentes: o servidor manda no onLogin, mas reconexao (takeover) nao passa por ele
+  const online = game.session?.isOnline ?? false;
+  useEffect(() => { if (online) game.session?.requestGifts(); }, [online, game.session]);
   const chatFocused = useRef(false);
 
   useEffect(() => {
@@ -302,6 +309,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   return (
     <main className="screen screen-game">
       <div className="hud-top">
+        <button type="button" className={`hud-drawer-btn mobile-only${drawer === "left" ? " active" : ""}`} data-testid="drawer-left" aria-label="Helper e Hunts" onClick={() => setDrawer(drawer === "left" ? null : "left")}>☰</button>
         <span className="hud-name">{character?.name ?? "—"}</span>
         {stats && game.state === "online" && (
           <span className="hud-stats" data-testid="hud-stats">
@@ -309,6 +317,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           </span>
         )}
         <span className={`hud-state hud-state-${game.state}`} data-testid="session-state">{game.state}{game.detail ? ` — ${game.detail}` : ""}</span>
+        <div className="hud-actions">
         {game.state === "online" && <button type="button" className={`btn btn-secondary btn-small bless-btn-${game.session?.blessings.visualState ?? 0}`} data-testid="blessings-button" onClick={() => game.session?.requestBlessings()}>Bless</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="store-button" onClick={() => game.session?.openStore()}>Store</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="market-button" onClick={() => game.session?.openMarket()}>Market</button>}
@@ -318,19 +327,24 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="quests-button" onClick={() => game.session?.requestQuestLog()}>Quests</button>}
         {game.state === "online" && <button type="button" className="btn btn-secondary btn-small" data-testid="outfit-button" onClick={() => game.session?.requestOutfit()}>Outfit</button>}
         <button type="button" className="btn btn-secondary btn-small" onClick={() => { leaving.current = true; game.session?.disconnect(); onLeave(); }}>Sair</button>
+        </div>
+        <button type="button" className={`hud-drawer-btn mobile-only${drawer === "right" ? " active" : ""}`} data-testid="drawer-right" aria-label="Inventario e mapa" onClick={() => setDrawer(drawer === "right" ? null : "right")}>🎒</button>
       </div>
-      <div className="game-body">
+      <div className={`game-body${drawer ? ` drawer-${drawer}` : ""}`}>
+        {drawer && <div className="drawer-backdrop mobile-only" data-testid="drawer-backdrop" onClick={() => setDrawer(null)} />}
         {game.session && game.scene && (
           <aside className="left-panel" data-testid="left-panel">
-            <HelperPanel session={game.session} onOpen={() => setHelperOpen(true)} />
-            <HuntsPanel session={game.session} onOpen={() => setHuntsOpen(true)} />
+            <HelperPanel session={game.session} onOpen={() => { setDrawer(null); setHelperOpen(true); }} />
+            <HuntsPanel session={game.session} onOpen={() => { setDrawer(null); setHuntsOpen(true); }} />
           </aside>
         )}
         <div className="map-column">
           <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
+          {game.session && game.state === "online" && <TouchPad session={game.session} />}
           {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
           {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
           {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
+          {game.session && game.session.gifts.pending.length > 0 && <GiftButton session={game.session} />}
           {game.session && <ChatPanel session={game.session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />}
         </div>
         {game.session && game.scene && (
@@ -360,8 +374,10 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {game.session && game.scene && <HelperWindow open={helperOpen} session={game.session} scene={game.scene} onClose={() => setHelperOpen(false)} />}
       {game.session && huntsOpen && <HuntsWindow session={game.session} onClose={() => setHuntsOpen(false)} />}
       {game.session && game.session.vocationOpen && <VocationWindow session={game.session} />}
+      {game.session && game.scene && game.session.gifts.open && <GiftsWindow session={game.session} scene={game.scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
+      {game.session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(game.session.autopilot.text) ? ` (${/(\d+)%/.exec(game.session.autopilot.text)![1]}%)` : ""}`} />}
     </main>
   );
 }

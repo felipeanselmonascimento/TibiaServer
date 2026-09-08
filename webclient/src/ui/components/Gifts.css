@@ -1,0 +1,46 @@
+/* Presentes: caixinha dourada no canto do mapa + janela de pegar */
+.gift-btn { position: absolute; right: 10px; bottom: calc(var(--chat-h, 160px) + 10px); width: 50px; height: 50px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 5; }
+.gift-art { position: absolute; inset: 0; background: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; image-rendering: pixelated; transition: transform .12s; }
+.gift-btn:hover .gift-art { transform: scale(1.06); }
+.gift-btn:active .gift-art, .gift-btn.down .gift-art { background-image: url("/ui/gifts/reward-down.png"); transform: none; }
+/* o brilho: halo dourado pulsando por tras + um "raio" que atravessa a caixa */
+.gift-glow { position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,102,.75) 0%, rgba(255,190,60,.35) 40%, transparent 70%); animation: gift-pulse 1.6s ease-in-out infinite; pointer-events: none; }
+.gift-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); background-size: 250% 100%; animation: gift-shine 2.4s linear infinite; mix-blend-mode: screen; }
+@keyframes gift-pulse { 0%, 100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes gift-shine { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+.gift-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e8474b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #0e1017; }
+
+/* ---- janela */
+.gifts { width: min(640px, 96vw); max-height: 92vh; overflow: auto; background: radial-gradient(700px 260px at 20% -10%, #3a2e14 0%, transparent 60%), linear-gradient(180deg, #151826, #0e1017); border: 1px solid var(--gold-dark); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.05); color: var(--text); font-size: 13px; padding: 14px 16px 16px; }
+.gifts .spacer { flex: 1; }
+.gifts button.ghost { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; border: 1px solid #3a3e50; background: #1b1e2a; color: var(--text); cursor: pointer; }
+.gifts button.ghost.close { font-size: 18px; line-height: 1; padding: 2px 9px; }
+.gifts-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.gifts-art { width: 50px; height: 50px; flex: none; background: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(240,199,94,.5)); }
+.gifts-brand { display: flex; flex-direction: column; gap: 2px; }
+.gifts-title { font-family: Cinzel, Georgia, serif; letter-spacing: 3px; color: var(--gold); font-size: 22px; text-shadow: 0 0 18px rgba(240,199,94,.25); }
+.gifts-sub { color: var(--muted); font-size: 12px; }
+.gifts-list { display: flex; flex-direction: column; gap: 10px; }
+.gifts-empty { color: var(--muted); padding: 20px; text-align: center; }
+.gifts-foot { margin-top: 12px; color: var(--muted); font-size: 11px; }
+.gifts-foot b { color: var(--gold); }
+
+.gift-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid #3a3320; background: radial-gradient(400px 120px at 0% 0%, rgba(240,199,94,.10) 0%, transparent 60%), #12151f; }
+.gift-card-pic { flex: none; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 10px; background: #0d0f16; border: 1px solid #3a3320; box-shadow: inset 0 0 14px rgba(240,199,94,.12); }
+.gift-item { display: inline-grid; place-items: center; image-rendering: pixelated; }
+.gift-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gift-card-kicker { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; }
+.gift-card-name { font-family: Cinzel, Georgia, serif; font-size: 18px; color: var(--gold); }
+.gift-card-desc { margin: 0; color: #c9c3b2; font-size: 12.5px; line-height: 1.45; }
+.gift-take { flex: none; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 18px; border-radius: 9px; border: 0; background: linear-gradient(180deg, #f7d87a, #c99a2e); color: #2a1d05; cursor: pointer; box-shadow: 0 6px 18px rgba(240,199,94,.25); }
+.gift-take:hover { filter: brightness(1.08); }
+
+.gift-card.exercise { align-items: stretch; }
+.gift-slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.gift-slot { position: relative; width: 66px; height: 78px; padding: 0; border-radius: 8px; border: 1px solid #262a38; background: #0d0f16; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: border-color .12s, box-shadow .12s; }
+.gift-slot:hover { border-color: #4a5068; }
+.gift-slot.sel { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(240,199,94,.3), 0 0 14px rgba(240,199,94,.25); }
+.gift-slot.rec { background: linear-gradient(180deg, #14231a, #0d0f16); }
+.gift-rec { font-size: 8.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--ok); font-weight: 700; }
+.gift-card-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.gift-chosen { color: var(--muted); font-size: 12px; }

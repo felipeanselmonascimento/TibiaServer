@@ -3623,8 +3623,12 @@ void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const st
 		}
 
 		if (!nearCorpse) {
+			// Longe do corpo so' entra o que vai parar na pouch. O destino sai do MESMO
+			// resolvedor do loot (findManagedContainer): a pouch e' a bag principal do
+			// loot e vence o container padrao/fallback da mochila.
 			const auto &pouch = player->getLootPouch();
-			const auto &target = player->getManagedContainer(getObjectCategory(item), true);
+			bool fallbackProbe = false;
+			const auto &target = pouch ? findManagedContainer(player, fallbackProbe, getObjectCategory(item), true) : nullptr;
 			if (!pouch || target != pouch) {
 				if (item->getWorth() != 0) {
 					missedAnyGold = true;
@@ -3775,6 +3779,23 @@ void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const st
 
 std::shared_ptr<Container> Game::findManagedContainer(const std::shared_ptr<Player> &player, bool &fallbackConsumed, ObjectCategory_t category, bool isLootContainer) {
 	auto lootContainer = player->getManagedContainer(category, isLootContainer);
+	// Loot Pouch = "bag principal" do loot (2026-09-08): quem tem a pouch recebe o loot
+	// nela. Ela vence o container PADRAO (inclusive a mochila que o fallback do quick
+	// loot grava como padrao); so' um container marcado para a categoria ESPECIFICA
+	// (premium, Manage Loot Containers) continua na frente.
+	if (isLootContainer) {
+		if (const auto &pouch = player->getLootPouch()) {
+			bool explicitForCategory = false;
+			if (category != OBJECTCATEGORY_DEFAULT) {
+				const auto &managed = player->getManagedContainers();
+				const auto it = managed.find(category);
+				explicitForCategory = it != managed.end() && it->second.first != nullptr;
+			}
+			if (!explicitForCategory) {
+				lootContainer = pouch;
+			}
+		}
+	}
 	if (!lootContainer && player->quickLootFallbackToMainContainer && !fallbackConsumed) {
 		auto fallbackItem = player->getInventoryItem(CONST_SLOT_BACKPACK);
 		auto mainBackpack = fallbackItem ? fallbackItem->getContainer() : nullptr;

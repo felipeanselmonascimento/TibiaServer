@@ -148,6 +148,15 @@ try {
     await send(ws, "Network.enable");
     await send(ws, "Network.emulateNetworkConditions", { offline: false, latency: Number(process.env.PROBE_LATENCY), downloadThroughput: -1, uploadThroughput: -1 });
   }
+  // PROBE_EMULATE=LxA[@dpr]: viewport de celular de verdade (Emulation.setDeviceMetricsOverride +
+  // touch): o --window-size sozinho nao desce de ~500 px de largura no Chrome headless
+  if (process.env.PROBE_EMULATE) {
+    const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(process.env.PROBE_EMULATE);
+    if (m) {
+      await send(ws, "Emulation.setDeviceMetricsOverride", { width: Number(m[1]), height: Number(m[2]), deviceScaleFactor: Number(m[3] || 1), mobile: true });
+      await send(ws, "Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    }
+  }
   await send(ws, "Page.navigate", { url });
   // ---- acoes agendadas: TODAS num so' cronograma, ordenado por @seg -------------
   // (antes cada grupo rodava na ordem do codigo — cliques, teclas, toques, hold, type —

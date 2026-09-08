@@ -1,26 +1,22 @@
--- Autopilot (Elysera): o SERVIDOR caca com o personagem.
+-- Autopilot (Elysera): o SERVIDOR da' a INSTANCIA e o RESPAWN; o resto e' do client.
 --
--- O jogador escolhe uma hunt (lib/core/autopilot_hunts.lua, gerado) e o servidor faz o
--- ciclo inteiro: repoe supplies na loja da hunt, anda ate' os waypoints, escolhe alvo,
--- persegue, usa potion/spells do preset do Helper, loota os corpos e volta para vender
--- quando as potions acabam ou a cap enche. Tudo passa pelos mesmos caminhos que um
--- client usaria (Player:walkTo / setTarget / castSpellWords / useItemOnCreature — binds
--- em player_functions.cpp), entao cooldown, mana, PZ e cap valem igual.
+-- O jogador escolhe uma hunt (lib/core/autopilot_hunts.lua, gerado) e o servidor monta uma
+-- copia privada da area (autopilot_instances.lua), teleporta o personagem para dentro e
+-- mantem os monstros nascendo nela exatamente como no mapa real (cada ponto do XML com o
+-- proprio spawntime). Andar, escolher alvo, lutar, curar, kitar, repor — tudo isso e' do
+-- Helper/cavebot no webclient (decisao do Felipe, 2026-09-08: "so' instancia e respawn").
+-- O loot cai na Loot Pouch pela auto loot do Canary.
 --
--- Comandos: !autopilot start [hunt] | stop | status | list
--- Opcode estendido 118 (webclient): C->S "start|<hunt>", "stop", "preset|<...>"
+-- Comandos: !autopilot start [hunt] | stop | status | list | instances
+-- Opcode estendido 118 (webclient): C->S "start|<hunt>", "stop", "status", "hunts"
 --                                     S->C "state|<fase>|<texto>|<alvo>|<kills>|<potions>|<ouro>|<hunt>"
---                                          "hunts|<key>	<nome>	<lvmin>	<lvmax>	<cidade>	<descricao>	<monstro,...>;..."
+--                                          "hunts|<key>\t<nome>\t<lvmin>\t<lvmax>\t<cidade>\t<descricao>\t<monstro,...>;..."
+-- Fases: loading (copia sendo montada) -> hunt (dentro da copia) -> stopped.
 
 local OPCODE = 118
 local TICK_MS = 400
-local FLEE_HP_PERCENT = 25
-local POTION_INTERVAL = 1000
-local CAST_INTERVAL = 700
-local LOOT_RADIUS = 6
+local POUCH_ID = 23721 -- Loot Pouch: o loot do que ele mata cai nela sozinho (auto loot do Canary)
 local SEE_X, SEE_Y = 7, 5
-local STUCK_MS = 3500
-local MIN_FREE_CAP = 60
 
 Autopilot = Autopilot or {}
 local sessions = {} -- [playerId] = estado
@@ -37,6 +33,28 @@ local function send(player, text)
 	msg:addString(text, "autopilot")
 	msg:sendToPlayer(player)
 	msg:delete()
+end
+
+-- posicao do catalogo (mundo real) -> onde ela esta' para esta sessao (instancia ou o proprio mundo)
+local function P(st, pos)
+	if st.slot then
+		return AutopilotInstances.toSlot(st.slot, pos)
+	end
+	return pos
+end
+
+-- teleporte que confere se chegou (tile ocupado/bloqueado falha em silencio): tenta os vizinhos
+local function teleport(player, pos)
+	for _, d in ipairs({ { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }) do
+		local try = Position(pos.x + d[1], pos.y + d[2], pos.z)
+		player:teleportTo(try, false)
+		local here = player:getPosition()
+		if here.x == try.x and here.y == try.y and here.z == try.z then
+			here:sendMagicEffect(CONST_ME_TELEPORT)
+			return true
+		end
+	end
+	return false
 end
 
 local function pct(cur, max)
@@ -62,6 +80,9 @@ end
 -- estado para a UI: fase + texto + alvo + contadores
 local function report(st, player, text)
 	st.text = text or st.text or ""
+	if st.money0 then
+		st.gold = math.max(0, player:getMoney() + (st.spent or 0) - st.money0)
+	end
 	local target = player:getTarget()
 	send(player, string.format("state|%s|%s|%s|%d|%d|%d|%s", st.phase, st.text, target and target:getName() or "", st.kills, player:getItemCount(st.potionId), st.gold, st.hunt or ""))
 end
@@ -69,92 +90,6 @@ end
 local function say(st, player, text)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] " .. text)
 	report(st, player, text)
-end
-
--- ---------------------------------------------------------------- preset do Helper
--- "preset|heal:<words>@<pct>;...|pot:<id>@<pct>;...|shoot:<words>@<creatures>@<manapct>;..."
-local function parsePreset(buffer)
-	local preset = { heal = {}, potions = {}, shoot = {} }
-	for section in string.gmatch(buffer, "|([^|]+)") do
-		local kind, body = string.match(section, "^(%a+):(.*)$")
-		if kind == "heal" then
-			for words, p in string.gmatch(body, "([^;@]+)@(%d+)") do
-				table.insert(preset.heal, { words = words, percent = tonumber(p) })
-			end
-		elseif kind == "pot" then
-			for id, p in string.gmatch(body, "(%d+)@(%d+)") do
-				table.insert(preset.potions, { id = tonumber(id), percent = tonumber(p) })
-			end
-		elseif kind == "shoot" then
-			for words, c, p in string.gmatch(body, "([^;@]+)@(%d+)@(%d+)") do
-				table.insert(preset.shoot, { words = words, creatures = tonumber(c), percent = tonumber(p) })
-			end
-		end
-	end
-	table.sort(preset.heal, function(a, b)
-		return a.percent < b.percent
-	end)
-	return preset
-end
-
--- ---------------------------------------------------------------- mundo
-local function monstersNear(player, hunt, rx, ry, st)
-	local pos = player:getPosition()
-	local out = {}
-	local t = st and clockMs(st) or 0
-	for _, c in ipairs(Game.getSpectators(pos, false, false, rx, rx, ry, ry)) do
-		if c:isMonster() and hunt.monsters[c:getName()] and c:getHealth() > 0 and not c:getMaster() then
-			local banned = st and st.banned[c:getId()]
-			if not banned or banned < t then
-				table.insert(out, c)
-			end
-		end
-	end
-	table.sort(out, function(a, b)
-		return chebyshev(pos, a:getPosition()) < chebyshev(pos, b:getPosition())
-	end)
-	return out
-end
-
-local function monstersWithin(player, hunt, r)
-	local n = 0
-	local pos = player:getPosition()
-	for _, c in ipairs(monstersNear(player, hunt, r, r, nil)) do
-		if chebyshev(pos, c:getPosition()) <= r then
-			n = n + 1
-		end
-	end
-	return n
-end
-
-local function corpseKey(item)
-	local p = item:getPosition()
-	return string.format("%d:%d:%d:%d", p.x, p.y, p.z, item:getId())
-end
-
--- corpos com loot num raio (no mesmo andar), ignorando os ja' saqueados
-local function corpsesNear(st, player, r)
-	local pos = player:getPosition()
-	local out = {}
-	for dy = -r, r do
-		for dx = -r, r do
-			local tile = Tile(Position(pos.x + dx, pos.y + dy, pos.z))
-			if tile then
-				local items = tile:getItems()
-				if items then
-					for _, item in ipairs(items) do
-						if item:isContainer() and item:getType():isCorpse() and not st.looted[corpseKey(item)] then
-							table.insert(out, item)
-						end
-					end
-				end
-			end
-		end
-	end
-	table.sort(out, function(a, b)
-		return chebyshev(pos, a:getPosition()) < chebyshev(pos, b:getPosition())
-	end)
-	return out
 end
 
 local function backpack(player)
@@ -165,205 +100,138 @@ local function backpack(player)
 	return nil
 end
 
-local function lootCorpse(st, player, corpse)
-	local bp = backpack(player)
-	local container = Container(corpse:getUniqueId())
-	local took, gold = 0, 0
-	if container then
-		for _, item in ipairs(container:getItems()) do
-			local id = item:getId()
-			local count = item:getCount()
-			if id == 3031 or id == 3035 or id == 3043 then -- gold, platinum, crystal
-				local worth = count * (id == 3031 and 1 or id == 3035 and 100 or 10000)
-				if item:remove() then
-					player:addMoney(worth)
-					gold = gold + worth
-				end
-			elseif bp then
-				local lootId = id
-				if item:moveTo(bp) then
-					took = took + 1
-					st.lootIds[lootId] = true -- so' o que veio de corpo pode ser vendido
-				end
+-- ---------------------------------------------------------------- loot pouch
+-- O autopilot NAO abre corpo: o loot cai na Loot Pouch pela auto loot do servidor
+-- (Creature::onDeath -> checkAutoLoot -> playerQuickLootCorpse; a pouch e' o container
+-- padrao e colhe de longe). Aqui so' se garante que o jogador TEM a pouch (de graca)
+-- e que a auto loot esta' ligada durante a hunt.
+local function ensureLootPouch(player, enable)
+	if not player:getLootPouch() then
+		-- a pouch mora na PURSE (store inbox), como uma compra da loja; a mochila e' o plano B
+		-- (addItem levanta erro de Lua quando nao cabe, nao devolve nil: pcall)
+		local created
+		local inbox = player:getStoreInbox()
+		if inbox then
+			local ok, item = pcall(function() return inbox:addItem(POUCH_ID, 1) end)
+			created = ok and item or nil
+		end
+		if not created then
+			local bp = backpack(player)
+			if bp and bp:getEmptySlots() > 0 then
+				local ok, item = pcall(function() return bp:addItem(POUCH_ID, 1) end)
+				created = ok and item or nil
+			end
+		end
+		if created then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You received a Loot Pouch: the loot of what you kill goes into it.")
+			if GiftsRefresh then
+				GiftsRefresh(player) -- tira o presente "pouch" da caixinha
 			end
 		end
 	end
-	st.looted[corpseKey(corpse)] = clockMs(st)
-	st.gold = st.gold + gold
-	return took, gold
+	if enable and (player:getFeature(Features.AutoLoot) or 0) == 0 then
+		player:setFeature(Features.AutoLoot, 1)
+		if LootPouchPushState then
+			LootPouchPushState(player)
+		end
+	end
 end
+Autopilot = Autopilot or {}
+Autopilot.ensureLootPouch = ensureLootPouch
 
--- ---------------------------------------------------------------- andar
-local function walkTo(st, player, pos, maxDist)
-	local here = player:getPosition()
-	if chebyshev(here, pos) <= (maxDist or 0) and here.z == pos.z then
-		return true
-	end
-	local key = string.format("%d:%d:%d", pos.x, pos.y, pos.z)
-	local t = clockMs(st)
-	-- re-emite o caminho a cada 1,5 s ou quando o alvo mudou (o autowalk do servidor consome a fila)
-	if st.walkKey ~= key or t - (st.walkAt or 0) > 1500 then
-		st.walkKey = key
-		st.walkAt = t
-		if not player:walkTo(pos, 0, maxDist or 0, 300) then
-			st.walkFails = (st.walkFails or 0) + 1
-			return false
+-- ---------------------------------------------------------------- spawner da instancia
+-- Identico ao mapa real: cada monstro de cada ponto do XML (hunt.spawns, gerado) nasce na copia
+-- na posicao dele e, quando morre, renasce depois do PROPRIO spawntime — sem depender de onde o
+-- jogador esta'. Mesma regra do Canary: nao nasce enquanto um jogador enxerga o ponto (renasce
+-- assim que ele se afasta), para nao brotar na frente de ninguem.
+local function playerSees(pos)
+	for _, c in ipairs(Game.getSpectators(pos, false, true, SEE_X, SEE_X, SEE_Y, SEE_Y)) do
+		if c:isPlayer() then
+			return true
 		end
-	end
-	-- travado: posicao nao muda ha' STUCK_MS
-	if st.lastPos and st.lastPos.x == here.x and st.lastPos.y == here.y and st.lastPos.z == here.z then
-		if t - (st.lastMoveAt or t) > STUCK_MS then
-			return nil -- sinal de "preso"
-		end
-	else
-		st.lastPos = here
-		st.lastMoveAt = t
 	end
 	return false
 end
 
--- ---------------------------------------------------------------- combate
-local function fight(st, player, hunt)
-	local t = clockMs(st)
-	local hp = hpPercent(player)
-	local preset = st.preset
+-- monta a lista de slots (um por monstro do XML) na entrada da instancia
+local function initSpawns(st, hunt)
+	st.spawnSlots = {}
+	for _, sp in ipairs(hunt.spawns or {}) do
+		for _, m in ipairs(sp.monsters or {}) do
+			table.insert(st.spawnSlots, {
+				name = m[1],
+				pos = P(st, Position(sp.x + m[2], sp.y + m[3], sp.z)),
+				spawntime = (m[4] or 60) * 1000,
+				cid = nil,
+				respawnAt = 0, -- 0 = nasce ja' (populacao inicial, como no boot do mapa)
+			})
+		end
+	end
+end
 
-	-- potion de vida: preset do Helper ou a padrao da hunt
-	local potions = preset and #preset.potions > 0 and preset.potions or { { id = st.potionId, percent = hunt.hpPotionPercent } }
-	for _, p in ipairs(potions) do
-		if hp <= p.percent and player:getItemCount(p.id) > 0 and t - (st.lastPotionAt or 0) >= POTION_INTERVAL then
-			player:useItemOnCreature(p.id, player)
-			st.lastPotionAt = t
-			st.potionsUsed = st.potionsUsed + 1
-			break
-		end
-	end
-	-- cura por spell (menor % primeiro)
-	if preset then
-		for _, s in ipairs(preset.heal) do
-			if hp <= s.percent and t - (st.lastHealAt or 0) >= CAST_INTERVAL then
-				player:castSpellWords(s.words)
-				st.lastHealAt = t
-				break
-			end
-		end
-	end
-
-	-- alvo
-	local target = player:getTarget()
-	if target and (target:getHealth() <= 0 or not hunt.monsters[target:getName()] or chebyshev(player:getPosition(), target:getPosition()) > SEE_X) then
-		target = nil
-	end
-	-- alvo parado: vida dele nao muda ha' 8 s (atras de cerca, andar errado, inalcancavel) -> bane 30 s
-	if target then
-		local hpNow = target:getHealth()
-		if st.targetId ~= target:getId() then
-			st.targetId, st.targetHp, st.targetHpAt = target:getId(), hpNow, t
-		elseif hpNow ~= st.targetHp then
-			st.targetHp, st.targetHpAt = hpNow, t
-		elseif t - (st.targetHpAt or t) > 8000 then
-			st.banned[target:getId()] = t + 30000
-			player:setTarget(nil)
-			report(st, player, "largando " .. target:getName() .. " (inalcancavel)")
-			target = nil
-			st.targetId = nil
-		end
-	end
-	if not target then
-		local here = player:getPosition()
-		for _, c in ipairs(monstersNear(player, hunt, SEE_X, SEE_Y, st)) do
-			local cpos = c:getPosition()
-			if chebyshev(here, cpos) <= 1 or player:getPathTo(cpos, 0, 1, true, true, 14) then
-				target = c
-				break
-			end
-		end
-		if target then
-			player:setTarget(target)
-			player:setFightModes(FIGHTMODE_BALANCED, true, true)
-			st.walkKey = nil -- o chase do servidor assume o passo
-			st.targetId, st.targetHp, st.targetHpAt = target:getId(), target:getHealth(), t
-			report(st, player, "atacando " .. target:getName())
-		end
-	end
-	if not target then
+local function spawnSlot(st, slot, force)
+	if not force and playerSees(slot.pos) then
 		return false
 	end
-
-	-- shooter do preset: spells de area por bichos a 1 SQM
-	if preset and t - (st.lastCastAt or 0) >= CAST_INTERVAL then
-		local near = monstersWithin(player, hunt, 1)
-		local mp = manaPercent(player)
-		for _, s in ipairs(preset.shoot) do
-			if near >= s.creatures and mp >= s.percent then
-				player:castSpellWords(s.words)
-				st.lastCastAt = t
-				break
-			end
-		end
+	local m = Game.createMonster(slot.name, slot.pos, true, force or false)
+	if not m then
+		return false
 	end
+	slot.cid = m:getId()
+	slot.respawnAt = nil
 	return true
 end
 
--- ---------------------------------------------------------------- loja
-local function shopping(st, player, hunt)
-	local shop = hunt.shop
-	local sold, earned = 0, 0
-	local bp = backpack(player)
-	if bp then
-		for _, item in ipairs(bp:getItems(true)) do
-			local price = shop.buys[item:getId()]
-			if price and st.lootIds[item:getId()] then
-				local count = item:getCount()
-				if item:remove() then
-					player:addMoney(price * count)
-					sold = sold + count
-					earned = earned + price * count
-				end
+local function spawnStep(st, player, hunt)
+	if not st.spawnSlots then
+		initSpawns(st, hunt)
+		-- populacao inicial: tudo de uma vez, mesmo a vista (o jogador acabou de ser teleportado)
+		for _, slot in ipairs(st.spawnSlots) do
+			spawnSlot(st, slot, true)
+		end
+		return
+	end
+	local t = clockMs(st)
+	for _, slot in ipairs(st.spawnSlots) do
+		if slot.cid then
+			local c = Creature(slot.cid)
+			if not c or c:getHealth() <= 0 then
+				slot.cid = nil
+				slot.respawnAt = t + slot.spawntime
 			end
+		elseif slot.respawnAt and t >= slot.respawnAt then
+			spawnSlot(st, slot, false)
 		end
 	end
-	local bought = {}
-	for _, sup in ipairs(hunt.supplies) do
-		local have = player:getItemCount(sup.id)
-		local need = sup.want - have
-		local price = shop.sells[sup.id]
-		if need > 0 and price then
-			local afford = math.min(need, math.floor(player:getMoney() / price))
-			if afford > 0 and player:removeMoney(afford * price, 0, false) then
-				player:addItem(sup.id, afford)
-				table.insert(bought, string.format("%dx %s", afford, sup.name))
-			end
-		end
-	end
-	st.gold = st.gold + earned
-	local parts = {}
-	if sold > 0 then
-		table.insert(parts, string.format("vendeu %d itens por %d gp", sold, earned))
-	end
-	if #bought > 0 then
-		table.insert(parts, "comprou " .. table.concat(bought, ", "))
-	end
-	say(st, player, #parts > 0 and (shop.npc .. ": " .. table.concat(parts, "; ")) or (shop.npc .. ": nada para negociar"))
 end
 
-local function needsShop(player, hunt)
-	for _, sup in ipairs(hunt.supplies) do
-		if player:getItemCount(sup.id) < sup.min and hunt.shop.sells[sup.id] and player:getMoney() >= hunt.shop.sells[sup.id] then
-			return "sem " .. sup.name
-		end
+-- entra (ou volta) na copia: teleporta para o waypoint da vez
+-- a rota (nodes do catalogo) vai para o client em coordenadas da copia: quem anda e' o cavebot do Helper
+local function sendRoute(st, player, hunt)
+	local parts = {}
+	for _, wp in ipairs(hunt.waypoints or {}) do
+		local p = P(st, wp)
+		table.insert(parts, string.format("%d,%d,%d", p.x, p.y, p.z))
 	end
-	if player:getFreeCapacity() < MIN_FREE_CAP then
-		return "mochila cheia"
+	send(player, "route|" .. table.concat(parts, ";"))
+end
+
+local function enterInstance(st, player, hunt)
+	local entry = hunt.entry or (hunt.waypoints and hunt.waypoints[1])
+	if not entry then
+		return false
 	end
-	return nil
+	if not teleport(player, P(st, entry)) then
+		return false
+	end
+	sendRoute(st, player, hunt)
+	return true
 end
 
 -- ---------------------------------------------------------------- maquina de estados
 local function setPhase(st, player, phase, text)
 	if st.phase ~= phase then
 		st.phase = phase
-		st.walkKey = nil
 		st.phaseAt = clockMs(st)
 		say(st, player, text)
 	end
@@ -382,83 +250,18 @@ local function tick(playerId)
 	local hunt = AutopilotHunts[st.hunt]
 	st.t = (st.t or 0) + TICK_MS
 	local ok, err = pcall(function()
-		local hp = hpPercent(player)
-		local here = player:getPosition()
-
-		-- fugir: vida baixa e sem potion
-		if st.phase ~= "flee" and hp <= FLEE_HP_PERCENT and player:getItemCount(st.potionId) == 0 then
-			player:setTarget(nil)
-			setPhase(st, player, "flee", "vida baixa e sem potion: voltando ao templo")
-		end
-
-		if st.phase == "flee" then
-			if walkTo(st, player, hunt.temple, 1) then
-				setPhase(st, player, "shop", "no templo; indo repor na loja")
-			elseif hp > 70 then
-				setPhase(st, player, "hunt", "recuperou; voltando a cacar")
-			end
+		-- a copia ainda esta' sendo montada: so' espera (o onReady muda a fase)
+		if st.phase == "loading" then
 			return
 		end
-
-		if st.phase == "shop" then
-			local r = walkTo(st, player, hunt.shop.position, 2)
-			if r == true then
-				shopping(st, player, hunt)
-				st.wp = 1
-				setPhase(st, player, "travel", "indo para a hunt")
-			elseif r == nil then
-				st.walkKey = nil
-			end
-			return
+		if st.slot then
+			spawnStep(st, player, hunt)
 		end
-
-		if st.phase == "travel" or st.phase == "hunt" or st.phase == "loot" then
-			-- corpo colado: saqueia ja', mesmo no meio da luta (senao os corpos acumulam)
-			for _, corpse in ipairs(corpsesNear(st, player, 1)) do
-				local took, gold = lootCorpse(st, player, corpse)
-				report(st, player, string.format("lootou %d itens e %d gp", took, gold))
-			end
-			-- combate tem prioridade em qualquer fase
-			if fight(st, player, hunt) then
-				if st.phase ~= "hunt" then
-					setPhase(st, player, "hunt", "cacando")
-				end
-				return
-			end
-			-- corpos para saquear
-			local corpses = corpsesNear(st, player, LOOT_RADIUS)
-			if corpses[1] then
-				local corpse = corpses[1]
-				if chebyshev(here, corpse:getPosition()) <= 1 then
-					local took, gold = lootCorpse(st, player, corpse)
-					report(st, player, string.format("lootou %d itens e %d gp", took, gold))
-				else
-					if st.phase ~= "loot" then
-						setPhase(st, player, "loot", "indo saquear o corpo")
-					end
-					if walkTo(st, player, corpse:getPosition(), 1) == nil then
-						st.looted[corpseKey(corpse)] = clockMs(st) -- inalcancavel
-						st.walkKey = nil
-					end
-				end
-				return
-			end
-			-- precisa repor?
-			local why = needsShop(player, hunt)
-			if why then
-				setPhase(st, player, "shop", why .. ": indo para a loja")
-				return
-			end
-			-- proximo waypoint
-			if st.phase ~= "travel" then
-				setPhase(st, player, "travel", "procurando bichos")
-			end
-			local wp = hunt.waypoints[st.wp]
-			local r = walkTo(st, player, wp, 2)
-			if r == true or r == nil then
-				st.wp = st.wp % #hunt.waypoints + 1
-				st.walkKey = nil
-			end
+		-- o que o personagem faz la' dentro e' do client; aqui so' o texto de estado acompanha o alvo
+		local target = player:getTarget()
+		local text = target and target:getHealth() > 0 and ("atacando " .. target:getName()) or "na hunt"
+		if st.text ~= text then
+			report(st, player, text)
 		end
 	end)
 	if not ok then
@@ -476,30 +279,62 @@ function Autopilot.start(player, huntKey)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] hunt desconhecida: " .. tostring(huntKey))
 		return false
 	end
-	local level = player:getLevel()
-	if level < hunt.minLevel or level > hunt.maxLevel then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Autopilot] %s e' para level %d a %d.", hunt.name, hunt.minLevel, hunt.maxLevel))
-		return false
-	end
+	-- minLevel/maxLevel da hunt sao SUGESTAO (aparecem na janela Hunts), nao trava: qualquer level entra
 	local id = player:getId()
 	local old = sessions[id]
 	local st = {
 		hunt = huntKey,
 		phase = "start",
-		wp = 1,
 		kills = 0,
 		gold = 0,
 		potionsUsed = 0,
-		looted = {},
-		banned = {},
-		lootIds = old and old.lootIds or {},
+		money0 = player:getMoney(),
+		spent = 0,
 		potionId = hunt.supplies[1] and hunt.supplies[1].id or 266,
-		preset = old and old.preset or Autopilot.presets and Autopilot.presets[id] or nil,
 		startedAt = os.time(),
 		t = 0,
 	}
+	if old and old.slot then
+		AutopilotInstances.release(old.slot)
+	end
+	ensureLootPouch(player, true)
 	sessions[id] = st
-	setPhase(st, player, needsShop(player, hunt) and "shop" or "travel", "ligado: " .. hunt.name)
+	if hunt.instance and AutopilotInstances then
+		-- lembra a hunt fora da sessao: quem relogar dentro da copia (server reiniciou, kick) acorda no templo DELA
+		player:kv():scoped("autopilot"):set("hunt", huntKey)
+		-- para onde voltar ao parar: onde estava (se era o mundo real), senao o templo
+		local here = player:getPosition()
+		st.returnPos = AutopilotInstances.isInstancePosition(here) and hunt.temple or here
+		st.phase = "loading"
+		report(st, player, "preparando a hunt")
+		st.slot = AutopilotInstances.acquire(hunt.key or huntKey, id, function(pct)
+			local cur = sessions[id]
+			if cur == st then
+				report(st, player, string.format("preparando a hunt %d%%", pct))
+			end
+		end, function(slot)
+			local cur = sessions[id]
+			local p = Player(id)
+			if cur ~= st or not p then
+				AutopilotInstances.release(slot)
+				return
+			end
+			st.slot = slot
+			if enterInstance(st, p, hunt) then
+				setPhase(st, p, "hunt", "ligado: " .. hunt.name)
+			else
+				Autopilot.stop(p, "nao consegui entrar na instancia")
+			end
+		end)
+		if not st.slot then
+			Autopilot.stop(player, "instancia indisponivel")
+			return false
+		end
+	else
+		sessions[id] = nil
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] " .. hunt.name .. " nao tem instancia.")
+		return false
+	end
 	if not old then
 		addEvent(tick, TICK_MS, id)
 	end
@@ -514,6 +349,15 @@ function Autopilot.stop(player, why)
 	end
 	sessions[id] = nil
 	player:setTarget(nil)
+	if st.slot then
+		local back = st.returnPos or AutopilotHunts[st.hunt].temple
+		if AutopilotInstances.isInstancePosition(player:getPosition()) then
+			teleport(player, back)
+		end
+		AutopilotInstances.release(st.slot, back)
+		st.slot = nil
+		player:kv():scoped("autopilot"):remove("hunt")
+	end
 	st.phase = "stopped"
 	say(st, player, "desligado" .. (why and (": " .. why) or ""))
 	return true
@@ -529,16 +373,6 @@ function Autopilot.status(player)
 	local mins = math.floor((os.time() - st.startedAt) / 60)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Autopilot] %s: fase %s, %d kills, %d gp, %d potions usadas, %d min", AutopilotHunts[st.hunt].name, st.phase, st.kills, st.gold, st.potionsUsed, mins))
 	report(st, player)
-end
-
-function Autopilot.setPreset(player, buffer)
-	Autopilot.presets = Autopilot.presets or {}
-	local preset = parsePreset(buffer)
-	Autopilot.presets[player:getId()] = preset
-	local st = sessions[player:getId()]
-	if st then
-		st.preset = preset
-	end
 end
 
 function Autopilot.isRunning(player)
@@ -594,6 +428,8 @@ function talk.onSay(player, words, param)
 		end
 	elseif cmd == "list" then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] hunts: " .. huntList())
+	elseif cmd == "instances" then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] instancias: " .. AutopilotInstances.status())
 	else
 		Autopilot.status(player)
 	end
@@ -618,8 +454,6 @@ function opcode.onExtendedOpcode(player, op, buffer)
 		Autopilot.status(player)
 	elseif cmd == "hunts" then
 		send(player, "hunts|" .. huntCatalog())
-	elseif cmd == "preset" then
-		Autopilot.setPreset(player, "|" .. rest)
 	end
 	return true
 end
@@ -628,8 +462,12 @@ opcode:register()
 -- morte e logout desligam (o Player some; o tick se encerra sozinho ao nao achar o jogador)
 local death = CreatureEvent("AutopilotDeath")
 function death.onDeath(player)
-	if sessions[player:getId()] then
+	local st = sessions[player:getId()]
+	if st then
 		sessions[player:getId()] = nil
+		if st.slot then
+			AutopilotInstances.release(st.slot)
+		end
 	end
 	return true
 end
@@ -648,13 +486,30 @@ kill:register()
 
 local logout = CreatureEvent("AutopilotLogout")
 function logout.onLogout(player)
+	local st = sessions[player:getId()]
 	sessions[player:getId()] = nil
+	if st and st.slot then
+		AutopilotInstances.release(st.slot)
+	end
 	return true
 end
 logout:register()
 
 local login = CreatureEvent("AutopilotLogin")
 function login.onLogin(player)
+	-- Saiu (kick, queda, restart do server) com a hunt ligada: a copia ja' nao existe e o
+	-- Canary, ao nao achar o tile salvo, ja' o largou no templo da CIDADE dele. O kv diz
+	-- qual hunt era: manda para o templo dela (e' de la' que ele liga de novo).
+	local kv = player:kv():scoped("autopilot")
+	local huntKey = kv:get("hunt")
+	local hunt = huntKey and AutopilotHunts[huntKey]
+	if hunt or (AutopilotInstances and AutopilotInstances.isInstancePosition(player:getPosition())) then
+		local town = player:getTown()
+		player:teleportTo(hunt and hunt.temple or (town and town:getTemplePosition()) or AutopilotHunts.newhaven.temple)
+		kv:remove("hunt")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] a hunt terminou quando voce saiu; voce esta' no templo.")
+	end
+	-- a Loot Pouch de graca chega pela caixinha de presentes (level_reward_gift.lua), nao aqui
 	player:registerEvent("AutopilotOpcode")
 	player:registerEvent("AutopilotDeath")
 	player:registerEvent("AutopilotKill")

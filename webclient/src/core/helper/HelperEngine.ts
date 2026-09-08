@@ -1,4 +1,7 @@
 import type { LocalPlayer } from "../game/LocalPlayer";
+import { chooseStep, fleeStep, stanceFor, chebyshev as cheb2, type StepContext } from "./Stance";
+import { CostMap, tileInfoFrom, type DangerSource } from "./CostMap";
+import { RouteEngine } from "./Route";
 import type { GameMap } from "../game/GameMap";
 import type { Container } from "../game/Container";
 import type { Creature, Item, Thing } from "../game/Thing";
@@ -24,11 +27,23 @@ export interface HelperHost {
   cancelAttackAndFollow(): void;
   /** o modelo mudou (a UI redesenha) */
   changed(): void;
+  /** hunt do autopilot em andamento (o servidor leva o char pela zona de protecao e traz de volta): PZ nao desliga nada */
+  autopilotHunting?(): boolean;
+  /** um passo (postura "manter distancia"/fuga) */
+  walk?(direction: DirectionValue): void;
+  /** chase on/off (postura melee x parado/distancia) */
+  setChase?(on: boolean): void;
+  /** andar ate' um tile pelo autowalk do servidor (rota por nodes); optimistic = tile nao visto conta como andavel */
+  autoWalkTo?(pos: Position, opts?: { optimistic?: boolean; quiet?: boolean }): boolean;
+  /** para o autowalk em andamento (a rota solta o passo quando aparece alvo) */
+  stopWalking?(): void;
+  /** nodes da rota da hunt em andamento (coordenadas da instancia) */
+  autopilotRoute?(): Position[];
 }
 
 /** intervalos do helper.lua (var_0_34) — o ciclo roda a cada 50 ms */
 const CYCLE_MS = 50;
-const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250, exercise: 10000 } as const;
+const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250, exercise: 10000, posture: 200, route: 500 } as const;
 type CheckName = keyof typeof INTERVALS;
 const POTION_EXHAUST = 1000;
 const FOOD_EXHAUST = 1000;
@@ -80,7 +95,9 @@ export interface HelperStatus {
   /** slot do shooter que esta' na vez (destaque na UI) */
   turnSlot: number;
   /** por que cada funcao esta' parada agora (vazio = agindo / nada a fazer) */
-  reasons: { shooter: string; target: string; heal: string; mana: string; exercise: string; stance: string };
+  reasons: { shooter: string; target: string; heal: string; mana: string; exercise: string; stance: string; posture: string; route: string };
+  /** node da rota que ele esta' mirando (1-based; 0 = sem rota) */
+  routeNode: number;
   /** motivo por slot do shooter (ultima passada) */
   slotReasons: string[];
   /** ultimas acoes, a mais nova por ultimo (max 40) */
@@ -99,12 +116,12 @@ export class HelperEngine {
   readonly catalog = new SpellCatalog();
   /** chamado depois de qualquer mudanca de config (a UI persiste) */
   onSave: ((json: string) => void) | null = null;
-  readonly status: HelperStatus = { enabled: true, targetName: "", targetId: 0, lastAction: "", lastActionAt: 0, turnSlot: -1, reasons: { shooter: "", target: "", heal: "", mana: "", exercise: "", stance: "" }, slotReasons: [], log: [] };
+  readonly status: HelperStatus = { enabled: true, targetName: "", targetId: 0, lastAction: "", lastActionAt: 0, turnSlot: -1, reasons: { shooter: "", target: "", heal: "", mana: "", exercise: "", stance: "", posture: "", route: "" }, routeNode: 0, slotReasons: [], log: [] };
   /** Exercise Training ligado (estado de sessao, como o checkbox "Enable" do .exe — nao persiste) */
   exerciseEnabled = false;
 
   private timer: ReturnType<typeof setInterval> | null = null;
-  private readonly elapsed: Record<CheckName, number> = { health: 0, mana: 0, routine: 0, friend: 0, haste: 0, shooter: 0, target: 0, exercise: 0 };
+  private readonly elapsed: Record<CheckName, number> = { health: 0, mana: 0, routine: 0, friend: 0, haste: 0, shooter: 0, target: 0, exercise: 0, posture: 0, route: 0 };
   /** quando cada stance/aura foi solta (id da spell -> ms); vazio = nunca nesta sessao */
   private readonly stanceCastAt = new Map<number, number>();
   /** cooldowns locais (500 ms apos soltar, potion/food exhaust) por cima dos do servidor */
@@ -182,7 +199,93 @@ export class HelperEngine {
       case "shooter": return this.checkMagicShooter();
       case "target": return this.checkAutoTarget();
       case "exercise": return this.checkExercise();
+      case "posture": return this.checkPosture();
+      case "route": return this.checkRoute();
     }
+  }
+
+  // ------------------------------------------------------------------ postura (aba Targeting do ElfBot)
+  private postureTargetId = 0;
+  private postureChase: boolean | null = null;
+  private checkPosture(): void {
+    if (!this.enabled) { this.reason("posture", "helper desligado"); return; }
+    const target = this.attacking();
+    const p = this.player;
+    if (!target || target.healthPercent <= 0) { this.postureTargetId = 0; this.reason("posture", "sem alvo"); return; }
+    const me = p.position;
+    const monsters = this.monstersAround().filter((m) => inView(me, m.position));
+    const countOf = (name: string) => monsters.filter((m) => m.name === name).length;
+    const rule = stanceFor(target.name, target.healthPercent, countOf(target.name), this.config.stanceRules, this.config.stance);
+    // mapa de custos: campos, perigo de cada monstro (pela regra dele) e as linhas de wave/beam
+    // no corpo a corpo o perigo de proximidade nao entra (senao o proprio alvo empurra o personagem para longe);
+    // fica so' campo + wave/beam. Em "manter distancia" o perigo de todos conta.
+    const melee = rule.mode !== "distance";
+    const sources: DangerSource[] = monsters.map((m) => {
+      const r = m.id === target.id ? rule : stanceFor(m.name, m.healthPercent, countOf(m.name), this.config.stanceRules, this.config.stance);
+      return { position: m.position, direction: m.direction, danger: melee ? 0 : r.danger, avoid: r.avoid };
+    });
+    const costMap = new CostMap(me, 9, (pos) => tileInfoFrom(this.host.map.getTile(pos)));
+    costMap.addSources(sources);
+    const ctx: StepContext = { me, monsters: monsters.map((m) => m.position), target: target.position, setting: rule, cost: (pos) => costMap.cost(pos), costHere: costMap.costHere(me) };
+    // fugir: vida abaixo da marca -> larga o alvo e se afasta de tudo
+    const hpPct = p.stats.maxHealth > 0 ? (p.stats.health * 100) / p.stats.maxHealth : 100;
+    if (rule.fleeBelow > 0 && hpPct < rule.fleeBelow) {
+      this.host.cancelAttackAndFollow();
+      const dir = fleeStep(ctx);
+      if (dir !== null) this.host.walk?.(dir);
+      this.reason("posture", `fugindo: vida ${Math.round(hpPct)}% < ${rule.fleeBelow}%`);
+      if (this.postureTargetId !== -1) { this.note(`fugindo de ${target.name} (vida ${Math.round(hpPct)}%)`, "warn"); this.postureTargetId = -1; }
+      return;
+    }
+    // melee = chase do jogo ligado (ele aproxima); manter distancia = chase desligado, a postura anda
+    const wantChase = rule.mode !== "distance";
+    if (this.postureTargetId !== target.id || this.postureChase !== wantChase) {
+      this.postureTargetId = target.id; this.postureChase = wantChase;
+      if ((p.chaseMode === 1) !== wantChase) this.host.setChase?.(wantChase);
+    }
+    const dir = chooseStep(ctx);
+    if (dir !== null) this.host.walk?.(dir);
+    const label = rule.mode === "distance" ? `mantendo ${rule.distance} SQMs` : "melee";
+    const bad = ctx.costHere >= 30 && rule.mode !== "distance" ? " (saindo do tile ruim)" : "";
+    this.reason("posture", `${label} em ${target.name}${dir !== null ? " · andando" : ""}${bad}`);
+  }
+
+  // ------------------------------------------------------------------ rota por nodes (cavebot)
+  private readonly route = new RouteEngine(() => this.host.now());
+  private routeWaitAt = 0;
+  private routeWalking = false;
+  private checkRoute(): void {
+    const nodes = this.host.autopilotRoute?.() ?? [];
+    if (!this.enabled || !(this.host.autopilotHunting?.() ?? false) || nodes.length === 0) { this.route.reset(); this.routeWaitAt = 0; this.status.routeNode = 0; this.reason("route", nodes.length ? "hunt parada" : "sem rota"); return; }
+    const p = this.player;
+    const me = p.position;
+    // pausa com alvo (o do jogo ou o que o Helper acabou de marcar); sem alvo mas com bicho a vista,
+    // da' 600 ms para o auto target marcar
+    const marked = this.status.targetId ? this.host.map.getCreatureById(this.status.targetId) : undefined;
+    let busy = !!this.attacking() || (!!marked && marked.healthPercent > 0 && inView(me, marked.position));
+    if (busy && this.routeWalking) { this.host.stopWalking?.(); this.routeWalking = false; }
+    if (!busy && this.monstersAround().some((m) => inView(me, m.position))) {
+      if (!this.routeWaitAt) this.routeWaitAt = this.host.now();
+      if (this.host.now() - this.routeWaitAt < 600) busy = true;
+    } else this.routeWaitAt = 0;
+    const r = this.route.tick(nodes, me, this.config.route, busy || p.isInPz);
+    this.status.routeNode = r.index + 1;
+    if (r.walkTo) this.routeWalking = true;
+    if (r.walkTo && !this.host.autoWalkTo?.(r.walkTo, { optimistic: true, quiet: true })) {
+      // node fora do mapa conhecido (o A* do client so' ve a tela): passo guloso na direcao dele
+      const node = r.walkTo;
+      let best: DirectionValue | null = null, bestD = cheb2(me, node);
+      for (const [dx, dy, dir] of [[0, -1, Direction.North], [1, 0, Direction.East], [0, 1, Direction.South], [-1, 0, Direction.West], [1, -1, Direction.NorthEast], [1, 1, Direction.SouthEast], [-1, 1, Direction.SouthWest], [-1, -1, Direction.NorthWest]] as Array<[number, number, DirectionValue]>) {
+        const pos = { x: me.x + dx, y: me.y + dy, z: me.z };
+        const tile = this.host.map.getTile(pos);
+        const info = tileInfoFrom(tile);
+        if (!info || !info.walkable || info.creature) continue;
+        const d = cheb2(pos, node) + (dx !== 0 && dy !== 0 ? 0.5 : 0);
+        if (d < bestD) { best = dir; bestD = d; }
+      }
+      if (best !== null) this.host.walk?.(best);
+    }
+    this.reason("route", r.status);
   }
 
   private note(action: string, kind: HelperLogKind = "tool"): void {
@@ -513,9 +616,15 @@ export class HelperEngine {
   }
 
   private checkAutoTarget(): void {
-    if (!this.enabled || !this.config.autoTargetEnabled) { this.reason("target", this.enabled ? "desligado" : "helper desligado"); return; }
+    const hunting = this.host.autopilotHunting?.() ?? false;
     const p = this.player;
-    if (p.isInPz) { this.disableAutoTarget("zona de protecao"); return; }
+    // na hunt do autopilot quem luta e' o Helper: o alvo religa sozinho ao sair da PZ (a loja/templo sao pulos)
+    if (this.enabled && hunting && !p.isInPz && !this.config.autoTargetEnabled) {
+      this.update((c) => { c.autoTargetEnabled = true; });
+      this.note("auto target ligado pela hunt", "target");
+    }
+    if (!this.enabled || !this.config.autoTargetEnabled) { this.reason("target", this.enabled ? "desligado" : "helper desligado"); return; }
+    if (p.isInPz) { if (hunting) { this.reason("target", "zona de protecao"); return; } this.disableAutoTarget("zona de protecao"); return; }
     const me = p.position;
     const mode = this.config.autoTargetMode;
     const current = this.attacking();
@@ -526,7 +635,12 @@ export class HelperEngine {
       this.reason("target", `atacando ${current.name}`);
       return;
     }
-    const monsters = this.monstersAround();
+    let monsters = this.monstersAround();
+    if (this.config.stanceRules.length > 0) {
+      const prio = (m: Creature) => stanceFor(m.name, m.healthPercent, 1, this.config.stanceRules, this.config.stance).priority;
+      const top = Math.max(0, ...monsters.filter((m) => inView(me, m.position)).map(prio));
+      if (top > 0) monsters = monsters.filter((m) => prio(m) === top);
+    }
     if (monsters.length === 0) { this.reason("target", "nenhum monstro a vista"); if (!current) { this.status.targetName = ""; this.status.targetId = 0; } }
     const refs: MonsterRef[] = monsters.map((m) => ({ position: m.position, id: m.id }));
     const aoeArea = this.catalog.area(SpellCatalog.translateVocation(p.vocation) === 7 ? "AREA_CIRCLE2X2" : "AREA_CIRCLE3X3") ?? [[1, 1, 1], [1, 3, 1], [1, 1, 1]];
@@ -615,7 +729,7 @@ export class HelperEngine {
   private checkMagicShooter(): void {
     if (!this.enabled || !this.config.magicShooterEnabled) { this.reason("shooter", this.enabled ? "desligado" : "helper desligado"); return; }
     const p = this.player;
-    if (p.isInPz) { this.disableShooter("zona de protecao"); return; }
+    if (p.isInPz) { if (this.host.autopilotHunting?.()) { this.reason("shooter", "zona de protecao"); return; } this.disableShooter("zona de protecao"); return; }
     if (p.followingId) { this.disableShooter("seguindo alguem"); return; }
     const now = this.host.now();
     if (this.config.magicShooterHotkeyPriority && now - this.lastManualAt < 1000) { this.reason("shooter", "esperando: voce usou uma hotkey"); return; }

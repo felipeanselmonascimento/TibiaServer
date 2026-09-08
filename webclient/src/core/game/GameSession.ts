@@ -12,7 +12,7 @@ import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionV
 import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
 import type { Container } from "./Container";
-import { findPath, isWalkable } from "./Pathfinder";
+import { findPath, knownPrefix, isWalkable } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
@@ -49,6 +49,29 @@ export type GameSessionEvents = {
 export const AUTOPILOT_OPCODE = 118;
 /** opcode estendido da escolha de vocacao da Newhaven (quests/newhaven/creaturescripts_vocation_opcode.lua) */
 export const VOCATION_OPCODE = 117;
+/** opcode estendido dos presentes (data/scripts/creaturescripts/custom/level_reward_gift.lua) */
+export const GIFTS_OPCODE = 56;
+export type Gift = { key: "pouch" } | { key: "exercise"; recommended: number; charges: number };
+export interface GiftsState {
+  /** pendentes, na ordem do servidor */
+  pending: Gift[];
+  /** janela de presentes aberta */
+  open: boolean;
+  /** ate' quando a purse pisca (recebeu algo) */
+  purseFlashUntil: number;
+  /** o servidor ja' mandou a lista pelo menos uma vez nesta sessao */
+  loaded: boolean;
+}
+/** "gifts|exercise:4:5000;pouch" -> lista */
+export function parseGifts(buf: string): Gift[] {
+  const out: Gift[] = [];
+  for (const e of buf.split(";")) {
+    const [key, a, b] = e.split(":");
+    if (key === "pouch") out.push({ key: "pouch" });
+    else if (key === "exercise") out.push({ key: "exercise", recommended: Number(a) || 1, charges: Number(b) || 500 });
+  }
+  return out;
+}
 export interface AutopilotHunt {
   key: string;
   name: string;
@@ -68,6 +91,8 @@ export interface AutopilotState {
   /** hunt em andamento (key), vazia quando parado */
   hunt: string;
   hunts: AutopilotHunt[];
+  /** nodes da rota (coordenadas da instancia), mandados pelo servidor ao entrar */
+  route: Position[];
   updatedAt: number;
 }
 
@@ -171,7 +196,9 @@ export class GameSession {
   /** estado do autopilot (o servidor caca com o personagem); alimentado pelo opcode 118 */
   /** janela de escolha de vocacao (Newhaven, altar do level 2): o servidor manda "show"/"hide" no opcode 117 */
   vocationOpen = false;
-  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, potions: 0, gold: 0, hunt: "", hunts: [], updatedAt: 0 };
+  /** presentes pendentes (caixinha dourada no canto do mapa); opcode 56 */
+  readonly gifts: GiftsState = { pending: [], open: false, purseFlashUntil: 0, loaded: false };
+  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, potions: 0, gold: 0, hunt: "", hunts: [], route: [], updatedAt: 0 };
   readonly helper: HelperEngine = new HelperEngine({
     now: () => this.now(),
     isOnline: () => this.isOnline,
@@ -186,6 +213,12 @@ export class GameSession {
     attack: (id) => this.attack(id),
     cancelAttackAndFollow: () => this.cancelAttackAndFollow(),
     changed: () => this.changed(),
+    autopilotHunting: () => this.autopilotRunning,
+    walk: (d) => this.walk(d),
+    setChase: (on) => this.setFightModes(on ? 1 : 0, this.player.safeFight),
+    autoWalkTo: (pos, opts) => this.autoWalkTo(pos, opts),
+    stopWalking: () => this.stopWalking(),
+    autopilotRoute: () => this.autopilot.route,
   });
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   /** botoes do dialogo de NPC aberto (0x1C): clicar = falar o texto */
@@ -445,12 +478,15 @@ export class GameSession {
     this.send(new OutputMessage(2).addU8(ClientOpcode.Stop).toBytes());
   }
 
-  /** click-to-walk: A* nos tiles conhecidos, manda o caminho inteiro no 0x64 */
-  autoWalkTo(to: Position): boolean {
+  /** click-to-walk: A* nos tiles conhecidos, manda o caminho inteiro no 0x64.
+   *  `optimistic` (rota do Helper): tile nao visto conta como andavel e so' o trecho conhecido
+   *  vai ao servidor; `quiet` nao pisca "There is no way." na tela */
+  autoWalkTo(to: Position, opts: { optimistic?: boolean; quiet?: boolean } = {}): boolean {
     if (!this.isOnline) return false;
     const from = this.player.visualPosition;
-    const path = findPath(this.map, from, to);
-    if (!path || path.length === 0) { this.events.emit("status", "There is no way."); return false; }
+    let path = findPath(this.map, from, to, 128, { optimistic: opts.optimistic === true });
+    if (path && opts.optimistic) path = knownPrefix(this.map, from, path);
+    if (!path || path.length === 0) { if (!opts.quiet) this.events.emit("status", "There is no way."); return false; }
     this.autoWalkPath = path;
     const msg = new OutputMessage(8 + path.length).addU8(ClientOpcode.AutoWalk).addU8(Math.min(path.length, 255));
     for (const d of path.slice(0, 255)) msg.addU8(AUTOWALK_BYTE[d]);
@@ -753,8 +789,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen; }
-  closeModal(): void { this.finishWindow(); this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open; }
+  closeModal(): void { this.finishWindow(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
   sendExtendedOpcode(opcode: number, text: string): void {
@@ -770,6 +806,18 @@ export class GameSession {
       this.changed();
       return;
     }
+    if (op === GIFTS_OPCODE) {
+      const g = this.gifts;
+      if (buf.startsWith("gifts|")) { g.pending = parseGifts(buf.slice(6)); g.loaded = true; }
+      else if (buf.startsWith("show|")) {
+        // compat com o protocolo do client desktop: so' o exercise
+        const [, rec, charges] = buf.split("|");
+        if (!g.pending.some((x) => x.key === "exercise")) g.pending.push({ key: "exercise", recommended: Number(rec) || 1, charges: Number(charges) || 500 });
+      } else if (buf === "hide") g.pending = g.pending.filter((x) => x.key !== "exercise");
+      if (g.pending.length === 0) g.open = false;
+      this.changed();
+      return;
+    }
     if (op !== AUTOPILOT_OPCODE) return;
     const a = this.autopilot;
     const parts = buf.split("|");
@@ -781,16 +829,34 @@ export class GameSession {
       a.updatedAt = this.now();
     } else if (parts[0] === "hunts") {
       a.hunts = (parts[1] ?? "").split(";").filter(Boolean).map(parseAutopilotHunt).filter((h): h is AutopilotHunt => !!h);
+    } else if (parts[0] === "route") {
+      a.route = (parts[1] ?? "").split(";").filter(Boolean).map((e) => { const [x, y, z] = e.split(",").map(Number); return { x: x ?? 0, y: y ?? 0, z: z ?? 7 }; });
     }
+    if (a.phase === "stopped") a.route = [];
     this.changed();
   }
+
+  // ------------------------------------------------------------------ presentes
+  /** pede a lista (login por takeover/reconexao nao dispara o onLogin do servidor, entao o client pede) */
+  requestGifts(): void { this.sendExtendedOpcode(GIFTS_OPCODE, "list"); }
+  openGifts(): void { this.gifts.open = true; this.requestGifts(); this.changed(); }
+  closeGifts(): void { this.gifts.open = false; this.changed(); }
+  /** pega um presente sem escolha (pouch): o servidor entrega na purse e manda a lista nova */
+  giftTake(key: string): void { this.sendExtendedOpcode(GIFTS_OPCODE, `take|${key}`); this.gifts.purseFlashUntil = this.now() + 4000; this.changed(); }
+  /** escolha da exercise weapon (indice 1..7 na ordem do servidor) */
+  giftClaimWeapon(index: number): void { this.sendExtendedOpcode(GIFTS_OPCODE, `claim|${index}`); this.gifts.purseFlashUntil = this.now() + 4000; this.changed(); }
 
   /** escolha confirmada de vocacao (base id: 1 sorcerer, 2 druid, 3 paladin, 4 knight, 9 monk); quem valida e' o servidor */
   pickVocation(baseId: number): void { this.sendExtendedOpcode(VOCATION_OPCODE, `pick|${baseId}`); this.vocationOpen = false; this.changed(); }
 
-  /** manda o preset do Helper (cura/potions/shooter) para o servidor cacar com ele */
-  sendAutopilotPreset(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, `preset|${this.helper.presetWire()}`); }
-  autopilotStart(hunt: string): void { this.autopilot.hunt = hunt; this.sendAutopilotPreset(); this.sendExtendedOpcode(AUTOPILOT_OPCODE, `start|${hunt}`); this.changed(); }
+  /** liga a hunt: o servidor cuida da instancia/rota/bichos; quem luta e' o HELPER, entao ele e o Alvo ligam junto */
+  autopilotStart(hunt: string): void {
+    this.autopilot.hunt = hunt;
+    if (!this.helper.enabled) this.helper.setEnabled(true);
+    if (!this.helper.config.autoTargetEnabled) this.helper.update((c) => { c.autoTargetEnabled = true; });
+    this.sendExtendedOpcode(AUTOPILOT_OPCODE, `start|${hunt}`);
+    this.changed();
+  }
   autopilotStop(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, "stop"); }
   autopilotRequestHunts(): void { this.sendExtendedOpcode(AUTOPILOT_OPCODE, "hunts"); this.sendExtendedOpcode(AUTOPILOT_OPCODE, "status"); }
   get autopilotRunning(): boolean { return this.autopilot.phase !== "stopped" && this.autopilot.phase !== ""; }

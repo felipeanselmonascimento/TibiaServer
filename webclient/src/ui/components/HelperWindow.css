@@ -1,5 +1,8 @@
 /* HelperWindow: layout do painel vivo + abas, em cima do kit shadcn (components/ui/ui.css) */
 .hw.ui-dialog { width: min(1120px, 96vw); }
+.hw .ui-tabs-list { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.hw .ui-tabs-list::-webkit-scrollbar { display: none; }
+.hw .ui-tabs-trigger { flex: none; }
 .hw.off .live { opacity: .55; filter: saturate(.4); }
 .hw .spacer { flex: 1; }
 .hw-head { padding-right: 36px; }
@@ -29,6 +32,12 @@
 /* painel vivo */
 .live { display: grid; grid-template-columns: 150px 1fr 1fr 1.2fr; gap: 10px; margin-bottom: 12px; }
 @media (max-width: 1000px) { .live { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+  .hw.ui-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 12px 10px 14px; }
+  .live { grid-template-columns: 1fr; }
+  .hw .row3 { grid-template-columns: 40px minmax(0, 1fr); }
+  .hw .row3 > :last-child { grid-column: 1 / -1; }
+}
 .live-card { min-height: 118px; }
 .live-card .ui-card-content { padding-top: 6px; }
 .vitals { align-items: center; justify-content: center; gap: 6px; padding: 10px; }
@@ -103,3 +112,14 @@
 .pk-ic .ic { border-radius: 4px; }
 .pk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-sub { color: var(--muted); font-size: 11px; }
+
+/* Postura / Rota: textos de explicacao, regras em duas linhas, pesos e lista de nodes */
+.hw-explain { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; background: #0d0f16; border-left: 2px solid var(--gold-dark); color: #c9c3b2; font-size: 12px; line-height: 1.5; }
+.hw-explain p { margin: 0 0 6px; } .hw-explain p:last-child { margin-bottom: 0; }
+.hw-explain ul { margin: 4px 0 0; padding-left: 18px; } .hw-explain li { margin: 2px 0; }
+.hw-explain b { color: var(--gold); font-weight: 600; }
+.hw-rule { padding: 6px 8px; margin-bottom: 6px; border-radius: 8px; border: 1px solid #262a38; background: #12151f; display: flex; flex-direction: column; gap: 4px; }
+.hw-rule .row { flex-wrap: wrap; gap: 6px; }
+.hw-nodes { columns: 3; margin: 8px 0 0; padding-left: 0; list-style: none; font-size: 11px; color: var(--muted); }
+.hw-nodes li.now { color: var(--ok); font-weight: 700; }
+@media (max-width: 760px) { .hw-nodes { columns: 2; } }

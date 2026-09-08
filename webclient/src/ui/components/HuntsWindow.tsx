@@ -4,17 +4,15 @@ import "./controls.css";
 import "./HuntsWindow.css";
 
 export const PHASE_LABEL: Record<string, string> = {
-  stopped: "Parado", start: "Ligando", shop: "Na loja", travel: "Indo ao spawn", hunt: "Cacando", loot: "Saqueando", flee: "Fugindo",
+  stopped: "Parado", loading: "Preparando a hunt", start: "Ligando", shop: "Na loja", travel: "Indo ao spawn", hunt: "Cacando", loot: "Saqueando", flee: "Fugindo",
 };
 /** rotulo curto (pill do painel esquerdo, trilho de fases) */
-export const PHASE_SHORT: Record<string, string> = { stopped: "Parado", start: "Ligando", shop: "Loja", travel: "Caminho", hunt: "Caca", loot: "Loot", flee: "Fugindo" };
-/** ordem das fases no trilho do topo (as que o servidor passa em ciclo) */
-const PHASES: Array<[string, string]> = [["shop", PHASE_SHORT.shop!], ["travel", PHASE_SHORT.travel!], ["hunt", PHASE_SHORT.hunt!], ["loot", PHASE_SHORT.loot!]];
+export const PHASE_SHORT: Record<string, string> = { stopped: "Parado", loading: "Preparando", start: "Ligando", shop: "Loja", travel: "Caminho", hunt: "Caca", loot: "Loot", flee: "Fugindo" };
 
 const FALLBACK: AutopilotHunt = { key: "newhaven", name: "Newhaven - Muglex", minLevel: 1, maxLevel: 30, town: "NEWHAVEN", description: "", monsters: [] };
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
 
-/** situacao da hunt para este personagem: no level, abaixo ou acima */
+/** situacao da hunt para este personagem: no level sugerido, abaixo ou acima (so' informa; o servidor nao barra) */
 function fit(h: AutopilotHunt, level: number): "ok" | "low" | "high" {
   if (h.maxLevel > 0 && level > h.maxLevel) return "high";
   if (h.minLevel > 0 && level < h.minLevel) return "low";
@@ -44,7 +42,6 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
   const current = hunts.find((h) => h.key === picked) ?? hunts[0]!;
   const currentFit = fit(current, level);
   const isActive = running && a.hunt === current.key;
-  const phaseIdx = PHASES.findIndex(([k]) => k === a.phase);
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -75,7 +72,7 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                     {active && <span className="hu-card-live"><span className="hu-state-dot" />ativa</span>}
                   </span>
                   <span className="hu-card-meta">
-                    <span className={`hu-lv ${f}`} title={f === "ok" ? "no seu level" : f === "low" ? "level baixo para essa hunt" : "level alto para essa hunt"}>lv {h.minLevel}{h.maxLevel > 0 ? `–${h.maxLevel}` : "+"}</span>
+                    <span className={`hu-lv ${f}`} title={f === "ok" ? "no level sugerido" : f === "low" ? "abaixo do level sugerido: vai apanhar mais" : "acima do level sugerido: rende menos"}>lv {h.minLevel}{h.maxLevel > 0 ? `–${h.maxLevel}` : "+"}</span>
                     {h.town && <span className="hu-town">{titleCase(h.town)}</span>}
                   </span>
                   {h.monsters.length > 0 && (
@@ -94,7 +91,7 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
               <div className="hu-kicker">{isActive ? "O servidor esta' cacando com voce" : "Hunt"}</div>
               <div className="hu-name">{current.name}</div>
               <div className="hu-tags">
-                <span className={`hu-lv big ${currentFit}`}>level {current.minLevel}{current.maxLevel > 0 ? ` a ${current.maxLevel}` : "+"}</span>
+                <span className={`hu-lv big ${currentFit}`}>level sugerido {current.minLevel}{current.maxLevel > 0 ? ` a ${current.maxLevel}` : "+"}</span>
                 {current.town && <span className="hu-tag">{titleCase(current.town)}</span>}
                 {current.monsters.length > 0 && <span className="hu-tag">{current.monsters.length} {current.monsters.length === 1 ? "monstro" : "monstros"}</span>}
               </div>
@@ -108,10 +105,6 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
 
             {isActive ? (
               <div className="hu-live">
-                <div className="hu-rail">
-                  {PHASES.map(([k, label], i) => <span key={k} className={`hu-rail-step ${a.phase === k ? "now" : ""} ${phaseIdx > i ? "done" : ""}`}><i />{label}</span>)}
-                  {(a.phase === "flee" || a.phase === "start") && <span className="hu-rail-step now flee"><i />{PHASE_LABEL[a.phase]}</span>}
-                </div>
                 <div className="hu-now"><span className="hu-state-dot" /><span>{a.text || PHASE_LABEL[a.phase] || a.phase}</span></div>
                 <div className="hu-stats">
                   <div className="hu-stat"><span className="k">Alvo</span><b>{a.target || "—"}</b></div>
@@ -126,10 +119,10 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                 {running ? (
                   <div className="hu-note warn">Outra hunt esta' em andamento. Pare a atual para trocar.</div>
                 ) : currentFit !== "ok" ? (
-                  <div className="hu-note warn">{currentFit === "low" ? `Precisa de level ${current.minLevel} para essa hunt.` : `Essa hunt e' para ate' o level ${current.maxLevel}.`}</div>
+                  <div className="hu-note">{currentFit === "low" ? `Level sugerido a partir de ${current.minLevel}: abaixo disso voce apanha mais e gasta mais potion. Pode ligar mesmo assim.` : `Level sugerido ate' ${current.maxLevel}: acima disso a hunt rende pouco. Pode ligar mesmo assim.`}</div>
                 ) : null}
-                <button type="button" className="hu-go" data-testid="autopilot-start" disabled={running || currentFit !== "ok"} onClick={() => session.autopilotStart(current.key)}>Ligar hunt</button>
-                <div className="hint">O preset do Helper (cura, potions e shooter) vai junto: e' com ele que o servidor cura, bebe potion e solta spell. Ele repoe potion na loja, anda ate' o spawn, ataca, loota e volta quando precisa. Em zona de protecao ou ao morrer, a hunt para.</div>
+                <button type="button" className="hu-go" data-testid="autopilot-start" disabled={running} onClick={() => session.autopilotStart(current.key)}>Ligar hunt</button>
+                <div className="hint">O servidor monta a sua copia da area e mantem os bichos nascendo nela como no mapa. Tudo que o personagem faz la' dentro e' do seu Helper: alvo, cura, potions, shooter e a postura (melee ou manter distancia). Ligar a hunt liga o Helper e o Alvo. Parar traz voce de volta para onde estava. Em zona de protecao ou ao morrer, a hunt para.</div>
               </div>
             )}
           </div>

@@ -66,6 +66,8 @@ export class ThingType {
   get isSplash(): boolean { return this.flags.sp === 1; }
   get isFluidContainer(): boolean { return this.flags.fl === 1; }
   get isNotWalkable(): boolean { return this.flags.up === 1; }
+  /** "avoid" do appearances: campo de fogo/veneno/energia — pisa, mas o pathfinding evita */
+  get isAvoid(): boolean { return this.flags.av === 1; }
   get blocksProjectile(): boolean { return this.flags.bp === 1; }
   get isNotMoveable(): boolean { return this.flags.um === 1; }
   get isHangable(): boolean { return this.flags.hg === 1; }
