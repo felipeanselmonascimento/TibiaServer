@@ -63,7 +63,6 @@ export interface HelperConfig {
   magicShooterStrictOrder: boolean;
   magicShooterEnabled: boolean;
   autoChangeGold: boolean;
-  autoReconnect: boolean;
   autoEatFood: boolean;
   selectedShooterProfile: string;
   spells: HealSpellSlot[];
@@ -156,7 +155,6 @@ export function defaultHelperConfig(): HelperConfig {
     magicShooterStrictOrder: false,
     magicShooterEnabled: false,
     autoChangeGold: false,
-    autoReconnect: false,
     autoEatFood: false,
     selectedShooterProfile: "Default",
     spells: [{ percent: 80, id: 0 }, { percent: 80, id: 0 }, { percent: 80, id: 0 }],
@@ -209,7 +207,6 @@ export function normalizeHelperConfig(raw: unknown): HelperConfig {
     magicShooterStrictOrder: bool(r.magicShooterStrictOrder, false),
     magicShooterEnabled: bool(r.magicShooterEnabled, false),
     autoChangeGold: bool(r.autoChangeGold, false),
-    autoReconnect: bool(r.autoReconnect, false),
     autoEatFood: bool(r.autoEatFood, false),
     selectedShooterProfile: profiles[selected] ? selected : Object.keys(profiles)[0]!,
     spells: slot(r.spells, d.spells, (x, dd) => ({ percent: num(x.percent, dd.percent), id: num(x.id, 0) })),

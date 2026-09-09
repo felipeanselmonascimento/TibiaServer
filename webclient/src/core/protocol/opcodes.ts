@@ -86,6 +86,8 @@ export const ClientOpcode = {
   MarketCreate: 0xf6,
   MarketCancel: 0xf7,
   MarketAccept: 0xf8,
+  /** 0xf9: resposta da janela modal (u32 janela + u8 botao + u8 escolha) */
+  AnswerModalDialog: 0xf9,
   RequestQuestLog: 0xf0,
   RequestQuestLine: 0xf1,
 } as const;

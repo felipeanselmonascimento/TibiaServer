@@ -45,7 +45,24 @@ export interface TalkEvent {
   position: Position | null;
 }
 
+/** uma entrada (botao ou escolha) da janela modal do servidor */
+export interface ModalDialogEntry { id: number; text: string }
+
+/** 0xFA: janela modal montada por script Lua (ModalWindow) */
+export interface ModalDialogData {
+  id: number;
+  title: string;
+  message: string;
+  buttons: ModalDialogEntry[];
+  choices: ModalDialogEntry[];
+  /** id do botao acionado pelo Enter e pelo Esc */
+  enterButton: number;
+  escapeButton: number;
+  priority: boolean;
+}
+
 export interface ParserEvents {
+  onModalDialog?(data: ModalDialogData): void;
   onChallenge?(timestamp: number, random: number): void;
   onLoginSuccess?(playerId: number): void;
   onPendingGame?(): void;
@@ -740,11 +757,26 @@ export class GameParser {
         for (let i = 0; i < n; i++) { msg.getU16(); msg.getU8(); this.readPackedCount(msg); }
         return;
       }
+      /**
+       * 0xFA: janela modal do servidor (ModalWindow do Lua). O pacote era LIDO e
+       * jogado fora — o jogador usava a estatua de treino, o servidor mandava a
+       * janela de escolher a skill e nao aparecia NADA. Formato do
+       * ProtocolGame::parseModalDialog: escape vem ANTES de enter (versao > 970).
+       */
       case ServerOpcode.ModalDialog: {
-        msg.getU32(); msg.getString(); msg.getString();
-        let n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getString(); msg.getU8(); }
-        n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getString(); msg.getU8(); }
-        msg.getU8(); msg.getU8(); msg.getU8();
+        const id = msg.getU32();
+        const title = msg.getString();
+        const message = msg.getString();
+        const buttons: ModalDialogEntry[] = [];
+        let n = msg.getU8();
+        for (let i = 0; i < n; i++) { const text = msg.getString(); buttons.push({ id: msg.getU8(), text }); }
+        const choices: ModalDialogEntry[] = [];
+        n = msg.getU8();
+        for (let i = 0; i < n; i++) { const text = msg.getString(); choices.push({ id: msg.getU8(), text }); }
+        const escapeButton = msg.getU8();
+        const enterButton = msg.getU8();
+        const priority = msg.getU8() !== 0;
+        this.events.onModalDialog?.({ id, title, message, buttons, choices, enterButton, escapeButton, priority });
         return;
       }
       case ServerOpcode.CreatureTyping: { const c = this.creatureById(msg); const t = msg.getU8(); if (c) c.typing = t !== 0; return; }

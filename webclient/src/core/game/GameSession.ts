@@ -2,7 +2,7 @@ import type { IGameConnection } from "../net/IGameConnection";
 import { FrameDecoder, FrameEncoder, FrameReader, type Inflate } from "../protocol/framing/FrameCodec";
 import { randomXteaKey } from "../protocol/crypto/xtea";
 import { buildLoginPacket } from "../protocol/LoginPacket";
-import { GameParser, MessageMode, type TalkEvent } from "../protocol/GameParser";
+import { GameParser, MessageMode, type TalkEvent, type ModalDialogData } from "../protocol/GameParser";
 import { OutputMessage } from "../protocol/OutputMessage";
 import { ClientOpcode, ThingMarker, serverOpcodeName } from "../protocol/opcodes";
 import type { ThingTypes } from "../assets/ThingTypes";
@@ -199,6 +199,10 @@ export class GameSession {
   preyOpen = false;
   /** janela de outfit aberta (0xC8); null = fechada */
   outfitWindow: OutfitWindowData | null = null;
+  /** janela modal do servidor (0xFA): escolha de skill do monumento de treino, etc. */
+  modalDialog: ModalDialogData | null = null;
+  /** o servidor encerrou a sessao (0x14): logout de propria vontade, kick, treino offline */
+  endedByServer = false;
   /** janela do HUD pedida e ainda nao pronta: a UI bloqueia tudo com o overlay de carregando */
   pendingWindow: HudWindow | null = null;
   /** Helper (port do mods/game_helper do .exe): cura/potions/shooter/auto target; roda so' online */
@@ -282,6 +286,7 @@ export class GameSession {
         onCloseNpcTrade: () => { this.npcTrade = null; this.changed(); },
         onExtendedOpcode: (op, buf) => this.onExtendedOpcode(op, buf),
         onOpenOutfitWindow: (d) => { this.outfitWindow = d; this.changed(); },
+        onModalDialog: (d) => { this.modalDialog = d; this.changed(); },
         onQuestLog: (q) => { this.questLog.setQuests(q); this.questLogOpen = true; this.changed(); },
         onQuestLine: (id, m) => { this.questLog.setLine(id, m); this.changed(); },
         onQuestTracker: (r, m) => { this.questLog.setTracked(r, m); this.changed(); },
@@ -343,7 +348,7 @@ export class GameSession {
         onLoginError: (m) => { this.chat.push("server", "warning", m, this.now()); this.setState("error", m); },
         onLoginAdvice: (m) => this.chat.push("server", "info", m, this.now()),
         onLoginWait: (m, s) => this.setState("error", `${m} (${s}s)`),
-        onSessionEnd: (reason) => this.setState("closed", `sessao encerrada (${reason})`),
+        onSessionEnd: (reason) => { this.endedByServer = true; this.setState("closed", `sessao encerrada (${reason})`); },
         onPing: () => this.send(new OutputMessage(2).addU8(ClientOpcode.PingBack).toBytes()),
         onTextMessage: (mode, text) => {
           const where = this.chat.addMessage(mode, text, this.now());
@@ -407,7 +412,14 @@ export class GameSession {
     await this.connection.connect(url, {
       onOpen: () => this.setState("handshake"),
       onMessage: (chunk) => this.onChunk(chunk),
-      onClose: (reason) => { this.stopPing(); if (this.state !== "error") this.setState("closed", reason); },
+      /**
+       * O socket sempre fecha DEPOIS do 0x14 do servidor, e o motivo dele ("1000", o
+       * codigo do WebSocket) sobrescrevia o "sessao encerrada" — a tela de jogo entao
+       * achava que a conexao tinha caido e reconectava em 2 s. Isso desfazia todo
+       * logout de proposito: usar a estatua de treino deslogava e o client voltava
+       * sozinho, cancelando o offline training.
+       */
+      onClose: (reason) => { this.stopPing(); if (this.state !== "error") this.setState("closed", this.endedByServer ? "sessao encerrada" : reason); },
       onError: (e) => this.setState("error", e.message),
     });
   }
@@ -735,6 +747,26 @@ export class GameSession {
   }
 
   closeOutfitWindow(): void { this.outfitWindow = null; this.changed(); }
+
+  /**
+   * Resposta da janela modal (0xF9). O servidor SEMPRE espera uma: sem ela o script
+   * Lua fica pendurado esperando o callback, entao fechar a janela responde com o
+   * botao de escape que o proprio servidor indicou.
+   */
+  answerModal(button: number, choice: number): void {
+    const d = this.modalDialog;
+    this.modalDialog = null;
+    if (!d || !this.isOnline) { this.changed(); return; }
+    const m = new OutputMessage(8).addU8(ClientOpcode.AnswerModalDialog);
+    m.addU32(d.id).addU8(button).addU8(choice);
+    this.send(m.toBytes());
+    this.changed();
+  }
+
+  closeModalDialog(): void {
+    const d = this.modalDialog;
+    if (d) this.answerModal(d.escapeButton, d.choices[0]?.id ?? 0);
+  }
 
   /** monta/desmonta (0xD4) — o servidor responde "You are not mounted"/troca o outfit */
   toggleMount(mount = this.player.outfit.mount === 0): void {

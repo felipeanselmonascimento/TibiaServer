@@ -311,3 +311,14 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .forge-convert button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 8px; margin-left: 6px; }
 .forge-convert button:disabled { opacity: 0.5; cursor: default; }
 .forge-history { font-size: 12px; max-height: 60vh; overflow-y: auto; }
+
+/* tela de "caiu a conexao": sem reconectar sozinho, quem decide e' o jogador */
+.panel-box.dropped-box { width: min(360px, 92vw); padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.dropped-box h3 { margin: 0; font-size: 14px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold, #e8c15c); }
+.dropped-box p { margin: 0; font-size: 12.5px; color: #b8c0cc; line-height: 1.45; }
+.dropped-acoes { display: flex; gap: 8px; justify-content: center; }
+.dropped-acoes button { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 8px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; cursor: pointer; }
+.dropped-acoes button:hover { background: #26324a; }
+.dropped-acoes .btn-ok { background: #2f5d2f; border-color: #3d7d46; }
+.dropped-acoes .btn-ok:hover { background: #37703a; }
+

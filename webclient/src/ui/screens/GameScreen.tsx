@@ -13,6 +13,7 @@ import { ContextMenu, type MenuEntry } from "../components/ContextMenu";
 import { StatusPanel } from "../components/StatusPanel";
 import { MinimapPanel } from "../components/MinimapPanel";
 import { ScreenMessages } from "../components/ScreenMessages";
+import { ModalDialogWindow } from "../components/ModalDialogWindow";
 import { VipPanel } from "../components/VipPanel";
 import { HotkeysPanel } from "../components/HotkeysPanel";
 import { NpcTradeWindow } from "../components/NpcTradeWindow";
@@ -153,34 +154,14 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   }, [game.session, game.state, settings]);
 
   /**
-   * Reconexao automatica em queda NAO pedida pelo jogador ("closed" ou "error" do WebSocket).
-   * No celular o browser congela o JS com o app atras / tela apagada: o ping de 5 s para, o
-   * Canary fecha o socket depois de 30 s sem pacote (CONNECTION_READ_TIMEOUT) e o personagem
-   * fica no mundo — a proxima conexao e' takeover. Entao: reconecta em 2 s (e na hora em que
-   * a aba volta a ficar visivel), com backoff ate' 5 tentativas; "sessao encerrada" (0x14 do
-   * servidor: kick/logout) e erro de login nao reconectam. A opcao Auto Reconnect do Helper
-   * continua valendo para o resto (ela so' forca o comportamento; aqui ja' e' o padrao).
+   * NADA de reconectar sozinho (tirado a pedido do Felipe em 2026-09-09). O socket
+   * sempre fecha depois de um logout de verdade, e o motivo do WebSocket ("1000")
+   * cobria o "sessao encerrada" do 0x14: a tela achava que a conexao tinha caido e
+   * voltava em 2 s. Isso desfazia todo logout de proposito — usar a estatua de treino
+   * deslogava e o client entrava de novo, cancelando o offline training.
+   * Caiu a conexao? A tela avisa e o jogador decide (Reconectar ou Sair).
    */
   const leaving = useRef(false);
-  const retries = useRef(0);
-  const [gaveUp, setGaveUp] = useState(false);
-  useEffect(() => { if (game.state === "online") { retries.current = 0; setGaveUp(false); } }, [game.state]);
-  useEffect(() => {
-    const session = game.session;
-    const dropped = game.state === "closed" || game.state === "error";
-    if (!session || !dropped || leaving.current) return;
-    const detail = game.detail ?? "";
-    if (detail.startsWith("sessao encerrada") || detail.includes("Invalid") || detail.includes("banned")) return;
-    if (retries.current >= 5 && !session.helper.config.autoReconnect) { setGaveUp(true); return; }
-    const delay = Math.min(2000 * 2 ** Math.min(retries.current, 3), 16000);
-    let done = false;
-    const go = () => { if (done) return; done = true; retries.current++; game.reconnect(); };
-    const t = setTimeout(go, delay);
-    // app voltou para a frente: nao espera o timer
-    const onVisible = () => { if (document.visibilityState === "visible") go(); };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", onVisible); };
-  }, [game.session, game.state, game.detail, game]);
 
   // hotkeys persistidas no browser (ISettings); recarregadas quando a sessao nasce
   useEffect(() => { game.session?.hotkeys.load(settings.get(HOTKEYS_SETTING)); }, [game.session, settings]);
@@ -421,9 +402,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const pos = game.session?.player.visualPosition;
   const busy = game.state === "connecting" || game.state === "handshake" || game.state === "pending";
   const dropped = (game.state === "error" || game.state === "closed") && !leaving.current;
-  const reconnecting = dropped && !gaveUp && !(game.detail ?? "").startsWith("sessao encerrada");
-  const loadingWorld = (!worldReady && game.state !== "error" && game.state !== "closed") || reconnecting;
-  const loadingDetail = reconnecting ? `reconectando (${game.detail ?? game.state})` : game.state === "online" ? "desenhando o mundo" : (game.detail ?? game.state);
+  const loadingWorld = !worldReady && game.state !== "error" && game.state !== "closed";
+  const loadingDetail = game.state === "online" ? "desenhando o mundo" : (game.detail ?? game.state);
   const containers = game.session ? [...game.session.containers.values()] : [];
   const session = game.session;
   const scene = game.scene;
@@ -552,6 +532,9 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
                 </div>
               )}
               {session && <ScreenMessages session={session} />}
+      {/* janela modal do servidor: por cima de TUDO, inclusive das outras janelas —
+          o script Lua fica parado esperando a resposta */}
+      {session && <ModalDialogWindow session={session} />}
               {session && scene && session.npcChat.open && (
                 <NpcDialog session={session} scene={scene} onFocusChange={(f) => { chatFocused.current = f; }} />
               )}
@@ -655,6 +638,19 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {session && scene && session.gifts.open && <GiftsWindow session={session} scene={scene} />}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {loadingWorld && <LoadingOverlay full label="o jogo" detail={loadingDetail} />}
+      {/* conexao caiu ou o servidor encerrou a sessao: quem decide o que fazer e' o jogador */}
+      {dropped && (
+        <div className="modal-backdrop" data-testid="dropped-overlay">
+          <section className="panel-box dropped-box">
+            <h3>Desconectado</h3>
+            <p>{game.detail ?? "a conexao com o servidor caiu"}</p>
+            <div className="dropped-acoes">
+              <button type="button" className="btn-ok" data-testid="dropped-reconnect" onClick={() => game.reconnect()}>Reconectar</button>
+              <button type="button" data-testid="dropped-leave" onClick={leave}>Sair</button>
+            </div>
+          </section>
+        </div>
+      )}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
       {session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(session.autopilot.text) ? ` (${/(\d+)%/.exec(session.autopilot.text)![1]}%)` : ""}`} />}
     </main>

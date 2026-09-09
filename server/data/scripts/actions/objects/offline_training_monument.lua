@@ -36,8 +36,11 @@ local function sendTrainingModal(player)
 
 	window:addButton("Train")
 	window:addButton("Close")
-	window:setDefaultEnterButton(0)
-	window:setDefaultEscapeButton(1)
+	-- `setDefaultEnterButton` quer o ID do botao, e o `addButton` numera a partir de 1
+	-- (modal_window_helper.lua). Com 0/1 o Enter nao casava com botao nenhum e o ESCAPE
+	-- caia no "Train": fechar a janela deslogava o jogador treinando.
+	window:setDefaultEnterButton(1)
+	window:setDefaultEscapeButton(2)
 	window:sendToPlayer(player)
 end
 

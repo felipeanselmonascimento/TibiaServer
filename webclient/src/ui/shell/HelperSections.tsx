@@ -520,7 +520,6 @@ function ExtrasSection({ session, scene }: SectionProps) {
       <Card title="Ferramentas" sub="miúdos que rodam sozinhos">
         <label className="hs-switch"><span><b>Trocar moedas</b><small>pilhas de 100 nas mochilas abertas</small></span><Switch size="sm" checked={c.autoChangeGold} onCheckedChange={(v) => set((cfg) => { cfg.autoChangeGold = v; })} /></label>
         <label className="hs-switch"><span><b>Comer sozinho</b><small>quando a regeneração acaba</small></span><Switch size="sm" checked={c.autoEatFood} onCheckedChange={(v) => set((cfg) => { cfg.autoEatFood = v; })} /></label>
-        <label className="hs-switch"><span><b>Reconectar sozinho</b><small>3 s depois de cair</small></span><Switch size="sm" checked={c.autoReconnect} onCheckedChange={(v) => set((cfg) => { cfg.autoReconnect = v; })} /></label>
       </Card>
       <Card title="Exportar / importar" sub="mesmo formato do helper.json do client do desktop">
         {io === null ? (

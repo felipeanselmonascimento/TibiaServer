@@ -517,7 +517,6 @@ function HelperDialog({ session, scene, initialTab }: { session: GameSession; sc
                 <div className="list">
                   <SwitchField size="sm" checked={c.autoChangeGold} label={<>Trocar moedas <span className="hint">— pilhas de 100 nas mochilas abertas</span></>} onCheckedChange={(v) => upd((cfg) => { cfg.autoChangeGold = v; })} />
                   <SwitchField size="sm" checked={c.autoEatFood} label={<>Comer sozinho <span className="hint">— quando a regeneracao acaba</span></>} onCheckedChange={(v) => upd((cfg) => { cfg.autoEatFood = v; })} />
-                  <SwitchField size="sm" checked={c.autoReconnect} label={<>Reconectar sozinho <span className="hint">— 3 s depois de cair</span></>} onCheckedChange={(v) => upd((cfg) => { cfg.autoReconnect = v; })} />
                 </div>
               </CardContent>
             </Card>

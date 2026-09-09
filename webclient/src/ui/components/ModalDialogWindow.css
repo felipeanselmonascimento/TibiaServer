@@ -1,0 +1,37 @@
+/*
+ * Janela modal do servidor (0xFA). Enxuta de proposito: ela carrega texto curto e uma
+ * lista de escolhas, e precisa caber num celular deitado — dai o teto em dvh e a lista
+ * como UNICA parte que rola (a mesma licao da janela de outfit).
+ */
+.panel-box.md-window { width: min(420px, 94vw); max-height: min(88vh, calc(100dvh - 16px)); display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+
+.md-head { display: flex; align-items: center; gap: 10px; }
+.md-title { font-size: 13px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold, #e8c15c); }
+.md-spacer { flex: 1; }
+.md-close { font: inherit; font-size: 15px; line-height: 1; width: 30px; height: 30px; border-radius: 8px; background: #1b2230; border: 1px solid #3a4658; color: #cfd8e6; cursor: pointer; }
+.md-close:hover { background: #26304a; color: #fff; }
+
+.md-message { margin: 0; font-size: 12.5px; line-height: 1.45; color: #cfd8e6; white-space: pre-wrap; flex: none; }
+
+.md-choices { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1 1 auto;
+  display: flex; flex-direction: column; gap: 3px; background: #0d121b; border: 1px solid #232c3b; border-radius: 10px; padding: 6px; }
+.md-choices li { padding: 9px 12px; border-radius: 8px; cursor: pointer; color: #cfd8e6; font-size: 12.5px; line-height: 1.2; }
+.md-choices li:hover { background: #16202e; }
+.md-choices li.selected { background: #223049; box-shadow: inset 0 0 0 1px #35507a; color: #fff; font-weight: 600; }
+.md-choices::-webkit-scrollbar { width: 8px; }
+.md-choices::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 999px; }
+.md-choices { scrollbar-width: thin; scrollbar-color: #2b3648 transparent; }
+
+.md-foot { display: flex; justify-content: flex-end; gap: 8px; flex: none; }
+.md-foot button { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 8px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; cursor: pointer; }
+.md-foot button:hover { background: #26324a; }
+.md-foot .btn-ok { background: #2f5d2f; border-color: #3d7d46; }
+.md-foot .btn-ok:hover { background: #37703a; }
+
+/* celular deitado: mesma regra da janela de outfit — a altura e' o que falta */
+@media (max-height: 460px) {
+  .panel-box.md-window { padding: 8px; gap: 6px; max-height: calc(100dvh - 8px); width: min(420px, 88vw); }
+  .md-message { font-size: 12px; }
+  .md-choices li { padding: 7px 10px; }
+  .md-foot button { padding: 7px 16px; }
+}
