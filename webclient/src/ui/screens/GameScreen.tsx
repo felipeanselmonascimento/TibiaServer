@@ -595,7 +595,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         <Drawer title="HELPER" icon="shield" onClose={() => setPanel(null)} head={
           <label className={`m-power${session.helper.enabled ? " on" : ""}`}><b>{session.helper.enabled ? "LIGADO" : "DESLIGADO"}</b><Switch checked={session.helper.enabled} data-testid="helper-master-quick" onCheckedChange={(v) => session.helper.setEnabled(v)} /></label>
         }>
-          <HelperQuick session={session} onOpen={(t) => openHelper(t)} onHunts={() => setHuntsOpen(true)} />
+          <HelperQuick session={session} scene={scene} onHunts={() => setHuntsOpen(true)} />
         </Drawer>
       )}
       {mobile && session && scene && panel === "bag" && <Drawer title="MOCHILA" icon="bag" onClose={() => setPanel(null)}>{bagPanels}</Drawer>}
