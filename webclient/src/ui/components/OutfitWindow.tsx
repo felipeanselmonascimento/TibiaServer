@@ -92,6 +92,15 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
     outfit: data.outfits.length, mount: data.mounts.length, wings: data.wings.length,
     aura: data.auras.length, effect: data.effects.length, shader: data.shaders.length,
   };
+  /**
+   * Aba vazia nao vira aba. O servidor manda a lista de wings/effects/shaders vazia
+   * (nao existe nenhum instalado), e tres abas que so' dizem "nenhum disponivel"
+   * empurravam Auras para fora da tira no celular. Outfits fica sempre — e' o assunto
+   * da janela, e o servidor sempre manda pelo menos o outfit atual.
+   */
+  const tabs = (Object.keys(TAB_NAMES) as Tab[]).filter((t) => t === "outfit" || count[t] > 0);
+  // a lista da aba aberta pode esvaziar num 0xC8 novo: sem isto a aba some e sobra area em branco
+  const aba = tabs.includes(tab) ? tab : "outfit";
 
   const attachedList = (list: AttachedChoice[], value: number, field: "wings" | "aura" | "effect") => (
     <ul className="of-list" data-testid={`outfit-list-${field}`}>
@@ -159,14 +168,14 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
 
           <div className="of-col of-right">
             <div className="of-tabs">
-              {(Object.keys(TAB_NAMES) as Tab[]).map((t) => (
-                <button key={t} type="button" className={tab === t ? "on" : ""} onClick={() => { setTab(t); setFilter(""); }}>
+              {tabs.map((t) => (
+                <button key={t} type="button" className={aba === t ? "on" : ""} onClick={() => { setTab(t); setFilter(""); }}>
                   {TAB_NAMES[t]}<span className="n">{count[t]}</span>
                 </button>
               ))}
             </div>
-            <input className="of-search" placeholder={`buscar em ${TAB_NAMES[tab].toLowerCase()}...`} value={filter} onChange={(e) => setFilter(e.target.value)} />
-            {tab === "outfit" && (
+            <input className="of-search" placeholder={`buscar em ${TAB_NAMES[aba].toLowerCase()}...`} value={filter} onChange={(e) => setFilter(e.target.value)} />
+            {aba === "outfit" && (
               <ul className="of-list" data-testid="outfit-list">
                 {data.outfits.filter((o) => match(o.name)).map((o) => (
                   <li key={o.id} className={`${outfit.lookType === o.id ? "selected" : ""} ${o.mode === 1 ? "store" : ""}`} title={o.mode === 1 ? "Da loja — clique para ver como fica" : `#${o.id}`}
@@ -179,7 +188,7 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
                 {data.outfits.length === 0 && <li className="vazio">nenhum outfit</li>}
               </ul>
             )}
-            {tab === "mount" && (
+            {aba === "mount" && (
               <ul className="of-list" data-testid="outfit-list-mount">
                 <li className={outfit.mount === 0 ? "selected" : ""} onClick={() => { set({ mount: 0 }); setMounted(false); }}><span className="nome">Nenhuma</span></li>
                 {data.mounts.filter((m) => match(m.name)).map((m) => (
@@ -192,10 +201,10 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
                 {data.mounts.length === 0 && <li className="vazio">nenhuma montaria</li>}
               </ul>
             )}
-            {tab === "wings" && attachedList(data.wings, outfit.wings, "wings")}
-            {tab === "aura" && attachedList(data.auras, outfit.aura, "aura")}
-            {tab === "effect" && attachedList(data.effects, outfit.effect, "effect")}
-            {tab === "shader" && (
+            {aba === "wings" && attachedList(data.wings, outfit.wings, "wings")}
+            {aba === "aura" && attachedList(data.auras, outfit.aura, "aura")}
+            {aba === "effect" && attachedList(data.effects, outfit.effect, "effect")}
+            {aba === "shader" && (
               <ul className="of-list" data-testid="outfit-list-shader">
                 <li className={outfit.shader === "" ? "selected" : ""} onClick={() => set({ shader: "" })}><span className="nome">Nenhum</span></li>
                 {data.shaders.filter((e) => match(e.name)).map((e) => (
