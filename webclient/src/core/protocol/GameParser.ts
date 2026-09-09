@@ -17,6 +17,7 @@ import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type Imbuement
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
 import { StoreShow, StoreState, type StoreBanner, type StoreCategory, type StoreHistoryEntry, type StoreOffer, type StorePage, type StoreSubOffer } from "../game/Store";
 import { MARKET_DETAIL_LABELS, MarketRequest, type DepotItem, type MarketDetail, type MarketOffer, type MarketStats } from "../game/Market";
+import type { DailyRewardBundle, DailyRewardData, DailyRewardDay, RewardHistoryEntry, RewardWall } from "../game/DailyReward";
 import { CharacterInfoType, type CharacterAchievement, type CharacterInfo, type ElementValue, type ItemSummaryEntry, type SkillBonus, type AppearanceEntry, type InspectionItem, type Augment, type TimedEffect } from "../game/CharacterInfo";
 
 /**
@@ -139,6 +140,11 @@ export interface ParserEvents {
   onCloseNpcTrade?(): void;
   /** dialogo de NPC (0x1C): botoes de resposta; null = fechar */
   onNpcChatWindow?(data: { npcIds: number[]; buttons: Array<{ id: number; text: string }> } | null): void;
+  /** reward wall (0xE4/0xE2/0xE5): tabela dos 7 dias, estado do jogador e historico */
+  onDailyReward?(data: DailyRewardData): void;
+  onOpenRewardWall?(wall: RewardWall): void;
+  onCloseRewardWall?(): void;
+  onRewardHistory?(entries: RewardHistoryEntry[]): void;
   onWalkId?(walkId: number): void;
   onFeatures?(features: Set<number>): void;
   onUnknownOpcode?(opcode: number, offset: number, payload: Uint8Array, trace: string): void;
@@ -693,6 +699,22 @@ export class GameParser {
       case ServerOpcode.TutorialHint: msg.getU8(); return;
       case ServerOpcode.AutomapFlag: { const sub = msg.getU8(); if (sub !== 0) throw new Error(`automap subtype ${sub}`); this.getPosition(msg); msg.getU8(); msg.getString(); return; }
       case ServerOpcode.SendDailyRewardCollectionState: msg.getU8(); return;
+      case ServerOpcode.SendDailyReward: { this.events.onDailyReward?.(this.parseDailyReward(msg)); return; }
+      case ServerOpcode.SendOpenRewardWall: { this.events.onOpenRewardWall?.(this.parseOpenRewardWall(msg)); return; }
+      case ServerOpcode.SendCloseRewardWall: this.events.onCloseRewardWall?.(); return;
+      case ServerOpcode.SendRewardHistory: {
+        const n = msg.getU8();
+        const entries: RewardHistoryEntry[] = [];
+        for (let i = 0; i < n; i++) {
+          const timestamp = msg.getU32();
+          const premium = msg.getU8() !== 0;
+          const description = msg.getString();
+          const daystreak = msg.getU16();
+          entries.push({ timestamp, premium, description, daystreak });
+        }
+        this.events.onRewardHistory?.(entries);
+        return;
+      }
       case ServerOpcode.CoinBalance: { if (msg.getU8()) { const coins = msg.getU32(); const transferable = msg.getU32(); const auction = msg.getU32(); this.player.resources.set(90, coins); this.player.resources.set(91, transferable); this.player.resources.set(92, auction); this.events.onCoinBalance?.(coins, transferable, auction); } return; }
       case ServerOpcode.SendPreyFreeRerolls: msg.getU32(); return; // GameBosstiary: bosstiary entry changed
       case ServerOpcode.SendPreyTimeLeft: { const slot = msg.getU8(); const t = msg.getU16(); this.events.onPreyTimeLeft?.(slot, t); return; }
@@ -1521,6 +1543,69 @@ export class GameParser {
   }
 
   /** 0xEB (openImbuementWindow): u8 acao, u8 tem pergaminho em branco, corpo da acao, u32 materiais que o jogador tem */
+  // ------------------------------------------------------------------ reward wall
+  /** um dia da tabela (parseRewardDay do client): modo 1 = escolher da lista, modo 2 = pacote fixo */
+  private parseRewardDay(msg: InputMessage): DailyRewardDay {
+    const redeemMode = msg.getU8();
+    const day: DailyRewardDay = { redeemMode, itemsToSelect: 0, selectableItems: [], bundleItems: [] };
+    if (redeemMode === 1) {
+      day.itemsToSelect = msg.getU8();
+      const n = msg.getU8();
+      for (let i = 0; i < n; i++) {
+        const itemId = msg.getU16();
+        const name = msg.getString();
+        const weight = msg.getU32();
+        day.selectableItems.push({ itemId, name, weight });
+      }
+    } else if (redeemMode === 2) {
+      const n = msg.getU8();
+      for (let i = 0; i < n; i++) {
+        const bundleType = msg.getU8();
+        const bundle: DailyRewardBundle = { bundleType, itemId: 0, name: "", count: 0 };
+        if (bundleType === 1) { bundle.itemId = msg.getU16(); bundle.name = msg.getString(); bundle.count = msg.getU8(); }
+        else if (bundleType === 2) { bundle.name = "Prey Wildcards"; bundle.count = msg.getU8(); }
+        else if (bundleType === 3) { bundle.itemId = msg.getU16(); bundle.name = "XP Boost"; }
+        day.bundleItems.push(bundle);
+      }
+    }
+    return day;
+  }
+
+  private parseDailyReward(msg: InputMessage): DailyRewardData {
+    const days = msg.getU8();
+    const freeRewards: DailyRewardDay[] = [];
+    const premiumRewards: DailyRewardDay[] = [];
+    for (let i = 0; i < days; i++) {
+      freeRewards.push(this.parseRewardDay(msg));
+      premiumRewards.push(this.parseRewardDay(msg));
+    }
+    const bonuses = [];
+    const n = msg.getU8();
+    for (let i = 0; i < n; i++) { const name = msg.getString(); const id = msg.getU8(); bonuses.push({ name, id }); }
+    const maxUnlockableDragons = msg.getU8();
+    return { days, freeRewards, premiumRewards, bonuses, maxUnlockableDragons };
+  }
+
+  private parseOpenRewardWall(msg: InputMessage): RewardWall {
+    const bonusShrine = msg.getU8();
+    const nextRewardTime = msg.getU32();
+    const dayStreakDay = msg.getU8();
+    const wasDailyRewardTaken = msg.getU8();
+    let tokens = 0;
+    let errorMessage = "";
+    let timeLeft = 0;
+    if (wasDailyRewardTaken !== 0) {
+      errorMessage = msg.getString();
+      if (msg.getU8() !== 0) tokens = msg.getU16();
+    } else {
+      msg.getU8(); // desconhecido (o servidor manda 2)
+      timeLeft = msg.getU32();
+      tokens = msg.getU16();
+    }
+    const dayStreakLevel = msg.getU16();
+    return { bonusShrine, nextRewardTime, dayStreakDay, wasDailyRewardTaken, errorMessage, tokens, timeLeft, dayStreakLevel };
+  }
+
   private parseImbuementWindow(msg: InputMessage): ImbuementWindowData {
     const action = msg.getU8(); const hasEmptyScrolls = msg.getU8() !== 0;
     const d: ImbuementWindowData = { action, hasEmptyScrolls, itemId: 0, tier: 0, slots: [], imbuements: [], needed: new Map(), freeSlots: false };

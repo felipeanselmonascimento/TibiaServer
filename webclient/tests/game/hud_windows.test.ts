@@ -3,7 +3,7 @@ import { hudWindowReady, HUD_WINDOW_LABEL, type HudWindow, type HudWindowState }
 
 const closed = (): HudWindowState => ({
   outfitWindow: null, questLogOpen: false, preyOpen: false, bestiaryOpen: false, bestiary: { loaded: false },
-  characterOpen: false, characterInfo: { base: null }, market: { open: false }, store: { open: false, loading: false }, blessings: { open: false },
+  characterOpen: false, characterInfo: { base: null }, market: { open: false }, store: { open: false, loading: false }, blessings: { open: false }, dailyReward: { open: false },
 });
 
 describe("HUD windows: quando o overlay de carregando pode sumir", () => {

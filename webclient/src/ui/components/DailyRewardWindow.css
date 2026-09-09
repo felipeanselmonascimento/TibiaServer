@@ -1,0 +1,29 @@
+/* Reward Wall: os 7 dias em fileira, o dia de hoje destacado, e a coleta embaixo. */
+.daily-reward { width: min(760px, 96vw); max-height: 92vh; overflow: auto; font-size: 13px; }
+.daily-reward .warn { color: #e8a13c; }
+
+.dr-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
+.dr-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 1px solid #2c3646; border-radius: 6px; background: #131a26; text-align: center; }
+.dr-day.done { opacity: .55; }
+.dr-day.today { border-color: var(--gold, #e8c15c); box-shadow: 0 0 0 1px rgba(232, 193, 92, .35) inset; }
+.dr-day small { font-size: 10px; line-height: 1.2; }
+.dr-icons { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; min-height: 24px; align-items: center; }
+.dr-icons em { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #8aa0bd; }
+
+.dr-today { border-top: 1px solid #2c3646; padding-top: 8px; }
+.dr-pick, .dr-bundle { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 34vh; overflow: auto; }
+.dr-pick li, .dr-bundle li { display: flex; align-items: center; gap: 8px; padding: 3px 6px; background: #131a26; border-radius: 4px; }
+.dr-name { flex: 1; }
+.dr-pick button { min-width: 24px; }
+.dr-pick b { min-width: 16px; text-align: center; }
+
+.dr-actions { display: flex; gap: 8px; margin-top: 8px; }
+.dr-actions button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 4px; border: 1px solid #3a4658; background: #1f2937; color: #e8eef7; cursor: pointer; }
+.dr-actions button.primary { background: #2c5c33; border-color: #3d7d46; }
+.dr-actions button:disabled { opacity: .45; cursor: default; }
+
+.dr-bonuses, .dr-history { margin-top: 10px; border-top: 1px solid #2c3646; padding-top: 8px; }
+.dr-bonuses ul, .dr-history ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.dr-bonuses ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 12px; font-size: 12px; }
+.dr-bonuses li.on { color: #9ad48f; }
+.dr-history li { font-size: 12px; }

@@ -25,6 +25,7 @@ import { CharacterWindow } from "../components/CharacterWindow";
 import { MarketWindow } from "../components/MarketWindow";
 import { StoreWindow } from "../components/StoreWindow";
 import { BlessingsWindow } from "../components/BlessingsWindow";
+import { DailyRewardWindow } from "../components/DailyRewardWindow";
 import { ImbuementWindow } from "../components/ImbuementWindow";
 import { ForgeWindow } from "../components/ForgeWindow";
 import { LoadingOverlay } from "../components/LoadingOverlay";
@@ -299,6 +300,18 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     if (pos) session.move(item, pos, readItemDrag(e)?.count ?? 1);
   };
 
+  /**
+   * Abrir container tem que APARECER. O container do servidor entra na coluna Mochila —
+   * que no desktop fica atras da aba "Automacao" e no celular dentro da gaveta fechada:
+   * usar um bau no mapa abria a janela onde ninguem estava olhando e parecia que o toque
+   * nao tinha funcionado (mesmo caso da loja de NPC, que passou a abrir sobre o mapa).
+   */
+  const revealBag = useCallback((): void => {
+    setRightTab("bag");
+    setMapFull(false);
+    if (mobile) setPanel("bag");
+  }, [mobile]);
+
   const canvasPoint = (e: ReactMouseEvent): { x: number; y: number } => {
     const rect = host.current!.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -315,10 +328,10 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     if (!session) return;
     session.helper.noteManualAction();
     if (useWith) { const source = useWith; setUseWith(null); session.useWith(source, item); return; }
-    if (item.type.isContainer) { session.use(item, container); return; }
+    if (item.type.isContainer) { session.use(item, container); revealBag(); return; }
     if (item.type.isMultiUse) { setUseWith(item); return; }
     session.use(item);
-  }, [game.session, useWith]);
+  }, [game.session, useWith, revealBag]);
 
   const onMapClick = (e: ReactMouseEvent) => {
     const session = game.session;
@@ -376,7 +389,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         entries.push({ label: t.id === session.player.followingId ? `Parar de seguir` : `Seguir ${t.name}`, onClick: () => session.follow(t.id) });
       } else {
         entries.push({ label: `Olhar ${t.type.name || t.id}`, onClick: () => session.look(t) });
-        if (t.type.isContainer) entries.push({ label: "Abrir", onClick: () => session.use(t) });
+        if (t.type.isContainer) entries.push({ label: "Abrir", onClick: () => { session.use(t); revealBag(); } });
         else if (t.type.isMultiUse) entries.push({ label: "Usar com ...", onClick: () => setUseWith(t) });
         else if (t.type.isUsable || t.type.isForceUse) entries.push({ label: "Usar", onClick: () => session.use(t) });
         if (t.type.flags.ro) entries.push({ label: "Girar", onClick: () => session.rotate(t) });
@@ -396,7 +409,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     const session = game.session;
     if (!session) return;
     const entries: MenuEntry[] = [{ label: `Olhar ${item.type.name || item.id}`, onClick: () => session.look(item) }];
-    if (item.type.isContainer) entries.push({ label: "Abrir", onClick: () => session.use(item, container) });
+    if (item.type.isContainer) entries.push({ label: "Abrir", onClick: () => { session.use(item, container); revealBag(); } });
     else if (item.type.isMultiUse) entries.push({ label: "Usar com ...", onClick: () => setUseWith(item) });
     else entries.push({ label: "Usar", onClick: () => session.use(item) });
 
@@ -615,6 +628,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <button type="button" className="sh-btn" data-testid="market-button" disabled={!isOnline} onClick={() => session.openMarket()}><Icon name="market" />Market</button>
             <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
             <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
+            <button type="button" className="sh-btn" data-testid="dailyreward-button" disabled={!isOnline} onClick={() => session.openRewardWall()}><Icon name="coin" />Recompensa</button>
             <button type="button" className="sh-btn" data-testid="outfit-button" disabled={!isOnline} onClick={() => session.requestOutfit()}><Icon name="outfit" />Outfit</button>
           </div>
           {morePanels}
@@ -632,6 +646,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {session && scene && session.market.open && <MarketWindow session={session} scene={scene} />}
       {session && scene && session.store.open && <StoreWindow session={session} scene={scene} />}
       {session && session.blessings.open && <BlessingsWindow session={session} />}
+      {session && scene && session.dailyReward.open && <DailyRewardWindow session={session} scene={scene} />}
       {session && scene && session.imbuing.open && <ImbuementWindow session={session} scene={scene} />}
       {session && scene && session.forge.open && <ForgeWindow session={session} scene={scene} />}
       {session && scene && <HelperWindow open={helperOpen} session={session} scene={scene} initialTab={helperTab} onClose={() => setHelperOpen(false)} />}

@@ -24,6 +24,7 @@ import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
 import { Blessings } from "./Blessings";
+import { DailyReward, OPEN_FROM_SHRINE } from "./DailyReward";
 import { HUD_WINDOW_TIMEOUT_MS, hudWindowReady, type HudWindow } from "./HudWindows";
 import { HelperEngine } from "../helper/HelperEngine";
 import { Imbuing } from "./Imbuement";
@@ -183,6 +184,8 @@ export class GameSession {
   readonly imbuing = new Imbuing();
   /** blessings (0x9B/0x9C); `blessings.open` = janela na tela */
   readonly blessings = new Blessings();
+  /** reward wall (0xE4/0xE2/0xE5); `dailyReward.open` = janela na tela (a reward shrine abre sozinha) */
+  readonly dailyReward = new DailyReward();
   /** loja (0xFB..0xFE); `store.open` = janela na tela */
   readonly store = new Store();
   /** market (0xF6..0xF9); `market.open` = janela na tela */
@@ -300,6 +303,10 @@ export class GameSession {
         onImbuementResult: (m) => { this.imbuing.message = m; this.chat.push("server", "info", m, this.now()); this.changed(); },
         onBlessings: (bits, state) => { this.blessings.setStatus(bits, state); this.changed(); },
         onBlessDialog: (d) => { this.blessings.setDialog(d); this.changed(); },
+        onDailyReward: (d) => { this.dailyReward.setData(d); this.changed(); },
+        onOpenRewardWall: (w) => { this.dailyReward.setWall(w); this.changed(); },
+        onCloseRewardWall: () => { this.dailyReward.close(); this.changed(); },
+        onRewardHistory: (h) => { this.dailyReward.setHistory(h); this.changed(); },
         onStoreInit: (url, packet) => { this.store.imagesUrl = url; this.store.coinsPacketSize = packet; },
         onStoreCategories: (c) => { this.store.setCategories(c); this.changed(); },
         onStorePage: (p) => { this.store.setPage(p); this.changed(); },
@@ -657,6 +664,41 @@ export class GameSession {
     return 0;
   }
 
+  // ------------------------------------------------------------------ reward wall
+  /**
+   * 0xD8: abre a parede pelo botao do painel. Tocar numa reward shrine no mapa faz o
+   * MESMO caminho no servidor (a action manda 0xE4 + 0xE2 sem pedido nenhum), entao a
+   * janela tambem aparece sozinha — e' o `onOpenRewardWall` que a acende.
+   */
+  openRewardWall(): void {
+    if (!this.isOnline) return;
+    this.beginWindow("dailyreward");
+    this.send(new OutputMessage(2).addU8(ClientOpcode.OpenRewardWall).toBytes());
+  }
+  closeRewardWall(): void { this.dailyReward.close(); this.changed(); }
+  /** 0xD9: o servidor responde 0xE5 (ou um erro, se nao ha' nenhuma coleta ainda) */
+  requestRewardHistory(): void {
+    if (!this.isOnline) return;
+    this.dailyReward.historyRequested = true;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.OpenRewardHistory).toBytes());
+    this.changed();
+  }
+  /**
+   * 0xDA: coleta o dia. `items` so' e' usado no dia de escolha (redeemMode 1); o byte de
+   * origem e' INVERTIDO em relacao ao que o 0xE2 mandou (shrine = 0 aqui), como no mod
+   * game_dailyreward do client. Depois da coleta pede a parede de novo, senao a tela
+   * continua mostrando o estado de antes.
+   */
+  collectDailyReward(items: Array<{ itemId: number; count: number }> = []): void {
+    if (!this.isOnline) return;
+    const fromShrine = (this.dailyReward.wall?.bonusShrine ?? 0) === OPEN_FROM_SHRINE;
+    const m = new OutputMessage(8 + items.length * 3).addU8(ClientOpcode.GetRewardDaily);
+    m.addU8(fromShrine ? 0 : 1).addU8(items.length);
+    for (const it of items) m.addU16(it.itemId).addU8(it.count);
+    this.send(m.toBytes());
+    this.send(new OutputMessage(2).addU8(ClientOpcode.OpenRewardWall).toBytes());
+  }
+
   // ------------------------------------------------------------------ loja de NPC / VIP / hotkeys
   buyItem(itemId: number, subType: number, amount: number, ignoreCapacity = false, buyWithBackpack = false): void {
     if (!this.isOnline) return;
@@ -838,8 +880,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open; }
-  closeModal(): void { this.finishWindow(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open; }
+  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
   sendExtendedOpcode(opcode: number, text: string): void {

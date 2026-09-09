@@ -52,6 +52,7 @@ export function Sidebar({ session, online, tab, onTab, onHelper, onLeave }: Side
       <NavItem icon="market" label="Market" disabled={!online} testId="market-button" onClick={() => session.openMarket()} />
       <NavItem icon="store" label="Loja" disabled={!online} testId="store-button" onClick={() => session.openStore()} />
       <NavItem icon="bless" label="Bless" disabled={!online} testId="blessings-button" onClick={() => session.requestBlessings()} />
+      <NavItem icon="coin" label="Recompensa" disabled={!online} testId="dailyreward-button" onClick={() => session.openRewardWall()} />
       <NavItem icon="outfit" label="Outfit" disabled={!online} testId="outfit-button" onClick={() => session.requestOutfit()} />
       <div className="sb-spacer" />
       <NavItem icon="settings" label="Opções" active={tab === "more"} onClick={() => onTab("more")} />

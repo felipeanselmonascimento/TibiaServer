@@ -4,7 +4,7 @@
  * do servidor demora (quest log ~2,5 s, outfit ~2 s) e a montagem da janela
  * pesa; sem o bloqueio o jogador clicava de novo e empilhava pedidos.
  */
-export type HudWindow = "blessings" | "store" | "market" | "character" | "bestiary" | "prey" | "quests" | "outfit";
+export type HudWindow = "blessings" | "store" | "market" | "character" | "bestiary" | "prey" | "quests" | "outfit" | "dailyreward";
 
 /** depois disso o overlay some sozinho (servidor respondeu com aviso em vez da janela, ou nao respondeu) */
 export const HUD_WINDOW_TIMEOUT_MS = 10_000;
@@ -12,6 +12,7 @@ export const HUD_WINDOW_TIMEOUT_MS = 10_000;
 export const HUD_WINDOW_LABEL: Record<HudWindow, string> = {
   blessings: "Blessings", store: "Store", market: "Market", character: "Character",
   bestiary: "Bestiario", prey: "Prey", quests: "Quest Log", outfit: "Outfit",
+  dailyreward: "Recompensa diaria",
 };
 
 /** fatia do modelo que decide se cada janela ja' tem o que precisa para desenhar (GameSession satisfaz) */
@@ -26,6 +27,7 @@ export interface HudWindowState {
   market: { open: boolean };
   store: { open: boolean; loading: boolean };
   blessings: { open: boolean };
+  dailyReward: { open: boolean };
 }
 
 /** a janela esta' aberta E os dados que ela pede ao abrir ja' chegaram */
@@ -39,5 +41,6 @@ export function hudWindowReady(kind: HudWindow, s: HudWindowState): boolean {
     case "market": return s.market.open;
     case "store": return s.store.open && !s.store.loading;
     case "blessings": return s.blessings.open;
+    case "dailyreward": return s.dailyReward.open;
   }
 }

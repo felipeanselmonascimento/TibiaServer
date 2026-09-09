@@ -55,6 +55,10 @@ export const ClientOpcode = {
   ApplyImbuement: 0xd5,
   ClearImbuement: 0xd6,
   CloseImbuingWindow: 0xd7,
+  /** reward wall: abre pelo painel, pede o historico, coleta o dia (Proto::ClientOpenRewardWall 216..218) */
+  OpenRewardWall: 0xd8,
+  OpenRewardHistory: 0xd9,
+  GetRewardDaily: 0xda,
   BestiaryTrackerStatus: 0x2a,
   RequestBless: 0xcf,
   RequestTrackerQuestLog: 0xd0,
