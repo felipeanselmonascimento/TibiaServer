@@ -1,9 +1,10 @@
+import type { RawAuraAtlas } from "@/core/assets/AssetTypes";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
-import { FrameGroupType, ThingCategory, type FrameGroup, type ThingTypes } from "@/core/assets/ThingTypes";
+import { FrameGroupType, ThingCategory, type FrameGroup, type ThingType, type ThingTypes } from "@/core/assets/ThingTypes";
 import type { Outfit } from "@/core/game/Outfit";
 import { Direction } from "@/core/game/Position";
 import { colorizeOutfit } from "../outfitColor";
-import { auraArt, auraPhaseCap } from "../auras";
+import { auraArt, auraPhase, auraPlan } from "../auras";
 
 /** tamanho logico padrao do preview: cabe um sprite 64x64 (montaria) ancorado no canto */
 export const OUTFIT_PREVIEW_SIZE = 64;
@@ -11,6 +12,8 @@ export const OUTFIT_PREVIEW_SIZE = 64;
 export const OUTFIT_STAGE_SIZE = 128;
 /** teto de folhas vivas no cache do painter (cada uma e' um PNG 384x384 decodificado) */
 const MAX_SHEETS_CACHE = 48;
+/** lado do tile, em pixels (o `width`/`height` do ThingType vem em tiles) */
+const TILE = 32;
 
 export interface OutfitPose {
   /** direcao do personagem (N/E/S/W) */
@@ -34,25 +37,30 @@ export class OutfitPainter {
   private readonly colored = new Map<string, HTMLCanvasElement>();
   private readonly listeners = new Set<() => void>();
   private readonly scratch = document.createElement("canvas");
-  /** ligado por `paint`: desloca o desenho para o centro do quadro */
-  private centered = false;
   /** lado do quadro da vez (o editor usa um maior para caber a aura) */
   private size = OUTFIT_PREVIEW_SIZE;
   /**
-   * Montado, o que se centraliza e' a CAIXA da montaria (e cada sprite continua
-   * ancorado no canto inferior-direito dela, como no jogo). Centrar cada sprite pela
-   * propria largura descolaria um cavaleiro de 32 de uma montaria de 64.
+   * Ancora do desenho: o canto inferior-direito da caixa do personagem, em pixels do
+   * quadro. TODO sprite (montaria, cavaleiro, aura) se pendura nela — que e' o que o
+   * jogo faz. Centrar cada sprite pela PROPRIA largura descolaria um cavaleiro de 32
+   * de uma montaria de 64, e punha metade da aura de 128 para fora do quadro.
    */
-  private box = 0;
+  private anchorX = OUTFIT_PREVIEW_SIZE;
+  private anchorY = OUTFIT_PREVIEW_SIZE;
+  /** auras cujas folhas ja' foram pedidas, e o ultimo quadro pronto de cada uma */
+  private readonly auraWarm = new Set<number>();
+  private readonly auraLast = new Map<number, number>();
 
-  /** x do canto esquerdo do sprite: ancora do jogo (direita) ou centro do quadro */
-  private left(w: number): number {
-    if (!this.centered) return this.size - w;
-    if (this.box > 0) return Math.round((this.size - this.box) / 2) + (this.box - w);
-    return Math.round((this.size - w) / 2);
-  }
+  /** x do canto esquerdo do sprite */
+  private left(w: number): number { return this.anchorX - w; }
 
-  constructor(private readonly things: ThingTypes, private readonly sheets: SheetIndex, private readonly urlOf: (file: string) => string) {}
+  constructor(
+    private readonly things: ThingTypes,
+    private readonly sheets: SheetIndex,
+    private readonly urlOf: (file: string) => string,
+    /** atlas recortado por aura (vazio em assets antigos: cai no plano B) */
+    private readonly auras: Map<number, RawAuraAtlas> = new Map(),
+  ) {}
 
   /** avisa quando uma folha termina de carregar (para redesenhar) */
   onLoad(fn: () => void): () => void { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
@@ -67,12 +75,11 @@ export class OutfitPainter {
   paint(ctx: CanvasRenderingContext2D, outfit: Outfit, pose: OutfitPose, now: number, centered = false, size = OUTFIT_PREVIEW_SIZE): boolean {
     this.size = size;
     ctx.clearRect(0, 0, size, size);
-    this.centered = centered;
-    this.box = 0;
     if (outfit.lookType === 0) {
       if (outfit.lookTypeEx === 0) return true;
       const type = this.things.get(outfit.lookTypeEx, ThingCategory.Item);
       if (!type) return true;
+      this.setAnchor(type, undefined, centered, 0);
       const g = type.groups[0]!;
       return this.blit(ctx, type.spriteId(g, 0, 0, 0, 0, this.phaseOf(g, now)));
     }
@@ -82,10 +89,10 @@ export class OutfitPainter {
     const xPattern = directionPattern(pose.direction);
     let zPattern = 0;
     const mountType = pose.mounted && outfit.mount ? this.things.get(outfit.mount, ThingCategory.Creature) : undefined;
+    this.setAnchor(type, mountType, centered, outfit.aura);
     if (mountType) {
       const mg = pose.walking ? mountType.group(FrameGroupType.Moving) : mountType.group(FrameGroupType.Idle);
       const mountSprite = mountType.spriteId(mg, 0, xPattern % mg.patternWidth, 0, 0, this.phaseOf(mg, now, pose.walking));
-      this.box = this.sheets.resolve(mountSprite)?.w ?? 64;
       ok = this.blit(ctx, mountSprite) && ok;
       zPattern = 1;
     }
@@ -99,23 +106,71 @@ export class OutfitPainter {
         const maskId = type.spriteId(group, 1, xPattern % group.patternWidth, yPattern, zp, phase);
         const layer = this.colorize(baseId, maskId, outfit);
         if (layer === undefined) { ok = false; continue; }
-        if (layer) { ctx.drawImage(layer, this.left(layer.width), this.size - layer.height); continue; }
+        if (layer) { ctx.drawImage(layer, this.left(layer.width), this.anchorY - layer.height); continue; }
       }
       ok = this.blit(ctx, baseId) && ok;
     }
-    if (outfit.aura > 0) ok = this.blitAura(ctx, outfit.aura, xPattern, now, pose.walking) && ok;
+    if (outfit.aura > 0) ok = this.blitAura(ctx, outfit.aura, xPattern, now) && ok;
     return ok;
   }
 
+  /**
+   * Ancora do quadro. Sem `centered` e' a do jogo (canto inferior-direito). Com
+   * `centered` a caixa do personagem (ou da montaria) vai para o meio — mas a ancora
+   * ainda cede o quanto a AURA precisar para caber: a Frost Shards e' 128x128
+   * deslocada 40, e centrando cada sprite pela propria largura ela nascia meio quadro
+   * fora, cortada em baixo e a direita.
+   */
+  private setAnchor(type: ThingType, mountType: ThingType | undefined, centered: boolean, aura: number): void {
+    const size = this.size;
+    if (!centered) { this.anchorX = size; this.anchorY = size; return; }
+    const base = (mountType ?? type).width * TILE;
+    this.anchorX = Math.round((size - base) / 2) + base;
+    this.anchorY = size;
+    if (aura <= 0) return;
+    const art = auraArt(aura);
+    const auraType = this.things.get(art.thing, ThingCategory.Creature);
+    if (!auraType) return;
+    this.anchorX = fit(this.anchorX, auraType.width * TILE, -art.dx, size);
+    this.anchorY = fit(this.anchorY, auraType.height * TILE, -art.dy, size);
+  }
+
   /** aura por cima do personagem, com o deslocamento do registro (ver render/auras.ts) */
-  private blitAura(ctx: CanvasRenderingContext2D, aura: number, xPattern: number, now: number, walking: boolean): boolean {
+  private blitAura(ctx: CanvasRenderingContext2D, aura: number, xPattern: number, now: number): boolean {
     const { thing, dx, dy } = auraArt(aura);
     const type = this.things.get(thing, ThingCategory.Creature);
     if (!type) return true;
     const g = type.group(FrameGroupType.Idle);
-    const phase = this.phaseOf(g, now, walking) % auraPhaseCap(type, g, this.sheets);
-    const id = type.spriteId(g, 0, xPattern % g.patternWidth, 0, 0, phase);
-    return this.blit(ctx, id, -dx, -dy);
+    const plan = auraPlan(type, g, this.sheets, this.auras.get(thing));
+    // a aura NAO segue a caminhada do personagem: anima pelas duracoes do grupo dela
+    const phase = auraPhase(plan, now);
+    const x = xPattern % g.patternWidth;
+    if (plan.atlas) {
+      // atlas recortado: UM png com a animacao inteira (tools/webclient/aura_atlas.py)
+      const f = plan.atlas.frames[type.spriteIndex(g, 0, x, 0, 0, phase)];
+      if (!f || f[2] === 0) return true; // quadro vazio
+      const img = this.image(plan.atlas.file);
+      if (!img) return false;
+      const [cw, ch] = plan.atlas.cell;
+      // f[4]/f[5] recolocam o recorte no lugar dele dentro da celula original
+      ctx.drawImage(img, f[0], f[1], f[2], f[3], this.left(cw) - dx + f[4], this.anchorY - ch - dy + f[5], f[2], f[3]);
+      return true;
+    }
+    // plano B (assets sem atlas): a aura troca de FOLHA a cada quadro, entao pede todas
+    // de uma vez — uma por quadro chega sempre depois que o quadro dela ja' passou
+    if (!this.auraWarm.has(thing)) {
+      this.auraWarm.add(thing);
+      for (const id of plan.spriteIds) { const ref = this.sheets.resolve(id); if (ref) this.image(ref.file); }
+    }
+    const id = type.spriteId(g, 0, x, 0, 0, phase);
+    const ref = this.sheets.resolve(id);
+    if (ref && this.images.get(ref.file)) { this.auraLast.set(thing, id); return this.blit(ctx, id, -dx, -dy); }
+    // o LRU do cache pode ter despejado as folhas da aura: pedir de novo
+    if (ref && !this.images.has(ref.file)) this.auraWarm.delete(thing);
+    // folha em voo: segura o ultimo quadro pronto em vez de piscar
+    const last = this.auraLast.get(thing);
+    if (last !== undefined) this.blit(ctx, last, -dx, -dy);
+    return this.blit(ctx, id, -dx, -dy) && last !== undefined;
   }
 
   /** fase da animacao: caminhando cicla 1..n-1 a cada 100 ms; parado segue as duracoes do grupo */
@@ -139,7 +194,7 @@ export class OutfitPainter {
     if (!ref) return true;
     const img = this.image(ref.file);
     if (!img) return false;
-    ctx.drawImage(img, ref.x, ref.y, ref.w, ref.h, this.left(ref.w) + dx, this.size - ref.h + dy, ref.w, ref.h);
+    ctx.drawImage(img, ref.x, ref.y, ref.w, ref.h, this.left(ref.w) + dx, this.anchorY - ref.h + dy, ref.w, ref.h);
     return true;
   }
 
@@ -202,4 +257,13 @@ function directionPattern(d: number): number {
     case Direction.NorthWest: case Direction.SouthWest: return Direction.West;
     default: return d;
   }
+}
+
+/**
+ * Encaixa a ancora para que uma caixa de `side` px deslocada `off` px caiba em `size`:
+ * a arte ocupa [a - side + off, a + off]. Arte maior que o quadro perde pelo lado de
+ * baixo/direita, nunca pelo de cima/esquerda.
+ */
+function fit(a: number, side: number, off: number, size: number): number {
+  return Math.max(side - off, Math.min(a, size - off));
 }

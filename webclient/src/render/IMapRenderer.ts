@@ -2,6 +2,7 @@ import type { GameMap } from "@/core/game/GameMap";
 import type { LocalPlayer } from "@/core/game/LocalPlayer";
 import type { ThingTypes } from "@/core/assets/ThingTypes";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
+import type { RawAuraAtlas } from "@/core/assets/AssetTypes";
 import type { RaceIndex } from "@/core/assets/Races";
 import type { AchievementIndex } from "@/core/assets/Achievements";
 import type { Position } from "@/core/game/Position";
@@ -13,6 +14,8 @@ export interface MapScene {
   things: ThingTypes;
   sheets: SheetIndex;
   races: RaceIndex;
+  /** atlas recortado de cada aura, por id de aparencia (vazio em assets antigos) */
+  auras: Map<number, RawAuraAtlas>;
   achievements: AchievementIndex;
   sheetUrl(file: string): string;
 }

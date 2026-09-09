@@ -24,7 +24,7 @@ const DIRS: Array<[number, string]> = [[Direction.North, "↑"], [Direction.East
  */
 export function OutfitPreview({ scene, outfit, mounted, walking, direction, scale = 2, centered = false, frame = OUTFIT_PREVIEW_SIZE }: { scene: MapScene; outfit: Outfit; mounted: boolean; walking: boolean; direction: number; scale?: number; centered?: boolean; frame?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const painter = useMemo(() => new OutfitPainter(scene.things, scene.sheets, scene.sheetUrl), [scene]);
+  const painter = useMemo(() => new OutfitPainter(scene.things, scene.sheets, scene.sheetUrl, scene.auras), [scene]);
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;

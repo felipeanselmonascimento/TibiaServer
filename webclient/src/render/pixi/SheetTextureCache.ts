@@ -10,6 +10,8 @@ export class SheetTextureCache {
   private readonly bitmaps = new Map<string, ImageBitmap>();
   private readonly baseTextures = new Map<string, Texture>();
   private readonly sprites = new Map<number, Texture | null>();
+  /** recortes por chave (atlas das auras, que nao tem sprite id) */
+  private readonly rects = new Map<string, Texture>();
   private readonly missing = new Set<number>();
   /** contador de folhas prontas — o renderer redesenha quando muda */
   loaded = 0;
@@ -29,6 +31,32 @@ export class SheetTextureCache {
     if (!base) { void this.load(ref.file); return null; }
     const tex = new Texture({ source: base.source, frame: new Rectangle(ref.x, ref.y, ref.w, ref.h) });
     this.sprites.set(spriteId, tex);
+    return tex;
+  }
+
+  /**
+   * Pede JA' as folhas de uma lista de sprites. Sem isso uma animacao que troca de
+   * folha a cada quadro (aura sem atlas) so' pede a folha do quadro da vez, chega tarde
+   * e o quadro nao e' desenhado — na tela a aura pisca ou some por segundos.
+   */
+  prefetch(spriteIds: readonly number[]): void {
+    for (const id of spriteIds) {
+      const ref = this.sheets.resolve(id);
+      if (ref && !this.baseTextures.has(ref.file)) void this.load(ref.file);
+    }
+  }
+
+  /**
+   * Textura de um retangulo qualquer de um PNG de `sheets/` — o atlas das auras nao
+   * esta' no sheets.json, entao nao tem sprite id. `key` identifica o recorte no cache.
+   */
+  rect(file: string, key: string, x: number, y: number, w: number, h: number): Texture | null {
+    const cached = this.rects.get(key);
+    if (cached !== undefined) return cached;
+    const base = this.baseTextures.get(file);
+    if (!base) { void this.load(file); return null; }
+    const tex = new Texture({ source: base.source, frame: new Rectangle(x, y, w, h) });
+    this.rects.set(key, tex);
     return tex;
   }
 
@@ -76,6 +104,8 @@ export class SheetTextureCache {
   }
 
   destroy(): void {
+    for (const t of this.rects.values()) t.destroy(false);
+    this.rects.clear();
     for (const t of this.sprites.values()) t?.destroy(false);
     for (const t of this.baseTextures.values()) t.destroy(true);
     for (const b of this.bitmaps.values()) b.close();

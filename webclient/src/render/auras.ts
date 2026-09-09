@@ -1,3 +1,4 @@
+import type { RawAuraAtlas } from "@/core/assets/AssetTypes";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
 import type { FrameGroup, ThingType } from "@/core/assets/ThingTypes";
 
@@ -31,36 +32,77 @@ export function auraArt(id: number): AuraArt {
 }
 
 /**
- * Teto de folhas de sprite que uma aura pode tocar. NAO e' capricho: as auras grandes
- * tem centenas de quadros espalhados em dezenas de folhas de 384x384 —
+ * Teto de folhas de sprite do PLANO B — quando o `index.json` nao traz o atlas da aura
+ * (assets gerados antes do tools/webclient/aura_atlas.py).
  *
- *   Frost Shards  116 quadros em 52 folhas -> ~29 MB de bitmap decodificado
- *   Arcane Bloom  196 quadros em 88 folhas -> ~50 MB
+ * As auras grandes tem centenas de quadros espalhados em dezenas de folhas de 384x384:
+ * Frost Shards 116 quadros em 50 folhas (~30 MB decodificados), Arcane Bloom 196 em 78
+ * (~51 MB), e a animacao passa por TODAS em segundos. Sem o atlas, o jeito e' cortar a
+ * animacao — seis das oito rodam inteiras, as duas maiores rodam 27 quadros.
  *
- * e a animacao passa por TODAS em poucos segundos. No desktop isso e' um arquivo local;
- * no browser sao dezenas de PNG decodificados e mantidos vivos ao mesmo tempo, o que
- * travava o client no celular. Com o teto em 12 folhas (~6,8 MB) seis das oito auras
- * animam INTEIRAS; as duas maiores rodam um ciclo de 27 quadros.
+ * COM atlas nao ha teto: a animacao inteira da Arcane Bloom cabe em 2 MB.
  */
 export const AURA_MAX_SHEETS = 12;
 
-const capCache = new WeakMap<FrameGroup, number>();
+export interface AuraPlan {
+  /** quantos quadros o ciclo tem (todos, se ha atlas) */
+  cap: number;
+  /** duracao (ms) de cada quadro do ciclo */
+  durations: number[];
+  /** soma das duracoes — o ciclo inteiro */
+  total: number;
+  /** atlas recortado da aura, quando os assets o trazem */
+  atlas: RawAuraAtlas | undefined;
+  /** plano B: todo sprite id do ciclo, nas 4 direcoes, para pre-carregar as folhas */
+  spriteIds: number[];
+}
 
-/** quantos quadros da aura cabem no teto de folhas (>= 1); memorizado por grupo */
-export function auraPhaseCap(type: ThingType, g: FrameGroup, sheets: SheetIndex): number {
-  const hit = capCache.get(g);
+const planCache = new WeakMap<FrameGroup, AuraPlan>();
+
+/**
+ * Plano de desenho da aura: quadros do ciclo, as duracoes DELES e ou o atlas ou a lista
+ * de sprites a pre-carregar. Memorizado por grupo.
+ */
+export function auraPlan(type: ThingType, g: FrameGroup, sheets: SheetIndex, atlas?: RawAuraAtlas): AuraPlan {
+  const hit = planCache.get(g);
   if (hit !== undefined) return hit;
-  const files = new Set<string>();
-  let phases = 0;
-  for (let p = 0; p < g.phases; p++) {
-    for (let x = 0; x < g.patternWidth; x++) {
-      const ref = sheets.resolve(type.spriteId(g, 0, x, 0, 0, p));
-      if (ref) files.add(ref.file);
+  let cap = g.phases;
+  const ids: number[] = [];
+  if (!atlas) {
+    // sem atlas, o ciclo para na folha que estourar o teto
+    const files = new Set<string>();
+    let phases = 0;
+    for (let p = 0; p < g.phases; p++) {
+      const frame: number[] = [];
+      for (let x = 0; x < g.patternWidth; x++) {
+        const id = type.spriteId(g, 0, x, 0, 0, p);
+        const ref = sheets.resolve(id);
+        if (ref) files.add(ref.file);
+        frame.push(id);
+      }
+      if (files.size > AURA_MAX_SHEETS) break;
+      ids.push(...frame);
+      phases = p + 1;
     }
-    if (files.size > AURA_MAX_SHEETS) break;
-    phases = p + 1;
+    cap = Math.max(1, phases);
   }
-  const cap = Math.max(1, phases);
-  capCache.set(g, cap);
-  return cap;
+  // As duracoes sao as dos quadros do ciclo: cortar a animacao e' uma coisa,
+  // embaralhar a ordem e' outra. O `% cap` sobre a fase da animacao INTEIRA (o que se
+  // fazia antes) pulava quadro e repetia a pausa longa fora de lugar.
+  const durations: number[] = [];
+  for (let p = 0; p < cap; p++) durations.push(Math.max(1, g.durations[p]?.[0] ?? 75));
+  const plan: AuraPlan = { cap, durations, total: durations.reduce((a, b) => a + b, 0), atlas, spriteIds: ids };
+  planCache.set(g, plan);
+  return plan;
+}
+
+/** quadro da vez pelas duracoes do proprio grupo */
+export function auraPhase(plan: AuraPlan, now: number): number {
+  if (plan.cap <= 1) return 0;
+  let t = now % plan.total;
+  for (let i = 0; i < plan.cap; i++) {
+    t -= plan.durations[i]!;
+    if (t < 0) return i;
+  }
+  return 0;
 }

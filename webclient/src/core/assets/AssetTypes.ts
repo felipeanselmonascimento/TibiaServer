@@ -58,12 +58,26 @@ export interface RawFlags {
   uc?: number; // upgrade classification
 }
 
+/**
+ * Atlas recortado de uma aura (tools/webclient/aura_atlas.py). `frames` e' PARALELO ao
+ * `spriteIds` do grupo 0 da aparencia, e cada quadro e' `[ax, ay, w, h, ox, oy]`: o
+ * retangulo dentro do atlas mais a posicao do recorte dentro da celula original
+ * (`cell`). Quadro vazio vem com w=h=0.
+ */
+export interface RawAuraAtlas {
+  file: string;
+  cell: [number, number];
+  frames: Array<[number, number, number, number, number, number]>;
+}
+
 export interface RawAppearanceIndex {
   version: string;
   objects: RawAppearance[];
   outfits: RawAppearance[];
   effects: RawAppearance[];
   missiles: RawAppearance[];
+  /** por id de aparencia de aura; ausente em assets antigos (o render cai no plano B) */
+  auras?: Record<string, RawAuraAtlas>;
 }
 
 /** [firstSpriteId, lastSpriteId, spriteType, pngFile] — spriteType: 0=32x32 1=32x64 2=64x32 3=64x64 */

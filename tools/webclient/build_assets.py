@@ -32,6 +32,9 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aura_atlas  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 THINGS = ROOT / "client" / "data" / "things" / "1525"
 OUT = ROOT / "webclient" / "public" / "webassets"
@@ -329,18 +332,25 @@ def main() -> int:
     sheets.sort()
     (out / "sheets.json").write_text(json.dumps(sheets, separators=(",", ":")), "utf-8")
     print(f"[sheets] {len(sheets)} folhas no catalogo, {len(jobs)} a converter")
-    if args.index or not jobs:
-        return 0
 
     errors = 0
-    with ProcessPoolExecutor(max_workers=args.jobs) as ex:
-        for n, err in enumerate(ex.map(sheet_to_png, jobs, chunksize=16), 1):
-            if err:
-                errors += 1
-                print("  ERRO", err)
-            if n % 500 == 0 or n == len(jobs):
-                print(f"  {n}/{len(jobs)}")
-    print(f"[sheets] pronto, erros={errors}")
+    if jobs and not args.index:
+        with ProcessPoolExecutor(max_workers=args.jobs) as ex:
+            for n, err in enumerate(ex.map(sheet_to_png, jobs, chunksize=16), 1):
+                if err:
+                    errors += 1
+                    print("  ERRO", err)
+                if n % 500 == 0 or n == len(jobs):
+                    print(f"  {n}/{len(jobs)}")
+        print(f"[sheets] pronto, erros={errors}")
+
+    # Atlas das auras: le as folhas JA convertidas, entao vem depois. Sem ele o
+    # webclient cai no caminho antigo (folha a folha, com teto de 12 folhas).
+    print("[auras] atlas recortado")
+    index["auras"] = aura_atlas.build(index, sheets, SPRITE_SIZES, out)
+    (out / "index.json").write_text(json.dumps(index, separators=(",", ":")), "utf-8")
+    print(f"[auras] {len(index['auras'])} auras no index.json "
+          f"({(out / 'index.json').stat().st_size // 1024} KB)")
     return 1 if errors else 0
 
 

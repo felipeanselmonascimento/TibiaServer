@@ -59,7 +59,8 @@ export function createContainer(overrides: Partial<Services> = {}): Services {
         const races = new RaceIndex(rawRaces);
         const achievements = new AchievementIndex(rawAchievements);
         logger.info(`assets: ${index.objects.length} itens, ${index.outfits.length} outfits, ${rawSheets.length} folhas`);
-        return { things, sheets, races, achievements, map: new GameMap(), player: new LocalPlayer(), sheetUrl: (f) => assets.sheetUrl(f) };
+        const auras = new Map(Object.entries(index.auras ?? {}).map(([id, a]) => [Number(id), a]));
+        return { things, sheets, races, achievements, auras, map: new GameMap(), player: new LocalPlayer(), sheetUrl: (f) => assets.sheetUrl(f) };
       })();
       return scenePromise;
     }),

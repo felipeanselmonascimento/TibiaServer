@@ -1,7 +1,7 @@
 import { Application, Assets, Container, Graphics, Sprite, Text, TextStyle, Texture, ImageSource } from "pixi.js";
 import type { IMapRenderer, MapScene, RendererStats } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
-import { auraArt, auraPhaseCap } from "../auras";
+import { auraArt, auraPhase, auraPlan } from "../auras";
 import { OutfitColorizer } from "./OutfitColorizer";
 import { ThingCategory, FrameGroupType, type ThingType, type FrameGroup } from "@/core/assets/ThingTypes";
 import { Direction, positionEquals, positionKey, type Position } from "@/core/game/Position";
@@ -52,6 +52,10 @@ export class PixiMapRenderer implements IMapRenderer {
    */
   private readonly borrowed = new Map<number, Array<{ c: Creature; ddx: number; ddy: number }>>();
   private readonly borrowedIds = new Set<number>();
+  /** auras cujas folhas ja' foram pedidas (uma vez por aparencia) */
+  private readonly auraWarm = new Set<number>();
+  /** ultimo quadro pronto de cada aura, para nao piscar enquanto a folha carrega */
+  private readonly auraLast = new Map<number, number>();
   private lightCanvas: HTMLCanvasElement | null = null;
   private lightSprite: Sprite | null = null;
   private lightSource: ImageSource | null = null;
@@ -450,16 +454,39 @@ export class PixiMapRenderer implements IMapRenderer {
 
   /**
    * Aura da Customize Character, por cima do personagem (todas sao `onTop` no registro
-   * do client). A arte e o deslocamento saem do render/auras.ts, e o numero de quadros
-   * e' limitado la' — as auras grandes tem centenas de quadros em dezenas de folhas.
+   * do client). A arte e o deslocamento saem do render/auras.ts. O desenho sai do ATLAS
+   * recortado da aura (um png com a animacao inteira); sem ele, do caminho de folha por
+   * quadro, que e' capado para nao segurar 30-50 MB de bitmap.
    */
   private drawAura(aura: number, xPattern: number, dx: number, dy: number, now: number): void {
     const { thing, dx: ox, dy: oy } = auraArt(aura);
     const type = this.scene!.things.get(thing, ThingCategory.Creature);
     if (!type) return;
     const g = type.group(FrameGroupType.Idle);
-    const phase = this.itemPhase(g, now) % auraPhaseCap(type, g, this.scene!.sheets);
-    const tex = this.sheets!.get(type.spriteId(g, 0, xPattern % g.patternWidth, 0, 0, phase));
+    const plan = auraPlan(type, g, this.scene!.sheets, this.scene!.auras.get(thing));
+    const phase = auraPhase(plan, now);
+    const x = xPattern % g.patternWidth;
+    if (plan.atlas) {
+      // atlas recortado: UM png com a animacao inteira (ver tools/webclient/aura_atlas.py)
+      const i = type.spriteIndex(g, 0, x, 0, 0, phase);
+      const f = plan.atlas.frames[i];
+      if (!f || f[2] === 0) return; // quadro vazio
+      const tex = this.sheets!.rect(plan.atlas.file, `${thing}:${i}`, f[0], f[1], f[2], f[3]);
+      // f[4]/f[5] recolocam o recorte no lugar dele dentro da celula original
+      if (tex) this.blit(tex, type, dx - ox + f[4], dy - oy + f[5]);
+      return;
+    }
+    // plano B (assets sem atlas): a animacao pula de folha a cada quadro, entao pede
+    // todas de uma vez — uma por quadro chega sempre depois que o quadro ja' passou
+    if (!this.auraWarm.has(thing)) { this.auraWarm.add(thing); this.sheets!.prefetch(plan.spriteIds); }
+    const sid = type.spriteId(g, 0, x, 0, 0, phase);
+    let tex = this.sheets!.get(sid);
+    if (tex) this.auraLast.set(thing, sid);
+    else {
+      // folha ainda em voo: segura o ultimo quadro pronto em vez de sumir com a aura
+      const last = this.auraLast.get(thing);
+      tex = last !== undefined ? this.sheets!.get(last) : null;
+    }
     this.blit(tex, type, dx - ox, dy - oy);
   }
 

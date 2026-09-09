@@ -104,10 +104,14 @@ export class ThingType {
     return this.groups.reduce((n, g) => n + g.phases, 0);
   }
 
+  /** posicao do quadro em `spriteIds` (a mesma que o atlas das auras usa) */
+  spriteIndex(g: FrameGroup, layer: number, x: number, y: number, z: number, phase: number): number {
+    return ((((phase % g.phases) * g.patternDepth + z) * g.patternHeight + y) * g.patternWidth + x) * g.layers + layer;
+  }
+
   /** sprite id de um quadro (protobuf: indice sem w/h, a imagem ja' e' do tamanho exato) */
   spriteId(g: FrameGroup, layer: number, x: number, y: number, z: number, phase: number): number {
-    const idx = ((((phase % g.phases) * g.patternDepth + z) * g.patternHeight + y) * g.patternWidth + x) * g.layers + layer;
-    return g.spriteIds[idx] ?? 0;
+    return g.spriteIds[this.spriteIndex(g, layer, x, y, z, phase)] ?? 0;
   }
 }
 
