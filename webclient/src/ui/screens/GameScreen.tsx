@@ -611,7 +611,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           <HelperQuick session={session} scene={scene} onHunts={() => setHuntsOpen(true)} />
         </Drawer>
       )}
-      {mobile && session && scene && panel === "bag" && <Drawer title="MOCHILA" icon="bag" onClose={() => setPanel(null)}>{bagPanels}</Drawer>}
+      {mobile && session && scene && panel === "bag" && <Drawer title="MOCHILA" icon="bag" slim onClose={() => setPanel(null)}>{bagPanels}</Drawer>}
       {mobile && session && scene && panel === "chat" && (
         <Drawer title="CHAT" icon="chat" onClose={() => setPanel(null)}>
           <ChatPanel session={session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />

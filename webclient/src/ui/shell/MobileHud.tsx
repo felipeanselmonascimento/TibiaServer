@@ -27,10 +27,14 @@ export function Rail({ panel, unread, mini, onPanel }: { panel: MobilePanel | nu
   );
 }
 
-/** painel que desliza da direita por cima do mapa; o cabecalho e' de quem chama */
-export function Drawer({ title, icon, head, children, onClose }: { title: string; icon: IconName; head?: ReactNode; children: ReactNode; onClose(): void }) {
+/**
+ * Painel que desliza da direita por cima do mapa; o cabecalho e' de quem chama.
+ * `slim` para conteudo de largura FIXA (a mochila e' uma grade de 6 slots de 36px):
+ * na largura padrao ela comia metade da tela para mostrar 230px de grade.
+ */
+export function Drawer({ title, icon, head, slim, children, onClose }: { title: string; icon: IconName; head?: ReactNode; slim?: boolean; children: ReactNode; onClose(): void }) {
   return (
-    <section className="m-drawer sh-glass" data-testid="mobile-sheet">
+    <section className={`m-drawer sh-glass${slim ? " slim" : ""}`} data-testid="mobile-sheet">
       <header className="m-drawer-head">
         <span style={{ color: "var(--sh-gold)" }}><Icon name={icon} size={20} /></span>
         <span className="sh-display m-drawer-title">{title}</span>

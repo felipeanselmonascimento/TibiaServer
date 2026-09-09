@@ -152,6 +152,13 @@
 .m-attack.on { background: rgba(232, 71, 75, .55); }
 .m-attack:active { transform: scale(.95); }
 .m-drawer { position: absolute; right: 0; top: 0; bottom: 0; width: min(440px, 62vw); border-radius: 16px 0 0 16px; border-right: 0; display: flex; flex-direction: column; overflow: hidden; z-index: 7; background: rgba(12, 13, 20, .92); }
+/* Largura pela LARGURA DO CONTEUDO, nao por fracao da tela: a mochila e' uma grade de
+   6 slots de 36px (231px) e nascia ocupando metade do celular para desenhar isso. */
+.m-drawer.slim { width: min(264px, 52vw); }
+.m-drawer.slim .m-drawer-body { padding: 8px 8px 10px; gap: 6px; }
+/* a grade da mochila e' fixa em 6 colunas de 36px; num aparelho ainda mais estreito
+   ela quebra em quantas couberem em vez de vazar por baixo do mapa */
+.m-drawer.slim .container-grid { grid-template-columns: repeat(auto-fill, 36px); justify-content: center; }
 .m-drawer-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-bottom: 1px solid var(--sh-line); flex: none; }
 .m-drawer-title { font-size: 14px; }
 .m-drawer-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
