@@ -2,32 +2,57 @@ import { useEffect, useRef, useState } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import { NpcButtonId, type NpcButton } from "@/core/game/NpcChat";
-import { Icon, type IconName } from "../shell/icons";
+import { Icon } from "../shell/icons";
 import { OutfitPreview } from "./OutfitWindow";
 import { Direction } from "@/core/game/Position";
 import "./NpcDialog.css";
 
-/** icone e rotulo curto por botao do servidor (BUTTON do npc_dialog.lua) */
-const CHIP: Record<number, { icon: IconName; label?: string }> = {
-  [NpcButtonId.Trade]: { icon: "store", label: "Negociar" },
-  [NpcButtonId.TradePotion]: { icon: "flask", label: "Poções" },
-  [NpcButtonId.TradeEquipment]: { icon: "shield", label: "Equipamento" },
-  [NpcButtonId.Sail]: { icon: "route", label: "Viajar" },
-  [NpcButtonId.DepositAll]: { icon: "coin", label: "Depositar tudo" },
-  [NpcButtonId.Withdraw]: { icon: "coin", label: "Sacar" },
-  [NpcButtonId.Balance]: { icon: "coin", label: "Saldo" },
-  [NpcButtonId.Yes]: { icon: "check", label: "Sim" },
-  [NpcButtonId.No]: { icon: "x", label: "Não" },
-  [NpcButtonId.Bye]: { icon: "logout", label: "Tchau" },
-  [NpcButtonId.AdventurerStone]: { icon: "quest", label: "Adventurer stone" },
+/**
+ * Arte DOS BOTOES do client: `data/images/game/npcicons/icons-npcdialog.png`
+ * (455x70 = 13 icones de 35 px; a linha de baixo e' o estado pressionado). O X de
+ * cada icone e o texto sao os do QUICK_BUTTONS do mods/game_npcdialog — nada
+ * inventado aqui: a palavra que aparece e' a que o servidor mandou no 0x1C, que e'
+ * a mesma que o clique fala.
+ */
+const SHEET = `${import.meta.env.BASE_URL}ui/npc/icons-npcdialog.png`;
+const CLIP: Record<number, number> = {
+  [NpcButtonId.Yes]: 0,
+  [NpcButtonId.No]: 35,
+  [NpcButtonId.Bye]: 70,
+  [NpcButtonId.Trade]: 105,
+  [NpcButtonId.TradePotion]: 140,
+  [NpcButtonId.TradeEquipment]: 175,
+  [NpcButtonId.Withdraw]: 210,
+  [NpcButtonId.DepositAll]: 245,
+  [NpcButtonId.Balance]: 280,
+  [NpcButtonId.Sail]: 315,
+  [NpcButtonId.AdventurerStone]: 420,
 };
 
+/** icone de 35 px da folha desenhado a 20: a POSICAO tambem encolhe, senao sai o icone errado */
+const ICON = 35;
+const SHEET_W = 455;
+const SHEET_H = 70;
+const DRAW = 20;
+const K = DRAW / ICON;
+
 function Chip({ button, onClick }: { button: NpcButton; onClick(): void }) {
-  const chip = CHIP[button.id];
+  const clip = CLIP[button.id];
   return (
     <button type="button" className={`npc-chip${button.id === NpcButtonId.Bye ? " bye" : ""}`} onClick={onClick} title={button.text}>
-      {chip && <Icon name={chip.icon} size={13} />}
-      {chip?.label ?? button.text}
+      {clip !== undefined && (
+        <i
+          className="npc-chip-ico"
+          style={{
+            backgroundImage: `url(${SHEET})`,
+            backgroundSize: `${SHEET_W * K}px ${SHEET_H * K}px`,
+            backgroundPosition: `-${clip * K}px 0`,
+            width: DRAW, height: DRAW, flexBasis: DRAW,
+            ["--npc-ico-y" as string]: `${ICON * K}px`,
+          }}
+        />
+      )}
+      {button.text}
     </button>
   );
 }

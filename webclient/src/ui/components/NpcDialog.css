@@ -42,6 +42,10 @@
   border-radius: 999px; border: 1px solid rgba(232, 193, 92, .35); background: rgba(232, 193, 92, .1);
 }
 .npc-chip:hover { background: rgba(232, 193, 92, .22); }
+/* icone recortado da folha do client (35 px por botao; a linha de baixo e' o pressionado).
+   tamanho e posicao vem do componente, que escala os dois juntos */
+.npc-chip-ico { flex-grow: 0; flex-shrink: 0; background-repeat: no-repeat; image-rendering: pixelated; }
+.npc-chip:active .npc-chip-ico { background-position-y: calc(-1 * var(--npc-ico-y)); }
 .npc-chip.bye { border-color: rgba(230, 120, 120, .45); background: rgba(230, 120, 120, .12); color: #f2d6d6; }
 
 .npc-ask { flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 10px 10px; }
@@ -63,3 +67,22 @@
 .shell.mobile .npc-log { padding: 8px; gap: 5px; }
 .shell.mobile .npc-chips { padding: 6px 8px 0; }
 .shell.mobile .npc-ask { padding: 6px 8px 8px; }
+
+/* Loja do NPC flutuando sobre o mapa, do lado oposto ao da conversa */
+.npc-trade-float {
+  position: absolute; left: 14px; top: 14px; z-index: 7;
+  width: 330px; max-width: calc(100% - 28px); max-height: calc(100% - 28px);
+  display: flex; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .55));
+}
+/* `.shell .panel-box` (shell.css) tem a MESMA especificidade e carrega depois: sem a 3a
+   classe aqui a loja fica com o vidro translucido do painel e o mapa aparece atras dela */
+.npc-trade-float .panel-box.npc-trade {
+  flex: 1; min-width: 0; max-height: 100%; overflow: hidden;
+  border-radius: 16px; border: 1px solid rgba(232, 193, 92, .35);
+  background: linear-gradient(180deg, rgba(20, 22, 32, .97), rgba(12, 13, 20, .98));
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.npc-trade-float .npc-trade .trade-list { max-height: 42vh; }
+/* celular deitado: a loja fica na metade esquerda e PARA antes do joystick (bottom 14 + 108) */
+.shell.mobile .npc-trade-float { left: 8px; top: 8px; width: min(320px, 46%); max-height: 66%; }
+.shell.mobile .npc-trade-float .npc-trade .trade-list { max-height: 32vh; }

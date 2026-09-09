@@ -468,7 +468,6 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     <>
       <StatusPanel session={session} />
       <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} resolveDragged={resolveDragged} />
-      {session.npcTrade && <NpcTradeWindow session={session} scene={scene} />}
       {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} resolveDragged={resolveDragged} />)}
     </>
   );
@@ -542,6 +541,14 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {session && <ScreenMessages session={session} />}
               {session && scene && session.npcChat.open && (
                 <NpcDialog session={session} scene={scene} onFocusChange={(f) => { chatFocused.current = f; }} />
+              )}
+              {/* a loja e' resposta ao "trade" da conversa: tem que abrir SOBRE o mapa. Na coluna
+                  da mochila ela ficava atras de uma aba (no celular, dentro da gaveta) e o
+                  jogador clicava em trade e nao via nada acontecer. */}
+              {session && scene && session.npcTrade && (
+                <div className="npc-trade-float" data-testid="npc-trade-float" onMouseDown={(e) => e.stopPropagation()}>
+                  <NpcTradeWindow session={session} scene={scene} />
+                </div>
               )}
               {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
               {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
