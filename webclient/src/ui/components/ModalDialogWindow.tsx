@@ -27,7 +27,15 @@ export function ModalDialogWindow({ session }: { session: GameSession }) {
    */
   const has = (id: number) => buttons.some((b) => b.id === id);
   const enterId = data && has(data.enterButton) ? data.enterButton : buttons[0]!.id;
-  const escapeId = data && has(data.escapeButton) ? data.escapeButton : buttons[buttons.length - 1]!.id;
+  const escapeRaw = data && has(data.escapeButton) ? data.escapeButton : buttons[buttons.length - 1]!.id;
+  /**
+   * Fechar NUNCA aciona o mesmo botao do Enter quando ha' mais de um. Sem isso, um
+   * script com o escape apontando para o botao de ACAO faz o X e o toque fora
+   * confirmarem: no monumento de treino, fechar a janela deslogava o jogador treinando.
+   */
+  const escapeId = buttons.length > 1 && escapeRaw === enterId
+    ? buttons[buttons.length - 1]!.id === enterId ? buttons[0]!.id : buttons[buttons.length - 1]!.id
+    : escapeRaw;
 
   useEffect(() => {
     if (!data) return;
