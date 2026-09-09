@@ -10,7 +10,7 @@ import { SpellIcon } from "../components/HelperWindow";
 import { ItemIcon } from "../components/ItemIcon";
 import { Switch } from "../components/ui/switch";
 import { SimpleSelect as Sel } from "../components/ui/select";
-import { Input } from "../components/ui/input";
+import { Input, Textarea } from "../components/ui/input";
 import { Icon, type IconName } from "./icons";
 import "./HelperSections.css";
 
@@ -33,11 +33,17 @@ export const HELPER_SECTIONS: Record<HelperSectionId, { title: string; icon: Ico
   extras: { title: "Extras", icon: "settings", color: "var(--muted)" },
 };
 
-const PERCENTS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => ({ value: n, label: `${n}%` }));
+/** passo 5, como o PercentField do desktop: com multiplos de 10 um valor 35 vindo de la' nao era alcancavel */
+const PERCENTS = Array.from({ length: 21 }, (_, i) => i * 5).map((n) => ({ value: n, label: `${n}%` }));
 const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: n, label: `${n}+` }));
 const DISTANCES = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} SQM` }));
 const FLEES = [0, 10, 20, 30, 40, 50, 60, 70].map((n) => ({ value: n, label: n ? `foge < ${n}%` : "nunca foge" }));
 const DANGERS = [0, 1, 2, 3, 4, 5].map((n) => ({ value: n, label: `perigo ${n}` }));
+const PRIOS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: n, label: `${n}` }));
+const PRIOS_RULE = [0, 1, 2, 3, 4, 5].map((n) => ({ value: n, label: n ? `prio ${n}` : "sem prio" }));
+const REPEATS = [0, 1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: n ? `a cada ${n}` : "sempre" }));
+const CAST_MODES = [{ value: 0, label: "no alvo" }, { value: 1, label: "posicao do alvo" }, { value: 2, label: "em mim" }];
+const HPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => ({ value: n, label: `${n}%` }));
 
 // ------------------------------------------------------------------ pecas
 /** lista de escolha em tela cheia: no dedo, popover ancorado nao serve */
@@ -119,15 +125,23 @@ function CuraSection({ session, scene }: SectionProps) {
   const h = session.helper;
   const c = h.config;
   const set = upd(session);
-  const [pick, setPick] = useState<{ kind: "heal" | "haste"; i: number } | null>(null);
+  const [pick, setPick] = useState<{ kind: "heal" | "haste" | "training"; i: number } | null>(null);
   void scene;
   if (pick) {
     const spells = pick.kind === "haste" ? h.healingSpells().filter((s) => s.duration > 0) : h.healingSpells();
+    const title = pick.kind === "haste" ? "Magia de haste" : pick.kind === "training" ? "Magia de training" : "Magia de cura";
     return (
       <PickerSheet
-        title={pick.kind === "haste" ? "Magia de haste" : "Magia de cura"}
+        title={title}
         items={spells.map((s) => ({ key: s.id, label: s.name, sub: s.words, icon: <SpellIcon spell={s} size={28} /> }))}
-        onPick={(id) => { set((cfg) => { if (pick.kind === "haste") cfg.haste[0]!.id = id; else cfg.spells[pick.i]!.id = id; }); setPick(null); }}
+        onPick={(id) => {
+          set((cfg) => {
+            if (pick.kind === "haste") cfg.haste[0]!.id = id;
+            else if (pick.kind === "training") cfg.training[0]!.id = id;
+            else cfg.spells[pick.i]!.id = id;
+          });
+          setPick(null);
+        }}
         onClose={() => setPick(null)}
       />
     );
@@ -163,6 +177,21 @@ function CuraSection({ session, scene }: SectionProps) {
           sub={h.catalog.get(c.haste[0]?.id ?? 0)?.words ?? "toque para escolher"}
           onPick={() => setPick({ kind: "haste", i: 0 })}
           right={<label className="hs-inline"><span>em PZ</span><Switch size="sm" checked={c.haste[0]?.safecast ?? false} onCheckedChange={(v) => set((cfg) => { cfg.haste[0]!.safecast = v; })} /></label>}
+        />
+      </Card>
+      <Card
+        title="Mana training"
+        sub="gasta mana para treinar magic level"
+        action={<Switch size="sm" checked={c.training[0]?.enabled ?? false} data-testid="hs-training" onCheckedChange={(v) => set((cfg) => { cfg.training[0]!.enabled = v; if (v) cfg.haste[0]!.enabled = false; })} />}
+      >
+        <SlotRow
+          filled={!!h.catalog.get(c.training[0]?.id ?? 0)}
+          icon={<SpellIcon spell={h.catalog.get(c.training[0]?.id ?? 0)} size={28} />}
+          name={h.catalog.get(c.training[0]?.id ?? 0)?.name ?? "nenhuma magia"}
+          sub={h.catalog.get(c.training[0]?.id ?? 0)?.words ?? "toque para escolher"}
+          onPick={() => setPick({ kind: "training", i: 0 })}
+          testId="hs-training-slot"
+          right={<Cap text="mana ≥"><Sel size="sm" value={c.training[0]?.percent ?? 0} options={PERCENTS} onChange={(v) => set((cfg) => { cfg.training[0]!.percent = v; })} /></Cap>}
         />
       </Card>
     </>
@@ -205,10 +234,15 @@ function PotionsSection({ session, scene }: SectionProps) {
           filled={!!name(x.id)}
           icon={pic(x.id)}
           name={name(x.id) ?? "vazio"}
-          sub={x.priority === 2 ? "mana" : x.priority === 0 ? "vida · 1a" : "vida · 2a"}
+          sub={name(x.id) ? "toque para trocar" : "toque para escolher"}
           onPick={() => setPick(i)}
           testId={`hs-potion-${i}`}
-          right={<Cap text={x.priority === 2 ? "mana ≤" : "vida ≤"}><Sel size="sm" value={x.percent} options={PERCENTS} onChange={(v) => set((cfg) => { cfg.potions[i]!.percent = v; })} /></Cap>}
+          right={
+            <span className="hs-two">
+              <Cap text="ordem"><Sel size="sm" value={x.priority} options={[{ value: 0, label: "vida · 1a" }, { value: 1, label: "vida · 2a" }, { value: 2, label: "mana" }]} onChange={(v) => set((cfg) => { cfg.potions[i]!.priority = v; })} /></Cap>
+              <Cap text={x.priority === 2 ? "mana ≤" : "vida ≤"}><Sel size="sm" value={x.percent} options={PERCENTS} onChange={(v) => set((cfg) => { cfg.potions[i]!.percent = v; })} /></Cap>
+            </span>
+          }
         />
       ))}
     </Card>
@@ -257,6 +291,8 @@ function ShooterSection({ session, scene }: SectionProps) {
   const profile = h.profile;
   const names = Object.keys(c.shooterProfiles);
   const [pick, setPick] = useState<{ kind: "spell" | "rune"; i: number } | null>(null);
+  /** linha com as opcoes avancadas abertas (uma por vez, para nao virar tabela) */
+  const [more, setMore] = useState<number | null>(null);
   const pic = (id: number) => {
     const type = id ? scene.things.get(id, ThingCategory.Item) : undefined;
     return type ? <ItemIcon item={new Item(type)} sheets={scene.sheets} sheetUrl={(f) => scene.sheetUrl(f)} draggable={false} /> : null;
@@ -294,34 +330,58 @@ function ShooterSection({ session, scene }: SectionProps) {
             if (!name || c.shooterProfiles[name]) return;
             set((cfg) => { cfg.shooterProfiles[name] = defaultShooterProfile(); cfg.selectedShooterProfile = name; });
           }}>Novo preset</button>
+          <button type="button" onClick={() => {
+            const name = window.prompt("Novo nome:", c.selectedShooterProfile)?.trim();
+            if (!name || name === c.selectedShooterProfile || c.shooterProfiles[name]) return;
+            set((cfg) => { cfg.shooterProfiles[name] = prof(cfg); delete cfg.shooterProfiles[cfg.selectedShooterProfile]; cfg.selectedShooterProfile = name; });
+          }}>Renomear</button>
           <button type="button" disabled={names.length <= 1} onClick={() => {
             if (!window.confirm(`Apagar o preset "${c.selectedShooterProfile}"?`)) return;
             set((cfg) => { delete cfg.shooterProfiles[cfg.selectedShooterProfile]; cfg.selectedShooterProfile = Object.keys(cfg.shooterProfiles)[0]!; });
           }}>Apagar</button>
         </div>
+        {/* os dois mudam a REGRA da rotacao, entao ficam junto do preset e nao dentro de cada linha */}
+        <label className="hs-switch"><span><b>Ordem estrita</b><small>rodizio de verdade; sem isso vale sempre a de cima que puder</small></span><Switch size="sm" checked={c.magicShooterStrictOrder} data-testid="hs-strict" onCheckedChange={(v) => set((cfg) => { cfg.magicShooterStrictOrder = v; })} /></label>
+        <label className="hs-switch"><span><b>Hotkey tem prioridade</b><small>espera 1 s depois de algo que voce fez na mao</small></span><Switch size="sm" checked={c.magicShooterHotkeyPriority} data-testid="hs-hotkeyprio" onCheckedChange={(v) => set((cfg) => { cfg.magicShooterHotkeyPriority = v; })} /></label>
       </Card>
       <Card title="Magias do preset" sub="mana mínima e quantos monstros na tela">
         {profile.spells.map((s, i) => {
           const spell = h.catalog.get(s.id);
           const turn = st.turnSlot === i && c.magicShooterEnabled;
+          const why = c.magicShooterEnabled ? st.slotReasons[i] || "" : "";
+          const open = more === i;
           return (
-            <SlotRow
-              key={i}
-              filled={!!spell}
-              icon={<SpellIcon spell={spell} size={28} />}
-              name={spell?.name ?? "slot livre"}
-              sub={spell ? `${spell.words}${turn ? " · na vez" : ""}` : "toque para escolher"}
-              onPick={() => setPick({ kind: "spell", i })}
-              testId={`hs-shooter-${i}`}
-              right={
-                <span className="hs-two">
-                  <Cap text="mana ≥"><Sel size="sm" value={s.percent} options={PERCENTS} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.percent = v; })} /></Cap>
-                  <Cap text="bichos"><Sel size="sm" value={s.creatures} options={COUNTS} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.creatures = v; })} /></Cap>
-                </span>
-              }
-            />
+            <div className="hs-row" key={i}>
+              <SlotRow
+                filled={!!spell}
+                icon={<SpellIcon spell={spell} size={28} />}
+                name={spell?.name ?? "slot livre"}
+                sub={spell ? `${spell.words}${turn ? " · na vez" : ""}${why ? ` · ${why}` : ""}` : "toque para escolher"}
+                onPick={() => setPick({ kind: "spell", i })}
+                testId={`hs-shooter-${i}`}
+                right={
+                  <span className="hs-two">
+                    <Cap text="mana ≥"><Sel size="sm" value={s.percent} options={PERCENTS} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.percent = v; })} /></Cap>
+                    <Cap text="bichos"><Sel size="sm" value={s.creatures} options={COUNTS} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.creatures = v; })} /></Cap>
+                    <button type="button" className={`hs-more${open ? " open" : ""}`} data-testid={`hs-shooter-more-${i}`} aria-label="mais opções" onClick={() => setMore(open ? null : i)}><Icon name="chev" size={14} /></button>
+                  </span>
+                }
+              />
+              {open && (
+                <div className="hs-extra" data-testid={`hs-shooter-extra-${i}`}>
+                  <Cap text="prioridade"><Sel size="sm" value={s.priority} options={PRIOS} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.priority = v; })} /></Cap>
+                  <Cap text="repete"><Sel size="sm" value={s.repeatEvery} options={REPEATS} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.repeatEvery = v; })} /></Cap>
+                  {spell?.castOnPosition && (
+                    <Cap text="onde"><Sel size="sm" value={s.castMode} options={CAST_MODES} onChange={(v) => set((cfg) => { prof(cfg).spells[i]!.castMode = v; })} /></Cap>
+                  )}
+                  <label className="hs-inline"><span>forçar</span><Switch size="sm" checked={s.forceCast} onCheckedChange={(v) => set((cfg) => { prof(cfg).spells[i]!.forceCast = v; })} /></label>
+                  <label className="hs-inline"><span>livre</span><Switch size="sm" checked={s.outOfCycle} onCheckedChange={(v) => set((cfg) => { prof(cfg).spells[i]!.outOfCycle = v; })} /></label>
+                </div>
+              )}
+            </div>
           );
         })}
+        <p className="hs-note">Forçar solta mesmo com um bicho só na área. Livre tira a magia do rodízio: ela sai sempre que puder.</p>
       </Card>
       <Card title="Runas" sub="usadas no alvo quando a área compensa">
         {profile.runes.map((r, i) => (
@@ -332,7 +392,12 @@ function ShooterSection({ session, scene }: SectionProps) {
             name={h.catalog.rune(r.id)?.name ?? "vazia"}
             sub={r.forceCast ? "força com 1 monstro" : "toque para escolher"}
             onPick={() => setPick({ kind: "rune", i })}
-            right={<Cap text="bichos"><Sel size="sm" value={r.creatures} options={COUNTS} onChange={(v) => set((cfg) => { prof(cfg).runes[i]!.creatures = v; })} /></Cap>}
+            right={
+              <span className="hs-two">
+                <Cap text="bichos"><Sel size="sm" value={r.creatures} options={COUNTS} onChange={(v) => set((cfg) => { prof(cfg).runes[i]!.creatures = v; })} /></Cap>
+                <label className="hs-inline"><span>forçar</span><Switch size="sm" checked={r.forceCast} onCheckedChange={(v) => set((cfg) => { prof(cfg).runes[i]!.forceCast = v; })} /></label>
+              </span>
+            }
           />
         ))}
       </Card>
@@ -370,9 +435,16 @@ function PosturaSection({ session }: SectionProps) {
             </div>
             <div className="hs-rule-row">
               <Cap text="bichos"><Sel size="sm" value={r.minCount} options={COUNTS} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.minCount = v; })} /></Cap>
-              <Sel size="sm" value={r.mode} options={STANCE_MODES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.mode = v; })} />
-              {r.mode === "distance" && <Sel size="sm" value={r.distance} options={DISTANCES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.distance = v; })} />}
-              <Sel size="sm" value={r.fleeBelow} options={FLEES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.fleeBelow = v; })} />
+              <Cap text="vida de"><Sel size="sm" value={r.hpMin} options={HPS} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.hpMin = v; })} /></Cap>
+              <Cap text="ate"><Sel size="sm" value={r.hpMax} options={HPS} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.hpMax = v; })} /></Cap>
+              <Cap text="alvo"><Sel size="sm" value={r.priority} options={PRIOS_RULE} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.priority = v; })} /></Cap>
+            </div>
+            <div className="hs-rule-row">
+              <Cap text="faz"><Sel size="sm" value={r.mode} options={STANCE_MODES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.mode = v; })} /></Cap>
+              {r.mode === "distance" && <Cap text="a"><Sel size="sm" value={r.distance} options={DISTANCES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.distance = v; })} /></Cap>}
+              <Cap text="fuga"><Sel size="sm" value={r.fleeBelow} options={FLEES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.fleeBelow = v; })} /></Cap>
+              <Cap text="area"><Sel size="sm" value={r.avoid} options={AVOID_MODES} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.avoid = v; })} /></Cap>
+              <Cap text="perigo"><Sel size="sm" value={r.danger} options={DANGERS} onChange={(v) => set((cfg) => { cfg.stanceRules[i]!.danger = v; })} /></Cap>
             </div>
           </div>
         ))}
@@ -426,6 +498,8 @@ function ExtrasSection({ session, scene }: SectionProps) {
   const c = h.config;
   const set = upd(session);
   const [pick, setPick] = useState(false);
+  /** texto do helper.json aberto (null = fechado) */
+  const [io, setIo] = useState<string | null>(null);
   const pic = (id: number) => {
     const type = id ? scene.things.get(id, ThingCategory.Item) : undefined;
     return type ? <ItemIcon item={new Item(type)} sheets={scene.sheets} sheetUrl={(f) => scene.sheetUrl(f)} draggable={false} /> : null;
@@ -447,6 +521,20 @@ function ExtrasSection({ session, scene }: SectionProps) {
         <label className="hs-switch"><span><b>Trocar moedas</b><small>pilhas de 100 nas mochilas abertas</small></span><Switch size="sm" checked={c.autoChangeGold} onCheckedChange={(v) => set((cfg) => { cfg.autoChangeGold = v; })} /></label>
         <label className="hs-switch"><span><b>Comer sozinho</b><small>quando a regeneração acaba</small></span><Switch size="sm" checked={c.autoEatFood} onCheckedChange={(v) => set((cfg) => { cfg.autoEatFood = v; })} /></label>
         <label className="hs-switch"><span><b>Reconectar sozinho</b><small>3 s depois de cair</small></span><Switch size="sm" checked={c.autoReconnect} onCheckedChange={(v) => set((cfg) => { cfg.autoReconnect = v; })} /></label>
+      </Card>
+      <Card title="Exportar / importar" sub="mesmo formato do helper.json do client do desktop">
+        {io === null ? (
+          <div className="hs-actions"><button type="button" data-testid="hs-io-open" onClick={() => setIo(h.toJSON())}>Abrir o texto</button></div>
+        ) : (
+          <>
+            <Textarea value={io} rows={7} spellCheck={false} data-testid="hs-io-text" onChange={(e) => setIo(e.target.value)} />
+            <div className="hs-actions">
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(io); }}>Copiar</button>
+              <button type="button" onClick={() => { h.load(io); h.update(() => { /* persiste */ }); setIo(null); }}>Aplicar</button>
+              <button type="button" onClick={() => setIo(null)}>Fechar</button>
+            </div>
+          </>
+        )}
       </Card>
       <Card
         title="Exercise training"

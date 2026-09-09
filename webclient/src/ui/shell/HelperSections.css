@@ -12,7 +12,13 @@
 .hs-slot-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; }
 .hs-slot-txt b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hs-slot-txt small { font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hs-two { display: flex; gap: 6px; }
+.hs-two { display: flex; align-items: flex-end; gap: 6px; }
+.hs-row { display: flex; flex-direction: column; gap: 6px; }
+/* opcoes avancadas da linha: uma por vez, para a lista nao virar a tabela do desktop */
+.hs-more { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid var(--sh-line); background: var(--sh-glass); color: var(--muted); cursor: pointer; }
+.hs-more svg { transform: rotate(90deg); transition: transform .12s ease; }
+.hs-more.open svg { transform: rotate(-90deg); }
+.hs-extra { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px; margin-left: 50px; border-radius: 10px; border: 1px solid var(--sh-line); background: rgba(0, 0, 0, .3); }
 .hs-cap { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .hs-cap > span { font-size: 9px; letter-spacing: .3px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
