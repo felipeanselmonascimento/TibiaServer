@@ -28,7 +28,7 @@ export function TouchStick({ session }: { session: GameSession }) {
       raf = requestAnimationFrame(tick);
       const dir = held.current;
       if (dir === null) return;
-      if (session.canWalk()) session.walk(dir);
+      if (session.canWalk()) session.walk(dir, { turnIfBlocked: true });
     };
     raf = requestAnimationFrame(tick);
     const release = () => { held.current = null; setKnob({ x: 0, y: 0, live: false }); };
@@ -48,7 +48,7 @@ export function TouchStick({ session }: { session: GameSession }) {
     if (held.current !== dir) {
       const first = held.current === null;
       held.current = dir;
-      if (first) { session.helper.noteManualAction(); session.walk(dir); }
+      if (first) { session.helper.noteManualAction(); session.walk(dir, { turnIfBlocked: true }); }
     }
   };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {

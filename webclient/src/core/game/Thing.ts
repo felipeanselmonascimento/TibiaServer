@@ -85,6 +85,10 @@ export class Creature {
   get isItem(): false { return false; }
   get stackPriority(): number { return StackPriority.Creature; }
   get isCommon(): false { return false; }
+  /** CreatureType do 0x6A/0x95 (0 player, 1 monstro, 2 npc, 3/4 summon) */
+  get isNpc(): boolean { return this.creatureType === 2; }
+  get isPlayer(): boolean { return this.creatureType === 0; }
+  get isMonster(): boolean { return this.creatureType === 1 || this.creatureType === 3 || this.creatureType === 4; }
   get isWalking(): boolean { return this.walk !== null; }
 
   /** fracao 0..1 do passo (1 = chegou) */

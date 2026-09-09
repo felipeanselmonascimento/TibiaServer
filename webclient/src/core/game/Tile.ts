@@ -31,11 +31,90 @@ export class Tile {
 
   get isEmpty(): boolean { return this.things.length === 0 && this.effects.length === 0; }
 
+  /** Tile::getElevation do OTClient: CONTAGEM de coisas com elevacao (nao a soma) */
+  get elevation(): number {
+    let n = 0;
+    for (const t of this.things) if (t.isItem && t.type.hasElevation) n++;
+    return n;
+  }
+
   get creatures(): Creature[] {
     return this.things.filter((t): t is Creature => t.isCreature);
   }
 
   getThing(stackPos: number): Thing | undefined { return this.things[stackPos]; }
+
+  // ------------------------------------------------------ escolha do alvo do clique
+  // Porte de Tile::getTop*Thing (client/src/client/tile.cpp): o que o clique acerta nao
+  // e' o topo da pilha, e cada acao tem a sua regra. Sem isso, "usar" caia no chao ou
+  // num tapete e o servidor ignorava em silencio.
+  private isBase(t: Thing): boolean {
+    return t.isItem && (t.type.isGround || t.type.isGroundBorder || t.type.isOnBottom || t.type.isOnTop);
+  }
+
+  /** primeira criatura (o jogador local so' se nao houver outra) */
+  topCreature(localPlayerId = 0): Creature | undefined {
+    let own: Creature | undefined;
+    for (const t of this.things) {
+      if (!t.isCreature) continue;
+      if (t.id === localPlayerId) own = t;
+      else return t;
+    }
+    return own;
+  }
+
+  /** Tile::getTopLookThing */
+  get topLookThing(): Thing | undefined {
+    if (this.isEmpty) return undefined;
+    for (const t of this.things) {
+      if (t.isItem && t.type.isIgnoreLook) continue;
+      if (!this.isBase(t)) return t;
+    }
+    return this.things[0];
+  }
+
+  /** Tile::getTopUseThing (criatura nunca e' alvo de use simples) */
+  get topUseThing(): Thing | undefined {
+    if (this.isEmpty) return undefined;
+    for (const t of this.things) {
+      if (!t.isItem) continue;
+      if (t.type.isForceUse || (!this.isBase(t) && !t.type.isSplash)) return t;
+    }
+    for (let i = this.things.length - 1; i > 0; --i) {
+      const t = this.things[i]!;
+      if (t.isItem && !t.type.isSplash) return t;
+    }
+    return this.things[0];
+  }
+
+  /** Tile::getTopMultiUseThing: alvo de um "usar com" (criatura ganha de tudo) */
+  topMultiUseThing(localPlayerId = 0): Thing | undefined {
+    if (this.isEmpty) return undefined;
+    const creature = this.topCreature(localPlayerId);
+    if (creature) return creature;
+    for (const t of this.things) if (t.isItem && t.type.isForceUse) return t;
+    for (let i = 0; i < this.things.length; i++) {
+      const t = this.things[i]!;
+      if (this.isBase(t)) continue;
+      if (i > 0 && t.isItem && t.type.isSplash) return this.things[i - 1];
+      return t;
+    }
+    for (const t of this.things) if (!(t.isItem && (t.type.isGround || t.type.isOnTop))) return t;
+    return this.things[0];
+  }
+
+  /** Tile::getTopMoveThing: o que sai do tile no arrasto */
+  get topMoveThing(): Thing | undefined {
+    if (this.isEmpty) return undefined;
+    for (let i = 0; i < this.things.length; i++) {
+      const t = this.things[i]!;
+      if (!t.isCommon) continue;
+      if (i > 0 && t.isItem && t.type.isNotMoveable) return this.things[i - 1];
+      return t;
+    }
+    for (const t of this.things) if (t.isCreature) return t;
+    return this.things[0];
+  }
 
   /** stackPos -1/255 = posicao automatica por prioridade; -2 = no fim */
   addThing(thing: Thing, stackPos: number): void {

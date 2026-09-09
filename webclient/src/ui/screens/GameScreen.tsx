@@ -12,9 +12,11 @@ import { ChatPanel } from "../components/ChatPanel";
 import { ContextMenu, type MenuEntry } from "../components/ContextMenu";
 import { StatusPanel } from "../components/StatusPanel";
 import { MinimapPanel } from "../components/MinimapPanel";
+import { ScreenMessages } from "../components/ScreenMessages";
 import { VipPanel } from "../components/VipPanel";
 import { HotkeysPanel } from "../components/HotkeysPanel";
 import { NpcTradeWindow } from "../components/NpcTradeWindow";
+import { NpcDialog } from "../components/NpcDialog";
 import { OutfitWindow } from "../components/OutfitWindow";
 import { QuestLogWindow } from "../components/QuestLogWindow";
 import { PreyWindow } from "../components/PreyWindow";
@@ -85,6 +87,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [panel, setPanel] = useState<MobilePanel | null>(null);
   /** celular: View/Use armados — o proximo toque no mapa olha/usa a coisa tocada e desarma */
   const [tapMode, setTapMode] = useState<TapMode | null>(null);
+  /** item multiuso esperando alvo (o "Use with ..." do client) */
+  const [useWith, setUseWith] = useState<Item | null>(null);
   const [rightTab, setRightTab] = useState<RightTab>("auto");
   const [mapFull, setMapFull] = useState(false);
   /**
@@ -207,7 +211,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       // janela modal aberta: Esc fecha, o resto do teclado e' dela (nada de andar por tras)
       if (session.modalOpen) { if (ev.key === "Escape") session.closeModal(); return; }
       if (ev.key === "Enter") { setChatFocus((n) => n + 1); ev.preventDefault(); return; }
-      if (ev.key === "Escape") { session.cancelAttackAndFollow(); setMenu(null); return; }
+      if (ev.key === "Escape") { setMenu(null); if (useWith) { setUseWith(null); return; } session.cancelAttackAndFollow(); return; }
       const key = keyOf(ev);
       const dir = KEY_TO_DIRECTION[key];
       if (dir === undefined) return;
@@ -300,6 +304,22 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
+  /**
+   * Usar como o client (processMouseAction do gameinterface, ramo "use"): container abre,
+   * multiuso vira "usar com" (startUseWith) e o resto vai direto. Vale para o mapa, o
+   * inventario e as mochilas — no client todos passam pelo mesmo caminho (uiitem.lua).
+   * Com um "usar com" pendente, este item e' o ALVO.
+   */
+  const useThing = useCallback((item: Item, container?: Container): void => {
+    const session = game.session;
+    if (!session) return;
+    session.helper.noteManualAction();
+    if (useWith) { const source = useWith; setUseWith(null); session.useWith(source, item); return; }
+    if (item.type.isContainer) { session.use(item, container); return; }
+    if (item.type.isMultiUse) { setUseWith(item); return; }
+    session.use(item);
+  }, [game.session, useWith]);
+
   const onMapClick = (e: ReactMouseEvent) => {
     const session = game.session;
     const renderer = rendererRef.current;
@@ -307,18 +327,35 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     const { x, y } = canvasPoint(e);
     const pos = renderer.pickTile(x, y);
     if (!pos) return;
+    const tile = session.map.getTile(pos);
+    // "usar com" pendente: este clique escolhe o alvo (getTopMultiUseThing do client)
+    if (useWith) {
+      const target = tile?.topMultiUseThing(session.player.id);
+      setUseWith(null);
+      if (target) session.useWith(useWith, target);
+      return;
+    }
     const things = thingsAt(pos);
     const top = things[0];
     if (tapMode) {
       setTapMode(null);
-      if (tapMode === "look") { const t = top ?? session.map.getTile(pos)?.things[0]; if (t) session.look(t); return; }
-      const item = things.find((t) => t.isItem) ?? [...(session.map.getTile(pos)?.things ?? [])].reverse().find((t) => t.isItem);
-      if (item) session.use(item);
+      // cada acao tem o seu alvo no client: look e use NAO olham a mesma coisa da pilha
+      if (tapMode === "look") { const t = tile?.topLookThing; if (t) session.look(t); return; }
+      const t = tile?.topUseThing;
+      if (t && t.isItem) useThing(t);
+      return;
+
+    }
+    if (e.shiftKey) { const t = tile?.topLookThing; if (t) session.look(t); return; }
+    if (e.ctrlKey) { const t = tile?.topUseThing; if (t && t.isItem) useThing(t); return; }
+    if (top && top.isCreature) {
+      // porte do processMobileMapClick: NPC conversa, jogador segue, monstro ataca
+      session.helper.noteManualAction();
+      if (top.isNpc) session.greetNpc(top);
+      else if (top.isPlayer) session.follow(top.id);
+      else session.attack(top.id);
       return;
     }
-    if (e.shiftKey && top) { session.look(top); return; }
-    if (e.ctrlKey && top && top.isItem) { session.use(top); return; }
-    if (top && top.isCreature) { session.helper.noteManualAction(); session.attack(top.id); return; }
     session.autoWalkTo(pos);
   };
 
@@ -334,12 +371,14 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     for (const t of thingsAt(pos)) {
       if (t.isCreature) {
         entries.push({ label: `Olhar ${t.name}`, onClick: () => session.look(t) });
+        if (t.isNpc) entries.push({ label: `Conversar com ${t.name}`, onClick: () => session.greetNpc(t) });
         entries.push({ label: t.id === session.player.attackingId ? `Parar de atacar` : `Atacar ${t.name}`, onClick: () => session.attack(t.id) });
         entries.push({ label: t.id === session.player.followingId ? `Parar de seguir` : `Seguir ${t.name}`, onClick: () => session.follow(t.id) });
       } else {
         entries.push({ label: `Olhar ${t.type.name || t.id}`, onClick: () => session.look(t) });
         if (t.type.isContainer) entries.push({ label: "Abrir", onClick: () => session.use(t) });
-        else if (t.type.flags.us || t.type.flags.fu || t.type.flags.mu) entries.push({ label: "Usar", onClick: () => session.use(t) });
+        else if (t.type.isMultiUse) entries.push({ label: "Usar com ...", onClick: () => setUseWith(t) });
+        else if (t.type.isUsable || t.type.isForceUse) entries.push({ label: "Usar", onClick: () => session.use(t) });
         if (t.type.flags.ro) entries.push({ label: "Girar", onClick: () => session.rotate(t) });
         if (!t.type.isNotMoveable) entries.push({ label: "Trazer ate' mim", onClick: () => session.move(t, session.player.visualPosition, t.count) });
       }
@@ -358,7 +397,9 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     if (!session) return;
     const entries: MenuEntry[] = [{ label: `Olhar ${item.type.name || item.id}`, onClick: () => session.look(item) }];
     if (item.type.isContainer) entries.push({ label: "Abrir", onClick: () => session.use(item, container) });
+    else if (item.type.isMultiUse) entries.push({ label: "Usar com ...", onClick: () => setUseWith(item) });
     else entries.push({ label: "Usar", onClick: () => session.use(item) });
+
     if (!item.type.isNotMoveable) entries.push({ label: "Largar no chao", onClick: () => session.move(item, session.player.visualPosition, item.count) });
     setMenu({ x: e.clientX, y: e.clientY, entries });
   };
@@ -426,9 +467,9 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const bagPanels = session && scene && (
     <>
       <StatusPanel session={session} />
-      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />
+      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} resolveDragged={resolveDragged} />
       {session.npcTrade && <NpcTradeWindow session={session} scene={scene} />}
-      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} resolveDragged={resolveDragged} />)}
+      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} resolveDragged={resolveDragged} />)}
     </>
   );
   const morePanels = session && scene && (
@@ -477,7 +518,12 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {mobile && session && isOnline && <MobileChip session={session} pills={mobilePills} />}
               {mobile && session && isOnline && <Rail panel={panel} unread={unread} mini={<MinimapPanel session={session} version={game.version} />} onPanel={setPanel} />}
               {mobile && session && isOnline && <TouchStick session={session} />}
-              {mobile && session && isOnline && <TapModes mode={tapMode} onMode={setTapMode} />}
+              {mobile && session && isOnline && <TapModes mode={tapMode} onMode={(m) => { setUseWith(null); setTapMode(m); }} />}
+              {useWith && (
+                <button type="button" className="use-with-hint sh-pill on" data-testid="use-with-hint" onClick={() => setUseWith(null)}>
+                  Usar {useWith.type.name || useWith.id} com ... (toque no alvo)
+                </button>
+              )}
               {mobile && session && isOnline && (
                 <div className="m-actions">
                   <button type="button" className={`m-attack${session.player.attackingId ? " on" : ""}`} data-testid="attack-button" aria-label="atacar o mais perto" onPointerDown={(e) => { e.preventDefault(); attackNearest(); }}><Icon name="sword" size={30} /></button>
@@ -493,7 +539,10 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
                   </div>
                 </div>
               )}
-              {game.status && <div className="status-text" data-testid="status-text">{game.status}</div>}
+              {session && <ScreenMessages session={session} />}
+              {session && scene && session.npcChat.open && (
+                <NpcDialog session={session} scene={scene} onFocusChange={(f) => { chatFocused.current = f; }} />
+              )}
               {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
               {game.state === "error" && <div className="overlay-status overlay-error">{game.detail}</div>}
               {session && session.gifts.pending.length > 0 && <GiftButton session={session} />}

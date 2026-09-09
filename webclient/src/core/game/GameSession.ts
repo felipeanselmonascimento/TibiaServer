@@ -11,8 +11,10 @@ import { LocalPlayer } from "./LocalPlayer";
 import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionValue, type Position } from "./Position";
 import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
+import { ScreenMessages } from "./ScreenMessages";
+import { NpcChat, NpcButtonId } from "./NpcChat";
 import type { Container } from "./Container";
-import { findPath, knownPrefix, isWalkable } from "./Pathfinder";
+import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
@@ -41,6 +43,8 @@ export type GameSessionEvents = {
   map: [];
   /** texto de status (MessageStatus/Failure) para a barra inferior */
   status: [string];
+  /** mudou algum rotulo sobre o mapa (game_textmessage) */
+  screen: [];
   /** opcode estendido do servidor (0x32): opcode + texto */
   extended: [number, string];
 };
@@ -160,6 +164,8 @@ export class GameSession {
   readonly map = new GameMap();
   readonly player = new LocalPlayer();
   readonly chat = new Chat();
+  /** rotulos sobre o mapa (look verde, aviso vermelho, status): game_textmessage */
+  readonly screen = new ScreenMessages();
   readonly containers = new Map<number, Container>();
   readonly vip = new Map<number, VipEntry>();
   readonly hotkeys = new Hotkeys();
@@ -221,8 +227,8 @@ export class GameSession {
     autopilotRoute: () => this.autopilot.route,
   });
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
-  /** botoes do dialogo de NPC aberto (0x1C): clicar = falar o texto */
-  npcButtons: Array<{ id: number; text: string }> = [];
+  /** conversa com NPC (0x1C + falas NpcFrom/NpcTo) */
+  readonly npcChat = new NpcChat();
   readonly events = new EventBus<GameSessionEvents>();
   state: SessionState = "idle";
   /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
@@ -313,7 +319,14 @@ export class GameSession {
         onBestiaryTracker: (boss, list) => { this.bestiary.setTracker(boss, list); this.changed(); },
         // estagio novo / eco do tracker: a ficha em cache envelheceu — recarrega se estiver na tela
         onBestiaryEntryChanged: (raceId) => { if (this.bestiary.monsters.delete(raceId) && this.bestiaryOpen) this.requestBestiaryMonster(raceId); this.changed(); },
-        onNpcChatWindow: (d) => { this.npcButtons = d ? d.buttons : []; this.changed(); },
+        onNpcChatWindow: (d) => {
+          if (d) {
+            this.npcChat.setWindow(d, this.now());
+            const npc = d.npcIds.map((id) => this.map.getCreatureById(id)).find((c) => c);
+            if (npc) this.npcChat.npcName = npc.name;
+          } else this.npcChat.close(this.now(), false);
+          this.changed();
+        },
         onWalkId: (id) => { this.walkId = id; },
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
@@ -327,10 +340,19 @@ export class GameSession {
         onPing: () => this.send(new OutputMessage(2).addU8(ClientOpcode.PingBack).toBytes()),
         onTextMessage: (mode, text) => {
           const where = this.chat.addMessage(mode, text, this.now());
+          // o mesmo texto vai para o console E para o rotulo da tela (quando o modo tem um)
+          if (this.screen.display(mode, text, this.now())) this.events.emit("screen");
           if (where === "status") this.events.emit("status", text);
           this.changed();
         },
-        onTalk: (t: TalkEvent) => { this.chat.addTalk(t.mode, t.name, t.level, t.text, t.channelId, this.now()); this.changed(); },
+        onTalk: (t: TalkEvent) => {
+          this.chat.addTalk(t.mode, t.name, t.level, t.text, t.channelId, this.now());
+          // fala de NPC entra na conversa, mas NUNCA abre a janela: quem abre e' o 0x1C
+          if (t.mode === MessageMode.NpcFrom || t.mode === MessageMode.NpcFromStartBlock) {
+            this.npcChat.addNpcLine(t.name, t.text, this.now());
+          }
+          this.changed();
+        },
         onMapDescription: () => this.events.emit("map"),
         onStatsChanged: () => { this.events.emit("stats"); this.changed(); },
         onDeath: () => { this.chat.push("server", "warning", "Voce morreu.", this.now()); this.changed(); },
@@ -414,7 +436,7 @@ export class GameSession {
    * na fila, o proximo liberado quando a animacao do atual termina (sem esperar o
    * 0x6D). O servidor confirma com 0x6D ou rejeita com 0x45 (+0x47).
    */
-  walk(direction: DirectionValue): void {
+  walk(direction: DirectionValue, opts: { turnIfBlocked?: boolean } = {}): void {
     if (!this.isOnline) return;
     this.autoWalkPath = null;
     const p = this.player;
@@ -422,21 +444,48 @@ export class GameSession {
     const from = p.visualPosition;
     const [dx, dy] = DIRECTION_DELTA[direction];
     const to = { x: from.x + dx, y: from.y + dy, z: from.z };
+    const step = classifyStep(this.map, from, to);
+    if (step === "blocked") {
+      // parede/criatura na frente: como o walking.lua do .exe, nem vai ao servidor — o
+      // client avisa e trava 100 ms (a UI polla por frame com a tecla segurada)
+      this.failure("Sorry, not possible.");
+      p.walkLockedUntil = this.now() + 100;
+      // joystick do celular vira o personagem para o lado da parede (g_app.isMobile no .exe)
+      if (opts.turnIfBlocked && direction !== p.direction && TURN_OPCODE[direction] !== undefined) this.turn(direction);
+      return;
+    }
     p.direction = direction;
     let flags = 0;
-    // so' preve quando o tile de destino e' conhecido e andavel; senao manda e espera
-    if (isWalkable(this.map.getTile(to))) {
+    if (step === "walkable") {
+      // tile conhecido e andavel: preve o passo (prewalk)
       const duration = this.parser.stepDuration(p, to);
       p.walk = { from, to, direction, startedAt: this.now(), duration };
       p.lastStepDuration = duration;
       p.preWalks.push(to);
       p.predictedPosition = to;
       flags |= 0x01; // prewalk manual
+    } else {
+      // void ou mudanca de andar por elevacao: manda sem prever e espera o servidor
+      p.walkLockedUntil = this.now() + 100;
     }
     const m = new OutputMessage(24).addU8(ClientOpcode.NewWalk).addU32(this.walkId).addU32(0);
     this.addPosition(m, from);
     m.addU8(flags).addU16(1).addU8(AUTOWALK_BYTE[direction]);
     this.send(m.toBytes());
+  }
+
+  /** mensagem de falha gerada pelo proprio client (mesmo caminho do 0xB4 Failure do servidor) */
+  private lastFailure = { text: "", at: -Infinity };
+  private failure(text: string): void {
+    const now = this.now();
+    // tecla segurada contra a parede: nao repete a linha no log a cada frame
+    if (text === this.lastFailure.text && now - this.lastFailure.at < 300) return;
+    this.lastFailure = { text, at: now };
+    this.chat.addMessage(MessageMode.Failure, text, now);
+    this.screen.displayFailure(text, now);
+    this.events.emit("screen");
+    this.events.emit("status", text);
+    this.changed();
   }
 
   /** pode mandar o proximo passo manual? (a UI polla isto a cada frame com a tecla segurada) */
@@ -486,7 +535,7 @@ export class GameSession {
     const from = this.player.visualPosition;
     let path = findPath(this.map, from, to, 128, { optimistic: opts.optimistic === true });
     if (path && opts.optimistic) path = knownPrefix(this.map, from, path);
-    if (!path || path.length === 0) { if (!opts.quiet) this.events.emit("status", "There is no way."); return false; }
+    if (!path || path.length === 0) { if (!opts.quiet) this.failure("There is no way."); return false; }
     this.autoWalkPath = path;
     const msg = new OutputMessage(8 + path.length).addU8(ClientOpcode.AutoWalk).addU8(Math.min(path.length, 255));
     for (const d of path.slice(0, 255)) msg.addU8(AUTOWALK_BYTE[d]);
@@ -916,7 +965,7 @@ export class GameSession {
       case "useTarget": {
         if (!hotkey.itemId) return true;
         const target = this.player.attackingId ? this.map.getCreatureById(this.player.attackingId) : undefined;
-        if (!target) { this.events.emit("status", "Sem alvo."); return true; }
+        if (!target) { this.failure("Sem alvo."); return true; }
         this.useItemByIdWith(hotkey.itemId, target);
         return true;
       }
@@ -936,7 +985,7 @@ export class GameSession {
     else if (text.startsWith("#w ")) { mode = TalkMode.Whisper; text = text.slice(3); }
     if (tab.channelId) { this.talk(TalkMode.Channel, text, tab.channelId); return; }
     // dialogo de NPC aberto (0x1C): a conversa segue pelo canal do NPC (TALKTYPE_PRIVATE_PN)
-    if (this.npcButtons.length > 0 && mode === TalkMode.Say) { this.talkToNpc(text); return; }
+    if (this.npcChat.open && mode === TalkMode.Say) { this.talkToNpc(text); return; }
     if (tab.receiver) {
       this.talk(TalkMode.PrivateTo, text, 0, tab.receiver);
       this.chat.push(tab.id, "private", `${this.player.name}: ${text}`, this.now());
@@ -951,6 +1000,36 @@ export class GameSession {
     if (!this.isOnline || !text) return;
     this.talk(TalkMode.NpcTo, text);
     this.chat.push("default", "npc", `${this.player.name}: ${text}`, this.now());
+    this.npcChat.addPlayerLine(this.player.name, text, this.now());
+    this.changed();
+  }
+
+  /**
+   * Saudar o NPC (clique nele): um "hi" FALADO, como o g_game.sendNPCTalk do
+   * rubinot_compat. Nao usar o greet 0xEE: o playerNpcGreet do Canary emenda um
+   * "trade" e a saudacao com as palavras-chave nunca aparece.
+   */
+  greetNpc(npc: Creature): void {
+    if (!this.isOnline) return;
+    this.npcChat.npcName = npc.name;
+    this.talk(TalkMode.Say, "hi");
+    this.chat.push("default", "npc", `${this.player.name}: hi`, this.now());
+    this.npcChat.addPlayerLine(this.player.name, "hi", this.now());
+    this.changed();
+  }
+
+  /** clique num botao do 0x1C: fala a palavra que o servidor mandou */
+  npcButton(button: { id: number; text: string }): void {
+    this.talkToNpc(button.text);
+    // o bye fecha a janela na hora; a despedida atrasada nao a reabre (muted)
+    if (button.id === NpcButtonId.Bye) this.npcChat.close(this.now(), true);
+  }
+
+  /** fechar pelo X: se o servidor ofereceu bye, despede-se antes de fechar */
+  closeNpcChat(): void {
+    const bye = this.npcChat.buttons.find((b) => b.id === NpcButtonId.Bye);
+    if (bye && this.isOnline) this.talkToNpc(bye.text);
+    this.npcChat.close(this.now(), true);
     this.changed();
   }
 
@@ -1057,7 +1136,8 @@ export class GameSession {
 
   private setState(state: SessionState, detail?: string): void {
     this.state = state;
-    if (state !== "online") this.finishWindow();
+    // clearMessages do textmessage.lua: sair do jogo apaga os rotulos da tela
+    if (state !== "online") { this.finishWindow(); this.screen.clear(); this.npcChat.reset(); this.events.emit("screen"); }
     this.logger.info(`sessao: ${state}${detail ? ` — ${detail}` : ""}`);
     this.events.emit("state", state, detail);
   }

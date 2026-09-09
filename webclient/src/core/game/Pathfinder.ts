@@ -25,6 +25,32 @@ export function isWalkable(tile: Tile | undefined, ignoreCreatures = false): boo
   return true;
 }
 
+/** wild growth: andavel no .dat, mas o servidor barra (ITEM_WILD_GROWTH do gamelib) */
+const ITEM_WILD_GROWTH = 2130;
+
+/**
+ * Resultado de um passo manual, espelho do walking.lua do .exe:
+ * - `walkable`: tile conhecido e livre — o client preve (prewalk) e manda;
+ * - `server`: tile vazio (void) ou mudanca de andar por elevacao — manda sem prever e o
+ *   servidor decide;
+ * - `blocked`: parede, criatura nao passavel ou tile desconhecido — NEM manda; o client
+ *   mesmo diz "Sorry, not possible." (mandar rendia o "There is not enough room." do Canary).
+ */
+export type StepKind = "walkable" | "server" | "blocked";
+
+export function classifyStep(map: GameMap, from: Position, to: Position): StepKind {
+  const tile = map.getTile(to);
+  if (tile && isWalkable(tile) && !tile.things.some((t) => t.isItem && t.type.id === ITEM_WILD_GROWTH)) return "walkable";
+  // subir por pilha de 3+ itens com elevacao (parcels) quando o tile de cima e' livre
+  const here = map.getTile(from);
+  if (here && here.elevation >= 3 && to.z > 0 && isWalkable(map.getTile({ x: to.x, y: to.y, z: to.z - 1 }))) return "server";
+  // descer para um tile de baixo que tem elevacao 3+
+  const below = map.getTile({ x: to.x, y: to.y, z: to.z + 1 });
+  if (below && below.elevation >= 3) return "server";
+  if (tile && tile.isEmpty) return "server";
+  return "blocked";
+}
+
 export interface PathOptions {
   /** tile que o client ainda nao viu conta como andavel (custo 2): e' como um bot anda para longe
    *  sem ter o mapa inteiro — manda o trecho conhecido e recalcula conforme a tela revela */

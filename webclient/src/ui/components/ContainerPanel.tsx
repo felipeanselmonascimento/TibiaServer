@@ -6,11 +6,13 @@ import type { Item } from "@/core/game/Thing";
 import { ItemIcon } from "./ItemIcon";
 import { acceptItemDrag, readItemDrag } from "../dnd";
 
-export function ContainerPanel({ container, session, scene, onItemMenu, resolveDragged }: {
+export function ContainerPanel({ container, session, scene, onItemMenu, onUse, resolveDragged }: {
   container: Container;
   session: GameSession;
   scene: MapScene;
   onItemMenu(e: MouseEvent, item: Item, container: Container): void;
+  /** mesma regra do client: container abre, multiuso pede alvo, o resto usa */
+  onUse(item: Item, container?: Container): void;
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const slots = Array.from({ length: Math.max(container.capacity, container.items.length) }, (_, i) => container.items[i] ?? null);
@@ -35,7 +37,7 @@ export function ContainerPanel({ container, session, scene, onItemMenu, resolveD
       <div className="container-grid">
         {slots.map((item, i) => (
           <div key={i} className="slot"
-            onDoubleClick={() => item && (item.type.isContainer ? session.use(item, container) : session.use(item))}
+            onDoubleClick={() => item && onUse(item, container)}
             onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item, container); }}
             onDragOver={acceptItemDrag}
             onDrop={(e) => dropInto(e, i)}>

@@ -37,11 +37,6 @@ export function ChatPanel({ session, focusRequest, onFocusChange }: {
           ))}
         </ul>
       )}
-      {session.npcButtons.length > 0 && (
-        <div className="npc-buttons" data-testid="npc-buttons">
-          {session.npcButtons.map((b) => <button key={b.id} type="button" onClick={() => session.talkToNpc(b.text)}>{b.text}</button>)}
-        </div>
-      )}
       <div className="chat-log" ref={log} data-testid="chat-log">
         {tab.lines.map((l, i) => <div key={i} className={`chat-line chat-${l.kind}`}>{l.text}</div>)}
       </div>

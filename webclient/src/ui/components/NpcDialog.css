@@ -1,0 +1,65 @@
+/* Janela de conversa com NPC: cartao flutuante sobre o mapa (nao bloqueia o jogo) */
+.npc-dialog {
+  position: absolute; right: 14px; bottom: 14px; z-index: 7;
+  width: 340px; max-width: calc(100% - 28px); max-height: min(82%, 460px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; border: 1px solid rgba(232, 193, 92, .35);
+  background: linear-gradient(180deg, rgba(20, 22, 32, .96), rgba(12, 13, 20, .97));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.npc-dialog header {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-bottom: 1px solid rgba(232, 193, 92, .22);
+  background: linear-gradient(180deg, rgba(232, 193, 92, .16), rgba(232, 193, 92, .04));
+}
+.npc-face {
+  width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; overflow: hidden;
+  border-radius: 12px; border: 1px solid rgba(232, 193, 92, .35); background: rgba(0, 0, 0, .35);
+}
+/* o painter ancora o outfit no canto INFERIOR-DIREITO do canvas de 64: encolher a caixa
+   corta justamente onde ele desenha, entao a caixa e o canvas tem o mesmo tamanho (1:1,
+   sem reamostrar o pixel art). O inline style do OutfitPreview e' 128px, dai o important. */
+.npc-face .outfit-preview { width: 64px !important; height: 64px !important; }
+.npc-face .npc-initial { font-size: 20px; font-weight: 800; color: var(--sh-gold, #e8c15c); }
+.npc-head { min-width: 0; flex: 1; }
+.npc-head .npc-name { font-size: 14px; font-weight: 800; letter-spacing: .3px; color: #f4e7c3; }
+.npc-head .npc-sub { font-size: 10.5px; opacity: .65; text-transform: uppercase; letter-spacing: .8px; }
+.npc-dialog .npc-close { background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; padding: 4px; border-radius: 8px; }
+.npc-dialog .npc-close:hover { opacity: 1; background: rgba(255, 255, 255, .08); }
+
+.npc-log { flex: 1 1 auto; min-height: 44px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+.npc-bubble { max-width: 86%; padding: 7px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.npc-bubble.from-npc { align-self: flex-start; border-bottom-left-radius: 4px; color: #f6ecd2; background: rgba(232, 193, 92, .14); border: 1px solid rgba(232, 193, 92, .3); }
+.npc-bubble.from-player { align-self: flex-end; border-bottom-right-radius: 4px; color: #dfe7f5; background: rgba(120, 150, 220, .16); border: 1px solid rgba(120, 150, 220, .32); }
+.npc-bubble .who { display: block; font-size: 9.5px; letter-spacing: .6px; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
+.npc-log-empty { margin: auto; font-size: 12px; opacity: .55; text-align: center; }
+
+.npc-chips { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; }
+.npc-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; cursor: pointer;
+  font: inherit; font-size: 11.5px; font-weight: 700; color: #f0e6cf;
+  border-radius: 999px; border: 1px solid rgba(232, 193, 92, .35); background: rgba(232, 193, 92, .1);
+}
+.npc-chip:hover { background: rgba(232, 193, 92, .22); }
+.npc-chip.bye { border-color: rgba(230, 120, 120, .45); background: rgba(230, 120, 120, .12); color: #f2d6d6; }
+
+.npc-ask { flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 10px 10px; }
+.npc-ask input {
+  flex: 1; min-width: 0; padding: 7px 10px; font: inherit; font-size: 12.5px; color: inherit;
+  border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .35);
+}
+.npc-ask input:focus { outline: none; border-color: rgba(232, 193, 92, .55); }
+.npc-ask button { display: grid; place-items: center; width: 34px; border-radius: 10px; cursor: pointer; color: #0e1017; border: 0; background: var(--sh-gold, #e8c15c); }
+
+/* celular deitado: tela baixa, entao cabecalho compacto e mais altura para o cartao —
+   o retrato encolhe por TRANSFORM (a caixa menor cortaria o outfit, que e' desenhado no
+   canto inferior-direito do canvas) */
+.shell.mobile .npc-dialog { left: 50%; right: auto; transform: translateX(-50%); bottom: 8px; width: min(420px, calc(100% - 150px)); max-height: 82%; }
+.shell.mobile .npc-dialog header { padding: 5px 8px; }
+.shell.mobile .npc-face { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; }
+.shell.mobile .npc-face .outfit-preview { transform: scale(.625); }
+.shell.mobile .npc-head .npc-sub { display: none; }
+.shell.mobile .npc-log { padding: 8px; gap: 5px; }
+.shell.mobile .npc-chips { padding: 6px 8px 0; }
+.shell.mobile .npc-ask { padding: 6px 8px 8px; }

@@ -22,10 +22,12 @@ if (typeof Image !== "undefined") for (const n of ["button-store-inbox-up", "but
  * pes fica a PURSE (Store Inbox, slot 11) — o botao oficial de 34x12 — que abre a
  * caixa onde chegam as compras da loja e onde a Loot Pouch mora.
  */
-export function InventoryPanel({ session, scene, onItemMenu, resolveDragged }: {
+export function InventoryPanel({ session, scene, onItemMenu, onUse, resolveDragged }: {
   session: GameSession;
   scene: MapScene;
   onItemMenu(e: MouseEvent, item: Item): void;
+  /** mesma regra do client: container abre, multiuso pede alvo, o resto usa */
+  onUse(item: Item): void;
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const p = session.player;
@@ -47,7 +49,7 @@ export function InventoryPanel({ session, scene, onItemMenu, resolveDragged }: {
                   aria-label="Abrir purse"
                   data-testid="inventory-purse"
                   disabled={!purse}
-                  onClick={() => purse && session.use(purse)}
+                  onClick={() => purse && onUse(purse)}
                 />
               </div>
             );
@@ -56,7 +58,7 @@ export function InventoryPanel({ session, scene, onItemMenu, resolveDragged }: {
           return (
             <div key={i} className={`slot ${slot ? "" : "slot-empty"} ${item ? "filled" : ""}`} title={slot ? SLOT_NAMES[slot] : ""} data-slot={slot || undefined}
               style={slot && !item ? { backgroundImage: `url(${ART}inventory-${SLOT_ART[slot]}.png)` } : undefined}
-              onDoubleClick={() => item && session.use(item)}
+              onDoubleClick={() => item && onUse(item)}
               onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item); }}
               onDragOver={acceptItemDrag}
               onDrop={(e) => {
