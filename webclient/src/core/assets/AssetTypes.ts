@@ -70,7 +70,22 @@ export interface RawAppearanceIndex {
 export type RawSheet = [number, number, number, string];
 
 export const SHEET_SIZE = 384;
-export const SPRITE_SIZES: ReadonlyArray<readonly [number, number]> = [[32, 32], [32, 64], [64, 32], [64, 64]];
+/**
+ * spritetype do catalog -> (largura, altura) do sprite na folha de 384x384.
+ * A tabela e' o enum SpriteLayout inteiro (client/src/client/spriteappearances.h): os
+ * quatro primeiros sao os tamanhos classicos, o resto sao as folhas "estendidas" que
+ * as nossas ferramentas geram (auras em 96x96, montarias/itens custom em 128x128).
+ * Faltando os estendidos, o resolve caia no 32x32 e recortava o pedaco errado da folha.
+ */
+export const SPRITE_SIZES: ReadonlyArray<readonly [number, number]> = [
+  [32, 32], [32, 64], [64, 32], [64, 64],
+  [32, 96], [32, 128], [32, 192], [32, 384],
+  [64, 96], [64, 128], [64, 192], [64, 384],
+  [96, 32], [96, 64], [96, 96], [96, 128], [96, 192], [96, 384],
+  [128, 32], [128, 64], [128, 96], [128, 128], [128, 192], [128, 384],
+  [192, 32], [192, 64], [192, 96], [192, 128], [192, 192], [192, 384],
+  [384, 32], [384, 64], [384, 96], [384, 128], [384, 192], [384, 384],
+];
 
 export interface SpriteRef {
   /** arquivo png da folha (relativo a <assets>/sheets/) */

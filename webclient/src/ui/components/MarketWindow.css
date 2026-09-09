@@ -1,0 +1,144 @@
+/* Market: tres colunas (itens / ofertas do item / criar oferta). */
+/* `.panel-box.market-window` (duas classes) para ganhar do `.outfit-window` e do
+   `.shell .panel-box` do tema — a ordem dos arquivos nao e' garantida e, sem isto, a
+   janela voltava a 640px e a coluna do meio virava uma tira. */
+.panel-box.market-window {
+  width: min(1120px, 97vw);
+  gap: 0;
+}
+
+/* ---- cabecalho: titulo, abas e os numeros da conta */
+.market-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.market-head .mk-title { font-size: 13px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold, #e8c15c); }
+.market-tabs { display: flex; gap: 2px; padding: 2px; background: #10151f; border: 1px solid #2c3646; border-radius: 8px; }
+.market-tabs button { font: inherit; font-size: 12px; padding: 4px 12px; border: 0; border-radius: 6px; background: transparent; color: #9fb0c6; cursor: pointer; }
+.market-tabs button:hover { color: #e8eef7; }
+.market-tabs button.on { background: #223049; color: #fff; box-shadow: inset 0 0 0 1px #35507a; }
+.market-chips { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+.mk-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #131a26; border: 1px solid #2c3646; color: #b8c0cc; white-space: nowrap; }
+.mk-chip b { color: #e8eef7; font-weight: 700; }
+.mk-chip.gold b { color: var(--gold, #e8c15c); }
+.market-head .mk-close { font: inherit; font-size: 15px; line-height: 1; width: 28px; height: 28px; border-radius: 8px; background: #1b2230; border: 1px solid #3a4658; color: #cfd8e6; cursor: pointer; }
+.market-head .mk-close:hover { background: #26304a; color: #fff; }
+
+/* ---- corpo */
+.market-body { display: grid; grid-template-columns: 268px minmax(0, 1fr) 236px; gap: 10px; height: min(470px, 66vh); min-height: 0; font-size: 12px; }
+.market-body.single { display: block; overflow-y: auto; }
+
+.mk-col { background: #0d121b; border: 1px solid #232c3b; border-radius: 10px; min-height: 0; display: flex; flex-direction: column; }
+.mk-col > h4 { margin: 0; padding: 8px 10px 6px; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #7d8ca3; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.mk-col > h4 .count { margin-left: auto; color: #5d6b80; letter-spacing: 0; text-transform: none; font-weight: 600; }
+
+/* ---- coluna 1: escolher o item */
+.market-left { padding-bottom: 8px; }
+.market-left .mk-find { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 8px; }
+.market-left .market-category { max-width: none; width: 100%; }
+.mk-search { font: inherit; font-size: 12px; padding: 5px 9px; background: #0a0e15; color: #fff; border: 1px solid #35414f; border-radius: 7px; }
+.mk-search:focus { outline: none; border-color: #4a6ea8; }
+.mk-search::placeholder { color: #5d6b80; }
+.market-items { list-style: none; margin: 0; padding: 0 6px; overflow-y: auto; flex: 1; min-height: 0; }
+.market-items li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; cursor: pointer; line-height: 1.2; }
+.market-items li:hover { background: #16202e; }
+.market-items li.selected { background: #223049; box-shadow: inset 0 0 0 1px #35507a; color: #fff; }
+.market-items li .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-items li .depot { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #2a2416; color: var(--gold, #e8c15c); }
+.market-items li.vazio { color: #5d6b80; cursor: default; padding: 10px; justify-content: center; }
+
+/* ---- coluna 2: o item escolhido e as ofertas dele */
+.market-center { overflow-y: auto; padding: 0 10px 10px; gap: 8px; }
+.mk-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #5d6b80; text-align: center; padding: 24px; }
+.mk-empty b { color: #8a99b0; font-size: 13px; }
+.market-title { display: flex; align-items: center; gap: 10px; padding: 10px 0 8px; position: sticky; top: 0; background: #0d121b; z-index: 1; }
+.market-title .nome { font-size: 15px; font-weight: 700; color: #fff; }
+.market-title .tier { font-size: 11px; color: var(--gold, #e8c15c); }
+.mk-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.market-detail { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 14px; color: #93a1b5; margin-bottom: 4px; }
+.market-detail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-detail b { color: #6f7f96; font-weight: 600; }
+/* a faixa de precos historicos nao cabe em 170px: cortava em "34,000 gp a 52,0…" */
+.market-detail.largo { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.mk-sub { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #7d8ca3; font-weight: 700; margin: 8px 0 3px; }
+
+/* ---- tabelas de oferta */
+.market-offers { width: 100%; border-collapse: collapse; }
+.market-offers th { text-align: left; color: #6f7f96; font-weight: 600; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; padding: 3px 6px; border-bottom: 1px solid #232c3b; position: sticky; top: 0; background: #0d121b; }
+.market-offers td { padding: 3px 6px; border-bottom: 1px solid #161d29; }
+.market-offers tbody tr:hover { background: #131b27; }
+.market-offers .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.market-offers .preco { color: var(--gold, #e8c15c); font-weight: 600; }
+.market-offers .preco.clicavel { cursor: pointer; }
+.market-offers .preco.clicavel:hover { text-decoration: underline; }
+.market-offers .acao { text-align: right; width: 1%; white-space: nowrap; }
+.market-offers td.vazio { color: #5d6b80; padding: 8px; text-align: center; }
+.market-item { display: inline-flex; align-items: center; gap: 6px; }
+.market-accept { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; }
+.market-accept input { width: 52px; font: inherit; font-size: 11px; padding: 2px 4px; background: #0a0e15; color: #fff; border: 1px solid #35414f; border-radius: 5px; text-align: right; }
+.market-offers button, .market-right button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 6px; cursor: pointer; padding: 2px 9px; }
+.market-offers button:hover { background: #26324a; }
+.market-offers td.neg { color: #ff6b6b; } .market-offers td.pos { color: #6fd36f; }
+
+/* ---- coluna 3: criar oferta */
+.market-right { padding: 0 10px 10px; gap: 8px; }
+.mk-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: #10151f; border: 1px solid #2c3646; border-radius: 8px; }
+.mk-toggle button { font: inherit; font-size: 12px; padding: 5px 0; border: 0; border-radius: 6px; background: transparent; color: #9fb0c6; cursor: pointer; }
+.mk-toggle button.on.vender { background: #2f5d2f; color: #fff; }
+.mk-toggle button.on.comprar { background: #2d4570; color: #fff; }
+.mk-field { display: flex; flex-direction: column; gap: 3px; }
+.mk-field > span:first-child { font-size: 10px; letter-spacing: .8px; text-transform: uppercase; color: #7d8ca3; font-weight: 700; }
+.mk-field input[type=number] { width: 100%; font: inherit; font-size: 13px; padding: 5px 8px; background: #0a0e15; color: #fff; border: 1px solid #35414f; border-radius: 7px; text-align: right; font-variant-numeric: tabular-nums; }
+.mk-field .dica { font-size: 10px; color: #5d6b80; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.mk-anon { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #b8c0cc; cursor: pointer; }
+.mk-total { border-top: 1px solid #232c3b; padding-top: 7px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #93a1b5; }
+.mk-total .linha { display: flex; justify-content: space-between; gap: 8px; }
+.mk-total .linha b { color: #e8eef7; font-variant-numeric: tabular-nums; }
+.mk-total .linha.soma b { color: var(--gold, #e8c15c); font-size: 13px; }
+.market-right .btn-ok { background: #2f5d2f; border-color: #3d7d46; padding: 7px; font-size: 13px; font-weight: 700; border-radius: 8px; }
+.market-right .btn-ok:hover:not(:disabled) { background: #37703a; }
+.market-right .btn-ok:disabled { opacity: .45; cursor: default; }
+.mk-motivo { font-size: 10px; color: #e8a13c; text-align: center; min-height: 12px; }
+
+/* ---- telas estreitas (celular deitado pequeno): duas colunas e a criacao de oferta
+   vira uma FAIXA baixa embaixo. Empilhada como coluna ela comia a altura toda e
+   sobrava so' o titulo do item no meio. */
+@media (max-width: 980px) {
+  .market-body { grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: min(470px, 80vh); gap: 8px; }
+  .market-left { grid-row: 1 / span 2; }
+  .market-right { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; }
+  .market-right > h4 { display: none; }
+  .market-right .mk-toggle { width: 148px; }
+  .market-right .mk-field { width: 104px; }
+  .market-right .mk-field .dica { display: none; }
+  .market-right .mk-anon { white-space: nowrap; }
+  .market-right .mk-total { flex-direction: row; gap: 14px; border: 0; padding: 0; margin-left: auto; }
+  .market-right .mk-total .linha { flex-direction: column; align-items: flex-end; gap: 0; }
+  .market-right .btn-ok { width: 150px; padding: 7px; }
+  .mk-motivo { width: 100%; margin-top: -4px; }
+  .mk-stats .mk-chip { font-size: 10px; padding: 2px 7px; }
+}
+
+/* ---- barras de rolagem finas (a nativa e' larga e clara demais no painel escuro) */
+.market-items::-webkit-scrollbar, .market-center::-webkit-scrollbar, .market-body.single::-webkit-scrollbar { width: 8px; }
+.market-items::-webkit-scrollbar-track, .market-center::-webkit-scrollbar-track, .market-body.single::-webkit-scrollbar-track { background: transparent; }
+.market-items::-webkit-scrollbar-thumb, .market-center::-webkit-scrollbar-thumb, .market-body.single::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 999px; }
+.market-items::-webkit-scrollbar-thumb:hover, .market-center::-webkit-scrollbar-thumb:hover, .market-body.single::-webkit-scrollbar-thumb:hover { background: #3b4a63; }
+.market-items, .market-center, .market-body.single { scrollbar-width: thin; scrollbar-color: #2b3648 transparent; }
+
+/* ---- abas "Minhas" e "Historico": a tabela sozinha, com respiro e sem esparramar
+   pelos 1120px da janela (4 colunas numa linha inteira ficam ilegiveis) */
+.market-body.single { padding: 8px 10px 10px; }
+.market-body.single .market-offers { max-width: 840px; margin: 0 auto; }
+.market-offers td.estado { text-transform: capitalize; }
+.market-offers td.estado.e-3, .market-offers td.estado.e-255 { color: #6fd36f; }
+.market-offers td.estado.e-1, .market-offers td.estado.e-2 { color: #8a99b0; }
+
+/* ---- telas BAIXAS (celular deitado): o cabecalho do item nao pode empurrar as ofertas
+   para fora da area visivel. Some a linha de precos historicos e o resto encolhe. */
+@media (max-height: 560px) {
+  .market-title { padding: 6px 0 4px; }
+  .market-title .nome { font-size: 13px; }
+  .mk-stats { margin-bottom: 4px; }
+  /* a ficha do item DESCE para o fim da coluna (a coluna e' flex): numa tela baixa o
+     que interessa primeiro sao as ofertas, e nada se perde — e' so' rolar */
+  .market-detail { order: 5; margin: 6px 0 0; }
+  .mk-sub { margin: 6px 0 2px; }
+}

@@ -38,7 +38,16 @@ OUT = ROOT / "webclient" / "public" / "webassets"
 MAGIC = bytes([0x70, 0x0A, 0xFA, 0x80, 0x24])
 SHEET = 384
 # spritetype do catalog -> (largura, altura) do sprite (spriteappearances.cpp)
-SPRITE_SIZES = {0: (32, 32), 1: (32, 64), 2: (64, 32), 3: (64, 64)}
+# spritetype -> (largura, altura). Enum SpriteLayout inteiro do client
+# (client/src/client/spriteappearances.h): alem dos quatro classicos existem as
+# folhas "estendidas" que as nossas ferramentas geram (auras 96x96, custom 128x128).
+# A tabela que VALE em runtime e' a do webclient (src/core/assets/AssetTypes.ts).
+SPRITE_SIZES = dict(enumerate(
+    [(32, 32), (32, 64), (64, 32), (64, 64)]
+    + [(32, h) for h in (96, 128, 192, 384)]
+    + [(64, h) for h in (96, 128, 192, 384)]
+    + [(w, h) for w in (96, 128, 192, 384) for h in (32, 64, 96, 128, 192, 384)]
+))
 
 
 # ------------------------------------------------------------------ protobuf wire

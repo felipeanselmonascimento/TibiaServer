@@ -1,6 +1,7 @@
 import { Application, Assets, Container, Graphics, Sprite, Text, TextStyle, Texture, ImageSource } from "pixi.js";
 import type { IMapRenderer, MapScene, RendererStats } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
+import { auraArt, auraPhaseCap } from "../auras";
 import { OutfitColorizer } from "./OutfitColorizer";
 import { ThingCategory, FrameGroupType, type ThingType, type FrameGroup } from "@/core/assets/ThingTypes";
 import { Direction, positionEquals, positionKey, type Position } from "@/core/game/Position";
@@ -414,6 +415,9 @@ export class PixiMapRenderer implements IMapRenderer {
     if (!type) return;
     const walking = c.walk !== null && now - c.walk.startedAt < c.walk.duration;
     const xPattern = directionPattern(c.direction);
+    // a aura sai da posicao do TILE, sem o vaivem de displacement que a montaria faz
+    const auraX = x;
+    const auraY = y;
     const mountType = c.outfit.mount ? scene.things.get(c.outfit.mount, ThingCategory.Creature) : undefined;
     // montaria: desenha primeiro (sem o displacement do cavaleiro), depois o outfit na pose montada (z=1)
     let zPattern = 0;
@@ -441,6 +445,22 @@ export class PixiMapRenderer implements IMapRenderer {
       tex ??= this.sheets!.get(baseId);
       this.blit(tex, type, x, y);
     }
+    if (c.outfit.aura > 0) this.drawAura(c.outfit.aura, xPattern, auraX, auraY, now);
+  }
+
+  /**
+   * Aura da Customize Character, por cima do personagem (todas sao `onTop` no registro
+   * do client). A arte e o deslocamento saem do render/auras.ts, e o numero de quadros
+   * e' limitado la' — as auras grandes tem centenas de quadros em dezenas de folhas.
+   */
+  private drawAura(aura: number, xPattern: number, dx: number, dy: number, now: number): void {
+    const { thing, dx: ox, dy: oy } = auraArt(aura);
+    const type = this.scene!.things.get(thing, ThingCategory.Creature);
+    if (!type) return;
+    const g = type.group(FrameGroupType.Idle);
+    const phase = this.itemPhase(g, now) % auraPhaseCap(type, g, this.scene!.sheets);
+    const tex = this.sheets!.get(type.spriteId(g, 0, xPattern % g.patternWidth, 0, 0, phase));
+    this.blit(tex, type, dx - ox, dy - oy);
   }
 
   private creaturePhase(c: Creature, group: FrameGroup, walking: boolean, now: number): number {

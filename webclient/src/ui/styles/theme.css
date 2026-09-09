@@ -127,21 +127,14 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 
 /* M3: janela de outfit (modal sobre o mapa) */
 .modal-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.45); display: grid; place-items: center; }
+/* Toda janela modal precisa de fundo OPACO. O `.shell .panel-box` do shell e' vidro
+   (rgba branco a 6%) — bonito num painel encostado no fundo escuro, ilegivel por cima
+   do mapa: dava para ver o chao e o chat atraves da lista e das tabelas. */
+.modal-backdrop > .panel-box { background: #0c0d14 !important; box-shadow: 0 24px 70px rgba(0, 0, 0, .8); }
 .outfit-window { width: min(640px, 96vw); max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
-.outfit-body { display: flex; gap: 10px; min-height: 0; }
-.outfit-left { display: flex; flex-direction: column; gap: 6px; align-items: center; width: 290px; flex-shrink: 0; }
-.outfit-preview-box { width: 128px; height: 128px; background: #1a2230; border: 1px solid #2c3646; border-radius: 4px; display: grid; place-items: center; }
 .outfit-preview { image-rendering: pixelated; }
-.outfit-preview-tools { display: flex; gap: 8px; align-items: center; font-size: 12px; }
-.outfit-preview-tools button, .outfit-parts button, .outfit-tabs button, .outfit-footer button { font: inherit; font-size: 12px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 1px 8px; }
-.outfit-parts button.on, .outfit-tabs button.on { background: #2f5d2f; color: #fff; }
-.outfit-name { font-size: 13px; font-weight: 600; min-height: 16px; }
-.outfit-parts { display: flex; gap: 4px; }
-.outfit-colors { display: grid; gap: 1px; }
-.outfit-colors button { width: 14px; height: 14px; padding: 0; border: 1px solid #0f1520; cursor: pointer; }
-.outfit-colors button.on { border-color: #fff; outline: 1px solid #fff; }
-.outfit-addons { display: flex; gap: 10px; font-size: 12px; flex-wrap: wrap; justify-content: center; }
-.outfit-right { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.outfit-tabs button, .outfit-footer button { font: inherit; font-size: 12px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 1px 8px; }
+.outfit-tabs button.on { background: #2f5d2f; color: #fff; }
 .outfit-tabs { display: flex; gap: 3px; flex-wrap: wrap; }
 .outfit-filter { font: inherit; font-size: 12px; padding: 2px 6px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
 .outfit-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; font-size: 12px; height: 300px; max-height: 60vh; border: 1px solid #2c3646; border-radius: 3px; }
@@ -230,29 +223,9 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .items-group { margin-bottom: 8px; }
 .items-grid { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
 
-/* M3: market */
-.market-window { width: min(1040px, 97vw); }
-.market-window header button.on { background: #2f5d2f; }
-.market-body { display: flex; gap: 8px; height: 460px; max-height: 72vh; min-height: 0; font-size: 12px; }
-.market-body.single { overflow-y: auto; display: block; }
-.market-left { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-.market-left .market-category { max-width: none; width: 100%; }
-.market-items { flex: 1; height: auto; max-height: none; }
-.market-items li { justify-content: flex-start; gap: 6px; } .market-items li span:nth-child(2) { flex: 1; }
-.market-center { flex: 1; min-width: 0; overflow-y: auto; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.market-title { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.market-detail { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #b8c0cc; }
-.market-offers { width: 100%; border-collapse: collapse; }
-.market-offers th { text-align: left; color: #b8c0cc; font-weight: 600; padding: 2px 4px; border-bottom: 1px solid #2c3646; }
-.market-offers td { padding: 2px 4px; }
-.market-item { display: inline-flex; align-items: center; gap: 4px; }
-.market-accept { display: inline-flex; gap: 4px; align-items: center; }
-.market-accept input { width: 56px; font: inherit; font-size: 11px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
-.market-offers button, .market-right button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; }
-.market-right { width: 200px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; }
-.market-right label { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
-.market-right input[type=number] { width: 90px; font: inherit; font-size: 11px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
-.market-right .btn-ok { background: #2f5d2f; padding: 3px; } .market-right .btn-ok:disabled { opacity: 0.5; cursor: default; }
+/* M3: market — o estilo da janela mora em ui/components/MarketWindow.css
+   (ficar em dois arquivos dava briga de especificidade: `.market-right label` do tema
+   ganhava de `.mk-field` e virava tudo caixa alta e centralizado) */
 
 /* M3: loja */
 .store-window { width: min(1040px, 97vw); }
@@ -289,7 +262,6 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .store-confirm .btn-ok { background: #2f5d2f; }
 .store-pages { display: flex; gap: 4px; margin-top: 6px; }
 .store-pages button.on { background: #2f5d2f; }
-.market-offers td.neg { color: #ff6b6b; } .market-offers td.pos { color: #6fd36f; }
 
 /* M3: blessings */
 .blessings-window { width: min(760px, 96vw); }

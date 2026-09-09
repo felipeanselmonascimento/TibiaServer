@@ -1,0 +1,138 @@
+/*
+ * Editor de outfit. Classes proprias com prefixo `of-` porque `.outfit-list`,
+ * `.outfit-filter`, `.outfit-footer` e `.outfit-window` do tema sao COMPARTILHADOS
+ * com meia duzia de outras janelas (bestiario, quest log, loja, prey...) — mexer
+ * neles aqui estragava as outras.
+ */
+.panel-box.outfit-editor { width: min(800px, 96vw); }
+
+/* ---- cabecalho */
+.of-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.of-head .of-title { font-size: 13px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold, #e8c15c); }
+.of-head .of-now { font-size: 12px; color: #b8c0cc; padding: 3px 10px; border-radius: 999px; background: #131a26; border: 1px solid #2c3646; }
+.of-head .of-spacer { flex: 1; }
+.of-close { font: inherit; font-size: 15px; line-height: 1; width: 28px; height: 28px; border-radius: 8px; background: #1b2230; border: 1px solid #3a4658; color: #cfd8e6; cursor: pointer; }
+.of-close:hover { background: #26304a; color: #fff; }
+
+/* ---- corpo: preview + cores a esquerda, catalogo a direita */
+/* altura FIXA: sem ela a lista de 158 outfits esticava a janela ate' 92vh e a coluna
+   da esquerda ficava com um buraco de 150px entre a paleta e os addons */
+.of-body { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 10px; height: min(448px, 74vh); min-height: 0; }
+.of-col { background: #0d121b; border: 1px solid #232c3b; border-radius: 10px; display: flex; flex-direction: column; min-height: 0; }
+.of-col > h4 { margin: 0; padding: 8px 12px 6px; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #7d8ca3; font-weight: 700; }
+/* Numa tela baixa quem cede espaco e' a PALETA (ela rola), nunca o palco nem os
+   addons: com a coluna inteira rolando, "Addon 1/2" e "Montado" ficavam abaixo da
+   dobra e o jogador nem sabia que existiam. */
+.of-left { padding-bottom: 10px; align-items: center; overflow: hidden; }
+.of-left > .of-stage, .of-left > .of-parts, .of-left > .of-toggles { flex-shrink: 0; }
+.outfit-colors { overflow-y: auto; min-height: 0; }
+.outfit-colors::-webkit-scrollbar { width: 8px; }
+.outfit-colors::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 999px; }
+.outfit-colors { scrollbar-width: thin; scrollbar-color: #2b3648 transparent; }
+
+/* ---- palco do preview: piso em degrade + sombra sob os pes */
+.of-stage { position: relative; width: 100%; height: 214px;
+  background: radial-gradient(110% 75% at 50% 96%, #2a3b5c 0%, #16202e 42%, #0d121b 72%);
+  border-bottom: 1px solid #232c3b; border-radius: 10px 10px 0 0; overflow: hidden; }
+.of-stage::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 104px; height: 16px; transform: translateX(-50%);
+  background: radial-gradient(50% 50%, rgba(0, 0, 0, .55), transparent 70%); pointer-events: none; }
+/* o quadro (128) e' maior que o palco de proposito: o boneco fica na metade de baixo
+   e a aura ocupa o resto. Ancorar por `position` porque o grid, quando o item passa
+   da area, ignora o `align-items: end` e cola no topo (cortava os pes). */
+.of-stage .outfit-preview { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; image-rendering: pixelated; }
+.of-stage-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }
+.of-tool { font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(12, 13, 20, .72); border: 1px solid #35414f; color: #cfd8e6; cursor: pointer; backdrop-filter: blur(6px); }
+.of-tool:hover { border-color: #4a6ea8; color: #fff; }
+.of-tool.on { background: #2d4570; border-color: #4a6ea8; color: #fff; }
+.of-dirs { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 2; }
+.of-dirs button { font: inherit; font-size: 11px; width: 26px; height: 26px; border-radius: 8px; background: rgba(12, 13, 20, .72); border: 1px solid #35414f; color: #9fb0c6; cursor: pointer; padding: 0; }
+.of-dirs button.on { background: #2d4570; border-color: #4a6ea8; color: #fff; }
+
+/* ---- cores por parte */
+.of-parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0 12px; width: 100%; }
+.of-parts button { font: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 4px;
+  border-radius: 8px; background: #10151f; border: 1px solid #2c3646; color: #9fb0c6; cursor: pointer; }
+.of-parts button:hover { color: #e8eef7; }
+.of-parts button.on { background: #223049; border-color: #35507a; color: #fff; }
+.of-parts .of-swatch { width: 100%; max-width: 42px; height: 6px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5); }
+
+.outfit-colors { display: grid; gap: 2px; padding: 8px 12px 4px; }
+.outfit-colors button { width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45); }
+.outfit-colors button:hover { transform: scale(1.15); }
+.outfit-colors button.on { box-shadow: 0 0 0 2px #0d121b, 0 0 0 4px #fff; transform: scale(1.1); position: relative; z-index: 1; }
+
+/* ---- addons e montaria: pilulas, nao caixinhas soltas */
+.of-toggles { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; justify-content: center; }
+.of-toggle { font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  background: #10151f; border: 1px solid #2c3646; color: #9fb0c6; cursor: pointer; }
+.of-toggle:hover:not(:disabled) { color: #e8eef7; }
+.of-toggle.on { background: #2f5d2f; border-color: #3d7d46; color: #fff; }
+.of-toggle:disabled { opacity: .35; cursor: default; }
+/* ligado mas o jogador nao tem: da' para VER, nao para vestir */
+.of-toggle.prova { border-style: dashed; }
+.of-toggle.prova.on { background: #4a3a12; border-color: var(--gold, #e8c15c); color: var(--gold, #e8c15c); }
+.of-toggle.prova.on .dot { background: var(--gold, #e8c15c); box-shadow: 0 0 6px var(--gold, #e8c15c); }
+.of-toggle .dot { width: 7px; height: 7px; border-radius: 50%; background: #3a4658; }
+.of-toggle.on .dot { background: #9ad48f; box-shadow: 0 0 6px #9ad48f; }
+
+/* ---- catalogo */
+.of-right { padding: 0 10px 10px; }
+.of-tabs { display: flex; gap: 2px; padding: 2px; margin: 8px 0 8px; background: #10151f; border: 1px solid #2c3646; border-radius: 8px; overflow-x: auto; scrollbar-width: none; }
+.of-tabs::-webkit-scrollbar { display: none; }
+.of-tabs button { font: inherit; font-size: 11.5px; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: #9fb0c6; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.of-tabs button:hover { color: #e8eef7; }
+.of-tabs button.on { background: #223049; color: #fff; box-shadow: inset 0 0 0 1px #35507a; }
+.of-tabs .n { font-size: 9.5px; color: #6f7f96; }
+.of-tabs button.on .n { color: #9fb0c6; }
+
+.of-search { font: inherit; font-size: 12px; padding: 6px 10px; background: #0a0e15; color: #fff; border: 1px solid #35414f; border-radius: 8px; margin-bottom: 8px; }
+.of-search:focus { outline: none; border-color: #4a6ea8; }
+.of-search::placeholder { color: #5d6b80; }
+
+.of-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.of-list li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; cursor: pointer; color: #cfd8e6; line-height: 1.2; }
+.of-list li:hover { background: #16202e; }
+.of-list li.selected { background: #223049; box-shadow: inset 0 0 0 1px #35507a; color: #fff; font-weight: 600; }
+.of-list li .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.of-list li .tag { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #1b2230; color: #8a99b0; }
+.of-list li .tag.addon { background: #2a2416; color: var(--gold, #e8c15c); }
+.of-list li.store { color: #7d8ca3; }
+.of-list li.store.selected { color: var(--gold, #e8c15c); }
+.of-list li.vazio { color: #5d6b80; cursor: default; justify-content: center; padding: 14px; }
+.of-list::-webkit-scrollbar { width: 8px; }
+.of-list::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 999px; }
+.of-list { scrollbar-width: thin; scrollbar-color: #2b3648 transparent; }
+
+/* ---- rodape */
+.of-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.of-prova { margin-right: auto; font-size: 11.5px; color: var(--gold, #e8c15c); }
+.of-foot button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 20px; border-radius: 8px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; cursor: pointer; }
+.of-foot button:hover { background: #26324a; }
+.of-foot .btn-ok { background: #2f5d2f; border-color: #3d7d46; }
+.of-foot .btn-ok:hover:not(:disabled) { background: #37703a; }
+.of-foot button:disabled { opacity: .4; cursor: default; }
+.of-foot button:disabled:hover { background: #1f2937; }
+
+/* ---- celular deitado: preview menor e uma coluna so' de cores */
+@media (max-height: 620px) {
+  .of-body { grid-template-columns: 340px minmax(0, 1fr); height: min(352px, 86vh); }
+  .of-stage { height: 182px; }
+  .of-stage .outfit-preview { width: 224px !important; height: 224px !important; }
+  .of-stage::after { bottom: 4px; width: 74px; height: 13px; }
+  .outfit-colors { gap: 1px; padding: 6px 10px 2px; }
+  .outfit-colors button { width: 14px; height: 14px; border-radius: 3px; }
+  .of-parts { padding: 0 10px; }
+}
+@media (max-width: 780px) {
+  .of-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr); }
+}
+
+/* ---- telas MUITO baixas (celular deitado pequeno): o palco cede espaco para a paleta */
+@media (max-height: 460px) {
+  .of-stage { height: 128px; }
+  .of-stage .outfit-preview { width: 160px !important; height: 160px !important; }
+  .of-stage::after { bottom: 5px; width: 56px; height: 11px; }
+  .of-dirs button { width: 22px; height: 22px; }
+  .of-tool { padding: 3px 9px; }
+}
