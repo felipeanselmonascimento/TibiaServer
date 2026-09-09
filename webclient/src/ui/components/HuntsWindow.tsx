@@ -71,11 +71,6 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                     <span className="hu-card-name">{h.name}</span>
                     {active && <span className="hu-card-live"><span className="hu-state-dot" />ativa</span>}
                   </span>
-                  <span className="hu-card-meta">
-                    <span className={`hu-lv ${f}`} title={f === "ok" ? "no level sugerido" : f === "low" ? "abaixo do level sugerido: vai apanhar mais" : "acima do level sugerido: rende menos"}>lv {h.minLevel}{h.maxLevel > 0 ? `–${h.maxLevel}` : "+"}</span>
-                    {h.town && titleCase(h.town) !== h.name && <span className="hu-town">{titleCase(h.town)}</span>}
-                    {h.monsters.length > 0 && <span className="hu-town">{h.monsters.length} {h.monsters.length === 1 ? "monstro" : "monstros"}</span>}
-                  </span>
                 </button>
               );
             })}
@@ -88,7 +83,7 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
               <div className="hu-tags">
                 <span className={`hu-lv big ${currentFit}`}>level sugerido {current.minLevel}{current.maxLevel > 0 ? ` a ${current.maxLevel}` : "+"}</span>
                 {current.town && titleCase(current.town) !== current.name && <span className="hu-tag">{titleCase(current.town)}</span>}
-                {current.monsters.length > 0 && <span className="hu-tag">{current.monsters.length} {current.monsters.length === 1 ? "monstro" : "monstros"}</span>}
+                {current.monsters.map((m) => <span key={m} className="hu-tag">{m}</span>)}
               </div>
             </div>
 
@@ -105,11 +100,7 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
               </div>
             ) : (
               <div className="hu-actions">
-                {running ? (
-                  <div className="hu-note warn">Outra hunt esta' em andamento. Pare a atual para trocar.</div>
-                ) : currentFit !== "ok" ? (
-                  <div className="hu-note">{currentFit === "low" ? "Abaixo do level sugerido: você apanha mais." : "Acima do level sugerido: rende pouco."}</div>
-                ) : null}
+                {running && <div className="hu-note warn">Outra hunt esta' em andamento. Pare a atual para trocar.</div>}
                 <button type="button" className="hu-go" data-testid="autopilot-start" disabled={running} onClick={() => session.autopilotStart(current.key)}>Ligar hunt</button>
                 {/* a unica coisa que o jogador PRECISA saber antes de ligar: a area e' so' dele */}
                 <div className="hu-note solo" data-testid="hunt-solo-note">Hunt instanciada: a área é uma cópia sua, só você caça lá. Para caçar em party, vá andando até o local.</div>
