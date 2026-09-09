@@ -609,8 +609,10 @@ export class GameParser {
       case ServerOpcode.FloorChangeDown: this.parseFloorChangeDown(msg); return;
       case ServerOpcode.LootContainers: { msg.getU8(); const n = msg.getU8(); for (let i = 0; i < n; i++) { msg.getU8(); msg.getU16(); msg.getU16(); } return; }
       case ServerOpcode.MonkData: {
+        // 0 harmonia (u8 0..5), 1 sereno (u8 bool), 2 virtudes (count + u16 cada)
         const sub = msg.getU8();
-        if (sub === 0 || sub === 1) msg.getU8();
+        if (sub === 0) this.player.harmony = msg.getU8();
+        else if (sub === 1) this.player.serene = msg.getU8() !== 0;
         else if (sub === 2) { const n = msg.getU8(); for (let i = 0; i < n; i++) msg.getU16(); }
         return;
       }

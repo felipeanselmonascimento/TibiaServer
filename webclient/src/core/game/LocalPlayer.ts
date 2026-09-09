@@ -76,6 +76,12 @@ export class LocalPlayer extends Creature {
   chaseMode = 0;
   safeFight = true;
   pvpMode = 0;
+  /** monge (0xC1 MonkData): pontos de harmonia (0..5) e estado sereno */
+  harmony = 0;
+  serene = false;
+  /** vocacao (id de client: 3/4 = mago, 5 = monge; +10 = promovido) */
+  get isMage(): boolean { const v = this.vocation % 10; return v === 3 || v === 4; }
+  get isMonk(): boolean { return this.vocation % 10 === 5; }
 
   constructor() { super(true); }
 

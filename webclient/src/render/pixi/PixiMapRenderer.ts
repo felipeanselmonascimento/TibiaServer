@@ -500,7 +500,9 @@ export class PixiMapRenderer implements IMapRenderer {
       alive.add(id);
       let label = this.labels.get(id);
       if (!label) {
-        const text = new Text({ text: c.name, style: this.nameStyle });
+        // estilo PROPRIO por rotulo: o fill muda com a vida da criatura, e um TextStyle
+        // compartilhado pintava TODOS os nomes com a cor do ultimo desenhado
+        const text = new Text({ text: c.name, style: this.nameStyle.clone() });
         text.resolution = 2;
         const bar = new Graphics();
         this.overlay.addChild(bar, text);
@@ -514,15 +516,40 @@ export class PixiMapRenderer implements IMapRenderer {
       const dispY = type?.displacementY ?? 8;
       const x = originX + (pos.x - cam.x) * TILE + off.x - dispX + TILE / 2;
       const y = originY + (pos.y - cam.y) * TILE + off.y - dispY - 10;
-      label.text.x = Math.round(x - label.text.width / 2);
-      label.text.y = Math.round(y - 14);
       const color = healthColor(c.healthPercent);
       label.text.style.fill = color;
-      label.bar.clear();
-      label.bar.rect(Math.round(x - 14), Math.round(y - 2), 28, 4).fill(0x000000);
-      label.bar.rect(Math.round(x - 13), Math.round(y - 1), Math.round(26 * c.healthPercent / 100), 2).fill(color);
-      // skull / party / emblema / tipo, a direita da barra (como o Creature::drawInformation)
-      let ix = x + 16;
+      // layout do Creature::drawInformation: barras de 31x4 empilhadas (vida; no proprio
+      // jogador mana shield, mana, e no monge harmonia + sereno), nome 2 px acima da 1a barra
+      const barLeft = Math.round(x - 15.5);
+      let barTop = Math.round(y - 2);
+      label.text.x = Math.round(x - label.text.width / 2);
+      label.text.y = Math.round(barTop - 2 - label.text.height);
+      const bar = label.bar;
+      bar.clear();
+      const row = (fill: number, fraction: number) => {
+        bar.rect(barLeft, barTop, 31, 4).fill(0x000000);
+        bar.rect(barLeft + 1, barTop + 1, Math.round(29 * Math.max(0, Math.min(1, fraction))), 2).fill(fill);
+        barTop += 4;
+      };
+      row(color, c.healthPercent / 100);
+      if (c === player) {
+        const st = player.stats;
+        if (player.isMage && st.maxManaShield > 0) row(0xd83282, st.manaShield / st.maxManaShield); // Color::darkPink
+        row(0x0000ff, st.maxMana > 0 ? st.mana / st.maxMana : 1);
+        if (player.isMonk) {
+          // harmonia: 5 segmentos de 5 px (laranja cheio, cinza vazio)
+          bar.rect(barLeft, barTop, 31, 4).fill(0x000000);
+          for (let i = 0; i < 5; i++) bar.rect(barLeft + 1 + i * 6, barTop + 1, 5, 2).fill(i < player.harmony ? 0xff9854 : 0x404040);
+          barTop += 4;
+          // sereno: um pino de 11 px centrado (roxo quando ativo)
+          const sx = Math.round(x - 5.5) - 1;
+          bar.rect(sx, barTop, 13, 4).fill(0x000000);
+          bar.rect(sx + 1, barTop + 1, 11, 2).fill(player.serene ? 0xd437ff : 0x404040);
+          barTop += 4;
+        }
+      }
+      // skull / party / emblema / tipo, a direita da 1a barra (como o Creature::drawInformation)
+      let ix = barLeft + 33;
       const iy = y - 6;
       const skull = SKULL_FILES[c.skull];
       if (skull) ix += this.drawIcon(`/ui/skulls/${skull}.png`, ix, iy);
