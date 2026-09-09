@@ -60,6 +60,14 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
   const [walking, setWalking] = useState(false);
   const [direction, setDirection] = useState<number>(Direction.South);
 
+  /**
+   * Numa tela baixa a paleta e' quem rola (o palco e os addons ficam), e a cor da parte
+   * escolhida podia estar em qualquer uma das 7 linhas — o jogador trocava de parte e
+   * nao via qual cor estava valendo. `block: "nearest"` mexe so' no que rola de verdade.
+   */
+  const selectedColor = useRef<HTMLButtonElement>(null);
+  useEffect(() => { selectedColor.current?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [part]);
+
   const choice = data.outfits.find((o) => o.id === outfit.lookType);
   const mountChoice = data.mounts.find((m) => m.id === outfit.mount);
   const canAddon = (bit: number) => !!choice && (choice.addons & bit) !== 0;
@@ -107,15 +115,23 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
 
         <div className="of-body">
           <div className="of-col of-left">
-            <div className="of-stage">
-              <OutfitPreview scene={scene} outfit={outfit} mounted={mounted} walking={walking} direction={direction} scale={2} centered frame={OUTFIT_STAGE_SIZE} />
-              {/* virar o boneco: as 4 direcoes de uma vez, em vez de um botao que so' cicla */}
-              <div className="of-dirs">
-                {DIRS.map(([d, seta]) => (
-                  <button key={d} type="button" className={direction === d ? "on" : ""} title={`virar ${seta}`} onClick={() => setDirection(d)}>{seta}</button>
-                ))}
+            {/*
+              Os controles do palco sao IRMAOS dele, nao filhos: no desktop a barra e'
+              absoluta sobre o palco (mesmo visual de sempre), e no celular deitado ela
+              vira uma linha normal embaixo — flutuando, ela tapava o boneco num palco
+              de 100px e as setas caiam fora da coluna, cortadas.
+            */}
+            <div className="of-stage-wrap">
+              <div className="of-stage">
+                <OutfitPreview scene={scene} outfit={outfit} mounted={mounted} walking={walking} direction={direction} scale={2} centered frame={OUTFIT_STAGE_SIZE} />
               </div>
-              <div className="of-stage-tools">
+              <div className="of-stage-bar">
+                {/* virar o boneco: as 4 direcoes de uma vez, em vez de um botao que so' cicla */}
+                <div className="of-dirs">
+                  {DIRS.map(([d, seta]) => (
+                    <button key={d} type="button" className={direction === d ? "on" : ""} title={`virar ${seta}`} onClick={() => setDirection(d)}>{seta}</button>
+                  ))}
+                </div>
                 <button type="button" className={`of-tool${walking ? " on" : ""}`} onClick={() => setWalking((w) => !w)}>Andar</button>
               </div>
             </div>
@@ -130,7 +146,7 @@ function OutfitEditor({ data, session, scene }: { data: OutfitWindowData; sessio
             </div>
             <div className="outfit-colors" data-testid="outfit-colors" style={{ gridTemplateColumns: `repeat(${OUTFIT_COLOR_COLUMNS}, auto)`, justifyContent: "center" }}>
               {Array.from({ length: OUTFIT_COLORS }, (_, c) => (
-                <button key={c} type="button" className={outfit[part] === c ? "on" : ""} style={{ background: outfitColorCss(c) }} title={`${c}`} onClick={() => set({ [part]: c })} />
+                <button key={c} ref={outfit[part] === c ? selectedColor : undefined} type="button" className={outfit[part] === c ? "on" : ""} style={{ background: outfitColorCss(c) }} title={`${c}`} onClick={() => set({ [part]: c })} />
               ))}
             </div>
 

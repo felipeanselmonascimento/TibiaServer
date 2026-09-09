@@ -24,7 +24,8 @@
    addons: com a coluna inteira rolando, "Addon 1/2" e "Montado" ficavam abaixo da
    dobra e o jogador nem sabia que existiam. */
 .of-left { padding-bottom: 10px; align-items: center; overflow: hidden; }
-.of-left > .of-stage, .of-left > .of-parts, .of-left > .of-toggles { flex-shrink: 0; }
+.of-left > .of-stage-wrap, .of-left > .of-parts, .of-left > .of-toggles { flex-shrink: 0; }
+.of-stage-wrap { position: relative; width: 100%; }
 .outfit-colors { overflow-y: auto; min-height: 0; }
 .outfit-colors::-webkit-scrollbar { width: 8px; }
 .outfit-colors::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 999px; }
@@ -40,12 +41,13 @@
    e a aura ocupa o resto. Ancorar por `position` porque o grid, quando o item passa
    da area, ignora o `align-items: end` e cola no topo (cortava os pes). */
 .of-stage .outfit-preview { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; image-rendering: pixelated; }
-.of-stage-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }
+/* barra de controles: flutua sobre o palco no desktop, vira linha embaixo no celular */
+.of-stage-bar { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; z-index: 2; }
 .of-tool { font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
   background: rgba(12, 13, 20, .72); border: 1px solid #35414f; color: #cfd8e6; cursor: pointer; backdrop-filter: blur(6px); }
 .of-tool:hover { border-color: #4a6ea8; color: #fff; }
 .of-tool.on { background: #2d4570; border-color: #4a6ea8; color: #fff; }
-.of-dirs { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 2; }
+.of-dirs { display: flex; gap: 4px; }
 .of-dirs button { font: inherit; font-size: 11px; width: 26px; height: 26px; border-radius: 8px; background: rgba(12, 13, 20, .72); border: 1px solid #35414f; color: #9fb0c6; cursor: pointer; padding: 0; }
 .of-dirs button.on { background: #2d4570; border-color: #4a6ea8; color: #fff; }
 
@@ -114,25 +116,63 @@
 .of-foot button:disabled { opacity: .4; cursor: default; }
 .of-foot button:disabled:hover { background: #1f2937; }
 
-/* ---- celular deitado: preview menor e uma coluna so' de cores */
+/* ---- tela baixa (notebook curto, celular deitado): a altura passa a mandar
+   A janela deixa de ter altura FIXA e vira "o que couber": `flex` no corpo dentro do
+   .outfit-window (que ja' e' flex column) + teto em dvh, porque no Safari do iPhone o
+   `vh` e' a viewport GRANDE (sem a barra de endereco) e a janela nascia maior que a
+   tela visivel. */
 @media (max-height: 620px) {
-  .of-body { grid-template-columns: 340px minmax(0, 1fr); height: min(352px, 86vh); }
-  .of-stage { height: 182px; }
-  .of-stage .outfit-preview { width: 224px !important; height: 224px !important; }
+  .panel-box.outfit-editor { max-height: min(92vh, calc(100dvh - 8px)); }
+  .of-body { grid-template-columns: 320px minmax(0, 1fr); height: auto; flex: 1 1 auto; }
+  .of-head { margin-bottom: 8px; }
+  .of-stage { height: 168px; }
+  .of-stage .outfit-preview { width: 192px !important; height: 192px !important; }
   .of-stage::after { bottom: 4px; width: 74px; height: 13px; }
   .outfit-colors { gap: 1px; padding: 6px 10px 2px; }
   .outfit-colors button { width: 14px; height: 14px; border-radius: 3px; }
   .of-parts { padding: 0 10px; }
 }
-@media (max-width: 780px) {
-  .of-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr); }
+
+/* ---- celular DEITADO (~780x360): sobra largura e falta altura
+   Aqui a coluna unica era o desastre: o palco de 128px comia a linha inteira e o
+   `overflow:hidden` da coluna esquerda engolia paleta, addons e ate' as setas de
+   direcao (medido: conteudo de 218px numa caixa de 91px). Duas colunas resolvem —
+   o que e' escasso e' a ALTURA, nao a largura. */
+@media (max-height: 460px) {
+  /* so' dvh: o `92vh` da regra de cima e' quem manda em 360px de altura e sobrava
+     tela sem uso (janela de 331 numa viewport de 360) */
+  .panel-box.outfit-editor { width: min(800px, 99vw); padding: 8px; max-height: calc(100dvh - 8px); }
+  .of-body { grid-template-columns: 300px minmax(0, 1fr); gap: 8px; }
+  .of-head { margin-bottom: 6px; }
+  .of-head .of-title { font-size: 12px; letter-spacing: 1.2px; }
+  .of-head .of-now { font-size: 11px; padding: 2px 8px; }
+  .of-close { width: 30px; height: 30px; }
+  .of-left { padding-bottom: 6px; }
+  .of-stage { height: 96px; }
+  /* o quadro continua 128 (a aura precisa dele); o palco corta so' o vazio de cima */
+  .of-stage .outfit-preview { width: 128px !important; height: 128px !important; bottom: 2px; }
+  .of-stage::after { bottom: 1px; width: 50px; height: 9px; }
+  /* controles saem de cima do boneco e viram uma linha propria */
+  .of-stage-bar { position: static; padding: 4px 8px 0; }
+  .of-dirs button { width: 30px; height: 28px; font-size: 12px; }
+  .of-tool { padding: 5px 12px; font-size: 11px; }
+  .of-parts { gap: 2px; padding: 4px 8px 0; }
+  .of-parts button { font-size: 10px; padding: 3px 0 2px; gap: 2px; }
+  .of-parts .of-swatch { height: 5px; }
+  .outfit-colors { padding: 4px 8px 2px; gap: 2px; }
+  .outfit-colors button { width: 13px; height: 13px; }
+  .of-toggles { gap: 4px; padding: 4px 8px 0; }
+  .of-toggle { font-size: 11px; padding: 4px 10px; }
+  .of-tabs { margin: 4px 0 5px; }
+  .of-tabs button { padding: 7px 8px; }
+  .of-search { padding: 7px 10px; margin-bottom: 5px; }
+  .of-list li { padding: 7px 10px; }
+  .of-foot { margin-top: 6px; }
+  .of-foot button { padding: 7px 16px; }
+  .of-prova { font-size: 10.5px; }
 }
 
-/* ---- telas MUITO baixas (celular deitado pequeno): o palco cede espaco para a paleta */
-@media (max-height: 460px) {
-  .of-stage { height: 128px; }
-  .of-stage .outfit-preview { width: 160px !important; height: 160px !important; }
-  .of-stage::after { bottom: 5px; width: 56px; height: 11px; }
-  .of-dirs button { width: 22px; height: 22px; }
-  .of-tool { padding: 3px 9px; }
+/* ---- tela estreita de verdade (retrato): ai sim uma coluna so' */
+@media (max-width: 560px) {
+  .of-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr); }
 }
