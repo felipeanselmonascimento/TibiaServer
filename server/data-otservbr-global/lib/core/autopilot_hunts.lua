@@ -2,8 +2,8 @@
 AutopilotHunts = AutopilotHunts or {}
 
 AutopilotHunts["newhaven"] = {
-	name = "Newhaven - Muglex",
-	description = "Os muglex da superficie de Newhaven. Para quem acabou de nascer.",
+	name = "Newhaven",
+	description = "A superficie de Newhaven. Para quem acabou de nascer.",
 	town = "NEWHAVEN",
 	temple = Position(32544, 32515, 7),
 	minLevel = 1, maxLevel = 30,

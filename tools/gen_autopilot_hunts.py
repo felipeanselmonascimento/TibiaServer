@@ -20,8 +20,10 @@ OUT = ROOT / "lib" / "core" / "autopilot_hunts.lua"
 HUNTS = [
     {
         "key": "newhaven",
-        "name": "Newhaven - Muglex",
-        "description": "Os muglex da superficie de Newhaven. Para quem acabou de nascer.",
+        # a instancia copia o retangulo inteiro: o personagem caca em TODA a superficie de
+        # Newhaven, nao so' no acampamento muglex — o nome nao pode prometer menos
+        "name": "Newhaven",
+        "description": "A superficie de Newhaven. Para quem acabou de nascer.",
         "town": "NEWHAVEN",
         "temple": (32544, 32515, 7),
         "levels": (1, 30),

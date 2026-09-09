@@ -37,9 +37,6 @@
 .hu-lv.high { border-color: #4a4f66; color: #8a8fa6; }
 .hu-lv.big { font-size: 11px; padding: 3px 10px; }
 .hu-town { font-size: 11px; color: var(--muted); }
-.hu-mons { display: flex; flex-wrap: wrap; gap: 4px; }
-.hu-mon { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #0d0f16; border: 1px solid #1f2230; color: #c9c3b2; white-space: nowrap; }
-.hu-mon.more { color: var(--muted); }
 
 /* ---- detalhe */
 .hu-detail { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 12px; border: 1px solid #262a38; background: radial-gradient(600px 220px at 0% 0%, #2a2340 0%, transparent 60%), #12151f; min-height: 320px; }
@@ -50,8 +47,6 @@
 .hu-name { font-family: Cinzel, Georgia, serif; font-size: 24px; letter-spacing: 1px; color: var(--gold); line-height: 1.15; }
 .hu-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hu-tag { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #14161f; border: 1px solid #262a38; color: var(--muted); }
-.hu-desc { margin: 2px 0 0; color: #c9c3b2; font-size: 12.5px; line-height: 1.5; }
-.hu-monlist { display: flex; flex-wrap: wrap; gap: 5px; }
 
 .hu-actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 .hu-note { font-size: 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid #262a38; background: #0d0f16; color: var(--muted); }
@@ -91,3 +86,6 @@
   .hu-head { flex-wrap: wrap; padding-right: 44px; }
   .hu-head .close { position: absolute; top: 12px; right: 12px; }
 }
+
+/* aviso da instancia: legenda embaixo do botao, sem cara de segundo alerta */
+.hu-note.solo { border: 0; background: none; padding: 0 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
