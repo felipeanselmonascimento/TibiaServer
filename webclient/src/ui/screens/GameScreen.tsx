@@ -651,7 +651,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           </section>
         </div>
       )}
-      {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} />}
+      {/* a loja conta quantas ofertas ja' pintou enquanto o overlay segura a janela */}
+      {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} detail={(pendingWindow === "store" && session?.store.warmProgress) || ""} />}
       {session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(session.autopilot.text) ? ` (${/(\d+)%/.exec(session.autopilot.text)![1]}%)` : ""}`} />}
     </main>
   );

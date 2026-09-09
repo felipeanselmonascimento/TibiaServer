@@ -5,7 +5,7 @@ import { encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, enc
 import { GameMap } from "@/core/game/GameMap";
 import { LocalPlayer } from "@/core/game/LocalPlayer";
 import { ThingTypes } from "@/core/assets/ThingTypes";
-import { Store, StoreAction } from "@/core/game/Store";
+import { Store, StoreAction, storeOfferAddons } from "@/core/game/Store";
 
 const things = new ThingTypes({ version: "t", objects: [], outfits: [], effects: [], missiles: [] });
 
@@ -84,5 +84,45 @@ describe("loja: 0xFB/0xFC/0xFD/0xFE/0xE0/0xE1/0xDF/0xF2 -> 0xFA/0xFB/0xFC/0xFD/0
     expect([...encodeBuyStoreOffer(11, 1, "Bob")]).toEqual([0xfc, 11, 0, 0, 0, 1, 3, 0, 66, 111, 98]);
     expect([...encodeOpenTransactionHistory(10)]).toEqual([0xfd, 10]);
     expect([...encodeRequestTransactionHistory(2, 10)]).toEqual([0xfe, 2, 0, 0, 0, 10]);
+  });
+});
+
+describe("vitrine: addons e icone de moeda", () => {
+  it("oferta de outfit desenha com os 2 addons; Retro (962..975) sem addon", () => {
+    // o 0xFC nao manda addon nenhum; todo outfit da loja tem addon 3 no catalogo, menos
+    // os Retro — a mesma excecao que o servidor faz no 0xC8
+    expect(storeOfferAddons(2604)).toBe(3);
+    expect(storeOfferAddons(1874)).toBe(3);
+    expect(storeOfferAddons(961)).toBe(3);
+    expect(storeOfferAddons(962)).toBe(0);
+    expect(storeOfferAddons(975)).toBe(0);
+    expect(storeOfferAddons(976)).toBe(3);
+  });
+
+  it("abrir categoria: o NOME vai na 1a string e a 2a vai vazia (o Canary ignora a 2a)", () => {
+    // mandar o pai na 1a string fazia o getCategoryByName devolver a primeira subclasse
+    // dele, e toda subcategoria de Cosmetics abria "Exclusive Outfits"
+    const m = encodeStoreOffers(StoreAction.OpenCategory, "Mounts", "");
+    expect(m[0]).toBe(0xfb);
+    expect(m[1]).toBe(StoreAction.OpenCategory);
+    expect(new DataView(m.buffer, m.byteOffset).getUint16(2, true)).toBe("Mounts".length);
+    expect(new TextDecoder().decode(m.slice(4, 4 + 6))).toBe("Mounts");
+    // string vazia (u16 0) + cauda de 2 bytes (sort, serviceType)
+    expect([...m.slice(10)]).toEqual([0, 0, 0, 0]);
+  });
+
+  it("icone de moeda sai de 64/, como o resto do acervo (na raiz da 404)", () => {
+    const store = new Store();
+    store.imagesUrl = "https://updates.elysera.online/store/";
+    expect(store.coinIconUrl(1)).toBe("https://updates.elysera.online/store/64/Tibia_Coins_Small.png");
+    expect(store.coinIconUrl(0)).toBe("https://updates.elysera.online/store/64/Transferable_Tibia_Coins.png");
+  });
+
+  it("pagina nova nao derruba o `loading`: quem libera a janela e' a UI depois de pintar", () => {
+    const store = new Store();
+    store.loading = true;
+    store.setPage({ name: "Outfits", redirectId: 0, disableReasons: [], offers: [], banners: [], bannerDelay: 0, tooManyResults: false });
+    expect(store.loading).toBe(true);
+    expect(store.ready).toBe(false);
   });
 });

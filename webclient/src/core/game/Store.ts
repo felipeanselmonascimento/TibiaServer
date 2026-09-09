@@ -43,6 +43,20 @@ export interface StoreOffer {
 
 export interface StoreBanner { image: string; type: number; offerId: number }
 
+/**
+ * Addons que o desenho de uma oferta de outfit deve mostrar. O 0xFC nao manda addon
+ * nenhum (`senders.lua` escreve looktype + as 4 cores do jogador e para ai'), mas TODO
+ * outfit vendido na loja vem com `addon = 3` no catalogo — menos os Retro, que nao tem
+ * addon. E' a mesma regra que o proprio servidor aplica no 0xC8 (`sendOutfitWindow`:
+ * addons 3, salvo looktype 962..975). Sem isso a vitrine mostra o outfit pelado, que e'
+ * justamente a versao que ninguem quer comprar.
+ */
+export const RETRO_OUTFIT_FIRST = 962;
+export const RETRO_OUTFIT_LAST = 975;
+export function storeOfferAddons(lookType: number): number {
+  return lookType >= RETRO_OUTFIT_FIRST && lookType <= RETRO_OUTFIT_LAST ? 0 : 3;
+}
+
 /** Uma pagina de ofertas (0xFC): categoria normal ou "Home" (ofertas simples + banners). */
 export interface StorePage {
   name: string;
@@ -75,15 +89,31 @@ export class Store {
   /** o servidor quer mais dados para fechar a compra (0xE1): nome (1) / hireling (3) */
   purchaseRequest: { offerId: number; type: number } | null = null;
   loading = false;
+  /**
+   * A janela so' aparece quando a loja esta' PRONTA: categorias + primeira pagina
+   * chegaram e as primeiras ofertas ja' foram pintadas (a UI chama `session.storeReady`).
+   * Abrir antes disso punha uma vitrine vazia na tela e travava o jogo enquanto dezenas
+   * de outfits decodificavam folha de sprite. Ate' la' fica o overlay de "carregando".
+   */
+  ready = false;
+  /** progresso do aquecimento, para o overlay ("12/80 ofertas") */
+  warmProgress = "";
 
   setCategories(list: StoreCategory[]): void { this.categories = list; this.open = true; }
-  setPage(page: StorePage): void { this.page = page; this.loading = false; }
+  /**
+   * Pagina nova (0xFC). NAO derruba o `loading`: quem faz isso e' a UI, depois de
+   * pintar as primeiras ofertas — ver `ready`.
+   */
+  setPage(page: StorePage): void { this.page = page; }
   setCoins(coins: number, transferable: number, auction: number): void { this.coins = coins; this.transferableCoins = transferable; this.auctionCoins = auction; }
-  close(): void { this.open = false; this.page = null; this.lastError = null; this.purchaseMessage = ""; this.purchaseRequest = null; }
+  close(): void { this.open = false; this.ready = false; this.loading = false; this.warmProgress = ""; this.page = null; this.lastError = null; this.purchaseMessage = ""; this.purchaseRequest = null; }
 
   imageUrl(icon: string): string { return icon ? `${this.imagesUrl}64/${icon}` : ""; }
-  /** icones de moeda ficam na RAIZ do acervo (nao em 64/): Tibia_Coins_Small.png / Transferable_Tibia_Coins.png */
-  coinIconUrl(coinType: number): string { return `${this.imagesUrl}${coinType === 1 ? "Tibia_Coins_Small.png" : "Transferable_Tibia_Coins.png"}`; }
+  /**
+   * Icone de moeda. Fica em `64/` como todo o resto do acervo — a raiz da 404 (conferido
+   * em updates.elysera.online/store), e era esse o quadradinho quebrado ao lado do preco.
+   */
+  coinIconUrl(coinType: number): string { return this.imageUrl(coinType === 1 ? "Tibia_Coins_Small.png" : "Transferable_Tibia_Coins.png"); }
   /** categorias raiz e as filhas de cada uma (o 0xFB manda tudo numa lista com `parent`) */
   roots(): StoreCategory[] { return this.categories.filter((c) => !c.parent); }
   children(name: string): StoreCategory[] { return this.categories.filter((c) => c.parent === name); }

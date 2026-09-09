@@ -4,6 +4,7 @@ import type { MapScene } from "@/render/IMapRenderer";
 import { OUTFIT_COLORS, OUTFIT_COLOR_COLUMNS, type AttachedChoice, type Outfit, type OutfitWindowData } from "@/core/game/Outfit";
 import { Direction } from "@/core/game/Position";
 import { OutfitPainter, OUTFIT_PREVIEW_SIZE, OUTFIT_STAGE_SIZE } from "@/render/canvas/OutfitPainter";
+import type { PreviewQueue } from "@/render/canvas/PreviewQueue";
 import { outfitColorCss } from "@/render/outfitColor";
 import "./OutfitWindow.css";
 
@@ -16,27 +17,47 @@ const TAB_NAMES: Record<Tab, string> = { outfit: "Outfits", mount: "Montarias", 
 const DIRS: Array<[number, string]> = [[Direction.North, "↑"], [Direction.East, "→"], [Direction.South, "↓"], [Direction.West, "←"]];
 
 /**
- * Preview animado do outfit (canvas 2D, sem Pixi). Redesenha por rAF enquanto
- * alguma folha carrega ou a pose anima; `walking` cicla o grupo Moving.
+ * Preview do outfit (canvas 2D, sem Pixi). Por padrao anima por rAF enquanto alguma
+ * folha carrega ou a pose roda; `walking` cicla o grupo Moving.
  *
  * `scale` fica em 2 por padrao porque meia duzia de telas (bestiario, prey, loja,
  * dialogo de NPC, Helper) contam com os 128px — so' o editor pede maior.
+ *
+ * Duas saidas para quem desenha MUITO boneco de uma vez (a vitrine da loja):
+ *
+ * - `painter`: um OutfitPainter compartilhado. Cada painter tem o proprio cache de
+ *   folhas, entao um por card significa decodificar o mesmo PNG de 384x384 uma vez
+ *   por card — era isso que travava a loja com 80 ofertas na tela.
+ * - `animate={false}`: pinta UM quadro e para. Repinta so' quando uma folha nova
+ *   chega (`painter.onLoad`) ou quando as props mudam. Um card de vitrine parado nao
+ *   precisa de um rAF eterno por boneco.
+ * - `queue`: pinta pela fila (um boneco por vez) em vez de disputar o cache de folhas
+ *   com todos os outros. Sem ela, uma parede de miniaturas nao termina nenhuma.
  */
-export function OutfitPreview({ scene, outfit, mounted, walking, direction, scale = 2, centered = false, frame = OUTFIT_PREVIEW_SIZE }: { scene: MapScene; outfit: Outfit; mounted: boolean; walking: boolean; direction: number; scale?: number; centered?: boolean; frame?: number }) {
+export function OutfitPreview({ scene, outfit, mounted, walking, direction, scale = 2, centered = false, frame = OUTFIT_PREVIEW_SIZE, painter: shared, animate = true, queue }: { scene: MapScene; outfit: Outfit; mounted: boolean; walking: boolean; direction: number; scale?: number; centered?: boolean; frame?: number; painter?: OutfitPainter; animate?: boolean; queue?: PreviewQueue }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const painter = useMemo(() => new OutfitPainter(scene.things, scene.sheets, scene.sheetUrl, scene.auras), [scene]);
+  const own = useMemo(() => (shared ? null : new OutfitPainter(scene.things, scene.sheets, scene.sheetUrl, scene.auras)), [scene, shared]);
+  const painter = shared ?? own!;
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
-    let raf = 0;
-    const tick = () => {
-      painter.paint(ctx, outfit, { direction, walking, mounted }, Date.now(), centered, frame);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [painter, outfit, mounted, walking, direction, centered, frame]);
+    const pose = { direction, walking, mounted };
+    if (animate) {
+      let raf = requestAnimationFrame(function tick() {
+        painter.paint(ctx, outfit, pose, Date.now(), centered, frame);
+        raf = requestAnimationFrame(tick);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+    // quadro unico: pela fila quando ha' muitos bonecos na tela...
+    if (queue) return queue.pinta(ctx, outfit, pose, centered, frame);
+    // ...ou direto, repintando a cada folha que chegar, ate' sair completo
+    if (painter.paint(ctx, outfit, pose, Date.now(), centered, frame)) return;
+    let off: (() => void) | null = null;
+    off = painter.onLoad(() => { if (painter.paint(ctx, outfit, pose, Date.now(), centered, frame)) { off?.(); off = null; } });
+    return () => off?.();
+  }, [painter, queue, animate, outfit, mounted, walking, direction, centered, frame]);
   return <canvas ref={canvas} className="outfit-preview" width={frame} height={frame} style={{ width: frame * scale, height: frame * scale }} data-testid="outfit-preview" />;
 }
 

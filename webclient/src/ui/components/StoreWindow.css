@@ -1,0 +1,148 @@
+/*
+ * Game Store: cabecalho + arvore de categorias a esquerda + vitrine a direita.
+ * As medidas seguem o resto das janelas modais (theme.css): fundo #0f1520, borda
+ * #2c3646, verde #2c5c33 no botao de acao e o dourado do tema no que e' preco.
+ */
+.store-window { width: min(1120px, 97vw); max-height: 92vh; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+
+/* ---------------------------------------------------------------- cabecalho */
+.store-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.store-title { font-family: Cinzel, Georgia, serif; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold, #e8c15c); }
+.store-coins { display: flex; align-items: center; gap: 5px; padding: 3px 9px; font-size: 12.5px; font-weight: 600; color: var(--gold, #e8c15c);
+  background: #131a26; border: 1px solid #2c3646; border-radius: 999px; white-space: nowrap; }
+.store-coins img { width: 14px; height: 14px; image-rendering: pixelated; }
+.store-coins small { color: #8aa0bd; font-weight: 400; }
+.store-tabs { display: flex; padding: 2px; gap: 2px; background: #131a26; border: 1px solid #2c3646; border-radius: 6px; }
+.store-tabs button { font: inherit; font-size: 12px; padding: 3px 12px; border: 0; border-radius: 4px; background: transparent; color: #b8c0cc; cursor: pointer; }
+.store-tabs button:hover { color: #e8eef7; }
+.store-tabs button.on { background: #23304a; color: #fff; box-shadow: inset 0 0 0 1px #3a4658; }
+.store-spacer { flex: 1 1 auto; }
+.store-search { display: flex; gap: 4px; }
+.store-search input { font: inherit; font-size: 12px; width: 150px; padding: 4px 8px; background: #0b1018; color: #e8eef7;
+  border: 1px solid #2c3646; border-radius: 999px; }
+.store-search input:focus { outline: none; border-color: var(--gold-dark, #c4a24d); }
+.store-close { font: inherit; font-size: 15px; line-height: 1; width: 24px; height: 24px; background: #131a26; color: #b8c0cc;
+  border: 1px solid #2c3646; border-radius: 4px; cursor: pointer; }
+.store-close:hover { background: #3a1f24; color: #fff; }
+
+/* avisos (erro do servidor / compra concluida) */
+.store-msg { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 5px 9px; border-radius: 5px; border: 1px solid transparent; }
+.store-msg.error { background: #2a1416; border-color: #5a2a2f; color: #ffc4c4; }
+.store-msg.ok { background: #14251a; border-color: #2f5d3a; color: #cdf0d3; }
+.store-msg span { flex: 1; }
+.store-msg button { font: inherit; font-size: 11px; padding: 1px 8px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; }
+
+/* -------------------------------------------------------------------- corpo */
+.store-body { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 8px; min-height: 0; height: 560px; max-height: 72vh; }
+.store-body.single { display: block; overflow-y: auto; font-size: 12.5px; }
+
+/* ------------------------------------------------------- arvore de categorias */
+.store-tree { margin: 0; padding: 4px; list-style: none; overflow-y: auto; background: #0b1018; border: 1px solid #2c3646; border-radius: 6px; }
+.store-tree li { list-style: none; }
+.store-tree button { display: flex; align-items: center; gap: 6px; width: 100%; font: inherit; text-align: left; cursor: pointer;
+  background: transparent; border: 0; border-radius: 4px; color: #c6cedb; }
+.store-tree img { width: 16px; height: 16px; image-rendering: pixelated; flex: 0 0 16px; }
+.store-tree .nome { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* raiz: e' um cabecalho, mas CLICAVEL — abre a primeira filha (era o que nao dava
+   para selecionar: raiz sem pagina propria no servidor deixava o clique no vazio) */
+.store-root > button { padding: 5px 6px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8aa0bd; }
+.store-root > button:hover { background: #141d2c; color: #e8eef7; }
+.store-root.aberta > button { color: var(--gold, #e8c15c); }
+.store-root .caret { font-size: 9px; color: #6f7d92; transition: transform .12s; }
+.store-root.aberta .caret { transform: rotate(90deg); }
+.store-home > button { padding: 5px 6px 5px 10px; font-size: 12.5px; }
+.store-home > button:hover { background: #141d2c; color: #fff; }
+.store-home > button.on { background: #1a1a12; color: var(--gold, #e8c15c); font-weight: 600; }
+.store-sub { margin: 0 0 4px; padding: 0 0 0 6px; list-style: none; }
+.store-sub button { padding: 4px 6px 4px 18px; font-size: 12.5px; }
+.store-sub button:hover { background: #141d2c; color: #fff; }
+.store-sub .on { position: relative; background: #1a1a12; color: var(--gold, #e8c15c); font-weight: 600; }
+.store-sub .on::before { content: ""; position: absolute; left: 6px; top: 5px; bottom: 5px; width: 2px; border-radius: 2px; background: var(--gold, #e8c15c); }
+
+/* ----------------------------------------------------------------- vitrine */
+.store-shelf { position: relative; overflow-y: auto; background: #0b1018; border: 1px solid #2c3646; border-radius: 6px; padding: 10px; }
+.store-shelf-head { display: flex; align-items: baseline; gap: 8px; margin: -2px 0 8px; }
+.store-shelf-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: #e8eef7; }
+.store-shelf-head small { font-size: 11.5px; color: #8aa0bd; }
+.store-banners { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+.store-banners img { height: 88px; border-radius: 5px; border: 1px solid #2c3646; cursor: pointer; }
+.store-banners img:hover { border-color: var(--gold-dark, #c4a24d); }
+
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 10px; }
+.store-offer { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: center;
+  background: linear-gradient(180deg, #16203050, #101724); border: 1px solid #2a3547; border-radius: 8px; transition: border-color .12s, transform .12s; }
+.store-offer:hover { border-color: #46567045; transform: translateY(-1px); }
+.store-offer.off { opacity: .55; }
+.store-pic { height: 128px; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 78%, #1d283a 0%, #0d1320 70%);
+  border-radius: 6px; overflow: hidden; }
+.store-pic canvas, .store-pic img { image-rendering: pixelated; }
+.store-pic img { max-width: 112px; max-height: 112px; }
+.store-pic .vazio { font-size: 10px; color: #4d5872; }
+.store-name { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #e8eef7; min-height: 32px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.store-flags { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; }
+.store-flags em { font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+  padding: 1px 5px; border-radius: 3px; color: #0a0f18; }
+.store-flags .novo { background: #6fd36f; }
+.store-flags .promo { background: #e8a13c; }
+
+.store-buy { display: flex; align-items: center; gap: 6px; }
+.store-price { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--gold, #e8c15c); white-space: nowrap; }
+.store-price img { width: 13px; height: 13px; image-rendering: pixelated; }
+.store-price s { color: #7d879b; font-weight: 400; }
+.store-price .gratis { color: #7fdc8a; letter-spacing: .4px; }
+.store-price .qtd { color: #b8c0cc; font-weight: 400; }
+.store-buy button { font: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 11px; border-radius: 5px; cursor: pointer;
+  background: #2c5c33; color: #fff; border: 1px solid #3d7d46; }
+.store-buy button:hover:not(:disabled) { background: #367140; }
+.store-buy button:disabled { background: #1b2230; border-color: #2c3646; color: #7d879b; cursor: default; }
+
+/* aquecendo a vitrine (troca de categoria): a grade antiga fica atras, apagada */
+.store-shelf.trocando .store-grid { opacity: .25; pointer-events: none; }
+.store-warm { position: absolute; inset: 0; display: grid; place-items: center; background: #0b101880; font-size: 12.5px; color: #cdd6e4; border-radius: 6px; }
+
+/* ------------------------------------------------------- historico e confirmacao */
+.store-history { width: 100%; border-collapse: collapse; font-size: 12px; }
+.store-history th { text-align: left; padding: 4px 6px; color: #8aa0bd; font-weight: 600; border-bottom: 1px solid #2c3646; }
+.store-history td { padding: 4px 6px; border-bottom: 1px solid #18202e; }
+.store-history .neg { color: #ff9d9d; } .store-history .pos { color: #8fd79a; }
+.store-pages { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.store-pages button { font: inherit; font-size: 11.5px; padding: 2px 8px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 4px; cursor: pointer; }
+.store-pages button.on { background: #2c5c33; border-color: #3d7d46; }
+
+.store-confirm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; min-width: 260px;
+  display: flex; flex-direction: column; gap: 10px; padding: 16px; font-size: 13px; text-align: center;
+  background: #121926; border: 1px solid #3a4658; border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.7); }
+.store-confirm input { font: inherit; font-size: 12.5px; padding: 5px 8px; background: #0b1018; color: #e8eef7; border: 1px solid #3a4658; border-radius: 4px; }
+.store-confirm .acoes { display: flex; gap: 8px; justify-content: center; }
+.store-confirm button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 16px; border-radius: 5px; cursor: pointer;
+  background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; }
+.store-confirm .btn-ok { background: #2c5c33; border-color: #3d7d46; }
+
+.store-vazio { padding: 24px 0; text-align: center; color: #8aa0bd; font-size: 12.5px; }
+
+/* celular: a arvore vira uma tira rolavel em cima da vitrine */
+@media (max-width: 760px) {
+  .store-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: auto; max-height: 76vh; }
+  .store-tree { display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 4px 6px; }
+  .store-tree > li { flex: 0 0 auto; }
+  .store-root > button { padding: 4px 8px; }
+  .store-sub { display: flex; gap: 4px; padding: 0; margin: 0; }
+  .store-sub button { padding: 4px 8px; white-space: nowrap; }
+  .store-sub .on::before { display: none; }
+  .store-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .store-pic { height: 96px; }
+}
+
+/* tela baixa (celular deitado, janela em 430px de altura): o card inteiro tem que
+   caber, senao o nome e o preco ficam cortados embaixo da grade */
+@media (max-height: 620px) {
+  .store-body { height: auto; max-height: 74vh; }
+  .store-pic { height: 96px; }
+  .store-pic canvas { width: 96px !important; height: 96px !important; }
+  .store-pic img { max-width: 88px; max-height: 88px; }
+  .store-name { min-height: 0; -webkit-line-clamp: 1; }
+  .store-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+  .store-banners img { height: 64px; }
+}

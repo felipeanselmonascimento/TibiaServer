@@ -25,7 +25,7 @@ export interface HudWindowState {
   characterOpen: boolean;
   characterInfo: { base: unknown | null };
   market: { open: boolean };
-  store: { open: boolean; loading: boolean };
+  store: { open: boolean; ready: boolean };
   blessings: { open: boolean };
   dailyReward: { open: boolean };
 }
@@ -39,7 +39,7 @@ export function hudWindowReady(kind: HudWindow, s: HudWindowState): boolean {
     case "bestiary": return s.bestiaryOpen && s.bestiary.loaded;
     case "character": return s.characterOpen && s.characterInfo.base !== null;
     case "market": return s.market.open;
-    case "store": return s.store.open && !s.store.loading;
+    case "store": return s.store.open && s.store.ready;
     case "blessings": return s.blessings.open;
     case "dailyreward": return s.dailyReward.open;
   }

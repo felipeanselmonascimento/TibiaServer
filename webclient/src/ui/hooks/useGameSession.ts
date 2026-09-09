@@ -60,8 +60,12 @@ export function useGameSession(): GameSessionView {
           }),
         );
         setView((v) => ({ ...v, session: g, scene: { ...scene, map: g.map, player: g.player } }));
-        // sonda/devtools: a sessao fica acessivel em window.__game so' em dev
-        if (import.meta.env.DEV) (window as unknown as { __game?: GameSession }).__game = g;
+        // sonda/devtools: sessao e cena acessiveis em window.__game/__scene so' em dev
+        if (import.meta.env.DEV) {
+          const w = window as unknown as { __game?: GameSession; __scene?: unknown };
+          w.__game = g;
+          w.__scene = { ...scene, map: g.map, player: g.player };
+        }
         await g.connect(services.config.gameWsUrl, session.sessionkey, character.name);
       } catch (e) {
         if (!cancelled) setView((v) => ({ ...v, state: "error", detail: (e as Error).message }));

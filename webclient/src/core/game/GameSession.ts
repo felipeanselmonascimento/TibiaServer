@@ -836,10 +836,32 @@ export class GameSession {
 
   // ------------------------------------------------------------------ loja
   /** 0xFA: o Canary responde 0xFB (categorias) e a Home (0xFC) */
-  openStore(): void { if (!this.isOnline) return; this.beginWindow("store"); this.store.loading = true; this.send(encodeOpenStore()); this.changed(); }
+  openStore(): void {
+    if (!this.isOnline) return;
+    this.beginWindow("store");
+    this.store.loading = true; this.store.ready = false; this.store.warmProgress = "";
+    this.send(encodeOpenStore());
+    this.changed();
+  }
+  /**
+   * A UI acabou de pintar as primeiras ofertas da primeira pagina (ou desistiu no
+   * timeout / o servidor respondeu erro): pode mostrar a janela e tirar o overlay.
+   */
+  storeReady(): void { this.store.ready = true; this.store.loading = false; this.store.warmProgress = ""; this.changed(); }
+  /** texto de progresso do aquecimento, mostrado no overlay de carregando */
+  storeWarming(text: string): void { this.store.warmProgress = text; this.changed(); }
   closeStore(): void { this.store.close(); this.blessings.close(); if (this.imbuing.open) this.closeImbuing(); this.forge.close(); this.changed(); }
   storeHome(): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenHome)); }
-  storeCategory(name: string, parent = ""): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenCategory, parent ? parent : name, parent ? name : "")); }
+  /**
+   * Abre uma categoria da loja. O nome vai na PRIMEIRA string e a segunda vai VAZIA,
+   * como o client do RubinOT faz — o `parseRequestStoreOffers` do Canary le a segunda e
+   * JOGA FORA (`data/libs/gamestore/parsers.lua`, ramo OPEN_CATEGORY), e quem manda e' a
+   * primeira. Pior: `getCategoryByName` de uma categoria PAI (sem `offers`) devolve a
+   * primeira subclasse dela. Mandar o pai na primeira string, como se fazia aqui, fazia
+   * TODA subcategoria de Cosmetics devolver "Exclusive Outfits" — clicar em Mounts,
+   * Outfits ou Exclusive Mounts nao mudava nada na tela.
+   */
+  storeCategory(name: string): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenCategory, name, "")); }
   storeSearch(text: string): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenSearch, text)); }
   storeOpenOffer(offerId: number): void { if (this.isOnline) this.send(encodeStoreOffers(StoreAction.OpenOffer, offerId)); }
   storeBuy(offerId: number, productType = 0, name = ""): void { if (this.isOnline) this.send(encodeBuyStoreOffer(offerId, productType, name)); }

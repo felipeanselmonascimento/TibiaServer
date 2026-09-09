@@ -3,7 +3,7 @@ import { hudWindowReady, HUD_WINDOW_LABEL, type HudWindow, type HudWindowState }
 
 const closed = (): HudWindowState => ({
   outfitWindow: null, questLogOpen: false, preyOpen: false, bestiaryOpen: false, bestiary: { loaded: false },
-  characterOpen: false, characterInfo: { base: null }, market: { open: false }, store: { open: false, loading: false }, blessings: { open: false }, dailyReward: { open: false },
+  characterOpen: false, characterInfo: { base: null }, market: { open: false }, store: { open: false, ready: false }, blessings: { open: false }, dailyReward: { open: false },
 });
 
 describe("HUD windows: quando o overlay de carregando pode sumir", () => {
@@ -24,7 +24,7 @@ describe("HUD windows: quando o overlay de carregando pode sumir", () => {
     expect(hudWindowReady("character", { ...closed(), characterOpen: true })).toBe(false);
     expect(hudWindowReady("character", { ...closed(), characterOpen: true, characterInfo: { base: {} } })).toBe(true);
     // loja: as categorias (0xFB) abrem a janela, mas a Home (0xFC) e' o que preenche
-    expect(hudWindowReady("store", { ...closed(), store: { open: true, loading: true } })).toBe(false);
-    expect(hudWindowReady("store", { ...closed(), store: { open: true, loading: false } })).toBe(true);
+    expect(hudWindowReady("store", { ...closed(), store: { open: true, ready: false } })).toBe(false);
+    expect(hudWindowReady("store", { ...closed(), store: { open: true, ready: true } })).toBe(true);
   });
 });
