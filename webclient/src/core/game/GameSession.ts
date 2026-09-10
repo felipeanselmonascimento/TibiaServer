@@ -671,6 +671,22 @@ export class GameSession {
     this.send(new OutputMessage(3).addU8(ClientOpcode.UpContainer).addU8(id).toBytes());
   }
 
+  /**
+   * Vira a pagina de um container paginado (loot pouch e store inbox no Canary:
+   * 32 slots por pagina, milhares de itens no total). O servidor responde com um
+   * 0x6E novo do MESMO id, so' que com outro `firstIndex` — o container e' trocado
+   * no lugar. Ele recusa indice que nao seja multiplo da capacidade ou que passe do
+   * total (`Game::playerSeekInContainer`), entao a conta e' feita aqui.
+   */
+  seekInContainer(id: number, index: number): void {
+    const container = this.containers.get(id);
+    if (!this.isOnline || !container || !container.hasPages) return;
+    const alvo = Math.max(0, Math.min(index, Math.max(0, container.size - 1)));
+    const inicio = alvo - (alvo % container.capacity);
+    if (inicio === container.firstIndex) return;
+    this.send(new OutputMessage(6).addU8(ClientOpcode.SeekInContainer).addU8(id).addU16(inicio).addU8(0).toBytes());
+  }
+
   private findEmptyContainerId(): number {
     for (let id = 0; id < 16; id++) if (!this.containers.has(id)) return id;
     return 0;

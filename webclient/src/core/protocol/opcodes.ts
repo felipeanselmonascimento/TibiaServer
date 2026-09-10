@@ -34,6 +34,8 @@ export const ClientOpcode = {
   RotateItem: 0x85,
   CloseContainer: 0x87,
   UpContainer: 0x88,
+  /** paginacao de container (loot pouch, store inbox, depot): pula para o item `index` */
+  SeekInContainer: 0xcc,
   Look: 0x8c,
   LookCreature: 0x8d,
   InspectNpcTrade: 0x79,

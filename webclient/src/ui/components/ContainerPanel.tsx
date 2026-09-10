@@ -1,10 +1,11 @@
-import type { MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
-import { Container, containerSlotPosition } from "@/core/game/Container";
+import { Container, containerPages, containerSlotPosition } from "@/core/game/Container";
 import type { Item } from "@/core/game/Thing";
 import { ItemIcon } from "./ItemIcon";
 import { acceptItemDrag, readItemDrag } from "../dnd";
+import "./ContainerPanel.css";
 
 export function ContainerPanel({ container, session, scene, onItemMenu, onUse, onTap, resolveDragged }: {
   container: Container;
@@ -18,6 +19,20 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const slots = Array.from({ length: Math.max(container.capacity, container.items.length) }, (_, i) => container.items[i] ?? null);
+  /**
+   * Paginacao: o loot pouch e a store inbox do Canary mostram 32 itens por vez e
+   * guardam milhares (`Container::hasPagination`). Sem as paginas a bolsa parecia
+   * cheia — 32 slots ocupados e nenhum sinal de que havia mais — e dava a impressao
+   * de que nao ia entrar mais nada. O servidor so' aceita indice multiplo da
+   * capacidade (`playerSeekInContainer`), que e' o que a aba de cada pagina manda.
+   */
+  const { page, pages, total } = containerPages(container);
+  const goPage = (p: number) => session.seekInContainer(container.id, p * container.capacity);
+  const tabs = useRef<HTMLDivElement>(null);
+  // com dezenas de paginas a aba atual pode estar fora da faixa visivel
+  useEffect(() => {
+    tabs.current?.querySelector<HTMLElement>("button.on")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [page, pages]);
   const dropInto = (e: React.DragEvent, slot: number) => {
     e.preventDefault();
     const dragged = resolveDragged(e);
@@ -48,6 +63,19 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
           </div>
         ))}
       </div>
+      {pages > 1 && (
+        <footer className="container-pages" data-testid={`container-pages-${container.id}`}>
+          <button type="button" className="pg-arrow" title="Pagina anterior" disabled={page <= 0} onClick={() => goPage(page - 1)}>‹</button>
+          <div className="pg-tabs" ref={tabs}>
+            {Array.from({ length: pages }, (_, i) => (
+              <button key={i} type="button" className={i === page ? "on" : ""} title={`Pagina ${i + 1}`}
+                data-testid={`container-page-${container.id}-${i}`} onClick={() => goPage(i)}>{i + 1}</button>
+            ))}
+          </div>
+          <button type="button" className="pg-arrow" title="Proxima pagina" disabled={page >= pages - 1} onClick={() => goPage(page + 1)}>›</button>
+          <span className="pg-count" data-testid={`container-count-${container.id}`}>{total} {total === 1 ? "item" : "itens"}</span>
+        </footer>
+      )}
     </section>
   );
 }

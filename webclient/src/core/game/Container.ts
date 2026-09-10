@@ -9,6 +9,17 @@ export function inventorySlotPosition(slot: number): Position {
   return { x: 0xffff, y: slot, z: 0 };
 }
 
+/**
+ * Paginas de um container paginado (loot pouch e store inbox do Canary: 32 itens
+ * por vez, milhares no total). `page` e' a que esta' na tela, contada do zero;
+ * `pages` e' 1 quando nao ha' paginacao — ai' a UI nao mostra nada.
+ */
+export function containerPages(c: { hasPages: boolean; capacity: number; size: number; firstIndex: number; items: unknown[] }): { page: number; pages: number; total: number } {
+  const total = Math.max(c.size, c.items.length);
+  if (!c.hasPages || c.capacity <= 0) return { page: 0, pages: 1, total };
+  return { page: Math.floor(c.firstIndex / c.capacity), pages: Math.max(1, Math.ceil(total / c.capacity)), total };
+}
+
 /** posicao "virtual" (x = 0xffff): inventario (y < 64) ou container (y & 0x40) */
 export function isVirtualPosition(p: Position): boolean { return p.x === 0xffff; }
 

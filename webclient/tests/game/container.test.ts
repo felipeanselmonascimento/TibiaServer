@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Container } from "@/core/game/Container";
+import { Container, containerPages } from "@/core/game/Container";
 import { Item } from "@/core/game/Thing";
 import { ThingType, ThingCategory } from "@/core/assets/ThingTypes";
 import { Chat } from "@/core/game/Chat";
@@ -30,6 +30,35 @@ describe("Container", () => {
     expect(c.items.map((i) => i.id)).toEqual([3, 1]);
     c.onRemoveItem(0, item(2));
     expect(c.items.map((i) => i.id)).toEqual([1, 2]);
+  });
+});
+
+describe("paginas do container (loot pouch/store inbox)", () => {
+  /** como o Canary manda a loot pouch: 32 por pagina, `size` = total guardado */
+  const pouch = (size: number, firstIndex: number) => {
+    const c = new Container(2, 32, "loot pouch", item(23721), false, true, true, size, firstIndex);
+    c.addItems(Array.from({ length: Math.min(32, size - firstIndex) }, (_, i) => item(3031 + i)));
+    return c;
+  };
+
+  it("bolsa cheia de uma pagina so' nao mostra paginacao", () => {
+    expect(containerPages(pouch(32, 0))).toEqual({ page: 0, pages: 1, total: 32 });
+  });
+
+  it("100 itens viram 4 paginas, e o firstIndex diz em qual estamos", () => {
+    expect(containerPages(pouch(100, 0))).toMatchObject({ page: 0, pages: 4, total: 100 });
+    expect(containerPages(pouch(100, 32))).toMatchObject({ page: 1, pages: 4 });
+    expect(containerPages(pouch(100, 96))).toMatchObject({ page: 3, pages: 4 });
+  });
+
+  it("mochila comum (sem paginacao) fica com uma pagina, mesmo com muitos itens", () => {
+    const c = new Container(0, 20, "backpack", item(2854), false, true, false, 20, 0);
+    c.addItems(Array.from({ length: 20 }, () => item(1)));
+    expect(containerPages(c)).toEqual({ page: 0, pages: 1, total: 20 });
+  });
+
+  it("bolsa vazia nao quebra a conta", () => {
+    expect(containerPages(pouch(0, 0))).toEqual({ page: 0, pages: 1, total: 0 });
   });
 });
 

@@ -1,0 +1,14 @@
+/* Paginacao do container (loot pouch/store inbox: 32 por pagina, milhares no total) */
+.container-pages { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.container-pages .pg-tabs {
+  display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; flex: 1; padding: 1px;
+}
+.container-pages .pg-tabs::-webkit-scrollbar { display: none; }
+.container-pages button {
+  font: inherit; font-size: 11px; min-width: 22px; padding: 2px 5px; flex: 0 0 auto;
+  background: #1a2230; color: #b8c0cc; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer;
+}
+.container-pages button.on { background: #2f5d2f; color: #fff; border-color: #4a7a4a; }
+.container-pages button:disabled { opacity: .35; cursor: default; }
+.container-pages .pg-count { font-size: 10px; color: #7d8796; white-space: nowrap; }
+@media (pointer: coarse) { .container-pages button { min-width: 30px; min-height: 30px; } }
