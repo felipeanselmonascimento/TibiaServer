@@ -122,13 +122,16 @@
 .shell.mobile .map-card .status-text { bottom: 12px; }
 .shell.mobile .map-card .gift-btn { right: auto; left: 140px; bottom: 14px; }
 .m-top { position: absolute; left: 10px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 5; max-width: calc(100% - 90px); }
-.m-chip { width: 250px; height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 10px; }
+.m-chip { width: 250px; min-height: 44px; padding: 5px 10px; display: flex; align-items: center; gap: 10px; }
 .m-chip .sb-avatar { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; }
 .m-chip-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .m-chip-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
 .m-chip-top b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-chip-top span { color: var(--muted); white-space: nowrap; }
 .m-chip .sbar { height: 6px; }
+/* a de experiencia e' mais fina: e' informacao de fundo, nao se olha no meio da luta */
+.m-chip .sbar.exp { height: 3px; }
+.m-chip-mid { gap: 2px; }
 /* icones de condicao (0xA2): arte 9x9 do client desenhada em 2x, sem borrar */
 .cond-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .cond-icons img { width: 14px; height: 14px; image-rendering: pixelated; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

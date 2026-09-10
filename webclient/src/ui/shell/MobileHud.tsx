@@ -59,9 +59,12 @@ export function MobileChip({ session, pills }: { session: GameSession; pills: Re
       <div className="m-chip sh-glass">
         <div className="sb-avatar">{(p.name || "?").charAt(0).toUpperCase()}</div>
         <div className="m-chip-mid">
-          <div className="m-chip-top"><b>{p.name || "—"}</b><span>Lv {s.level}</span></div>
+          <div className="m-chip-top"><b>{p.name || "—"}</b><span>Lv {s.level} · {s.levelPercent}%</span></div>
           <div className="sbar life"><i style={{ width: `${hp}%` }} /></div>
           <div className="sbar mana"><i style={{ width: `${mp}%` }} /></div>
+          {/* experiencia: barra fina no proprio chip, embaixo de vida e mana — nao gasta
+              canto novo da tela e e' onde o client oficial poe a do level */}
+          <div className="sbar exp" title={`level ${s.level} · ${s.levelPercent}% para o proximo`}><i style={{ width: `${s.levelPercent}%` }} /></div>
         </div>
       </div>
       <ConditionIcons session={session} />
