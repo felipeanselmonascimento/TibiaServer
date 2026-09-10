@@ -1,0 +1,8 @@
+Module
+  name: zz_lootfilter_probe
+  description: E2E da lista de itens do quick loot (skipped/accepted loot). Temporario, nao publicar
+  autoload: true
+  autoload-priority: 1000
+  sandboxed: false
+  scripts: [ probe ]
+  @onLoad: init()

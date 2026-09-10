@@ -61,6 +61,38 @@ Precisa de 160+ coins na @test2, e a purse **tem** que ser esvaziada antes da
 compra: se sobrar sparkle de rodada anterior (ja destravado) o teste move ele e
 passa por engano.
 
+## Lista de itens do quick loot (`run_lootfilter_probe.ps1`)
+
+E2E das abas **skipped loot** (blacklist) e **accepted loot** (whitelist) da
+janela Manage Loot Containers. Reaproveita o talkaction `!pouchtest` do probe
+da pouch (instala e remove igual) e mede por COMPORTAMENTO: mata um rat de loot
+deterministico (1 gold + 1 rope) e conta a rope que entrou no jogador.
+
+```powershell
+powershell -File tools\e2e\run_lootfilter_probe.ps1
+#   -SkipServerRestart   talkaction ja carregada de uma rodada anterior
+#   -KeepTalkAction      nao remover/reiniciar no final (para iterar)
+```
+
+Quatro fases; as duas do meio sao o **antifalso-verde** (sem elas, um quick loot
+que nao recolhe nada faria as fases "nao pega" passarem de graca):
+
+| fase | lista | rope esperada |
+|---|---|---|
+| A | blacklist = {rope} | nao entra |
+| B | blacklist = {} | entra |
+| C | whitelist = {rope} | entra |
+| D | whitelist = {gold} | nao entra |
+
+Fecha o bug de 2026-09-10: `g_game.updateLootWhiteList` (a grafia do engine
+deles, chamada nos CINCO pontos do `game_quickloot` que mexem na lista) nao
+existia e caia no auto-stub do `rubinot_compat` -- a lista era gravada so' no
+`lootBlackWhitelist.json` do personagem, o 0x91 nunca saia, e com
+`quickLootListItemIds` vazio o Canary nao filtra nada: a auto loot recolhia
+TUDO. **A lista vive no servidor e persiste** (o client a reenvia a cada
+`onGameStart`), entao rodada com o shim quebrado herda a lista da rodada
+anterior -- foi o que apareceu na prova de regressao.
+
 ## Loot Pouch (`run_pouch_probe.ps1`)
 
 E2E da Loot Pouch de 390 coins (item 23721) do `Elysera Special > Items`, no

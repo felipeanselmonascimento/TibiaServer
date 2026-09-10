@@ -855,6 +855,34 @@ if g_game and not g_game.doThing then
             0, 0, false)
     end
 
+    -- ===== updateLootWhiteList (a lista de itens do quick loot) =====
+    --
+    -- A grafia deles para o 0x91 (ClientQuickLootBlackWhitelist). Sem o shim os
+    -- CINCO pontos que mexem na lista caiam no auto-stub: onGameStart
+    -- (quickloot.lua start/reloadLootWhiteList), troca de aba
+    -- (onSelectionChange), "Add to Loot List" (addToQuickLoot) e a remocao
+    -- (removeItemInList). A lista era gravada so' no
+    -- /characterdata/<id>/lootBlackWhitelist.json e NUNCA chegava ao servidor,
+    -- que seguia com `quickLootListItemIds` vazio -- e com a lista vazia o
+    -- Canary nao filtra nada (game.cpp ~3919), entao a auto loot recolhia TUDO
+    -- mesmo com o item na aba "skipped loot". Sem erro e sem pacote: o unico
+    -- sintoma era o comportamento.
+    --
+    -- Filtro do Canary (game_definitions.hpp): 0 = QUICKLOOTFILTER_SKIPPEDLOOT
+    -- (a "blacklist" da janela deles), 1 = QUICKLOOTFILTER_ACCEPTEDLOOT (a
+    -- "whitelist"). O servidor le' o tamanho em u16 e os ids em u16.
+    function g_game.updateLootWhiteList(isWhitelist, itemIds)
+        local ids = {}
+        for _, itemId in ipairs(itemIds or {}) do
+            local id = tonumber(itemId)
+            if id and id > 0 and id <= 65535 then
+                table.insert(ids, id)
+            end
+        end
+
+        g_game.requestQuickLootBlackWhiteList(isWhitelist and 1 or 0, #ids, ids)
+    end
+
     -- ===== quickLoot / quickLootArea =====
     --
     -- O clique no corpo (game_interface ~1446), as opcoes "Loot Corpse"/"Loot"
