@@ -129,9 +129,12 @@
 .m-chip-top span { color: var(--muted); white-space: nowrap; }
 .m-chip .sbar { height: 6px; }
 /* icones de condicao (0xA2): arte 9x9 do client desenhada em 2x, sem borrar */
-.cond-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
-.cond-icons img { width: 18px; height: 18px; image-rendering: pixelated; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.m-top .cond-icons { align-self: flex-start; padding: 3px 6px; border-radius: 10px; background: rgba(12, 13, 20, .82); border: 1px solid var(--sh-line); max-width: 250px; }
+.cond-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.cond-icons img { width: 14px; height: 14px; image-rendering: pixelated; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* colada na base do chip (o -6px come o gap da coluna): le como parte dele, nao como
+   uma segunda caixa flutuando no mapa */
+.m-top .cond-icons { align-self: flex-start; margin: -6px 0 0 12px; padding: 1px 5px 2px; border-radius: 0 0 9px 9px;
+  background: rgba(12, 13, 20, .82); border: 1px solid var(--sh-line); border-top: 0; max-width: 226px; }
 .sh-head .cond-icons { margin-left: 10px; flex-wrap: nowrap; }
 
 .m-pills { display: flex; gap: 6px; flex-wrap: wrap; }
