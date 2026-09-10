@@ -31,6 +31,23 @@ export function nextNodeIndex(nodes: Position[], index: number, me: Position, sk
   return last === -1 ? index % n : (last + 1) % n;
 }
 
+/**
+ * Hunt com ESCADA: o node da vez pode estar em outro andar. O A* do client so' enxerga o
+ * andar em que o personagem esta', entao mirar um node de outro andar da' "sem caminho" —
+ * o motor ficava 3,5 s parado antes de pular. A escada em si e' um node normal: quem pisa
+ * nela ja' muda de andar pelo servidor, e do outro lado basta continuar de onde parou.
+ * Esta funcao anda o indice PARA FRENTE ate' o primeiro node do andar atual (-1 se a rota
+ * inteira estiver em outro andar).
+ */
+export function indexOnFloor(nodes: Position[], index: number, z: number): number {
+  const n = nodes.length;
+  for (let k = 0; k < n; k++) {
+    const i = (index + k) % n;
+    if (nodes[i]!.z === z) return i;
+  }
+  return -1;
+}
+
 export interface RouteTick {
   /** para onde andar agora (undefined = nada a fazer) */
   walkTo?: Position;
@@ -60,6 +77,16 @@ export class RouteEngine {
     if (!cfg.follow || nodes.length === 0) { this.lastPos = null; return { status: nodes.length ? "rota desligada" : "sem rota", index: this.index }; }
     if (busy) { this.lastPos = null; this.lastWalkIndex = -1; return { status: "lutando", index: this.index }; }
     this.index = nextNodeIndex(nodes, this.index, me, cfg.skipNearby);
+    // acabou de subir/descer uma escada: pega o proximo node DESTE andar (senao o A* nao
+    // acha caminho e o motor perde 3,5 s achando que travou)
+    if (nodes[this.index]!.z !== me.z) {
+      const here = indexOnFloor(nodes, this.index, me.z);
+      if (here === -1) { this.lastPos = null; return { status: "a rota esta' em outro andar", index: this.index }; }
+      this.index = here;
+      this.lastWalkIndex = -1;
+      this.lastPos = { ...me };
+      this.lastMoveAt = t;
+    }
     // travou: posicao nao muda ha' STUCK_MS -> pula o node
     if (this.lastPos && this.lastPos.x === me.x && this.lastPos.y === me.y && this.lastPos.z === me.z) {
       if (t - this.lastMoveAt > this.STUCK_MS) {

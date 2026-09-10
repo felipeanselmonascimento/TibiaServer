@@ -16,6 +16,14 @@
 -- client desenha andares em relacao ao z do jogador). Slots de hunts diferentes
 -- dividem a mesma linha, cada um com a largura da propria hunt + uma margem
 -- maior que o alcance de visao, para um slot nunca enxergar o vizinho.
+--
+-- ANDARES (2026-09-09): a hunt diz quantos (`instance.floors`, default 1) e a copia
+-- leva todos, empilhados, com o MESMO deslocamento de x/y. Isso e' o que faz escada
+-- funcionar de graca: o servidor muda de andar por FLAG DE TILE e posicao relativa
+-- (`Tile::queryDestination`: dz +-1 e dx/dy do proprio tile), entao uma escada copiada
+-- com o resto do retangulo continua levando exatamente para onde levava no mapa.
+-- Escada de Tibia e' de mao dupla: o tile de cima desce, o de baixo sobe. Uma hunt de
+-- varios andares nao precisa de nada alem da copia para o circuito da rota fechar.
 
 AutopilotInstances = AutopilotInstances or {}
 local M = AutopilotInstances
@@ -23,14 +31,14 @@ local M = AutopilotInstances
 M.BASE_X = 40000
 M.BASE_Y = 40000
 M.GAP = 40 -- maior que os 22x18 do aware range do client
-M.ROWS_PER_STEP = 4 -- linhas copiadas por evento (134 SQMs cada na Newhaven)
+M.ROWS_PER_STEP = 4 -- linhas copiadas por evento (134 SQMs cada na Newhaven, x andares)
 M.STEP_MS = 15
 
-local slots = {} -- lista: { id, huntKey, x, y, z, width, height, state ("free"|"building"|"busy"), template = { [key] = nItens }, owner }
+local slots = {} -- lista: { id, huntKey, x, y, z, floors, width, height, state ("free"|"building"|"busy"), template = { [key] = nItens }, owner }
 local nextX = M.BASE_X
 
-local function key(x, y)
-	return y * 65536 + x
+local function key(x, y, z)
+	return (z * 65536 + y) * 65536 + x
 end
 
 function M.isInstancePosition(pos)
@@ -50,43 +58,47 @@ function M.toWorld(slot, pos)
 end
 
 function M.contains(slot, pos)
-	return pos.z == slot.z and pos.x >= slot.x and pos.x < slot.x + slot.width and pos.y >= slot.y and pos.y < slot.y + slot.height
+	return pos.z >= slot.z and pos.z < slot.z + slot.floors
+		and pos.x >= slot.x and pos.x < slot.x + slot.width and pos.y >= slot.y and pos.y < slot.y + slot.height
 end
 
--- copia UMA linha do retangulo original para o slot; devolve quantos itens criou
+-- copia UMA linha do retangulo original para o slot, em TODOS os andares; devolve quantos itens criou
 local function copyRow(slot, hunt, row)
 	local inst = hunt.instance
 	local n = 0
-	for col = 0, inst.width - 1 do
-		local src = Tile(Position(inst.x + col, inst.y + row, inst.z))
-		if src then
-			local dstPos = Position(slot.x + col, slot.y + row, slot.z)
-			local dst = Game.createTile(dstPos)
-			local ids = {}
-			local count = 0
-			local ground = src:getGround()
-			if ground and Game.createItem(ground:getId(), 1, dstPos) then
-				count = count + 1
-			end
-			local items = src:getItems()
-			if items then
-				-- a lista vem do mais recente para o mais antigo: recriar de tras para frente
-				-- preserva a ordem de empilhamento (e o desenho) do original
-				for i = #items, 1, -1 do
-					local item = items[i]
-					local itype = item:getType()
-					if not itype:isCorpse() and not itype:isMovable() then
-						local c = itype:isStackable() and item:getCount() or item:getSubType()
-						if Game.createItem(item:getId(), c > 0 and c or 1, dstPos) then
-							ids[item:getId()] = (ids[item:getId()] or 0) + 1
-							count = count + 1
+	for floor = 0, slot.floors - 1 do
+		local z = inst.z + floor
+		for col = 0, inst.width - 1 do
+			local src = Tile(Position(inst.x + col, inst.y + row, z))
+			if src then
+				local dstPos = Position(slot.x + col, slot.y + row, z)
+				local dst = Game.createTile(dstPos)
+				local ids = {}
+				local count = 0
+				local ground = src:getGround()
+				if ground and Game.createItem(ground:getId(), 1, dstPos) then
+					count = count + 1
+				end
+				local items = src:getItems()
+				if items then
+					-- a lista vem do mais recente para o mais antigo: recriar de tras para frente
+					-- preserva a ordem de empilhamento (e o desenho) do original
+					for i = #items, 1, -1 do
+						local item = items[i]
+						local itype = item:getType()
+						if not itype:isCorpse() and not itype:isMovable() then
+							local c = itype:isStackable() and item:getCount() or item:getSubType()
+							if Game.createItem(item:getId(), c > 0 and c or 1, dstPos) then
+								ids[item:getId()] = (ids[item:getId()] or 0) + 1
+								count = count + 1
+							end
 						end
 					end
 				end
-			end
-			if dst then
-				slot.template[key(dstPos.x, dstPos.y)] = ids
-				n = n + count
+				if dst then
+					slot.template[key(dstPos.x, dstPos.y, dstPos.z)] = ids
+					n = n + count
+				end
 			end
 		end
 	end
@@ -111,7 +123,7 @@ local function buildStep(slotId, row, created, startedClock, onProgress, onReady
 	if last >= inst.height - 1 then
 		-- abandonada no meio (owner nil): fica livre para o proximo
 		slot.state = slot.owner and "busy" or "free"
-		logger.info(string.format("[autopilot] instancia %d da hunt %s pronta: %d itens em %d ms de CPU", slot.id, slot.huntKey, created, math.floor((os.clock() - startedClock) * 1000)))
+		logger.info(string.format("[autopilot] instancia %d da hunt %s pronta: %d itens em %d andar(es), %d ms de CPU", slot.id, slot.huntKey, created, slot.floors, math.floor((os.clock() - startedClock) * 1000)))
 		if onReady and slot.owner then
 			onReady(slot)
 		end
@@ -123,30 +135,32 @@ end
 -- limpa o que nao e' do gabarito: criaturas (menos jogadores) e itens por cima da contagem
 local function clean(slot)
 	local removedItems, removedCreatures = 0, 0
-	for row = 0, slot.height - 1 do
-		for col = 0, slot.width - 1 do
-			local pos = Position(slot.x + col, slot.y + row, slot.z)
-			local tile = Tile(pos)
-			if tile then
-				local creatures = tile:getCreatures()
-				if creatures then
-					for _, c in ipairs(creatures) do
-						if not c:isPlayer() then
-							c:remove()
-							removedCreatures = removedCreatures + 1
+	for floor = 0, slot.floors - 1 do
+		for row = 0, slot.height - 1 do
+			for col = 0, slot.width - 1 do
+				local pos = Position(slot.x + col, slot.y + row, slot.z + floor)
+				local tile = Tile(pos)
+				if tile then
+					local creatures = tile:getCreatures()
+					if creatures then
+						for _, c in ipairs(creatures) do
+							if not c:isPlayer() then
+								c:remove()
+								removedCreatures = removedCreatures + 1
+							end
 						end
 					end
-				end
-				-- por id, independente da ordem de empilhamento: o que exceder o gabarito sai (corpos, loot)
-				local want = slot.template[key(pos.x, pos.y)] or {}
-				local items = tile:getItems()
-				if items then
-					local seen = {}
-					for _, item in ipairs(items) do
-						local id = item:getId()
-						seen[id] = (seen[id] or 0) + 1
-						if seen[id] > (want[id] or 0) and item:remove() then
-							removedItems = removedItems + 1
+					-- por id, independente da ordem de empilhamento: o que exceder o gabarito sai (corpos, loot)
+					local want = slot.template[key(pos.x, pos.y, pos.z)] or {}
+					local items = tile:getItems()
+					if items then
+						local seen = {}
+						for _, item in ipairs(items) do
+							local id = item:getId()
+							seen[id] = (seen[id] or 0) + 1
+							if seen[id] > (want[id] or 0) and item:remove() then
+								removedItems = removedItems + 1
+							end
 						end
 					end
 				end
@@ -182,6 +196,7 @@ function M.acquire(huntKey, ownerId, onProgress, onReady)
 		x = nextX,
 		y = M.BASE_Y,
 		z = inst.z,
+		floors = inst.floors or 1,
 		width = inst.width,
 		height = inst.height,
 		state = "building",
@@ -199,16 +214,18 @@ function M.release(slot, fallback)
 	if not slot or not slots[slot.id] then
 		return
 	end
-	for row = 0, slot.height - 1 do
-		for col = 0, slot.width - 1 do
-			local tile = Tile(Position(slot.x + col, slot.y + row, slot.z))
-			local creatures = tile and tile:getCreatures()
-			if creatures then
-				for _, c in ipairs(creatures) do
-					if c:isPlayer() and fallback then
-						c:teleportTo(fallback)
-					elseif not c:isPlayer() then
-						c:remove()
+	for floor = 0, slot.floors - 1 do
+		for row = 0, slot.height - 1 do
+			for col = 0, slot.width - 1 do
+				local tile = Tile(Position(slot.x + col, slot.y + row, slot.z + floor))
+				local creatures = tile and tile:getCreatures()
+				if creatures then
+					for _, c in ipairs(creatures) do
+						if c:isPlayer() and fallback then
+							c:teleportTo(fallback)
+						elseif not c:isPlayer() then
+							c:remove()
+						end
 					end
 				end
 			end
@@ -235,7 +252,7 @@ end
 function M.status()
 	local parts = {}
 	for _, slot in ipairs(slots) do
-		table.insert(parts, string.format("#%d %s %s x=%d owner=%s", slot.id, slot.huntKey, slot.state, slot.x, tostring(slot.owner)))
+		table.insert(parts, string.format("#%d %s %s x=%d z=%d+%d owner=%s", slot.id, slot.huntKey, slot.state, slot.x, slot.z, slot.floors - 1, tostring(slot.owner)))
 	end
 	return #parts > 0 and table.concat(parts, "; ") or "nenhuma instancia"
 end
