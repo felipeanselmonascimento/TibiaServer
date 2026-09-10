@@ -117,7 +117,29 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .bar-hp span { background: #b3261e; } .bar-mp span { background: #2456c4; }
 .bar-xp span { background: linear-gradient(90deg, #8a6a1e, #ffd76a); }
 .bar label { position: absolute; inset: 0; text-align: center; font-size: 10px; line-height: 14px; color: #fff; text-shadow: 0 0 2px #000; }
+/* Experiencia: rotulo + porcentagem em cima, trilho dourado embaixo. Sem texto
+   DENTRO da barra — a 0% ele ficava espremido num trilho vazio, que era a parte feia. */
+.status .xp { margin-bottom: 8px; }
+.status .xp-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; }
+.status .xp-top span { font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: #7d8796; }
+.status .xp-top b { font-size: 12.5px; font-weight: 800; color: var(--sh-gold, #e8c15c); }
+.status .xp-track { height: 8px; border-radius: 999px; background: rgba(0, 0, 0, .5); border: 1px solid var(--sh-line, #2c3646); overflow: hidden; }
+.status .xp-track i {
+  display: block; height: 100%; border-radius: inherit; transition: width .3s ease;
+  background: linear-gradient(90deg, #8a6a1e, #ffd76a);
+  box-shadow: 0 0 8px rgba(255, 215, 106, .45);
+}
+/* titulo do detalhe: level em dourado, vocacao discreta, seta propria */
 .skills summary { cursor: pointer; font-size: 12px; }
+.status .skills > summary { display: flex; align-items: center; gap: 6px; list-style: none; padding: 2px 0; }
+.status .skills > summary::-webkit-details-marker { display: none; }
+.status .skills > summary::after {
+  content: ""; margin-left: auto; width: 6px; height: 6px; transform: rotate(45deg) translateY(-2px);
+  border-right: 1.5px solid #7d8796; border-bottom: 1.5px solid #7d8796; transition: transform .2s ease;
+}
+.status .skills[open] > summary::after { transform: rotate(-135deg) translate(-2px, 2px); }
+.status .skills > summary b { color: var(--sh-gold, #e8c15c); font-weight: 800; }
+.status .skills > summary span { color: #8b93a1; }
 .skills table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 4px; }
 .skills td { padding: 1px 2px; } .skills td:last-child { text-align: right; color: #b8c0cc; }
 .minimap canvas { display: block; margin: 0 auto; image-rendering: pixelated; border: 1px solid #2c3646; cursor: pointer; }

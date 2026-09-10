@@ -14,11 +14,13 @@ export function StatusPanel({ session }: { session: GameSession }) {
   const s = p.stats;
   return (
     <section className="panel-box status" data-testid="status">
-      <div className="bar bar-xp" title={`level ${s.level} · ${s.levelPercent}% para o proximo`} data-testid="bar-xp">
-        <span style={{ width: `${s.levelPercent}%` }} /><label>level {s.level} · {s.levelPercent}%</label>
+      {/* o level fica no titulo do detalhe logo abaixo; aqui so' o quanto falta */}
+      <div className="xp" title={`level ${s.level} · ${s.levelPercent}% para o proximo`} data-testid="bar-xp">
+        <div className="xp-top"><span>Experiência</span><b>{s.levelPercent}%</b></div>
+        <div className="xp-track"><i style={{ width: `${s.levelPercent}%` }} /></div>
       </div>
       <details className="skills">
-        <summary>Level {s.level} · {VOCATIONS[p.vocation] ?? p.vocation}</summary>
+        <summary><b>Level {s.level}</b><span>{VOCATIONS[p.vocation] ?? p.vocation}</span></summary>
         <table>
           <tbody>
             <tr><td>Hitpoints</td><td>{s.health} / {s.maxHealth}</td></tr>
