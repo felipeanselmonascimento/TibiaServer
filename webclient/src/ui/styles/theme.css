@@ -205,7 +205,7 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
    Tres cartoes lado a lado. Os bichos sao menores do que eram (48 -> 40, e 34 em
    tela baixa): com a arte grande, a fileira de acoes do slot caia para fora da
    tela no celular. */
-.prey-window { width: min(900px, 96vw); --pw-line: rgba(255, 255, 255, .08); }
+.prey-window { width: min(900px, 96vw); --pw-line: rgba(255, 255, 255, .08); position: relative; }
 .prey-costs { display: flex; flex-wrap: wrap; gap: 4px; }
 .prey-costs i { font-style: normal; font-size: 10.5px; color: #8b93a1; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
 .prey-costs i b { color: var(--sh-gold, #e8c15c); font-weight: 700; }
@@ -247,6 +247,17 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .prey-actions label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #8b93a1; }
 .prey-actions button:disabled, .prey-selection .btn-ok:disabled { opacity: .45; cursor: default; }
 .prey-selection .btn-ok { color: #0e1017; background: var(--sh-gold, #e8c15c); font-weight: 700; }
+/* preco embaixo do rotulo, como no client de PC (la' e' a carta com o valor) */
+.prey-actions button i { display: block; font-style: normal; font-size: 9.5px; color: #8b93a1; }
+.prey-actions button:disabled i { color: #6b7280; }
+/* confirmacao: nada e' gasto sem perguntar */
+.prey-confirm { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .6); border-radius: inherit; z-index: 3; }
+.prey-confirm-box { max-width: 320px; padding: 14px 16px; text-align: center; border-radius: 12px; background: #121826; border: 1px solid rgba(232, 193, 92, .35); box-shadow: 0 18px 48px rgba(0, 0, 0, .6); }
+.prey-confirm-box b { color: var(--sh-gold, #e8c15c); font-size: 13px; }
+.prey-confirm-box p { margin: 8px 0 12px; font-size: 12px; line-height: 1.45; white-space: pre-line; color: #d8dee9; }
+.prey-confirm-box .acoes { display: flex; gap: 8px; justify-content: center; }
+.prey-confirm-box button { font: inherit; font-size: 12px; padding: 6px 16px; border-radius: 8px; cursor: pointer; color: #c8d0dc; background: rgba(255, 255, 255, .06); border: 1px solid transparent; }
+.prey-confirm-box .btn-ok { color: #0e1017; background: var(--sh-gold, #e8c15c); font-weight: 700; }
 
 @media (max-height: 560px) {
   .prey-slot { min-height: 0; padding: 7px; gap: 5px; }

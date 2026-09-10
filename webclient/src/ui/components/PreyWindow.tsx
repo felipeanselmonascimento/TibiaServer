@@ -12,9 +12,13 @@ import { InkFit } from "./InkFit";
  * valor, estrelas) e o tempo; selecao mostra os 9 candidatos; "list all" pede a lista
  * do bestiario (wildcards). Precos vem do 0xE9; wildcards do resource balance (tipo 10).
  */
+/** o que a confirmacao pergunta antes de gastar (o client de PC pergunta em TODAS) */
+export interface PreyConfirm { title: string; text: string; ok(): void }
+
 export function PreyWindow({ session, scene }: { session: GameSession; scene: MapScene }) {
   const prey = session.prey;
   const wildcards = session.player.resources.get(ResourceType.PreyWildcards) ?? 0;
+  const [confirm, setConfirm] = useState<PreyConfirm | null>(null);
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) session.closePrey(); }}>
       <section className="panel-box outfit-window prey-window" data-testid="prey-window" onMouseDown={(e) => e.stopPropagation()}>
@@ -30,24 +34,50 @@ export function PreyWindow({ session, scene }: { session: GameSession; scene: Ma
           <button type="button" title="Fechar" onClick={() => session.closePrey()}>×</button>
         </header>
         <div className="prey-slots">
-          {prey.slots.map((s) => <PreySlotCard key={s.id} slot={s} session={session} scene={scene} wildcards={wildcards} />)}
+          {prey.slots.map((s) => <PreySlotCard key={s.id} slot={s} session={session} scene={scene} wildcards={wildcards} ask={setConfirm} />)}
         </div>
         <footer className="outfit-footer">
           <button type="button" onClick={() => session.closePrey()}>Fechar</button>
         </footer>
+        {/* nada e' gasto sem perguntar — e' o que o client de PC faz em toda acao paga */}
+        {confirm && (
+          <div className="prey-confirm" data-testid="prey-confirm">
+            <div className="prey-confirm-box">
+              <b>{confirm.title}</b>
+              <p>{confirm.text}</p>
+              <div className="acoes">
+                <button type="button" className="btn-ok" data-testid="prey-confirm-ok" onClick={() => { confirm.ok(); setConfirm(null); }}>Sim</button>
+                <button type="button" data-testid="prey-confirm-no" onClick={() => setConfirm(null)}>Não</button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
 }
 
+/** grade do bonus vai de 1 a 10 — no client de PC sao DUAS fileiras de 5 estrelas */
+const MAX_GRADE = 10;
 function Stars({ n }: { n: number }) {
-  return <span className="prey-stars" title={`${n} estrelas`}>{"★".repeat(Math.max(0, Math.min(5, n)))}{"☆".repeat(Math.max(0, 5 - n))}</span>;
+  const cheias = Math.max(0, Math.min(MAX_GRADE, n));
+  return <span className="prey-stars" title={`${cheias} de ${MAX_GRADE} estrelas`}>{"★".repeat(cheias)}{"☆".repeat(MAX_GRADE - cheias)}</span>;
 }
 
-function PreySlotCard({ slot, session, scene, wildcards }: { slot: PreySlot; session: GameSession; scene: MapScene; wildcards: number }) {
+function PreySlotCard({ slot, session, scene, wildcards, ask }: { slot: PreySlot; session: GameSession; scene: MapScene; wildcards: number; ask(c: PreyConfirm): void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [filter, setFilter] = useState("");
   const act = (action: number, index = 0) => session.preyAction(slot.id, action, index);
+  const prey = session.prey;
+  const gratis = formatPreyTime(slot.nextFreeReroll) === "Free";
+  const ouro = (session.player.resources.get(ResourceType.BankBalance) ?? 0) + (session.player.resources.get(ResourceType.GoldEquipped) ?? 0);
+  const n = (v: number) => v.toLocaleString("pt-BR");
+  /** confirmacao de wildcards, com o texto do client de PC */
+  const pedirWildcards = (custo: number, faz: () => void) => ask({
+    title: "Prey Wildcards",
+    text: `Usar ${custo} das suas ${wildcards} Prey Wildcards?`,
+    ok: faz,
+  });
   const races = scene.races;
   /**
    * Onde as acoes de lista aparecem. Antes era so' Active/Inactive: escolhendo o
@@ -111,17 +141,49 @@ function PreySlotCard({ slot, session, scene, wildcards }: { slot: PreySlot; ses
       )}
       {slot.state !== PreyState.Locked && (
         <div className="prey-actions">
-          {canonical(slot) && <button type="button" title={`Nova lista (${session.prey.rerollPrice} gp)`} onClick={() => act(PreyAction.ListReroll)}>Nova lista</button>}
-          {slot.state === PreyState.Active && <button type="button" title={`Novo bonus (${session.prey.bonusRerollWildcards} wildcards)`} disabled={wildcards < session.prey.bonusRerollWildcards} onClick={() => act(PreyAction.BonusReroll)}>Novo bonus</button>}
-          {canonical(slot) && <button type="button" title={`Escolher qualquer criatura (${session.prey.listAllWildcards} wildcards)`} disabled={wildcards < session.prey.listAllWildcards} onClick={() => act(PreyAction.ListAllCards)}>Qualquer criatura</button>}
+          {canonical(slot) && (
+            <button type="button" disabled={!gratis && ouro < prey.rerollPrice}
+              onClick={() => ask({
+                title: "Nova lista",
+                text: gratis ? "Usar o reroll grátis da lista?" : `Gastar ${n(prey.rerollPrice)} gp em uma nova lista?
+Você tem ${n(ouro)} gp.`,
+                ok: () => act(PreyAction.ListReroll),
+              })}>Nova lista <i>{gratis ? "grátis" : `${n(prey.rerollPrice)} gp`}</i></button>
+          )}
           {slot.state === PreyState.Active && (
-            <label title="Ao acabar o tempo, o servidor sorteia de novo sozinho">
-              <input type="checkbox" checked={slot.option === PreyOption.AutomaticReroll} onChange={(e) => act(PreyAction.Option, e.target.checked ? PreyOption.AutomaticReroll : PreyOption.None)} /> auto
+            <button type="button" disabled={wildcards < prey.bonusRerollWildcards}
+              onClick={() => pedirWildcards(prey.bonusRerollWildcards, () => act(PreyAction.BonusReroll))}>Novo bônus <i>{prey.bonusRerollWildcards} wc</i></button>
+          )}
+          {canonical(slot) && (
+            <button type="button" disabled={wildcards < prey.listAllWildcards}
+              onClick={() => pedirWildcards(prey.listAllWildcards, () => act(PreyAction.ListAllCards))}>Qualquer criatura <i>{prey.listAllWildcards} wc</i></button>
+          )}
+          {slot.state === PreyState.Active && (
+            <label title="A cada disparo, 1 Prey Wildcard é consumida">
+              <input type="checkbox" checked={slot.option === PreyOption.AutomaticReroll}
+                onChange={(e) => {
+                  if (!e.target.checked) { act(PreyAction.Option, PreyOption.None); return; }
+                  ask({
+                    title: "Prey Wildcards",
+                    text: `Ligar o reroll automático de bônus?
+Cada vez que ele disparar, 1 Prey Wildcard é consumida.`,
+                    ok: () => act(PreyAction.Option, PreyOption.AutomaticReroll),
+                  });
+                }} /> reroll automático
             </label>
           )}
           {slot.state === PreyState.Active && (
-            <label title="Trava a prey (nao expira)">
-              <input type="checkbox" checked={slot.option === PreyOption.Locked} onChange={(e) => act(PreyAction.Option, e.target.checked ? PreyOption.Locked : PreyOption.None)} /> travar
+            <label title="A cada disparo, 5 Prey Wildcards são consumidas">
+              <input type="checkbox" checked={slot.option === PreyOption.Locked}
+                onChange={(e) => {
+                  if (!e.target.checked) { act(PreyAction.Option, PreyOption.None); return; }
+                  ask({
+                    title: "Prey Wildcards",
+                    text: `Ligar o Lock Prey?
+Cada vez que ele disparar, 5 Prey Wildcards são consumidas.`,
+                    ok: () => act(PreyAction.Option, PreyOption.Locked),
+                  });
+                }} /> lock prey
             </label>
           )}
         </div>
