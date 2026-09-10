@@ -209,7 +209,11 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .prey-costs { display: flex; flex-wrap: wrap; gap: 4px; }
 .prey-costs i { font-style: normal; font-size: 10.5px; color: #8b93a1; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
 .prey-costs i b { color: var(--sh-gold, #e8c15c); font-weight: 700; }
-.prey-slots { display: flex; gap: 8px; align-items: stretch; overflow-y: auto; min-height: 0; }
+/* Quem rola e' o PAI. A fileira em si nao tem altura limitada, entao `stretch` deixa os
+   tres cartoes com a altura do MAIOR sem espremer ninguem — esticado dentro de uma caixa
+   baixa, o conteudo vazava para fora da moldura dourada. */
+.prey-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.prey-slots { display: flex; gap: 8px; align-items: stretch; }
 .prey-slot {
   flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; font-size: 12px; min-height: 260px;
   padding: 9px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--pw-line);

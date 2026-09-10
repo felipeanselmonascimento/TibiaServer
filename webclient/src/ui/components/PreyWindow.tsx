@@ -33,8 +33,13 @@ export function PreyWindow({ session, scene }: { session: GameSession; scene: Ma
           <span className="spacer" />
           <button type="button" title="Fechar" onClick={() => session.closePrey()}>×</button>
         </header>
+        {/* o rolavel e' o PAI: assim a fileira tem a altura do maior cartao (os tres ficam
+            iguais) sem ninguem ser espremido — esticado dentro de uma caixa baixa, o
+            conteudo vazava para fora da moldura */}
+        <div className="prey-scroll">
         <div className="prey-slots">
           {prey.slots.map((s) => <PreySlotCard key={s.id} slot={s} session={session} scene={scene} wildcards={wildcards} ask={setConfirm} />)}
+        </div>
         </div>
         <footer className="outfit-footer">
           <button type="button" onClick={() => session.closePrey()}>Fechar</button>
