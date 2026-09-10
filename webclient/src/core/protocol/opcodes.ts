@@ -90,6 +90,8 @@ export const ClientOpcode = {
   AnswerModalDialog: 0xf9,
   RequestQuestLog: 0xf0,
   RequestQuestLine: 0xf1,
+  /** 0xc8: "aim at target" por magia (u8 quantidade + [u16 spellId, u8 ligado]) — ProtocolGame::parseAimAtTarget */
+  AimAtTarget: 0xc8,
 } as const;
 
 export const ServerOpcode = {

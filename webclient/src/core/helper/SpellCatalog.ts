@@ -110,7 +110,37 @@ export class SpellCatalog {
   static needsTarget(s: SpellInfo): boolean { return s.range > 0 || TARGET_LIKE.has(s.id); }
   /** var_0_62: area "grande" (mais de 1 celula) e sem range — exori, mas, wave... */
   static isAreaSpell(s: SpellInfo): boolean { return s.area !== null && areaCells(s.area) > 1 && (s.range === 0 || s.castOnPosition); }
+
+  /**
+   * Spell "direcional": a area muda quando gira, entao para onde o personagem olha decide o que
+   * ela pega — as waves (hur) e os beams (lux). As "mas" sao aneis simetricos e caem fora daqui.
+   * E' o mesmo conjunto que o servidor marca com `spell:needDirection(true)`: 17 dos 18 saem por
+   * este teste, e o 18o (Balanced Brawl) nao tem matriz no dump do client, por isso a lista extra.
+   */
+  static isDirectional(s: SpellInfo): boolean {
+    if (DIRECTIONAL_EXTRA.has(s.id)) return true;
+    if (!s.area || s.castOnPosition || s.chain) return false;
+    const turned = rotateArea(s.area, Direction.East);
+    if (turned.length !== s.area.length) return true;
+    for (let y = 0; y < turned.length; y++) {
+      const a = turned[y]!;
+      const b = s.area[y]!;
+      if (a.length !== b.length) return true;
+      for (let x = 0; x < a.length; x++) if (a[x] !== b[x]) return true;
+    }
+    return false;
+  }
+
+  /** ids das direcionais, para o pacote 0xC8 de "aim at target" (calculado uma vez) */
+  get directionalIds(): number[] {
+    if (!this.directionalCache) this.directionalCache = this.spells.filter((s) => s.id > 0 && SpellCatalog.isDirectional(s)).map((s) => s.id);
+    return this.directionalCache;
+  }
+  private directionalCache: number[] | null = null;
 }
+
+/** o servidor marca needDirection nela, mas o dump do client nao traz matriz de area (monge) */
+const DIRECTIONAL_EXTRA = new Set<number>([280]);
 
 /** quantas celulas "1" a area tem */
 export function areaCells(area: number[][]): number {

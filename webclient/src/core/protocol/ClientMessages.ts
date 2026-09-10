@@ -28,6 +28,19 @@ export function encodeChangeOutfit(outfit: Outfit, mounted: boolean, familiar: n
   return m.toBytes();
 }
 
+/**
+ * 0xC8 (AimAtTarget): u8 quantidade + [u16 spellId, u8 ligado]. O Canary guarda o conjunto no
+ * proprio Player (`aimAtTargetSpellIds`) e o consulta em `applyInstantSpellDirection`: magia
+ * direcional cujo id esta' no conjunto sai na direcao do alvo em vez da direcao do personagem.
+ * Nao persiste no banco — tem que ser reenviado a cada login.
+ */
+export function encodeAimAtTarget(spellIds: number[], on: boolean): Uint8Array {
+  const ids = spellIds.slice(0, 255);
+  const m = new OutputMessage(4 + ids.length * 3).addU8(ClientOpcode.AimAtTarget).addU8(ids.length);
+  for (const id of ids) m.addU16(id).addU8(on ? 1 : 0);
+  return m.toBytes();
+}
+
 /** 0xD4 (ToggleMount): u8 montar/desmontar */
 export function encodeToggleMount(mount: boolean): Uint8Array {
   return new OutputMessage(2).addU8(ClientOpcode.ToggleMount).addU8(mount ? 1 : 0).toBytes();

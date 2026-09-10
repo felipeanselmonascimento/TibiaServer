@@ -138,6 +138,33 @@ describe("HelperEngine", () => {
     expect(w.log.slice(0, 3)).toEqual(["say exori hur", "say exori", "say exori hur"]);
   });
 
+  it("aim at target: a direcional conta pela direcao do ALVO, nao pela do personagem", () => {
+    const w = world();
+    const cat = w.engine.catalog;
+    const wave = cat.spells.find((s) => s.words === "exevo frigo hur")!;
+    const mas = cat.spells.find((s) => s.words === "exevo gran mas vis")!;
+    // wave gira, anel nao: so' a primeira entra no 0xC8 e na correcao de direcao
+    expect(SpellCatalog.isDirectional(wave)).toBe(true);
+    expect(SpellCatalog.isDirectional(mas)).toBe(false);
+    expect(cat.directionalIds).toContain(wave.id);
+    expect(cat.directionalIds).not.toContain(mas.id);
+
+    w.player.vocation = 4; // druida: exevo frigo hur e' da vocacao
+    w.player.direction = Direction.North;
+    w.engine.update((c) => {
+      c.magicShooterEnabled = true;
+      const p = c.shooterProfiles.Default!;
+      p.spells[0]!.id = wave.id; p.spells[0]!.percent = 1; p.spells[0]!.creatures = 3;
+    });
+    w.monster(100, 102); w.monster(101, 102);
+    const alvo = w.monster(100, 103);
+    w.tick(300);
+    expect(w.log).toEqual([]); // pack ao sul, personagem olhando ao norte, sem alvo: a onda nao pega ninguem
+    w.player.attackingId = alvo.id;
+    w.tick(300);
+    expect(w.log).toEqual(["say exevo frigo hur"]); // com alvo ao sul, a onda aponta para la'
+  });
+
   it("shooter e auto target desligam sozinhos em zona de protecao", () => {
     const w = world();
     w.engine.update((c) => { c.magicShooterEnabled = true; c.autoTargetEnabled = true; });

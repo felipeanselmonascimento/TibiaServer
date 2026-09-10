@@ -18,7 +18,7 @@ import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
-import { encodeForgeHistory, encodeForgeRequest, encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
+import { encodeAimAtTarget, encodeForgeHistory, encodeForgeRequest, encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
 import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
@@ -343,7 +343,7 @@ export class GameSession {
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
         onPendingGame: () => { this.setState("pending"); this.send(new OutputMessage(2).addU8(ClientOpcode.EnterGame).toBytes()); },
-        onEnterGame: () => this.setState("online"),
+        onEnterGame: () => { this.setState("online"); this.sendAimAtTarget(true); },
         onLoginSuccess: (id) => this.logger.info(`login ok, player id ${id}`),
         onLoginError: (m) => { this.chat.push("server", "warning", m, this.now()); this.setState("error", m); },
         onLoginAdvice: (m) => this.chat.push("server", "info", m, this.now()),
@@ -1209,6 +1209,18 @@ export class GameSession {
     this.decoder.enableSequence();
     this.startPing();
     this.helper.start();
+  }
+
+  /**
+   * "Aim at target" do Tibia de hoje: magia direcional sai na direcao do monstro marcado, sem o
+   * jogador precisar encarar o pack. O Canary ja' sabe fazer isso (applyInstantSpellDirection),
+   * mas so' para as spells que o client inscreve pelo 0xC8, e o conjunto mora apenas na memoria
+   * do Player — por isso vai a cada entrada no jogo. Inscrevemos TODAS as direcionais, que e' o
+   * comportamento do client oficial; o Helper conta a area pela mesma direcao (primaryDirectionTo).
+   */
+  sendAimAtTarget(on: boolean): void {
+    const ids = this.helper.catalog.directionalIds;
+    if (ids.length > 0) this.send(encodeAimAtTarget(ids, on));
   }
 
   private send(payload: Uint8Array): void {

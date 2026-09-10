@@ -41,6 +41,19 @@ export function isDiagonal(d: DirectionValue): boolean {
   return d >= Direction.NorthEast;
 }
 
+/**
+ * Espelho do `getPrimaryDirection` do servidor (utils/tools.cpp): eixo dominante, e no empate
+ * manda o vertical. E' a direcao que o Canary usa para orientar a area de uma spell direcional
+ * quando ela esta' com "aim at target" ligado, entao a contagem do Helper tem que usar a MESMA
+ * conta, senao ele preve tiles diferentes dos que o servidor vai atingir. Nunca devolve diagonal.
+ */
+export function primaryDirectionTo(from: Position, to: Position): DirectionValue {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? Direction.East : Direction.West;
+  return dy > 0 ? Direction.South : Direction.North;
+}
+
 export const DIRECTION_DELTA: Record<DirectionValue, [number, number]> = {
   [Direction.North]: [0, -1], [Direction.East]: [1, 0], [Direction.South]: [0, 1], [Direction.West]: [-1, 0],
   [Direction.NorthEast]: [1, -1], [Direction.SouthEast]: [1, 1], [Direction.SouthWest]: [-1, 1], [Direction.NorthWest]: [-1, -1],

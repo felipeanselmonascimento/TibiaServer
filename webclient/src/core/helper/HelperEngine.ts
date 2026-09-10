@@ -5,7 +5,7 @@ import { RouteEngine } from "./Route";
 import type { GameMap } from "../game/GameMap";
 import type { Container } from "../game/Container";
 import type { Creature, Item, Thing } from "../game/Thing";
-import { Direction, type DirectionValue, type Position } from "../game/Position";
+import { Direction, primaryDirectionTo, type DirectionValue, type Position } from "../game/Position";
 import { SpellCatalog, countInArea, areaCells, type SpellInfo, type RuneInfo, type MonsterRef } from "./SpellCatalog";
 import { defaultHelperConfig, normalizeHelperConfig, isHealthPotion, isManaPotion, potionById, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
 import { EXERCISE_DUMMIES, EXERCISE_WEAPONS, STANCE_NAMES, STANCES_ON_SERVER } from "./training_ids";
@@ -821,7 +821,10 @@ export class HelperEngine {
           const range = spell.range || 3;
           if (chebyshev(me, targetPos) <= range) count = spell.area ? countInArea(targetPos, Direction.North, spell.area, refs, true, sight) : 1;
         } else if (spell.area) {
-          count = countInArea(me, p.direction as DirectionValue, spell.area, refs, false, sight);
+          // com alvo marcado, a direcional sai na direcao DELE (aim at target, 0xC8 no login):
+          // contar pela direcao do personagem faria o Helper prever tiles que o servidor nao atinge
+          const dir = targetPos && SpellCatalog.isDirectional(spell) ? primaryDirectionTo(me, targetPos) : (p.direction as DirectionValue);
+          count = countInArea(me, dir, spell.area, refs, false, sight);
         }
         const singleTargetHold = castMode === 0 && !SpellCatalog.isAreaSpell(spell) && !spell.chain && !TARGET_LIKE.has(spell.id) && !config.forceCast && nearby > 1;
         if (count < config.creatures) { why(slot, `esperando ${config.creatures} na area (tem ${count})`); continue; }
