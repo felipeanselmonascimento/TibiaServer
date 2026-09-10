@@ -4,20 +4,25 @@ const SKILLS = ["Fist", "Club", "Sword", "Axe", "Distance", "Shielding", "Fishin
 /** client id da vocacao (PLAYER_PROFESSION do appearances.proto; promovida = +10) */
 const VOCATIONS: Record<number, string> = { 0: "None", 1: "Knight", 2: "Paladin", 3: "Sorcerer", 4: "Druid", 5: "Monk", 11: "Elite Knight", 12: "Royal Paladin", 13: "Master Sorcerer", 14: "Elder Druid", 15: "Exalted Monk" };
 
-/** Barras de vida/mana + skills (0xA0/0xA1). */
+/**
+ * Experiencia + skills (0xA0/0xA1). Vida e mana NAO ficam aqui: elas ja' estao no
+ * chip do personagem, sempre a vista — repetidas dentro da mochila so' gastavam a
+ * altura que a lista de skills precisa.
+ */
 export function StatusPanel({ session }: { session: GameSession }) {
   const p = session.player;
   const s = p.stats;
-  const hp = s.maxHealth ? Math.round((s.health / s.maxHealth) * 100) : 0;
-  const mp = s.maxMana ? Math.round((s.mana / s.maxMana) * 100) : 0;
   return (
     <section className="panel-box status" data-testid="status">
-      <div className="bar bar-hp" title={`HP ${s.health}/${s.maxHealth}`}><span style={{ width: `${hp}%` }} /><label>{s.health}/{s.maxHealth}</label></div>
-      <div className="bar bar-mp" title={`MP ${s.mana}/${s.maxMana}`}><span style={{ width: `${mp}%` }} /><label>{s.mana}/{s.maxMana}</label></div>
+      <div className="bar bar-xp" title={`level ${s.level} · ${s.levelPercent}% para o proximo`} data-testid="bar-xp">
+        <span style={{ width: `${s.levelPercent}%` }} /><label>level {s.level} · {s.levelPercent}%</label>
+      </div>
       <details className="skills">
-        <summary>Level {s.level} ({s.levelPercent}%) · {VOCATIONS[p.vocation] ?? p.vocation}</summary>
+        <summary>Level {s.level} · {VOCATIONS[p.vocation] ?? p.vocation}</summary>
         <table>
           <tbody>
+            <tr><td>Hitpoints</td><td>{s.health} / {s.maxHealth}</td></tr>
+            <tr><td>Mana</td><td>{s.mana} / {s.maxMana}</td></tr>
             <tr><td>Experience</td><td>{s.experience.toString()}</td></tr>
             <tr><td>Magic Level</td><td>{s.magicLevel} ({s.magicLevelPercent}%)</td></tr>
             {p.skills.map((sk, i) => <tr key={i}><td>{SKILLS[i]}</td><td>{sk.level} ({sk.percent}%)</td></tr>)}

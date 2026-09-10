@@ -115,6 +115,7 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .bar { position: relative; height: 14px; background: #1a2230; border: 1px solid #2c3646; border-radius: 3px; margin-bottom: 4px; overflow: hidden; }
 .bar span { position: absolute; left: 0; top: 0; bottom: 0; }
 .bar-hp span { background: #b3261e; } .bar-mp span { background: #2456c4; }
+.bar-xp span { background: linear-gradient(90deg, #8a6a1e, #ffd76a); }
 .bar label { position: absolute; inset: 0; text-align: center; font-size: 10px; line-height: 14px; color: #fff; text-shadow: 0 0 2px #000; }
 .skills summary { cursor: pointer; font-size: 12px; }
 .skills table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 4px; }
