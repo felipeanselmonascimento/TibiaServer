@@ -5,6 +5,7 @@ import { NpcButtonId, type NpcButton } from "@/core/game/NpcChat";
 import { Icon } from "../shell/icons";
 import { OutfitPreview } from "./OutfitWindow";
 import { Direction } from "@/core/game/Position";
+import { useIsMobile } from "../shell/useMediaQuery";
 import "./NpcDialog.css";
 
 /**
@@ -29,17 +30,22 @@ const CLIP: Record<number, number> = {
   [NpcButtonId.AdventurerStone]: 420,
 };
 
-/** icone de 35 px da folha desenhado a 20: a POSICAO tambem encolhe, senao sai o icone errado */
+/**
+ * Icone de 35 px na folha. No desktop ele sai a 20 (cabe ao lado da palavra); no
+ * celular o botao e' SO' o icone, entao vale desenhar no tamanho NATIVO — 35 e' o
+ * unico tamanho sem reamostrar pixel art, e a 20 dentro de uma bolinha de 40 ele
+ * virava um borrao escuro. Ao encolher, a POSICAO do recorte encolhe junto.
+ */
 const ICON = 35;
 const SHEET_W = 455;
 const SHEET_H = 70;
-const DRAW = 20;
-const K = DRAW / ICON;
 
-function Chip({ button, onClick }: { button: NpcButton; onClick(): void }) {
+function Chip({ button, onClick, draw }: { button: NpcButton; onClick(): void; draw: number }) {
   const clip = CLIP[button.id];
+  const K = draw / ICON;
   return (
-    <button type="button" className={`npc-chip${button.id === NpcButtonId.Bye ? " bye" : ""}`} onClick={onClick} title={button.text}>
+    <button type="button" className={`npc-chip${button.id === NpcButtonId.Bye ? " bye" : ""}${clip === undefined ? " no-ico" : ""}`}
+      onClick={onClick} title={button.text} aria-label={button.text}>
       {clip !== undefined && (
         <i
           className="npc-chip-ico"
@@ -47,7 +53,7 @@ function Chip({ button, onClick }: { button: NpcButton; onClick(): void }) {
             backgroundImage: `url(${SHEET})`,
             backgroundSize: `${SHEET_W * K}px ${SHEET_H * K}px`,
             backgroundPosition: `-${clip * K}px 0`,
-            width: DRAW, height: DRAW, flexBasis: DRAW,
+            width: draw, height: draw, flexBasis: draw,
             ["--npc-ico-y" as string]: `${ICON * K}px`,
           }}
         />
@@ -68,6 +74,8 @@ export function NpcDialog({ session, scene, onFocusChange }: {
   onFocusChange(focused: boolean): void;
 }) {
   const chat = session.npcChat;
+  // celular: botao so' de icone, entao ele sai no tamanho nativo da folha (35)
+  const draw = useIsMobile() ? 35 : 20;
   const [text, setText] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const npc = chat.npcIds.map((id) => session.map.getCreatureById(id)).find((c) => c);
@@ -107,7 +115,7 @@ export function NpcDialog({ session, scene, onFocusChange }: {
       </div>
       {chat.buttons.length > 0 && (
         <div className="npc-chips" data-testid="npc-buttons">
-          {chat.buttons.map((b) => <Chip key={b.id} button={b} onClick={() => session.npcButton(b)} />)}
+          {chat.buttons.map((b) => <Chip key={b.id} button={b} draw={draw} onClick={() => session.npcButton(b)} />)}
         </div>
       )}
       <div className="npc-ask">

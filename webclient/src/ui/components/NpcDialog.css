@@ -56,16 +56,39 @@
 .npc-ask input:focus { outline: none; border-color: rgba(232, 193, 92, .55); }
 .npc-ask button { display: grid; place-items: center; width: 34px; border-radius: 10px; cursor: pointer; color: #0e1017; border: 0; background: var(--sh-gold, #e8c15c); }
 
-/* celular deitado: tela baixa, entao cabecalho compacto e mais altura para o cartao —
-   o retrato encolhe por TRANSFORM (a caixa menor cortaria o outfit, que e' desenhado no
-   canto inferior-direito do canvas) */
-.shell.mobile .npc-dialog { left: 50%; right: auto; transform: translateX(-50%); bottom: 8px; width: min(420px, calc(100% - 150px)); max-height: 82%; }
+/* Celular deitado: o cartao fica CENTRADO na area de jogo (o mesmo lugar em qualquer
+   tela) e com teto de altura — preso embaixo e ocupando 82%, ele engolia a tela inteira
+   no celular. O retrato encolhe por TRANSFORM (a caixa menor cortaria o outfit, que e'
+   desenhado no canto inferior-direito do canvas). */
+.shell.mobile .npc-dialog {
+  left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%);
+  width: min(400px, calc(100% - 32px)); max-height: min(86%, 300px);
+}
 .shell.mobile .npc-dialog header { padding: 5px 8px; }
 .shell.mobile .npc-face { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; }
 .shell.mobile .npc-face .outfit-preview { transform: scale(.625); }
 .shell.mobile .npc-head .npc-sub { display: none; }
 .shell.mobile .npc-log { padding: 8px; gap: 5px; }
-.shell.mobile .npc-chips { padding: 6px 8px 0; }
+.shell.mobile .npc-chips { padding: 8px 8px 2px; gap: 10px; justify-content: center; }
+/* Botao do NPC no celular: o ICONE E' O BOTAO — sem pilula, sem bolinha, sem moldura.
+   Com a palavra inteira ("deposit all") eles quebravam em tres linhas e nao sobrava
+   cartao para a conversa. O icone sai no tamanho NATIVO da folha (35 px, sem
+   reamostrar pixel art), que ja' e' alvo de dedo; a palavra continua no title/aria-label
+   — e' ela que o clique fala para o NPC. O aperto usa a arte PRESSIONADA da propria
+   folha (a linha de baixo), como no client de PC. */
+.shell.mobile .npc-chip {
+  padding: 0; gap: 0; width: auto; height: auto;
+  background: none; border: 0; border-radius: 0;
+  font-size: 0; /* esconde o texto sem tirar do DOM (leitor de tela e title seguem valendo) */
+}
+.shell.mobile .npc-chip:hover, .shell.mobile .npc-chip.bye { background: none; border: 0; }
+.shell.mobile .npc-chip:active { transform: translateY(1px); }
+.shell.mobile .npc-chip .npc-chip-ico { margin: 0; }
+/* botao sem icone na folha nao pode sumir: volta a ser pilula com a palavra */
+.shell.mobile .npc-chip.no-ico {
+  padding: 8px 12px; border-radius: 999px; font-size: 12px;
+  border: 1px solid rgba(232, 193, 92, .35); background: rgba(232, 193, 92, .1);
+}
 .shell.mobile .npc-ask { padding: 6px 8px 8px; }
 
 /* Loja do NPC flutuando sobre o mapa, do lado oposto ao da conversa */
