@@ -23,7 +23,7 @@ function fit(h: AutopilotHunt, level: number): "ok" | "low" | "high" {
  * Janela Hunts: a lista de hunts que o autopilot sabe fazer (o SERVIDOR caca com o
  * personagem — scripts/systems/autopilot.lua). O jogador escolhe uma, ve' o que ela e'
  * (level, cidade, monstros) e liga; com a hunt rodando, o lado direito vira o painel vivo
- * (fase, alvo, kills, ouro, potions). O preset do Helper (cura/potions/shooter) vai junto.
+ * (fase, alvo, kills, ouro). Quem cura e' o Helper, com o preset dele.
  */
 export function HuntsWindow({ session, onClose }: { session: GameSession; onClose(): void }) {
   const a = session.autopilot;
@@ -94,7 +94,6 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                   <div className="hu-stat"><span className="k">Alvo</span><b>{a.target || "—"}</b></div>
                   <div className="hu-stat"><span className="k">Kills</span><b>{a.kills}</b></div>
                   <div className="hu-stat gold"><span className="k">Ouro lootado</span><b>{a.gold.toLocaleString("pt-BR")} gp</b></div>
-                  <div className="hu-stat"><span className="k">Potions</span><b>{a.potions}</b></div>
                 </div>
                 <button type="button" className="hu-stop" data-testid="autopilot-stop" onClick={() => session.autopilotStop()}>Parar hunt</button>
               </div>

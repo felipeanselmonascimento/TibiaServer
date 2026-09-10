@@ -41,12 +41,6 @@ HUNTS = [
         "bbox": (32500, 32400, 32640, 32530),
         "floor": 7,
         "monsters": ["Muglex Clan Footman", "Muglex Clan Assassin"],
-        "shop": {"npc": "Avriel", "file": "avriel.lua", "pos": (32554, 32505, 7)},
-        "supplies": [
-            # item, quantidade alvo, minimo para sair de novo
-            {"id": 266, "name": "health potion", "want": 5, "min": 1},
-        ],
-        "hpPotionPercent": 50,
         # instancia: so' o acampamento (a vila com templo/loja/barco fica de fora, e' comum a todos)
         # instancia = retangulo copiado; TODOS os spawns do XML dentro dele nascem la' com o proprio
         # spawntime (identico ao mapa real — decisao do Felipe, 2026-09-08)
@@ -66,10 +60,6 @@ HUNTS = [
         "town": "YALAHAR",
         "temple": (32787, 31276, 7),
         "levels": (45, 90),
-        "supplies": [
-            {"id": 266, "name": "health potion", "want": 10, "min": 2},
-        ],
-        "hpPotionPercent": 50,
         "instance": {
             "bbox": (32770, 31060, 32827, 31135),
             "floor": 9,
@@ -152,27 +142,12 @@ def map_route(hunt, centers):
     return wps, entry, rep["keep"]
 
 
-def shop_table(file):
-    """itens do npcConfig.shop: o que ele vende (buy) e o que compra do jogador (sell)"""
-    s = (ROOT / "npc" / file).read_text(encoding="utf-8", errors="ignore")
-    sells, buys = [], []
-    for m in re.finditer(r'\{\s*itemName = "([^"]+)",\s*clientId = (\d+)((?:,\s*(?:buy|sell) = \d+)+)\s*\}', s):
-        name, cid, rest = m.group(1), int(m.group(2)), m.group(3)
-        b = re.search(r"buy = (\d+)", rest)
-        v = re.search(r"sell = (\d+)", rest)
-        if b:
-            sells.append((cid, name, int(b.group(1))))
-        if v:
-            buys.append((cid, name, int(v.group(1))))
-    return sells, buys
-
-
 def lua_pos(p):
     return f"Position({p[0]}, {p[1]}, {p[2]})"
 
 
 def main():
-    out = ["-- GERADO por tools/gen_autopilot_hunts.py — nao editar a mao (regerar depois de mudar spawns/NPCs)",
+    out = ["-- GERADO por tools/gen_autopilot_hunts.py — nao editar a mao (regerar depois de mudar spawns ou o mapa)",
            "AutopilotHunts = AutopilotHunts or {}", ""]
     for h in HUNTS:
         print(f"{h['key']}:")
@@ -202,22 +177,8 @@ def main():
         out.append(f'\ttown = "{h["town"]}",')
         out.append(f'\ttemple = {lua_pos(h["temple"])},')
         out.append(f'\tminLevel = {h["levels"][0]}, maxLevel = {h["levels"][1]},')
-        out.append(f'\thpPotionPercent = {h["hpPotionPercent"]},')
         out.append("\t-- monstros que nascem na hunt (com instancia: todos os do retangulo, como no mapa)")
         out.append("\tmonsters = { " + ", ".join(f'["{m}"] = true' for m in (all_names if inst else h["monsters"])) + " },")
-        out.append("\tsupplies = {")
-        for sup in h["supplies"]:
-            out.append(f'\t\t{{ id = {sup["id"]}, name = "{sup["name"]}", want = {sup["want"]}, min = {sup["min"]} }},')
-        out.append("\t},")
-        if h.get("shop"):
-            sells, buys = shop_table(h["shop"]["file"])
-            out.append(f'\tshop = {{ npc = "{h["shop"]["npc"]}", position = {lua_pos(h["shop"]["pos"])},')
-            out.append("\t\t-- o que o NPC vende (id -> preco)")
-            out.append("\t\tsells = { " + ", ".join(f"[{cid}] = {price}" for cid, _, price in sells) + " },")
-            out.append("\t\t-- o que o NPC compra do jogador (id -> preco)")
-            out.append("\t\tbuys = { " + ", ".join(f"[{cid}] = {price}" for cid, _, price in buys) + " },")
-            out.append("\t},")
-            print(f"  loja: vende {len(sells)} e compra {len(buys)} itens")
         if entry:
             out.append(f"\t-- onde o jogador e' largado dentro da copia")
             out.append(f"\tentry = {lua_pos(entry)},")

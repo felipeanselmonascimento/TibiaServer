@@ -50,7 +50,6 @@ export function HuntsPanel({ session, onOpen }: { session: GameSession; onOpen()
           <div className="hn-stats">
             <span className="hn-stat"><b>{a.kills}</b><small>kills</small></span>
             <span className="hn-stat gold"><b>{a.gold.toLocaleString("pt-BR")}</b><small>gp</small></span>
-            <span className="hn-stat"><b>{a.potions}</b><small>potions</small></span>
           </div>
         </>
       ) : (

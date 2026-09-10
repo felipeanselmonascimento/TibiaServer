@@ -92,7 +92,6 @@ export interface AutopilotState {
   text: string;
   target: string;
   kills: number;
-  potions: number;
   gold: number;
   /** hunt em andamento (key), vazia quando parado */
   hunt: string;
@@ -212,7 +211,7 @@ export class GameSession {
   vocationOpen = false;
   /** presentes pendentes (caixinha dourada no canto do mapa); opcode 56 */
   readonly gifts: GiftsState = { pending: [], open: false, purseFlashUntil: 0, loaded: false };
-  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, potions: 0, gold: 0, hunt: "", hunts: [], route: [], updatedAt: 0 };
+  readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, gold: 0, hunt: "", hunts: [], route: [], updatedAt: 0 };
   readonly helper: HelperEngine = new HelperEngine({
     now: () => this.now(),
     isOnline: () => this.isOnline,
@@ -990,8 +989,8 @@ export class GameSession {
     const parts = buf.split("|");
     if (parts[0] === "state") {
       a.phase = parts[1] ?? "stopped"; a.text = parts[2] ?? ""; a.target = parts[3] ?? "";
-      a.kills = Number(parts[4] ?? 0); a.potions = Number(parts[5] ?? 0); a.gold = Number(parts[6] ?? 0);
-      if (parts[7] !== undefined) a.hunt = parts[7];
+      a.kills = Number(parts[4] ?? 0); a.gold = Number(parts[5] ?? 0);
+      if (parts[6] !== undefined) a.hunt = parts[6];
       if (a.phase === "stopped") a.hunt = "";
       a.updatedAt = this.now();
     } else if (parts[0] === "hunts") {

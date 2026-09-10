@@ -1,10 +1,11 @@
 #!/bin/bash
 # Sonda E2E do autopilot (scripts/systems/autopilot.lua + binds Player:walkTo/setTarget/
 # castSpellWords/useItemOnCreature): poe o Knight Noob 6 (@test6, level 8) no templo de
-# Newhaven por SQL com 300 gp na mochila e SEM potion — assim o ciclo inteiro roda: loja
-# (compra potions no Avriel) -> waypoints -> ataque aos muglex -> loot -> ... Acompanha o
+# Newhaven por SQL com 300 gp na mochila. A hunt hoje e' instanciada (teleporte direto
+# para a copia; nao ha' mais fase de loja) -> waypoints -> ataque aos muglex -> loot.
+# Quem cura e' o Helper, com o preset do jogador. Acompanha o
 # estado pelo opcode 118 no webclient (__game.autopilot) por ~2 min e imprime a linha do
-# tempo: fases, alvo, kills, ouro, potions. No fim para e desloga.
+# tempo: fases, alvo, kills e ouro. No fim para e desloga.
 #   bash tools/webclient/probe_autopilot.sh [segundos=120]
 S="${PROBE_OUT:-${TEMP:-/tmp}/elysera-webclient-probe}"; mkdir -p "$S"
 SECS=${1:-120}; ACCOUNT=${PROBE_ACCOUNT:-@test6}; CHAR=${PROBE_CHAR:-"Knight Noob 6"}
@@ -23,9 +24,9 @@ INSERT INTO player_items (player_id,pid,sid,itemtype,count,attributes) SELECT $P
 echo "setup: $CHAR (id $PID) no templo de Newhaven com 300 gp, bag sid $BAG"
 LOGIN='(function(){function set(id,v){var e=document.getElementById(id);var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;s.call(e,v);e.dispatchEvent(new Event("input",{bubbles:true}));}set("email","'"$ACCOUNT"'");set("password","test");document.querySelector("[data-testid=login-submit]").click();return "login enviado";})()'
 ENTER='(function(){var li=[...document.querySelectorAll("[data-testid=character-list] li button")].find(function(l){return l.textContent.indexOf("'"$CHAR"'")>=0});if(!li)return "sem personagem";li.click();return new Promise(function(r){setTimeout(function(){document.querySelector("[data-testid=enter-game]").click();r("entrou com '"$CHAR"'")},200)})})()'
-SETUP='(function(){var g=window.__game;var bag=g.player.inventory[3];if(bag&&g.containers.size===0)g.use(bag);window.__tl=[];g.events.on("changed",function(){var a=g.autopilot;var k=a.phase+"|"+a.text+"|"+a.target;if(window.__tl.length===0||window.__tl[window.__tl.length-1].k!==k)window.__tl.push({t:Math.round(performance.now()/1000),k:k,kills:a.kills,gold:a.gold,pot:a.potions})});g.autopilotRequestHunts();var p=g.player.position;return "pos "+p.x+","+p.y+","+p.z+" money? containers="+g.containers.size})()'
+SETUP='(function(){var g=window.__game;var bag=g.player.inventory[3];if(bag&&g.containers.size===0)g.use(bag);window.__tl=[];g.events.on("changed",function(){var a=g.autopilot;var k=a.phase+"|"+a.text+"|"+a.target;if(window.__tl.length===0||window.__tl[window.__tl.length-1].k!==k)window.__tl.push({t:Math.round(performance.now()/1000),k:k,kills:a.kills,gold:a.gold})});g.autopilotRequestHunts();var p=g.player.position;return "pos "+p.x+","+p.y+","+p.z+" money? containers="+g.containers.size})()'
 START='(function(){var g=window.__game;g.autopilotStart("newhaven");return "start enviado; hunts="+JSON.stringify(g.autopilot.hunts)})()'
-POLL='(function(){var g=window.__game;var a=g.autopilot;var p=g.player.position;return {t:Math.round(performance.now()/1000),pos:p.x+","+p.y+","+p.z,phase:a.phase,text:a.text,target:a.target,kills:a.kills,gold:a.gold,pot:a.potions,hp:g.player.stats.health+"/"+g.player.stats.maxHealth,srv:g.chat.tabs[1].lines.slice(-2).map(function(l){return l.text.slice(0,70)})}})()'
+POLL='(function(){var g=window.__game;var a=g.autopilot;var p=g.player.position;return {t:Math.round(performance.now()/1000),pos:p.x+","+p.y+","+p.z,phase:a.phase,text:a.text,target:a.target,kills:a.kills,gold:a.gold,hp:g.player.stats.health+"/"+g.player.stats.maxHealth,srv:g.chat.tabs[1].lines.slice(-2).map(function(l){return l.text.slice(0,70)})}})()'
 TL='(function(){return window.__tl.slice(-40)})()'
 STOP='(function(){window.__game.autopilotStop();return "stop"})()'
 BYE='(function(){window.__game.disconnect();return "logout"})()'

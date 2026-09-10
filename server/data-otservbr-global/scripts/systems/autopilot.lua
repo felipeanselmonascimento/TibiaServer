@@ -9,7 +9,7 @@
 --
 -- Comandos: !autopilot start [hunt] | stop | status | list | instances
 -- Opcode estendido 118 (webclient): C->S "start|<hunt>", "stop", "status", "hunts"
---                                     S->C "state|<fase>|<texto>|<alvo>|<kills>|<potions>|<ouro>|<hunt>"
+--                                     S->C "state|<fase>|<texto>|<alvo>|<kills>|<ouro>|<hunt>"
 --                                          "hunts|<key>\t<nome>\t<lvmin>\t<lvmax>\t<cidade>\t<descricao>\t<monstro,...>;..."
 -- Fases: loading (copia sendo montada) -> hunt (dentro da copia) -> stopped.
 
@@ -81,10 +81,10 @@ end
 local function report(st, player, text)
 	st.text = text or st.text or ""
 	if st.money0 then
-		st.gold = math.max(0, player:getMoney() + (st.spent or 0) - st.money0)
+		st.gold = math.max(0, player:getMoney() - st.money0)
 	end
 	local target = player:getTarget()
-	send(player, string.format("state|%s|%s|%s|%d|%d|%d|%s", st.phase, st.text, target and target:getName() or "", st.kills, player:getItemCount(st.potionId), st.gold, st.hunt or ""))
+	send(player, string.format("state|%s|%s|%s|%d|%d|%s", st.phase, st.text, target and target:getName() or "", st.kills, st.gold, st.hunt or ""))
 end
 
 local function say(st, player, text)
@@ -287,10 +287,7 @@ function Autopilot.start(player, huntKey)
 		phase = "start",
 		kills = 0,
 		gold = 0,
-		potionsUsed = 0,
 		money0 = player:getMoney(),
-		spent = 0,
-		potionId = hunt.supplies[1] and hunt.supplies[1].id or 266,
 		startedAt = os.time(),
 		t = 0,
 	}
@@ -367,11 +364,11 @@ function Autopilot.status(player)
 	local st = sessions[player:getId()]
 	if not st then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Autopilot] desligado. Use !autopilot start newhaven")
-		send(player, "state|stopped||||0|0|0")
+		send(player, "state|stopped|||0|0|")
 		return
 	end
 	local mins = math.floor((os.time() - st.startedAt) / 60)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Autopilot] %s: fase %s, %d kills, %d gp, %d potions usadas, %d min", AutopilotHunts[st.hunt].name, st.phase, st.kills, st.gold, st.potionsUsed, mins))
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Autopilot] %s: fase %s, %d kills, %d gp, %d min", AutopilotHunts[st.hunt].name, st.phase, st.kills, st.gold, mins))
 	report(st, player)
 end
 
