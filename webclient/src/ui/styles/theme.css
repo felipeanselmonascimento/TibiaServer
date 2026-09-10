@@ -84,7 +84,11 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .container-grid { display: grid; grid-template-columns: repeat(6, 36px); gap: 3px; }
 .slot { width: 36px; height: 36px; display: grid; place-items: center; background: #1a2230; border: 1px solid #2c3646; border-radius: 3px; }
 .slot-empty { visibility: hidden; }
+/* o dedo segurando um item e' pra arrastar (dnd.ts) — nao pra abrir o menu
+   "Copiar imagem" do Safari, que era o que o iPhone fazia em cima do sprite */
+.item-icon, .slot { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .item-icon { position: relative; display: inline-block; }
+.drag-ghost { pointer-events: none; z-index: 9999; opacity: .9; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .7)); }
 .item-icon-missing { font-size: 9px; color: #888; }
 .item-count { position: absolute; right: 0; bottom: 0; font-size: 9px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .fight-modes { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
@@ -94,6 +98,10 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .context-menu { position: fixed; z-index: 10; list-style: none; margin: 0; padding: 4px; background: #131a26; border: 1px solid #3a4658; border-radius: 4px; min-width: 160px; }
 .context-menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 12px; color: #e8eef7; background: none; border: none; padding: 4px 8px; cursor: pointer; }
 .context-menu button:hover { background: #1f2937; }
+@media (pointer: coarse) { /* no dedo o alvo tem que caber num toque */
+  .context-menu { min-width: 190px; padding: 6px; }
+  .context-menu button { font-size: 14px; padding: 10px 10px; }
+}
 
 /* fatia 1: status, minimapa, vip, hotkeys, loja de npc */
 .bar { position: relative; height: 14px; background: #1a2230; border: 1px solid #2c3646; border-radius: 3px; margin-bottom: 4px; overflow: hidden; }
