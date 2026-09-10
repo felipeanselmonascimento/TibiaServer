@@ -6,13 +6,15 @@ import type { Item } from "@/core/game/Thing";
 import { ItemIcon } from "./ItemIcon";
 import { acceptItemDrag, readItemDrag } from "../dnd";
 
-export function ContainerPanel({ container, session, scene, onItemMenu, onUse, resolveDragged }: {
+export function ContainerPanel({ container, session, scene, onItemMenu, onUse, onTap, resolveDragged }: {
   container: Container;
   session: GameSession;
   scene: MapScene;
   onItemMenu(e: MouseEvent, item: Item, container: Container): void;
   /** mesma regra do client: container abre, multiuso pede alvo, o resto usa */
   onUse(item: Item, container?: Container): void;
+  /** um toque: so' age se houver View/Use armado (celular) ou "usar com" pendente */
+  onTap(item: Item, container?: Container): boolean;
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const slots = Array.from({ length: Math.max(container.capacity, container.items.length) }, (_, i) => container.items[i] ?? null);
@@ -37,11 +39,12 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, r
       <div className="container-grid">
         {slots.map((item, i) => (
           <div key={i} className="slot"
+            onClick={(e) => { if (item && onTap(item, container)) e.preventDefault(); }}
             onDoubleClick={() => item && onUse(item, container)}
             onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item, container); }}
             onDragOver={acceptItemDrag}
             onDrop={(e) => dropInto(e, i)}>
-            {item && <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} />}
+            {item && <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} onTap={() => onTap(item, container)} />}
           </div>
         ))}
       </div>

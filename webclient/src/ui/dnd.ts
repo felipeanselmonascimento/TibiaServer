@@ -38,7 +38,10 @@ export function acceptItemDrag(e: DragEvent): void {
  * o dedo e soltar dispara o MESMO evento `drop` do mouse no elemento    *
  * embaixo do dedo — os onDrop dos paineis e do mapa nao mudam.          *
  * Soltar sem arrastar abre o menu do item (`contextmenu` sintetico),    *
- * que e' de onde sai o "Largar no chao".                                *
+ * que e' de onde sai o "Largar no chao". Um TOQUE curto (o dedo saiu     *
+ * antes do fantasma subir) vai para o `onTap` — e' o View/Use armado     *
+ * agindo no item; quando ele consome o toque, o clique de compatibilidade*
+ * do iOS e' engolido para a acao nao sair duas vezes.                    *
  * ------------------------------------------------------------------ */
 
 /** tempo de aperto ate' o item "descolar" do slot */
@@ -84,7 +87,8 @@ function openItemMenu(el: HTMLElement, x: number, y: number): void {
   el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
 }
 
-export function startItemTouchDrag(e: TouchEvent, item: Item): void {
+/** @param onTap toque curto (sem segurar); devolve true se consumiu o toque */
+export function startItemTouchDrag(e: TouchEvent, item: Item, onTap?: () => boolean): void {
   if (e.touches.length !== 1) return;
   const el = e.currentTarget as HTMLElement;
   const first = e.touches[0];
@@ -126,7 +130,11 @@ export function startItemTouchDrag(e: TouchEvent, item: Item): void {
     const { x, y } = at;
     if (held) ev.preventDefault(); // sem click/dblclick sintetico depois do gesto
     stop();
-    if (!held) return;
+    if (!held) {
+      // toque curto: so' age se o View/Use estiver armado — senao e' o clique de sempre
+      if (onTap?.()) ev.preventDefault();
+      return;
+    }
     if (dragged) dropItemAt(x, y, payload);
     else openItemMenu(el, x, y);
   }

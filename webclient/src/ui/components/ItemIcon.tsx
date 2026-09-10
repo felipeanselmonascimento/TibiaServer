@@ -9,7 +9,7 @@ import { startItemDrag, startItemTouchDrag } from "../dnd";
  * sem Pixi. Sprites 64x64 sao encolhidos para o slot de 32. Arrastavel (dnd.ts) —
  * com mouse pelo HTML5 DnD, no celular pelo gesto de segurar-e-arrastar.
  */
-export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true }: { item: Item; sheets: SheetIndex; sheetUrl(file: string): string; size?: number; draggable?: boolean }) {
+export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, onTap }: { item: Item; sheets: SheetIndex; sheetUrl(file: string): string; size?: number; draggable?: boolean; /** toque curto no celular: devolve true se consumiu (View/Use armado) */ onTap?: () => boolean }) {
   const group = item.type.groups[0];
   if (!group) return null;
   const [px, py, pz] = itemPatterns(item, group);
@@ -26,7 +26,7 @@ export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true }
     imageRendering: "pixelated",
   };
   return (
-    <span className="item-icon" style={style} title={item.type.name} draggable={drag} onDragStart={(e) => drag && startItemDrag(e, item)} onTouchStart={drag ? (e) => startItemTouchDrag(e, item) : undefined}>
+    <span className="item-icon" style={style} title={item.type.name} draggable={drag} onDragStart={(e) => drag && startItemDrag(e, item)} onTouchStart={drag ? (e) => startItemTouchDrag(e, item, onTap) : undefined}>
       {item.type.isStackable && item.count > 1 && <span className="item-count">{item.count}</span>}
     </span>
   );

@@ -315,6 +315,23 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     session.use(item);
   }, [game.session, useWith, revealBag]);
 
+  /**
+   * Um TOQUE em item do inventario/mochila. No mapa o View/Use armado ja' valia; no
+   * painel de itens nao — tocar no item com "View" ligado nao fazia nada, porque slot
+   * so' respondia a duplo clique (mouse) e a segurar (menu do toque). Aqui o modo
+   * armado (e o "usar com" pendente) tambem valem para o item do painel.
+   */
+  const tapThing = useCallback((item: Item, container?: Container): boolean => {
+    const session = game.session;
+    if (!session) return false;
+    if (useWith) { const source = useWith; setUseWith(null); session.useWith(source, item); return true; }
+    if (!tapMode) return false;
+    setTapMode(null);
+    if (tapMode === "look") { session.helper.noteManualAction(); session.look(item); return true; }
+    useThing(item, container);
+    return true;
+  }, [game.session, useWith, tapMode, useThing]);
+
   const onMapClick = (e: ReactMouseEvent) => {
     const session = game.session;
     const renderer = rendererRef.current;
@@ -461,8 +478,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const bagPanels = session && scene && (
     <>
       <StatusPanel session={session} />
-      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} resolveDragged={resolveDragged} />
-      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} resolveDragged={resolveDragged} />)}
+      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} onTap={tapThing} resolveDragged={resolveDragged} />
+      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} onTap={tapThing} resolveDragged={resolveDragged} />)}
     </>
   );
   const morePanels = session && scene && (

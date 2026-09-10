@@ -95,6 +95,33 @@ describe("arrastar item no toque", () => {
     expect(later.defaultPrevented).toBe(false); // fora do gesto o clique direito volta a valer
   });
 
+  it("toque curto avisa o onTap e engole o clique de compatibilidade quando ele age", () => {
+    let taps = 0;
+    startItemTouchDrag(touchStart(icon, 10, 10), gold(), () => { taps++; return true; });
+    const end = fire("touchend", 11, 10); // dedo saiu antes do fantasma subir
+    expect(taps).toBe(1);
+    expect(end.defaultPrevented).toBe(true); // sem click sintetico: a acao nao sai duas vezes
+    expect(menus).toBe(0);
+    expect(dropped).toBeNull();
+  });
+
+  it("sem View/Use armado o toque curto nao consome nada: o clique de sempre passa", () => {
+    let taps = 0;
+    startItemTouchDrag(touchStart(icon, 10, 10), gold(), () => { taps++; return false; });
+    const end = fire("touchend", 11, 10);
+    expect(taps).toBe(1);
+    expect(end.defaultPrevented).toBe(false);
+  });
+
+  it("segurar ignora o onTap: quem manda e' o menu do item", () => {
+    let taps = 0;
+    startItemTouchDrag(touchStart(icon, 10, 10), gold(), () => { taps++; return true; });
+    vi.advanceTimersByTime(250);
+    fire("touchend", 12, 11);
+    expect(taps).toBe(0);
+    expect(menus).toBe(1);
+  });
+
   it("um gesto so' escuta o documento: touchend limpa os listeners", () => {
     startItemTouchDrag(touchStart(icon, 10, 10), gold());
     vi.advanceTimersByTime(250);

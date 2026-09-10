@@ -22,12 +22,14 @@ if (typeof Image !== "undefined") for (const n of ["button-store-inbox-up", "but
  * pes fica a PURSE (Store Inbox, slot 11) — o botao oficial de 34x12 — que abre a
  * caixa onde chegam as compras da loja e onde a Loot Pouch mora.
  */
-export function InventoryPanel({ session, scene, onItemMenu, onUse, resolveDragged }: {
+export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resolveDragged }: {
   session: GameSession;
   scene: MapScene;
   onItemMenu(e: MouseEvent, item: Item): void;
   /** mesma regra do client: container abre, multiuso pede alvo, o resto usa */
   onUse(item: Item): void;
+  /** um toque: so' age se houver View/Use armado (celular) ou "usar com" pendente */
+  onTap(item: Item): boolean;
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const p = session.player;
@@ -49,7 +51,7 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, resolveDragg
                   aria-label="Abrir purse"
                   data-testid="inventory-purse"
                   disabled={!purse}
-                  onClick={() => purse && onUse(purse)}
+                  onClick={() => { if (!purse) return; if (!onTap(purse)) onUse(purse); }}
                 />
               </div>
             );
@@ -58,6 +60,7 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, resolveDragg
           return (
             <div key={i} className={`slot ${slot ? "" : "slot-empty"} ${item ? "filled" : ""}`} title={slot ? SLOT_NAMES[slot] : ""} data-slot={slot || undefined}
               style={slot && !item ? { backgroundImage: `url(${ART}inventory-${SLOT_ART[slot]}.png)` } : undefined}
+              onClick={(e) => { if (item && onTap(item)) e.preventDefault(); }}
               onDoubleClick={() => item && onUse(item)}
               onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item); }}
               onDragOver={acceptItemDrag}
@@ -66,7 +69,7 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, resolveDragg
                 const dragged = resolveDragged(e);
                 if (dragged && slot) session.move(dragged, inventorySlotPosition(slot), readItemDrag(e)?.count ?? 1);
               }}>
-              {item && <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} />}
+              {item && <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} onTap={() => onTap(item)} />}
             </div>
           );
         })}
