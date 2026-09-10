@@ -209,7 +209,7 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .prey-costs { display: flex; flex-wrap: wrap; gap: 4px; }
 .prey-costs i { font-style: normal; font-size: 10.5px; color: #8b93a1; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
 .prey-costs i b { color: var(--sh-gold, #e8c15c); font-weight: 700; }
-.prey-slots { display: flex; gap: 8px; align-items: stretch; }
+.prey-slots { display: flex; gap: 8px; align-items: stretch; overflow-y: auto; min-height: 0; }
 .prey-slot {
   flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; font-size: 12px; min-height: 260px;
   padding: 9px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--pw-line);
@@ -260,11 +260,18 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .prey-confirm-box .btn-ok { color: #0e1017; background: var(--sh-gold, #e8c15c); font-weight: 700; }
 
 @media (max-height: 560px) {
-  .prey-slot { min-height: 0; padding: 7px; gap: 5px; }
+  .prey-slot { min-height: 0; padding: 7px; gap: 5px; font-size: 11px; }
   .prey-art { width: 34px; height: 34px; }
-  .prey-art.big { width: 56px; height: 56px; }
+  .prey-art.big { width: 48px; height: 48px; }
   .prey-candidates { gap: 4px; }
   .prey-racelist { height: 100px; }
+  /* tudo mais junto: o cartao da prey ativa tem que caber inteiro, com as opcoes */
+  .prey-bonus { padding: 5px 7px; gap: 2px; font-size: 10.5px; line-height: 1.35; }
+  .prey-stars { font-size: 10px; letter-spacing: 0; }
+  .prey-actions { gap: 4px; padding-top: 5px; }
+  .prey-actions button { padding: 4px 7px; font-size: 10.5px; }
+  .prey-actions button i { font-size: 9px; }
+  .prey-actions label { font-size: 10.5px; }
 }
 
 /* M3: bestiario + charms */
