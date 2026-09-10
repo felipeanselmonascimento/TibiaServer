@@ -102,6 +102,27 @@ export interface AutopilotState {
 }
 
 /** um registro do "hunts|..." do servidor: campos separados por TAB (o formato antigo "key=nome" tambem passa) */
+/**
+ * Estado do autopilot (opcode 118): `state|<fase>|<texto>|<alvo>|<kills>|<ouro>|<hunt>`.
+ *
+ * O servidor ANTIGO mandava a contagem de potions entre kills e ouro — um campo a
+ * mais. Ler os DOIS formatos e' o que deixa client e servidor subirem em horas
+ * diferentes sem quebrar: com o campo extra, `hunt` caia em cima do numero do ouro,
+ * a janela Hunts perdia a hunt em andamento e o botao de parar sumia.
+ */
+export function parseAutopilotState(parts: string[]): { phase: string; text: string; target: string; kills: number; gold: number; hunt: string | undefined } {
+  const comPotions = parts.length >= 8;
+  const phase = parts[1] ?? "stopped";
+  return {
+    phase,
+    text: parts[2] ?? "",
+    target: parts[3] ?? "",
+    kills: Number(parts[4] ?? 0),
+    gold: Number(parts[comPotions ? 6 : 5] ?? 0),
+    hunt: phase === "stopped" ? "" : parts[comPotions ? 7 : 6],
+  };
+}
+
 export function parseAutopilotHunt(entry: string): AutopilotHunt | undefined {
   if (entry.includes("\t")) {
     const [key = "", name = "", min = "0", max = "0", town = "", description = "", monsters = ""] = entry.split("\t");
@@ -988,9 +1009,9 @@ export class GameSession {
     const a = this.autopilot;
     const parts = buf.split("|");
     if (parts[0] === "state") {
-      a.phase = parts[1] ?? "stopped"; a.text = parts[2] ?? ""; a.target = parts[3] ?? "";
-      a.kills = Number(parts[4] ?? 0); a.gold = Number(parts[5] ?? 0);
-      if (parts[6] !== undefined) a.hunt = parts[6];
+      const s = parseAutopilotState(parts);
+      a.phase = s.phase; a.text = s.text; a.target = s.target; a.kills = s.kills; a.gold = s.gold;
+      if (s.hunt !== undefined) a.hunt = s.hunt;
       if (a.phase === "stopped") a.hunt = "";
       a.updatedAt = this.now();
     } else if (parts[0] === "hunts") {

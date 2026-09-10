@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAutopilotHunt } from "@/core/game/GameSession";
+import { parseAutopilotHunt, parseAutopilotState } from "@/core/game/GameSession";
 
 describe("parseAutopilotHunt", () => {
   it("le o catalogo novo (campos separados por TAB)", () => {
@@ -22,5 +22,27 @@ describe("parseAutopilotHunt", () => {
     expect(parseAutopilotHunt("")).toBeUndefined();
     expect(parseAutopilotHunt("=sem chave")).toBeUndefined();
     expect(parseAutopilotHunt("\tsem chave\t1\t2")).toBeUndefined();
+  });
+});
+
+describe("parseAutopilotState", () => {
+  const parse = (buf: string) => parseAutopilotState(buf.split("|"));
+
+  it("le o formato de hoje: kills, ouro e a hunt em andamento", () => {
+    expect(parse("state|hunt|na hunt|Muglex Clan Footman|4|25|newhaven")).toEqual({
+      phase: "hunt", text: "na hunt", target: "Muglex Clan Footman", kills: 4, gold: 25, hunt: "newhaven",
+    });
+  });
+
+  it("le o formato ANTIGO (com a contagem de potions no meio) sem embaralhar os campos", () => {
+    // servidor velho: ...|<kills>|<potions>|<ouro>|<hunt>
+    expect(parse("state|hunt|na hunt|Adept of the Cult|4|7|25|yalahar_cults")).toEqual({
+      phase: "hunt", text: "na hunt", target: "Adept of the Cult", kills: 4, gold: 25, hunt: "yalahar_cults",
+    });
+  });
+
+  it("parado zera a hunt nos dois formatos", () => {
+    expect(parse("state|stopped|||0|0|").hunt).toBe("");
+    expect(parse("state|stopped||||0|0|0").hunt).toBe("");
   });
 });
