@@ -32,6 +32,22 @@ export class Chat {
   get activeTab(): ChatTab { return this.tab(this.activeTabId) ?? this.tabs[0]!; }
   tab(id: string): ChatTab | undefined { return this.tabs.find((t) => t.id === id); }
 
+  /**
+   * Aba NOSSA (nao e' canal do servidor): Magias e NPCs, como no client de PC, que
+   * tira a magia da conversa ("Nearby Chat") e poe num canal proprio, e abre a aba
+   * NPCs na primeira fala de NPC. Nasce na primeira mensagem e da' para fechar.
+   */
+  private localTab(id: string, name: string): ChatTab {
+    let tab = this.tab(id);
+    if (!tab) {
+      tab = { id, name, channelId: 0, receiver: "", lines: [], unread: 0 };
+      // depois do Server Log, antes dos canais do servidor
+      this.tabs.splice(2, 0, tab);
+      this.version++;
+    }
+    return tab;
+  }
+
   /** canal aberto pelo servidor (0xAC); so' vira a aba ativa se o jogador pediu (join) */
   openChannel(channelId: number, name: string, activate = false): ChatTab {
     const id = `ch:${channelId}`;
@@ -82,12 +98,19 @@ export class Chat {
   addTalk(mode: number, name: string, level: number, text: string, channelId: number, at: number): void {
     const who = level > 0 ? `${name} [${level}]` : name;
     switch (mode) {
-      case MessageMode.Say: case MessageMode.Spell: this.push("default", "say", `${who}: ${text}`, at); return;
+      case MessageMode.Say: this.push("default", "say", `${who}: ${text}`, at); return;
+      // magia tem canal proprio (SPELL_CHANNEL do client de PC): a conversa nao vira
+      // uma parede de "exura vita" e da' para acompanhar o que os outros lancam
+      case MessageMode.Spell: this.push(this.localTab("spells", "Magias").id, "say", `${who}: ${text}`, at); return;
       case MessageMode.Whisper: this.push("default", "whisper", `${who} whispers: ${text}`, at); return;
       case MessageMode.Yell: this.push("default", "yell", `${who} yells: ${text}`, at); return;
       case MessageMode.BarkLow: case MessageMode.BarkLoud: this.push("default", "monster", `${name}: ${text}`, at); return;
-      case MessageMode.NpcFrom: case MessageMode.NpcFromStartBlock: case MessageMode.Potion:
-        this.push("default", "npc", `${name}: ${text}`, at); return;
+      // fala de NPC (dos dois lados) na aba NPCs, como o client de PC
+      case MessageMode.NpcFrom: case MessageMode.NpcFromStartBlock:
+        this.push(this.localTab("npcs", "NPCs").id, "npc", `${name}: ${text}`, at); return;
+      case MessageMode.NpcTo:
+        this.push(this.localTab("npcs", "NPCs").id, "say", `${who}: ${text}`, at); return;
+      case MessageMode.Potion: this.push("default", "npc", `${name}: ${text}`, at); return;
       case MessageMode.PrivateFrom: case MessageMode.GamemasterPrivateFrom:
         this.openPrivate(name); this.push(`pv:${name.toLowerCase()}`, "private", `${who}: ${text}`, at); return;
       case MessageMode.PrivateTo: this.push(`pv:${name.toLowerCase()}`, "private", `${who}: ${text}`, at); return;

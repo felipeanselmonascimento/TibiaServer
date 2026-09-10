@@ -108,6 +108,7 @@
 .shell .chat-tab { background: transparent; border-color: transparent; color: var(--muted); border-radius: 8px; }
 .shell .chat-tab.active { background: var(--sh-glass); border-color: var(--sh-line); color: var(--sh-gold); font-weight: 700; }
 .shell .chat-input { background: rgba(0, 0, 0, .45); border-color: var(--sh-line); border-radius: 8px; }
+.shell .chat-send { background: rgba(0, 0, 0, .45); border-color: var(--sh-line); border-radius: 8px; color: var(--sh-gold); }
 .shell .fight-modes button, .shell .panel-box header button { border-radius: 6px; background: var(--sh-glass); border-color: var(--sh-line); color: var(--text); }
 .shell .fight-modes button.on { background: rgba(86, 211, 100, .18); border-color: rgba(86, 211, 100, .5); color: var(--sh-ok); }
 

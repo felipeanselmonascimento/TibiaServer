@@ -39,6 +39,9 @@ export class PixiMapRenderer implements IMapRenderer {
   private readonly nameStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fill: 0x00ff00, stroke: { color: 0x000000, width: 2 } });
   private readonly animTextStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fontWeight: "bold", fill: 0xffffff, stroke: { color: 0x000000, width: 2 } });
   private readonly animTextPool: Text[] = [];
+  /** balao de fala (StaticText): texto de varias linhas, centrado sobre quem falou */
+  private readonly talkStyle = new TextStyle({ fontFamily: "Verdana, sans-serif", fontSize: 11, fill: 0xefef00, stroke: { color: 0x000000, width: 2 }, align: "center", wordWrap: true, wordWrapWidth: 180, lineHeight: 12 });
+  private readonly talkPool: Text[] = [];
   /** icones (skull/party/emblema/tipo) ao lado do nome: um pool de sprites na overlay */
   private readonly iconPool: Sprite[] = [];
   private iconsUsed = 0;
@@ -190,6 +193,7 @@ export class PixiMapRenderer implements IMapRenderer {
     this.drawLabels(scene, cam, originX, originY, now, seenCreatures);
     for (let i = this.iconsUsed; i < this.iconPool.length; i++) this.iconPool[i]!.visible = false;
     this.drawAnimatedTexts(scene, cam, originX, originY, now);
+    this.drawStaticTexts(scene, cam, originX, originY);
   }
 
   // ------------------------------------------------------------------ luz
@@ -310,6 +314,28 @@ export class PixiMapRenderer implements IMapRenderer {
       text.alpha = t > t0 ? 1 - (t - t0) / (ANIMATED_TEXT_DURATION - t0) : 1;
     }
     for (let i = list.length; i < this.animTextPool.length; i++) this.animTextPool[i]!.visible = false;
+  }
+
+  /**
+   * Balaos de fala (StaticText::drawText): centrados no tile de quem falou e
+   * ancorados ACIMA dele, para nao cobrir o personagem. Balao do andar de baixo
+   * ou de cima nao aparece.
+   */
+  private drawStaticTexts(scene: MapScene, cam: Position, originX: number, originY: number): void {
+    const list = scene.map.staticTexts.filter((t) => t.position.z === cam.z);
+    for (let i = 0; i < list.length; i++) {
+      const balloon = list[i]!;
+      let text = this.talkPool[i];
+      if (!text) { text = new Text({ text: "", style: this.talkStyle.clone() }); text.resolution = 2; this.overlay.addChild(text); this.talkPool.push(text); }
+      const composed = balloon.compose();
+      if (text.text !== composed) text.text = composed;
+      text.style.fill = balloon.color;
+      text.visible = true;
+      text.x = Math.round(originX + (balloon.position.x - cam.x) * TILE + TILE / 2 - text.width / 2);
+      // 32 px acima do topo do tile: e' onde acaba o nome + a barra de vida de quem falou
+      text.y = Math.round(originY + (balloon.position.y - cam.y) * TILE - text.height - 32);
+    }
+    for (let i = list.length; i < this.talkPool.length; i++) this.talkPool[i]!.visible = false;
   }
 
   /** devolve true se desenhou o jogador local neste tile */

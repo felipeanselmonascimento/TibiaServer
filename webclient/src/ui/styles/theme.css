@@ -67,7 +67,14 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .chat-monster { color: #ff9c4a; } .chat-npc { color: #5fd0ff; } .chat-private { color: #9bd1ff; }
 .chat-channel { color: #f0c75e; } .chat-info { color: #e8eef7; } .chat-status { color: #fff; }
 .chat-loot { color: #6ee7b7; } .chat-look { color: #6ee7b7; } .chat-warning { color: #ff6b6b; }
-.chat-input { padding: 6px 8px; margin: 4px; background: rgba(10, 14, 22, 0.9); border: 1px solid #3a4658; color: #fff; border-radius: 4px; font: inherit; font-size: 13px; }
+/* linha de entrada: campo + botao de enviar (no celular nao ha' Enter a mao) */
+.chat-entry { display: flex; align-items: stretch; gap: 4px; margin: 4px; }
+.chat-input { flex: 1; min-width: 0; padding: 6px 8px; background: rgba(10, 14, 22, 0.9); border: 1px solid #3a4658; color: #fff; border-radius: 4px; font: inherit; font-size: 13px; }
+.chat-send {
+  display: grid; place-items: center; width: 38px; flex: 0 0 auto; padding: 0; cursor: pointer;
+  background: #1f2937; color: var(--sh-gold, #e8c37a); border: 1px solid #3a4658; border-radius: 4px;
+}
+.chat-send:active { background: #2b3a4f; }
 .channel-list { position: absolute; left: 8px; bottom: 60px; list-style: none; margin: 0; padding: 6px; background: #131a26; border: 1px solid #3a4658; border-radius: 4px; z-index: 5; }
 .channel-list button { display: block; width: 100%; text-align: left; font: inherit; font-size: 12px; color: #e8eef7; background: none; border: none; padding: 3px 6px; cursor: pointer; }
 .channel-list button:hover { background: #1f2937; }
@@ -75,6 +82,7 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1100px) {
   .mobile-only { display: inline-flex; }
   .chat-input { font-size: 16px; } /* 16 px: o iOS nao da' zoom no foco */
+  .chat-send { width: 44px; } /* alvo de dedo */
 }
 .panel-box { background: #0f1520; border: 1px solid #2c3646; border-radius: 6px; padding: 6px; }
 .panel-box header { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }

@@ -112,6 +112,29 @@ export class Missile {
   get id(): number { return this.type.id; }
 }
 
+/**
+ * Balao de fala sobre a cabeca (StaticText do OTClient). Falas seguidas do MESMO
+ * falante, no MESMO modo e na MESMA posicao entram no balao que ja' esta' la' —
+ * e' o que faz "Fulano says:" com duas linhas em vez de dois balaos empilhados.
+ * Cada linha morre na sua hora (`until`); o balao some quando fica sem linha.
+ */
+export class StaticText {
+  readonly messages: Array<{ text: string; until: number }> = [];
+  constructor(
+    readonly position: Position,
+    readonly name: string,
+    readonly mode: number,
+    /** "Fulano says:" (vazio em monstro/pocao, que saem so' com o texto) */
+    readonly header: string,
+    readonly color: number,
+  ) {}
+  /** o que vai na tela: cabecalho + uma linha por fala */
+  compose(): string {
+    const body = this.messages.map((m) => m.text).join("\n");
+    return this.header ? `${this.header}\n${body}` : body;
+  }
+}
+
 export class AnimatedText {
   constructor(readonly text: string, readonly color: number, readonly position: Position, readonly startedAt: number) {}
 }

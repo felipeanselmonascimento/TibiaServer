@@ -16,6 +16,12 @@ export function ChatPanel({ session, focusRequest, onFocusChange }: {
   const tab = chat.activeTab;
 
   useEffect(() => { if (focusRequest > 0) input.current?.focus(); }, [focusRequest]);
+  /** no celular nao ha' Enter a mao: o botao manda e devolve o foco (o teclado nao fecha) */
+  const send = () => {
+    if (text.trim()) session.say(text);
+    setText("");
+    input.current?.focus();
+  };
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [tab.lines.length, tab.id]);
 
   return (
@@ -40,19 +46,27 @@ export function ChatPanel({ session, focusRequest, onFocusChange }: {
       <div className="chat-log" ref={log} data-testid="chat-log">
         {tab.lines.map((l, i) => <div key={i} className={`chat-line chat-${l.kind}`}>{l.text}</div>)}
       </div>
-      <input
-        ref={input}
-        className="chat-input"
-        placeholder={tab.receiver ? `mensagem para ${tab.receiver}` : tab.channelId ? `falar em ${tab.name}` : "falar (Enter)"}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onFocus={() => onFocusChange(true)}
-        onBlur={() => onFocusChange(false)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") { session.say(text); setText(""); }
-          if (e.key === "Escape") { setText(""); input.current?.blur(); }
-        }}
-      />
+      <div className="chat-entry">
+        <input
+          ref={input}
+          className="chat-input"
+          enterKeyHint="send"
+          placeholder={tab.receiver ? `mensagem para ${tab.receiver}` : tab.channelId ? `falar em ${tab.name}` : "falar"}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onFocus={() => onFocusChange(true)}
+          onBlur={() => onFocusChange(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") send();
+            if (e.key === "Escape") { setText(""); input.current?.blur(); }
+          }}
+        />
+        {/* onMouseDown/onTouchStart segurados: sem isso o toque tira o foco do campo e o teclado fecha */}
+        <button type="button" className="chat-send" data-testid="chat-send" title="Enviar" aria-label="Enviar"
+          onMouseDown={(e) => e.preventDefault()} onTouchStart={(e) => e.preventDefault()} onClick={send}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 14.5 15 8 1.5 1.5 3 7l7 1-7 1z" fill="currentColor" /></svg>
+        </button>
+      </div>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { positionEquals, positionKey, type Position } from "./Position";
 import { Tile } from "./Tile";
-import { AnimatedText, Creature, Effect, Missile, type Thing } from "./Thing";
+import { AnimatedText, Creature, Effect, Missile, StaticText, type Thing } from "./Thing";
 
 /** quantos tiles ao redor do centro o servidor descreve (setup.otml viewport 10x8 -> 22x18) */
 export interface AwareRange { left: number; top: number; right: number; bottom: number }
@@ -22,6 +22,8 @@ export class GameMap {
   private readonly creatures = new Map<number, Creature>();
   readonly missiles: Missile[] = [];
   readonly animatedTexts: AnimatedText[] = [];
+  /** balaos de fala sobre a cabeca (Map::m_staticTexts do OTClient) */
+  readonly staticTexts: StaticText[] = [];
   centralPosition: Position = { x: 0, y: 0, z: 7 };
   awareRange: AwareRange = { left: 10, top: 8, right: 11, bottom: 9 };
   light = { intensity: 250, color: 215 };
@@ -90,6 +92,19 @@ export class GameMap {
 
   getThing(pos: Position, stackPos: number): Thing | undefined {
     return this.getTile(pos)?.getThing(stackPos);
+  }
+
+  /**
+   * Balao de fala. Como o `Map::addStaticText`: fala do mesmo nome e modo na mesma
+   * posicao entra no balao que ja' esta' la' (ate' 10 linhas) em vez de abrir outro
+   * por cima. Cada linha tem a sua hora de morrer.
+   */
+  addStaticText(position: Position, name: string, mode: number, header: string, color: number, text: string, until: number): void {
+    let balloon = this.staticTexts.find((s) => positionEquals(s.position, position) && s.name === name && s.mode === mode);
+    if (!balloon) { balloon = new StaticText({ ...position }, name, mode, header, color); this.staticTexts.push(balloon); }
+    balloon.messages.push({ text, until });
+    if (balloon.messages.length > 10) balloon.messages.shift();
+    this.version++;
   }
 
   addCreature(creature: Creature): void { this.creatures.set(creature.id, creature); }
@@ -187,6 +202,7 @@ export class GameMap {
     this.creatures.clear();
     this.missiles.length = 0;
     this.animatedTexts.length = 0;
+    this.staticTexts.length = 0;
     this.version++;
   }
 
@@ -201,5 +217,10 @@ export class GameMap {
     }
     for (let i = this.missiles.length - 1; i >= 0; i--) if (now - this.missiles[i]!.startedAt >= missileDuration) this.missiles.splice(i, 1);
     for (let i = this.animatedTexts.length - 1; i >= 0; i--) if (now - this.animatedTexts[i]!.startedAt >= textDuration) this.animatedTexts.splice(i, 1);
+    for (let i = this.staticTexts.length - 1; i >= 0; i--) {
+      const balloon = this.staticTexts[i]!;
+      while (balloon.messages.length > 0 && balloon.messages[0]!.until <= now) balloon.messages.shift();
+      if (balloon.messages.length === 0) this.staticTexts.splice(i, 1);
+    }
   }
 }

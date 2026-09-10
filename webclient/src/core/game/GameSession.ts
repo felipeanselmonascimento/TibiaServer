@@ -11,6 +11,7 @@ import { LocalPlayer } from "./LocalPlayer";
 import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionValue, type Position } from "./Position";
 import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
+import { talkColor, talkDuration, talkHeader, talkOnMap } from "./Talk";
 import { ScreenMessages } from "./ScreenMessages";
 import { NpcChat, NpcButtonId } from "./NpcChat";
 import type { Container } from "./Container";
@@ -359,6 +360,11 @@ export class GameSession {
         },
         onTalk: (t: TalkEvent) => {
           this.chat.addTalk(t.mode, t.name, t.level, t.text, t.channelId, this.now());
+          // o que e' falado tem que APARECER na tela, nao so' no console
+          if (t.position && talkOnMap(t.mode)) {
+            this.map.addStaticText(t.position, t.name, t.mode, talkHeader(t.name, t.mode), talkColor(t.mode), t.text, this.now() + talkDuration(t.text, t.mode));
+            this.events.emit("map");
+          }
           // fala de NPC entra na conversa, mas NUNCA abre a janela: quem abre e' o 0x1C
           if (t.mode === MessageMode.NpcFrom || t.mode === MessageMode.NpcFromStartBlock) {
             this.npcChat.addNpcLine(t.name, t.text, this.now());
