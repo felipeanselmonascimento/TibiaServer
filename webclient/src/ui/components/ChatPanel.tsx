@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameSession } from "@/core/game/GameSession";
+import { LOOT_ITEM_COLOR } from "@/core/game/LootText";
 
 /** Console com abas (Default, Server Log, canais, privados) e a linha de entrada. */
 export function ChatPanel({ session, focusRequest, onFocusChange }: {
@@ -44,7 +45,12 @@ export function ChatPanel({ session, focusRequest, onFocusChange }: {
         </ul>
       )}
       <div className="chat-log" ref={log} data-testid="chat-log">
-        {tab.lines.map((l, i) => <div key={i} className={`chat-line chat-${l.kind}`}>{l.text}</div>)}
+        {tab.lines.map((l, i) => (
+          <div key={i} className={`chat-line chat-${l.kind}`}>
+            {/* loot: o nome de cada item sai destacado, o resto da frase na cor da linha */}
+            {l.parts ? l.parts.map((p, j) => <span key={j} style={p.itemId > 0 ? { color: LOOT_ITEM_COLOR } : undefined}>{p.text}</span>) : l.text}
+          </div>
+        ))}
       </div>
       <div className="chat-entry">
         <input

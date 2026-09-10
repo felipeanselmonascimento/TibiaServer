@@ -1,4 +1,5 @@
 import { MessageMode } from "../protocol/GameParser";
+import { LOOT_ITEM_COLOR, hasLootMarkup, parseLootText } from "./LootText";
 
 /**
  * Mensagens desenhadas SOBRE o mapa, como o game_textmessage do client:
@@ -79,7 +80,12 @@ export class ScreenMessages {
   display(mode: number, text: string, now: number): boolean {
     const setting = SCREEN_MESSAGE[mode];
     if (!setting || !text) return false;
-    this.set(setting.target, parseColored(text, setting.color), now + setting.time);
+    // loot vem com cada item marcado ({id|nome}): a frase fica na cor do modo e o
+    // NOME do item destacado, como no client de PC
+    const spans = hasLootMarkup(text)
+      ? parseLootText(text).map((p) => ({ text: p.text, color: p.itemId > 0 ? LOOT_ITEM_COLOR : setting.color }))
+      : parseColored(text, setting.color);
+    this.set(setting.target, spans, now + setting.time);
     return true;
   }
 

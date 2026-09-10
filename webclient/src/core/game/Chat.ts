@@ -1,8 +1,15 @@
 import { MessageMode } from "../protocol/GameParser";
+import { hasLootMarkup, parseLootText, stripLootMarkup, type LootPart } from "./LootText";
 
 export type ChatLineKind = "say" | "whisper" | "yell" | "monster" | "npc" | "private" | "channel" | "info" | "status" | "loot" | "look" | "warning";
 
-export interface ChatLine { kind: ChatLineKind; text: string; at: number }
+export interface ChatLine {
+  kind: ChatLineKind;
+  text: string;
+  at: number;
+  /** loot: a frase quebrada em pedacos, com o nome de cada item apontando o id */
+  parts?: LootPart[];
+}
 
 export interface ChatTab {
   /** "default" | "server" | "ch:<id>" | "pv:<nome>" */
@@ -88,7 +95,10 @@ export class Chat {
 
   push(tabId: string, kind: ChatLineKind, text: string, at: number): void {
     const tab = this.tab(tabId) ?? this.tabs[0]!;
-    tab.lines.push({ kind, text, at });
+    // `text` fica SEMPRE sem marcacao (e' o que sonda, busca e log leem); as partes
+    // vao junto so' para a UI pintar o nome do item
+    const parts = hasLootMarkup(text) ? parseLootText(text) : undefined;
+    tab.lines.push(parts ? { kind, text: stripLootMarkup(text), at, parts } : { kind, text, at });
     if (tab.lines.length > MAX_LINES) tab.lines.shift();
     if (tab.id !== this.activeTabId) tab.unread++;
     this.version++;
