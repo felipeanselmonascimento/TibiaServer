@@ -18,6 +18,8 @@ export interface PreyConfirm { title: string; text: string; ok(): void }
 export function PreyWindow({ session, scene }: { session: GameSession; scene: MapScene }) {
   const prey = session.prey;
   const wildcards = session.player.resources.get(ResourceType.PreyWildcards) ?? 0;
+  // o mesmo dinheiro que o client de PC conta na compra: banco + o que esta' com voce
+  const ouro = (session.player.resources.get(ResourceType.BankBalance) ?? 0) + (session.player.resources.get(ResourceType.GoldEquipped) ?? 0);
   const [confirm, setConfirm] = useState<PreyConfirm | null>(null);
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) session.closePrey(); }}>
@@ -25,6 +27,7 @@ export function PreyWindow({ session, scene }: { session: GameSession; scene: Ma
         <header>
           <span>Prey</span>
           <span className="prey-costs">
+            <i data-testid="prey-gold"><b>{ouro.toLocaleString("pt-BR")}</b> gp</i>
             <i data-testid="prey-wildcards"><b>{wildcards}</b> wildcards</i>
             <i>lista <b>{prey.rerollPrice}</b> gp</i>
             <i>bonus <b>{prey.bonusRerollWildcards}</b> wc</i>
@@ -38,7 +41,7 @@ export function PreyWindow({ session, scene }: { session: GameSession; scene: Ma
             conteudo vazava para fora da moldura */}
         <div className="prey-scroll">
         <div className="prey-slots">
-          {prey.slots.map((s) => <PreySlotCard key={s.id} slot={s} session={session} scene={scene} wildcards={wildcards} ask={setConfirm} />)}
+          {prey.slots.map((s) => <PreySlotCard key={s.id} slot={s} session={session} scene={scene} wildcards={wildcards} ouro={ouro} ask={setConfirm} />)}
         </div>
         </div>
         <footer className="outfit-footer">
@@ -69,13 +72,12 @@ function Stars({ n }: { n: number }) {
   return <span className="prey-stars" title={`${cheias} de ${MAX_GRADE} estrelas`}>{"★".repeat(cheias)}{"☆".repeat(MAX_GRADE - cheias)}</span>;
 }
 
-function PreySlotCard({ slot, session, scene, wildcards, ask }: { slot: PreySlot; session: GameSession; scene: MapScene; wildcards: number; ask(c: PreyConfirm): void }) {
+function PreySlotCard({ slot, session, scene, wildcards, ouro, ask }: { slot: PreySlot; session: GameSession; scene: MapScene; wildcards: number; ouro: number; ask(c: PreyConfirm): void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [filter, setFilter] = useState("");
   const act = (action: number, index = 0) => session.preyAction(slot.id, action, index);
   const prey = session.prey;
   const gratis = formatPreyTime(slot.nextFreeReroll) === "Free";
-  const ouro = (session.player.resources.get(ResourceType.BankBalance) ?? 0) + (session.player.resources.get(ResourceType.GoldEquipped) ?? 0);
   const n = (v: number) => v.toLocaleString("pt-BR");
   /** confirmacao de wildcards, com o texto do client de PC */
   const pedirWildcards = (custo: number, faz: () => void) => ask({
