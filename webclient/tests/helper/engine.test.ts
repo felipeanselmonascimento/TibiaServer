@@ -27,8 +27,14 @@ function world() {
     now: () => now, isOnline: () => true, player, map, containers,
     say: (w) => log.push(`say ${w}`), useOnSelf: (id) => log.push(`self ${id}`), useItemById: (id) => log.push(`use ${id}`),
     useItemByIdWith: (id, t) => log.push(`usewith ${id} ${t.isCreature ? t.name : t.id}`), useItem: (i) => log.push(`useitem ${i.id}`),
-    attack: (id) => { player.attackingId = id; log.push(`attack ${id}`); }, cancelAttackAndFollow: () => log.push("cancel"), changed: () => {},
+    attack: (id) => { player.attackingId = id; log.push(`attack ${id}`); }, cancelAttackAndFollow: () => { player.attackingId = 0; log.push("cancel"); }, changed: () => {},
+    autopilotHunting: () => hunting,
+    autopilotRoute: () => route,
+    autoWalkTo: (pos) => { log.push(`walk ${pos.x},${pos.y}`); return true; },
+    stopWalking: () => log.push("stop"),
   };
+  let hunting = false;
+  let route: Array<{ x: number; y: number; z: number }> = [];
   const engine = new HelperEngine(host);
   let nextId = 10;
   const monster = (x: number, y: number, hp = 100) => {
@@ -36,7 +42,11 @@ function world() {
     map.addCreature(c); map.addThing(c, c.position, -1); return c;
   };
   const tick = (ms: number) => { for (let t = 0; t < ms; t += 50) { now += 50; (engine as unknown as { cycle(): void }).cycle(); } };
-  return { engine, player, map, log, monster, tick, advance: (ms: number) => { now += ms; } };
+  return {
+    engine, player, map, log, monster, tick, advance: (ms: number) => { now += ms; },
+    /** liga a hunt do autopilot com uma rota (e' ela que o Helper anda entre os bichos) */
+    hunt(nodes: Array<{ x: number; y: number; z: number }>) { hunting = true; route = nodes; },
+  };
 }
 
 describe("HelperConfig", () => {
@@ -108,6 +118,53 @@ describe("HelperEngine", () => {
     expect(w.log).toEqual([`attack ${near.id}`]);
     w.tick(600);
     expect(w.log.length).toBe(1);
+  });
+
+  it("alvo que some do mapa: larga o alvo e vai atras de outro", () => {
+    const w = world();
+    const alvo = w.monster(101, 100);
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; });
+    w.tick(300);
+    expect(w.log).toEqual([`attack ${alvo.id}`]);
+
+    // o bicho some da tela (morreu longe, andou para fora, foi teleportado): o servidor
+    // tira do tile mas ele continua conhecido por id, com vida e a ultima posicao
+    w.map.removeThing(alvo);
+    expect(w.map.getCreatureById(alvo.id)).toBe(alvo);
+    expect(w.map.isOnMap(alvo)).toBe(false);
+    const outro = w.monster(103, 100);
+    w.tick(300);
+
+    expect(w.log).toContain("cancel"); // largou o fantasma
+    expect(w.log[w.log.length - 1]).toBe(`attack ${outro.id}`);
+    expect(w.engine.status.targetId).toBe(outro.id);
+  });
+
+  it("alvo que some e nao ha' outro: fica sem alvo em vez de bater no fantasma", () => {
+    const w = world();
+    const alvo = w.monster(101, 100);
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; });
+    w.tick(300);
+    w.map.removeThing(alvo);
+    w.player.attackingId = alvo.id; // o jogo ainda acha que estamos atacando
+    w.tick(300);
+    expect(w.log).toContain("cancel");
+    expect(w.engine.status.targetId).toBe(0);
+    expect(w.engine.status.targetName).toBe("");
+    expect(w.log.filter((l) => l === `attack ${alvo.id}`).length).toBe(1); // nao reatacou o fantasma
+  });
+
+  it("alvo que some trava a rota? nao: ela volta a andar no tick seguinte", () => {
+    const w = world();
+    w.hunt([{ x: 104, y: 100, z: 7 }]);
+    const alvo = w.monster(101, 100);
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; });
+    w.tick(1200);
+    expect(w.log.some((l) => l.startsWith("walk "))).toBe(false); // lutando: a rota espera
+
+    w.map.removeThing(alvo); // o bicho sumiu
+    w.tick(1200);
+    expect(w.log.some((l) => l.startsWith("walk "))).toBe(true); // a rota seguiu sozinha
   });
 
   it("shooter: exori so' com bicho na area, respeita mana, cooldown do servidor e ordem estrita", () => {

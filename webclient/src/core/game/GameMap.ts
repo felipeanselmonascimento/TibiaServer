@@ -126,6 +126,18 @@ export class GameMap {
     this.creatures.delete(id);
   }
 
+  /**
+   * A criatura ainda esta' DE FATO num tile conhecido? O cache por id guarda a
+   * ultima posicao mesmo depois de ela sumir da tela (morreu, andou para fora da
+   * janela, foi teleportada): o servidor manda um `DeleteOnMap` que a tira do
+   * tile, mas ela continua conhecida por id — e um "fantasma" desses ainda tem
+   * `healthPercent > 0` e uma posicao plausivel. Quem decide alvo tem que usar
+   * isto, senao fica batendo em quem nao esta' mais la'.
+   */
+  isOnMap(c: Creature): boolean {
+    return this.getTile(c.position)?.things.includes(c) ?? false;
+  }
+
   private detachCreature(c: Creature): void {
     // o tile foi limpo; a criatura continua conhecida por id ate' o servidor mandar remover
     c.walk = null;

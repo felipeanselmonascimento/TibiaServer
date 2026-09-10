@@ -267,7 +267,8 @@ export class HelperEngine {
     const me = p.position;
     // pausa com alvo (o do jogo ou o que o Helper acabou de marcar); sem alvo mas com bicho a vista,
     // da' 600 ms para o auto target marcar
-    const marked = this.status.targetId ? this.host.map.getCreatureById(this.status.targetId) : undefined;
+    const markedRaw = this.status.targetId ? this.host.map.getCreatureById(this.status.targetId) : undefined;
+    const marked = markedRaw && this.host.map.isOnMap(markedRaw) ? markedRaw : undefined;
     let busy = !!this.attacking() || (!!marked && marked.healthPercent > 0 && inView(me, marked.position));
     if (busy && this.routeWalking) { this.host.stopWalking?.(); this.routeWalking = false; }
     if (!busy && this.monstersAround().some((m) => inView(me, m.position))) {
@@ -343,14 +344,21 @@ export class HelperEngine {
     for (const c of this.host.map.allCreatures()) {
       if (c === this.player || c.position.z !== z) continue;
       if (c.creatureType !== 1 || c.healthPercent <= 0) continue; // 1 = monstro; 3/4 = summons
-      if (!this.host.map.getTile(c.position)) continue; // fora da janela conhecida
+      if (!this.host.map.isOnMap(c)) continue; // sumiu da tela (ou o tile saiu da janela conhecida)
       out.push(c);
     }
     return out;
   }
+  /**
+   * O alvo do jogo, se ele ainda ESTIVER la'. Criatura que sumiu (morreu, andou
+   * para fora da tela, foi teleportada) continua no cache por id com a ultima
+   * posicao e vida — um fantasma. Tratar fantasma como alvo travava tudo: o
+   * quadrado vermelho ficava num tile vazio e a rota nunca seguia.
+   */
   private attacking(): Creature | undefined {
     const id = this.player.attackingId;
-    return id ? this.host.map.getCreatureById(id) : undefined;
+    const c = id ? this.host.map.getCreatureById(id) : undefined;
+    return c && this.host.map.isOnMap(c) ? c : undefined;
   }
 
   /** castHealingSpell: cooldown, soul e item-fonte; fala as palavras */
@@ -634,6 +642,15 @@ export class HelperEngine {
     const me = p.position;
     const mode = this.config.autoTargetMode;
     const current = this.attacking();
+    // o bicho sumiu (morreu fora da vista, andou para fora da tela, foi teleportado):
+    // larga o alvo na hora para o Helper escolher outro e a rota voltar a andar
+    if (!current && p.attackingId) {
+      this.host.cancelAttackAndFollow();
+      this.config.currentLockedTargetId = 0;
+      this.lastTargetId = 0;
+      this.status.targetName = ""; this.status.targetId = 0;
+      this.note("alvo sumiu: procurando outro", "target");
+    }
     // alvo atual valido e ainda a vista: mantem (a menos que a regra de troca abaixo mande)
     if (current && current.id !== this.lastTargetId && current.healthPercent > 0 && inView(me, current.position) && this.host.map.isSightClear(me, current.position)) {
       this.config.currentLockedTargetId = current.id;
