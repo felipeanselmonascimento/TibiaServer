@@ -201,26 +201,60 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .quest-tracker-list li b { display: block; font-size: 11px; color: #f0c75e; }
 .quest-tracker-list li span { color: #b8c0cc; white-space: pre-wrap; }
 
-/* M3: prey */
-.prey-window { width: min(900px, 96vw); }
-.prey-slots { display: flex; gap: 8px; }
-.prey-slot { flex: 1; min-width: 0; background: #0b1018; border: 1px solid #2c3646; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-height: 300px; }
-.prey-slot-title { font-weight: 600; display: flex; justify-content: space-between; }
-.prey-monster { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.prey-monster canvas { width: 96px !important; height: 96px !important; }
-.prey-bonus { display: flex; flex-direction: column; gap: 3px; }
-.prey-stars { color: #f0c75e; letter-spacing: 1px; }
-.prey-candidates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.prey-candidates button { font: inherit; font-size: 10px; background: #131a26; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; overflow: hidden; }
-.prey-candidates button canvas { width: 48px !important; height: 48px !important; }
-.prey-candidates button.on { border-color: #fff; background: #1f2937; }
+/* ------------------------------------------------------------------ M3: prey
+   Tres cartoes lado a lado. Os bichos sao menores do que eram (48 -> 40, e 34 em
+   tela baixa): com a arte grande, a fileira de acoes do slot caia para fora da
+   tela no celular. */
+.prey-window { width: min(900px, 96vw); --pw-line: rgba(255, 255, 255, .08); }
+.prey-costs { display: flex; flex-wrap: wrap; gap: 4px; }
+.prey-costs i { font-style: normal; font-size: 10.5px; color: #8b93a1; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.prey-costs i b { color: var(--sh-gold, #e8c15c); font-weight: 700; }
+.prey-slots { display: flex; gap: 8px; align-items: stretch; }
+.prey-slot {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; font-size: 12px; min-height: 260px;
+  padding: 9px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--pw-line);
+}
+.prey-slot.prey-state-2 { border-color: rgba(232, 193, 92, .35); } /* ativo (PreyState.Active = 2): moldura dourada */
+.prey-slot-title { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-weight: 700; }
+.prey-slot-title .muted { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; }
+.prey-locked, .prey-inactive { margin: auto 0; text-align: center; font-size: 11.5px; line-height: 1.5; }
+.prey-monster { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+/* caixa da arte: o InkFit centra e encaixa o bicho dentro dela (o canvas cru e' 64
+   e a criatura pode ocupar so' um canto). `pixelated` para o encolhimento nao borrar. */
+.prey-art { width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden; }
+.prey-art.big { width: 72px; height: 72px; }
+.prey-window canvas { image-rendering: pixelated; }
+.prey-bonus { display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, .04); }
+.prey-stars { color: var(--sh-gold, #e8c15c); letter-spacing: 1px; }
+.prey-candidates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.prey-candidates button {
+  font: inherit; font-size: 9.5px; cursor: pointer; padding: 4px 2px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .04); border: 1px solid transparent; border-radius: 9px;
+}
+.prey-candidates button:hover { background: rgba(255, 255, 255, .09); }
+
+.prey-candidates button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .5); }
 .prey-candidates button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .prey-selection { display: flex; flex-direction: column; gap: 6px; }
-.prey-racelist { height: 180px; }
-.prey-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.prey-actions button, .prey-selection .btn-ok { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 1px 6px; }
-.prey-actions button:disabled, .prey-selection .btn-ok:disabled { opacity: 0.5; cursor: default; }
-.prey-selection .btn-ok { background: #2f5d2f; }
+.prey-racelist { height: 150px; }
+.prey-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-top: 7px; border-top: 1px solid var(--pw-line); }
+.prey-actions button, .prey-selection .btn-ok {
+  font: inherit; font-size: 11px; cursor: pointer; padding: 5px 9px; border-radius: 8px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .05); border: 1px solid transparent;
+}
+.prey-actions button:hover { background: rgba(255, 255, 255, .1); }
+.prey-actions label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #8b93a1; }
+.prey-actions button:disabled, .prey-selection .btn-ok:disabled { opacity: .45; cursor: default; }
+.prey-selection .btn-ok { color: #0e1017; background: var(--sh-gold, #e8c15c); font-weight: 700; }
+
+@media (max-height: 560px) {
+  .prey-slot { min-height: 0; padding: 7px; gap: 5px; }
+  .prey-art { width: 34px; height: 34px; }
+  .prey-art.big { width: 56px; height: 56px; }
+  .prey-candidates { gap: 4px; }
+  .prey-racelist { height: 100px; }
+}
 
 /* M3: bestiario + charms */
 .bestiary-window { width: min(960px, 96vw); }

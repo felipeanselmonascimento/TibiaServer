@@ -5,6 +5,7 @@ import { Direction } from "@/core/game/Position";
 import { PREY_BONUS_NAMES, PreyAction, PreyOption, PreyState, formatPreyTime, preyBonusText, type PreySlot } from "@/core/game/Prey";
 import { ResourceType } from "@/core/game/LocalPlayer";
 import { OutfitPreview } from "./OutfitWindow";
+import { InkFit } from "./InkFit";
 
 /**
  * Janela de prey (0xE8/0xE9 -> 0xEB): 3 slots. Ativo mostra o monstro, o bonus (tipo,
@@ -19,7 +20,12 @@ export function PreyWindow({ session, scene }: { session: GameSession; scene: Ma
       <section className="panel-box outfit-window prey-window" data-testid="prey-window" onMouseDown={(e) => e.stopPropagation()}>
         <header>
           <span>Prey</span>
-          <span className="muted">wildcards {wildcards} · reroll {prey.rerollPrice} gp · bonus reroll {prey.bonusRerollWildcards} wc · lista {prey.listAllWildcards} wc</span>
+          <span className="prey-costs">
+            <i data-testid="prey-wildcards"><b>{wildcards}</b> wildcards</i>
+            <i>lista <b>{prey.rerollPrice}</b> gp</i>
+            <i>bonus <b>{prey.bonusRerollWildcards}</b> wc</i>
+            <i>qualquer <b>{prey.listAllWildcards}</b> wc</i>
+          </span>
           <span className="spacer" />
           <button type="button" title="Fechar" onClick={() => session.closePrey()}>×</button>
         </header>
@@ -43,7 +49,14 @@ function PreySlotCard({ slot, session, scene, wildcards }: { slot: PreySlot; ses
   const [filter, setFilter] = useState("");
   const act = (action: number, index = 0) => session.preyAction(slot.id, action, index);
   const races = scene.races;
-  const canonical = (s: PreySlot) => s.state === PreyState.Active || s.state === PreyState.Inactive;
+  /**
+   * Onde as acoes de lista aparecem. Antes era so' Active/Inactive: escolhendo o
+   * monstro sobrava so' o "Escolher", sem como pedir outra lista nem abrir a lista
+   * completa — e' a opcao que faltava em relacao ao client oficial, onde os dois
+   * botoes seguem la' durante a escolha.
+   */
+  const canonical = (s: PreySlot) => s.state === PreyState.Active || s.state === PreyState.Inactive
+    || s.state === PreyState.Selection || s.state === PreyState.SelectionChangeMonster;
   return (
     <div className={`prey-slot prey-state-${slot.state}`} data-testid={`prey-slot-${slot.id}`} data-state={slot.state}>
       <div className="prey-slot-title">Slot {slot.id + 1} <span className="muted">{formatPreyTime(slot.nextFreeReroll) === "Free" ? "reroll gratis" : `gratis em ${formatPreyTime(slot.nextFreeReroll)}`}</span></div>
@@ -56,7 +69,10 @@ function PreySlotCard({ slot, session, scene, wildcards }: { slot: PreySlot; ses
       {slot.state === PreyState.Active && slot.monster && (
         <div className="prey-active">
           <div className="prey-monster">
-            <OutfitPreview scene={scene} outfit={slot.monster.outfit} mounted={false} walking={false} direction={Direction.South} />
+            {/* InkFit: sem ele um bicho de 1 tile fica minusculo dentro do quadro de 64 */}
+            <InkFit className="prey-art big" key={slot.monster.name}>
+              <OutfitPreview scene={scene} outfit={slot.monster.outfit} mounted={false} walking={false} direction={Direction.South} scale={1} />
+            </InkFit>
             <b>{slot.monster.name}</b>
           </div>
           <div className="prey-bonus">
@@ -72,7 +88,9 @@ function PreySlotCard({ slot, session, scene, wildcards }: { slot: PreySlot; ses
           <div className="prey-candidates">
             {slot.monsters.map((m, i) => (
               <button type="button" key={i} className={picked === i ? "on" : ""} title={m.name} onClick={() => setPicked(i)}>
-                <OutfitPreview scene={scene} outfit={m.outfit} mounted={false} walking={false} direction={Direction.South} />
+                <InkFit className="prey-art" key={m.name}>
+                  <OutfitPreview scene={scene} outfit={m.outfit} mounted={false} walking={false} direction={Direction.South} scale={1} />
+                </InkFit>
                 <span>{m.name}</span>
               </button>
             ))}
@@ -93,9 +111,9 @@ function PreySlotCard({ slot, session, scene, wildcards }: { slot: PreySlot; ses
       )}
       {slot.state !== PreyState.Locked && (
         <div className="prey-actions">
-          {canonical(slot) && <button type="button" title={`Nova lista (${session.prey.rerollPrice} gp)`} onClick={() => act(PreyAction.ListReroll)}>Reroll lista</button>}
-          {slot.state === PreyState.Active && <button type="button" title={`Novo bonus (${session.prey.bonusRerollWildcards} wildcards)`} disabled={wildcards < session.prey.bonusRerollWildcards} onClick={() => act(PreyAction.BonusReroll)}>Reroll bonus</button>}
-          {canonical(slot) && <button type="button" title={`Escolher qualquer criatura (${session.prey.listAllWildcards} wildcards)`} disabled={wildcards < session.prey.listAllWildcards} onClick={() => act(PreyAction.ListAllCards)}>Lista completa</button>}
+          {canonical(slot) && <button type="button" title={`Nova lista (${session.prey.rerollPrice} gp)`} onClick={() => act(PreyAction.ListReroll)}>Nova lista</button>}
+          {slot.state === PreyState.Active && <button type="button" title={`Novo bonus (${session.prey.bonusRerollWildcards} wildcards)`} disabled={wildcards < session.prey.bonusRerollWildcards} onClick={() => act(PreyAction.BonusReroll)}>Novo bonus</button>}
+          {canonical(slot) && <button type="button" title={`Escolher qualquer criatura (${session.prey.listAllWildcards} wildcards)`} disabled={wildcards < session.prey.listAllWildcards} onClick={() => act(PreyAction.ListAllCards)}>Qualquer criatura</button>}
           {slot.state === PreyState.Active && (
             <label title="Ao acabar o tempo, o servidor sorteia de novo sozinho">
               <input type="checkbox" checked={slot.option === PreyOption.AutomaticReroll} onChange={(e) => act(PreyAction.Option, e.target.checked ? PreyOption.AutomaticReroll : PreyOption.None)} /> auto
