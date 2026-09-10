@@ -254,6 +254,45 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .character-tabs button { text-align: left; }
 .character-content { flex: 1; min-width: 0; overflow-y: auto; font-size: 12px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; }
 .character-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+/* ------------------------------------------------------------------ Cyclopedia > Character
+   A coluna de abas nao rolava e passava do rodape: o "Itens" (ultimo) ficava fora da
+   tela em celular deitado e nao dava para clicar. Em tela baixa as abas viram uma
+   FILA rolavel em cima e o conteudo fica com a altura que sobra. */
+.character-window { --cw-line: rgba(255, 255, 255, .08); }
+.character-window > header .muted { font-size: 11px; letter-spacing: .4px; text-transform: uppercase; }
+.character-side { overflow-y: auto; min-height: 0; }
+.character-side canvas { border: 1px solid var(--cw-line); }
+.character-tabs button {
+  width: 100%; padding: 7px 10px; font-size: 12px; font-weight: 600; text-align: left;
+  color: #c8d0dc; background: rgba(255, 255, 255, .04); border: 1px solid transparent; border-radius: 8px;
+  transition: background .15s ease, color .15s ease;
+}
+.character-tabs button:hover { background: rgba(255, 255, 255, .09); }
+.character-tabs button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
+.character-content { background: rgba(0, 0, 0, .3); border-color: var(--cw-line); border-radius: 10px; padding: 10px 12px; }
+/* pares rotulo/valor: rotulo discreto a esquerda, numero alinhado a direita */
+.character-window .kv td { padding: 5px 4px; border-bottom: 1px solid var(--cw-line); }
+.character-window .kv tr:last-child td { border-bottom: 0; }
+.character-window .kv td:first-child { color: #8b93a1; font-size: 11px; }
+.character-window .kv td:last-child { text-align: right; color: #eef2f8; font-variant-numeric: tabular-nums; }
+/* listas (achievements, mortes): uma linha por item, com respiro e separador */
+.character-content ul.plain li { display: flex; align-items: baseline; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--cw-line); }
+.character-content ul.plain li:last-child { border-bottom: 0; }
+.character-content ul.plain li > .muted { margin-left: auto; text-align: right; white-space: nowrap; font-size: 11px; }
+.items-group b { display: block; margin: 4px 0 6px; }
+.items-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+
+@media (max-height: 560px) {
+  .character-body { flex-direction: column; height: auto; max-height: none; gap: 8px; }
+  .character-side { flex-direction: row; width: auto; align-items: center; gap: 8px; overflow: visible; }
+  .character-side canvas { width: 64px !important; height: 64px !important; }
+  .character-tabs { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+  .character-tabs::-webkit-scrollbar { display: none; }
+  .character-tabs button { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; }
+  .character-content { max-height: 46vh; }
+  .character-cols { grid-template-columns: 1fr; }
+}
+
 .kv { border-collapse: collapse; width: 100%; }
 .kv td { padding: 2px 4px; vertical-align: top; }
 .kv td:first-child { color: #b8c0cc; white-space: nowrap; width: 1%; }
