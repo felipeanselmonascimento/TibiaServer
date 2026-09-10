@@ -17,10 +17,9 @@
   width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; overflow: hidden;
   border-radius: 12px; border: 1px solid rgba(232, 193, 92, .35); background: rgba(0, 0, 0, .35);
 }
-/* o painter ancora o outfit no canto INFERIOR-DIREITO do canvas de 64: encolher a caixa
-   corta justamente onde ele desenha, entao a caixa e o canvas tem o mesmo tamanho (1:1,
-   sem reamostrar o pixel art). O inline style do OutfitPreview e' 128px, dai o important. */
-.npc-face .outfit-preview { width: 64px !important; height: 64px !important; }
+/* o canvas fica no tamanho da arte; quem centra (e encolhe, se precisar) e' o NpcFace,
+   que mede a TINTA e aplica o transform — escalar por CSS reamostraria o pixel art */
+.npc-face .outfit-preview { width: 64px; height: 64px; }
 .npc-face .npc-initial { font-size: 20px; font-weight: 800; color: var(--sh-gold, #e8c15c); }
 .npc-head { min-width: 0; flex: 1; }
 .npc-head .npc-name { font-size: 14px; font-weight: 800; letter-spacing: .3px; color: #f4e7c3; }
@@ -66,10 +65,10 @@
 }
 .shell.mobile .npc-dialog header { padding: 5px 8px; }
 .shell.mobile .npc-face { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; }
-.shell.mobile .npc-face .outfit-preview { transform: scale(.625); }
+/* o transform do retrato e' calculado no NpcFace (medida da tinta); aqui so' a caixa muda */
 .shell.mobile .npc-head .npc-sub { display: none; }
 .shell.mobile .npc-log { padding: 8px; gap: 5px; }
-.shell.mobile .npc-chips { padding: 8px 8px 2px; gap: 10px; justify-content: center; }
+.shell.mobile .npc-chips { padding: 8px 8px 2px; gap: 10px; justify-content: flex-start; }
 /* Botao do NPC no celular: o ICONE E' O BOTAO — sem pilula, sem bolinha, sem moldura.
    Com a palavra inteira ("deposit all") eles quebravam em tres linhas e nao sobrava
    cartao para a conversa. O icone sai no tamanho NATIVO da folha (35 px, sem

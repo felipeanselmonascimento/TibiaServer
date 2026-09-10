@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import { NpcButtonId, type NpcButton } from "@/core/game/NpcChat";
@@ -64,6 +64,66 @@ function Chip({ button, onClick, draw }: { button: NpcButton; onClick(): void; d
 }
 
 /**
+ * Retrato do NPC centrado NA MARRA. Nao da' para centrar pela caixa: o quadro do
+ * painter tem o tamanho da ARTE (32 ou 64) e varios outfits desenham o boneco num
+ * canto dela — o Naji, por exemplo, e' arte de 64x64 com um bonequinho de 32 no
+ * canto inferior-direito. Entao aqui se mede a TINTA (os pixels opacos do canvas)
+ * uma vez, depois que o desenho sai completo, e desloca o canvas para o centro da
+ * caixinha. Serve para qualquer outfit, pequeno ou grande.
+ */
+function NpcFace({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let raf = 0;
+    let tentativas = 0;
+    const tick = () => {
+      const canvas = el.querySelector("canvas");
+      const ctx = canvas?.getContext("2d", { willReadFrequently: true });
+      if (canvas && ctx) {
+        canvas.style.transform = "none"; // mede sempre no estado cru (1 px do canvas = 1 px na tela)
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let x0 = canvas.width, y0 = canvas.height, x1 = -1, y1 = -1;
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            if (data[(y * canvas.width + x) * 4 + 3]! <= 8) continue;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+        if (x1 >= 0) {
+          // A escala segue a TINTA, nao o canvas: um quadro de 64 com um boneco de 32
+          // dentro deixava o retrato minusculo. So' encolhe se o boneco nao couber
+          // (NPC de 2 tiles), e nunca AUMENTA — pixel art esticada fica borrada.
+          const caixa = el.getBoundingClientRect();
+          const quadro = canvas.getBoundingClientRect(); // ainda sem transform: 1 px do canvas = 1 px na tela
+          const larguraTinta = x1 - x0 + 1;
+          const alturaTinta = y1 - y0 + 1;
+          const k = Math.min(1, caixa.width / larguraTinta, caixa.height / alturaTinta);
+          // onde a tinta cai depois de escalar em volta do CENTRO do canvas...
+          const tintaX = quadro.x + quadro.width / 2 + ((x0 + x1 + 1) / 2 - canvas.width / 2) * k;
+          const tintaY = quadro.y + quadro.height / 2 + ((y0 + y1 + 1) / 2 - canvas.height / 2) * k;
+          // ...e o empurrao que falta para ela cair no centro da caixinha
+          const dx = caixa.x + caixa.width / 2 - tintaX;
+          const dy = caixa.y + caixa.height / 2 - tintaY;
+          canvas.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`;
+          return; // a tinta nao anda entre quadros: mede uma vez e pronto
+        }
+      }
+      if (++tentativas < 180) raf = requestAnimationFrame(tick); // ainda carregando as folhas
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // mede UMA vez por outfit: quem troca o NPC troca a `key` e remonta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <div className="npc-face" ref={box}>{children}</div>;
+}
+
+/**
  * Janela de conversa com NPC. O 0x1C manda os botoes (o texto de cada um e' a
  * palavra que o NPC entende) e e' ele quem abre e fecha a janela; a fala do NPC
  * so' vira balao. Digitar aqui fala no canal do NPC (TALKTYPE_PRIVATE_PN).
@@ -92,10 +152,10 @@ export function NpcDialog({ session, scene, onFocusChange }: {
   return (
     <section className="npc-dialog" data-testid="npc-dialog" onMouseDown={(e) => e.stopPropagation()}>
       <header>
-        <div className="npc-face">
-          {npc ? <OutfitPreview scene={scene} outfit={npc.outfit} mounted={false} walking={false} direction={Direction.South} />
+        <NpcFace key={npc ? npc.outfit.lookType : "sem-npc"}>
+          {npc ? <OutfitPreview scene={scene} outfit={npc.outfit} mounted={false} walking={false} direction={Direction.South} scale={1} />
             : <span className="npc-initial">{name.slice(0, 1).toUpperCase()}</span>}
-        </div>
+        </NpcFace>
         <div className="npc-head">
           <div className="npc-name">{name}</div>
           <div className="npc-sub">conversa</div>
