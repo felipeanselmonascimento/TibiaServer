@@ -51,6 +51,7 @@ import { TouchStick } from "../shell/TouchStick";
 import { Icon } from "../shell/icons";
 import { Switch } from "../components/ui/switch";
 import { OptionsPanel, ambientValue, type AmbientPreset } from "../components/OptionsPanel";
+import { arrivedAtHunt } from "@/core/game/AutopilotPhases";
 import { useIsMobile, useMediaQuery } from "../shell/useMediaQuery";
 import { PHASE_LABEL } from "../components/HuntsWindow";
 import "../shell/shell.css";
@@ -131,6 +132,37 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   }, [createMapRenderer]);
 
   useEffect(() => { rendererRef.current?.setScene(game.scene); }, [game.scene]);
+
+  /**
+   * Chegou na hunt: sai tudo da frente. O servidor prepara a copia da area
+   * ("preparando a hunt 40%") e SO' ENTAO teleporta o personagem para dentro, ja'
+   * no meio dos bichos — quem tinha a janela Hunts (ou a gaveta) aberta caia
+   * lutando atras dela e precisava fechar na mao. Depois disso a fase vai e volta
+   * entre hunt/loot/flee e nao fecha mais nada, para nao atrapalhar quem abriu de
+   * proposito no meio da caçada.
+   *
+   * A troca de fase e' lida no EVENTO, nao no render: com a copia da area ja'
+   * pronta de uma hunt anterior, "loading" e "hunt" chegam no mesmo quadro, o
+   * React coalesce os dois num render so' e a fase de preparo — que e' o que marca
+   * a chegada — nunca apareceria aqui (a sonda pegou exatamente isso).
+   */
+  useEffect(() => {
+    const session = game.session;
+    if (!session) return;
+    let before = session.autopilot.phase;
+    return session.events.on("changed", () => {
+      const now = session.autopilot.phase;
+      if (now === before) return;
+      const was = before;
+      before = now;
+      if (!arrivedAtHunt(was, now)) return;
+      setPanel(null);
+      setHuntsOpen(false);
+      setHelperOpen(false);
+      setMenu(null);
+      setUseWith(null);
+    });
+  }, [game.session]);
   // luz do mapa: o valor do jogador vale para todo frame, inclusive antes de entrar no jogo
   useEffect(() => { rendererRef.current?.setMinAmbientLight(ambientValue(ambient)); }, [ambient, game.scene]);
   const changeAmbient = useCallback((id: AmbientPreset) => { setAmbient(id); settings.set(AMBIENT_SETTING, id); }, [settings]);
