@@ -8,6 +8,7 @@ import { Direction, positionEquals, positionKey, type Position } from "@/core/ga
 import { MAP_AWARE_UNDERGROUND_RANGE, MAP_MAX_Z, MAP_SEA_FLOOR, MAP_UNDERGROUND_FLOOR } from "@/core/game/GameMap";
 import type { Tile } from "@/core/game/Tile";
 import { Creature, Item, StackPriority, type Effect, type Missile, type Thing } from "@/core/game/Thing";
+import { ambientDarkness } from "../light";
 
 const TILE = 32;
 const MAX_ELEVATION = 24;
@@ -59,6 +60,8 @@ export class PixiMapRenderer implements IMapRenderer {
   private lightCanvas: HTMLCanvasElement | null = null;
   private lightSprite: Sprite | null = null;
   private lightSource: ImageSource | null = null;
+  /** piso de luz ambiente escolhido pelo jogador (0 = como o Tibia, 1 = sempre claro) */
+  private minAmbient = 0;
   /** estado do ultimo frame para o hit-test */
   private last = { scale: 1, originX: 0, originY: 0, cam: { x: 0, y: 0, z: 7 } as Position };
 
@@ -81,6 +84,8 @@ export class PixiMapRenderer implements IMapRenderer {
 
   stats(): RendererStats { return { sheetsLoaded: this.sheets?.loaded ?? 0, spritesDrawn: this.spritesUsed, drawMs: this.lastDrawMs }; }
   isReady(): boolean { return this.frames >= 2 && !!this.sheets && this.sheets.pending === 0; }
+
+  setMinAmbientLight(value: number): void { this.minAmbient = Math.min(1, Math.max(0, value)); }
 
   setScene(scene: MapScene | null): void {
     // os sprites do pool ainda apontam para texturas da cena velha: soltar ANTES de destruir
@@ -199,8 +204,7 @@ export class PixiMapRenderer implements IMapRenderer {
     const sprite = this.lightSprite;
     if (!canvas || !sprite || !this.lightSource) return;
     const { map } = scene;
-    const intensity = map.light.intensity;
-    const darkness = cam.z > MAP_SEA_FLOOR ? 0.85 : Math.min(0.85, Math.max(0, 1 - intensity / 255));
+    const darkness = ambientDarkness(map.light.intensity, cam.z > MAP_SEA_FLOOR, this.minAmbient);
     if (darkness <= 0.02) { sprite.visible = false; return; }
     sprite.visible = true;
     const DIV = 4;

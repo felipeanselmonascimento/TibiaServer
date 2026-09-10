@@ -36,6 +36,12 @@ export interface IMapRenderer {
   /** tile (no andar do jogador) sob um ponto do canvas, em px CSS relativos ao canvas */
   pickTile(x: number, y: number): Position | null;
   /**
+   * piso de luz ambiente (0..1) escolhido pelo jogador: 0 = a escuridao do Tibia
+   * (caverna e noite fechadas), 1 = mapa sempre claro. Mesmo papel do
+   * `minimumAmbientLight` do OTClient.
+   */
+  setMinAmbientLight(value: number): void;
+  /**
    * o mapa ja' foi desenhado com TODAS as folhas que ele pediu (nenhuma em voo):
    * a tela de carregando da entrada so' sai quando isso vira true
    */

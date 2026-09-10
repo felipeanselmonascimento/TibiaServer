@@ -50,11 +50,14 @@ import { Drawer, MobileChip, Rail, RotateOverlay, TapModes, type MobilePanel, ty
 import { TouchStick } from "../shell/TouchStick";
 import { Icon } from "../shell/icons";
 import { Switch } from "../components/ui/switch";
+import { OptionsPanel, ambientValue, type AmbientPreset } from "../components/OptionsPanel";
 import { useIsMobile, useMediaQuery } from "../shell/useMediaQuery";
 import { PHASE_LABEL } from "../components/HuntsWindow";
 import "../shell/shell.css";
 
 const HOTKEYS_SETTING = "hotkeys";
+/** piso de luz ambiente escolhido pelo jogador (OptionsPanel), no browser dele */
+const AMBIENT_SETTING = "options.ambient";
 const helperSettingKey = (playerId: number) => `helper.${playerId}`;
 
 const KEY_TO_DIRECTION: Record<string, DirectionValue> = {
@@ -92,6 +95,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [tapMode, setTapMode] = useState<TapMode | null>(null);
   /** item multiuso esperando alvo (o "Use with ..." do client) */
   const [useWith, setUseWith] = useState<Item | null>(null);
+  /** luz do mapa: piso de ambiente escolhido pelo jogador (0 = escuridao do Tibia) */
+  const [ambient, setAmbient] = useState<AmbientPreset>(() => ((settings.get(AMBIENT_SETTING) as AmbientPreset | null) ?? "escuro"));
   const [rightTab, setRightTab] = useState<RightTab>("auto");
   const [mapFull, setMapFull] = useState(false);
   /**
@@ -126,6 +131,9 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   }, [createMapRenderer]);
 
   useEffect(() => { rendererRef.current?.setScene(game.scene); }, [game.scene]);
+  // luz do mapa: o valor do jogador vale para todo frame, inclusive antes de entrar no jogo
+  useEffect(() => { rendererRef.current?.setMinAmbientLight(ambientValue(ambient)); }, [ambient, game.scene]);
+  const changeAmbient = useCallback((id: AmbientPreset) => { setAmbient(id); settings.set(AMBIENT_SETTING, id); }, [settings]);
 
   // monitor de engasgadas (F12: __perf.enable() / __perf.dump() / __perf.disable())
   useEffect(() => {
@@ -487,6 +495,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       <QuestTrackerPanel session={session} />
       <BestiaryTrackerPanel session={session} scene={scene} />
       <VipPanel session={session} />
+      <OptionsPanel ambient={ambient} onAmbient={changeAmbient} />
       <HotkeysPanel session={session} onChange={saveHotkeys} />
     </>
   );
