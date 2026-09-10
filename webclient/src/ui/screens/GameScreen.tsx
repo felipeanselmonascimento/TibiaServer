@@ -35,6 +35,7 @@ import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, readItemDrag } from "../dnd";
+import { ConditionIcons } from "../components/ConditionIcons";
 import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 import { HelperWindow } from "../components/HelperWindow";
 import { HelperPanel } from "../components/HelperPanel";
@@ -497,6 +498,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               <>
                 <div className="sh-vital"><span className="sh-label">Vida</span><div className="sbar life"><i style={{ width: `${hp}%` }} /></div><span className="val">{hp}%</span></div>
                 <div className="sh-vital"><span className="sh-label">Mana</span><div className="sbar mana"><i style={{ width: `${mp}%` }} /></div><span className="val">{mp}%</span></div>
+                {session && <ConditionIcons session={session} />}
               </>
             )}
           </header>

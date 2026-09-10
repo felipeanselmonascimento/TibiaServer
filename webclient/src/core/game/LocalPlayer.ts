@@ -1,4 +1,5 @@
 import { Creature, type Item } from "./Thing";
+import { conditionsOf, type ConditionIcon } from "./PlayerConditions";
 import type { Position } from "./Position";
 
 export interface PlayerStats {
@@ -49,6 +50,8 @@ export class LocalPlayer extends Creature {
   knownSpells: number[] = [];
   /** IconPz do OTClient (const.h): bit 14 dos player states */
   get isInPz(): boolean { return (this.states & (1n << 14n)) !== 0n; }
+  /** os icones de condicao acesos (0xA2), na ordem do client oficial */
+  get conditions(): ConditionIcon[] { return conditionsOf(this.states); }
   /** saldos do 0xEE por tipo (ResourceType); u64 do wire cabe em number para o que a UI mostra */
   readonly resources = new Map<number, number>();
   serverBeat = 50;

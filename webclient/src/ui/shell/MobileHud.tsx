@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ConditionIcons } from "../components/ConditionIcons";
 import type { GameSession } from "@/core/game/GameSession";
 import { Icon, type IconName } from "./icons";
 
@@ -63,6 +64,7 @@ export function MobileChip({ session, pills }: { session: GameSession; pills: Re
           <div className="sbar mana"><i style={{ width: `${mp}%` }} /></div>
         </div>
       </div>
+      <ConditionIcons session={session} />
       <div className="m-pills">{pills}</div>
     </div>
   );

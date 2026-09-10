@@ -482,7 +482,10 @@ export class GameParser {
       case ServerOpcode.PlayerDataBasic: this.parsePlayerInfo(msg); return;
       case ServerOpcode.PlayerData: this.parsePlayerStats(msg); return;
       case ServerOpcode.PlayerSkills: this.parsePlayerSkills(msg); return;
-      case ServerOpcode.PlayerState: { this.player.states = msg.getU64(); msg.getU8(); return; }
+      // 0xA2: u64 de icones (PlayerIcon do Canary) + u8 do taint de Bakragore. Sem o
+      // onStatsChanged a barra de vida so' redesenhava no proximo pacote de stats e o
+      // icone de condicao aparecia atrasado (ou nem aparecia, parado dentro da PZ)
+      case ServerOpcode.PlayerState: { this.player.states = msg.getU64(); msg.getU8(); this.events.onStatsChanged?.(); return; }
       case ServerOpcode.ClearTarget: { const seq = msg.getU32(); this.events.onClearTarget?.(seq); return; }
       case ServerOpcode.SpellDelay: { const id = msg.getU16(); const ms = msg.getU32(); this.player.spellCooldowns.set(id, this.now() + ms); return; }
       case ServerOpcode.SpellGroupDelay: { const g = msg.getU8(); const ms = msg.getU32(); this.player.groupCooldowns.set(g, this.now() + ms); return; }
