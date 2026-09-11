@@ -50,9 +50,9 @@ describe("weapon proficiency", () => {
 
   it("a experiencia nova nao apaga os perks escolhidos", () => {
     const p = comTabela();
-    p.setWindow(7773, 1750, [{ level: 1, index: 0 }]);
+    p.setWindow(7773, 1750, [{ level: 0, index: 0 }]);
     p.setExperience(7773, 1800, true);
-    expect(p.weapons.get(7773)?.perks).toEqual([{ level: 1, index: 0 }]);
+    expect(p.weapons.get(7773)?.perks).toEqual([{ level: 0, index: 0 }]);
     expect(p.weapons.get(7773)?.upgrade).toBe(true);
   });
 
@@ -81,19 +81,29 @@ describe("weapon proficiency", () => {
 describe("modify (SU2026)", () => {
   it("a celula trocada mostra o perk da arvore de ORIGEM", () => {
     const p = comTabela();
-    // a celula (1,0) do machado passa a valer o perk da espada (arvore 5, nivel 0, indice 0)
-    p.setWindow(7773, 30000, [], [{ level: 1, index: 0, srcTree: 5, srcLevel: 0, srcIndex: 0 }]);
-    expect(p.perkAt(7773, 1, 0)).toEqual({ t: 0, v: 1 });
-    expect(p.modOf(7773, 1, 0)).toBeTruthy();
+    // a 1a celula do machado (nivel 0 do FIO) passa a valer o perk da espada
+    p.setWindow(7773, 30000, [], [{ level: 0, index: 0, srcTree: 5, srcLevel: 0, srcIndex: 0 }]);
+    expect(p.perkAt(7773, 0, 0)).toEqual({ t: 0, v: 1 });
+    expect(p.modOf(7773, 0, 0)).toBeTruthy();
     // as outras continuam as da propria arvore
-    expect(p.perkAt(7773, 2, 0)).toEqual({ t: 25, v: 0.04, s: 10 });
-    expect(p.modOf(7773, 2, 0)).toBeUndefined();
+    expect(p.perkAt(7773, 1, 0)).toEqual({ t: 25, v: 0.04, s: 10 });
+    expect(p.modOf(7773, 1, 0)).toBeUndefined();
   });
 
   it("0xC4 sem bloco de troca limpa as trocas anteriores", () => {
     const p = comTabela();
-    p.setWindow(7773, 30000, [], [{ level: 1, index: 0, srcTree: 5, srcLevel: 0, srcIndex: 0 }]);
+    p.setWindow(7773, 30000, [], [{ level: 0, index: 0, srcTree: 5, srcLevel: 0, srcIndex: 0 }]);
     p.setWindow(7773, 30000, []);
-    expect(p.modOf(7773, 1, 0)).toBeUndefined();
+    expect(p.modOf(7773, 0, 0)).toBeUndefined();
+  });
+});
+
+describe("nivel no fio e' base ZERO (como o client de PC manda)", () => {
+  it("perkAt(0,...) e' a PRIMEIRA fileira da arvore", () => {
+    const p = comTabela();
+    p.setWindow(7773, 30000, []);
+    expect(p.perkAt(7773, 0, 0)).toEqual({ t: 2, v: 1 });          // fileira 1 na tela
+    expect(p.perkAt(7773, 2, 1)).toEqual({ t: 21, v: 5 });         // fileira 3, 2a opcao
+    expect(p.perkAt(7773, 3, 0)).toBeUndefined();                  // nao existe fileira 4
   });
 });

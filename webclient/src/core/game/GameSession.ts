@@ -951,13 +951,21 @@ export class GameSession {
     this.changed();
   }
   closeProficiency(): void { this.proficiency.open = false; this.changed(); }
-  /** salva a escolha de perks da arma (acao 0x03: arma, quantas celulas, [nivel, indice]*) */
+  /**
+   * Salva a escolha de perks da arma (acao 0x03: arma, quantas celulas, [nivel,
+   * indice]*, contados do ZERO). Lista VAZIA vai pela acao 0x02 (limpar), como o
+   * client de PC faz — o 0x03 com zero celulas nao limparia nada do outro lado.
+   */
   saveProficiency(weaponId: number, perks: PerkChoice[]): void {
     if (!this.isOnline) return;
-    const m = new OutputMessage(4 + perks.length * 2);
-    m.addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x03).addU16(weaponId).addU8(perks.length);
-    for (const p of perks) m.addU8(p.level).addU8(p.index);
-    this.send(m.toBytes());
+    if (perks.length === 0) {
+      this.send(new OutputMessage(4).addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x02).addU16(weaponId).toBytes());
+    } else {
+      const m = new OutputMessage(4 + perks.length * 2);
+      m.addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x03).addU16(weaponId).addU8(perks.length);
+      for (const p of perks) m.addU8(p.level).addU8(p.index);
+      this.send(m.toBytes());
+    }
     this.proficiency.setWindow(weaponId, this.proficiency.weapons.get(weaponId)?.experience ?? 0, perks);
     this.changed();
   }

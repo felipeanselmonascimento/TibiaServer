@@ -78,10 +78,10 @@ export function ProficiencyWindow({ session, scene }: { session: GameSession; sc
     setRascunho(escolhas.filter((e) => e.level !== level));
     setRemover(null);
   };
-  /** experiencia que abre o nivel (a barra mostra o quanto falta) */
+  /** experiencia que abre a fileira (nivel do fio, base zero) */
   const limiar = (level: number) => {
     const par = prof.table?.itens[String(arma)];
-    return (par && prof.table?.xp[par[1]]?.[level - 1]) || 0;
+    return (par && prof.table?.xp[par[1]]?.[level]) || 0;
   };
 
   return (
@@ -138,15 +138,15 @@ export function ProficiencyWindow({ session, scene }: { session: GameSession; sc
                 </div>
 
                 <div className="prof-niveis">
-                  {arvore.niveis.map((perks, i) => {
-                    const level = i + 1;
-                    const liberado = level <= nivel;
+                  {arvore.niveis.map((perks, level) => {
+                    // `level` e' o do fio (base zero); na tela a fileira se chama level+1
+                    const liberado = level < nivel;
                     const escolhido = escolhaDoNivel(level);
                     const falta = Math.max(0, limiar(level) - estado.experience);
                     return (
                       <div key={level} className={`prof-nivel${liberado ? " aberto" : " trancado"}`}>
-                        <span className="prof-nivel-n" title={liberado ? `nível ${level} alcançado` : `nível ${level} trancado`}>
-                          {liberado ? level : "🔒"}
+                        <span className="prof-nivel-n" title={liberado ? `nível ${level + 1} alcançado` : `nível ${level + 1} trancado`}>
+                          {liberado ? level + 1 : "🔒"}
                         </span>
                         <div className="prof-perks">
                           {perks.map((_perk, idx) => {
@@ -156,7 +156,7 @@ export function ProficiencyWindow({ session, scene }: { session: GameSession; sc
                             <span key={idx} className="prof-celula">
                               <button type="button" disabled={!liberado}
                                 className={`prof-perk${escolhido === idx ? " on" : ""}${escolhido === idx && !salvo(level, idx) ? " rascunho" : ""}${trocada ? " trocada" : ""}`}
-                                title={!liberado ? `abre no nível ${level}` : escolhido === idx ? "tocar de novo para tirar" : "escolher"}
+                                title={!liberado ? `abre no nível ${level + 1}` : escolhido === idx ? "tocar de novo para tirar" : "escolher"}
                                 onClick={() => liberado && escolher(level, idx)}>
                                 {escolhido === idx && <em className="prof-marca">{salvo(level, idx) ? "✓" : "•"}</em>}
                                 {perkTexto(perk, (id) => session.helper.catalog.get(id)?.name)}

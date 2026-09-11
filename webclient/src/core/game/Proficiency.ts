@@ -20,7 +20,16 @@ export interface ProficiencyTable {
   xp: Record<string, number[]>;
 }
 
-/** escolha do jogador numa celula da arvore */
+/**
+ * Escolha do jogador numa celula da arvore.
+ *
+ * `level` e `index` sao os do FIO, contados do ZERO — e' o que o client de PC manda
+ * (`var_43_1[iter_43_0 - 1] = iter_43_2 - 1` no onApplyChanges) e o que o servidor
+ * usa para indexar a tabela (`profIt->second.level[level].perks`). Mandar 1-based
+ * gravava a escolha na fileira seguinte, e o eco do servidor nunca casava com a
+ * fileira clicada: a marca de "escolhido" sumia depois de salvar. A janela mostra
+ * `level + 1`.
+ */
 export interface PerkChoice { level: number; index: number }
 
 /**
@@ -29,6 +38,7 @@ export interface PerkChoice { level: number; index: number }
  * para client marcado como OTC, que e' o nosso caso (login com OS 11).
  */
 export interface PerkModification { level: number; index: number; srcTree: number; srcLevel: number; srcIndex: number }
+/* (nivel e indice tambem contados do zero, como no PerkChoice) */
 
 /** custos do servidor (weapon_proficiency.hpp): 1a celula 250 dust, 2a 1000 */
 export const MODIFY_COST = [250, 1000];
@@ -165,7 +175,7 @@ export class Proficiency {
   perkAt(weaponId: number, level: number, index: number): Perk | undefined {
     const mod = this.modOf(weaponId, level, index);
     if (mod) return this.table?.arvores[String(mod.srcTree)]?.niveis[mod.srcLevel]?.[mod.srcIndex];
-    return this.tree(weaponId)?.niveis[level - 1]?.[index];
+    return this.tree(weaponId)?.niveis[level]?.[index];
   }
 
   tree(weaponId: number): ProficiencyTree | undefined {
