@@ -8,12 +8,20 @@ import { auraArt, auraPhase, auraPlan } from "../auras";
 
 /** tamanho logico padrao do preview: cabe um sprite 64x64 (montaria) ancorado no canto */
 export const OUTFIT_PREVIEW_SIZE = 64;
-/** quadro do editor: as auras sao sprites de 96 ou 128 e nao cabem nos 64 */
-export const OUTFIT_STAGE_SIZE = 128;
+/**
+ * Quadro do editor: as auras sao sprites de 96 ou 128 e nao cabem nos 64. Com o boneco
+ * CENTRADO no quadro (e nao mais empurrado pela aura), a maior delas — Frost Shards,
+ * 128x128 deslocada 40 — so' cabe inteira a partir de 144; 176 deixa folga para uma
+ * aura maior no futuro. O palco corta o que sobra, igual dos quatro lados.
+ */
+export const OUTFIT_STAGE_SIZE = 176;
 /** teto de folhas vivas no cache do painter (cada uma e' um PNG 384x384 decodificado) */
 const MAX_SHEETS_CACHE = 48;
 /** lado do tile, em pixels (o `width`/`height` do ThingType vem em tiles) */
 const TILE = 32;
+
+/** caixa dos pixels opacos de um sprite, e o tamanho do sprite */
+interface InkBox { x0: number; y0: number; x1: number; y1: number; w: number; h: number }
 
 export interface OutfitPose {
   /** direcao do personagem (N/E/S/W) */
@@ -50,6 +58,8 @@ export class OutfitPainter {
   /** auras cujas folhas ja' foram pedidas, e o ultimo quadro pronto de cada uma */
   private readonly auraWarm = new Set<number>();
   private readonly auraLast = new Map<number, number>();
+  /** caixa da TINTA de um sprite (ver inkBox): null = folha vazia/inexistente */
+  private readonly ink = new Map<number, InkBox | null>();
 
   /** x do canto esquerdo do sprite */
   private left(w: number): number { return this.anchorX - w; }
@@ -66,11 +76,10 @@ export class OutfitPainter {
   onLoad(fn: () => void): () => void { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
 
   /**
-   * `centered` desenha o boneco no MEIO do quadro em vez do canto inferior-direito.
-   * A ancora do jogo e' o canto (assim o sprite de 32 e o de 64 casam no mesmo tile), e
-   * num quadro grande isso joga a maioria dos outfits — que sao 32x32 — para a direita.
-   * So' vale sem montaria: montado, os dois sprites precisam da ancora do jogo para
-   * ficarem alinhados um sobre o outro.
+   * `centered` desenha o boneco no MEIO do quadro (nos dois eixos) em vez do canto
+   * inferior-direito. A ancora do jogo e' o canto (assim o sprite de 32 e o de 64 casam
+   * no mesmo tile), e num quadro grande isso joga a maioria dos outfits — que sao
+   * 32x32 — para a direita e para baixo.
    */
   paint(ctx: CanvasRenderingContext2D, outfit: Outfit, pose: OutfitPose, now: number, centered = false, size = OUTFIT_PREVIEW_SIZE): boolean {
     this.size = size;
@@ -79,8 +88,8 @@ export class OutfitPainter {
       if (outfit.lookTypeEx === 0) return true;
       const type = this.things.get(outfit.lookTypeEx, ThingCategory.Item);
       if (!type) return true;
-      this.setAnchor(type, undefined, centered, 0);
       const g = type.groups[0]!;
+      this.setAnchor(type, undefined, centered, type.spriteId(g, 0, 0, 0, 0, 0));
       return this.blit(ctx, type.spriteId(g, 0, 0, 0, 0, this.phaseOf(g, now)));
     }
     const type = this.things.get(outfit.lookType, ThingCategory.Creature);
@@ -89,7 +98,7 @@ export class OutfitPainter {
     const xPattern = directionPattern(pose.direction);
     let zPattern = 0;
     const mountType = pose.mounted && outfit.mount ? this.things.get(outfit.mount, ThingCategory.Creature) : undefined;
-    this.setAnchor(type, mountType, centered, outfit.aura);
+    this.setAnchor(type, mountType, centered, this.refSprite(type, mountType, pose));
     if (mountType) {
       const mg = pose.walking ? mountType.group(FrameGroupType.Moving) : mountType.group(FrameGroupType.Idle);
       const mountSprite = mountType.spriteId(mg, 0, xPattern % mg.patternWidth, 0, 0, this.phaseOf(mg, now, pose.walking));
@@ -115,24 +124,71 @@ export class OutfitPainter {
   }
 
   /**
-   * Ancora do quadro. Sem `centered` e' a do jogo (canto inferior-direito). Com
-   * `centered` a caixa do personagem (ou da montaria) vai para o meio — mas a ancora
-   * ainda cede o quanto a AURA precisar para caber: a Frost Shards e' 128x128
-   * deslocada 40, e centrando cada sprite pela propria largura ela nascia meio quadro
-   * fora, cortada em baixo e a direita.
+   * Sprite que manda no enquadramento: o corpo do boneco (ou o da montaria, quando ele
+   * esta' montado — e' a peca de baixo e a maior). Sempre na FASE 0: a caixa da tinta
+   * muda de um quadro para o outro da animacao, e centrar pela fase da vez faria o
+   * personagem tremer parado no palco.
    */
-  private setAnchor(type: ThingType, mountType: ThingType | undefined, centered: boolean, aura: number): void {
+  private refSprite(type: ThingType, mountType: ThingType | undefined, pose: OutfitPose): number {
+    const alvo = mountType ?? type;
+    const g = pose.walking ? alvo.group(FrameGroupType.Moving) : alvo.group(FrameGroupType.Idle);
+    return alvo.spriteId(g, 0, directionPattern(pose.direction) % g.patternWidth, 0, 0, 0);
+  }
+
+  /**
+   * Ancora do quadro. Sem `centered` e' a do jogo (canto inferior-direito). Com
+   * `centered` o que vai para o meio do quadro — nos DOIS eixos — e' a TINTA do sprite
+   * de referencia, e so' ela manda: a aura se pendura na mesma ancora e pode passar da
+   * borda.
+   *
+   * Pela tinta, e nao pela caixa, porque a caixa mente: as nossas folhas guardam o
+   * outfit de 32x32 dentro de uma celula de 64x64 encostada no canto inferior-direito
+   * (e' a ancora do jogo), entao centrar a celula deixava o boneco meio tile abaixo e a
+   * direita do centro. Enquanto a folha nao chega, vale a caixa — e o desenho se acerta
+   * sozinho no repaint do `onLoad`.
+   *
+   * Antes a ancora ainda cedia o quanto a aura precisasse para caber inteira (a Frost
+   * Shards e' 128x128 deslocada 40), e o efeito era o boneco PULAR de lugar a cada aura
+   * escolhida na lista. O preview e' do personagem: ele fica parado no centro e a aura,
+   * quando e' maior que o quadro, perde as bordas.
+   */
+  private setAnchor(type: ThingType, mountType: ThingType | undefined, centered: boolean, ref: number): void {
     const size = this.size;
     if (!centered) { this.anchorX = size; this.anchorY = size; return; }
-    const base = (mountType ?? type).width * TILE;
-    this.anchorX = Math.round((size - base) / 2) + base;
-    this.anchorY = size;
-    if (aura <= 0) return;
-    const art = auraArt(aura);
-    const auraType = this.things.get(art.thing, ThingCategory.Creature);
-    if (!auraType) return;
-    this.anchorX = fit(this.anchorX, auraType.width * TILE, -art.dx, size);
-    this.anchorY = fit(this.anchorY, auraType.height * TILE, -art.dy, size);
+    const box = mountType ?? type;
+    this.anchorX = Math.round((size - box.width * TILE) / 2) + box.width * TILE;
+    this.anchorY = Math.round((size - box.height * TILE) / 2) + box.height * TILE;
+    const tinta = this.inkBox(ref);
+    if (!tinta) return;
+    this.anchorX = Math.round(size / 2 + tinta.w - (tinta.x0 + tinta.x1 + 1) / 2);
+    this.anchorY = Math.round(size / 2 + tinta.h - (tinta.y0 + tinta.y1 + 1) / 2);
+  }
+
+  /**
+   * Caixa dos pixels opacos de um sprite, em coordenadas DELE. Memorizada por sprite id
+   * (uma leitura de pixels por sprite, so' quando o outfit/pose muda). `undefined`
+   * enquanto a folha nao carregou; `null` quando o sprite e' vazio.
+   */
+  private inkBox(spriteId: number): InkBox | null | undefined {
+    if (!spriteId) return null;
+    const hit = this.ink.get(spriteId);
+    if (hit !== undefined) return hit;
+    const px = this.pixels(spriteId);
+    if (px === undefined) return undefined; // folha em voo
+    if (!px) { this.ink.set(spriteId, null); return null; }
+    let x0 = px.width, y0 = px.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < px.height; y++) {
+      for (let x = 0; x < px.width; x++) {
+        if (px.data[(y * px.width + x) * 4 + 3]! <= 8) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    const box = x1 < 0 ? null : { x0, y0, x1, y1, w: px.width, h: px.height };
+    this.ink.set(spriteId, box);
+    return box;
   }
 
   /** aura por cima do personagem, com o deslocamento do registro (ver render/auras.ts) */
@@ -224,7 +280,8 @@ export class OutfitPainter {
     if (!img) return undefined;
     this.scratch.width = ref.w;
     this.scratch.height = ref.h;
-    const ctx = this.scratch.getContext("2d", { willReadFrequently: true })!;
+    const ctx = this.scratch.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null; // sem canvas 2D (ambiente de teste): trata como sprite vazio
     ctx.clearRect(0, 0, ref.w, ref.h);
     ctx.drawImage(img, ref.x, ref.y, ref.w, ref.h, 0, 0, ref.w, ref.h);
     return ctx.getImageData(0, 0, ref.w, ref.h);
@@ -257,13 +314,4 @@ function directionPattern(d: number): number {
     case Direction.NorthWest: case Direction.SouthWest: return Direction.West;
     default: return d;
   }
-}
-
-/**
- * Encaixa a ancora para que uma caixa de `side` px deslocada `off` px caiba em `size`:
- * a arte ocupa [a - side + off, a + off]. Arte maior que o quadro perde pelo lado de
- * baixo/direita, nunca pelo de cima/esquerda.
- */
-function fit(a: number, side: number, off: number, size: number): number {
-  return Math.max(side - off, Math.min(a, size - off));
 }

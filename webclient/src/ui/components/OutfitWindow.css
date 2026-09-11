@@ -35,12 +35,16 @@
 .of-stage { position: relative; width: 100%; height: 214px;
   background: radial-gradient(110% 75% at 50% 96%, #2a3b5c 0%, #16202e 42%, #0d121b 72%);
   border-bottom: 1px solid #232c3b; border-radius: 10px 10px 0 0; overflow: hidden; }
-.of-stage::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 104px; height: 16px; transform: translateX(-50%);
+/* sombra sob os pes: o boneco fica no centro do palco, entao ela desce meia caixa
+   (16px logicos = 32 na escala 2) em vez de morar no rodape */
+.of-stage::after { content: ""; position: absolute; left: 50%; top: calc(50% + 30px); width: 104px; height: 16px; transform: translate(-50%, -50%);
   background: radial-gradient(50% 50%, rgba(0, 0, 0, .55), transparent 70%); pointer-events: none; }
-/* o quadro (128) e' maior que o palco de proposito: o boneco fica na metade de baixo
-   e a aura ocupa o resto. Ancorar por `position` porque o grid, quando o item passa
-   da area, ignora o `align-items: end` e cola no topo (cortava os pes). */
-.of-stage .outfit-preview { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; image-rendering: pixelated; }
+/* O quadro (176) e' maior que o palco de proposito: o boneco ocupa a caixa do meio e a
+   aura o resto. O painter centra o boneco no QUADRO, entao centrar o quadro no palco
+   deixa o personagem parado no centro — escolher aura nao o desloca mais. Ancorar por
+   `position` porque o grid, quando o item passa da area, ignora o alinhamento e cola
+   no topo. */
+.of-stage .outfit-preview { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; image-rendering: pixelated; }
 /* barra de controles: flutua sobre o palco no desktop, vira linha embaixo no celular */
 .of-stage-bar { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; z-index: 2; }
 .of-tool { font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
@@ -126,8 +130,8 @@
   .of-body { grid-template-columns: 320px minmax(0, 1fr); height: auto; flex: 1 1 auto; }
   .of-head { margin-bottom: 8px; }
   .of-stage { height: 168px; }
-  .of-stage .outfit-preview { width: 192px !important; height: 192px !important; }
-  .of-stage::after { bottom: 4px; width: 74px; height: 13px; }
+  .of-stage .outfit-preview { width: 264px !important; height: 264px !important; }
+  .of-stage::after { top: calc(50% + 22px); width: 74px; height: 13px; }
   .outfit-colors { gap: 1px; padding: 6px 10px 2px; }
   .outfit-colors button { width: 14px; height: 14px; border-radius: 3px; }
   .of-parts { padding: 0 10px; }
@@ -149,9 +153,9 @@
   .of-close { width: 30px; height: 30px; }
   .of-left { padding-bottom: 6px; }
   .of-stage { height: 96px; }
-  /* o quadro continua 128 (a aura precisa dele); o palco corta so' o vazio de cima */
-  .of-stage .outfit-preview { width: 128px !important; height: 128px !important; bottom: 2px; }
-  .of-stage::after { bottom: 1px; width: 50px; height: 9px; }
+  /* o quadro continua inteiro (a aura precisa dele); o palco corta o vazio em volta */
+  .of-stage .outfit-preview { width: 176px !important; height: 176px !important; }
+  .of-stage::after { top: calc(50% + 15px); width: 50px; height: 9px; }
   /* controles saem de cima do boneco e viram uma linha propria */
   .of-stage-bar { position: static; padding: 4px 8px 0; }
   .of-dirs button { width: 30px; height: 28px; font-size: 12px; }
