@@ -108,3 +108,14 @@
 /* celular deitado: a loja fica na metade esquerda e PARA antes do joystick (bottom 14 + 108) */
 .shell.mobile .npc-trade-float { left: 8px; top: 8px; width: min(320px, 46%); max-height: 66%; }
 .shell.mobile .npc-trade-float .npc-trade .trade-list { max-height: 32vh; }
+
+/* palavra-chave da fala: o NPC marca com {} e o cliente de PC tira os sinais, pinta de
+   outra cor (TextColors.darkblue #1f9ffe) e responde ao clique falando a palavra. Aqui
+   e' um <button> de verdade: no celular o alvo do dedo tem que existir. */
+.npc-key {
+  font: inherit; padding: 0 3px; margin: 0 -1px; cursor: pointer; border: 0; border-radius: 5px;
+  color: #1f9ffe; background: rgba(31, 159, 254, .12); text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.npc-key:hover { color: #5ff7f7; background: rgba(31, 159, 254, .22); text-decoration: underline; }
+.npc-key:active { background: rgba(31, 159, 254, .35); }

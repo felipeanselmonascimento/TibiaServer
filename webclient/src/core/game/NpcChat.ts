@@ -78,3 +78,37 @@ export class NpcChat {
     this.version++;
   }
 }
+
+/** pedaco de uma fala de NPC; `chave` = palavra que estava entre {} */
+export interface FalaParte { texto: string; chave: boolean }
+
+/**
+ * Quebra a fala do NPC nas palavras-chave: "Ask me for a {trade}" vira
+ * ["Ask me for a ", "trade"(chave)]. As chaves NAO entram no texto — no cliente de
+ * PC elas tambem somem, e a palavra so' muda de cor (Chat.getNewHighlightedText, com
+ * TextColors.darkblue) e responde ao clique falando aquela palavra.
+ *
+ * Chave sem fechamento fica como texto comum: o servidor as vezes usa `{` solto, e
+ * comer o resto da frase seria pior do que mostrar o sinal.
+ */
+export function partesDaFala(texto: string): FalaParte[] {
+  const partes: FalaParte[] = [];
+  let i = 0;
+  while (i < texto.length) {
+    const abre = texto.indexOf("{", i);
+    if (abre < 0) break;
+    const fecha = texto.indexOf("}", abre + 1);
+    if (fecha < 0) break;
+    if (abre > i) partes.push({ texto: texto.slice(i, abre), chave: false });
+    const chave = texto.slice(abre + 1, fecha);
+    if (chave) partes.push({ texto: chave, chave: true });
+    i = fecha + 1;
+  }
+  if (i < texto.length) partes.push({ texto: texto.slice(i), chave: false });
+  return partes;
+}
+
+/** a mesma fala sem os sinais, para o console e o balao na tela */
+export function semChaves(texto: string): string {
+  return partesDaFala(texto).map((p) => p.texto).join("");
+}

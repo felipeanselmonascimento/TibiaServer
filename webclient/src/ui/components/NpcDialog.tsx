@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
-import { NpcButtonId, type NpcButton } from "@/core/game/NpcChat";
+import { NpcButtonId, partesDaFala, type NpcButton } from "@/core/game/NpcChat";
 import { Icon } from "../shell/icons";
 import { OutfitPreview } from "./OutfitWindow";
 import { Direction } from "@/core/game/Position";
@@ -111,7 +111,11 @@ export function NpcDialog({ session, scene, onFocusChange }: {
         {chat.lines.map((l, i) => (
           <div key={i} className={`npc-bubble from-${l.who}`}>
             <span className="who">{l.who === "npc" ? l.name : "Você"}</span>
-            {l.text}
+            {l.who === "npc"
+              ? partesDaFala(l.text).map((p, j) => (p.chave
+                ? <button type="button" key={j} className="npc-key" title={`falar "${p.texto}"`} onClick={() => session.talkToNpc(p.texto)}>{p.texto}</button>
+                : <span key={j}>{p.texto}</span>))
+              : l.text}
           </div>
         ))}
       </div>

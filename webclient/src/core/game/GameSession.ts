@@ -13,7 +13,7 @@ import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
 import { talkColor, talkDuration, talkHeader, talkOnMap } from "./Talk";
 import { ScreenMessages } from "./ScreenMessages";
-import { NpcChat, NpcButtonId } from "./NpcChat";
+import { NpcChat, NpcButtonId, semChaves } from "./NpcChat";
 import type { Container } from "./Container";
 import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
@@ -379,14 +379,19 @@ export class GameSession {
           this.changed();
         },
         onTalk: (t: TalkEvent) => {
-          this.chat.addTalk(t.mode, t.name, t.level, t.text, t.channelId, this.now());
+          // o NPC marca com {} a palavra que ele entende. No console e no balao sobre
+          // a cabeca dele isso e' so' sujeira (o cliente de PC tambem tira); a janela
+          // de conversa recebe o texto CRU, que e' onde a palavra vira botao.
+          const deNpc = t.mode === MessageMode.NpcFrom || t.mode === MessageMode.NpcFromStartBlock;
+          const limpo = deNpc ? semChaves(t.text) : t.text;
+          this.chat.addTalk(t.mode, t.name, t.level, limpo, t.channelId, this.now());
           // o que e' falado tem que APARECER na tela, nao so' no console
           if (t.position && talkOnMap(t.mode)) {
-            this.map.addStaticText(t.position, t.name, t.mode, talkHeader(t.name, t.mode), talkColor(t.mode), t.text, this.now() + talkDuration(t.text, t.mode));
+            this.map.addStaticText(t.position, t.name, t.mode, talkHeader(t.name, t.mode), talkColor(t.mode), limpo, this.now() + talkDuration(limpo, t.mode));
             this.events.emit("map");
           }
           // fala de NPC entra na conversa, mas NUNCA abre a janela: quem abre e' o 0x1C
-          if (t.mode === MessageMode.NpcFrom || t.mode === MessageMode.NpcFromStartBlock) {
+          if (deNpc) {
             this.npcChat.addNpcLine(t.name, t.text, this.now());
           }
           this.changed();
