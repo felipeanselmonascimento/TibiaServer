@@ -42,6 +42,19 @@ function offerOutfit(offer: StoreOffer): Outfit | null {
 }
 
 /**
+ * Imagem que simplesmente SOME quando o arquivo nao existe, em vez de deixar o
+ * quadradinho de imagem quebrada do navegador (o "?" azul do Safari). O acervo da
+ * loja nao tem arte para toda oferta, e uma aba com nome legivel e' melhor do que
+ * uma aba com um erro desenhado.
+ */
+function Art({ src, className, titulo, onClick }: { src: string; className?: string; titulo?: string; onClick?: () => void }) {
+  const [ruim, setRuim] = useState(false);
+  useEffect(() => setRuim(false), [src]);
+  if (!src || ruim) return null;
+  return <img src={src} className={className} alt="" title={titulo} loading="lazy" onError={() => setRuim(true)} onClick={onClick} />;
+}
+
+/**
  * Desenho da oferta. So' pinta quando o card chega perto da tela (IntersectionObserver)
  * e pinta UM quadro, com o painter compartilhado da janela: 80 ofertas na grade davam 80
  * painters com cache proprio e 80 loops de rAF, o que travava o jogo inteiro.
@@ -69,7 +82,7 @@ function OfferPicture({ offer, scene, painter, queue, iconUrl }: { offer: StoreO
       item.count = offer.subOffers[0]?.count || 1;
       arte = <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={96} draggable={false} />;
     } else if (iconUrl) {
-      arte = <img src={iconUrl} alt="" loading="lazy" />;
+      arte = <Art src={iconUrl} />;
     } else {
       arte = <span className="vazio">sem imagem</span>;
     }
@@ -155,7 +168,7 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
     <span className="store-price">
       {s.count > 1 && <span className="qtd">{s.count}x</span>}
       {s.state === StoreState.Sale && s.basePrice > s.price && <s>{s.basePrice.toLocaleString("pt-BR")}</s>}
-      {s.price === 0 ? <b className="gratis">GRATIS</b> : <>{s.price.toLocaleString("pt-BR")}<img src={store.coinIconUrl(s.coinType)} alt="coins" /></>}
+      {s.price === 0 ? <b className="gratis">GRATIS</b> : <>{s.price.toLocaleString("pt-BR")}<Art src={store.coinIconUrl(s.coinType)} /></>}
     </span>
   );
 
@@ -167,7 +180,7 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
         <div className="store-head">
           <span className="store-title">Store</span>
           <span className="store-coins" data-testid="store-coins">
-            <img src={store.coinIconUrl(1)} alt="coins" />
+            <Art src={store.coinIconUrl(1)} />
             {store.coins.toLocaleString("pt-BR")}
             <small>({store.transferableCoins.toLocaleString("pt-BR")} transferiveis)</small>
             {store.updating && <small>atualizando...</small>}
@@ -209,7 +222,7 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
                         servidor, e antes o clique nela simplesmente nao fazia nada */}
                     <button type="button" onClick={() => { setAberta(abertaAqui ? "" : raiz.name); if (!abertaAqui && filhas[0]) session.storeCategory(filhas[0].name); }}>
                       <span className="caret">▶</span>
-                      {raiz.icons[0] && <img src={store.imageUrl(raiz.icons[0])} alt="" />}
+                      {raiz.icons[0] && <Art src={store.categoryIconUrl(raiz.icons[0])} />}
                       <span className="nome">{raiz.name}</span>
                     </button>
                     {abertaAqui && filhas.length > 0 && (
@@ -217,7 +230,7 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
                         {filhas.map((c) => (
                           <li key={c.name}>
                             <button type="button" className={mostrando?.name === c.name ? "on" : ""} onClick={() => { setAberta(raiz.name); session.storeCategory(c.name); }}>
-                              {c.icons[0] && <img src={store.imageUrl(c.icons[0])} alt="" />}
+                              {c.icons[0] && <Art src={store.categoryIconUrl(c.icons[0])} />}
                               <span className="nome">{c.name}</span>
                             </button>
                           </li>
@@ -233,12 +246,12 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
               {mostrando && (
                 <>
                   <div className="store-shelf-head">
-                    <h3>{mostrando.name}</h3>
+                    <h3>{mostrando.name === "Home" ? "Destaques" : mostrando.name}</h3>
                     <small>{mostrando.offers.length} {mostrando.offers.length === 1 ? "oferta" : "ofertas"}{mostrando.tooManyResults ? " (muitos resultados)" : ""}</small>
                   </div>
                   {mostrando.banners.length > 0 && (
                     <div className="store-banners">
-                      {mostrando.banners.map((b, i) => <img key={i} src={store.imageUrl(b.image)} alt="" onClick={() => b.offerId && session.storeOpenOffer(b.offerId)} />)}
+                      {mostrando.banners.map((b, i) => <Art key={i} src={store.imageUrl(b.image)} onClick={() => b.offerId && session.storeOpenOffer(b.offerId)} />)}
                     </div>
                   )}
                   <div className="store-grid">

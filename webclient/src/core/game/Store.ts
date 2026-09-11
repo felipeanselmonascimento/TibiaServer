@@ -108,7 +108,19 @@ export class Store {
   setCoins(coins: number, transferable: number, auction: number): void { this.coins = coins; this.transferableCoins = transferable; this.auctionCoins = auction; }
   close(): void { this.open = false; this.ready = false; this.loading = false; this.warmProgress = ""; this.page = null; this.lastError = null; this.purchaseMessage = ""; this.purchaseRequest = null; }
 
-  imageUrl(icon: string): string { return icon ? `${this.imagesUrl}64/${icon}` : ""; }
+  /**
+   * Arte da oferta. O acervo tem uma pasta por tamanho (13/, 32/, 64/) e a oferta usa
+   * a de 64. Nome que JA' vem com pasta passa direto: os banners da Home saem do
+   * servidor como "64/banner_x.png" (gamestore.lua) e prefixar de novo dava
+   * `.../store/64/64/banner_x.png` — 404, os quatro quadrados vazios da vitrine.
+   */
+  imageUrl(icon: string): string { return icon ? `${this.imagesUrl}${icon.includes("/") ? "" : "64/"}${icon}` : ""; }
+  /**
+   * Icone da arvore de categorias: vem da pasta de 13 px, que e' onde o acervo tem
+   * TODOS eles (no 64/ so' existem 11 dos 31 — dai metade das abas sem icone). E' o
+   * tamanho que o cliente oficial usa na lista.
+   */
+  categoryIconUrl(icon: string): string { return icon ? `${this.imagesUrl}${icon.includes("/") ? "" : "13/"}${icon}` : ""; }
   /**
    * Icone de moeda. Fica em `64/` como todo o resto do acervo — a raiz da 404 (conferido
    * em updates.elysera.online/store), e era esse o quadradinho quebrado ao lado do preco.

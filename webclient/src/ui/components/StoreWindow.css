@@ -41,7 +41,7 @@
 .store-tree li { list-style: none; }
 .store-tree button { display: flex; align-items: center; gap: 6px; width: 100%; font: inherit; text-align: left; cursor: pointer;
   background: transparent; border: 0; border-radius: 4px; color: #c6cedb; }
-.store-tree img { width: 16px; height: 16px; image-rendering: pixelated; flex: 0 0 16px; }
+.store-tree img { width: 13px; height: 13px; image-rendering: pixelated; flex: 0 0 13px; }
 .store-tree .nome { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* raiz: e' um cabecalho, mas CLICAVEL — abre a primeira filha (era o que nao dava
@@ -62,12 +62,18 @@
 
 /* ----------------------------------------------------------------- vitrine */
 .store-shelf { position: relative; overflow-y: auto; background: #0b1018; border: 1px solid #2c3646; border-radius: 6px; padding: 10px; }
-.store-shelf-head { display: flex; align-items: baseline; gap: 8px; margin: -2px 0 8px; }
-.store-shelf-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: #e8eef7; }
-.store-shelf-head small { font-size: 11.5px; color: #8aa0bd; }
-.store-banners { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
-.store-banners img { height: 88px; border-radius: 5px; border: 1px solid #2c3646; cursor: pointer; }
-.store-banners img:hover { border-color: var(--gold-dark, #c4a24d); }
+/* o titulo GRUDA no topo: a vitrine rola e ele sumia por baixo da barra de categorias */
+.store-shelf-head { position: sticky; top: -10px; z-index: 2; display: flex; align-items: center; gap: 8px;
+  margin: -10px -10px 8px; padding: 10px 10px 8px; background: #0b1018; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.store-shelf-head h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold, #e8c15c); }
+.store-shelf-head small { font-size: 10px; letter-spacing: .3px; text-transform: uppercase; color: #8aa0bd;
+  padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+/* tira dos banners: a arte e' 547x198, entao a altura manda na largura */
+.store-banners { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+.store-banners::-webkit-scrollbar { display: none; }
+.store-banners img { height: 104px; flex: 0 0 auto; scroll-snap-align: start; border-radius: 10px; border: 1px solid #2c3646;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; transition: border-color .12s, transform .12s; }
+.store-banners img:hover { border-color: var(--gold-dark, #c4a24d); transform: translateY(-2px); }
 
 .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 10px; }
 .store-offer { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: center;
@@ -144,5 +150,6 @@
   .store-pic img { max-width: 88px; max-height: 88px; }
   .store-name { min-height: 0; -webkit-line-clamp: 1; }
   .store-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
-  .store-banners img { height: 64px; }
+  .store-banners img { height: 72px; }
+  .store-shelf-head { padding: 8px 10px 6px; }
 }
