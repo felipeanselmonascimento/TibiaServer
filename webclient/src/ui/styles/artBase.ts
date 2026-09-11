@@ -20,11 +20,20 @@ const ARTE: Record<string, string> = {
   "--art-inbox-down": "ui/inventory/button-store-inbox-down.png",
 };
 
+/** cursor: precisa de `url(...) x y, fallback` inteiro na variavel */
+const CURSORES: Record<string, [string, string]> = {
+  // a garrinha do cliente oficial; o ponto quente e' a ponta dos dedos
+  "--art-garrinha": ["ui/cursors/grab.png", "6 2, grabbing"],
+};
+
 /** prefixo da arte solta de `public/` (respeita a `base` do build) */
 export const ART_BASE = import.meta.env.BASE_URL;
 
 export function aplicaBaseDaArte(raiz: HTMLElement = document.documentElement): void {
   for (const [nome, arquivo] of Object.entries(ARTE)) {
     raiz.style.setProperty(nome, `url("${ART_BASE}${arquivo}")`);
+  }
+  for (const [nome, [arquivo, resto]] of Object.entries(CURSORES)) {
+    raiz.style.setProperty(nome, `url("${ART_BASE}${arquivo}") ${resto}`);
   }
 }

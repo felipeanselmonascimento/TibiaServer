@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent, type TouchEvent as ReactTouchEvent } from "react";
 import { useServices } from "../ServicesContext";
 import { useSessionStore } from "@/state/sessionStore";
 import { useGameSession } from "../hooks/useGameSession";
@@ -6,6 +6,7 @@ import { Direction, positionEquals, type DirectionValue, type Position } from "@
 import type { Item, Thing } from "@/core/game/Thing";
 import type { Container } from "@/core/game/Container";
 import type { IMapRenderer } from "@/render/IMapRenderer";
+import { itemPatterns } from "@/render/pixi/PixiMapRenderer";
 import { InventoryPanel } from "../components/InventoryPanel";
 import { ContainerPanel } from "../components/ContainerPanel";
 import { ChatPanel } from "../components/ChatPanel";
@@ -36,7 +37,7 @@ import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { PreyTrackerPanel } from "../components/PreyTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
-import { acceptItemDrag, readItemDrag } from "../dnd";
+import { acceptItemDrag, makeSpriteGhost, readItemDrag, startMouseDrag, startPayloadTouchDrag, type DragPayload } from "../dnd";
 import { ConditionIcons } from "../components/ConditionIcons";
 import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 import { HelperWindow } from "../components/HelperWindow";
@@ -374,6 +375,52 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     return true;
   }, [game.session, useWith, tapMode, useThing]);
 
+  /**
+   * Arrastar o item que esta' no CHAO. O mapa e' um canvas: nao ha' elemento com
+   * `draggable`, entao o arrasto e' o nosso (dnd.ts) e o fantasma sai do recorte da
+   * folha de sprites. Quem recebe continua recebendo um evento `drop` igual ao dos
+   * outros arrastos, entao mochila, inventario e hotkeys nao mudaram.
+   */
+  const itemNoChao = useCallback((pos: Position): Item | null => {
+    const tile = game.session?.map.getTile(pos);
+    const top = tile?.topMoveThing;
+    return top && top.isItem && !top.type.isNotMoveable ? top : null;
+  }, [game.session]);
+
+  const fantasmaDoChao = useCallback((item: Item) => (x: number, y: number) => {
+    const cena = game.scene;
+    const grupo = item.type.groups[0];
+    if (!grupo || !cena) return null;
+    const [px, py, pz] = itemPatterns(item, grupo);
+    const ref = cena.sheets.resolve(item.type.spriteId(grupo, 0, px, py, pz, 0));
+    return ref ? makeSpriteGhost(ref, cena.sheetUrl(ref.file), x, y) : null;
+  }, [game.scene]);
+
+  const onMapMouseDown = (e: ReactMouseEvent) => {
+    const renderer = rendererRef.current;
+    if (!game.session || !renderer || e.button !== 0 || useWith || tapMode) { onMapClick(e); return; }
+    const { x, y } = canvasPoint(e);
+    const pos = renderer.pickTile(x, y);
+    const item = pos ? itemNoChao(pos) : null;
+    if (!item) { onMapClick(e); return; }
+    // com item embaixo do ponteiro o clique so' vale se o mouse NAO andar: andou,
+    // vira arrasto; ficou parado, faz o de sempre (andar/atacar/usar)
+    startMouseDrag(e, { position: item.position, id: item.id, stackPos: item.stackPos, count: item.count },
+      fantasmaDoChao(item), () => onMapClick(e));
+  };
+
+  const onMapTouchStart = (e: ReactTouchEvent) => {
+    const renderer = rendererRef.current;
+    const toque = e.touches[0];
+    if (!game.session || !renderer || !toque || e.touches.length !== 1 || useWith || tapMode) return;
+    const rect = host.current!.getBoundingClientRect();
+    const pos = renderer.pickTile(toque.clientX - rect.left, toque.clientY - rect.top);
+    const item = pos ? itemNoChao(pos) : null;
+    if (!item) return; // sem item: o toque segue sendo andar/olhar como sempre
+    startPayloadTouchDrag(e, { position: item.position, id: item.id, stackPos: item.stackPos, count: item.count },
+      fantasmaDoChao(item));
+  };
+
   const onMapClick = (e: ReactMouseEvent) => {
     const session = game.session;
     const renderer = rendererRef.current;
@@ -564,7 +611,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         <div className="sh-content">
           <div className="sh-left">
             <div className="map-card sh-card">
-              <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapClick} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
+              <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapMouseDown} onTouchStart={onMapTouchStart} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
               {!mobile && pos && isOnline && <div className="map-pos sh-glass">{pos.x}, {pos.y}, {pos.z}</div>}
               {!mobile && session && isOnline && <div className="map-mini"><MinimapPanel session={session} version={game.version} /></div>}
               {mobile && session && isOnline && <MobileChip session={session} pills={mobilePills} />}

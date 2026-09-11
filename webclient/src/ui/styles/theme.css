@@ -100,6 +100,12 @@ body {
 .item-icon, .slot { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .item-icon { position: relative; display: inline-block; }
 .drag-ghost { pointer-events: none; z-index: 9999; opacity: .9; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .7)); }
+/* Com item no ar o cursor vira a garrinha do cliente oficial (cip-pointing.png, a
+   mesma arte). Vale sobre TUDO — mapa, painel, slot —, por isso o seletor pega o
+   body inteiro; o `!important` e' para ganhar dos cursores proprios (pointer nos
+   botoes, text no campo de fala). A imagem vem por variavel porque o `url()` do CSS
+   nao conhece a base do build (styles/artBase.ts). */
+body.arrastando-item, body.arrastando-item * { cursor: var(--art-garrinha, grabbing) !important; }
 .item-icon-missing { font-size: 9px; color: #888; }
 .item-count { position: absolute; right: 0; bottom: 0; font-size: 9px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .fight-modes { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }

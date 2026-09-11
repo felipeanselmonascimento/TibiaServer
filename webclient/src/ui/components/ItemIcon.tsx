@@ -3,7 +3,7 @@ import type { Item } from "@/core/game/Thing";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
 import type { SpriteRef } from "@/core/assets/AssetTypes";
 import { itemPatterns } from "@/render/pixi/PixiMapRenderer";
-import { startItemDrag, startItemTouchDrag } from "../dnd";
+import { makeGhost, startItemTouchDrag, startMouseDrag } from "../dnd";
 
 /** tinta ja' medida, por celula da folha (varias telas pedem o mesmo sprite) */
 const TINTA = new Map<string, { dx: number; dy: number; lado: number }>();
@@ -96,7 +96,18 @@ export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, 
       : null),
   };
   return (
-    <span className="item-icon" style={style} title={item.type.name} draggable={drag} onDragStart={(e) => drag && startItemDrag(e, item)} onTouchStart={drag ? (e) => startItemTouchDrag(e, item, onTap) : undefined}>
+    <span
+      className="item-icon" style={style} title={item.type.name}
+      // arrasto de mouse feito por nos (nao o DnD do HTML5): so' assim da' para
+      // trocar o cursor pela garrinha enquanto o item esta' no ar
+      onMouseDown={drag ? (e) => {
+        // o elemento tem que ser guardado AGORA: o React zera o currentTarget quando
+        // o handler retorna, e o fantasma so' e' montado depois, no primeiro movimento
+        const slot = e.currentTarget as HTMLElement;
+        startMouseDrag(e, { position: item.position, id: item.id, stackPos: item.stackPos, count: item.count }, (x, y) => makeGhost(slot, x, y));
+      } : undefined}
+      onTouchStart={drag ? (e) => startItemTouchDrag(e, item, onTap) : undefined}
+    >
       {item.type.isStackable && item.count > 1 && <span className="item-count">{item.count}</span>}
     </span>
   );
