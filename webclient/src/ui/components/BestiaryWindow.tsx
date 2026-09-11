@@ -3,7 +3,7 @@ import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import { Direction } from "@/core/game/Position";
 import { ResourceType } from "@/core/game/LocalPlayer";
-import { ATTACK_MODE_NAMES, CharmAction, ELEMENT_NAMES, OCCURRENCE_NAMES, charmIsMajor, charmName, progressStars, type BestiaryMonster } from "@/core/game/Bestiary";
+import { ATTACK_MODE_NAMES, CharmAction, ELEMENT_NAMES, OCCURRENCE_NAMES, charmInfo, charmIsMajor, charmName, progressStars, type BestiaryMonster } from "@/core/game/Bestiary";
 import { ThingCategory } from "@/core/assets/ThingTypes";
 import { Item } from "@/core/game/Thing";
 import { ItemIcon } from "./ItemIcon";
@@ -203,30 +203,58 @@ function CharmsTab({ session, scene }: { session: GameSession; scene: MapScene }
   const b = session.bestiary;
   const [assignFor, setAssignFor] = useState<number | null>(null);
   const [pick, setPick] = useState<number | null>(null);
+  // o que cada charm faz nao vem no 0xD8: a ficha e' do catalogo gerado do Lua do
+  // servidor. No PC ela sai no `title` ao passar o mouse; no celular nao existe hover,
+  // entao a linha ABRE no toque e mostra a mesma coisa por escrito.
+  const [aberto, setAberto] = useState<number | null>(null);
   return (
     <div className="charms-body" data-testid="charms-tab">
       <div className="cyclo-chips charms-top">
         <i>vagas livres <b>{b.availableCharmSlots === 255 ? "∞" : b.availableCharmSlots}</b></i>
         <i>resetar tudo <b>{b.resetAllCharmsCost.toLocaleString("pt-BR")} gp</b></i>
+        <span className="muted charms-dica">toque num charm para ver o que ele faz</span>
       </div>
       <ul className="charms-list">
-        {b.charms.map((c) => (
-          <li key={c.id} className={c.tier > 0 ? "unlocked" : ""}>
-            <span className="charm-id">
-              <b>{charmName(c.id)}</b>
-              <i className={`tag ${charmIsMajor(c.id) ? "major" : "minor"}`}>{charmIsMajor(c.id) ? "major" : "minor"}</i>
-            </span>
-            <Pips n={c.tier} />
-            <span className="charm-target">
-              {c.assigned ? <>→ <b>{scene.races.nameOf(c.raceId)}</b></> : <span className="muted">sem criatura</span>}
-            </span>
-            <span className="charm-acts">
-              {c.tier < 3 && <button type="button" className="ok" onClick={() => session.charmAction(CharmAction.Unlock, c.id)}>{c.tier === 0 ? "desbloquear" : "subir tier"}</button>}
-              {c.tier > 0 && !c.assigned && <button type="button" onClick={() => { setAssignFor(c.id); setPick(null); }}>atribuir</button>}
-              {c.assigned && <button type="button" title={`remover (${c.removeCost} gp)`} onClick={() => session.charmAction(CharmAction.Remove, c.id)}>remover</button>}
-            </span>
-          </li>
-        ))}
+        {b.charms.map((c) => {
+          const info = charmInfo(c.id);
+          const moeda = charmIsMajor(c.id) ? "charm points" : "echoes";
+          return (
+            <li key={c.id} className={`${c.tier > 0 ? "unlocked" : ""} ${aberto === c.id ? "aberto" : ""}`}>
+              <div className="charm-row" title={info?.description} onClick={() => setAberto(aberto === c.id ? null : c.id)}>
+                <span className="charm-id">
+                  <em className="charm-seta">{aberto === c.id ? "▾" : "▸"}</em>
+                  <b>{charmName(c.id)}</b>
+                  <i className={`tag ${charmIsMajor(c.id) ? "major" : "minor"}`}>{charmIsMajor(c.id) ? "major" : "minor"}</i>
+                </span>
+                <Pips n={c.tier} />
+                <span className="charm-target">
+                  {c.assigned ? <>→ <b>{scene.races.nameOf(c.raceId)}</b></> : <span className="muted">sem criatura</span>}
+                </span>
+                <span className="charm-acts" onClick={(e) => e.stopPropagation()}>
+                  {c.tier < 3 && <button type="button" className="ok" onClick={() => session.charmAction(CharmAction.Unlock, c.id)}>{c.tier === 0 ? "desbloquear" : "subir tier"}</button>}
+                  {c.tier > 0 && !c.assigned && <button type="button" onClick={() => { setAssignFor(c.id); setPick(null); }}>atribuir</button>}
+                  {c.assigned && <button type="button" title={`remover (${c.removeCost} gp)`} onClick={() => session.charmAction(CharmAction.Remove, c.id)}>remover</button>}
+                </span>
+              </div>
+              {aberto === c.id && info && (
+                <div className="charm-desc">
+                  <p>{info.description}</p>
+                  <div className="charm-nums">
+                    <span className="tiers">
+                      chance {info.chance.map((v, i) => <i key={i} className={i === Math.max(0, c.tier - 1) && c.tier > 0 ? "ok" : ""}>{v}%</i>)}
+                    </span>
+                    <span>
+                      {c.tier < 3
+                        ? <>tier {c.tier + 1} custa <b>{(info.points[c.tier] ?? 0).toLocaleString("pt-BR")}</b> {moeda}</>
+                        : <>tier máximo</>}
+                    </span>
+                    <span className="muted">{info.kind === "offensive" ? "ofensivo" : info.kind === "defensive" ? "defensivo" : "passivo"}</span>
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
         {b.charms.length === 0 && <li className="muted">carregando...</li>}
       </ul>
       {assignFor !== null && (

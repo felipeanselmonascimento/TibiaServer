@@ -1,3 +1,7 @@
+import { CHARMS, type CharmInfo } from "./charms_data";
+
+export type { CharmInfo };
+
 /** Classe do bestiario (0xD5): nome + total de criaturas + quantas o jogador ja' desbloqueou. */
 export interface BestiaryClass { index: number; name: string; count: number; unlocked: number }
 
@@ -36,16 +40,12 @@ export interface CharmData { id: number; tier: number; assigned: boolean; raceId
 /** acoes do 0xE4 (IOBestiary::sendBuyCharmRune) */
 export const CharmAction = { Unlock: 0, Assign: 1, Remove: 2, ResetAll: 3 } as const;
 
-/** catalogo dos charms (data/scripts/systems/bestiary_charms.lua): id -> [nome, major?] */
-export const CHARM_CATALOG: Array<[string, boolean]> = [
-  ["Wound", true], ["Enflame", true], ["Poison", true], ["Freeze", true], ["Zap", true], ["Curse", true],
-  ["Cripple", false], ["Parry", true], ["Dodge", true], ["Adrenaline Burst", false], ["Numb", false], ["Cleanse", false],
-  ["Bless", false], ["Scavenge", false], ["Gut", false], ["Low Blow", true], ["Divine Wrath", true], ["Vampiric Embrace", false],
-  ["Void's Call", false], ["Savage Blow", true], ["Fatal Hold", false], ["Void Inversion", false], ["Carnage", true],
-  ["Overpower", true], ["Overflux", true],
-];
-export function charmName(id: number): string { return CHARM_CATALOG[id]?.[0] ?? `Charm #${id}`; }
-export function charmIsMajor(id: number): boolean { return CHARM_CATALOG[id]?.[1] ?? true; }
+/** catalogo dos charms (nome, efeito, chance e preco): GERADO do Lua do servidor
+    por tools/gen_charm_catalog.py — o 0xD8 so' manda id/tier/criatura */
+const POR_ID = new Map(CHARMS.map((c) => [c.id, c]));
+export function charmInfo(id: number): CharmInfo | undefined { return POR_ID.get(id); }
+export function charmName(id: number): string { return POR_ID.get(id)?.name ?? `Charm #${id}`; }
+export function charmIsMajor(id: number): boolean { return POR_ID.get(id)?.major ?? true; }
 
 /** Criatura no tracker (0xB9): kills e os 3 marcos; `completed` = estagio 4 */
 export interface TrackedCreature { raceId: number; kills: number; stages: [number, number, number]; completed: boolean }
