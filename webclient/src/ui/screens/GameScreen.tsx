@@ -32,6 +32,7 @@ import { ForgeWindow } from "../components/ForgeWindow";
 import { LoadingOverlay } from "../components/LoadingOverlay";
 import { HUD_WINDOW_LABEL } from "@/core/game/HudWindows";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
+import { PreyTrackerPanel } from "../components/PreyTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, readItemDrag } from "../dnd";
@@ -571,6 +572,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {mobile && session && isOnline && <TouchStick session={session} />}
               {/* tracker do bestiario: janelinha sobre o mapa, o jogador arrasta para onde quiser */}
               {session && scene && isOnline && <BestiaryTrackerPanel session={session} scene={scene} />}
+              {session && scene && isOnline && <PreyTrackerPanel session={session} scene={scene} />}
               {mobile && session && isOnline && <TapModes mode={tapMode} onMode={(m) => { setUseWith(null); setTapMode(m); }} />}
               {useWith && (
                 <button type="button" className="use-with-hint sh-pill on" data-testid="use-with-hint" onClick={() => setUseWith(null)}>
