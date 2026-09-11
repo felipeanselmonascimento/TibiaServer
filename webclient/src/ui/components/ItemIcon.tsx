@@ -5,8 +5,8 @@ import type { SpriteRef } from "@/core/assets/AssetTypes";
 import { itemPatterns } from "@/render/pixi/PixiMapRenderer";
 import { startItemDrag, startItemTouchDrag } from "../dnd";
 
-/** deslocamento ja' medido, por celula da folha (varias telas pedem o mesmo sprite) */
-const TINTA = new Map<string, { dx: number; dy: number }>();
+/** tinta ja' medida, por celula da folha (varias telas pedem o mesmo sprite) */
+const TINTA = new Map<string, { dx: number; dy: number; lado: number }>();
 
 /**
  * Quanto a tinta do sprite esta' fora do centro da celula, em pixels da celula.
@@ -27,7 +27,7 @@ function useTinta(ref: SpriteRef | undefined, url: string, ativo: boolean) {
     const img = new Image();
     img.src = url;
     const medir = () => {
-      let centro = { dx: 0, dy: 0 };
+      let centro = { dx: 0, dy: 0, lado: 0 };
       try {
         const c = document.createElement("canvas");
         c.width = ref.w; c.height = ref.h;
@@ -46,7 +46,7 @@ function useTinta(ref: SpriteRef | undefined, url: string, ativo: boolean) {
           }
         }
         if (x1 < 0) return; // celula vazia: nao mexe
-        centro = { dx: ref.w / 2 - (x0 + x1 + 1) / 2, dy: ref.h / 2 - (y0 + y1 + 1) / 2 };
+        centro = { dx: ref.w / 2 - (x0 + x1 + 1) / 2, dy: ref.h / 2 - (y0 + y1 + 1) / 2, lado: Math.max(x1 - x0 + 1, y1 - y0 + 1) };
       } catch {
         return; // folha de outra origem: o canvas fica "sujo" e nao da' para ler
       }
@@ -68,7 +68,7 @@ function useTinta(ref: SpriteRef | undefined, url: string, ativo: boolean) {
  * loja), onde a ancora de canto da arte salta aos olhos. Nos slots do inventario
  * fica desligado — la' a celula tem o tamanho do slot e o canto e' o certo.
  */
-export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, center = false, onTap }: { item: Item; sheets: SheetIndex; sheetUrl(file: string): string; size?: number; draggable?: boolean; center?: boolean; onTap?: () => boolean }) {
+export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, center = false, alvo, onTap }: { item: Item; sheets: SheetIndex; sheetUrl(file: string): string; size?: number; draggable?: boolean; center?: boolean; /** deixa a tinta com esse tamanho (o maior lado, em px da tela) */ alvo?: number; onTap?: () => boolean }) {
   const group = item.type.groups[0];
   const [px, py, pz] = group ? itemPatterns(item, group) : [0, 0, 0];
   const ref = group ? sheets.resolve(item.type.spriteId(group, 0, px, py, pz, 0)) : undefined;
@@ -84,7 +84,16 @@ export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, 
     backgroundPosition: `${-ref.x * scale}px ${-ref.y * scale}px`,
     backgroundSize: `${384 * scale}px ${384 * scale}px`,
     imageRendering: "pixelated",
-    ...(tinta ? { transform: `translate(${Math.round(tinta.dx * scale)}px, ${Math.round(tinta.dy * scale)}px)` } : null),
+    // a tinta vai para o meio e, com `alvo`, sai do tamanho pedido. A ordem importa:
+    // o `scale` e' aplicado antes (em volta do centro), entao o empurrao vai multiplicado.
+    ...(tinta
+      ? (() => {
+          const z = alvo && tinta.lado > 0 ? Math.min(alvo / (tinta.lado * scale), 3) : 1;
+          const dx = Math.round(tinta.dx * scale * z);
+          const dy = Math.round(tinta.dy * scale * z);
+          return { transform: `translate(${dx}px, ${dy}px) scale(${z})` };
+        })()
+      : null),
   };
   return (
     <span className="item-icon" style={style} title={item.type.name} draggable={drag} onDragStart={(e) => drag && startItemDrag(e, item)} onTouchStart={drag ? (e) => startItemTouchDrag(e, item, onTap) : undefined}>

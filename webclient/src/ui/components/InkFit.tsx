@@ -16,8 +16,14 @@ import { useEffect, useRef, type ReactNode } from "react";
  *
  * `zoom` (padrao 1) deixa AMPLIAR bicho pequeno ate' esse fator — so' em passo
  * INTEIRO, que com `image-rendering: pixelated` sai limpo; fracao borra.
+ *
+ * `alvo` troca a regra: em vez de ampliar por passo, escala para a tinta ficar com
+ * ESSE tamanho (o maior lado, em px), seja a arte de 32, 64 ou 128 — e' o que deixa
+ * uma fileira de cartoes com todos os desenhos do mesmo tamanho. Ai a escala pode
+ * ser quebrada; com `image-rendering: pixelated` nao borra (o navegador repete o
+ * pixel), so' deixa uma coluna aqui e ali 1 px mais larga. `zoom` vira o TETO.
  */
-export function InkFit({ className, children, zoom = 1 }: { className?: string; children: ReactNode; zoom?: number }) {
+export function InkFit({ className, children, zoom = 1, alvo }: { className?: string; children: ReactNode; zoom?: number; alvo?: number }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -48,8 +54,14 @@ export function InkFit({ className, children, zoom = 1 }: { className?: string; 
           const quadro = canvas.getBoundingClientRect(); // ainda sem transform: 1 px do canvas = 1 px na tela
           const larguraTinta = x1 - x0 + 1;
           const alturaTinta = y1 - y0 + 1;
-          const bruto = Math.min(zoom, caixa.width / larguraTinta, caixa.height / alturaTinta);
-          const k = bruto > 1 ? Math.floor(bruto) : bruto;
+          const cabe = Math.min(caixa.width / larguraTinta, caixa.height / alturaTinta);
+          let k: number;
+          if (alvo) {
+            k = Math.min(alvo / Math.max(larguraTinta, alturaTinta), cabe, zoom);
+          } else {
+            const bruto = Math.min(zoom, cabe);
+            k = bruto > 1 ? Math.floor(bruto) : bruto; // passo inteiro: pixel art ampliada em fracao borra
+          }
           // onde a tinta cai depois de escalar em volta do CENTRO do canvas...
           const tintaX = quadro.x + quadro.width / 2 + ((x0 + x1 + 1) / 2 - canvas.width / 2) * k;
           const tintaY = quadro.y + quadro.height / 2 + ((y0 + y1 + 1) / 2 - canvas.height / 2) * k;

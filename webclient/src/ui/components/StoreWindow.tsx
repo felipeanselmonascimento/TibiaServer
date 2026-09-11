@@ -15,6 +15,12 @@ import "./StoreWindow.css";
 
 /** pose dos bonecos da vitrine: parado, virado para o jogador */
 const POSE = { direction: Direction.South, walking: false, mounted: false };
+/**
+ * Tamanho da TINTA no card, em px. E' o que deixa a fileira pareja: a arte da loja
+ * vai de 32 (uma runa) a 128 (montaria de 4x4), e sem normalizar cada card mostra o
+ * desenho de um tamanho. Vale para boneco e para item.
+ */
+const ALVO_ARTE = 84;
 /** quantas ofertas sao pintadas ANTES de mostrar a janela (a primeira fileira e meia da grade) */
 const WARM_OFFERS = 8;
 /**
@@ -87,14 +93,14 @@ function OfferPicture({ offer, scene, painter, queue, iconUrl }: { offer: StoreO
       // baixo, e a montaria de 2 tiles encostava no topo. Aqui a TINTA e' medida e
       // centrada na moldura, e o boneco pequeno cresce 2x (passo inteiro, sem borrar).
       arte = (
-        <InkFit className="store-ink" key={`${offer.name}-${outfit.lookType}-${lado}`} zoom={2}>
+        <InkFit className="store-ink" key={`${offer.name}-${outfit.lookType}-${lado}`} zoom={3} alvo={ALVO_ARTE}>
           <OutfitPreview scene={scene} outfit={outfit} mounted={false} walking={false} direction={POSE.direction} scale={1} frame={lado} centered painter={painter} animate={false} queue={queue} />
         </InkFit>
       );
     } else if (tipo) {
       const item = new Item(tipo);
       item.count = offer.subOffers[0]?.count || 1;
-      arte = <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={96} draggable={false} center />;
+      arte = <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={96} draggable={false} center alvo={ALVO_ARTE} />;
     } else if (iconUrl) {
       arte = <Art src={iconUrl} />;
     } else {
