@@ -69,25 +69,18 @@
 .shell.mobile .npc-head .npc-sub { display: none; }
 .shell.mobile .npc-log { padding: 8px; gap: 5px; }
 .shell.mobile .npc-chips { padding: 8px 8px 2px; gap: 10px; justify-content: flex-start; }
-/* Botao do NPC no celular: o ICONE E' O BOTAO — sem pilula, sem bolinha, sem moldura.
-   Com a palavra inteira ("deposit all") eles quebravam em tres linhas e nao sobrava
-   cartao para a conversa. O icone sai no tamanho NATIVO da folha (35 px, sem
-   reamostrar pixel art), que ja' e' alvo de dedo; a palavra continua no title/aria-label
-   — e' ela que o clique fala para o NPC. O aperto usa a arte PRESSIONADA da propria
-   folha (a linha de baixo), como no client de PC. */
+/* Botao do NPC no celular: pilula com ICONE E PALAVRA. Ja' foi so' o icone, para
+   caber mais na tela, mas ai nao da' para saber o que cada um faz (ordem do Felipe,
+   2026-09-11). A palavra e' a que o clique fala para o NPC, entao ela e' a
+   informacao principal — o icone acompanha, menor. A fileira rola quando o NPC
+   oferece muita opcao, em vez de comer o cartao inteiro da conversa. */
+.shell.mobile .npc-chips { max-height: 26vh; overflow-y: auto; }
 .shell.mobile .npc-chip {
-  padding: 0; gap: 0; width: auto; height: auto;
-  background: none; border: 0; border-radius: 0;
-  font-size: 0; /* esconde o texto sem tirar do DOM (leitor de tela e title seguem valendo) */
-}
-.shell.mobile .npc-chip:hover, .shell.mobile .npc-chip.bye { background: none; border: 0; }
-.shell.mobile .npc-chip:active { transform: translateY(1px); }
-.shell.mobile .npc-chip .npc-chip-ico { margin: 0; }
-/* botao sem icone na folha nao pode sumir: volta a ser pilula com a palavra */
-.shell.mobile .npc-chip.no-ico {
-  padding: 8px 12px; border-radius: 999px; font-size: 12px;
+  padding: 7px 12px; gap: 6px; border-radius: 999px; font-size: 12.5px; white-space: nowrap;
   border: 1px solid rgba(232, 193, 92, .35); background: rgba(232, 193, 92, .1);
 }
+.shell.mobile .npc-chip.bye { border-color: rgba(230, 120, 120, .45); background: rgba(230, 120, 120, .12); }
+.shell.mobile .npc-chip:active { transform: translateY(1px); }
 .shell.mobile .npc-ask { padding: 6px 8px 8px; }
 
 /* Loja do NPC flutuando sobre o mapa, do lado oposto ao da conversa */

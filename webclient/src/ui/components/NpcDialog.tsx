@@ -32,10 +32,9 @@ const CLIP: Record<number, number> = {
 };
 
 /**
- * Icone de 35 px na folha. No desktop ele sai a 20 (cabe ao lado da palavra); no
- * celular o botao e' SO' o icone, entao vale desenhar no tamanho NATIVO — 35 e' o
- * unico tamanho sem reamostrar pixel art, e a 20 dentro de uma bolinha de 40 ele
- * virava um borrao escuro. Ao encolher, a POSICAO do recorte encolhe junto.
+ * Icone de 35 px na folha. Ele sai menor ao lado da palavra — 20 no desktop, 22 no
+ * celular, onde a pilula e' um pouco maior. Ao encolher, a POSICAO do recorte
+ * encolhe junto.
  */
 const ICON = 35;
 const SHEET_W = 455;
@@ -76,8 +75,7 @@ export function NpcDialog({ session, scene, onFocusChange }: {
   onFocusChange(focused: boolean): void;
 }) {
   const chat = session.npcChat;
-  // celular: botao so' de icone, entao ele sai no tamanho nativo da folha (35)
-  const draw = useIsMobile() ? 35 : 20;
+  const draw = useIsMobile() ? 22 : 20;
   const [text, setText] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const npc = chat.npcIds.map((id) => session.map.getCreatureById(id)).find((c) => c);
