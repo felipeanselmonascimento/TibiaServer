@@ -48,8 +48,8 @@ export function Sidebar({ session, online, tab, onTab, onHelper, onLeave }: Side
       <NavItem icon="user" label="Personagem" disabled={!online} testId="character-button" onClick={() => session.openCharacterInfo()} />
       <NavItem icon="quest" label="Quests" disabled={!online} testId="quests-button" onClick={() => session.requestQuestLog()} />
       <NavItem icon="prey" label="Prey" disabled={!online} testId="prey-button" onClick={() => session.requestPrey()} />
+      <NavItem icon="proficiency" label="Proficiência" disabled={!online} testId="proficiency-button" onClick={() => session.openProficiency()} />
       <NavItem icon="beast" label="Bestiário" disabled={!online} testId="bestiary-button" onClick={() => session.requestBestiary()} />
-      <NavItem icon="market" label="Market" disabled={!online} testId="market-button" onClick={() => session.openMarket()} />
       <NavItem icon="store" label="Loja" disabled={!online} testId="store-button" onClick={() => session.openStore()} />
       <NavItem icon="bless" label="Bless" disabled={!online} testId="blessings-button" onClick={() => session.requestBlessings()} />
       <NavItem icon="coin" label="Recompensa" disabled={!online} testId="dailyreward-button" onClick={() => session.openRewardWall()} />
