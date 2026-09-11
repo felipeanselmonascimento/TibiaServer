@@ -6,7 +6,10 @@
 #   PROBE_ACCOUNT=@test3 bash tools/webclient/probe_m3_imbue.sh "Knight 3"
 S="${PROBE_OUT:-${TEMP:-/tmp}/elysera-webclient-probe}"; mkdir -p "$S"
 CHAR=${1:-"Knight 3"}; ACCOUNT=${PROBE_ACCOUNT:-@test3}
-sql() { docker exec otbr-db-1 mariadb -ucanary -pcanary canary -N -e "$1" 2>/dev/null; }
+# a senha do banco sai do proprio container (o -pcanary chumbado falhava calado
+# e o personagem nunca virava god: o seed nao rodava e a sonda "passava" sem lista)
+PW=$(docker exec otbr-db-1 sh -c 'printf %s "$MARIADB_PASSWORD"')
+sql() { docker exec otbr-db-1 mariadb -ucanary -p"$PW" canary -N -e "$1"; }
 PID=$(sql "SELECT id FROM players WHERE name='$CHAR';")
 sql "UPDATE players SET group_id=6 WHERE id=$PID; UPDATE accounts SET type=6 WHERE id=(SELECT account_id FROM players WHERE id=$PID);"
 trap 'sql "UPDATE players SET group_id=1 WHERE id=$PID; UPDATE accounts SET type=1 WHERE id=(SELECT account_id FROM players WHERE id=$PID);"' EXIT

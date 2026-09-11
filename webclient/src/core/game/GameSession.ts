@@ -56,6 +56,8 @@ export type GameSessionEvents = {
 export const AUTOPILOT_OPCODE = 118;
 /** opcode estendido da escolha de vocacao da Newhaven (quests/newhaven/creaturescripts_vocation_opcode.lua) */
 export const VOCATION_OPCODE = 117;
+/** opcode estendido que pede a janela da forja (scripts/creaturescripts/others/forge_open.lua) */
+export const FORGE_OPCODE = 119;
 /** opcode estendido dos presentes (data/scripts/creaturescripts/custom/level_reward_gift.lua) */
 export const GIFTS_OPCODE = 56;
 export type Gift = { key: "pouch" } | { key: "exercise"; recommended: number; charges: number };
@@ -858,20 +860,27 @@ export class GameSession {
   forgeConvert(action: number): void { if (this.isOnline) this.send(encodeForgeRequest(action)); }
   forgeHistory(page = 0): void { if (this.isOnline) this.send(encodeForgeHistory(page)); }
   /**
-   * Abre a janela da forja. O protocolo nao tem "pedir a forja": o servidor so' manda
-   * os itens (0x87) quando o jogador USA a bigorna (actions/objects/exaltation_forge.lua),
-   * e o botao do client de PC tambem so' mostra a janela com o que ja' chegou. Entao
-   * aqui, se houver uma forja ao lado, ela e' usada — senao a janela abre com o
-   * ultimo dado e avisa que precisa estar na forja.
+   * Abre a janela da forja.
+   *
+   * O protocolo nao tem "pedir a forja": o 0x87 (lista de itens) so' sai quando o
+   * jogador USA a bigorna. Por isso o servidor ganhou um pedido nosso pelo opcode
+   * estendido 119 (creaturescripts/others/forge_open.lua), que chama o MESMO
+   * `player:openForge()` da bigorna. Isso nao afrouxa regra: fundir e transferir ja'
+   * valem de qualquer lugar — o servidor so' checa exaustao, espaco na mochila, os
+   * itens e o custo, nunca distancia.
+   *
+   * A bigorna ao lado ainda e' usada como reserva, para o caso do servidor estar sem
+   * o script (datapack antigo): o resultado e' o mesmo pacote.
    */
   openForge(): void {
     if (!this.isOnline) return;
     this.forge.open = true;
+    this.sendExtendedOpcode(FORGE_OPCODE, "open");
     const p = this.player.visualPosition;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const tile = this.map.getTile({ x: p.x + dx, y: p.y + dy, z: p.z });
       const item = tile?.things.find((t) => t.isItem && FORGE_ITEM_IDS.has(t.id));
-      if (item && item.isItem) { this.use(item); this.changed(); return; }
+      if (item && item.isItem) { this.use(item); break; }
     }
     this.changed();
   }

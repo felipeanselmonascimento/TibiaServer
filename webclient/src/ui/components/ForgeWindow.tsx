@@ -15,13 +15,14 @@ const gp = (v: bigint | number) => `${v.toLocaleString("pt-BR")} gp`;
 /**
  * Exaltation Forge (0x86 config, 0x87 itens, 0x8A resultado, 0x88 historico -> 0xBF/0xC0).
  *
+ * Fundir/transferir NAO exigem estar ao lado da bigorna: o servidor so' checa
+ * exaustao de UI, espaco na mochila, os itens e o custo. O que dependia da bigorna
+ * era a LISTA, e agora o client pede pelo opcode estendido 119.
+ *
  * Tem tudo o que o client de PC tem: fusao (com convergencia, core para melhorar a
  * chance e dust para reduzir a perda de tier), transferencia de tier (doador ->
  * receptor da mesma classe, com convergencia), as tres conversoes (dust -> sliver,
  * sliver -> core, aumentar o limite de dust) e o historico paginado.
- *
- * A LISTA de itens so' vem quando o jogador usa a bigorna: o protocolo nao tem
- * "pedir a forja" (o botao do client de PC tambem so' mostra o que ja' chegou).
  */
 export function ForgeWindow({ session, scene }: { session: GameSession; scene: MapScene }) {
   const forge = session.forge;
@@ -92,8 +93,8 @@ export function ForgeWindow({ session, scene }: { session: GameSession; scene: M
 
         {!d && tab !== "history" && (
           <div className="forge-vazio">
-            <b>A lista de itens vem da bigorna.</b>
-            <span>Fique ao lado da Exaltation Forge e abra de novo — o servidor só manda o que dá para fundir quando você usa a forja. As conversões e o histórico funcionam aqui de qualquer jeito.</span>
+            <b>A lista ainda não chegou.</b>
+            <span>Ela vem do servidor quando a janela abre. Se continuar vazia, o servidor está sem o script novo: use a bigorna uma vez que ela carrega. Fundir e transferir não exigem estar perto da forja — isso o servidor nunca checou.</span>
           </div>
         )}
 
