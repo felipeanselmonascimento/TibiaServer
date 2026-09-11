@@ -1,0 +1,35 @@
+/* Tracker do bestiario flutuando sobre o mapa. Arrastavel pelo cabecalho (pointer
+   events: vale mouse e dedo); `touch-action: none` para o dedo arrastar o cartao em
+   vez de rolar a pagina. */
+.tracker-float {
+  position: absolute; z-index: 6; width: 190px; max-width: calc(100% - 16px);
+  border-radius: 12px; border: 1px solid rgba(232, 193, 92, .35);
+  background: linear-gradient(180deg, rgba(20, 22, 32, .94), rgba(12, 13, 20, .96));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 11px; overflow: hidden;
+}
+.tracker-float header {
+  display: flex; align-items: center; gap: 6px; padding: 5px 8px; cursor: grab; touch-action: none;
+  border-bottom: 1px solid rgba(232, 193, 92, .2);
+  background: linear-gradient(180deg, rgba(232, 193, 92, .14), rgba(232, 193, 92, .03));
+}
+.tracker-float header:active { cursor: grabbing; }
+.tracker-float header b { color: var(--sh-gold, #e8c15c); font-size: 11px; letter-spacing: .3px; }
+.tracker-float header .muted { font-size: 10px; }
+.tracker-grip { color: #7d8796; font-size: 12px; line-height: 1; }
+.tracker-toggle {
+  margin-left: auto; width: 20px; height: 20px; display: grid; place-items: center; cursor: pointer;
+  font: inherit; font-size: 13px; line-height: 1; color: #c8d0dc;
+  background: rgba(255, 255, 255, .06); border: 0; border-radius: 6px;
+}
+.tracker-float ul { list-style: none; margin: 0; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.tracker-float li { display: flex; align-items: center; gap: 7px; }
+.tracker-art { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; }
+.tracker-art canvas { image-rendering: pixelated; }
+.tracker-info { flex: 1; min-width: 0; }
+.tracker-info b { display: block; font-size: 11px; font-weight: 600; color: #e8eef7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracker-bar { height: 4px; margin-top: 3px; border-radius: 999px; background: rgba(0, 0, 0, .5); overflow: hidden; }
+.tracker-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8a6a1e, #ffd76a); transition: width .3s ease; }
+.tracker-kills { font-size: 10px; color: #8b93a1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tracker-float.fechado { width: auto; }
