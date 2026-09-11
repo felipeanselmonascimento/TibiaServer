@@ -12,7 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
-import type { PerkChoice } from "../game/Proficiency";
+import type { PerkChoice, PerkModification } from "../game/Proficiency";
 import type { ForgeConfig, ForgeHistoryEntry, ForgeItem, ForgeOpenData, ForgeResult, ForgeTransfer } from "../game/Forge";
 import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type ImbuementWindowData } from "../game/Imbuement";
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
@@ -120,7 +120,7 @@ export interface ParserEvents {
   onBestiaryMonster?(monster: BestiaryMonster): void;
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
   /** weapon proficiency: 0xC4 (janela) e 0x5C (experiencia) */
-  onWeaponProficiency?(weaponId: number, experience: number, perks: PerkChoice[]): void;
+  onWeaponProficiency?(weaponId: number, experience: number, perks: PerkChoice[], mods: PerkModification[]): void;
   onWeaponProficiencyExperience?(weaponId: number, experience: number, upgrade: boolean): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
@@ -1973,11 +1973,16 @@ export class GameParser {
     const n = msg.getU8();
     const perks: PerkChoice[] = [];
     for (let i = 0; i < n; i++) { const level = msg.getU8(); const index = msg.getU8(); perks.push({ level, index }); }
+    const mods: PerkModification[] = [];
     if (msg.remaining >= 1) {
-      const mods = msg.getU8();
-      for (let i = 0; i < mods && msg.remaining >= 6; i++) { msg.getU8(); msg.getU8(); msg.getU16(); msg.getU8(); msg.getU8(); }
+      const n2 = msg.getU8();
+      for (let i = 0; i < n2 && msg.remaining >= 6; i++) {
+        const level = msg.getU8(); const index = msg.getU8();
+        const srcTree = msg.getU16(); const srcLevel = msg.getU8(); const srcIndex = msg.getU8();
+        mods.push({ level, index, srcTree, srcLevel, srcIndex });
+      }
     }
-    this.events.onWeaponProficiency?.(weaponId, experience, perks);
+    this.events.onWeaponProficiency?.(weaponId, experience, perks, mods);
   }
 
   /** 0xD0: tipo 1 = [vagas restantes, n, (missionId, questId, quest, missao, descricao)*]; tipo 0 = (questId, missionId, ...) */

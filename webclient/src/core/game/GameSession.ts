@@ -322,7 +322,7 @@ export class GameSession {
         onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
         onCharacterInfo: () => this.changed(),
         onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
-        onWeaponProficiency: (weaponId, experience, perks) => { this.proficiency.setWindow(weaponId, experience, perks); this.changed(); },
+        onWeaponProficiency: (weaponId, experience, perks, mods) => { this.proficiency.setWindow(weaponId, experience, perks, mods); this.changed(); },
         onWeaponProficiencyExperience: (weaponId, experience, upgrade) => { this.proficiency.setExperience(weaponId, experience, upgrade); this.changed(); },
         onForgeConfig: (c) => { this.forge.setConfig(c); this.changed(); },
         onOpenForge: (d) => { this.forge.setData(d); this.changed(); },
@@ -960,6 +960,17 @@ export class GameSession {
     this.send(m.toBytes());
     this.proficiency.setWindow(weaponId, this.proficiency.weapons.get(weaponId)?.experience ?? 0, perks);
     this.changed();
+  }
+
+  /** Modify (SU2026): troca o bonus da celula por outro sorteado, pagando dust */
+  modifyProficiencyPerk(weaponId: number, level: number, index: number): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(6).addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x04).addU16(weaponId).addU8(level).addU8(index).toBytes());
+  }
+  /** devolve a celula ao bonus original (de graca) */
+  restoreProficiencyPerk(weaponId: number, level: number, index: number): void {
+    if (!this.isOnline) return;
+    this.send(new OutputMessage(6).addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x05).addU16(weaponId).addU8(level).addU8(index).toBytes());
   }
 
   leaveMarket(): void {

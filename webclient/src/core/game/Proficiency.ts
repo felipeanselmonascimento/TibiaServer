@@ -23,6 +23,18 @@ export interface ProficiencyTable {
 /** escolha do jogador numa celula da arvore */
 export interface PerkChoice { level: number; index: number }
 
+/**
+ * Celula trocada pelo Modify (SU2026): a celula (level,index) desta arma passa a
+ * mostrar o perk que mora em OUTRA arvore. Custa dust e o servidor sorteia; so' vem
+ * para client marcado como OTC, que e' o nosso caso (login com OS 11).
+ */
+export interface PerkModification { level: number; index: number; srcTree: number; srcLevel: number; srcIndex: number }
+
+/** custos do servidor (weapon_proficiency.hpp): 1a celula 250 dust, 2a 1000 */
+export const MODIFY_COST = [250, 1000];
+/** regras do servidor: a 1a troca pede nivel 3; a 2a pede a arma "mastered" */
+export const MODIFY_MIN_LEVEL = 3;
+
 /** o que o servidor sabe de UMA arma */
 export interface WeaponProficiencyState {
   weaponId: number;
@@ -117,14 +129,17 @@ export class Proficiency {
   table: ProficiencyTable | null = null;
   /** por id de arma */
   readonly weapons = new Map<number, WeaponProficiencyState>();
+  /** celulas trocadas pelo Modify, por id de arma */
+  readonly mods = new Map<number, PerkModification[]>();
   open = false;
   /** arma escolhida na janela */
   selected = 0;
   version = 0;
 
-  setWindow(weaponId: number, experience: number, perks: PerkChoice[]): void {
+  setWindow(weaponId: number, experience: number, perks: PerkChoice[], mods: PerkModification[] = []): void {
     const atual = this.weapons.get(weaponId);
     this.weapons.set(weaponId, { weaponId, experience, perks, upgrade: atual?.upgrade ?? false });
+    this.mods.set(weaponId, mods);
     if (!this.selected) this.selected = weaponId;
     this.version++;
   }
@@ -137,6 +152,20 @@ export class Proficiency {
     // janela abria sem nenhuma arma escolhida
     if (!this.selected) this.selected = weaponId;
     this.version++;
+  }
+
+  modOf(weaponId: number, level: number, index: number): PerkModification | undefined {
+    return this.mods.get(weaponId)?.find((m) => m.level === level && m.index === index);
+  }
+
+  /**
+   * O perk que a celula MOSTRA: o da propria arvore, ou o da arvore de origem quando
+   * a celula foi trocada pelo Modify.
+   */
+  perkAt(weaponId: number, level: number, index: number): Perk | undefined {
+    const mod = this.modOf(weaponId, level, index);
+    if (mod) return this.table?.arvores[String(mod.srcTree)]?.niveis[mod.srcLevel]?.[mod.srcIndex];
+    return this.tree(weaponId)?.niveis[level - 1]?.[index];
   }
 
   tree(weaponId: number): ProficiencyTree | undefined {
@@ -175,6 +204,7 @@ export class Proficiency {
 
   reset(): void {
     this.weapons.clear();
+    this.mods.clear();
     this.open = false;
     this.selected = 0;
     this.version++;
