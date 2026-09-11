@@ -83,6 +83,8 @@
 .store-pic { height: 128px; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 78%, #1d283a 0%, #0d1320 70%);
   border-radius: 6px; overflow: hidden; }
 .store-pic canvas, .store-pic img { image-rendering: pixelated; }
+/* moldura onde o InkFit centra o boneco: ocupa a caixa toda da arte */
+.store-ink { width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; }
 .store-pic img { max-width: 112px; max-height: 112px; }
 .store-pic .vazio { font-size: 10px; color: #4d5872; }
 .store-name { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #e8eef7; min-height: 32px;
@@ -146,7 +148,7 @@
 @media (max-height: 620px) {
   .store-body { height: auto; max-height: 74vh; }
   .store-pic { height: 96px; }
-  .store-pic canvas { width: 96px !important; height: 96px !important; }
+  .store-pic > canvas { width: 96px !important; height: 96px !important; }
   .store-pic img { max-width: 88px; max-height: 88px; }
   .store-name { min-height: 0; -webkit-line-clamp: 1; }
   .store-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
