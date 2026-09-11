@@ -5,9 +5,9 @@
 .inventory .slot:hover:not(.slot-empty) { border-color: var(--gold-dark); }
 .inventory .slot-purse-cell { background: transparent; border: 0; box-shadow: none; visibility: visible; display: grid; place-items: end center; padding-bottom: 2px; }
 /* botao oficial 34x12: folha "up" normal, "down" no clique e com a caixa aberta */
-.purse-btn { width: 34px; height: 12px; padding: 0; border: 0; cursor: pointer; background: url("/ui/inventory/button-store-inbox-up.png") no-repeat center / 34px 12px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); transition: filter .12s, transform .12s; }
+.purse-btn { width: 34px; height: 12px; padding: 0; border: 0; cursor: pointer; background: var(--art-inbox-up) no-repeat center / 34px 12px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); transition: filter .12s, transform .12s; }
 .purse-btn:hover:not(:disabled) { filter: brightness(1.18) drop-shadow(0 0 4px rgba(240,199,94,.45)); transform: translateY(-1px); }
-.purse-btn:active:not(:disabled), .purse-btn.on { background-image: url("/ui/inventory/button-store-inbox-down.png"); transform: none; }
+.purse-btn:active:not(:disabled), .purse-btn.on { background-image: var(--art-inbox-down); transform: none; }
 .purse-btn:disabled { cursor: default; filter: grayscale(1) brightness(.6); }
 /* recebeu presente: a purse pisca em dourado por alguns segundos */
 .purse-btn.flash { animation: purse-flash .6s ease-in-out 6; }

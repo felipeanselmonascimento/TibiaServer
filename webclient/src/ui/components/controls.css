@@ -13,7 +13,7 @@
 .hslot.filled { border: 1px solid var(--gold-dark); box-shadow: 0 0 0 1px #2a2412 inset, 0 0 10px rgba(240,199,94,.12); }
 .hslot.turn { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(240,199,94,.45); }
 .hslot:disabled { opacity: .35; cursor: default; }
-.ic { display: inline-block; width: 32px; height: 32px; background-image: url(/ui/helper/spell-icons-32x32.png); background-repeat: no-repeat; image-rendering: pixelated; }
+.ic { display: inline-block; width: 32px; height: 32px; background-image: var(--art-spell-icons); background-repeat: no-repeat; image-rendering: pixelated; }
 .hslot .ic { border-radius: 4px; }
 .hslot .badge { position: absolute; font-size: 9px; line-height: 13px; min-width: 13px; height: 13px; padding: 0 2px; border-radius: 3px; background: #0d0f16; border: 1px solid #2c3040; text-align: center; }
 .hslot .badge.cast { right: -4px; bottom: -4px; color: #f5c542; } .hslot .badge.rep { right: -4px; top: -4px; color: #4fb0e6; } .hslot .badge.cyc { left: -4px; bottom: -4px; color: #5fc46a; }

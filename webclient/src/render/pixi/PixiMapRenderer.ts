@@ -629,11 +629,11 @@ export class PixiMapRenderer implements IMapRenderer {
       let ix = barLeft + 33;
       const iy = y - 6;
       const skull = SKULL_FILES[c.skull];
-      if (skull) ix += this.drawIcon(`/ui/skulls/${skull}.png`, ix, iy);
+      if (skull) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/skulls/${skull}.png`, ix, iy);
       const shield = SHIELD_FILES[c.shield];
-      if (shield) ix += this.drawIcon(`/ui/shields/${shield}.png`, ix, iy);
+      if (shield) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/shields/${shield}.png`, ix, iy);
       const emblem = EMBLEM_FILES[c.emblem];
-      if (emblem) ix += this.drawIcon(`/ui/emblems/${emblem}.png`, ix, iy);
+      if (emblem) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/emblems/${emblem}.png`, ix, iy);
       if (c.creatureType === 3) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/creaturetype/summon_own.png`, ix, iy);
       else if (c.creatureType === 4) ix += this.drawIcon(`${import.meta.env.BASE_URL}ui/creaturetype/summon_other.png`, ix, iy);
     }

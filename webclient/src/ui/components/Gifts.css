@@ -1,14 +1,14 @@
 /* Presentes: caixinha dourada no canto do mapa + janela de pegar */
 .gift-btn { position: absolute; right: 10px; bottom: calc(var(--chat-h, 160px) + 10px); width: 50px; height: 50px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 5; }
-.gift-art { position: absolute; inset: 0; background: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; image-rendering: pixelated; transition: transform .12s; }
+.gift-art { position: absolute; inset: 0; background: var(--art-gift-up) no-repeat center / 50px 50px; image-rendering: pixelated; transition: transform .12s; }
 .gift-btn:hover .gift-art { transform: scale(1.06); }
-.gift-btn:active .gift-art, .gift-btn.down .gift-art { background-image: url("/ui/gifts/reward-down.png"); transform: none; }
+.gift-btn:active .gift-art, .gift-btn.down .gift-art { background-image: var(--art-gift-down); transform: none; }
 /* o brilho: halo dourado pulsando por tras + um "raio" que atravessa a caixa */
 /* so' transform/opacity nas animacoes (compostas na GPU): background-position + mix-blend-mode
    repintava a caixa a cada frame e no celular parecia que o icone ficava "redesenhando" */
 .gift-glow { position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,102,.75) 0%, rgba(255,190,60,.35) 40%, transparent 70%); animation: gift-pulse 1.6s ease-in-out infinite; pointer-events: none; will-change: transform, opacity; }
 /* a mascara fica no .gift-art (parado): recorta o raio que anda por dentro dele so' nos pixels da caixa */
-.gift-art { overflow: hidden; -webkit-mask: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; mask: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; }
+.gift-art { overflow: hidden; -webkit-mask: var(--art-gift-up) no-repeat center / 50px 50px; mask: var(--art-gift-up) no-repeat center / 50px 50px; }
 .gift-art::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%; background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%); transform: translateX(-120%); animation: gift-shine 2.4s linear infinite; will-change: transform; }
 @keyframes gift-pulse { 0%, 100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes gift-shine { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(320%); } }
@@ -20,7 +20,7 @@
 .gifts button.ghost { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; border: 1px solid #3a3e50; background: #1b1e2a; color: var(--text); cursor: pointer; }
 .gifts button.ghost.close { font-size: 18px; line-height: 1; padding: 2px 9px; }
 .gifts-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.gifts-art { width: 50px; height: 50px; flex: none; background: url("/ui/gifts/reward-up.png") no-repeat center / 50px 50px; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(240,199,94,.5)); }
+.gifts-art { width: 50px; height: 50px; flex: none; background: var(--art-gift-up) no-repeat center / 50px 50px; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(240,199,94,.5)); }
 .gifts-brand { display: flex; flex-direction: column; gap: 2px; }
 .gifts-title { font-family: Cinzel, Georgia, serif; letter-spacing: 3px; color: var(--gold); font-size: 22px; text-shadow: 0 0 18px rgba(240,199,94,.25); }
 .gifts-sub { color: var(--muted); font-size: 12px; }

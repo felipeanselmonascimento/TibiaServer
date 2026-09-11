@@ -1,4 +1,5 @@
 import type { GameSession } from "@/core/game/GameSession";
+import { ART_BASE } from "../styles/artBase";
 import { BLESSING_STORE_ALL_PVE, BLESSING_STORE_ALL_PVP, BLESSING_STORE_SUBACTION } from "@/core/game/Blessings";
 
 /**
@@ -24,7 +25,7 @@ export function BlessingsWindow({ session }: { session: GameSession }) {
           <ul className="bless-list" data-testid="bless-list">
             {d.blessings.map((e) => (
               <li key={e.value} className={e.count > 0 ? "on" : ""}>
-                <img src={`/ui/blessings/bless_${e.value}.png`} alt="" />
+                <img src={`${ART_BASE}ui/blessings/bless_${e.value}.png`} alt="" loading="lazy" />
                 <span className="bless-name">{e.name}</span>
                 <span className="muted">{e.count > 0 ? `x${e.count}` : "—"}{e.storeCount > 0 ? ` (loja ${e.storeCount})` : ""}</span>
                 <button type="button" onClick={() => session.buyBlessing(BLESSING_STORE_SUBACTION[e.value] ?? 0)}>comprar</button>
