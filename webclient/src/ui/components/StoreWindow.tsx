@@ -16,11 +16,11 @@ import "./StoreWindow.css";
 /** pose dos bonecos da vitrine: parado, virado para o jogador */
 const POSE = { direction: Direction.South, walking: false, mounted: false };
 /**
- * Tamanho da TINTA no card, em px. E' o que deixa a fileira pareja: a arte da loja
- * vai de 32 (uma runa) a 128 (montaria de 4x4), e sem normalizar cada card mostra o
- * desenho de um tamanho. Vale para boneco e para item.
+ * Tamanho da TINTA no card, em px — um tile do jogo em 2x. E' o que deixa a fileira
+ * pareja: a arte da loja vai de 32 (uma runa) a 128 (montaria de 4x4), e sem
+ * normalizar cada card mostra o desenho de um tamanho. Vale para boneco e para item.
  */
-const ALVO_ARTE = 84;
+const ALVO_ARTE = 64;
 /** quantas ofertas sao pintadas ANTES de mostrar a janela (a primeira fileira e meia da grade) */
 const WARM_OFFERS = 8;
 /**
