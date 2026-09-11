@@ -20,12 +20,14 @@ function lePos(raw: string | null): { x: number; y: number } | null {
  * deixaria o cartao fora da borda). Tem botao de encolher, que guarda so' o
  * cabecalho sem desligar nada.
  */
-export function FloatingCard({ id, title, count, inicial, children }: {
+export function FloatingCard({ id, title, count, inicial, className, children }: {
   id: string;
   title: string;
   count?: number;
   /** onde nasce enquanto o jogador nao arrastou */
   inicial: CSSProperties;
+  /** classe extra do cartao (largura propria, por exemplo) */
+  className?: string;
   children: ReactNode;
 }) {
   const { settings } = useServices();
@@ -70,7 +72,7 @@ export function FloatingCard({ id, title, count, inicial, children }: {
   };
 
   return (
-    <div className="float-card" ref={card} style={pos ? { left: pos.x, top: pos.y } : inicial} data-testid={`float-${id}`}>
+    <div className={`float-card${className ? ` ${className}` : ""}`} ref={card} style={pos ? { left: pos.x, top: pos.y } : inicial} data-testid={`float-${id}`}>
       <header onPointerDown={onPointerDown}>
         <span className="float-grip" aria-hidden="true">⠿</span>
         <b>{title}</b>

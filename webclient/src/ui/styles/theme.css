@@ -184,22 +184,106 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
 .outfit-footer { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .outfit-footer .btn-ok { background: #2f5d2f; color: #fff; }
 
-/* M3: quest log + tracker */
-.questlog-window { width: min(720px, 96vw); }
-.questlog-body { display: flex; gap: 10px; min-height: 0; height: 380px; max-height: 70vh; }
-.questlog-quests { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+/* ------------------------------------------------------------------ M3: quest log + tracker
+   Mesma linguagem da Cyclopedia: pilulas no cabecalho, listas com canto arredondado e
+   barra dourada no selecionado. As caixas de rastreio eram as do navegador (quadrado
+   azul gigante no iPhone) — agora sao desenhadas aqui. O tracker virou cartao
+   flutuante (FloatingCard), igual ao da prey. */
+.questlog-window { width: min(760px, 96vw); --ql-line: rgba(255, 255, 255, .08); }
+.questlog-window header { gap: 8px; }
+.questlog-window header button, .questlog-window .outfit-footer button {
+  font: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 11px; border-radius: 8px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .05); border: 1px solid transparent;
+}
+.questlog-window header button:hover, .questlog-window .outfit-footer button:hover { background: rgba(255, 255, 255, .1); }
+.questlog-window header button.cyclo-x { padding: 3px 9px; font-size: 13px; line-height: 1; color: #8b93a1; }
+.questlog-window header button.cyclo-x:hover { color: #fff; background: rgba(255, 80, 80, .18); }
+.questlog-window .outfit-footer { padding-top: 8px; border-top: 1px solid var(--ql-line); align-items: center; }
+.ql-dica { margin-right: auto; font-size: 10.5px; }
+
+.questlog-body { display: flex; gap: 10px; min-height: 0; height: 390px; max-height: 70vh; }
+.questlog-quests { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .questlog-quests .outfit-list { flex: 1; height: auto; max-height: none; }
+.questlog-window .outfit-list { background: rgba(0, 0, 0, .3); border-color: var(--ql-line); border-radius: 10px; padding: 3px; }
+.questlog-window .outfit-list li { align-items: center; gap: 6px; padding: 5px 8px; border-radius: 7px; border-left: 2px solid transparent; }
+.questlog-window .outfit-list li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.questlog-window .outfit-list li:hover { background: rgba(255, 255, 255, .06); }
+.questlog-window .outfit-list li.selected { color: #fff; background: rgba(232, 193, 92, .13); border-left-color: var(--sh-gold, #e8c15c); }
+.questlog-window .outfit-list li.muted:hover { background: none; }
+.questlog-window .outfit-filter { padding: 5px 9px; border-radius: 8px; border-color: var(--ql-line); background: rgba(0, 0, 0, .3); }
+.questlog-window .outfit-filter:focus { outline: none; border-color: rgba(232, 193, 92, .45); }
 .questlog-quests li.done { color: #6fd36f; }
+.ql-ok { font-style: normal; color: #6fd36f; font-size: 11px; }
+.ql-filtro {
+  font: inherit; font-size: 11px; cursor: pointer; padding: 5px 10px; border-radius: 999px; text-align: left;
+  color: #8b93a1; background: rgba(255, 255, 255, .04); border: 1px solid transparent;
+}
+.ql-filtro:hover { background: rgba(255, 255, 255, .08); }
+.ql-filtro.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
+
 .questlog-right { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
-.questlog-missions { list-style: none; margin: 0; padding: 0; font-size: 12px; border: 1px solid #2c3646; border-radius: 3px; max-height: 140px; overflow-y: auto; }
-.questlog-missions li { display: flex; align-items: center; gap: 6px; padding: 2px 6px; cursor: pointer; }
-.questlog-missions li.selected { background: #1f2937; color: #fff; }
-.questlog-missions li input { margin: 0; }
-.questlog-desc { flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.4; white-space: pre-wrap; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 6px; }
-.quest-tracker summary { cursor: pointer; font-size: 12px; font-weight: 600; }
-.quest-tracker-list { list-style: none; margin: 4px 0 0; padding: 0; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
-.quest-tracker-list li b { display: block; font-size: 11px; color: #f0c75e; }
-.quest-tracker-list li span { color: #b8c0cc; white-space: pre-wrap; }
+.ql-titulo {
+  display: flex; align-items: center; gap: 8px; margin: 0; font-size: 10px; font-weight: 700;
+  letter-spacing: 1.1px; text-transform: uppercase; color: #7d8796;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.questlog-missions {
+  list-style: none; margin: 0; padding: 3px; font-size: 12px; flex: 0 1 auto; min-height: 0;
+  max-height: 45%; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--ql-line); border-radius: 10px;
+}
+.questlog-missions li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; border-left: 2px solid transparent; cursor: pointer; }
+.questlog-missions li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.questlog-missions li:hover { background: rgba(255, 255, 255, .06); }
+.questlog-missions li.selected { color: #fff; background: rgba(232, 193, 92, .13); border-left-color: var(--sh-gold, #e8c15c); }
+.questlog-missions li.muted, .questlog-missions li.muted:hover { cursor: default; background: none; }
+/* caixa de rastreio DESENHADA: a nativa e' um quadradao azul do sistema no celular */
+.ql-track { position: relative; display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; }
+.ql-track input { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ql-track em {
+  position: relative; width: 14px; height: 14px; border-radius: 5px; box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .04);
+  transition: background .12s ease, border-color .12s ease;
+}
+.ql-track:hover em { border-color: rgba(232, 193, 92, .6); }
+.ql-track input:checked + em { border-color: var(--sh-gold, #e8c15c); background: var(--sh-gold, #e8c15c); }
+/* o ✓ e' desenhado (dois lados de uma borda, girados), para nao depender de fonte */
+.ql-track input:checked + em::after {
+  content: ""; position: absolute; left: 4px; top: 1px; width: 3px; height: 7px;
+  border: solid #14161f; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.ql-track input:disabled + em { opacity: .35; cursor: default; }
+.ql-track input:focus-visible + em { outline: 1px solid var(--sh-gold, #e8c15c); outline-offset: 2px; }
+.questlog-missions li.rastreada > span { color: var(--sh-gold, #e8c15c); }
+.questlog-desc {
+  flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--ql-line); border-radius: 10px; padding: 9px 11px; color: #c8d0dc;
+}
+
+/* cartao flutuante do tracker (o <details> velho virou FloatingCard) */
+.float-card.quest-card { width: 232px; }
+.qt-row { align-items: flex-start !important; gap: 4px !important; }
+.qt-info { flex: 1; min-width: 0; cursor: pointer; }
+.qt-info small { display: block; font-size: 9px; letter-spacing: .3px; text-transform: uppercase; color: #7d8796; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-info b { display: block; font-size: 11px; color: var(--sh-gold, #e8c15c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a descricao e' longa: tres linhas, e o clique abre o resto */
+.qt-info span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 10.5px; line-height: 1.4; color: #b8c0cc; white-space: pre-wrap; }
+.qt-info span.aberta { -webkit-line-clamp: unset; }
+.qt-off {
+  flex-shrink: 0; width: 18px; height: 18px; display: grid; place-items: center; cursor: pointer;
+  font: inherit; font-size: 10px; line-height: 1; color: #6b7686;
+  background: rgba(255, 255, 255, .05); border: 0; border-radius: 6px;
+}
+.qt-off:hover { color: #fff; background: rgba(255, 80, 80, .25); }
+
+@media (max-height: 560px) {
+  .questlog-window { height: 92vh; }
+  .questlog-body { flex: 1; height: auto; max-height: none; min-height: 0; }
+  .questlog-quests { width: 190px; }
+  .questlog-missions { max-height: 40%; }
+  .ql-dica { display: none; }
+  .float-card.quest-card { width: 200px; }
+}
 
 /* ------------------------------------------------------------------ M3: prey
    Tres cartoes lado a lado. Os bichos sao menores do que eram (48 -> 40, e 34 em

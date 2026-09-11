@@ -525,7 +525,6 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   );
   const morePanels = session && scene && (
     <>
-      <QuestTrackerPanel session={session} />
       <VipPanel session={session} />
       <OptionsPanel ambient={ambient} onAmbient={changeAmbient} />
       <HotkeysPanel session={session} onChange={saveHotkeys} />
@@ -573,6 +572,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {/* tracker do bestiario: janelinha sobre o mapa, o jogador arrasta para onde quiser */}
               {session && scene && isOnline && <BestiaryTrackerPanel session={session} scene={scene} />}
               {session && scene && isOnline && <PreyTrackerPanel session={session} scene={scene} />}
+              {session && scene && isOnline && <QuestTrackerPanel session={session} />}
               {mobile && session && isOnline && <TapModes mode={tapMode} onMode={(m) => { setUseWith(null); setTapMode(m); }} />}
               {useWith && (
                 <button type="button" className="use-with-hint sh-pill on" data-testid="use-with-hint" onClick={() => setUseWith(null)}>
