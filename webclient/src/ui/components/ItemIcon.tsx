@@ -1,19 +1,79 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Item } from "@/core/game/Thing";
 import type { SheetIndex } from "@/core/assets/SheetIndex";
+import type { SpriteRef } from "@/core/assets/AssetTypes";
 import { itemPatterns } from "@/render/pixi/PixiMapRenderer";
 import { startItemDrag, startItemTouchDrag } from "../dnd";
+
+/** deslocamento ja' medido, por celula da folha (varias telas pedem o mesmo sprite) */
+const TINTA = new Map<string, { dx: number; dy: number }>();
+
+/**
+ * Quanto a tinta do sprite esta' fora do centro da celula, em pixels da celula.
+ *
+ * A celula de um item de 2x2 tem 64 px e a arte dentro dela fica ancorada no canto
+ * (assim ela casa com o tile no jogo): num quadro grande, tipo o card da loja, o
+ * desenho aparece jogado para um lado — foi o Podium of Tenacity "fora do meio".
+ * Aqui a folha e' lida UMA vez por celula e o resultado fica em cache.
+ */
+function useTinta(ref: SpriteRef | undefined, url: string, ativo: boolean) {
+  const chave = ref && ativo ? `${ref.file}:${ref.x}:${ref.y}` : "";
+  const [tinta, setTinta] = useState(() => (chave ? TINTA.get(chave) ?? null : null));
+  useEffect(() => {
+    if (!chave || !ref) return;
+    const pronto = TINTA.get(chave);
+    if (pronto) { setTinta(pronto); return; }
+    let vivo = true;
+    const img = new Image();
+    img.src = url;
+    const medir = () => {
+      let centro = { dx: 0, dy: 0 };
+      try {
+        const c = document.createElement("canvas");
+        c.width = ref.w; c.height = ref.h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(img, ref.x, ref.y, ref.w, ref.h, 0, 0, ref.w, ref.h);
+        const { data } = ctx.getImageData(0, 0, ref.w, ref.h);
+        let x0 = ref.w, y0 = ref.h, x1 = -1, y1 = -1;
+        for (let y = 0; y < ref.h; y++) {
+          for (let x = 0; x < ref.w; x++) {
+            if (data[(y * ref.w + x) * 4 + 3]! <= 8) continue;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+        if (x1 < 0) return; // celula vazia: nao mexe
+        centro = { dx: ref.w / 2 - (x0 + x1 + 1) / 2, dy: ref.h / 2 - (y0 + y1 + 1) / 2 };
+      } catch {
+        return; // folha de outra origem: o canvas fica "sujo" e nao da' para ler
+      }
+      TINTA.set(chave, centro);
+      if (vivo) setTinta(centro);
+    };
+    if (img.complete) medir(); else img.addEventListener("load", medir, { once: true });
+    return () => { vivo = false; };
+  }, [chave, ref, url]);
+  return tinta;
+}
 
 /**
  * Icone de item para a UI (inventario/containers) recortado da folha PNG por CSS —
  * sem Pixi. Sprites 64x64 sao encolhidos para o slot de 32. Arrastavel (dnd.ts) —
  * com mouse pelo HTML5 DnD, no celular pelo gesto de segurar-e-arrastar.
+ *
+ * `center` centra pela TINTA em vez da celula: serve para quadro grande (card da
+ * loja), onde a ancora de canto da arte salta aos olhos. Nos slots do inventario
+ * fica desligado — la' a celula tem o tamanho do slot e o canto e' o certo.
  */
-export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, onTap }: { item: Item; sheets: SheetIndex; sheetUrl(file: string): string; size?: number; draggable?: boolean; /** toque curto no celular: devolve true se consumiu (View/Use armado) */ onTap?: () => boolean }) {
+export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, center = false, onTap }: { item: Item; sheets: SheetIndex; sheetUrl(file: string): string; size?: number; draggable?: boolean; center?: boolean; onTap?: () => boolean }) {
   const group = item.type.groups[0];
+  const [px, py, pz] = group ? itemPatterns(item, group) : [0, 0, 0];
+  const ref = group ? sheets.resolve(item.type.spriteId(group, 0, px, py, pz, 0)) : undefined;
+  const tinta = useTinta(ref, ref ? sheetUrl(ref.file) : "", center);
   if (!group) return null;
-  const [px, py, pz] = itemPatterns(item, group);
-  const ref = sheets.resolve(item.type.spriteId(group, 0, px, py, pz, 0));
   const drag = draggable && !item.type.isNotMoveable;
   if (!ref) return <span className="item-icon item-icon-missing" title={item.type.name}>{item.id}</span>;
   const scale = size / Math.max(ref.w, ref.h);
@@ -24,6 +84,7 @@ export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, 
     backgroundPosition: `${-ref.x * scale}px ${-ref.y * scale}px`,
     backgroundSize: `${384 * scale}px ${384 * scale}px`,
     imageRendering: "pixelated",
+    ...(tinta ? { transform: `translate(${Math.round(tinta.dx * scale)}px, ${Math.round(tinta.dy * scale)}px)` } : null),
   };
   return (
     <span className="item-icon" style={style} title={item.type.name} draggable={drag} onDragStart={(e) => drag && startItemDrag(e, item)} onTouchStart={drag ? (e) => startItemTouchDrag(e, item, onTap) : undefined}>

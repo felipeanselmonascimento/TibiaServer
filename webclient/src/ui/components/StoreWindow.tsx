@@ -77,19 +77,24 @@ function OfferPicture({ offer, scene, painter, queue, iconUrl }: { offer: StoreO
     const outfit = offerOutfit(offer);
     const tipo = offer.show === StoreShow.Item && offer.itemId ? scene.things.get(offer.itemId, ThingCategory.Item) : null;
     if (outfit) {
+      // O quadro tem que caber a ARTE: o preview nasceu com 64 e a Frozen Vulpes e'
+      // uma montaria de 4x4 tiles (128 px) — tres quartos dela ficavam FORA do quadro,
+      // cortados, e era isso o "pedaco faltando" no card.
+      const creature = scene.things.get(outfit.lookType, ThingCategory.Creature);
+      const lado = Math.max(OUTFIT_PREVIEW_SIZE, (creature?.width ?? 2) * 32, (creature?.height ?? 2) * 32);
       // InkFit: o quadro de 64 do painter fica ancorado embaixo e cada arte ocupa um
       // canto diferente dele — na grade os bonecos saiam desalinhados, um alto, outro
       // baixo, e a montaria de 2 tiles encostava no topo. Aqui a TINTA e' medida e
       // centrada na moldura, e o boneco pequeno cresce 2x (passo inteiro, sem borrar).
       arte = (
-        <InkFit className="store-ink" key={`${offer.name}-${outfit.lookType}`} zoom={2}>
-          <OutfitPreview scene={scene} outfit={outfit} mounted={false} walking={false} direction={POSE.direction} scale={1} centered painter={painter} animate={false} queue={queue} />
+        <InkFit className="store-ink" key={`${offer.name}-${outfit.lookType}-${lado}`} zoom={2}>
+          <OutfitPreview scene={scene} outfit={outfit} mounted={false} walking={false} direction={POSE.direction} scale={1} frame={lado} centered painter={painter} animate={false} queue={queue} />
         </InkFit>
       );
     } else if (tipo) {
       const item = new Item(tipo);
       item.count = offer.subOffers[0]?.count || 1;
-      arte = <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={96} draggable={false} />;
+      arte = <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={96} draggable={false} center />;
     } else if (iconUrl) {
       arte = <Art src={iconUrl} />;
     } else {
