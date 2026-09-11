@@ -14,6 +14,7 @@ import { Chat } from "./Chat";
 import { talkColor, talkDuration, talkHeader, talkOnMap } from "./Talk";
 import { ScreenMessages } from "./ScreenMessages";
 import { NpcChat, NpcButtonId, semChaves } from "./NpcChat";
+import { Proficiency, type PerkChoice } from "./Proficiency";
 import type { Container } from "./Container";
 import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
@@ -257,6 +258,8 @@ export class GameSession {
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   /** conversa com NPC (0x1C + falas NpcFrom/NpcTo) */
   readonly npcChat = new NpcChat();
+  /** weapon proficiency (0xC4/0x5C/0xB3) */
+  readonly proficiency = new Proficiency();
   readonly events = new EventBus<GameSessionEvents>();
   state: SessionState = "idle";
   /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
@@ -319,6 +322,8 @@ export class GameSession {
         onBestiaryClasses: (c) => { this.bestiary.setClasses(c); this.changed(); },
         onCharacterInfo: () => this.changed(),
         onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
+        onWeaponProficiency: (weaponId, experience, perks) => { this.proficiency.setWindow(weaponId, experience, perks); this.changed(); },
+        onWeaponProficiencyExperience: (weaponId, experience, upgrade) => { this.proficiency.setExperience(weaponId, experience, upgrade); this.changed(); },
         onForgeConfig: (c) => { this.forge.setConfig(c); this.changed(); },
         onOpenForge: (d) => { this.forge.setData(d); this.changed(); },
         onForgeHistory: (p, l, e) => { this.forge.setHistory(p, l, e); this.changed(); },
@@ -933,6 +938,30 @@ export class GameSession {
     this.marketBrowseItem(MARKET_PROBE_ITEM_ID);
     return true;
   }
+  // ------------------------------------------------------------------ weapon proficiency
+  /**
+   * Abre a janela e pede ao servidor a ficha de TODAS as armas que o jogador ja'
+   * treinou (acao 0x01 do 0xB3: o Canary responde um 0xC4 por arma). A tabela das
+   * arvores e' um arquivo do proprio client e quem busca e' a janela.
+   */
+  openProficiency(): void {
+    if (!this.isOnline) return;
+    this.proficiency.open = true;
+    this.send(new OutputMessage(2).addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x01).toBytes());
+    this.changed();
+  }
+  closeProficiency(): void { this.proficiency.open = false; this.changed(); }
+  /** salva a escolha de perks da arma (acao 0x03: arma, quantas celulas, [nivel, indice]*) */
+  saveProficiency(weaponId: number, perks: PerkChoice[]): void {
+    if (!this.isOnline) return;
+    const m = new OutputMessage(4 + perks.length * 2);
+    m.addU8(ClientOpcode.WeaponProficiencyAction).addU8(0x03).addU16(weaponId).addU8(perks.length);
+    for (const p of perks) m.addU8(p.level).addU8(p.index);
+    this.send(m.toBytes());
+    this.proficiency.setWindow(weaponId, this.proficiency.weapons.get(weaponId)?.experience ?? 0, perks);
+    this.changed();
+  }
+
   leaveMarket(): void {
     if (this.isOnline && this.market.open) this.send(new OutputMessage(2).addU8(ClientOpcode.MarketLeave).toBytes());
     this.market.leave();
@@ -981,8 +1010,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open; }
-  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open; }
+  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
   sendExtendedOpcode(opcode: number, text: string): void {

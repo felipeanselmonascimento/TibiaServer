@@ -12,6 +12,7 @@ import { Container, inventorySlotPosition } from "../game/Container";
 import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog";
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
+import type { PerkChoice } from "../game/Proficiency";
 import type { ForgeConfig, ForgeHistoryEntry, ForgeItem, ForgeOpenData, ForgeResult, ForgeTransfer } from "../game/Forge";
 import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type ImbuementWindowData } from "../game/Imbuement";
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
@@ -118,6 +119,9 @@ export interface ParserEvents {
   onBestiaryOverview?(className: string, entries: BestiaryOverviewEntry[], animusPoints: number): void;
   onBestiaryMonster?(monster: BestiaryMonster): void;
   onBestiaryCharms?(resetAllCost: number, charms: CharmData[], availableSlots: number, finishedRaceIds: number[]): void;
+  /** weapon proficiency: 0xC4 (janela) e 0x5C (experiencia) */
+  onWeaponProficiency?(weaponId: number, experience: number, perks: PerkChoice[]): void;
+  onWeaponProficiencyExperience?(weaponId: number, experience: number, upgrade: boolean): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
   /** forja: config (0x86), itens (0x87), historico (0x88), fechar (0x89), resultado (0x8A) */
@@ -338,7 +342,10 @@ export class GameParser {
       case ServerOpcode.CreatureShader: { const c = this.creatureById(msg); const s = msg.getString(); if (c) c.shader = s; return; }
       case ServerOpcode.MapShader: msg.getString(); return;
       case ServerOpcode.FloorDescription: this.parseFloorDescription(msg); return;
-      case ServerOpcode.WeaponProficiencyExperience: msg.getU16(); msg.getU32(); msg.getU8(); return;
+      case ServerOpcode.WeaponProficiencyExperience: {
+        const weaponId = msg.getU16(); const experience = msg.getU32(); const upgrade = msg.getU8() === 1;
+        this.events.onWeaponProficiencyExperience?.(weaponId, experience, upgrade); return;
+      }
       case ServerOpcode.ImbuementDurations: this.parseImbuementDurations(msg); return;
       case ServerOpcode.PassiveCooldown: {
         msg.getU8();
@@ -1955,14 +1962,22 @@ export class GameParser {
     }
   }
 
+  /**
+   * 0xC4: arma, experiencia e os perks escolhidos. O rabo depende do client: o payload
+   * oficial leva uma lista de detalhe e o nosso OTC leva as celulas MODIFICADAS do
+   * SU2026 — os dois sao opcionais, entao so' se le o que sobrar.
+   */
   private parseWeaponProficiencyInfo(msg: InputMessage): void {
-    msg.getU16(); msg.getU32();
-    const perks = msg.getU8();
-    for (let i = 0; i < perks; i++) { msg.getU8(); msg.getU8(); }
+    const weaponId = msg.getU16();
+    const experience = msg.getU32();
+    const n = msg.getU8();
+    const perks: PerkChoice[] = [];
+    for (let i = 0; i < n; i++) { const level = msg.getU8(); const index = msg.getU8(); perks.push({ level, index }); }
     if (msg.remaining >= 1) {
       const mods = msg.getU8();
       for (let i = 0; i < mods && msg.remaining >= 6; i++) { msg.getU8(); msg.getU8(); msg.getU16(); msg.getU8(); msg.getU8(); }
     }
+    this.events.onWeaponProficiency?.(weaponId, experience, perks);
   }
 
   /** 0xD0: tipo 1 = [vagas restantes, n, (missionId, questId, quest, missao, descricao)*]; tipo 0 = (questId, missionId, ...) */

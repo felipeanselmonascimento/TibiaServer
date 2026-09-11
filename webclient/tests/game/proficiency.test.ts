@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { Proficiency, perkTexto, type ProficiencyTable } from "@/core/game/Proficiency";
+
+const TABELA: ProficiencyTable = {
+  itens: { "7773": [17, "r"], "3264": [5, "k"] },
+  arvores: {
+    "17": { nome: "Generic 1H Axe Class 1", niveis: [[{ t: 2, v: 1 }], [{ t: 25, v: 0.04, s: 10 }], [{ t: 11, v: 0.01 }, { t: 21, v: 5 }]] },
+    "5": { nome: "Sword", niveis: [[{ t: 0, v: 1 }]] },
+  },
+  xp: { r: [1750, 25000, 100000], k: [1250, 20000, 80000], c: [600, 8000, 30000] },
+};
+
+function comTabela(): Proficiency {
+  const p = new Proficiency();
+  p.table = TABELA;
+  return p;
+}
+
+describe("weapon proficiency", () => {
+  it("o nivel conta os limiares passados, na coluna da arma", () => {
+    const p = comTabela();
+    p.setWindow(7773, 0, []);
+    expect(p.level(7773)).toBe(0);
+    p.setWindow(7773, 1750, []);
+    expect(p.level(7773)).toBe(1);
+    p.setWindow(7773, 99999, []);
+    expect(p.level(7773)).toBe(2);
+  });
+
+  it("o nivel nao passa do tamanho da arvore", () => {
+    const p = comTabela();
+    // a arvore da espada tem UM nivel so', mesmo com experiencia de sobra
+    p.setWindow(3264, 10_000_000, []);
+    expect(p.level(3264)).toBe(1);
+    expect(p.progress(3264)).toBeNull();
+  });
+
+  it("o progresso e' dentro do nivel, nao do total", () => {
+    const p = comTabela();
+    p.setWindow(7773, 2000, []); // passou 1750, faltam 23000 para 25000
+    expect(p.progress(7773)).toEqual({ atual: 250, alvo: 23250 });
+  });
+
+  it("o 0x5C sozinho ja' escolhe a arma da janela", () => {
+    const p = comTabela();
+    p.setExperience(7773, 500, false);
+    expect(p.selected).toBe(7773);
+    expect(p.weapons.get(7773)?.perks).toEqual([]);
+  });
+
+  it("a experiencia nova nao apaga os perks escolhidos", () => {
+    const p = comTabela();
+    p.setWindow(7773, 1750, [{ level: 1, index: 0 }]);
+    p.setExperience(7773, 1800, true);
+    expect(p.weapons.get(7773)?.perks).toEqual([{ level: 1, index: 0 }]);
+    expect(p.weapons.get(7773)?.upgrade).toBe(true);
+  });
+
+  it("arma sem arvore nao quebra", () => {
+    const p = comTabela();
+    p.setWindow(9999, 5000, []);
+    expect(p.tree(9999)).toBeUndefined();
+    expect(p.level(9999)).toBe(0);
+  });
+
+  // o SkillId da tabela e' o do CLIENTE: 10 e' Axe, nao o critical do skills_t do servidor
+  it("texto do perk sai com a skill certa", () => {
+    expect(perkTexto({ t: 25, v: 0.04, s: 10 })).toBe("+4% do seu Axe Fighting como dano no ataque normal");
+    expect(perkTexto({ t: 3, v: 1, s: 8 })).toBe("+1 de Sword Fighting");
+    expect(perkTexto({ t: 2, v: 1 })).toBe("+1 de defesa da arma");
+    expect(perkTexto({ t: 21, v: 5 })).toBe("+5 de vida por morte");
+  });
+
+  it("augment de magia usa o nome da magia quando da'", () => {
+    expect(perkTexto({ t: 5, v: 0.1, a: 16, sp: 105 }, (id) => (id === 105 ? "Exura Vita" : undefined)))
+      .toBe("+10% de dano critico em Exura Vita");
+    expect(perkTexto({ t: 5, v: 0.1, a: 16, sp: 999 })).toBe("+10% de dano critico em magia #999");
+  });
+});

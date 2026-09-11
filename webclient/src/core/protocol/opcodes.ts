@@ -51,6 +51,8 @@ export const ClientOpcode = {
   Attack: 0xa1,
   Follow: 0xa2,
   ImbuementWindowAction: 0xb2,
+  /** weapon proficiency: 1 pede todas as armas, 2 limpa, 3 salva a escolha */
+  WeaponProficiencyAction: 0xb3,
   CancelAttackAndFollow: 0xbe,
   ForgeEnter: 0xbf,
   ForgeBrowseHistory: 0xc0,
