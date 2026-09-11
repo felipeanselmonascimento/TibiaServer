@@ -169,6 +169,9 @@ const AUTOWALK_BYTE: Record<DirectionValue, number> = {
   [Direction.West]: 5, [Direction.SouthWest]: 6, [Direction.South]: 7, [Direction.SouthEast]: 8,
 };
 
+/** bigornas da Exaltation Forge (data/scripts/actions/objects/exaltation_forge.lua) */
+const FORGE_ITEM_IDS = new Set([37122, 37128, 37129, 37131, 37132, 37133, 37153, 37157]);
+
 /** objeto de market do datapack (items.xml "market", actions/objects/market.lua -> player:openMarket()) */
 const MARKET_ITEM_ID = 12903;
 /** item negociavel qualquer (sword) para o browse que abre o market sem objeto por perto */
@@ -854,8 +857,26 @@ export class GameSession {
   /** 2 dust->sliver, 3 sliver->core, 4 aumentar limite de dust */
   forgeConvert(action: number): void { if (this.isOnline) this.send(encodeForgeRequest(action)); }
   forgeHistory(page = 0): void { if (this.isOnline) this.send(encodeForgeHistory(page)); }
+  /**
+   * Abre a janela da forja. O protocolo nao tem "pedir a forja": o servidor so' manda
+   * os itens (0x87) quando o jogador USA a bigorna (actions/objects/exaltation_forge.lua),
+   * e o botao do client de PC tambem so' mostra a janela com o que ja' chegou. Entao
+   * aqui, se houver uma forja ao lado, ela e' usada — senao a janela abre com o
+   * ultimo dado e avisa que precisa estar na forja.
+   */
+  openForge(): void {
+    if (!this.isOnline) return;
+    this.forge.open = true;
+    const p = this.player.visualPosition;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const tile = this.map.getTile({ x: p.x + dx, y: p.y + dy, z: p.z });
+      const item = tile?.things.find((t) => t.isItem && FORGE_ITEM_IDS.has(t.id));
+      if (item && item.isItem) { this.use(item); this.changed(); return; }
+    }
+    this.changed();
+  }
   /** a forja nao tem opcode de fechar no client: o servidor fecha com 0x89; aqui so' some da tela */
-  closeForge(): void { this.forge.close(); this.changed(); }
+  closeForge(): void { this.forge.hide(); this.changed(); }
 
   // ------------------------------------------------------------------ imbuement
   /** escolhe o item para imbuir (0xB2 acao 1); o servidor responde 0xEB acao 1 ou o 0xED "not imbuable" */

@@ -57,6 +57,10 @@ export class Forge {
   setData(d: ForgeOpenData): void { this.data = d; this.open = true; }
   setResult(r: ForgeResult): void { this.result = r; }
   setHistory(page: number, lastPage: number, entries: ForgeHistoryEntry[]): void { this.history = { page, lastPage, entries }; }
+  /** so' tira da tela; a lista fica para quando o jogador abrir de novo pelo menu
+      (e' o que o client de PC faz: o botao dele so' esconde a janela) */
+  hide(): void { this.open = false; this.result = null; }
+  /** o servidor mandou fechar (0x89): ai a lista morre junto */
   close(): void { this.open = false; this.data = null; this.result = null; }
 
   /** preco de fundir/transferir um item da classe no tier atual (tabela do 0x86: tier 0 = do 0 para o 1) */

@@ -82,6 +82,7 @@ export function ItemIcon({ item, sheets, sheetUrl, size = 32, draggable = true, 
     height: size,
     backgroundImage: `url(${sheetUrl(ref.file)})`,
     backgroundPosition: `${-ref.x * scale}px ${-ref.y * scale}px`,
+    backgroundRepeat: "no-repeat",
     backgroundSize: `${384 * scale}px ${384 * scale}px`,
     imageRendering: "pixelated",
     // a tinta vai para o meio e, com `alvo`, sai do tamanho pedido. A ordem importa:

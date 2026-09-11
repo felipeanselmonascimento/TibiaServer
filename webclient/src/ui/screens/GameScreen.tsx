@@ -719,6 +719,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <button type="button" className="sh-btn" data-testid="quests-button" disabled={!isOnline} onClick={() => session.requestQuestLog()}><Icon name="quest" />Quests</button>
             <button type="button" className="sh-btn" data-testid="prey-button" disabled={!isOnline} onClick={() => session.requestPrey()}><Icon name="prey" />Prey</button>
             <button type="button" className="sh-btn" data-testid="bestiary-button" disabled={!isOnline} onClick={() => session.requestBestiary()}><Icon name="beast" />Bestiário</button>
+            <button type="button" className="sh-btn" data-testid="forge-button" disabled={!isOnline} onClick={() => session.openForge()}><Icon name="forge" />Forja</button>
             <button type="button" className="sh-btn" data-testid="proficiency-button" disabled={!isOnline} onClick={() => session.openProficiency()}><Icon name="proficiency" />Proficiência</button>
             <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
             <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
