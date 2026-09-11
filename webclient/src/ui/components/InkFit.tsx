@@ -13,8 +13,11 @@ import { useEffect, useRef, type ReactNode } from "react";
  *
  * Use uma `key` que mude junto com o desenho: a medida e' feita uma vez por
  * montagem.
+ *
+ * `zoom` (padrao 1) deixa AMPLIAR bicho pequeno ate' esse fator — so' em passo
+ * INTEIRO, que com `image-rendering: pixelated` sai limpo; fracao borra.
  */
-export function InkFit({ className, children }: { className?: string; children: ReactNode }) {
+export function InkFit({ className, children, zoom = 1 }: { className?: string; children: ReactNode; zoom?: number }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -45,7 +48,8 @@ export function InkFit({ className, children }: { className?: string; children: 
           const quadro = canvas.getBoundingClientRect(); // ainda sem transform: 1 px do canvas = 1 px na tela
           const larguraTinta = x1 - x0 + 1;
           const alturaTinta = y1 - y0 + 1;
-          const k = Math.min(1, caixa.width / larguraTinta, caixa.height / alturaTinta);
+          const bruto = Math.min(zoom, caixa.width / larguraTinta, caixa.height / alturaTinta);
+          const k = bruto > 1 ? Math.floor(bruto) : bruto;
           // onde a tinta cai depois de escalar em volta do CENTRO do canvas...
           const tintaX = quadro.x + quadro.width / 2 + ((x0 + x1 + 1) / 2 - canvas.width / 2) * k;
           const tintaY = quadro.y + quadro.height / 2 + ((y0 + y1 + 1) / 2 - canvas.height / 2) * k;

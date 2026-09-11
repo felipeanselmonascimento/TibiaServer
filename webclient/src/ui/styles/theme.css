@@ -278,28 +278,136 @@ body { background: var(--ink) url("/background.png") center / cover no-repeat; c
   .prey-actions label { font-size: 10.5px; }
 }
 
-/* M3: bestiario + charms */
-.bestiary-window { width: min(960px, 96vw); }
-.bestiary-window header button.on { background: #2f5d2f; }
-.bestiary-body { display: flex; gap: 8px; height: 420px; max-height: 70vh; min-height: 0; }
+/* ------------------------------------------------------------------ M3: bestiario + charms
+   A ficha era texto corrido num quadro apertado: "Kills: 182 - estagio 2/4 (marcos
+   50/500/1000)" quebrava em tres linhas no celular e a caixinha azul do navegador
+   servia de tracker. Agora a ficha tem blocos (retrato, progresso, combate, elementos,
+   loot, local) e o mesmo vocabulario do resto: pilulas, linha fina rgba e o dourado. */
+.bestiary-window { width: min(1000px, 96vw); --bw-line: rgba(255, 255, 255, .08); }
+.bestiary-window header { gap: 8px; }
+.bestiary-window .outfit-footer { padding-top: 8px; border-top: 1px solid var(--bw-line); }
+.cyclo-title { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--sh-gold, #e8c15c); }
+.cyclo-tabs { display: flex; gap: 4px; }
+.bestiary-window header button, .bestiary-window .outfit-footer button, .charms-body button {
+  font: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 11px; border-radius: 8px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .05); border: 1px solid transparent;
+}
+.bestiary-window header button:hover, .bestiary-window .outfit-footer button:hover, .charms-body button:hover { background: rgba(255, 255, 255, .1); }
+.bestiary-window header button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
+.cyclo-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cyclo-chips i { font-style: normal; font-size: 10px; letter-spacing: .3px; text-transform: uppercase; color: #8b93a1; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.cyclo-chips i b { color: var(--sh-gold, #e8c15c); font-weight: 700; }
+.bestiary-window header button.cyclo-x { padding: 3px 9px; font-size: 13px; line-height: 1; color: #8b93a1; }
+.bestiary-window header button.cyclo-x:hover { color: #fff; background: rgba(255, 80, 80, .18); }
+
+.bestiary-body { display: flex; gap: 8px; height: 430px; max-height: 70vh; min-height: 0; }
 .bestiary-classes { width: 190px; flex-shrink: 0; height: auto; max-height: none; }
 .bestiary-monsters { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .bestiary-monsters .outfit-list { flex: 1; height: auto; max-height: none; }
-.bestiary-detail { flex: 1; min-width: 0; overflow-y: auto; font-size: 12px; background: #0b1018; border: 1px solid #2c3646; border-radius: 3px; padding: 8px; }
-.monster-sheet { display: flex; flex-direction: column; gap: 8px; }
-.monster-head { display: flex; gap: 10px; align-items: flex-start; }
-.monster-head canvas { width: 96px !important; height: 96px !important; background: #1a2230; border-radius: 4px; }
-.monster-stats, .monster-elements { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.monster-elements .resist { color: #6fd36f; } .monster-elements .weak { color: #ff6b6b; }
-.monster-loot { display: flex; flex-wrap: wrap; gap: 3px; }
-.loot-entry { width: 28px; height: 28px; display: grid; place-items: center; background: #1a2230; border: 1px solid #2c3646; border-radius: 3px; }
+.bestiary-window .outfit-list { background: rgba(0, 0, 0, .3); border-color: var(--bw-line); border-radius: 10px; padding: 3px; }
+.bestiary-window .outfit-list li { align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; border-left: 2px solid transparent; }
+.bestiary-window .outfit-list li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bestiary-window .outfit-list li:hover { background: rgba(255, 255, 255, .06); }
+.bestiary-window .outfit-list li.selected { color: #fff; background: rgba(232, 193, 92, .13); border-left-color: var(--sh-gold, #e8c15c); }
+.bestiary-window .outfit-list li.muted:hover { background: none; }
+.bestiary-window .outfit-filter { padding: 5px 9px; border-radius: 8px; border-color: var(--bw-line); background: rgba(0, 0, 0, .3); }
+.bestiary-window .outfit-filter:focus { outline: none; border-color: rgba(232, 193, 92, .45); }
+/* quanto da classe ja' foi desbloqueado, pintado no proprio fundo da linha */
+.bestiary-classes li { background: linear-gradient(90deg, rgba(232, 193, 92, .10) var(--fill, 0%), transparent var(--fill, 0%)); }
+.bestiary-classes li.selected { background: linear-gradient(90deg, rgba(232, 193, 92, .22) var(--fill, 0%), rgba(232, 193, 92, .10) var(--fill, 0%)); }
+.bestiary-classes .count { font-style: normal; font-size: 10.5px; color: #6b7686; font-variant-numeric: tabular-nums; }
+.bestiary-classes .count.has { color: var(--sh-gold, #e8c15c); }
+
+.bestiary-detail { flex: 1; min-width: 0; overflow-y: auto; font-size: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--bw-line); border-radius: 10px; padding: 10px 12px; }
+.sheet-empty { display: grid; place-items: center; height: 100%; font-size: 11.5px; }
+.monster-sheet { display: flex; flex-direction: column; gap: 10px; }
+.monster-head { display: flex; gap: 12px; align-items: center; }
+/* o fundo do retrato e' CLARO de proposito: bicho escuro (rato, corpo) sumia no preto */
+.monster-art { width: 84px; height: 84px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03) 72%); border: 1px solid var(--bw-line); }
+.bestiary-window canvas { image-rendering: pixelated; }
+.bestiary-window .prey-stars i.off { font-style: normal; color: rgba(232, 193, 92, .3); }
+.monster-id { min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.monster-name { font-size: 15px; line-height: 1.1; color: #fff; text-transform: capitalize; }
+.monster-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.bestiary-window .tag { font-style: normal; font-size: 10px; letter-spacing: .3px; text-transform: uppercase; color: #9aa3b2; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.bestiary-window .tag.stars { background: none; padding: 0 2px; font-size: 11px; letter-spacing: 0; }
+.bestiary-window .tag.occ-1 { color: #7fc8ff; } .bestiary-window .tag.occ-2 { color: #c79cff; } .bestiary-window .tag.occ-3 { color: var(--sh-gold, #e8c15c); }
+.track-toggle { font: inherit; font-size: 11px; cursor: pointer; padding: 4px 10px; border-radius: 999px; color: #c8d0dc; background: rgba(255, 255, 255, .05); border: 1px solid transparent; }
+.track-toggle:hover { background: rgba(255, 255, 255, .1); }
+.track-toggle.on { color: #0e1017; background: var(--sh-gold, #e8c15c); font-weight: 700; }
+
+.monster-prog { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, .04); }
+.prog-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: #8b93a1; }
+.prog-top b { color: #eef2f8; font-variant-numeric: tabular-nums; }
+.prog-bar { height: 6px; border-radius: 999px; background: rgba(0, 0, 0, .45); overflow: hidden; }
+.prog-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b8892a, var(--sh-gold, #e8c15c)); transition: width .25s ease; }
+.prog-bar i.done { background: linear-gradient(90deg, #2f7d3a, #6fd36f); }
+.prog-marks { display: flex; gap: 10px; font-size: 10px; color: #6b7686; font-variant-numeric: tabular-nums; }
+.prog-marks em { font-style: normal; }
+.prog-marks em.ok { color: #6fd36f; }
+.prog-animus { font-size: 11px; color: #9aa3b2; }
+.prog-animus b { color: var(--sh-gold, #e8c15c); }
+
+.sheet-sec { display: flex; flex-direction: column; gap: 6px; }
+.sheet-sec h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #7d8796; }
+.sheet-sec h4::after { content: ""; flex: 1; height: 1px; background: var(--bw-line); }
+.sheet-sec h4 em { order: 1; font-style: normal; font-size: 10px; letter-spacing: .3px; color: #6b7686; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 4px; }
+.bestiary-window .stat { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, .04); }
+.bestiary-window .stat span { font-size: 9.5px; letter-spacing: .3px; text-transform: uppercase; color: #7d8796; }
+.bestiary-window .stat b { font-size: 12.5px; color: #eef2f8; font-variant-numeric: tabular-nums; }
+.bestiary-window .stat b.gold { color: var(--sh-gold, #e8c15c); }
+.monster-elements { display: flex; flex-wrap: wrap; gap: 4px; }
+.bestiary-window .el { font-style: normal; font-size: 10.5px; color: #9aa3b2; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .04); }
+.bestiary-window .el b { font-variant-numeric: tabular-nums; }
+.bestiary-window .el.resist { color: #6fd36f; background: rgba(111, 211, 111, .10); }
+.bestiary-window .el.weak { color: #ff7b7b; background: rgba(255, 107, 107, .10); }
+.bestiary-window .el.immune { color: #7fc8ff; background: rgba(127, 200, 255, .10); }
+.monster-loot { display: flex; flex-wrap: wrap; gap: 4px; }
+.loot-entry { width: 30px; height: 30px; display: grid; place-items: center; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .08); border-radius: 7px; }
+/* raridade do drop na moldura do slot (0 comum ... 4 muito raro) */
+.loot-entry.d1 { border-color: rgba(111, 211, 111, .45); }
+.loot-entry.d2 { border-color: rgba(127, 200, 255, .45); }
+.loot-entry.d3 { border-color: rgba(199, 156, 255, .5); }
+.loot-entry.d4 { border-color: rgba(232, 193, 92, .6); }
 .loot-hidden { color: #6b7686; }
-.charms-body { display: flex; flex-direction: column; gap: 6px; font-size: 12px; height: 420px; max-height: 70vh; }
-.charms-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border: 1px solid #2c3646; border-radius: 3px; }
-.charms-list li { display: flex; gap: 8px; align-items: center; padding: 3px 6px; color: #8a94a6; }
-.charms-list li.unlocked { color: #e8eef7; }
-.charms-list button, .charm-assign button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 6px; }
-.charm-assign { display: flex; gap: 6px; align-items: center; }
+.monster-location { font-size: 11.5px; line-height: 1.45; color: #b8c0cc; }
+
+.charms-body { display: flex; flex-direction: column; gap: 8px; font-size: 12px; height: 430px; max-height: 70vh; min-height: 0; }
+.charms-list { list-style: none; margin: 0; padding: 4px; overflow-y: auto; flex: 1; min-height: 0; background: rgba(0, 0, 0, .3); border: 1px solid var(--bw-line); border-radius: 10px; display: flex; flex-direction: column; gap: 3px; }
+.charms-list li { display: flex; gap: 10px; align-items: center; padding: 6px 9px; border-radius: 8px; color: #8a94a6; background: rgba(255, 255, 255, .03); }
+.charms-list li.unlocked { color: #e8eef7; background: rgba(232, 193, 92, .07); }
+.charm-id { display: flex; align-items: center; gap: 6px; width: 190px; flex-shrink: 0; }
+.charm-id b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bestiary-window .tag.major { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .12); }
+.bestiary-window .pips { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.bestiary-window .pips i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.bestiary-window .pips i.on { background: var(--sh-gold, #e8c15c); }
+.charm-target { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.charm-acts { display: flex; gap: 4px; flex-shrink: 0; }
+.charms-body button.ok { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); }
+.charms-body button:disabled { opacity: .45; cursor: default; }
+.charm-assign { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, .04); }
+
+/* celular deitado: a janela tem ~400 px de altura, entao tudo encolhe e as colunas
+   das listas afinam para sobrar largura para a ficha. */
+@media (max-height: 560px) {
+  /* a janela toma a altura toda que o navegador deu; sem isso ela encolhia para o
+     conteudo e a ficha rolava dentro de 200 px com a tela meio vazia em volta */
+  .bestiary-window { height: 92vh; }
+  .bestiary-body, .charms-body { flex: 1; height: auto; max-height: none; min-height: 0; }
+  .bestiary-classes { width: 150px; }
+  .bestiary-monsters { width: 180px; }
+  .bestiary-window .outfit-list li { padding: 3px 7px; }
+  .monster-sheet { gap: 7px; }
+  .monster-art { width: 64px; height: 64px; }
+  .monster-name { font-size: 13.5px; }
+  .monster-prog { padding: 6px 8px; gap: 4px; }
+  .stat-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+  .bestiary-window .stat { padding: 4px 7px; }
+  .loot-entry { width: 26px; height: 26px; }
+  .charm-id { width: 150px; }
+}
 
 /* M3: cyclopedia > character */
 .character-window { width: min(960px, 96vw); }
