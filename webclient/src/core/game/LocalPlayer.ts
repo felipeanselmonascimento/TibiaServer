@@ -92,6 +92,18 @@ export class LocalPlayer extends Creature {
   get visualPosition(): Position { return this.predictedPosition ?? this.position; }
 
   /**
+   * Creature::stopWalk + LocalPlayer::resetPreWalk: teleporte tambem derruba a PREVISAO.
+   * O OTClient tem o failsafe do `adjustInvalidPosEvent` para previsao orfa; aqui o
+   * teleporte e' o proprio sinal — previsao no andar velho faria o `visualPosition`
+   * (camera e desenho) apontar para um andar onde o jogador nao esta' mais.
+   */
+  override stopWalk(): void {
+    super.stopWalk();
+    this.preWalks = [];
+    this.predictedPosition = null;
+  }
+
+  /**
    * Velocidade calculada da "new speed law" — a MESMA conta do Canary
    * (Creature::getStepDuration: a*ln(stepSpeed + b) + c com o valor que ele manda no
    * wire, sem /2). O OTClient usa speed/2 (herança do wire do TFS, que manda a metade) e

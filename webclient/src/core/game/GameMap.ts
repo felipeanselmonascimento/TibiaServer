@@ -70,8 +70,19 @@ export class GameMap {
     const tile = this.getOrCreateTile(pos);
     if (thing.isItem) { tile.addThing(thing, stackPos); this.updateMinimap(tile); this.version++; return; }
     if (thing.isCreature) {
+      // Creature::onAppear do OTClient: a troca de posicao so' vale como PASSO se for
+      // adjacente E no mesmo andar (`Position::isInRange` reprova z diferente); todo o
+      // resto e' teleporte e para o passo. Sem isto a camera do renderer continua no
+      // `walk.to` do andar que o jogador deixou (o servidor manda escada como TELEPORTE:
+      // `Map::moveCreature` reprova z em areInRange<1,1,0>, logo 0x6C + 0x64 em vez de
+      // 0xBE/0xBF) e o personagem nao e' desenhado em andar nenhum ate' a animacao velha
+      // vencer — um passo inteiro de sumico ao subir ou descer escada.
+      const from = thing.position;
+      if (!positionEquals(from, pos) && !(from.z === pos.z && Math.abs(from.x - pos.x) <= 1 && Math.abs(from.y - pos.y) <= 1)) {
+        thing.stopWalk();
+      }
       // uma criatura mora num tile so'
-      const old = this.getTile(thing.position);
+      const old = this.getTile(from);
       if (old && old !== tile) old.removeThing(thing);
     }
     tile.addThing(thing, stackPos);

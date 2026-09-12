@@ -91,6 +91,9 @@ export class Creature {
   get isMonster(): boolean { return this.creatureType === 1 || this.creatureType === 3 || this.creatureType === 4; }
   get isWalking(): boolean { return this.walk !== null; }
 
+  /** Creature::stopWalk do OTClient: corta a animacao do passo em curso */
+  stopWalk(): void { this.walk = null; }
+
   /** fracao 0..1 do passo (1 = chegou) */
   walkProgress(now: number): number {
     if (!this.walk) return 1;
