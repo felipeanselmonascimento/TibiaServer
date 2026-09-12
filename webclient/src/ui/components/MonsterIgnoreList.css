@@ -1,0 +1,19 @@
+/* Lista de "nunca atacar": reaproveita o campo+botao dourado e o x do MorePanels.css
+   (mp-add, vip-x, mp-vazio — o componente importa os dois), acrescentando as etiquetas. */
+.mil { display: flex; flex-direction: column; gap: 8px; }
+.mil .mp-vazio { margin: 0; }
+/* atalho: pega o nome exato do monstro que esta' marcado agora */
+.mil-sug { align-self: flex-start; font: inherit; font-size: 11px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  color: var(--muted, #97a3b6); background: rgba(255, 255, 255, .05); border: 1px dashed var(--sh-line, #2c3646); }
+.mil-sug:hover { color: var(--sh-gold, #e8c15c); border-color: rgba(232, 193, 92, .5); border-style: solid; }
+.mil-sug b { color: var(--text, #e8eef7); }
+.mil-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mil-chips li { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; color: var(--text, #e8eef7);
+  background: rgba(255, 122, 110, .1); border: 1px solid rgba(255, 122, 110, .35); }
+.mil-chips .vip-x { opacity: .7; width: 20px; height: 20px; }
+.mil-chips li:hover .vip-x { opacity: 1; }
+.mil-dica { margin: 0; font-size: 10.5px; line-height: 1.5; color: var(--sh-dim, #6f6a5e); }
+.mil-dica code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; padding: 1px 4px; border-radius: 4px;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--sh-line, #2c3646); color: var(--muted, #97a3b6); }
+@media (pointer: coarse) { .mil-chips li { font-size: 13px; padding: 6px 6px 6px 12px; } .mil-chips .vip-x { width: 26px; height: 26px; } .mil-sug { font-size: 12.5px; padding: 8px 12px; } }

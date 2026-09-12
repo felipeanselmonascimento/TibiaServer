@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { HelperEngine, type HelperHost } from "@/core/helper/HelperEngine";
-import { normalizeHelperConfig, defaultHelperConfig } from "@/core/helper/HelperConfig";
+import { normalizeHelperConfig, defaultHelperConfig, ignoresMonster } from "@/core/helper/HelperConfig";
 import { rotateArea, countInArea, SpellCatalog } from "@/core/helper/SpellCatalog";
 import { GameMap } from "@/core/game/GameMap";
 import { LocalPlayer } from "@/core/game/LocalPlayer";
@@ -292,5 +292,60 @@ describe("HelperEngine", () => {
     w.tick(3000);
     expect(w.log).toEqual([]);
     expect(w.engine.status.reasons.stance).toContain("nao existe no servidor");
+  });
+});
+
+describe("nunca atacar (lista de monstros ignorados)", () => {
+  it("casa nome exato sem ligar para maiusculas, e por familia com *", () => {
+    expect(ignoresMonster(["Dragon"], "Dragon")).toBe(true);
+    expect(ignoresMonster(["dragon"], "DRAGON")).toBe(true);
+    expect(ignoresMonster([" Dragon "], "Dragon")).toBe(true);
+    expect(ignoresMonster(["Dragon"], "Dragon Lord")).toBe(false);
+    expect(ignoresMonster(["dragon*"], "Dragon Lord")).toBe(true);
+    expect(ignoresMonster(["dragon*"], "Dragon Hatchling")).toBe(true);
+    expect(ignoresMonster(["dragon*"], "Rat")).toBe(false);
+    expect(ignoresMonster([], "Dragon")).toBe(false);
+    expect(ignoresMonster(["Dragon"], "   ")).toBe(false);
+  });
+
+  it("a lista chega limpa do disco: sem espaco sobrando, sem repetido, sem lixo", () => {
+    const c = normalizeHelperConfig({ targetIgnore: ["  Dragon  ", "dragon", "Rat", 7, null, "Fire   Elemental", ""] });
+    expect(c.targetIgnore).toEqual(["Dragon", "Rat", "Fire Elemental"]);
+    expect(normalizeHelperConfig({}).targetIgnore).toEqual([]);
+    expect(normalizeHelperConfig({ targetIgnore: "Dragon" }).targetIgnore).toEqual([]);
+  });
+
+  it("o alvo automatico pula o monstro da lista e marca o outro, mesmo estando mais longe", () => {
+    const w = world();
+    const perto = w.monster(101, 100); perto.name = "Dragon";
+    const longe = w.monster(104, 100); longe.name = "Rat";
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; c.targetIgnore = ["dragon"]; });
+    w.tick(300);
+    expect(w.log).toEqual([`attack ${longe.id}`]);
+  });
+
+  it("so' monstro ignorado a vista: nao ataca nada e diz por que", () => {
+    const w = world();
+    const m = w.monster(101, 100); m.name = "Dragon Lord";
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; c.targetIgnore = ["dragon*"]; });
+    w.tick(600);
+    expect(w.log).toEqual([]);
+    expect(w.engine.status.targetId).toBe(0);
+    expect(w.engine.status.reasons.target).toContain("ignorados");
+  });
+
+  it("monstro entra na lista DEPOIS de virar alvo: larga ele e vai para o proximo", () => {
+    const w = world();
+    const alvo = w.monster(101, 100); alvo.name = "Dragon";
+    const outro = w.monster(103, 100); outro.name = "Rat";
+    w.engine.update((c) => { c.autoTargetEnabled = true; c.autoTargetMode = 1; });
+    w.tick(300);
+    expect(w.log).toEqual([`attack ${alvo.id}`]);
+
+    w.engine.update((c) => { c.targetIgnore = ["Dragon"]; });
+    w.tick(600);
+    expect(w.log).toContain("cancel");
+    expect(w.log[w.log.length - 1]).toBe(`attack ${outro.id}`);
+    expect(w.engine.status.targetId).toBe(outro.id);
   });
 });

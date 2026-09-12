@@ -3,6 +3,7 @@ import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import { Item } from "@/core/game/Thing";
 import { ThingCategory } from "@/core/assets/ThingTypes";
+import { MonsterIgnoreList } from "./MonsterIgnoreList";
 import { AUTO_TARGET_MODES, POTIONS, defaultShooterProfile, type HelperConfig } from "@/core/helper/HelperConfig";
 import { AVOID_MODES, STANCE_MODES } from "@/core/helper/Stance";
 import { SpellCatalog, type SpellInfo } from "@/core/helper/SpellCatalog";
@@ -416,6 +417,13 @@ function HelperDialog({ session, scene, initialTab }: { session: GameSession; sc
           </TabsContent>
 
           <TabsContent value="postura" className="hw-two">
+            <Card accent="#ff7a6e">
+              <CardHeader>
+                <CardTitle>Nunca atacar</CardTitle>
+                <CardDescription>o alvo automático pula esses monstros (e larga na hora se um for marcado)</CardDescription>
+              </CardHeader>
+              <CardContent><MonsterIgnoreList session={session} /></CardContent>
+            </Card>
             <Card accent="#f0c75e">
               <CardHeader><CardTitle>Como agir com o monstro</CardTitle><CardDescription>{st.reasons.posture || "vale para qualquer monstro sem regra propria"}</CardDescription></CardHeader>
               <CardContent>

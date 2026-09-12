@@ -12,6 +12,7 @@ import { Switch } from "../components/ui/switch";
 import { SimpleSelect as Sel } from "../components/ui/select";
 import { Input, Textarea } from "../components/ui/input";
 import { Icon, type IconName } from "./icons";
+import { MonsterIgnoreList } from "../components/MonsterIgnoreList";
 import "./HelperSections.css";
 
 /**
@@ -265,6 +266,8 @@ function TargetSection({ session }: SectionProps) {
         <Field label="Quem atacar primeiro">
           <Sel size="sm" value={c.autoTargetMode} options={AUTO_TARGET_MODES} testId="hs-target-mode" onChange={(v) => set((cfg) => { cfg.autoTargetMode = v; })} />
         </Field>
+        <span className="mp-sub">Nunca atacar</span>
+        <MonsterIgnoreList session={session} />
         <div className="hs-live">
           {target ? (
             <>

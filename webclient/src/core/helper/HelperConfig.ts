@@ -58,6 +58,8 @@ export interface HelperConfig {
   route: RouteConfig;
   currentLockedTargetId: number;
   autoTargetEnabled: boolean;
+  /** nomes que o alvo automatico NUNCA marca (ver ignoresMonster) */
+  targetIgnore: string[];
   magicShooterOnHold: boolean;
   magicShooterHotkeyPriority: boolean;
   magicShooterStrictOrder: boolean;
@@ -74,6 +76,40 @@ export interface HelperConfig {
   exercise: ExerciseSlot;
   shooterProfiles: Record<string, ShooterProfile>;
   autoTargetMode: number;
+}
+
+/**
+ * Lista de "nunca atacar" do alvo automatico.
+ *
+ * O jogador digita o NOME do monstro. A comparacao ignora maiusculas e espaco em volta,
+ * e uma entrada terminada em `*` casa por prefixo — "dragon*" pega Dragon, Dragon Lord e
+ * Dragon Hatchling de uma vez, que e' como a familia aparece no jogo.
+ */
+export function normalizeIgnoreList(raw: unknown): string[] {
+  const vistos = new Set<string>();
+  const out: string[] = [];
+  for (const x of Array.isArray(raw) ? raw : []) {
+    if (typeof x !== "string") continue;
+    const nome = x.trim().replace(/\s+/g, " ");
+    const chave = nome.toLowerCase();
+    if (!nome || vistos.has(chave)) continue;
+    vistos.add(chave);
+    out.push(nome);
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
+/** o nome casa com alguma entrada da lista? (exato ou por prefixo com `*`) */
+export function ignoresMonster(lista: readonly string[], nome: string): boolean {
+  const alvo = nome.trim().toLowerCase();
+  if (!alvo) return false;
+  for (const entrada of lista) {
+    const e = entrada.trim().toLowerCase();
+    if (!e) continue;
+    if (e.endsWith("*") ? alvo.startsWith(e.slice(0, -1)) : alvo === e) return true;
+  }
+  return false;
 }
 
 /** modos de auto target (helper.lua var_0_23) */
@@ -150,6 +186,7 @@ export function defaultHelperConfig(): HelperConfig {
     route: { ...DEFAULT_ROUTE_CONFIG },
     currentLockedTargetId: 0,
     autoTargetEnabled: false,
+    targetIgnore: [],
     magicShooterOnHold: false,
     magicShooterHotkeyPriority: false,
     magicShooterStrictOrder: false,
@@ -202,6 +239,7 @@ export function normalizeHelperConfig(raw: unknown): HelperConfig {
     route: { follow: bool(obj(r.route).follow, d.route.follow), skipNearby: Math.max(1, Math.min(5, num(obj(r.route).skipNearby, d.route.skipNearby))) },
     currentLockedTargetId: 0,
     autoTargetEnabled: bool(r.autoTargetEnabled, false),
+    targetIgnore: normalizeIgnoreList(r.targetIgnore),
     magicShooterOnHold: false,
     magicShooterHotkeyPriority: bool(r.magicShooterHotkeyPriority, false),
     magicShooterStrictOrder: bool(r.magicShooterStrictOrder, false),

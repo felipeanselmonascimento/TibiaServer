@@ -7,7 +7,7 @@ import type { Container } from "../game/Container";
 import type { Creature, Item, Thing } from "../game/Thing";
 import { Direction, primaryDirectionTo, type DirectionValue, type Position } from "../game/Position";
 import { SpellCatalog, countInArea, areaCells, type SpellInfo, type RuneInfo, type MonsterRef } from "./SpellCatalog";
-import { defaultHelperConfig, normalizeHelperConfig, isHealthPotion, isManaPotion, potionById, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
+import { defaultHelperConfig, normalizeHelperConfig, ignoresMonster, isHealthPotion, isManaPotion, potionById, FOOD_IDS, HEAL_SPELLS_EXCLUDED, type HelperConfig, type ShooterProfile, type ShooterSpell, type ShooterRune } from "./HelperConfig";
 import { EXERCISE_DUMMIES, EXERCISE_WEAPONS, STANCE_NAMES, STANCES_ON_SERVER } from "./training_ids";
 
 /** o que o motor precisa do jogo — GameSession implementa; testes passam um fake */
@@ -641,7 +641,7 @@ export class HelperEngine {
     if (p.isInPz) { if (hunting) { this.reason("target", "zona de protecao"); return; } this.disableAutoTarget("zona de protecao"); return; }
     const me = p.position;
     const mode = this.config.autoTargetMode;
-    const current = this.attacking();
+    let current = this.attacking();
     // o bicho sumiu (morreu fora da vista, andou para fora da tela, foi teleportado):
     // larga o alvo na hora para o Helper escolher outro e a rota voltar a andar
     if (!current && p.attackingId) {
@@ -651,6 +651,17 @@ export class HelperEngine {
       this.status.targetName = ""; this.status.targetId = 0;
       this.note("alvo sumiu: procurando outro", "target");
     }
+    // monstro na lista de "nunca atacar": se for o alvo de agora, larga na hora (vale
+    // tambem para o que o jogador marcou a mao — foi ele que pediu para ignorar) e o
+    // ciclo segue procurando outro
+    if (current && ignoresMonster(this.config.targetIgnore, current.name)) {
+      this.host.cancelAttackAndFollow();
+      this.config.currentLockedTargetId = 0;
+      this.lastTargetId = 0;
+      this.status.targetName = ""; this.status.targetId = 0;
+      this.note(`ignorando ${current.name}`, "target");
+      current = undefined;
+    }
     // alvo atual valido e ainda a vista: mantem (a menos que a regra de troca abaixo mande)
     if (current && current.id !== this.lastTargetId && current.healthPercent > 0 && inView(me, current.position) && this.host.map.isSightClear(me, current.position)) {
       this.config.currentLockedTargetId = current.id;
@@ -659,12 +670,20 @@ export class HelperEngine {
       return;
     }
     let monsters = this.monstersAround();
+    // a lista de ignorados vale so' para ESCOLHER alvo; o monstro continua contando na
+    // postura e no perigo (ele bate no jogador mesmo sem ser marcado)
+    let sobrouIgnorado = false;
+    if (this.config.targetIgnore.length > 0) {
+      const antes = monsters.length;
+      monsters = monsters.filter((m) => !ignoresMonster(this.config.targetIgnore, m.name));
+      sobrouIgnorado = monsters.length === 0 && antes > 0;
+    }
     if (this.config.stanceRules.length > 0) {
       const prio = (m: Creature) => stanceFor(m.name, m.healthPercent, 1, this.config.stanceRules, this.config.stance).priority;
       const top = Math.max(0, ...monsters.filter((m) => inView(me, m.position)).map(prio));
       if (top > 0) monsters = monsters.filter((m) => prio(m) === top);
     }
-    if (monsters.length === 0) { this.reason("target", "nenhum monstro a vista"); if (!current) { this.status.targetName = ""; this.status.targetId = 0; } }
+    if (monsters.length === 0) { this.reason("target", sobrouIgnorado ? "so' monstro da lista de ignorados a vista" : "nenhum monstro a vista"); if (!current) { this.status.targetName = ""; this.status.targetId = 0; } }
     const refs: MonsterRef[] = monsters.map((m) => ({ position: m.position, id: m.id }));
     const aoeArea = this.catalog.area(SpellCatalog.translateVocation(p.vocation) === 7 ? "AREA_CIRCLE2X2" : "AREA_CIRCLE3X3") ?? [[1, 1, 1], [1, 3, 1], [1, 1, 1]];
     type Cand = { id: number; distance: number; health: number };
@@ -722,6 +741,13 @@ export class HelperEngine {
       this.reason("target", `atacando ${chosen.name}`);
       this.note(`alvo: ${chosen.name}`, "target");
     } else if (current) { this.status.targetName = current.name; this.status.targetId = current.id; this.reason("target", `atacando ${current.name}`); }
+    else {
+      // sem alvo novo e sem alvo velho: dizer POR QUE (antes o motivo antigo ficava na
+      // tela — depois de largar um monstro ignorado ainda se lia "atacando X")
+      this.status.targetName = ""; this.status.targetId = 0;
+      this.reason("target", sobrouIgnorado ? "so' monstro da lista de ignorados a vista"
+        : monsters.length === 0 ? "nenhum monstro a vista" : "nenhum monstro com linha de visao");
+    }
   }
 
   // ------------------------------------------------------------------ shooter
