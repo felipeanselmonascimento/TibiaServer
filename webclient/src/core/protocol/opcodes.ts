@@ -53,6 +53,12 @@ export const ClientOpcode = {
   ImbuementWindowAction: 0xb2,
   /** weapon proficiency: 1 pede todas as armas, 2 limpa, 3 salva a escolha */
   WeaponProficiencyAction: 0xb3,
+  /** 0x61: abre a Wheel of Destiny (u32 do dono da roda) */
+  OpenWheel: 0x61,
+  /** 0x62: aplica a roda (36 x u16 de pontos + 4 vessels) */
+  SaveWheel: 0x62,
+  /** 0xE7: acoes de gema do atelier (destroy/reveal/switch/lock/improve) */
+  WheelGemAction: 0xe7,
   CancelAttackAndFollow: 0xbe,
   ForgeEnter: 0xbf,
   ForgeBrowseHistory: 0xc0,

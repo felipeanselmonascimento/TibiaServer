@@ -1,0 +1,161 @@
+/*
+ * Wheel of Destiny. A roda e' um SVG desenhado nas COORDENADAS do client de PC (tabuleiro
+ * de 522) e o conjunto inteiro leva um `transform: scale()` calculado pelo espaco que
+ * sobra — e' isso que faz a mesma tela servir no PC e no celular deitado, sem um segundo
+ * layout e com os alvos de toque encolhendo junto.
+ */
+.wheel-window { width: min(1080px, 97vw); --ww-line: rgba(255, 255, 255, .08); }
+.wheel-window header { gap: 8px; }
+.wheel-voc { font-size: 10px; letter-spacing: .6px; text-transform: uppercase; color: #9fb0c6; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.wheel-window header button, .wheel-window .outfit-footer button {
+  font: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 11px; border-radius: 8px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .05); border: 1px solid transparent;
+}
+.wheel-window header button:hover, .wheel-window .outfit-footer button:hover { background: rgba(255, 255, 255, .1); }
+.wheel-window header button.on, .wheel-window .cyclo-tabs button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
+.wheel-window header button.cyclo-x { padding: 3px 9px; font-size: 13px; line-height: 1; color: #8b93a1; }
+.wheel-window header button.cyclo-x:hover { color: #fff; background: rgba(255, 80, 80, .18); }
+
+/* `flex: 1 1 auto` + `min-height: 0` para o corpo ENCOLHER de verdade quando a janela
+   bate no teto da tela. Com altura fixa ele estourava e a janela cortava a roda pela
+   metade no celular deitado — o tabuleiro e' absoluto, entao nao ha' rolagem que salve. */
+/* `display: grid` com uma linha de `minmax(0, 1fr)`: a aba de dentro fica com a altura
+   USADA do corpo. Com `height: 100%` no filho a conta era feita contra a altura
+   DECLARADA (520), entao no celular o corpo encolhia mas a roda continuava de 520 e
+   aparecia cortada pela metade. */
+.wheel-body { position: relative; flex: 1 1 auto; height: 520px; min-height: 0; max-height: 74vh; overflow: hidden;
+  display: grid; grid-template-rows: minmax(0, 1fr); }
+.wheel-vazio { display: grid; place-items: center; text-align: center; padding: 20px; }
+.wheel-window button:disabled { opacity: .4; cursor: default; }
+.wheel-window .wheel-body button {
+  font: inherit; font-size: 11px; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .06); border: 1px solid transparent;
+}
+.wheel-window .wheel-body button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.wheel-window button.ok { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .16); }
+.wheel-window button.perigo { color: #e08585; background: rgba(224, 82, 82, .14); }
+.wheel-window select, .wheel-window .outfit-filter { font: inherit; font-size: 11.5px; padding: 3px 7px; border-radius: 7px; background: #0f1520; color: #e8eef7; border: 1px solid #3a4658; }
+.wheel-window h4 { margin: 0 0 6px; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #7d8ca3; font-weight: 700; }
+.wheel-window h4 .muted, .wheel-window h4 span { letter-spacing: 0; text-transform: none; font-weight: 600; }
+
+/* rodape com os saldos */
+.wheel-pe { align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--ww-line); flex-wrap: wrap; }
+.wheel-pe .spacer { flex: 1; }
+.wheel-saldo { font-style: normal; display: inline-flex; align-items: baseline; gap: 6px; font-size: 10px;
+  letter-spacing: .3px; text-transform: uppercase; color: #8b93a1; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.wheel-saldo b { font-size: 12px; color: var(--sh-gold, #e8c15c); font-variant-numeric: tabular-nums; }
+.wheel-saldo.pontos b { color: #9ad48f; }
+
+/* ---- aba da roda: tabuleiro a esquerda, cartoes a direita */
+.wheel-roda { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; min-height: 0; }
+.wheel-tabuleiro { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+/* A placa mantem SEMPRE 522x522 e quem encolhe e' o `scale` — assim a geometria do
+   client de PC vale igual no celular. Ela sai do fluxo (`absolute`) de proposito: o
+   transform NAO muda a caixa de layout, entao no fluxo ela empurraria a coluna para
+   522px e a roda apareceria cortada, com o resto da janela espremido. */
+.wheel-placa { position: absolute; left: 50%; top: 50%; transform-origin: center center; }
+.wheel-fundo { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .85; pointer-events: none; }
+.wheel-placa svg { position: relative; display: block; }
+.wheel-slot { cursor: pointer; }
+.wheel-slot:hover path:first-child { fill-opacity: .3; }
+.wheel-slot.livre path:first-child { stroke: rgba(232, 193, 92, .5); }
+.wheel-vessel { cursor: pointer; }
+
+.wheel-lado { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.wheel-cartao { padding: 8px 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--ww-line); border-radius: 10px; font-size: 11.5px; color: #c8d0dc; }
+.wheel-cartao p { margin: 4px 0; }
+.wheel-barra { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.wheel-barra i { display: block; height: 100%; }
+.wheel-conta { font-variant-numeric: tabular-nums; text-align: right; color: #9fb0c6; }
+.wheel-ded b, .wheel-conv b { color: #9fb0c6; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.wheel-conv { color: #6f7f96; }
+.wheel-conv.on { color: #c8d0dc; }
+.wheel-conv .nome { display: block; margin-top: 2px; font-size: 11.5px; letter-spacing: 0; text-transform: none; color: var(--sh-gold, #e8c15c); }
+.wheel-conv span { display: block; font-size: 10.5px; line-height: 1.35; }
+.wheel-botoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.wheel-aviso { font-size: 10.5px; color: var(--sh-gold, #e8c15c); }
+
+.wheel-dom { display: grid; grid-template-columns: 10px 1fr auto; gap: 4px 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--ww-line); font-size: 10.5px; }
+.wheel-dom:first-of-type { border-top: 0; }
+.wheel-dom .ponto { width: 8px; height: 8px; border-radius: 50%; }
+.wheel-dom .nome { color: #c8d0dc; }
+.wheel-dom .est { color: var(--sh-gold, #e8c15c); text-align: right; }
+.wheel-dom .pts { grid-column: 2; color: #7d8ca3; font-variant-numeric: tabular-nums; }
+.wheel-dom .vr { grid-column: 3; color: #7d8ca3; text-align: right; }
+
+/* ---- gem atelier */
+.wheel-atelier { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; gap: 10px; min-height: 0; }
+.wheel-revelar, .wheel-gemas, .wheel-gema-detalhe { min-height: 0; }
+.wheel-revelar { padding: 8px 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--ww-line); border-radius: 10px; font-size: 11.5px; }
+.wheel-revel-linha { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--ww-line); }
+.wheel-revel-linha .q { color: #c8d0dc; }
+.wheel-revel-linha .custo { color: var(--sh-gold, #e8c15c); font-variant-numeric: tabular-nums; font-size: 10.5px; }
+.wheel-nota { font-size: 10px; line-height: 1.35; margin-top: 8px; }
+
+.wheel-gemas { display: flex; flex-direction: column; gap: 6px; }
+.wheel-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; }
+.wheel-check { display: inline-flex; align-items: center; gap: 4px; color: #9fb0c6; }
+.wheel-lista-gemas { list-style: none; margin: 0; padding: 3px; flex: 1; overflow-y: auto; min-height: 0;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--ww-line); border-radius: 10px; font-size: 11px; }
+.wheel-lista-gemas li { display: grid; grid-template-columns: 10px 58px minmax(0, 1fr) auto auto; gap: 6px; align-items: center;
+  padding: 4px 7px; border-radius: 7px; cursor: pointer; color: #c8d0dc; border-left: 2px solid transparent; }
+.wheel-lista-gemas li:hover { background: rgba(255, 255, 255, .06); }
+.wheel-lista-gemas li.selected { background: rgba(232, 193, 92, .13); border-left-color: var(--sh-gold, #e8c15c); color: #fff; }
+.wheel-lista-gemas li.nova { box-shadow: inset 0 0 0 1px rgba(154, 212, 143, .5); }
+.wheel-lista-gemas li.vazia { display: block; text-align: center; padding: 12px; cursor: default; }
+.wheel-lista-gemas .bolha { width: 9px; height: 9px; border-radius: 50%; }
+.wheel-lista-gemas .q { font-size: 10px; letter-spacing: .4px; text-transform: uppercase; color: #8b93a1; }
+.wheel-lista-gemas .mods { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wheel-gema-detalhe { overflow-y: auto; }
+.wheel-mods { margin: 4px 0; padding-left: 16px; font-size: 11px; line-height: 1.5; }
+.wheel-mods .sup { color: var(--sh-gold, #e8c15c); }
+.wheel-gema-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+
+/* ---- workshop de grades */
+.wheel-workshop { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.wheel-lista-mods { list-style: none; margin: 0; padding: 3px; flex: 1; overflow-y: auto; min-height: 0;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--ww-line); border-radius: 10px; font-size: 11.5px; }
+.wheel-lista-mods li { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; gap: 8px; align-items: center;
+  padding: 4px 8px; border-radius: 7px; color: #c8d0dc; }
+.wheel-lista-mods li:nth-child(odd) { background: rgba(255, 255, 255, .025); }
+.wheel-lista-mods .grade { font-size: 10px; letter-spacing: 1px; color: #7d8ca3; text-align: center; }
+.wheel-lista-mods .grade[data-grade="1"] { color: #9fb0c6; }
+.wheel-lista-mods .grade[data-grade="2"] { color: #9ad48f; }
+.wheel-lista-mods .grade[data-grade="3"] { color: var(--sh-gold, #e8c15c); }
+.wheel-lista-mods .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wheel-lista-mods .custo { font-size: 10px; font-variant-numeric: tabular-nums; }
+
+/* ---- presets */
+.wheel-presets { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 10px; min-height: 0; }
+.wheel-presets .wheel-cartao { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.wheel-preset-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.wheel-lista-presets { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+.wheel-lista-presets li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; gap: 6px; align-items: center;
+  padding: 5px 6px; border-top: 1px solid var(--ww-line); }
+.wheel-lista-presets li.vazia { display: block; text-align: center; padding: 12px; }
+.wheel-lista-presets .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c8d0dc; }
+
+/* confirmacao (trocar dominio, destruir gema) */
+.wheel-confirm { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(6, 8, 12, .8); border-radius: 6px; }
+.wheel-confirm-caixa { width: min(340px, 92%); padding: 14px; text-align: center; background: #0f1520; border: 1px solid #2c3646; border-radius: 10px; }
+.wheel-confirm-caixa p { margin: 0 0 12px; font-size: 12px; color: #e8eef7; }
+.wheel-confirm-acoes { display: flex; justify-content: center; gap: 8px; }
+
+/* ---- telas menores: os cartoes vao para baixo do tabuleiro e a roda encolhe sozinha */
+@media (max-width: 960px) {
+  .wheel-atelier { grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: auto minmax(0, 1fr); }
+  .wheel-revelar { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .wheel-roda { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(180px, 1fr) auto; }
+  .wheel-lado { flex-direction: row; overflow-x: auto; }
+  .wheel-lado .wheel-cartao { min-width: 250px; }
+  .wheel-atelier, .wheel-presets { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+}
+@media (max-height: 620px) {
+  /* na tela baixa quem manda e' a altura: o corpo vira "o que sobrar" da janela */
+  .wheel-body { height: auto; max-height: none; }
+  .wheel-window { max-height: calc(100dvh - 8px); }
+  .wheel-roda { grid-template-columns: minmax(0, 1fr) 260px; }
+}

@@ -16,6 +16,7 @@ import { ScreenMessages } from "./ScreenMessages";
 import { NpcChat, NpcButtonId, semChaves } from "./NpcChat";
 import { Proficiency, type PerkChoice } from "./Proficiency";
 import { TaskBoardState, type Difficulty, type PrefList, type TalismanTrack, type TaskTab } from "./TaskBoard";
+import { WheelState, VESSEL_COUNT, WHEEL_SLOTS, type WheelTab } from "./Wheel";
 import type { Container } from "./Container";
 import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
@@ -270,6 +271,8 @@ export class GameSession {
   readonly proficiency = new Proficiency();
   /** task board: bounty/weekly/shop (opcode estendido 115) */
   readonly taskBoard = new TaskBoardState();
+  /** wheel of destiny (0x5F/0xC5, acoes por 0x61/0x62/0xE7) */
+  readonly wheel = new WheelState();
   readonly events = new EventBus<GameSessionEvents>();
   state: SessionState = "idle";
   /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
@@ -334,6 +337,8 @@ export class GameSession {
         onMarketEnter: (n, items) => { this.market.enter(n, items); this.changed(); },
         onWeaponProficiency: (weaponId, experience, perks, mods) => { this.proficiency.setWindow(weaponId, experience, perks, mods); this.changed(); },
         onWeaponProficiencyExperience: (weaponId, experience, upgrade) => { this.proficiency.setExperience(weaponId, experience, upgrade); this.changed(); },
+        onWheelData: (d) => { this.wheel.setData(d); this.changed(); },
+        onWheelGemRevealed: (gemIndex) => { this.wheel.revealedGem = gemIndex; this.changed(); },
         onForgeConfig: (c) => { this.forge.setConfig(c); this.changed(); },
         onOpenForge: (d) => { this.forge.setData(d); this.changed(); },
         onForgeHistory: (p, l, e) => { this.forge.setHistory(p, l, e); this.changed(); },
@@ -1064,8 +1069,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open || this.taskBoard.open; }
-  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; this.taskBoard.open = false; this.taskBoard.prefOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open || this.taskBoard.open || this.wheel.open; }
+  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; this.taskBoard.open = false; this.taskBoard.prefOpen = false; this.wheel.open = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
   sendExtendedOpcode(opcode: number, text: string): void {
@@ -1113,6 +1118,54 @@ export class GameSession {
     }
     if (a.phase === "stopped") a.route = [];
     this.changed();
+  }
+
+  // ------------------------------------------------------------------ wheel of destiny
+  /**
+   * Abre a roda (0x61 + u32 do dono). O servidor responde com o 0x5F — que vem com
+   * `canUse = 0` quando o personagem nao cumpre os requisitos (level acima de 50,
+   * promovido, premium e com vocacao). A janela abre de qualquer jeito para mostrar o
+   * motivo, como o client de PC faz.
+   */
+  openWheel(): void {
+    if (!this.isOnline) return;
+    this.wheel.open = true;
+    this.send(new OutputMessage(6).addU8(ClientOpcode.OpenWheel).addU32(this.player.id).toBytes());
+    this.changed();
+  }
+  closeWheel(): void { this.wheel.open = false; this.changed(); }
+  wheelTab(tab: WheelTab): void { this.wheel.tab = tab; this.wheel.version++; this.changed(); }
+
+  /**
+   * Aplica a roda (0x62): os 36 slots em u16 e depois os quatro vessels na ordem das
+   * afinidades (verde, vermelha, azul, roxa), cada um com um byte de "tem gema" e o
+   * indice em u16 so' quando tem. O servidor recusa o save INTEIRO se algum slot
+   * passar do teto — por isso o teto tambem vive no client.
+   */
+  saveWheel(pontos: number[], vessels: number[]): void {
+    if (!this.isOnline) return;
+    const msg = new OutputMessage(96).addU8(ClientOpcode.SaveWheel);
+    for (let i = 0; i < WHEEL_SLOTS; i++) msg.addU16(pontos[i] ?? 0);
+    for (let a = 0; a < VESSEL_COUNT; a++) {
+      const gema = vessels[a] ?? -1;
+      msg.addU8(gema >= 0 ? 1 : 0);
+      if (gema >= 0) msg.addU16(gema);
+    }
+    this.send(msg.toBytes());
+  }
+
+  /**
+   * Acao de gema (0xE7). O tamanho do argumento MUDA por acao: destroy, switch e lock
+   * mandam o indice em u16; reveal manda a qualidade em u8; improve manda o tipo de
+   * fragmento e a posicao do modificador, os dois em u8.
+   */
+  wheelGemAction(action: number, param: number, pos = 0): void {
+    if (!this.isOnline) return;
+    const msg = new OutputMessage(6).addU8(ClientOpcode.WheelGemAction).addU8(action);
+    if (action === 1) msg.addU8(param); // reveal: qualidade
+    else if (action === 4) { msg.addU8(param); msg.addU8(pos); } // improve: fragmento + modificador
+    else msg.addU16(param); // destroy / switch / lock: indice da gema
+    this.send(msg.toBytes());
   }
 
   // ------------------------------------------------------------------ task board
@@ -1424,7 +1477,7 @@ export class GameSession {
   private setState(state: SessionState, detail?: string): void {
     this.state = state;
     // clearMessages do textmessage.lua: sair do jogo apaga os rotulos da tela
-    if (state !== "online") { this.finishWindow(); this.screen.clear(); this.npcChat.reset(); this.taskBoard.reset(); this.events.emit("screen"); }
+    if (state !== "online") { this.finishWindow(); this.screen.clear(); this.npcChat.reset(); this.taskBoard.reset(); this.wheel.reset(); this.events.emit("screen"); }
     this.logger.info(`sessao: ${state}${detail ? ` — ${detail}` : ""}`);
     this.events.emit("state", state, detail);
   }

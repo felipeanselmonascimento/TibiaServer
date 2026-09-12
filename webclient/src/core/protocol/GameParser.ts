@@ -13,6 +13,7 @@ import type { QuestEntry, QuestMission, TrackedMission } from "../game/QuestLog"
 import { PreyState, emptyPreySlot, type PreyMonster, type PreySlot } from "../game/Prey";
 import type { BestiaryClass, BestiaryLoot, BestiaryMonster, BestiaryOverviewEntry, CharmData, TrackedCreature } from "../game/Bestiary";
 import type { PerkChoice, PerkModification } from "../game/Proficiency";
+import type { WheelData, WheelGem, WheelScroll } from "../game/Wheel";
 import type { ForgeConfig, ForgeHistoryEntry, ForgeItem, ForgeOpenData, ForgeResult, ForgeTransfer } from "../game/Forge";
 import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type ImbuementWindowData } from "../game/Imbuement";
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
@@ -122,6 +123,10 @@ export interface ParserEvents {
   /** weapon proficiency: 0xC4 (janela) e 0x5C (experiencia) */
   onWeaponProficiency?(weaponId: number, experience: number, perks: PerkChoice[], mods: PerkModification[]): void;
   onWeaponProficiencyExperience?(weaponId: number, experience: number, upgrade: boolean): void;
+  /** 0x5F: a Wheel of Destiny inteira (o servidor reenvia depois de toda acao) */
+  onWheelData?(data: WheelData): void;
+  /** 0xC5: o servidor avisa que uma gema foi revelada, logo ANTES de mandar o 0x5F */
+  onWheelGemRevealed?(gemIndex: number): void;
   onBestiaryTracker?(isBoss: boolean, list: TrackedCreature[]): void;
   onBestiaryEntryChanged?(raceId: number): void;
   /** forja: config (0x86), itens (0x87), historico (0x88), fechar (0x89), resultado (0x8A) */
@@ -650,6 +655,8 @@ export class GameParser {
         return;
       }
       case ServerOpcode.WeaponProficiencyInfo: this.parseWeaponProficiencyInfo(msg); return;
+      case ServerOpcode.OpenWheelWindow: this.parseWheelData(msg); return;
+      case ServerOpcode.GemAtelierRevealed: { const gemIndex = msg.getU16(); this.events.onWheelGemRevealed?.(gemIndex); return; }
       case ServerOpcode.CyclopediaHousesInfo: { msg.getU32(); msg.skip(7); msg.getU32(); const n = msg.getU16(); for (let i = 0; i < n; i++) msg.getU32(); return; }
       case ServerOpcode.ExivaRestrictions: {
         msg.skip(6);
@@ -1983,6 +1990,69 @@ export class GameParser {
       }
     }
     this.events.onWeaponProficiency?.(weaponId, experience, perks, mods);
+  }
+
+  /**
+   * 0x5F: a Wheel of Destiny inteira (`PlayerWheel::sendOpenWheelWindow`).
+   *
+   * Ordem exata do servidor, e ela NAO perdoa: `canUse` 0 encerra o pacote no 6o byte;
+   * o bloco do monge e' `u8 + u16` no perfil "current" (o nosso, 15.25) e um `u8` so'
+   * no legado; `activeGemCount` e' u8 mas `revealedGemCount` e' u16; os contadores de
+   * grade sao FIXOS (46 basicos, 23 supremos). Depois do ultimo supremo o pacote
+   * ACABA — ler um byte a mais engole os sete 0xEE de saldo que vem coladinhos no
+   * mesmo buffer (foi o que o client de PC fazia de errado).
+   */
+  private parseWheelData(msg: InputMessage): void {
+    const ownerId = msg.getU32();
+    const canUse = msg.getU8() === 1;
+    if (!canUse) {
+      this.events.onWheelData?.({
+        ownerId, canUse: false, changeState: 0, vocation: 0, points: 0, extraPoints: 0,
+        slots: [], scrolls: [], monkQuestBonus: 0, activeGems: [], gems: [], basicGrades: {}, supremeGrades: {},
+      });
+      return;
+    }
+    const changeState = msg.getU8();
+    const vocation = msg.getU8();
+    const points = msg.getU16();
+    const extraPoints = msg.getU16();
+    const slots: number[] = [];
+    for (let i = 0; i < 36; i++) slots.push(msg.getU16());
+    const scrolls: WheelScroll[] = [];
+    const nScrolls = msg.getU16();
+    for (let i = 0; i < nScrolls; i++) scrolls.push({ itemId: msg.getU16(), extraPoints: msg.getU8() });
+    // perfil "current" (o nosso): flag + valor, SEMPRE os tres bytes — o valor vem 0
+    // quando nao ha' bonus. No perfil legado seria um byte so', e ler errado aqui
+    // desalinha tudo o que vem depois (gemas e grades).
+    const temMonk = msg.getU8() === 1;
+    const bonusCru = msg.getU16();
+    const monkQuestBonus = temMonk ? bonusCru : 0;
+    const activeGems: number[] = [];
+    const nActive = msg.getU8();
+    for (let i = 0; i < nActive; i++) activeGems.push(msg.getU16());
+    const gems: WheelGem[] = [];
+    const nGems = msg.getU16();
+    for (let i = 0; i < nGems; i++) {
+      const index = msg.getU16();
+      const locked = msg.getU8() === 1;
+      const affinity = msg.getU8();
+      const quality = msg.getU8();
+      const basic1 = msg.getU8();
+      const gem: WheelGem = { index, locked, affinity, quality, basic1 };
+      if (quality >= 1) gem.basic2 = msg.getU8();
+      if (quality >= 2) gem.supreme = msg.getU8();
+      gems.push(gem);
+    }
+    const basicGrades: Record<number, number> = {};
+    const nBasic = msg.getU8();
+    for (let i = 0; i < nBasic; i++) { const pos = msg.getU8(); basicGrades[pos] = msg.getU8(); }
+    const supremeGrades: Record<number, number> = {};
+    const nSupreme = msg.getU8();
+    for (let i = 0; i < nSupreme; i++) { const pos = msg.getU8(); supremeGrades[pos] = msg.getU8(); }
+    this.events.onWheelData?.({
+      ownerId, canUse: true, changeState, vocation, points, extraPoints, slots, scrolls,
+      monkQuestBonus, activeGems, gems, basicGrades, supremeGrades,
+    });
   }
 
   /** 0xD0: tipo 1 = [vagas restantes, n, (missionId, questId, quest, missao, descricao)*]; tipo 0 = (questId, missionId, ...) */
