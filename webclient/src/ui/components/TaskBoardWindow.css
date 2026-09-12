@@ -1,0 +1,220 @@
+/*
+ * Task Board. Mesmo vocabulario das outras janelas grandes (pilulas no cabecalho,
+ * caixas arredondadas sobre fundo preto, dourado no destaque) — nada de arte nova:
+ * a do client de PC e' sprite recortado, e aqui o card e' CSS.
+ *
+ * O alvo e' o celular DEITADO tanto quanto o PC: a janela rola por dentro e as
+ * grades caem para 2 e 1 coluna conforme a largura.
+ */
+.task-window { width: min(1040px, 97vw); --tw-line: rgba(255, 255, 255, .08); }
+.task-window header { gap: 8px; }
+.task-window header button, .task-window .outfit-footer button {
+  font: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 11px; border-radius: 8px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .05); border: 1px solid transparent;
+}
+.task-window header button:hover, .task-window .outfit-footer button:hover { background: rgba(255, 255, 255, .1); }
+.task-window header button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
+.task-window header button.cyclo-x { padding: 3px 9px; font-size: 13px; line-height: 1; color: #8b93a1; }
+.task-window header button.cyclo-x:hover { color: #fff; background: rgba(255, 80, 80, .18); }
+/* aviso de escolha semanal pendente na propria aba */
+.task-sino { margin-left: 5px; color: #0c0d14; background: var(--sh-gold, #e8c15c); border-radius: 999px; padding: 0 5px; font-size: 10px; }
+
+.task-body { position: relative; height: 470px; max-height: 72vh; overflow-y: auto; padding-right: 2px; }
+.task-carregando { display: grid; place-items: center; }
+.task-body::-webkit-scrollbar { width: 8px; }
+.task-body::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 999px; }
+.task-body { scrollbar-width: thin; scrollbar-color: #2b3648 transparent; }
+
+/* saldos do rodape: rotulo pequeno em cima do numero, como as pilulas da Cyclopedia */
+.task-saldos { align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--tw-line); }
+.task-saldos .spacer { flex: 1; }
+.task-saldo { font-style: normal; display: inline-flex; align-items: baseline; gap: 6px; font-size: 10px;
+  letter-spacing: .3px; text-transform: uppercase; color: #8b93a1; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .05); }
+.task-saldo b { font-size: 12px; color: var(--sh-gold, #e8c15c); font-variant-numeric: tabular-nums; }
+
+.task-window button:disabled { opacity: .4; cursor: default; }
+.task-window .task-body button, .task-window .task-overlay button {
+  font: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 10px; border-radius: 8px;
+  color: #c8d0dc; background: rgba(255, 255, 255, .06); border: 1px solid transparent;
+}
+.task-window .task-body button:hover:not(:disabled), .task-window .task-overlay button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.task-window button.ok { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .16); }
+.task-window select { font: inherit; font-size: 11.5px; padding: 3px 6px; border-radius: 7px; background: #0f1520; color: #e8eef7; border: 1px solid #3a4658; }
+.task-window h4 { margin: 0 0 6px; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #7d8ca3; font-weight: 700; }
+.task-window h4 .muted { letter-spacing: 0; text-transform: none; }
+
+/* ---- bounty: linha de controles */
+.task-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; }
+.task-setup .spacer { flex: 1; }
+.task-dif { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #9fb0c6; }
+.task-aviso { font-size: 10.5px; color: var(--sh-gold, #e8c15c); }
+/* o "?" do client de PC: o texto inteiro das regras vive no title */
+.task-ajuda { font-style: normal; display: inline-grid; place-items: center; width: 16px; height: 16px; flex: 0 0 16px;
+  border-radius: 999px; font-size: 10px; font-weight: 700; color: #0c0d14; background: #7d8ca3; cursor: help; }
+.task-window h4 .task-ajuda { width: 14px; height: 14px; font-size: 9px; vertical-align: middle; }
+.task-tokens { font-style: normal; font-size: 10.5px; color: #8b93a1; font-variant-numeric: tabular-nums; }
+.task-tokens.cheio { color: #e0a33c; }
+
+/* ---- bounty: os tres cards */
+.task-ofertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.task-ofertas.uma { grid-template-columns: minmax(0, 340px); justify-content: center; }
+.task-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: center;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; }
+.task-card header { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+.task-card .task-nome { font-size: 12.5px; font-weight: 600; color: #e8eef7; }
+.task-tier { font-size: 9.5px; letter-spacing: .6px; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; }
+.task-card.tier-silver { border-color: rgba(198, 208, 224, .45); }
+.task-card.tier-silver .task-tier { color: #0c0d14; background: #c6d0e0; }
+.task-card.tier-gold { border-color: rgba(232, 193, 92, .5); }
+.task-card.tier-gold .task-tier { color: #0c0d14; background: var(--sh-gold, #e8c15c); }
+.task-card.ativa { box-shadow: inset 0 0 0 1px rgba(232, 193, 92, .35); }
+/* a arte vem num quadro de 64 e o InkFit so' a encaixa quando ela termina de pintar:
+   ate' la' o `overflow` e' que impede o boneco de cobrir o contador debaixo */
+.task-card-arte { height: 72px; display: grid; place-items: center; overflow: hidden; }
+.task-kills { margin: 0; font-size: 11.5px; color: #c8d0dc; font-variant-numeric: tabular-nums; }
+.task-premios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #9fb0c6; }
+.task-premios li::before { content: "• "; color: var(--sh-gold, #e8c15c); }
+
+/* barra de progresso (card e semana) */
+.task-barra { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.task-barra i { display: block; height: 100%; background: linear-gradient(90deg, #7a6220, var(--sh-gold, #e8c15c)); }
+.task-barra.grande { height: 12px; }
+
+/* ---- talisman */
+.task-talisman { margin-top: 12px; padding: 8px 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; }
+.task-trilhas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.task-trilha { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 11px; }
+.task-trilha b { color: #c8d0dc; font-weight: 600; min-height: 28px; }
+.task-pct { font-size: 14px; font-weight: 700; color: var(--sh-gold, #e8c15c); font-variant-numeric: tabular-nums; }
+.task-trilha button i { font-style: normal; color: #8b93a1; margin-left: 4px; }
+
+/* ---- semanais */
+.task-grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.task-grade { padding: 8px 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; }
+.task-celulas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.task-celula { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; text-align: center;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--tw-line); border-radius: 8px; font-size: 10.5px; }
+.task-celula b { font-size: 10.5px; font-weight: 600; color: #c8d0dc; line-height: 1.15; min-height: 24px; }
+.task-celula.pronta { border-color: rgba(60, 176, 67, .45); background: rgba(60, 176, 67, .08); }
+.task-celula-arte { height: 46px; width: 100%; display: grid; place-items: center; overflow: hidden; }
+.task-conta { color: #d33c3c; font-variant-numeric: tabular-nums; }
+.task-conta i { font-style: normal; color: #7d8ca3; }
+.task-celula.pronta .task-conta { color: #3cb043; }
+.task-conta b.ok { margin-left: 4px; color: #3cb043; }
+.task-any { font-size: 22px; color: #7d8ca3; }
+.task-expandir { width: 100%; margin-top: 6px; }
+
+.task-xp-info { margin: 10px 0; text-align: center; font-size: 11.5px; color: #9fb0c6; }
+.task-rodape-semana { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 10px; }
+.task-progresso, .task-premio-semana { padding: 8px 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; }
+.task-progresso p { margin: 6px 0 0; font-size: 11px; }
+.task-multi { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 10.5px; color: #7d8ca3; }
+.task-multi span { display: flex; flex-direction: column; align-items: center; }
+.task-multi span.on { color: var(--sh-gold, #e8c15c); font-weight: 700; }
+.task-multi i { font-style: normal; font-size: 9px; color: #5d6b80; }
+.task-premio-semana i { font-style: normal; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; color: #9fb0c6; padding: 2px 0; }
+.task-premio-semana i b { font-size: 12.5px; color: var(--sh-gold, #e8c15c); font-variant-numeric: tabular-nums; }
+.task-premio-semana p { margin: 6px 0 0; font-size: 11px; }
+.task-premio-semana p.urgente { color: #d33c3c; }
+
+/* ---- loja */
+.task-shop-filtros { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.task-shop-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.task-loja-card { display: flex; flex-direction: column; gap: 6px; padding: 8px;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; }
+.task-loja-card header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0; font-size: 12px; color: #e8eef7; }
+.task-cat { font-style: normal; font-size: 9px; letter-spacing: .4px; text-transform: uppercase; color: #8b93a1; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.task-cat.mount { color: #9ad48f; }
+.task-cat.outfit { color: #8fb6d4; }
+.task-cat.boost { color: var(--sh-gold, #e8c15c); }
+.task-loja-corpo { display: flex; gap: 8px; align-items: flex-start; min-height: 64px; }
+.task-loja-arte { width: 64px; flex: 0 0 64px; height: 64px; display: grid; place-items: center; overflow: hidden;
+  background: rgba(255, 255, 255, .03); border-radius: 8px; }
+.task-loja-desc { margin: 0; font-size: 10.5px; line-height: 1.35; color: #9fb0c6; }
+.task-loja-pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.task-preco { font-style: normal; font-size: 11.5px; color: var(--sh-gold, #e8c15c); font-variant-numeric: tabular-nums; }
+.task-duplo { display: flex; flex-direction: column; gap: 2px; }
+.task-promo { font-size: 13px; font-weight: 700; color: var(--sh-gold, #e8c15c); }
+
+/* ---- overlays (preferred list e escolha semanal) */
+.task-overlay { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center;
+  background: rgba(6, 8, 12, .82); border-radius: 6px; padding: 8px; }
+.task-overlay-caixa { width: min(420px, 96%); max-height: 100%; overflow-y: auto; padding: 12px 14px;
+  background: #0f1520; border: 1px solid #2c3646; border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, .7); }
+.task-overlay-caixa.larga { width: min(720px, 98%); }
+.task-overlay-caixa h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--sh-gold, #e8c15c); }
+.task-overlay-titulo { margin: 8px 0; font-size: 12px; color: #c8d0dc; text-align: center; }
+.task-resultados { font-size: 11.5px; color: #9fb0c6; text-align: center; }
+.task-resultados p { margin: 2px 0; }
+.task-resultados .total { color: var(--sh-gold, #e8c15c); margin-top: 6px; }
+.task-escolhas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.task-escolhas button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; }
+.task-escolhas button i { font-style: normal; font-size: 9.5px; color: #8b93a1; }
+.task-overlay-pe { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; }
+.task-overlay-pe .spacer { flex: 1; }
+
+/* preferred list: lista a esquerda, 5 linhas de slots a direita */
+.task-pref-corpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 10px; }
+.task-pref-lista { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.task-pref-lista input { width: 100%; }
+.task-pref-lista ul { list-style: none; margin: 0; padding: 3px; height: 300px; overflow-y: auto;
+  background: rgba(0, 0, 0, .3); border: 1px solid var(--tw-line); border-radius: 10px; font-size: 11.5px; }
+.task-pref-lista li { display: flex; align-items: center; gap: 7px; padding: 3px 7px; border-radius: 7px; cursor: pointer;
+  color: #c8d0dc; border-left: 2px solid transparent; }
+.task-pref-lista li:hover { background: rgba(255, 255, 255, .06); }
+.task-pref-lista li.selected { color: #fff; background: rgba(232, 193, 92, .13); border-left-color: var(--sh-gold, #e8c15c); }
+.task-pref-lista li.vazia { justify-content: center; cursor: default; }
+.task-mais { width: 100%; }
+.task-pref-cabeca { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 4px;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #7d8ca3; text-align: center; }
+.task-pref-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.task-pref-linha.travada { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 6px 8px;
+  background: rgba(255, 255, 255, .03); border: 1px dashed var(--tw-line); border-radius: 8px; font-size: 11px; }
+.task-pref-linha.travada button i { font-style: normal; color: #8b93a1; margin-left: 4px; }
+.task-pref-slot { display: flex; align-items: center; gap: 6px; padding: 5px 7px;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--tw-line); border-radius: 8px; }
+.task-pref-slot.cheio { border-color: rgba(232, 193, 92, .3); }
+.task-pref-arte { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; overflow: hidden; }
+.task-pref-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #c8d0dc; }
+.task-criatura-vazia { display: block; width: 100%; height: 100%; border-radius: 6px; background: rgba(255, 255, 255, .04); }
+.task-criatura { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; }
+
+/* confirmacao de compra / gasto */
+.task-confirm { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(6, 8, 12, .78); border-radius: 6px; }
+.task-confirm-caixa { width: min(340px, 92%); padding: 14px; text-align: center;
+  background: #0f1520; border: 1px solid #2c3646; border-radius: 10px; }
+.task-confirm-caixa p { margin: 0 0 12px; font-size: 12px; color: #e8eef7; line-height: 1.4; }
+.task-confirm-acoes { display: flex; justify-content: center; gap: 8px; }
+
+/* ---- telas menores: as grades encolhem antes de qualquer coisa rolar de lado */
+@media (max-width: 900px) {
+  /* o card de bounty e' estreito e cabe em 3 ate' bem perto dos 760; quem aperta
+     primeiro e' o da loja, que tem descricao */
+  .task-shop-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-trilhas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-pref-corpo { grid-template-columns: 190px minmax(0, 1fr); }
+}
+/* caca e entrega ficam lado a lado ate' bem estreito: empilhadas, a aba semanal vira
+   uma coluna de 15 celulas e o jogador rola muito para chegar no progresso */
+@media (max-width: 780px) {
+  .task-grades, .task-rodape-semana { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .task-ofertas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .task-ofertas, .task-shop-grade { grid-template-columns: minmax(0, 1fr); }
+  .task-celulas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-pref-corpo { grid-template-columns: minmax(0, 1fr); }
+  .task-pref-lista ul { height: 180px; }
+}
+/* celular deitado: a altura e' o que falta, entao o corpo da janela encolhe junto */
+@media (max-height: 520px) {
+  .task-body { height: auto; max-height: calc(100dvh - 150px); }
+  .task-window { max-height: calc(100dvh - 8px); }
+  .task-pref-lista ul { height: 150px; }
+  .task-card-arte { height: 56px; }
+  .task-celula-arte { height: 38px; }
+  .task-celula b { min-height: 0; }
+}

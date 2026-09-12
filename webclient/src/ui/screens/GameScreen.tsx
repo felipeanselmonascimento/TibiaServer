@@ -25,6 +25,7 @@ import { PreyWindow } from "../components/PreyWindow";
 import { BestiaryWindow } from "../components/BestiaryWindow";
 import { CharacterWindow } from "../components/CharacterWindow";
 import { ProficiencyWindow } from "../components/ProficiencyWindow";
+import { TaskBoardWindow } from "../components/TaskBoardWindow";
 import { MarketWindow } from "../components/MarketWindow";
 import { StoreWindow } from "../components/StoreWindow";
 import { BlessingsWindow } from "../components/BlessingsWindow";
@@ -721,6 +722,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <button type="button" className="sh-btn" data-testid="bestiary-button" disabled={!isOnline} onClick={() => session.requestBestiary()}><Icon name="beast" />Bestiário</button>
             <button type="button" className="sh-btn" data-testid="forge-button" disabled={!isOnline} onClick={() => session.openForge()}><Icon name="forge" />Forja</button>
             <button type="button" className="sh-btn" data-testid="proficiency-button" disabled={!isOnline} onClick={() => session.openProficiency()}><Icon name="proficiency" />Proficiência</button>
+            <button type="button" className="sh-btn" data-testid="taskboard-button" disabled={!isOnline} onClick={() => session.openTaskBoard()}><Icon name="tasks" />Tarefas</button>
             <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
             <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
             <button type="button" className="sh-btn" data-testid="dailyreward-button" disabled={!isOnline} onClick={() => session.openRewardWall()}><Icon name="coin" />Recompensa</button>
@@ -740,6 +742,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {session && scene && session.characterOpen && <CharacterWindow session={session} scene={scene} />}
       {session && scene && session.market.open && <MarketWindow session={session} scene={scene} />}
       {session && scene && session.proficiency.open && <ProficiencyWindow session={session} scene={scene} />}
+      {session && scene && session.taskBoard.open && <TaskBoardWindow session={session} scene={scene} />}
       {session && scene && session.store.open && <StoreWindow session={session} scene={scene} />}
       {session && session.blessings.open && <BlessingsWindow session={session} />}
       {session && scene && session.dailyReward.open && <DailyRewardWindow session={session} scene={scene} />}

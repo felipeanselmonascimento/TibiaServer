@@ -15,6 +15,7 @@ import { talkColor, talkDuration, talkHeader, talkOnMap } from "./Talk";
 import { ScreenMessages } from "./ScreenMessages";
 import { NpcChat, NpcButtonId, semChaves } from "./NpcChat";
 import { Proficiency, type PerkChoice } from "./Proficiency";
+import { TaskBoardState, type Difficulty, type PrefList, type TalismanTrack, type TaskTab } from "./TaskBoard";
 import type { Container } from "./Container";
 import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
@@ -60,6 +61,8 @@ export const VOCATION_OPCODE = 117;
 export const FORGE_OPCODE = 119;
 /** opcode estendido dos presentes (data/scripts/creaturescripts/custom/level_reward_gift.lua) */
 export const GIFTS_OPCODE = 56;
+/** opcode estendido do Task Board (data/scripts/creaturescripts/custom/taskboard.lua) */
+export const TASKBOARD_OPCODE = 115;
 export type Gift = { key: "pouch" } | { key: "exercise"; recommended: number; charges: number };
 export interface GiftsState {
   /** pendentes, na ordem do servidor */
@@ -265,6 +268,8 @@ export class GameSession {
   readonly npcChat = new NpcChat();
   /** weapon proficiency (0xC4/0x5C/0xB3) */
   readonly proficiency = new Proficiency();
+  /** task board: bounty/weekly/shop (opcode estendido 115) */
+  readonly taskBoard = new TaskBoardState();
   readonly events = new EventBus<GameSessionEvents>();
   state: SessionState = "idle";
   /** loga todo opcode recebido/enviado (diagnostico; ligar pelo devtools: __game.traceOpcodes = true) */
@@ -1059,8 +1064,8 @@ export class GameSession {
   preyAction(slot: number, action: number, arg = 0): void { if (this.isOnline) this.send(encodePreyAction(slot, action, arg)); }
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
-  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open; }
-  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open || this.taskBoard.open; }
+  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; this.taskBoard.open = false; this.taskBoard.prefOpen = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
   sendExtendedOpcode(opcode: number, text: string): void {
@@ -1088,6 +1093,10 @@ export class GameSession {
       this.changed();
       return;
     }
+    if (op === TASKBOARD_OPCODE) {
+      if (this.taskBoard.handle(buf)) this.changed();
+      return;
+    }
     if (op !== AUTOPILOT_OPCODE) return;
     const a = this.autopilot;
     const parts = buf.split("|");
@@ -1105,6 +1114,51 @@ export class GameSession {
     if (a.phase === "stopped") a.route = [];
     this.changed();
   }
+
+  // ------------------------------------------------------------------ task board
+  /**
+   * Abre o Task Board e pede o estado (`get`): o servidor responde com o bestiario
+   * (`pool|`, que so' vem nesse pedido) e o snapshot (`json|`). O `get` tambem e' o
+   * gatilho do acerto da semana virada do lado de la'.
+   */
+  openTaskBoard(): void {
+    if (!this.isOnline) return;
+    this.taskBoard.requested();
+    this.sendExtendedOpcode(TASKBOARD_OPCODE, "get");
+    this.changed();
+  }
+  closeTaskBoard(): void { this.taskBoard.open = false; this.taskBoard.prefOpen = false; this.changed(); }
+  /** troca de aba e' so' da tela: o servidor nao sabe de aba */
+  taskBoardTab(tab: TaskTab): void { this.taskBoard.tab = tab; this.taskBoard.version++; this.changed(); }
+  /** a lista de preferencias e' overlay do proprio client (nao ha' pedido ao servidor) */
+  taskBoardPreferred(open: boolean): void { this.taskBoard.prefOpen = open; this.taskBoard.version++; this.changed(); }
+  /** criatura marcada na lista, que o botao "Colocar" manda para o slot */
+  taskBoardPick(name: string): void { this.taskBoard.prefSelected = name; this.taskBoard.version++; this.changed(); }
+
+  /**
+   * Manda uma acao e ESPERA o snapshot: toda acao reconhecida pelo servidor termina
+   * num `json|` novo, mesmo quando ela falhou (o motivo vem como mensagem de texto
+   * na tela, fora do opcode). Por isso nada aqui mexe no snapshot local.
+   */
+  private taskBoardAction(cmd: string): void {
+    if (!this.isOnline) return;
+    this.sendExtendedOpcode(TASKBOARD_OPCODE, cmd);
+  }
+  taskBoardRefresh(): void { this.taskBoardAction("get"); }
+  taskBoardSelect(index: number): void { this.taskBoardAction(`bounty_select|${index}`); }
+  taskBoardClaim(): void { this.taskBoardAction("bounty_claim"); }
+  taskBoardReroll(): void { this.taskBoardAction("bounty_reroll"); }
+  taskBoardDifficulty(d: Difficulty): void { this.taskBoardAction(`bounty_diff|${d}`); }
+  taskBoardDaily(): void { this.taskBoardAction("daily"); }
+  taskBoardTalisman(track: TalismanTrack): void { this.taskBoardAction(`talisman|${track}`); }
+  taskBoardPrefAssign(list: PrefList, slot: number, name: string): void { this.taskBoardAction(`pref|${list}|${slot}|${name}`); }
+  taskBoardPrefClear(list: PrefList, slot: number): void { this.taskBoardAction(`prefclear|${list}|${slot}`); }
+  /** o argumento e' descartado pelo servidor, mas o pipe e' OBRIGATORIO (o regex do dispatcher exige) */
+  taskBoardPrefUnlock(): void { this.taskBoardAction("prefunlock|x"); }
+  taskBoardWeeklyChoice(d: Difficulty): void { this.taskBoardAction(`weekly_choice|${d}`); }
+  taskBoardDeliver(index: number): void { this.taskBoardAction(`deliver|${index}`); }
+  taskBoardWeeklyUnlock(kind: "kill" | "delivery"): void { this.taskBoardAction(`weekly_unlock|${kind}`); }
+  taskBoardBuy(offerId: string): void { this.taskBoardAction(`buy|${offerId}`); }
 
   // ------------------------------------------------------------------ presentes
   /** pede a lista (login por takeover/reconexao nao dispara o onLogin do servidor, entao o client pede) */
@@ -1370,7 +1424,7 @@ export class GameSession {
   private setState(state: SessionState, detail?: string): void {
     this.state = state;
     // clearMessages do textmessage.lua: sair do jogo apaga os rotulos da tela
-    if (state !== "online") { this.finishWindow(); this.screen.clear(); this.npcChat.reset(); this.events.emit("screen"); }
+    if (state !== "online") { this.finishWindow(); this.screen.clear(); this.npcChat.reset(); this.taskBoard.reset(); this.events.emit("screen"); }
     this.logger.info(`sessao: ${state}${detail ? ` — ${detail}` : ""}`);
     this.events.emit("state", state, detail);
   }
