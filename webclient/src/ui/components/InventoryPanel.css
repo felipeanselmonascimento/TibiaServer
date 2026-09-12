@@ -1,9 +1,35 @@
-/* InventoryPanel: slots com a arte oficial (icone da peca quando vazio) + purse (Store Inbox) */
-.inventory .slot { background-color: #141b26; background-repeat: no-repeat; background-position: center; background-size: 32px 32px; border: 1px solid #2c3646; border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 8px rgba(0,0,0,.55); image-rendering: pixelated; transition: border-color .12s; }
-.inventory .slot:not(.slot-empty):not(.filled) { opacity: .92; }
-.inventory .slot.filled { background-image: none; border-color: #3a4558; }
-.inventory .slot:hover:not(.slot-empty) { border-color: var(--gold-dark); }
-.inventory .slot-purse-cell { background: transparent; border: 0; box-shadow: none; visibility: visible; display: grid; place-items: end center; padding-bottom: 2px; }
+/* InventoryPanel: slots com a arte oficial (icone da peca quando vazio) + purse (Store Inbox).
+   As regras de slot usam `.inventory.panel-box` de proposito: o `.shell .slot` do shell.css tem
+   a mesma especificidade de `.inventory .slot` e quem venceria dependeria da ordem do bundle. */
+.inventory { --inv-slot: 40px; --inv-gap: 6px; }
+@media (pointer: coarse) { .inventory { --inv-slot: 52px; --inv-gap: 8px; } }
+
+.inventory header { color: var(--sh-gold, #e8c15c); }
+.inventory header .sh-ico { opacity: .85; }
+/* capacidade livre: chip + trilho do que ja' esta' ocupado */
+.inv-cap { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--muted, #97a3b6); font-variant-numeric: tabular-nums; text-transform: none; }
+.inv-cap.warn { color: #f5c542; }
+.inv-capbar { height: 3px; margin: 0 0 8px; border-radius: 999px; background: rgba(0, 0, 0, .45); overflow: hidden; }
+.inv-capbar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8a6a1e, var(--sh-gold2, #ffd76a)); transition: width .25s ease; }
+.inv-capbar.warn > i { background: linear-gradient(90deg, #8a4a1e, #f5c542); }
+
+.inventory .inventory-grid { grid-template-columns: repeat(3, var(--inv-slot)); gap: var(--inv-gap); }
+.inventory.panel-box .slot {
+  width: var(--inv-slot); height: var(--inv-slot); position: relative; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, .34));
+  border: 1px solid var(--sh-line, #2c3646);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -6px 12px rgba(0, 0, 0, .35);
+  image-rendering: pixelated; transition: border-color .12s, box-shadow .12s, transform .12s;
+}
+/* a arte do slot vazio e' um filho: da' para escurecer so' ela e a borda fica firme */
+.slot-art { position: absolute; inset: 0; background: no-repeat center / calc(var(--inv-slot) * .72) calc(var(--inv-slot) * .72); opacity: .38; pointer-events: none; }
+.inventory.panel-box .slot.filled { border-color: rgba(232, 193, 92, .38); background: linear-gradient(180deg, rgba(232, 193, 92, .1), rgba(0, 0, 0, .4)); }
+.inventory.panel-box .slot:hover:not(.slot-empty):not(.slot-purse-cell) { border-color: var(--gold-dark, #c4a24d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 3px rgba(232, 193, 92, .1); }
+.inventory.panel-box .slot.filled:hover .slot-art, .inventory .slot:hover .slot-art { opacity: .5; }
+/* o dedo levanta o slot de leve no toque, para o jogador ver o que pegou */
+.inventory.panel-box .slot:active:not(.slot-empty):not(.slot-purse-cell) { transform: scale(.96); }
+.inventory.panel-box .slot.slot-purse-cell { background: none; border: 0; box-shadow: none; display: grid; place-items: center; }
+
 /* botao oficial 34x12: folha "up" normal, "down" no clique e com a caixa aberta */
 .purse-btn { width: 34px; height: 12px; padding: 0; border: 0; cursor: pointer; background: var(--art-inbox-up) no-repeat center / 34px 12px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); transition: filter .12s, transform .12s; }
 .purse-btn:hover:not(:disabled) { filter: brightness(1.18) drop-shadow(0 0 4px rgba(240,199,94,.45)); transform: translateY(-1px); }
@@ -12,3 +38,29 @@
 /* recebeu presente: a purse pisca em dourado por alguns segundos */
 .purse-btn.flash { animation: purse-flash .6s ease-in-out 6; }
 @keyframes purse-flash { 0%, 100% { filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); } 50% { filter: brightness(1.5) drop-shadow(0 0 8px rgba(240,199,94,.95)); transform: translateY(-2px) scale(1.08); } }
+
+/* modos de luta: dois interruptores + a acao de parar, separados do equipamento */
+.inv-combate { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--sh-line, #2c3646); }
+.inv-sub { display: block; margin-bottom: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--sh-dim, #6f6a5e); }
+.inventory .fight-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.inventory .fight-modes .fm-stop { grid-column: 1 / -1; }
+.inventory.panel-box .fight-modes button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 8px;
+  font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .2px; border-radius: 9px; cursor: pointer;
+  color: var(--muted, #97a3b6); background: rgba(255, 255, 255, .05); border: 1px solid var(--sh-line, #2c3646);
+  transition: color .12s, background .12s, border-color .12s;
+}
+.inventory.panel-box .fight-modes button:hover { color: var(--text, #e8eef7); background: rgba(255, 255, 255, .09); }
+.inventory.panel-box .fight-modes button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
+.inventory.panel-box .fight-modes .fm-stop:hover { color: #ff7a6e; border-color: rgba(255, 122, 110, .45); background: rgba(255, 122, 110, .1); }
+@media (pointer: coarse) { .inventory.panel-box .fight-modes button { min-height: 42px; font-size: 12.5px; } }
+
+/* desktop: a coluna da direita tem 400 px e a grade de 3 slots deixava metade do painel
+   vazia — no mouse o bloco de combate vai PARA O LADO da grade, em coluna */
+@media (pointer: fine) {
+  .inventory.panel-box { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  .inventory.panel-box > header, .inventory .inv-capbar { grid-column: 1 / -1; }
+  .inventory .inv-combate { margin-top: 0; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--sh-line, #2c3646); }
+  .inventory .fight-modes { grid-template-columns: minmax(0, 1fr); }
+  .inventory .fight-modes button { justify-content: flex-start; padding: 0 12px; }
+}
