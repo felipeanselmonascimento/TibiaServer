@@ -308,6 +308,37 @@ def mods() -> dict:
     return {"basicMods": basicos, "supremeMods": supremos, "gemMods": gemas}
 
 
+def icones() -> dict:
+    """
+    `WheelIcons[vocacao][slot]`: o recorte do icone de cada uma das 36 fatias, por
+    vocacao. `iconRect` aponta na folha `icons-skillwheel-mediumperks` (30x30) e
+    `miniIconRect` na `icons-skillwheel-smallperks` (16x16). Sem isso a roda fica so'
+    com os quadrantes coloridos — foi o que faltou na primeira versao da tela web.
+    """
+    texto = le("icons.lua")
+    corpo = blocos(texto, texto.index("WheelIcons = {") + len("WheelIcons = "))[0]
+    saida: dict[str, list[dict]] = {}
+    for voc, chave in enumerate(VOCACOES, start=1):
+        m = re.search(r"\[" + chave + r"\]\s*=\s*\{", corpo)
+        if not m:
+            continue
+        lista = blocos(corpo, m.end() - 1)[0]
+        fatias = []
+        for entrada in blocos(lista, 0):
+            icone = re.search(r'iconRect\s*=\s*"([\d ]+)"', entrada)
+            mini = re.search(r'miniIconRect\s*=\s*"([\d ]+)"', entrada)
+            fatias.append({
+                "icon": [int(n) for n in icone.group(1).split()] if icone else [0, 0, 30, 30],
+                "mini": [int(n) for n in mini.group(1).split()] if mini else [0, 0, 16, 16],
+            })
+        if len(fatias) != 36:
+            raise SystemExit(f"WheelIcons[{chave}]: esperava 36 icones, achei {len(fatias)}")
+        saida[str(voc)] = fatias
+    if len(saida) != 5:
+        raise SystemExit(f"esperava as 5 vocacoes em WheelIcons, achei {len(saida)}")
+    return saida
+
+
 def main() -> None:
     geo = geometria()
     bon = bonus()
@@ -345,6 +376,7 @@ def main() -> None:
             "gradeScale": [1.10, 1.20, 1.50],
         },
         **mods(),
+        "icons": icones(),
         "maxRevealedGems": 225,
     }
     SAIDA.parent.mkdir(parents=True, exist_ok=True)

@@ -60,6 +60,10 @@
 .wheel-slot:hover path:first-child { fill-opacity: .3; }
 .wheel-slot.livre path:first-child { stroke: rgba(232, 193, 92, .5); }
 .wheel-vessel { cursor: pointer; }
+/* o desenho da fatia: recorte da folha de perks, apagado enquanto a fatia nao enche */
+.wheel-icone { position: absolute; image-rendering: pixelated; cursor: pointer; opacity: .45; filter: grayscale(1); }
+.wheel-icone.on { opacity: 1; filter: none; }
+.wheel-icone:hover { opacity: .9; }
 
 .wheel-lado { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
 .wheel-cartao { padding: 8px 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--ww-line); border-radius: 10px; font-size: 11.5px; color: #c8d0dc; }

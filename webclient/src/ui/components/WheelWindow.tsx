@@ -23,7 +23,10 @@ const ouro = (v: number) => Math.round(v).toLocaleString("pt-BR");
 function useTabela(): { tabela: WheelTable | null; erro: string } {
   const [estado, setEstado] = useState<{ tabela: WheelTable | null; erro: string }>({ tabela: cacheTabela, erro: "" });
   useEffect(() => {
-    if (cacheTabela) return;
+    // ja' no cache: pode ter chegado DEPOIS do useState inicial (o efeito roda duas
+    // vezes no modo estrito do React, e a 2a via caia neste return sem avisar a tela —
+    // a janela ficava presa em "carregando a tabela da roda")
+    if (cacheTabela) { setEstado((e) => (e.tabela ? e : { tabela: cacheTabela, erro: "" })); return; }
     let vivo = true;
     fetch(`${import.meta.env.BASE_URL}data/wheel.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -215,6 +218,33 @@ function AbaRoda({ session, tabela }: { session: GameSession; tabela: WheelTable
               );
             })}
           </svg>
+          {/*
+            O desenho de cada fatia. A folha `icons-skillwheel-mediumperks` e' uma tira
+            de 30x30 e o recorte de cada slot vem da tabela gerada (WheelIcons do client
+            de PC, por vocacao). Vao como divs por cima do SVG — recortar sprite dentro
+            de <image> exigiria um clipPath por icone. O icone acende quando a fatia
+            enche, que e' quando a conviccao liga.
+          */}
+          {tabela.slots.map((s) => {
+            const rec = tabela.icons[String(d.vocation)]?.[s.slot - 1]?.icon;
+            if (!rec) return null;
+            const [ix, iy, iw, ih] = rec as [number, number, number, number];
+            const g = (s.slice + 0.5) * s.angle;
+            const r = (s.inner + s.radius) / 2;
+            const x = CENTRO + r * Math.cos((g * Math.PI) / 180);
+            const y = CENTRO + r * Math.sin((g * Math.PI) / 180);
+            return (
+              <span
+                key={s.slot} className={`wheel-icone${isFull(s, pontos) ? " on" : ""}`} data-testid={`wheel-icone-${s.slot}`}
+                onClick={() => escolher(s.slot)}
+                style={{
+                  left: x - iw / 2, top: y - ih / 2, width: iw, height: ih,
+                  backgroundImage: `url(${import.meta.env.BASE_URL}ui/wheel/icons-skillwheel-mediumperks.png)`,
+                  backgroundPosition: `-${ix}px -${iy}px`,
+                }}
+              />
+            );
+          })}
         </div>
       </div>
 

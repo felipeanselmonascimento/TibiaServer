@@ -45,6 +45,18 @@ describe("tabela gerada da roda", () => {
     }
   });
 
+  it("tem o desenho (recorte de sprite) de cada fatia nas cinco vocacoes", () => {
+    for (const voc of ["1", "2", "3", "4", "5"]) {
+      const lista = tabela.icons[voc];
+      expect(lista, `vocacao ${voc}`).toHaveLength(36);
+      for (const e of lista!) {
+        expect(e.icon).toHaveLength(4);
+        expect(e.icon[2]).toBe(30); // a folha de perks e' uma tira de 30x30
+        expect(e.mini[2]).toBe(16);
+      }
+    }
+  });
+
   it("traz o nome dos perks das cinco vocacoes e os mods das gemas", () => {
     expect(tabela.perks.special_1?.[2]?.name).toBe("Runic Mastery"); // sorcerer
     expect(tabela.perks.spell_1?.[0]?.name).toBe("Augmented Front Sweep"); // knight

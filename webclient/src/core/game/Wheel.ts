@@ -340,6 +340,12 @@ export interface WheelTable {
    * client de PC troca pelos valores (`v1`/`v2`) ja' com o grade aplicado.
    */
   gemMods: Record<string, { text: string; v1: number; v2: number }>;
+  /**
+   * Recorte do icone de cada fatia, por vocacao (1..5) e por slot: `icon` na folha
+   * `icons-skillwheel-mediumperks` (30x30) e `mini` na `icons-skillwheel-smallperks`
+   * (16x16). E' o desenho que o client de PC poe dentro da fatia.
+   */
+  icons: Record<string, Array<{ icon: number[]; mini: number[] }>>;
   maxRevealedGems: number;
 }
 
