@@ -423,6 +423,9 @@ function PosturaSection({ session }: SectionProps) {
         <Field label="Desviar de área"><Sel size="sm" value={c.stance.avoid} options={AVOID_MODES} onChange={(v) => set((cfg) => { cfg.stance.avoid = v; })} /></Field>
         <Field label="Perigo do monstro"><Sel size="sm" value={c.stance.danger} options={DANGERS} onChange={(v) => set((cfg) => { cfg.stance.danger = v; })} /></Field>
       </Card>
+      <Card title="Nunca atacar" sub="o alvo automático pula esses monstros (e larga na hora se um for marcado)">
+        <MonsterIgnoreList session={session} />
+      </Card>
       <Card
         title="Regras por monstro"
         sub="uma linha por situação; sem regra vale o padrão"
