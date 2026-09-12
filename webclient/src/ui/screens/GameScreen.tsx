@@ -44,7 +44,6 @@ import { acceptItemDrag, makeSpriteGhost, readItemDrag, startMouseDrag, startPay
 import { ConditionIcons } from "../components/ConditionIcons";
 import { PerfMonitor } from "@/infra/perf/PerfMonitor";
 import { HelperWindow } from "../components/HelperWindow";
-import { HelperPanel } from "../components/HelperPanel";
 import { HuntsPanel } from "../components/HuntsPanel";
 import { HuntsWindow } from "../components/HuntsWindow";
 import { VocationWindow } from "../components/VocationWindow";
@@ -104,7 +103,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [useWith, setUseWith] = useState<Item | null>(null);
   /** luz do mapa: piso de ambiente escolhido pelo jogador (0 = escuridao do Tibia) */
   const [ambient, setAmbient] = useState<AmbientPreset>(() => ((settings.get(AMBIENT_SETTING) as AmbientPreset | null) ?? "escuro"));
-  const [rightTab, setRightTab] = useState<RightTab>("auto");
+  const [rightTab, setRightTab] = useState<RightTab>("bag");
   const [mapFull, setMapFull] = useState(false);
   /**
    * tela de entrada: brasao pulsando por cima de tudo ate' (1) estar online, (2) o mapa ter
@@ -330,7 +329,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
 
   /**
    * Abrir container tem que APARECER. O container do servidor entra na coluna Mochila —
-   * que no desktop fica atras da aba "Automacao" e no celular dentro da gaveta fechada:
+   * que pode estar atras da aba "Mais" no desktop e no celular dentro da gaveta fechada:
    * usar um bau no mapa abria a janela onde ninguem estava olhando e parecia que o toque
    * nao tinha funcionado (mesmo caso da loja de NPC, que passou a abrir sobre o mapa).
    */
@@ -683,17 +682,14 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
           {!mobile && !mapFull && session && scene && (
             <aside className="sh-right" data-testid="side-panel">
               <div className="sh-rtabs">
-                <button type="button" className={`sh-rtab${rightTab === "auto" ? " active" : ""}`} onClick={() => setRightTab("auto")}>Automação</button>
                 <button type="button" className={`sh-rtab${rightTab === "bag" ? " active" : ""}`} onClick={() => setRightTab("bag")}>Mochila</button>
                 <button type="button" className={`sh-rtab${rightTab === "more" ? " active" : ""}`} onClick={() => setRightTab("more")}>Mais</button>
               </div>
               <div className="sh-rbody">
-                {rightTab === "auto" && (
-                  <>
-                    <HuntsPanel session={session} onOpen={() => setHuntsOpen(true)} />
-                    <HelperPanel session={session} onOpen={() => openHelper()} />
-                  </>
-                )}
+                {/* A aba "Automacao" saiu a pedido do Felipe (2026-09-12): o botao "Escolher hunt"
+                    no pe' do mapa abre a mesma janela de hunts e o item Helper da sidebar abre o
+                    Helper, entao a aba era um terceiro caminho para o que ja' estava na tela. O
+                    HelperPanel ficou sem uso no desktop (o celular usa o HelperQuick da gaveta). */}
                 {rightTab === "bag" && bagPanels}
                 {rightTab === "more" && morePanels}
               </div>

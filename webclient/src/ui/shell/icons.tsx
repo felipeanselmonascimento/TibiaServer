@@ -37,6 +37,7 @@ const PATHS = {
   hand: "M8 13V6a2 2 0 014 0v5M12 11V4a2 2 0 014 0v7M16 11V6a2 2 0 014 0v8a7 7 0 01-7 7h-1a7 7 0 01-5.7-2.9l-3.2-4.6a2 2 0 013.1-2.5L8 13",
   check: "M5 13l4 4L19 7",
   send: "M4 12l16-8-6 16-2.5-6L4 12z",
+  keyboard: "M3 7h18v10H3V7zM7 11h.01M11 11h.01M15 11h.01M8.5 14h7",
 } as const;
 
 export type IconName = keyof typeof PATHS;

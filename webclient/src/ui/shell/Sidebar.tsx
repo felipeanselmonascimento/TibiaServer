@@ -4,7 +4,7 @@ import { Icon, type IconName } from "./icons";
 /** client id da vocacao (PLAYER_PROFESSION do appearances.proto; promovida = +10) */
 export const VOCATION_NAME: Record<number, string> = { 0: "Sem vocacao", 1: "Knight", 2: "Paladin", 3: "Sorcerer", 4: "Druid", 5: "Monk", 11: "Elite Knight", 12: "Royal Paladin", 13: "Master Sorcerer", 14: "Elder Druid", 15: "Exalted Monk" };
 
-export type RightTab = "auto" | "bag" | "more";
+export type RightTab = "bag" | "more";
 
 export interface SidebarProps {
   session: GameSession;
@@ -25,8 +25,11 @@ function NavItem({ icon, label, active, danger, disabled, testId, onClick }: { i
 }
 
 /**
- * Sidebar do desktop: marca, personagem e a navegacao. Cacada/Mochila/Opcoes trocam a aba da
- * coluna direita; o resto abre a janela correspondente (mesmos testids dos botoes antigos).
+ * Sidebar do desktop: marca, personagem e a navegacao. Mochila/Opcoes trocam a aba da coluna
+ * direita; o resto abre a janela correspondente (mesmos testids dos botoes antigos).
+ *
+ * NAO tem item de Cacada (tirado a pedido do Felipe em 2026-09-12): a aba "Automacao" da coluna
+ * da direita e' o mesmo destino, e o mapa ja' tem o botao "Escolher hunt".
  */
 export function Sidebar({ session, online, tab, onTab, onHelper, onLeave }: SidebarProps) {
   const p = session.player;
@@ -42,7 +45,6 @@ export function Sidebar({ session, online, tab, onTab, onHelper, onLeave }: Side
           <div className="sb-sub">{VOCATION_NAME[p.vocation] ?? p.vocation} · Lv {s.level}</div>
         </div>
       </div>
-      <NavItem icon="route" label="Caçada" active={tab === "auto"} onClick={() => onTab("auto")} />
       <NavItem icon="shield" label="Helper" onClick={onHelper} />
       <NavItem icon="bag" label="Mochila" active={tab === "bag"} onClick={() => onTab("bag")} />
       <NavItem icon="user" label="Personagem" disabled={!online} testId="character-button" onClick={() => session.openCharacterInfo()} />

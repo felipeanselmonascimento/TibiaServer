@@ -1,4 +1,5 @@
-import "./OptionsPanel.css";
+import { Icon } from "../shell/icons";
+import "./MorePanels.css";
 
 /**
  * Opcoes do jogador guardadas no proprio browser (nada vai para o servidor).
@@ -26,17 +27,17 @@ export function OptionsPanel({ ambient, onAmbient }: { ambient: AmbientPreset; o
   const atual = AMBIENT_PRESETS.find((p) => p.id === ambient) ?? AMBIENT_PRESETS[0];
   return (
     <section className="panel-box options" data-testid="options">
-      <header>Opcoes</header>
-      <div className="opt-row">
-        <span className="opt-label">Luz do mapa</span>
-        <div className="opt-seg" data-testid="options-ambient">
+      <header><Icon name="settings" size={13} />Opções</header>
+      <div className="opt-bloco">
+        <span className="mp-sub">Luz do mapa</span>
+        <div className="seg" data-testid="options-ambient" role="radiogroup" aria-label="Luz do mapa">
           {AMBIENT_PRESETS.map((p) => (
-            <button key={p.id} type="button" className={p.id === ambient ? "on" : ""} title={p.hint}
-              data-testid={`ambient-${p.id}`} onClick={() => onAmbient(p.id)}>{p.label}</button>
+            <button key={p.id} type="button" role="radio" aria-checked={p.id === ambient} className={p.id === ambient ? "on" : ""}
+              title={p.hint} data-testid={`ambient-${p.id}`} onClick={() => onAmbient(p.id)}>{p.label}</button>
           ))}
         </div>
+        <p className="opt-hint">{atual.hint}</p>
       </div>
-      <p className="opt-hint">{atual.hint}</p>
     </section>
   );
 }

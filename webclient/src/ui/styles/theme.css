@@ -151,16 +151,9 @@ body.arrastando-item, body.arrastando-item * { cursor: var(--art-garrinha, grabb
 .status .skills > summary span { color: #8b93a1; }
 .skills table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 4px; }
 .skills td { padding: 1px 2px; } .skills td:last-child { text-align: right; color: #b8c0cc; }
+/* VIP/Hotkeys/Opcoes mudaram para components/MorePanels.css (cartao dobravel da aba Mais):
+   as regras antigas daqui venciam as novas por especificidade (.hotkeys button x .vip-x). */
 .minimap canvas { display: block; margin: 0 auto; image-rendering: pixelated; border: 1px solid #2c3646; cursor: pointer; }
-.vip summary, .hotkeys summary { cursor: pointer; font-size: 12px; font-weight: 600; }
-.vip-list { list-style: none; margin: 4px 0; padding: 0; max-height: 160px; overflow-y: auto; font-size: 12px; }
-.vip-list li { display: flex; justify-content: space-between; padding: 1px 2px; }
-.vip-list li.online { color: #6fd36f; } .vip-list li.offline { color: #8a94a6; }
-.vip-list button, .vip-add button, .hotkeys button { font: inherit; font-size: 11px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; border-radius: 3px; cursor: pointer; padding: 0 5px; }
-.vip-add { display: flex; gap: 4px; } .vip-add input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 2px 4px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
-.hotkeys table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 4px; }
-.hk-key { color: #b8c0cc; white-space: nowrap; padding-right: 4px; }
-.hk-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 11px; padding: 1px 4px; background: #0f1520; color: #fff; border: 1px solid #3a4658; border-radius: 3px; }
 .npc-trade header button.on { background: #2f5d2f; }
 .trade-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; font-size: 12px; }
 .trade-list li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; cursor: pointer; border-radius: 3px; }
