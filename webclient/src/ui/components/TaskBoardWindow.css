@@ -200,11 +200,27 @@
 @media (max-width: 780px) {
   .task-grades, .task-rodape-semana { grid-template-columns: minmax(0, 1fr); }
 }
+/* Os TRES cards de bounty continuam lado a lado no celular deitado (o Felipe so' via dois):
+   em vez de cair para 2 colunas, o card encolhe — arte menor, texto menor, menos respiro.
+   Cabe porque o card e' estreito: nome, arte, contador, barra e tres linhas de premio. */
 @media (max-width: 760px) {
+  .task-ofertas { gap: 6px; }
+  .task-card { padding: 6px 5px; gap: 4px; }
+  .task-card .task-nome { font-size: 11px; line-height: 1.2; }
+  .task-card-arte { height: 54px; }
+  .task-kills { font-size: 10.5px; }
+  .task-premios { font-size: 10px; gap: 1px; }
+  .task-tier { font-size: 8.5px; padding: 1px 5px; }
+}
+/* abaixo disso nem o card encolhido cabe em tres */
+@media (max-width: 520px) {
   .task-ofertas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 380px) {
+  .task-ofertas { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 620px) {
-  .task-ofertas, .task-shop-grade { grid-template-columns: minmax(0, 1fr); }
+  .task-shop-grade { grid-template-columns: minmax(0, 1fr); }
   .task-celulas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .task-pref-corpo { grid-template-columns: minmax(0, 1fr); }
   .task-pref-lista ul { height: 180px; }
