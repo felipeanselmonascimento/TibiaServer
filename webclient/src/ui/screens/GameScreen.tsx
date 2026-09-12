@@ -11,6 +11,7 @@ import { InventoryPanel } from "../components/InventoryPanel";
 import { ContainerPanel } from "../components/ContainerPanel";
 import { ChatPanel } from "../components/ChatPanel";
 import { ContextMenu, type MenuEntry } from "../components/ContextMenu";
+import { DroppedOverlay } from "../components/DroppedOverlay";
 import { StatusPanel } from "../components/StatusPanel";
 import { MinimapPanel } from "../components/MinimapPanel";
 import { ScreenMessages } from "../components/ScreenMessages";
@@ -758,18 +759,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
       {loadingWorld && <LoadingOverlay full label="o jogo" detail={loadingDetail} />}
       {/* conexao caiu ou o servidor encerrou a sessao: quem decide o que fazer e' o jogador */}
-      {dropped && (
-        <div className="modal-backdrop" data-testid="dropped-overlay">
-          <section className="panel-box dropped-box">
-            <h3>Desconectado</h3>
-            <p>{game.detail ?? "a conexao com o servidor caiu"}</p>
-            <div className="dropped-acoes">
-              <button type="button" className="btn-ok" data-testid="dropped-reconnect" onClick={() => game.reconnect()}>Reconectar</button>
-              <button type="button" data-testid="dropped-leave" onClick={leave}>Sair</button>
-            </div>
-          </section>
-        </div>
-      )}
+      {dropped && <DroppedOverlay detail={game.detail} onReconnect={() => game.reconnect()} onLeave={leave} />}
       {/* a loja conta quantas ofertas ja' pintou enquanto o overlay segura a janela */}
       {pendingWindow && <LoadingOverlay label={HUD_WINDOW_LABEL[pendingWindow]} detail={(pendingWindow === "store" && session?.store.warmProgress) || ""} />}
       {session?.autopilot.phase === "loading" && <LoadingOverlay label={`a hunt${/(\d+)%/.test(session.autopilot.text) ? ` (${/(\d+)%/.exec(session.autopilot.text)![1]}%)` : ""}`} />}

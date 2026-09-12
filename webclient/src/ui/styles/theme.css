@@ -653,12 +653,45 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 .forge-history { font-size: 12px; max-height: 60vh; overflow-y: auto; }
 
 /* tela de "caiu a conexao": sem reconectar sozinho, quem decide e' o jogador */
-.panel-box.dropped-box { width: min(360px, 92vw); padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
-.dropped-box h3 { margin: 0; font-size: 14px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold, #e8c15c); }
-.dropped-box p { margin: 0; font-size: 12.5px; color: #b8c0cc; line-height: 1.45; }
-.dropped-acoes { display: flex; gap: 8px; justify-content: center; }
-.dropped-acoes button { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 8px; background: #1f2937; color: #e8eef7; border: 1px solid #3a4658; cursor: pointer; }
-.dropped-acoes button:hover { background: #26324a; }
-.dropped-acoes .btn-ok { background: #2f5d2f; border-color: #3d7d46; }
-.dropped-acoes .btn-ok:hover { background: #37703a; }
+.dropped-backdrop { overflow: auto; background: radial-gradient(120% 120% at 50% 40%, rgba(8, 10, 18, .48) 0%, rgba(3, 4, 9, .8) 100%); backdrop-filter: blur(5px) saturate(.85); -webkit-backdrop-filter: blur(5px) saturate(.85); padding: 16px; animation: dropped-fade .18s ease-out both; }
+.modal-backdrop > .panel-box.dropped-box {
+  position: relative; width: min(390px, 100%); padding: 26px 24px 22px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(180deg, #161b28 0%, #0c0f18 100%) !important;
+  border: 1px solid rgba(240, 199, 94, .22);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .05);
+  display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center;
+  animation: dropped-in .22s cubic-bezier(.2, .9, .3, 1) both;
+}
+/* fio de luz dourado no topo do cartao */
+.dropped-box::before { content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold, #f0c75e), transparent); opacity: .65; }
+.dropped-icon { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; color: var(--gold, #f0c75e);
+  background: radial-gradient(circle at 50% 45%, rgba(240, 199, 94, .16), rgba(240, 199, 94, .03) 70%);
+  border: 1px solid rgba(240, 199, 94, .26); box-shadow: 0 0 0 8px rgba(240, 199, 94, .04); }
+.dropped-icon .dropped-slash { opacity: .9; }
+.dropped-box h3 { margin: 16px 0 0; font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: 1.4px; color: #f4e3b6; text-transform: none; }
+.dropped-texto { min-width: 0; }
+.dropped-box p { margin: 8px 0 0; font-size: 13px; color: #97a3b6; line-height: 1.55; max-width: 30ch; }
+.dropped-acoes { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; margin-top: 20px; }
+.dropped-acoes button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: filter .12s, background .12s, border-color .12s; }
+.dropped-acoes .btn-primary { color: #1a1408; border-color: rgba(255, 255, 255, .18); background: linear-gradient(180deg, #f6d885 0%, #d9ac45 100%); box-shadow: 0 6px 18px rgba(217, 172, 69, .22); }
+.dropped-acoes .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+.dropped-acoes .btn-primary:disabled { cursor: progress; filter: saturate(.55) brightness(.85); }
+.dropped-acoes .btn-ghost { color: #c3ccdb; background: rgba(255, 255, 255, .04); border-color: #2f3a4d; }
+.dropped-acoes .btn-ghost:hover { background: rgba(255, 255, 255, .08); border-color: #3d4a60; }
+.dropped-acoes button:focus-visible { outline: 2px solid var(--gold, #f0c75e); outline-offset: 2px; }
+.dropped-spin { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(26, 20, 8, .3); border-top-color: #1a1408; animation: dropped-spin .7s linear infinite; }
+@keyframes dropped-spin { to { transform: rotate(360deg); } }
+@keyframes dropped-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dropped-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+/* celular em paisagem: o viewport tem ~270px de altura, o cartao deita */
+@media (max-height: 460px) {
+  .modal-backdrop > .panel-box.dropped-box { width: min(560px, 100%); padding: 16px 18px; flex-flow: row wrap; align-items: center; text-align: left; gap: 8px 16px; }
+  .dropped-icon { width: 44px; height: 44px; flex: none; box-shadow: none; }
+  .dropped-icon svg { width: 22px; height: 22px; }
+  .dropped-texto { flex: 1 1 200px; }
+  .dropped-box h3 { margin: 0; font-size: 17px; }
+  .dropped-box p { margin: 4px 0 0; font-size: 12.5px; max-width: none; }
+  .dropped-acoes { flex: 1 1 100%; width: auto; margin-top: 6px; grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .dropped-backdrop, .modal-backdrop > .panel-box.dropped-box { animation: none; } }
 
