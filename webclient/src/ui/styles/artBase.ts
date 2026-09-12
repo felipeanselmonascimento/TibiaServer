@@ -18,6 +18,10 @@ const ARTE: Record<string, string> = {
   "--art-gift-down": "ui/gifts/reward-down.png",
   "--art-inbox-up": "ui/inventory/button-store-inbox-up.png",
   "--art-inbox-down": "ui/inventory/button-store-inbox-down.png",
+  // modos de combate: mascaras tiradas da arte do .exe por tools/webclient/extract_combat_icons.py
+  "--art-fm-stand": "ui/combat/stand.png",
+  "--art-fm-chase": "ui/combat/chase.png",
+  "--art-fm-safe": "ui/combat/safe.png",
 };
 
 /** cursor: precisa de `url(...) x y, fallback` inteiro na variavel */

@@ -1326,7 +1326,10 @@ export class GameParser {
     this.player.skills = skills;
     msg.getU8(); // GameConcotions
     // GameCharacterSkillStats (>= 1410)
-    s.totalCapacity = Math.floor(msg.getU32() / 100);
+    // capacidade infinita (flag de grupo god) chega como u32 cheio — virar Infinity aqui
+    // evita a UI mostrar "42.949.672 oz" e uma barra em 99,9%
+    const capTotal = msg.getU32();
+    s.totalCapacity = capTotal === 0xffffffff ? Infinity : Math.floor(capTotal / 100);
     msg.getU32(); // base capacity
     msg.getU16(); // flat bonus
     msg.getU16(); msg.getU8(); // attack value + element

@@ -6,10 +6,12 @@
 
 .inventory header { color: var(--sh-gold, #e8c15c); }
 .inventory header .sh-ico { opacity: .85; }
-/* capacidade livre: chip + trilho do que ja' esta' ocupado */
-.inv-cap { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--muted, #97a3b6); font-variant-numeric: tabular-nums; text-transform: none; }
+/* capacidade: rotulo + quanto ainda cabe, e o trilho dizendo a MESMA coisa */
+.inv-cap-linha { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.inv-cap-linha .inv-sub { margin: 0; flex: 1; }
+.inv-cap { font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--muted, #97a3b6); font-variant-numeric: tabular-nums; text-transform: none; white-space: nowrap; }
 .inv-cap.warn { color: #f5c542; }
-.inv-capbar { height: 3px; margin: 0 0 8px; border-radius: 999px; background: rgba(0, 0, 0, .45); overflow: hidden; }
+.inv-capbar { height: 4px; margin: 0 0 8px; border-radius: 999px; background: rgba(0, 0, 0, .45); overflow: hidden; }
 .inv-capbar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8a6a1e, var(--sh-gold2, #ffd76a)); transition: width .25s ease; }
 .inv-capbar.warn > i { background: linear-gradient(90deg, #8a4a1e, #f5c542); }
 
@@ -39,11 +41,18 @@
 .purse-btn.flash { animation: purse-flash .6s ease-in-out 6; }
 @keyframes purse-flash { 0%, 100% { filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); } 50% { filter: brightness(1.5) drop-shadow(0 0 8px rgba(240,199,94,.95)); transform: translateY(-2px) scale(1.08); } }
 
-/* modos de luta: dois interruptores + a acao de parar, separados do equipamento */
+/* modos de luta: o par exclusivo (parado/perseguir) + o interruptor seguro e o parar.
+   Os icones sao a arte do .exe virada MASCARA (extract_combat_icons.py): o desenho
+   oficial sem o fundo de pedra, pintado com a cor do botao. */
 .inv-combate { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--sh-line, #2c3646); }
 .inv-sub { display: block; margin-bottom: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--sh-dim, #6f6a5e); }
-.inventory .fight-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
-.inventory .fight-modes .fm-stop { grid-column: 1 / -1; }
+.inventory .fight-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 6px; }
+.inventory .fight-modes:last-child { margin-bottom: 0; }
+.fm-ico { width: 18px; height: 18px; flex: none; background-color: currentColor;
+  -webkit-mask: var(--fm-arte) no-repeat center / contain; mask: var(--fm-arte) no-repeat center / contain; }
+.fm-ico-stand { --fm-arte: var(--art-fm-stand); }
+.fm-ico-chase { --fm-arte: var(--art-fm-chase); }
+.fm-ico-safe { --fm-arte: var(--art-fm-safe); }
 .inventory.panel-box .fight-modes button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 8px;
   font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .2px; border-radius: 9px; cursor: pointer;
@@ -53,7 +62,7 @@
 .inventory.panel-box .fight-modes button:hover { color: var(--text, #e8eef7); background: rgba(255, 255, 255, .09); }
 .inventory.panel-box .fight-modes button.on { color: var(--sh-gold, #e8c15c); background: rgba(232, 193, 92, .14); border-color: rgba(232, 193, 92, .45); }
 .inventory.panel-box .fight-modes .fm-stop:hover { color: #ff7a6e; border-color: rgba(255, 122, 110, .45); background: rgba(255, 122, 110, .1); }
-@media (pointer: coarse) { .inventory.panel-box .fight-modes button { min-height: 42px; font-size: 12.5px; } }
+@media (pointer: coarse) { .inventory.panel-box .fight-modes button { min-height: 42px; font-size: 12.5px; } .fm-ico { width: 20px; height: 20px; } }
 
 /* desktop: a coluna da direita tem 400 px e a grade de 3 slots deixava metade do painel
    vazia — no mouse o bloco de combate vai PARA O LADO da grade, em coluna */

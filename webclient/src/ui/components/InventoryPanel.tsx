@@ -39,21 +39,29 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resol
   const purse = p.inventory[INVENTORY_SLOT_PURSE];
   const purseOpen = [...session.containers.values()].some((c) => /store inbox/i.test(c.name));
   const purseFlash = session.gifts.purseFlashUntil > Date.now();
-  // capacidade: o servidor manda livre (0xA0) e total (0xA1) em oz; a barra mostra o USADO
+  // Capacidade: o servidor manda o LIVRE no 0xA0 e o total no 0xA1, os dois em oz.
+  // O numero e a barra falam da MESMA coisa — quanto ainda cabe: a barra cheia e' mochila
+  // vazia e vai secando conforme o jogador carrega. (Antes o numero era o livre e a barra
+  // o ocupado, duas referencias na mesma linha; o Felipe estranhou, com razao.)
   const livre = p.stats.freeCapacity, total = p.stats.totalCapacity;
-  const usado = total > 0 ? Math.min(100, Math.max(0, ((total - livre) / total) * 100)) : 0;
-  const apertado = total > 0 && livre / total < 0.15;
+  // god tem capacidade infinita (u32 cheio no fio): nao ha' fracao para desenhar
+  const infinita = !Number.isFinite(total);
+  const comBarra = total > 0 && !infinita;
+  const sobra = comBarra ? Math.min(100, Math.max(0, (livre / total) * 100)) : 0;
+  const apertado = comBarra && livre / total < 0.15;
   return (
     <section className="panel-box inventory" data-testid="inventory">
-      <header>
-        <Icon name="outfit" size={13} />Equipamento
-        <span className="spacer" />
-        <span className={`inv-cap ${apertado ? "warn" : ""}`} title={total > 0 ? `${livre} oz livres de ${total}` : "capacidade livre"} data-testid="inventory-cap">
-          <Icon name="bag" size={12} />{fmtOz(livre)}
-        </span>
-      </header>
-      {total > 0 && (
-        <div className={`inv-capbar ${apertado ? "warn" : ""}`} aria-hidden="true"><i style={{ width: `${usado}%` }} /></div>
+      <header><Icon name="outfit" size={13} />Equipamento</header>
+      {(comBarra || infinita) && (
+        <>
+          <div className="inv-cap-linha">
+            <span className="inv-sub">Capacidade</span>
+            <span className={`inv-cap ${apertado ? "warn" : ""}`} title={infinita ? "capacidade infinita" : `${livre} oz livres de ${total}`} data-testid="inventory-cap">
+              {infinita ? "∞" : `${fmtOz(livre)} oz livres`}
+            </span>
+          </div>
+          {comBarra && <div className={`inv-capbar ${apertado ? "warn" : ""}`} aria-hidden="true"><i style={{ width: `${sobra}%` }} /></div>}
+        </>
       )}
       <div className="inventory-grid">
         {LAYOUT.map((slot, i) => {
@@ -92,11 +100,25 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resol
       </div>
       <div className="inv-combate">
         <span className="inv-sub">Combate</span>
+        {/* par EXCLUSIVO, igual ao chaseModeRadioGroup do client: um dos dois sempre aceso,
+            nunca os dois e nunca nenhum — por isso o clique ATRIBUI em vez de alternar */}
+        <div className="fight-modes" role="radiogroup" aria-label="Perseguicao">
+          <button type="button" role="radio" aria-checked={p.chaseMode !== 1} className={p.chaseMode !== 1 ? "on" : ""}
+            title="Ficar parado enquanto luta" data-testid="fm-stand" onClick={() => session.setFightModes(0, p.safeFight)}>
+            <i className="fm-ico fm-ico-stand" />Parado
+          </button>
+          <button type="button" role="radio" aria-checked={p.chaseMode === 1} className={p.chaseMode === 1 ? "on" : ""}
+            title="Perseguir o alvo" data-testid="fm-chase" onClick={() => session.setFightModes(1, p.safeFight)}>
+            <i className="fm-ico fm-ico-chase" />Perseguir
+          </button>
+        </div>
+        {/* modo seguro e' interruptor SOLTO no client (checkbox, nao entra no radio group) */}
         <div className="fight-modes">
-          <button type="button" className={p.chaseMode === 1 ? "on" : ""} title="Perseguir o alvo" data-testid="fm-chase"
-            onClick={() => session.setFightModes(p.chaseMode === 1 ? 0 : 1, p.safeFight)}><Icon name="route" size={13} />Perseguir</button>
-          <button type="button" className={p.safeFight ? "on" : ""} title="Nao atacar jogador sem skull" data-testid="fm-safe"
-            onClick={() => session.setFightModes(p.chaseMode, !p.safeFight)}><Icon name="shield" size={13} />Seguro</button>
+          <button type="button" className={p.safeFight ? "on" : ""} aria-pressed={p.safeFight} data-testid="fm-safe"
+            title={p.safeFight ? "Modo seguro ligado: voce so' ataca quem o seu modo PvP permite" : "Modo seguro desligado: voce pode atacar qualquer um, arriscando skull e bloqueio de PZ"}
+            onClick={() => session.setFightModes(p.chaseMode, !p.safeFight)}>
+            <i className="fm-ico fm-ico-safe" />Seguro
+          </button>
           <button type="button" className="fm-stop" title="Parar de atacar e de seguir" data-testid="fm-stop"
             onClick={() => session.cancelAttackAndFollow()}><Icon name="stop" size={13} />Parar</button>
         </div>
