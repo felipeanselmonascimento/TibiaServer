@@ -4,6 +4,15 @@ export interface Position {
   readonly z: number;
 }
 
+/**
+ * Node da rota do autopilot. `back` e' a ANCORA DE ANDAR: o tile da escada que leva ate' o
+ * andar deste node. Quando o cavebot mira o node e o personagem nao esta' no andar dele, vai
+ * para `back` em vez de reordenar o circuito. Vem do catalogo do servidor (autopilot_hunts.lua).
+ */
+export interface RouteNode extends Position {
+  readonly back?: Position;
+}
+
 export const Direction = {
   North: 0, East: 1, South: 2, West: 3,
   NorthEast: 4, SouthEast: 5, SouthWest: 6, NorthWest: 7,

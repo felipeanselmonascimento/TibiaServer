@@ -8,7 +8,7 @@ import { ClientOpcode, ThingMarker, serverOpcodeName } from "../protocol/opcodes
 import type { ThingTypes } from "../assets/ThingTypes";
 import { GameMap } from "./GameMap";
 import { LocalPlayer } from "./LocalPlayer";
-import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionValue, type Position } from "./Position";
+import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionValue, type Position, type RouteNode } from "./Position";
 import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
 import { talkColor, talkDuration, talkHeader, talkOnMap } from "./Talk";
@@ -104,7 +104,7 @@ export interface AutopilotState {
   hunt: string;
   hunts: AutopilotHunt[];
   /** nodes da rota (coordenadas da instancia), mandados pelo servidor ao entrar */
-  route: Position[];
+  route: RouteNode[];
   updatedAt: number;
 }
 
@@ -1114,7 +1114,19 @@ export class GameSession {
     } else if (parts[0] === "hunts") {
       a.hunts = (parts[1] ?? "").split(";").filter(Boolean).map(parseAutopilotHunt).filter((h): h is AutopilotHunt => !!h);
     } else if (parts[0] === "route") {
-      a.route = (parts[1] ?? "").split(";").filter(Boolean).map((e) => { const [x, y, z] = e.split(",").map(Number); return { x: x ?? 0, y: y ?? 0, z: z ?? 7 }; });
+      // node: "x,y,z" e, quando ele so' vale num andar, "x,y,z:bX.Y.Z" — o `b` e' a ancora de
+      // andar (o tile da escada para onde a rota volta se o personagem nao estiver no andar)
+      a.route = (parts[1] ?? "").split(";").filter(Boolean).map((e) => {
+        const [head, ...extra] = e.split(":");
+        const [x, y, z] = (head ?? "").split(",").map(Number);
+        const node: RouteNode & { back?: Position } = { x: x ?? 0, y: y ?? 0, z: z ?? 7 };
+        for (const f of extra) {
+          if (!f.startsWith("b")) continue;
+          const [bx, by, bz] = f.slice(1).split(".").map(Number);
+          if (Number.isFinite(bx) && Number.isFinite(by) && Number.isFinite(bz)) node.back = { x: bx!, y: by!, z: bz! };
+        }
+        return node;
+      });
     }
     if (a.phase === "stopped") a.route = [];
     this.changed();

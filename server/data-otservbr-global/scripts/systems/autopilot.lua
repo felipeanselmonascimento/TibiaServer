@@ -205,19 +205,35 @@ local function spawnStep(st, player, hunt)
 	end
 end
 
+-- Um waypoint e' uma Position ou, quando ele so' vale num andar, a tabela
+--   { pos = Position(...), back = Position(...) }
+-- `back` e' o tile da ESCADA que leva ate' o andar do node. Se o cavebot mirar esse node e o
+-- personagem nao estiver no andar dele (nao pisou na escada, foi empurrado de volta), ele vai
+-- para `back` em vez de reordenar o circuito — sem isso a rota pula andares inteiros, porque o
+-- proximo node do andar em que ele ficou pode estar do outro lado da volta.
+local function wpPos(wp)
+	return wp.pos or wp
+end
+
 -- entra (ou volta) na copia: teleporta para o waypoint da vez
 -- a rota (nodes do catalogo) vai para o client em coordenadas da copia: quem anda e' o cavebot do Helper
+-- formato de cada node: "x,y,z" e, com ancora de andar, "x,y,z:bX.Y.Z"
 local function sendRoute(st, player, hunt)
 	local parts = {}
 	for _, wp in ipairs(hunt.waypoints or {}) do
-		local p = P(st, wp)
-		table.insert(parts, string.format("%d,%d,%d", p.x, p.y, p.z))
+		local p = P(st, wpPos(wp))
+		local node = string.format("%d,%d,%d", p.x, p.y, p.z)
+		if wp.back then
+			local b = P(st, wp.back)
+			node = node .. string.format(":b%d.%d.%d", b.x, b.y, b.z)
+		end
+		table.insert(parts, node)
 	end
 	send(player, "route|" .. table.concat(parts, ";"))
 end
 
 local function enterInstance(st, player, hunt)
-	local entry = hunt.entry or (hunt.waypoints and hunt.waypoints[1])
+	local entry = hunt.entry or (hunt.waypoints and hunt.waypoints[1] and wpPos(hunt.waypoints[1]))
 	if not entry then
 		return false
 	end

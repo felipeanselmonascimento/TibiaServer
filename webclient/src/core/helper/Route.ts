@@ -1,4 +1,4 @@
-import type { Position } from "@/core/game/Position";
+import type { Position, RouteNode } from "@/core/game/Position";
 
 /**
  * Rota por NODES, como o cavebot do ElfBot NG: cada ponto e' uma referencia, nao um trilho.
@@ -16,19 +16,26 @@ export const DEFAULT_ROUTE_CONFIG: RouteConfig = { follow: true, skipNearby: 2 }
 export const chebyshev = (a: Position, b: Position): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /**
- * Proximo node a mirar. Olha os nodes a frente (com volta) e, se algum estiver a ate'
- * `skipNearby`, pula para o seguinte do MAIS adiantado deles; senao mantem `index`.
+ * Proximo node a mirar. "Skip nearby nodes: N" do cavebot do ElfBot: o node da vez conta como
+ * cumprido quando o personagem ja' esta' a ate' N SQMs dele, e o seguinte idem — entao a rota
+ * anda em ORDEM, so' consumindo de uma vez os nodes que ele ja' alcancou em sequencia.
+ *
+ * Antes esta funcao varria a lista INTEIRA (dando a volta) e ficava com o ULTIMO node dentro do
+ * raio. Num circuito que desce e volta pelo mesmo corredor isso trava a rota: um node do caminho
+ * de VOLTA, a 1-2 SQMs de onde o personagem esta' na ida, era visto por ultimo e roubava a
+ * decisao — "o seguinte dele" ficava para tras. Na hunt de Yalahar eram 15 desvios em 50 nodes:
+ * ping-pong entre dois nodes, node mirando a si mesmo e, no pior caso, pular os andares 10 e 11.
  */
-export function nextNodeIndex(nodes: Position[], index: number, me: Position, skipNearby: number): number {
+export function nextNodeIndex(nodes: RouteNode[], index: number, me: Position, skipNearby: number): number {
   const n = nodes.length;
   if (n === 0) return 0;
-  let last = -1;
+  let i = index % n;
   for (let k = 0; k < n; k++) {
-    const i = (index + k) % n;
     const node = nodes[i]!;
-    if (node.z === me.z && chebyshev(me, node) <= skipNearby) last = i;
+    if (node.z !== me.z || chebyshev(me, node) > skipNearby) break;
+    i = (i + 1) % n;
   }
-  return last === -1 ? index % n : (last + 1) % n;
+  return i;
 }
 
 /**
@@ -39,13 +46,25 @@ export function nextNodeIndex(nodes: Position[], index: number, me: Position, sk
  * Esta funcao anda o indice PARA FRENTE ate' o primeiro node do andar atual (-1 se a rota
  * inteira estiver em outro andar).
  */
-export function indexOnFloor(nodes: Position[], index: number, z: number): number {
+export function indexOnFloor(nodes: RouteNode[], index: number, z: number): number {
   const n = nodes.length;
   for (let k = 0; k < n; k++) {
     const i = (index + k) % n;
     if (nodes[i]!.z === z) return i;
   }
   return -1;
+}
+
+/**
+ * ANCORA DE ANDAR. Um node pode declarar `back`: o tile da escada que leva ao andar dele.
+ * Se o cavebot esta' mirando esse node e o personagem NAO esta' naquele andar (nao pisou na
+ * escada, foi empurrado de volta, desceu por engano), o certo e' voltar ate' a escada — e nao
+ * reordenar o circuito com `indexOnFloor`, que pode jogar a rota para o outro lado da volta e
+ * pular andares inteiros. Devolve para onde ir, ou undefined quando nao ha' nada a corrigir.
+ */
+export function floorAnchor(node: RouteNode | undefined, me: Position): Position | undefined {
+  if (!node?.back || node.z === me.z) return undefined;
+  return node.back;
 }
 
 export interface RouteTick {
@@ -64,25 +83,33 @@ export class RouteEngine {
   private lastMoveAt = 0;
   private lastWalkAt = 0;
   private lastWalkIndex = -1;
+  private lastWalkAnchored = false;
   readonly STUCK_MS = 3500;
   readonly REISSUE_MS = 1500;
 
   constructor(private readonly now: () => number) {}
 
-  reset(): void { this.index = 0; this.lastPos = null; this.lastMoveAt = 0; this.lastWalkAt = 0; this.lastWalkIndex = -1; }
+  reset(): void { this.index = 0; this.lastPos = null; this.lastMoveAt = 0; this.lastWalkAt = 0; this.lastWalkIndex = -1; this.lastWalkAnchored = false; }
 
   /** `busy` = com alvo ou esperando o Helper marcar: a rota pausa e o relogio de travado zera */
-  tick(nodes: Position[], me: Position, cfg: RouteConfig, busy: boolean): RouteTick {
+  tick(nodes: RouteNode[], me: Position, cfg: RouteConfig, busy: boolean): RouteTick {
     const t = this.now();
     if (!cfg.follow || nodes.length === 0) { this.lastPos = null; return { status: nodes.length ? "rota desligada" : "sem rota", index: this.index }; }
     if (busy) { this.lastPos = null; this.lastWalkIndex = -1; return { status: "lutando", index: this.index }; }
     this.index = nextNodeIndex(nodes, this.index, me, cfg.skipNearby);
+    // o node da vez exige um andar e o personagem nao esta' nele: volta para a escada
+    // declarada. O indice fica onde esta', entao assim que ele mudar de andar a rota
+    // continua do mesmo ponto. Se ele empacar em cima da escada, o relogio de travado
+    // abaixo pula o node como sempre — a ancora nao congela a cacada.
+    const anchor = floorAnchor(nodes[this.index], me);
     // acabou de subir/descer uma escada: pega o proximo node DESTE andar (senao o A* nao
     // acha caminho e o motor perde 3,5 s achando que travou)
-    if (nodes[this.index]!.z !== me.z) {
+    if (!anchor && nodes[this.index]!.z !== me.z) {
       const here = indexOnFloor(nodes, this.index, me.z);
       if (here === -1) { this.lastPos = null; return { status: "a rota esta' em outro andar", index: this.index }; }
-      this.index = here;
+      // consome tambem os nodes que ele ja' alcancou NESTE andar (cair em cima do primeiro
+      // deles e' o normal depois de uma escada), senao a rota manda andar ate' o proprio tile
+      this.index = nextNodeIndex(nodes, here, me, cfg.skipNearby);
       this.lastWalkIndex = -1;
       this.lastPos = { ...me };
       this.lastMoveAt = t;
@@ -95,12 +122,15 @@ export class RouteEngine {
         return { status: `travou: pulando para o node ${this.index + 1}`, index: this.index };
       }
     } else { this.lastPos = { ...me }; this.lastMoveAt = t; }
-    const node = nodes[this.index]!;
+    const node = anchor ?? nodes[this.index]!;
+    const status = anchor
+      ? `fora do andar do node ${this.index + 1}: voltando a escada`
+      : `indo ao node ${this.index + 1}/${nodes.length}`;
     // reemite o caminho quando o node muda ou a cada REISSUE_MS (o autowalk do servidor consome a fila)
-    if (this.lastWalkIndex !== this.index || t - this.lastWalkAt >= this.REISSUE_MS) {
-      this.lastWalkIndex = this.index; this.lastWalkAt = t;
-      return { walkTo: node, status: `indo ao node ${this.index + 1}/${nodes.length}`, index: this.index };
+    if (this.lastWalkIndex !== this.index || this.lastWalkAnchored !== !!anchor || t - this.lastWalkAt >= this.REISSUE_MS) {
+      this.lastWalkIndex = this.index; this.lastWalkAnchored = !!anchor; this.lastWalkAt = t;
+      return { walkTo: node, status, index: this.index };
     }
-    return { status: `indo ao node ${this.index + 1}/${nodes.length}`, index: this.index };
+    return { status, index: this.index };
   }
 }
