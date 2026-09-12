@@ -148,50 +148,67 @@ function PreySlotCard({ slot, session, scene, wildcards, ouro, ask }: { slot: Pr
       )}
       {slot.state !== PreyState.Locked && (
         <div className="prey-actions">
-          {canonical(slot) && (
-            <button type="button" disabled={!gratis && ouro < prey.rerollPrice}
-              onClick={() => ask({
-                title: "Nova lista",
-                text: gratis ? "Usar o reroll grátis da lista?" : `Gastar ${n(prey.rerollPrice)} gp em uma nova lista?
+          {/* os tres botoes pagos numa GRADE de colunas iguais: no flex-wrap antigo cada um
+              tinha uma largura e o checkbox subia para o meio da fileira, ao lado do botao
+              alto — era o "meio feio" da foto */}
+          <div className="prey-buttons">
+            {canonical(slot) && (
+              <button type="button" disabled={!gratis && ouro < prey.rerollPrice}
+                data-testid={`prey-reroll-${slot.id}`}
+                title={gratis ? "Sortear outra lista de criaturas (grátis)" : `Sortear outra lista de criaturas por ${n(prey.rerollPrice)} gp`}
+                onClick={() => ask({
+                  title: "Nova lista",
+                  text: gratis ? "Usar o reroll grátis da lista?" : `Gastar ${n(prey.rerollPrice)} gp em uma nova lista?
 Você tem ${n(ouro)} gp.`,
-                ok: () => act(PreyAction.ListReroll),
-              })}>Nova lista <i>{gratis ? "grátis" : `${n(prey.rerollPrice)} gp`}</i></button>
-          )}
+                  ok: () => act(PreyAction.ListReroll),
+                })}><span>Nova lista</span><i className={gratis ? "free" : ""}>{gratis ? "grátis" : `${n(prey.rerollPrice)} gp`}</i></button>
+            )}
+            {slot.state === PreyState.Active && (
+              <button type="button" disabled={wildcards < prey.bonusRerollWildcards}
+                data-testid={`prey-bonus-${slot.id}`}
+                title={`Sortear outro bônus por ${prey.bonusRerollWildcards} Prey Wildcards`}
+                onClick={() => pedirWildcards(prey.bonusRerollWildcards, () => act(PreyAction.BonusReroll))}><span>Novo bônus</span><i>{prey.bonusRerollWildcards} wc</i></button>
+            )}
+            {canonical(slot) && (
+              <button type="button" disabled={wildcards < prey.listAllWildcards}
+                data-testid={`prey-listall-${slot.id}`}
+                title={`Escolher qualquer criatura do bestiário por ${prey.listAllWildcards} Prey Wildcards`}
+                onClick={() => pedirWildcards(prey.listAllWildcards, () => act(PreyAction.ListAllCards))}><span>Qualquer criatura</span><i>{prey.listAllWildcards} wc</i></button>
+            )}
+          </div>
           {slot.state === PreyState.Active && (
-            <button type="button" disabled={wildcards < prey.bonusRerollWildcards}
-              onClick={() => pedirWildcards(prey.bonusRerollWildcards, () => act(PreyAction.BonusReroll))}>Novo bônus <i>{prey.bonusRerollWildcards} wc</i></button>
-          )}
-          {canonical(slot) && (
-            <button type="button" disabled={wildcards < prey.listAllWildcards}
-              onClick={() => pedirWildcards(prey.listAllWildcards, () => act(PreyAction.ListAllCards))}>Qualquer criatura <i>{prey.listAllWildcards} wc</i></button>
-          )}
-          {slot.state === PreyState.Active && (
-            <label title="A cada disparo, 1 Prey Wildcard é consumida">
-              <input type="checkbox" checked={slot.option === PreyOption.AutomaticReroll}
-                onChange={(e) => {
-                  if (!e.target.checked) { act(PreyAction.Option, PreyOption.None); return; }
-                  ask({
-                    title: "Prey Wildcards",
-                    text: `Ligar o reroll automático de bônus?
+            <div className="prey-toggles">
+              <label className="prey-toggle" title="A cada disparo, 1 Prey Wildcard é consumida">
+                <input type="checkbox" data-testid={`prey-auto-${slot.id}`} checked={slot.option === PreyOption.AutomaticReroll}
+                  onChange={(e) => {
+                    if (!e.target.checked) { act(PreyAction.Option, PreyOption.None); return; }
+                    ask({
+                      title: "Prey Wildcards",
+                      text: `Ligar o reroll automático de bônus?
 Cada vez que ele disparar, 1 Prey Wildcard é consumida.`,
-                    ok: () => act(PreyAction.Option, PreyOption.AutomaticReroll),
-                  });
-                }} /> reroll automático
-            </label>
-          )}
-          {slot.state === PreyState.Active && (
-            <label title="A cada disparo, 5 Prey Wildcards são consumidas">
-              <input type="checkbox" checked={slot.option === PreyOption.Locked}
-                onChange={(e) => {
-                  if (!e.target.checked) { act(PreyAction.Option, PreyOption.None); return; }
-                  ask({
-                    title: "Prey Wildcards",
-                    text: `Ligar o Lock Prey?
+                      ok: () => act(PreyAction.Option, PreyOption.AutomaticReroll),
+                    });
+                  }} />
+                <span className="prey-switch" aria-hidden="true" />
+                <span className="prey-toggle-text">Reroll automático</span>
+                <i>1 wc</i>
+              </label>
+              <label className="prey-toggle" title="A cada disparo, 5 Prey Wildcards são consumidas">
+                <input type="checkbox" data-testid={`prey-lock-${slot.id}`} checked={slot.option === PreyOption.Locked}
+                  onChange={(e) => {
+                    if (!e.target.checked) { act(PreyAction.Option, PreyOption.None); return; }
+                    ask({
+                      title: "Prey Wildcards",
+                      text: `Ligar o Lock Prey?
 Cada vez que ele disparar, 5 Prey Wildcards são consumidas.`,
-                    ok: () => act(PreyAction.Option, PreyOption.Locked),
-                  });
-                }} /> lock prey
-            </label>
+                      ok: () => act(PreyAction.Option, PreyOption.Locked),
+                    });
+                  }} />
+                <span className="prey-switch" aria-hidden="true" />
+                <span className="prey-toggle-text">Lock prey</span>
+                <i>5 wc</i>
+              </label>
+            </div>
           )}
         </div>
       )}
