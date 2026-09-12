@@ -5,6 +5,7 @@ import { buildLoginPacket } from "../protocol/LoginPacket";
 import { GameParser, MessageMode, type TalkEvent, type ModalDialogData } from "../protocol/GameParser";
 import { OutputMessage } from "../protocol/OutputMessage";
 import { ClientOpcode, ThingMarker, serverOpcodeName } from "../protocol/opcodes";
+import { ThingCategory } from "../assets/ThingTypes";
 import type { ThingTypes } from "../assets/ThingTypes";
 import { GameMap } from "./GameMap";
 import { LocalPlayer } from "./LocalPlayer";
@@ -34,6 +35,7 @@ import { HelperEngine } from "../helper/HelperEngine";
 import { Imbuing } from "./Imbuement";
 import { Forge, ForgeAction } from "./Forge";
 import { Prey } from "./Prey";
+import { ItemPrices, lootFrameTier, lootMessageColor, type LootTier } from "./ItemValue";
 import { QuestLog } from "./QuestLog";
 import type { Creature, Item, Thing } from "./Thing";
 import type { ILogger } from "@/shared/logger";
@@ -64,6 +66,8 @@ export const FORGE_OPCODE = 119;
 export const GIFTS_OPCODE = 56;
 /** opcode estendido do Task Board (data/scripts/creaturescripts/custom/taskboard.lua) */
 export const TASKBOARD_OPCODE = 115;
+/** media das vendas do market por item (o market_avg_prices.lua responde em pedacos) */
+export const MARKET_AVG_OPCODE = 112;
 export type Gift = { key: "pouch" } | { key: "exercise"; recommended: number; charges: number };
 export interface GiftsState {
   /** pendentes, na ordem do servidor */
@@ -271,6 +275,8 @@ export class GameSession {
   readonly proficiency = new Proficiency();
   /** task board: bounty/weekly/shop (opcode estendido 115) */
   readonly taskBoard = new TaskBoardState();
+  /** precos por item (media do market + NPC do appearances): cor do loot e moldura do slot */
+  readonly prices = new ItemPrices();
   /** wheel of destiny (0x5F/0xC5, acoes por 0x61/0x62/0xE7) */
   readonly wheel = new WheelState();
   readonly events = new EventBus<GameSessionEvents>();
@@ -384,7 +390,7 @@ export class GameSession {
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
         onPendingGame: () => { this.setState("pending"); this.send(new OutputMessage(2).addU8(ClientOpcode.EnterGame).toBytes()); },
-        onEnterGame: () => { this.setState("online"); this.sendAimAtTarget(true); },
+        onEnterGame: () => { this.setState("online"); this.sendAimAtTarget(true); this.sendExtendedOpcode(MARKET_AVG_OPCODE, "get"); },
         onLoginSuccess: (id) => this.logger.info(`login ok, player id ${id}`),
         onLoginError: (m) => { this.chat.push("server", "warning", m, this.now()); this.setState("error", m); },
         onLoginAdvice: (m) => this.chat.push("server", "info", m, this.now()),
@@ -394,7 +400,7 @@ export class GameSession {
         onTextMessage: (mode, text) => {
           const where = this.chat.addMessage(mode, text, this.now());
           // o mesmo texto vai para o console E para o rotulo da tela (quando o modo tem um)
-          if (this.screen.display(mode, text, this.now())) this.events.emit("screen");
+          if (this.screen.display(mode, text, this.now(), (id) => this.itemNameColor(id))) this.events.emit("screen");
           if (where === "status") this.events.emit("status", text);
           this.changed();
         },
@@ -1026,6 +1032,21 @@ export class GameSession {
     this.market.leave();
     this.changed();
   }
+  /**
+   * Valor de UMA unidade do item: media das vendas do market (opcode 112) e, sem venda
+   * registrada, o maior preco que um NPC paga (npcsaledata do appearances). Mesma ordem
+   * do `getItemPriceValue` do client de PC, sem o preco custom da Cyclopedia.
+   */
+  itemUnitValue(itemId: number): number {
+    return this.prices.unit(itemId, this.things.get(itemId, ThingCategory.Item)?.npcBuyValue ?? 0);
+  }
+  /** cor do NOME do item na mensagem de loot (preco de uma unidade) */
+  itemNameColor(itemId: number): string { return lootMessageColor(this.itemUnitValue(itemId)); }
+  /** faixa da moldura do slot: aqui a PILHA conta (100 gold coin = 100 gp) */
+  itemFrameTier(itemId: number, count: number): LootTier | null {
+    return lootFrameTier(this.itemUnitValue(itemId) * Math.max(1, count));
+  }
+
   marketBrowseItem(itemId: number, tier = 0): void { if (this.isOnline) this.send(encodeMarketBrowse(this.things, MarketRequest.ItemBrowse, itemId, tier)); }
   marketBrowseOwn(): void { if (this.isOnline) this.send(encodeMarketBrowse(this.things, MarketRequest.OwnOffers)); }
   marketBrowseHistory(): void { if (this.isOnline) this.send(encodeMarketBrowse(this.things, MarketRequest.OwnHistory)); }
@@ -1095,6 +1116,11 @@ export class GameSession {
         if (!g.pending.some((x) => x.key === "exercise")) g.pending.push({ key: "exercise", recommended: Number(rec) || 1, charges: Number(charges) || 500 });
       } else if (buf === "hide") g.pending = g.pending.filter((x) => x.key !== "exercise");
       if (g.pending.length === 0) g.open = false;
+      this.changed();
+      return;
+    }
+    if (op === MARKET_AVG_OPCODE) {
+      if (this.prices.addChunk(buf)) this.logger.info(`precos de market: ${this.prices.size} itens`);
       this.changed();
       return;
     }

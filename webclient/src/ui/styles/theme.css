@@ -688,3 +688,22 @@ ul.plain li { padding: 1px 0; } ul.plain li.current { color: #6fd36f; } ul.plain
 }
 @media (prefers-reduced-motion: reduce) { .dropped-backdrop, .modal-backdrop > .panel-box.dropped-box { animation: none; } }
 
+
+/* Colourise Loot Value: moldura do slot por faixa de preco, igual a do client de PC
+   (arte `rarity_square_<cor>`: moldura de 1 px + brilho interno bem fraco). Em CSS a arte
+   vira uma camada ::before — de proposito, e' o unico jeito de a moldura ganhar do
+   box-shadow do proprio slot (o do inventario tem especificidade maior) sem !important.
+   Faixas (>=1M ouro, >=100k roxo, >=10k azul, >=1k verde, >=1 branco): core/game/ItemValue.ts.
+   So' em CONTAINER, como no client de PC (la' o gate e' a tag `priceable` do estilo): no
+   equipamento a moldura brigava com a borda dourada de "peca equipada" e nao diz nada —
+   o loot value serve para o que CAI na mochila. */
+.slot[data-tier] { position: relative; }
+.slot[data-tier]::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  box-shadow: inset 0 0 0 1px var(--tier-cor), inset 0 0 9px var(--tier-brilho);
+}
+.slot[data-tier="white"] { --tier-cor: #ffffff; --tier-brilho: rgba(194, 194, 194, .22); }
+.slot[data-tier="green"] { --tier-cor: #94e688; --tier-brilho: rgba(63, 227, 134, .26); }
+.slot[data-tier="blue"] { --tier-cor: #58cfd8; --tier-brilho: rgba(43, 121, 255, .30); }
+.slot[data-tier="purple"] { --tier-cor: #d274d0; --tier-brilho: rgba(134, 23, 244, .30); }
+.slot[data-tier="gold"] { --tier-cor: #d2c974; --tier-brilho: rgba(233, 152, 23, .34); }

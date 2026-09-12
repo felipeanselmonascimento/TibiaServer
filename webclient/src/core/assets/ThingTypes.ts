@@ -86,6 +86,8 @@ export class ThingType {
   get hookSouth(): boolean { return this.flags.hk === 1; }
   get hookEast(): boolean { return this.flags.hk === 2; }
   get classification(): number { return this.flags.uc ?? 0; }
+  /** maior preco que um NPC paga pelo item (npcsaledata do appearances); 0 = ninguem compra */
+  get npcBuyValue(): number { return this.flags.pv ?? 0; }
   get hasWearOut(): boolean { return this.flags.wo === 1; }
   get hasClockExpire(): boolean { return this.flags.ce === 1; }
   get hasExpire(): boolean { return this.flags.ex === 1; }

@@ -77,13 +77,13 @@ export class ScreenMessages {
   version = 0;
 
   /** mostra a mensagem do modo; devolve false quando o modo nao vai para a tela */
-  display(mode: number, text: string, now: number): boolean {
+  display(mode: number, text: string, now: number, corDoItem?: (itemId: number) => string): boolean {
     const setting = SCREEN_MESSAGE[mode];
     if (!setting || !text) return false;
     // loot vem com cada item marcado ({id|nome}): a frase fica na cor do modo e o
     // NOME do item destacado, como no client de PC
     const spans = hasLootMarkup(text)
-      ? parseLootText(text).map((p) => ({ text: p.text, color: p.itemId > 0 ? LOOT_ITEM_COLOR : setting.color }))
+      ? parseLootText(text).map((p) => ({ text: p.text, color: p.itemId > 0 ? (corDoItem?.(p.itemId) ?? LOOT_ITEM_COLOR) : setting.color }))
       : parseColored(text, setting.color);
     this.set(setting.target, spans, now + setting.time);
     return true;

@@ -17,7 +17,8 @@ ENTER='(function(){var li=[].slice.call(document.querySelectorAll("[data-testid=
 
 LIGA='(function(){var g=window.__game;g.autopilotStart("newhaven");return new Promise(function(r){setTimeout(function(){r({fase:g.autopilot.phase})},4000)})})()'
 
-# espera o primeiro loot e fotografa a frase nos dois lugares
+# espera o primeiro loot e fotografa a frase nos dois lugares (com a COR de cada item:
+# faixa de preco do Colourise Loot Value, ver core/game/ItemValue.ts)
 LOOT='(function(){var g=window.__game;return new Promise(function(r){var n=0;var t=setInterval(function(){n++;
   var linha=null;
   g.chat.tabs.forEach(function(tab){tab.lines.forEach(function(l){if(l.kind==="loot"&&/^Loot of/.test(l.text))linha=l})});
@@ -27,6 +28,8 @@ LOOT='(function(){var g=window.__game;return new Promise(function(r){var n=0;var
        partesDeItem:(linha.parts||[]).filter(function(p){return p.itemId>0}).map(function(p){return p.itemId+"="+p.text}),
        semChaveNoConsole:linha.text.indexOf("{")<0&&linha.text.indexOf("|")<0,
        naTela:tela,semChaveNaTela:tela.indexOf("{")<0&&tela.indexOf("|")<0,
+       cores:(linha.parts||[]).filter(function(p){return p.itemId>0}).map(function(p){return p.text+"="+g.itemNameColor(p.itemId)}),
+       coresNaTela:[].slice.call(document.querySelectorAll("[data-testid=screen-messages] span")).map(function(e){return e.style.color}).filter(Boolean),
        kills:g.autopilot.kills})}
   else if(n>70){clearInterval(t);r({achou:false,kills:g.autopilot.kills})}},1000)})})()'
 

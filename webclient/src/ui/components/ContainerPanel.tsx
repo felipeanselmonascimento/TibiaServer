@@ -53,7 +53,7 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
       </header>
       <div className="container-grid">
         {slots.map((item, i) => (
-          <div key={i} className="slot"
+          <div key={i} className="slot" data-tier={(item && session.itemFrameTier(item.id, item.count)) || undefined}
             onClick={(e) => { if (item && onTap(item, container)) e.preventDefault(); }}
             onDoubleClick={() => item && onUse(item, container)}
             onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item, container); }}

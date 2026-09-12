@@ -160,6 +160,15 @@ def convert_flags(fl: dict | None) -> dict:
     upg = _sub(fl, 48)
     if upg is not None:
         o["uc"] = _uint(upg, 1)
+    # npcsaledata (campo 40, repetido): o MAIOR buy_price e' o "NPC Buy Value" da
+    # cyclopedia — a fonte de preco do Colourise Loot Value (mesma conta do
+    # Item:getDefaultValue do client de PC). So' isso cabe aqui: media de market vem
+    # do servidor em runtime (opcode estendido 112).
+    melhor_npc = 0
+    for ent in fl.get(40, []):
+        melhor_npc = max(melhor_npc, _uint(decode_message(ent), 4))
+    if melhor_npc:
+        o["pv"] = melhor_npc
     if fl.get(10):
         o["wr"] = 1
     if fl.get(11):

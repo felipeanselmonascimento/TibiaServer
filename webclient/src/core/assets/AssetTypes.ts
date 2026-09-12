@@ -56,6 +56,7 @@ export interface RawFlags {
   cl?: number; // clothes slot
   mk?: number; // market category
   uc?: number; // upgrade classification
+  pv?: number; // maior buy_price do npcsaledata: o "NPC Buy Value", fonte de preco do loot value
 }
 
 /**
