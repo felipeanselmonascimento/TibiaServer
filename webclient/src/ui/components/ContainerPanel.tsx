@@ -15,7 +15,7 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
   /** mesma regra do client: container abre, multiuso pede alvo, o resto usa */
   onUse(item: Item, container?: Container): void;
   /** um toque: so' age se houver View/Use armado (celular) ou "usar com" pendente */
-  onTap(item: Item, container?: Container): boolean;
+  onTap(item: Item, container?: Container, e?: MouseEvent): boolean;
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const slots = Array.from({ length: Math.max(container.capacity, container.items.length) }, (_, i) => container.items[i] ?? null);
@@ -54,7 +54,7 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
       <div className="container-grid">
         {slots.map((item, i) => (
           <div key={i} className="slot" data-tier={(item && session.itemFrameTier(item.id, item.count)) || undefined}
-            onClick={(e) => { if (item && onTap(item, container)) e.preventDefault(); }}
+            onClick={(e) => { if (item && onTap(item, container, e)) e.preventDefault(); }}
             onDoubleClick={() => item && onUse(item, container)}
             onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item, container); }}
             onDragOver={acceptItemDrag}

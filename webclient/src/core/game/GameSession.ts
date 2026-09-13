@@ -23,12 +23,13 @@ import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
-import { encodeAimAtTarget, encodeForgeHistory, encodeForgeRequest, encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
+import { encodeAimAtTarget, encodeStashStow, encodeStashWithdraw, encodeForgeHistory, encodeForgeRequest, encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests } from "../protocol/ClientMessages";
 import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
 import { Blessings } from "./Blessings";
+import { Stash, StashAction, SUPPLY_STASH_ITEM } from "./Stash";
 import { DailyReward, OPEN_FROM_SHRINE } from "./DailyReward";
 import { HUD_WINDOW_TIMEOUT_MS, hudWindowReady, type HudWindow } from "./HudWindows";
 import { HelperEngine } from "../helper/HelperEngine";
@@ -219,6 +220,9 @@ export class GameSession {
   readonly imbuing = new Imbuing();
   /** blessings (0x9B/0x9C); `blessings.open` = janela na tela */
   readonly blessings = new Blessings();
+  /** supply stash (0x29); `stash.open` = janela na tela, `stash.available` = pisando no tile do depot (0x2A) */
+  readonly stash = new Stash();
+  marketAvailable = false;
   /** reward wall (0xE4/0xE2/0xE5); `dailyReward.open` = janela na tela (a reward shrine abre sozinha) */
   readonly dailyReward = new DailyReward();
   /** loja (0xFB..0xFE); `store.open` = janela na tela */
@@ -353,6 +357,9 @@ export class GameSession {
         onImbuementWindow: (d) => { this.imbuing.set(d); this.changed(); },
         onCloseImbuementWindow: () => { this.imbuing.close(); this.changed(); },
         onImbuementResult: (m) => { this.imbuing.message = m; this.chat.push("server", "info", m, this.now()); this.changed(); },
+        onSupplyStash: (entries) => { this.stash.set(entries); this.changed(); },
+        // saiu do tile do depot: guardar/retirar passam a dar "You can't use stash right now" — fecha como o stash.lua
+        onSpecialContainers: (stash, market) => { this.stash.available = stash; this.marketAvailable = market; if (!stash && this.stash.open) this.stash.close(); this.changed(); },
         onBlessings: (bits, state) => { this.blessings.setStatus(bits, state); this.changed(); },
         onBlessDialog: (d) => { this.blessings.setDialog(d); this.changed(); },
         onDailyReward: (d) => { this.dailyReward.setData(d); this.changed(); },
@@ -402,6 +409,9 @@ export class GameSession {
           // o mesmo texto vai para o console E para o rotulo da tela (quando o modo tem um)
           if (this.screen.display(mode, text, this.now(), (id) => this.itemNameColor(id))) this.events.emit("screen");
           if (where === "status") this.events.emit("status", text);
+          // o Canary NAO reenvia o 0x29 depois de guardar (so' depois de retirar): ao ver o
+          // "Stowed N object(s)." com a janela aberta, usa a stash de novo para pegar a lista nova
+          if (this.stash.open && /^Stowed \d+ objects?\.$/.test(text)) this.refreshStash();
           this.changed();
         },
         onTalk: (t: TalkEvent) => {
@@ -427,7 +437,7 @@ export class GameSession {
         onDeath: () => { this.chat.push("server", "warning", "Voce morreu.", this.now()); this.changed(); },
         onCancelWalk: (dir) => this.cancelWalk(dir),
         onWalkWait: (ms) => { this.player.walkLockedUntil = this.now() + ms; },
-        onLocalPlayerMoved: () => this.continueAutoWalk(),
+        onLocalPlayerMoved: () => { this.continueAutoWalk(); if (this.stash.open) this.stash.close(); }, // a stash fecha ao andar (stash.lua onPositionChange)
         onOpenContainer: (c) => { this.containers.set(c.id, c); this.changed(); },
         onCloseContainer: (id) => { this.containers.delete(id); this.changed(); },
         onContainerAddItem: (id, slot, item) => { this.containers.get(id)?.onAddItem(item, slot); this.changed(); },
@@ -677,6 +687,7 @@ export class GameSession {
   /** usa um item; container abre no 1o id livre (ou por cima de `previous`, como o OTClient) */
   use(item: Item, previous?: Container): void {
     if (!this.isOnline) return;
+    if (item.id === SUPPLY_STASH_ITEM) this.stashSource = { position: { ...item.position }, stackPos: item.stackPos, containerId: previous?.id };
     const m = new OutputMessage(16).addU8(ClientOpcode.UseItem);
     this.addPosition(m, item.position);
     m.addU16(item.id).addU8(item.stackPos).addU8(previous ? previous.id : this.findEmptyContainerId());
@@ -915,6 +926,46 @@ export class GameSession {
     this.changed();
   }
 
+  // ------------------------------------------------------------------ supply stash
+  /** de onde a stash foi aberta (o item "your supply stash" do locker), para pedir a lista de novo */
+  private stashSource: { position: Position; stackPos: number; containerId: number | undefined } | null = null;
+
+  closeStash(): void { this.stash.close(); this.changed(); }
+
+  /** usa o item da stash outra vez: o servidor responde com o 0x29 inteiro */
+  refreshStash(): void {
+    const src = this.stashSource;
+    if (!this.isOnline || !src) return;
+    const m = new OutputMessage(16).addU8(ClientOpcode.UseItem);
+    this.addPosition(m, src.position);
+    m.addU16(SUPPLY_STASH_ITEM).addU8(src.stackPos).addU8(src.containerId ?? this.findEmptyContainerId());
+    this.send(m.toBytes());
+  }
+
+  /** retira `count` do item guardado (o Canary limita por STASH_MANAGE_AMOUNT e avisa) */
+  stashWithdraw(itemId: number, count: number): void {
+    if (!this.isOnline || count <= 0) return;
+    this.send(encodeStashWithdraw(itemId, count));
+  }
+
+  /** guarda o item (todo o stack dele: o servidor soma na stash) */
+  stowItem(item: Item): void {
+    if (!this.isOnline) return;
+    this.send(encodeStashStow(StashAction.StowItem, item.position, item.id, item.stackPos, item.count));
+  }
+
+  /** guarda todos os itens desse tipo que o jogador carrega */
+  stowStack(item: Item): void {
+    if (!this.isOnline) return;
+    this.send(encodeStashStow(StashAction.StowStack, item.position, item.id, item.stackPos));
+  }
+
+  /** guarda tudo que der dentro do container */
+  stowContainer(item: Item): void {
+    if (!this.isOnline) return;
+    this.send(encodeStashStow(StashAction.StowContainer, item.position, item.id, item.stackPos));
+  }
+
   // ------------------------------------------------------------------ blessings
   /** 0xCF: o Canary responde o 0x9B (abre a janela) */
   requestBlessings(): void {
@@ -1091,7 +1142,7 @@ export class GameSession {
 
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
   get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open || this.taskBoard.open || this.wheel.open; }
-  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; this.taskBoard.open = false; this.taskBoard.prefOpen = false; this.wheel.open = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+  closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.stash.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; this.taskBoard.open = false; this.taskBoard.prefOpen = false; this.wheel.open = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
 
   // ------------------------------------------------------------------ opcode estendido / autopilot
   sendExtendedOpcode(opcode: number, text: string): void {

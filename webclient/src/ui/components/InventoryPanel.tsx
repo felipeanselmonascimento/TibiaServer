@@ -32,7 +32,7 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resol
   /** mesma regra do client: container abre, multiuso pede alvo, o resto usa */
   onUse(item: Item): void;
   /** um toque: so' age se houver View/Use armado (celular) ou "usar com" pendente */
-  onTap(item: Item): boolean;
+  onTap(item: Item, container?: undefined, e?: MouseEvent): boolean;
   resolveDragged(e: React.DragEvent): Item | null;
 }) {
   const p = session.player;
@@ -83,7 +83,7 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resol
           const item = slot ? p.inventory[slot] : null;
           return (
             <div key={i} className={`slot ${slot ? "" : "slot-empty"} ${item ? "filled" : ""}`} title={slot ? SLOT_NAMES[slot] : ""} data-slot={slot || undefined}
-              onClick={(e) => { if (item && onTap(item)) e.preventDefault(); }}
+              onClick={(e) => { if (item && onTap(item, undefined, e)) e.preventDefault(); }}
               onDoubleClick={() => item && onUse(item)}
               onContextMenu={(e) => { e.preventDefault(); if (item) onItemMenu(e, item); }}
               onDragOver={acceptItemDrag}

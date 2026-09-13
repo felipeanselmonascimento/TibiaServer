@@ -29,6 +29,8 @@ export const ClientOpcode = {
   EquipItem: 0x77,
   Move: 0x78,
   UseItem: 0x82,
+  /** supply stash: u8 acao (0 stow item, 1 stow container, 2 stow stack, 3 withdraw) + corpo por acao */
+  UseStash: 0x28,
   UseItemWith: 0x83,
   UseOnCreature: 0x84,
   RotateItem: 0x85,

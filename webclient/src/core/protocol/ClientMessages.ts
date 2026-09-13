@@ -42,6 +42,22 @@ export function encodeAimAtTarget(spellIds: number[], on: boolean): Uint8Array {
 }
 
 /** 0xD4 (ToggleMount): u8 montar/desmontar */
+/**
+ * 0x28 (UseStash, parseStashWithdraw do Canary). Retirar: u8 3 + u16 id + u32 count + u8 stackpos
+ * (o servidor ignora o stackpos). Guardar: u8 acao + posicao + u16 id + u8 stackpos, e so' o
+ * "stow item" (acao 0) leva u8 count no fim — container (1) e "todos deste tipo" (2) nao.
+ */
+export function encodeStashWithdraw(itemId: number, count: number): Uint8Array {
+  return new OutputMessage(12).addU8(ClientOpcode.UseStash).addU8(3).addU16(itemId).addU32(count).addU8(0).toBytes();
+}
+
+export function encodeStashStow(action: 0 | 1 | 2, pos: Position, itemId: number, stackPos: number, count = 0): Uint8Array {
+  const m = new OutputMessage(12).addU8(ClientOpcode.UseStash).addU8(action);
+  m.addU16(pos.x).addU16(pos.y).addU8(pos.z).addU16(itemId).addU8(stackPos);
+  if (action === 0) m.addU8(Math.max(1, Math.min(255, count)));
+  return m.toBytes();
+}
+
 export function encodeToggleMount(mount: boolean): Uint8Array {
   return new OutputMessage(2).addU8(ClientOpcode.ToggleMount).addU8(mount ? 1 : 0).toBytes();
 }

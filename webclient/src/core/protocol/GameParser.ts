@@ -17,6 +17,7 @@ import type { WheelData, WheelGem, WheelScroll } from "../game/Wheel";
 import type { ForgeConfig, ForgeHistoryEntry, ForgeItem, ForgeOpenData, ForgeResult, ForgeTransfer } from "../game/Forge";
 import { ImbuementAction, type ImbuementInfo, type ImbuementSlot, type ImbuementWindowData } from "../game/Imbuement";
 import { BLESSING_NAMES, blessingValueFromId, type BlessDialog, type BlessingEntry } from "../game/Blessings";
+import type { StashEntry } from "../game/Stash";
 import { StoreShow, StoreState, type StoreBanner, type StoreCategory, type StoreHistoryEntry, type StoreOffer, type StorePage, type StoreSubOffer } from "../game/Store";
 import { MARKET_DETAIL_LABELS, MarketRequest, type DepotItem, type MarketDetail, type MarketOffer, type MarketStats } from "../game/Market";
 import type { DailyRewardBundle, DailyRewardData, DailyRewardDay, RewardHistoryEntry, RewardWall } from "../game/DailyReward";
@@ -139,6 +140,10 @@ export interface ParserEvents {
   onImbuementWindow?(data: ImbuementWindowData): void;
   onCloseImbuementWindow?(): void;
   onImbuementResult?(message: string): void;
+  /** 0x2A: stash e market liberados — o Canary liga ao PISAR no tile em frente ao locker/market e desliga ao sair */
+  onSpecialContainers?(stash: boolean, market: boolean): void;
+  /** supply stash (0x29): lista inteira de (id, quantidade); chega ao usar a stash e depois de cada guardar/retirar */
+  onSupplyStash?(entries: StashEntry[]): void;
   /** blessings: status (0x9C: bits + estado visual 1/2/3) e a janela (0x9B) */
   onBlessings?(bits: number, state: number): void;
   onBlessDialog?(dialog: BlessDialog): void;
@@ -304,6 +309,12 @@ export class GameParser {
         // FrameDecoder ja' o descartou; o OTClient le' esse byte porque no 1o
         // recv ele trata o pad como "padding" e o resto como payload inteiro
         this.events.onChallenge?.(ts, rand);
+        return;
+      }
+      case ServerOpcode.SupplyStash: {
+        const n = msg.getU16(); const entries: StashEntry[] = [];
+        for (let i = 0; i < n; i++) { const id = msg.getU16(); const count = msg.getU32(); entries.push({ id, count }); }
+        this.events.onSupplyStash?.(entries);
         return;
       }
       case ServerOpcode.Death: {
@@ -677,7 +688,7 @@ export class GameParser {
       case ServerOpcode.SendUpdateSupplyTracker: msg.getU16(); return;
       case ServerOpcode.SendUpdateLootTracker: this.getItem(msg); msg.getString(); return;
       case ServerOpcode.QuestTracker: this.parseQuestTracker(msg); return;
-      case ServerOpcode.SpecialContainer: msg.getU8(); msg.getU8(); return; // supply stash / market disponiveis
+      case ServerOpcode.SpecialContainer: { const stash = msg.getU8() === 1; const market = msg.getU8() === 1; this.events.onSpecialContainers?.(stash, market); return; }
       case ServerOpcode.QuestLog: {
         const n = msg.getU16(); const quests: QuestEntry[] = [];
         for (let i = 0; i < n; i++) { const id = msg.getU16(); const name = msg.getString(); const completed = msg.getU8() !== 0; quests.push({ id, name, completed }); }

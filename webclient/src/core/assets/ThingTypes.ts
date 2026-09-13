@@ -70,6 +70,7 @@ export class ThingType {
   get isForceUse(): boolean { return this.flags.fu === 1; }
   get isMultiUse(): boolean { return this.flags.mu === 1; }
   get isIgnoreLook(): boolean { return this.flags.il === 1; }
+  get isPickupable(): boolean { return this.flags.tk === 1; }
   /** "avoid" do appearances: campo de fogo/veneno/energia — pisa, mas o pathfinding evita */
   get isAvoid(): boolean { return this.flags.av === 1; }
   get blocksProjectile(): boolean { return this.flags.bp === 1; }

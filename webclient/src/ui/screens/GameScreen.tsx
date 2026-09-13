@@ -34,6 +34,7 @@ import { BlessingsWindow } from "../components/BlessingsWindow";
 import { DailyRewardWindow } from "../components/DailyRewardWindow";
 import { ImbuementWindow } from "../components/ImbuementWindow";
 import { ForgeWindow } from "../components/ForgeWindow";
+import { StashWindow } from "../components/StashWindow";
 import { LoadingOverlay } from "../components/LoadingOverlay";
 import { HUD_WINDOW_LABEL } from "@/core/game/HudWindows";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
@@ -56,6 +57,7 @@ import { TouchStick } from "../shell/TouchStick";
 import { Icon } from "../shell/icons";
 import { Switch } from "../components/ui/switch";
 import { OptionsPanel, ambientValue, type AmbientPreset } from "../components/OptionsPanel";
+import { mousePresetValue, resolveItemClick, resolveMapClick, targetsOf, type MapClick, type MousePreset } from "../input/mouseControls";
 import { arrivedAtHunt } from "@/core/game/AutopilotPhases";
 import { useIsMobile, useMediaQuery } from "../shell/useMediaQuery";
 import { PHASE_LABEL } from "../components/HuntsWindow";
@@ -64,11 +66,15 @@ import "../shell/shell.css";
 const HOTKEYS_SETTING = "hotkeys";
 /** piso de luz ambiente escolhido pelo jogador (OptionsPanel), no browser dele */
 const AMBIENT_SETTING = "options.ambient";
+/** preset de mouse do client de PC (Classic / Regular / Left Smart-Click) */
+const MOUSE_PRESET_SETTING = "options.mousePreset";
 const helperSettingKey = (playerId: number) => `helper.${playerId}`;
 
 const KEY_TO_DIRECTION: Record<string, DirectionValue> = {
   ArrowUp: Direction.North, ArrowRight: Direction.East, ArrowDown: Direction.South, ArrowLeft: Direction.West,
   w: Direction.North, d: Direction.East, s: Direction.South, a: Direction.West,
+  // diagonais do WASD, como o preset padrao do client de PC (default-options.json, chatOff)
+  q: Direction.NorthWest, e: Direction.NorthEast, z: Direction.SouthWest, c: Direction.SouthEast,
   Numpad8: Direction.North, Numpad6: Direction.East, Numpad2: Direction.South, Numpad4: Direction.West,
   Numpad9: Direction.NorthEast, Numpad3: Direction.SouthEast, Numpad1: Direction.SouthWest, Numpad7: Direction.NorthWest,
 };
@@ -103,6 +109,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [useWith, setUseWith] = useState<Item | null>(null);
   /** luz do mapa: piso de ambiente escolhido pelo jogador (0 = escuridao do Tibia) */
   const [ambient, setAmbient] = useState<AmbientPreset>(() => ((settings.get(AMBIENT_SETTING) as AmbientPreset | null) ?? "escuro"));
+  /** mouse no mapa: preset do client de PC (so' desktop; o toque do celular tem regra propria) */
+  const [mousePreset, setMousePreset] = useState<MousePreset>(() => mousePresetValue(settings.get(MOUSE_PRESET_SETTING)));
   const [rightTab, setRightTab] = useState<RightTab>("bag");
   const [mapFull, setMapFull] = useState(false);
   /**
@@ -171,6 +179,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   // luz do mapa: o valor do jogador vale para todo frame, inclusive antes de entrar no jogo
   useEffect(() => { rendererRef.current?.setMinAmbientLight(ambientValue(ambient)); }, [ambient, game.scene]);
   const changeAmbient = useCallback((id: AmbientPreset) => { setAmbient(id); settings.set(AMBIENT_SETTING, id); }, [settings]);
+  const changeMousePreset = useCallback((id: MousePreset) => { setMousePreset(id); settings.set(MOUSE_PRESET_SETTING, id); }, [settings]);
 
   // monitor de engasgadas (F12: __perf.enable() / __perf.dump() / __perf.disable())
   useEffect(() => {
@@ -225,7 +234,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     // evento): um ticker por frame encadeia assim que a sessao libera (fim da animacao).
     // Tap = exatamente 1 sqm: so' encadeia se o apertar ja' dura >= 150 ms.
     const held: Array<{ key: string; dir: DirectionValue; since: number }> = [];
-    const keyOf = (ev: KeyboardEvent) => ev.code.startsWith("Numpad") ? ev.code : ev.key;
+    // letra sempre minuscula: com Caps Lock (ou Shift) o ev.key vem "W" e o WASD morria
+    const keyOf = (ev: KeyboardEvent) => ev.code.startsWith("Numpad") ? ev.code : (ev.key.length === 1 ? ev.key.toLowerCase() : ev.key);
     const walkingBlocked = () => chatFocused.current || session.modalOpen || session.pendingWindow !== null;
     const onKey = (ev: KeyboardEvent) => {
       if (session.pendingWindow) { ev.preventDefault(); return; } // janela carregando: teclado inteiro desligado
@@ -239,10 +249,11 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       // janela modal aberta: Esc fecha, o resto do teclado e' dela (nada de andar por tras)
       if (session.modalOpen) { if (ev.key === "Escape") session.closeModal(); return; }
       if (ev.key === "Enter") { setChatFocus((n) => n + 1); ev.preventDefault(); return; }
-      if (ev.key === "Escape") { setMenu(null); if (useWith) { setUseWith(null); return; } session.cancelAttackAndFollow(); return; }
+      if (ev.key === "Escape") { setMenu(null); if (useWith) { setUseWith(null); return; } if (session.stash.open) { session.closeStash(); return; } session.cancelAttackAndFollow(); return; }
       const key = keyOf(ev);
       const dir = KEY_TO_DIRECTION[key];
       if (dir === undefined) return;
+      if ((ev.ctrlKey || ev.metaKey) && "qezc".includes(key)) return; // Ctrl+C/Z/Q/E sao do browser (copiar, desfazer...)
       ev.preventDefault();
       if (ev.repeat) return; // o ticker cuida do hold
       if (ev.ctrlKey) { session.turn(dir); return; }
@@ -366,16 +377,33 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
    * so' respondia a duplo clique (mouse) e a segurar (menu do toque). Aqui o modo
    * armado (e o "usar com" pendente) tambem valem para o item do painel.
    */
-  const tapThing = useCallback((item: Item, container?: Container): boolean => {
+  const tapThing = useCallback((item: Item, container?: Container, e?: ReactMouseEvent): boolean => {
     const session = game.session;
     if (!session) return false;
     if (useWith) { const source = useWith; setUseWith(null); session.useWith(source, item); return true; }
-    if (!tapMode) return false;
-    setTapMode(null);
-    if (tapMode === "look") { session.helper.noteManualAction(); session.look(item); return true; }
-    useThing(item, container);
-    return true;
-  }, [game.session, useWith, tapMode, useThing]);
+    if (tapMode) {
+      setTapMode(null);
+      if (tapMode === "look") { session.helper.noteManualAction(); session.look(item); return true; }
+      useThing(item, container);
+      return true;
+    }
+    // desktop: o preset de mouse tambem vale no item do painel (Shift+esquerdo olha, Ctrl usa/abre menu...)
+    if (!e || mobile) return false;
+    return itemAction(e, 0, item, container);
+  }, [game.session, useWith, tapMode, useThing, mobile, mousePreset]);
+
+  /** clique num item de painel pelo preset (UIItem do OTClient); true = consumido */
+  const itemAction = (e: ReactMouseEvent, button: 0 | 2, item: Item, container?: Container): boolean => {
+    const session = game.session;
+    if (!session) return false;
+    const click: MapClick = { button, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, otherHeld: (e.buttons & (button === 0 ? 2 : 1)) !== 0 };
+    switch (resolveItemClick(mousePreset, click, item)) {
+      case "use": useThing(item, container); return true;
+      case "look": session.helper.noteManualAction(); session.look(item); return true;
+      case "menu": openItemMenu({ x: e.clientX, y: e.clientY }, item, container); return true;
+      default: return false;
+    }
+  };
 
   /**
    * Arrastar o item que esta' no CHAO. O mapa e' um canvas: nao ha' elemento com
@@ -400,6 +428,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
 
   const onMapMouseDown = (e: ReactMouseEvent) => {
     const renderer = rendererRef.current;
+    if (e.button !== 0 && e.button !== 2) return; // botao do meio nao faz nada no mapa
     if (!game.session || !renderer || e.button !== 0 || useWith || tapMode) { onMapClick(e); return; }
     const { x, y } = canvasPoint(e);
     const pos = renderer.pickTile(x, y);
@@ -426,50 +455,71 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const onMapClick = (e: ReactMouseEvent) => {
     const session = game.session;
     const renderer = rendererRef.current;
-    if (!session || !renderer || e.button !== 0) return;
+    if (!session || !renderer || (e.button !== 0 && e.button !== 2)) return;
     const { x, y } = canvasPoint(e);
     const pos = renderer.pickTile(x, y);
     if (!pos) return;
     const tile = session.map.getTile(pos);
-    // "usar com" pendente: este clique escolhe o alvo (getTopMultiUseThing do client)
+    // "usar com" pendente: o esquerdo escolhe o alvo (getTopMultiUseThing do client), o direito desiste
     if (useWith) {
-      const target = tile?.topMultiUseThing(session.player.id);
       setUseWith(null);
+      if (e.button !== 0) return;
+      const target = tile?.topMultiUseThing(session.player.id);
       if (target) session.useWith(useWith, target);
       return;
     }
-    const things = thingsAt(pos);
-    const top = things[0];
     if (tapMode) {
+      if (e.button !== 0) return;
       setTapMode(null);
       // cada acao tem o seu alvo no client: look e use NAO olham a mesma coisa da pilha
       if (tapMode === "look") { const t = tile?.topLookThing; if (t) session.look(t); return; }
       const t = tile?.topUseThing;
       if (t && t.isItem) useThing(t);
       return;
-
     }
-    if (e.shiftKey) { const t = tile?.topLookThing; if (t) session.look(t); return; }
-    if (e.ctrlKey) { const t = tile?.topUseThing; if (t && t.isItem) useThing(t); return; }
-    if (top && top.isCreature) {
-      // porte do processMobileMapClick: NPC conversa, jogador segue, monstro ataca
-      session.helper.noteManualAction();
-      if (top.isNpc) session.greetNpc(top);
-      else if (top.isPlayer) session.follow(top.id);
-      else session.attack(top.id);
+    if (mobile) {
+      // toque (ou mouse no celular): porte do processMobileMapClick — NPC conversa, jogador segue, monstro ataca
+      if (e.button !== 0) return;
+      const top = thingsAt(pos)[0];
+      if (top && top.isCreature) {
+        session.helper.noteManualAction();
+        if (top.isNpc) session.greetNpc(top);
+        else if (top.isPlayer) session.follow(top.id);
+        else session.attack(top.id);
+        return;
+      }
+      session.autoWalkTo(pos);
       return;
     }
-    session.autoWalkTo(pos);
+    // desktop: o preset de mouse decide (Classic / Regular / Left Smart-Click, mouseControls.ts)
+    const me = session.player.visualPosition;
+    const button = e.button === 2 ? 2 : 0;
+    const click = { button, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, otherHeld: (e.buttons & (button === 0 ? 2 : 1)) !== 0 } as const;
+    const targets = targetsOf(tile, session.player.id, Math.max(Math.abs(me.x - pos.x), Math.abs(me.y - pos.y)));
+    const action = resolveMapClick(mousePreset, click, targets);
+    switch (action.kind) {
+      case "walk": session.autoWalkTo(pos); break;
+      case "look": session.look(action.thing); break;
+      case "use": useThing(action.item); break;
+      case "attack": session.helper.noteManualAction(); session.attack(action.creature.id); break;
+      case "follow": session.helper.noteManualAction(); session.follow(action.creature.id); break;
+      case "talk": session.helper.noteManualAction(); session.greetNpc(action.creature); break;
+      case "menu": {
+        // o menu fecha no proximo mousedown da janela: abre so' depois deste evento terminar
+        const at = { x: e.clientX, y: e.clientY };
+        setTimeout(() => openMapMenu(at, pos), 0);
+        break;
+      }
+      default: break;
+    }
   };
 
-  const onMapContextMenu = (e: ReactMouseEvent) => {
-    e.preventDefault();
+  /** o menu do browser nunca aparece no mapa; quem abre o nosso e' o preset, no mousedown */
+  const onMapContextMenu = (e: ReactMouseEvent) => { e.preventDefault(); };
+
+  const openMapMenu = (at: { x: number; y: number }, pos: Position) => {
     const session = game.session;
-    const renderer = rendererRef.current;
-    if (!session || !renderer) return;
-    const { x, y } = canvasPoint(e);
-    const pos = renderer.pickTile(x, y);
-    if (!pos) return;
+    if (!session) return;
     const entries: MenuEntry[] = [];
     for (const t of thingsAt(pos)) {
       if (t.isCreature) {
@@ -492,10 +542,16 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       entries.push({ label: session.player.outfit.mount ? "Desmontar" : "Montar", onClick: () => session.toggleMount() });
     }
     entries.push({ label: "Andar ate' aqui", onClick: () => session.autoWalkTo(pos) });
-    setMenu({ x: e.clientX, y: e.clientY, entries });
+    setMenu({ x: at.x, y: at.y, entries });
   };
 
+  /** botao direito num item de painel: no celular e' sempre o menu; no desktop o preset decide */
   const onItemMenu = (e: ReactMouseEvent, item: Item, container?: Container) => {
+    if (mobile) { openItemMenu({ x: e.clientX, y: e.clientY }, item, container); return; }
+    itemAction(e, 2, item, container);
+  };
+
+  const openItemMenu = (at: { x: number; y: number }, item: Item, container?: Container) => {
     const session = game.session;
     if (!session) return;
     const entries: MenuEntry[] = [{ label: `Olhar ${item.type.name || item.id}`, onClick: () => session.look(item) }];
@@ -503,8 +559,17 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     else if (item.type.isMultiUse) entries.push({ label: "Usar com ...", onClick: () => setUseWith(item) });
     else entries.push({ label: "Usar", onClick: () => session.use(item) });
 
+    // stash aberta: "Stow" / "Stow all items of this type" / "Stow container's content" do client de PC.
+    // Guardavel = marketavel sem tier e nao-container (Item::isStowable do Canary); so' o que o jogador carrega
+    if (session.stash.open && session.stash.available && item.position.x === 0xffff) {
+      if (item.type.isContainer) entries.push({ label: "Guardar conteudo na stash", onClick: () => session.stowContainer(item) });
+      else if (item.type.flags.mk !== undefined && item.tier === 0) {
+        entries.push({ label: "Guardar na stash", onClick: () => session.stowItem(item) });
+        entries.push({ label: "Guardar todos deste tipo", onClick: () => session.stowStack(item) });
+      }
+    }
     if (!item.type.isNotMoveable) entries.push({ label: "Largar no chao", onClick: () => session.move(item, session.player.visualPosition, item.count) });
-    setMenu({ x: e.clientX, y: e.clientY, entries });
+    setMenu({ x: at.x, y: at.y, entries });
   };
 
   const stats = game.session?.player.stats;
@@ -576,7 +641,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const morePanels = session && scene && (
     <>
       <VipPanel session={session} />
-      <OptionsPanel ambient={ambient} onAmbient={changeAmbient} />
+      <OptionsPanel ambient={ambient} onAmbient={changeAmbient}
+        mouse={mobile ? undefined : { preset: mousePreset, onPreset: changeMousePreset }} />
       <HotkeysPanel session={session} onChange={saveHotkeys} />
     </>
   );
@@ -657,6 +723,11 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {session && scene && session.npcTrade && (
                 <div className="npc-trade-float" data-testid="npc-trade-float" onMouseDown={(e) => e.stopPropagation()}>
                   <NpcTradeWindow session={session} scene={scene} />
+                </div>
+              )}
+              {session && scene && session.stash.open && (
+                <div className="stash-float" data-testid="stash-float" onMouseDown={(e) => e.stopPropagation()}>
+                  <StashWindow session={session} scene={scene} resolveDragged={resolveDragged} />
                 </div>
               )}
               {busy && <div className="overlay-status">{game.detail ?? game.state}</div>}
