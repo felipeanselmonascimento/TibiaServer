@@ -51,9 +51,7 @@
 .store-root.aberta > button { color: var(--gold, #e8c15c); }
 .store-root .caret { font-size: 9px; color: #6f7d92; transition: transform .12s; }
 .store-root.aberta .caret { transform: rotate(90deg); }
-.store-home > button { padding: 5px 6px 5px 10px; font-size: 12.5px; }
-.store-home > button:hover { background: #141d2c; color: #fff; }
-.store-home > button.on { background: #1a1a12; color: var(--gold, #e8c15c); font-weight: 600; }
+/* o item "Destaques" saiu do trilho (2026-09-12): a loja abre na 1a categoria */
 .store-sub { margin: 0 0 4px; padding: 0 0 0 6px; list-style: none; }
 .store-sub button { padding: 4px 6px 4px 18px; font-size: 12.5px; }
 .store-sub button:hover { background: #141d2c; color: #fff; }

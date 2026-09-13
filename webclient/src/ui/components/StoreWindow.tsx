@@ -163,6 +163,23 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
     return () => { clearTimeout(timer); for (const c of cancela) c(); };
   }, [pagina, mostrando, fila, session, store]);
 
+  /**
+   * Sem pagina de "Destaques" (pedido do Felipe em 2026-09-12). O servidor responde o
+   * 0xFA com as categorias E a Home junto, entao nao da' para simplesmente nao pedir: a
+   * Home chega sozinha. O que a gente faz e' pedir a PRIMEIRA categoria de verdade assim
+   * que ela aparece — como a vitrine so' troca depois de aquecer, a Home nem chega a ser
+   * desenhada. Loja sem categoria nenhuma fica na Home mesmo, para nao ficar vazia.
+   */
+  const pulouHome = useRef(false);
+  useEffect(() => {
+    if (!store.open) { pulouHome.current = false; return; }
+    if (pulouHome.current || store.page?.name !== "Home") return;
+    const primeira = store.roots().flatMap((r) => store.children(r.name))[0];
+    if (!primeira) return;
+    pulouHome.current = true;
+    session.storeCategory(primeira.name);
+  }, [store, store.open, store.page, store.categories.length, session]);
+
   // servidor respondeu erro em vez de pagina: melhor mostrar a janela com o aviso
   useEffect(() => { if (!store.ready && store.lastError) session.storeReady(); }, [store, store.ready, store.lastError, session]);
 
@@ -228,11 +245,6 @@ export function StoreWindow({ session, scene }: { session: GameSession; scene: M
         {tab === "offers" && (
           <div className="store-body">
             <ul className="store-tree" data-testid="store-categories">
-              <li className="store-home">
-                <button type="button" className={mostrando?.name === "Home" ? "on" : ""} onClick={() => { setAberta(""); session.storeHome(); }}>
-                  <span className="nome">Destaques</span>
-                </button>
-              </li>
               {raizes.map((raiz) => {
                 const filhas = store.children(raiz.name);
                 const abertaAqui = raizAberta === raiz.name;
