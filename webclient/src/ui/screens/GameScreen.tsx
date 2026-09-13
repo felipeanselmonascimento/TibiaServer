@@ -698,7 +698,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         <div className="sh-content">
           <div className="sh-left">
             <div className="map-card sh-card">
-              <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapMouseDown} onTouchStart={onMapTouchStart} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop} />
+              <div className="map-host" ref={host} data-testid="map-host" onMouseDown={onMapMouseDown} onTouchStart={onMapTouchStart} onContextMenu={onMapContextMenu} onDragOver={acceptItemDrag} onDrop={onMapDrop}
+                onMouseMove={mobile ? undefined : (e) => rendererRef.current?.setHoverPoint(canvasPoint(e))} onMouseLeave={() => rendererRef.current?.setHoverPoint(null)} />
               {!mobile && pos && isOnline && <div className="map-pos sh-glass">{pos.x}, {pos.y}, {pos.z}</div>}
               {!mobile && session && isOnline && <div className="map-mini"><MinimapPanel session={session} version={game.version} /></div>}
               {mobile && session && isOnline && <MobileChip session={session} pills={mobilePills} />}

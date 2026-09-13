@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Sprite, Text, TextStyle, Texture, ImageSource } from "pixi.js";
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture, ImageSource } from "pixi.js";
 import type { IMapRenderer, MapScene, RendererStats } from "../IMapRenderer";
 import { SheetTextureCache } from "./SheetTextureCache";
 import { auraArt, auraPhase, auraPlan } from "../auras";
@@ -13,6 +13,8 @@ import { ambientDarkness } from "../light";
 const TILE = 32;
 const MAX_ELEVATION = 24;
 const ANIMATED_TEXT_DURATION = 1000;
+/** duracao de cada quadro do crosshair (o APNG do .exe e' 110 ms x 8) */
+const CROSSHAIR_FRAME_MS = 110;
 const VISIBLE_H = 11;
 
 /**
@@ -67,6 +69,10 @@ export class PixiMapRenderer implements IMapRenderer {
   private minAmbient = 0;
   /** estado do ultimo frame para o hit-test */
   private last = { scale: 1, originX: 0, originY: 0, cam: { x: 0, y: 0, z: 7 } as Position };
+  /** crosshair do tile sob o mouse (o /images/game/crosshair/animation do .exe: APNG de 8 quadros, aqui uma tira 256x32) */
+  private hover: { x: number; y: number } | null = null;
+  private crosshairFrames: Texture[] = [];
+  private crosshairSprite: Sprite | null = null;
 
   async mount(container: HTMLElement): Promise<void> {
     const app = new Application();
@@ -112,6 +118,8 @@ export class PixiMapRenderer implements IMapRenderer {
     this.app?.destroy(true, { children: true });
     this.app = null;
   }
+
+  setHoverPoint(p: { x: number; y: number } | null): void { this.hover = p; }
 
   pickTile(x: number, y: number): Position | null {
     const { scale, originX, originY, cam } = this.last;
@@ -189,6 +197,7 @@ export class PixiMapRenderer implements IMapRenderer {
     this.endSprites();
     this.drawLight(scene, cam, originX, originY, scale, now);
     this.drawMarks(scene, cam, originX, originY, now);
+    this.drawCrosshair(cam, originX, originY, scale, now);
     this.iconsUsed = 0;
     this.drawLabels(scene, cam, originX, originY, now, seenCreatures);
     for (let i = this.iconsUsed; i < this.iconPool.length; i++) this.iconPool[i]!.visible = false;
@@ -250,6 +259,28 @@ export class PixiMapRenderer implements IMapRenderer {
     this.lightSource.update();
     sprite.width = app.screen.width;
     sprite.height = app.screen.height;
+  }
+
+  // ------------------------------------------------------------------ crosshair (tile sob o mouse)
+  /** o quadrado azul animado do .exe em cima do tile sob o cursor (MapView::drawForeground, m_crosshairTexture) */
+  private drawCrosshair(cam: Position, originX: number, originY: number, scale: number, now: number): void {
+    const h = this.hover;
+    if (!h) { if (this.crosshairSprite) this.crosshairSprite.visible = false; return; }
+    if (this.crosshairFrames.length === 0) {
+      const tex = this.iconTexture(`${import.meta.env.BASE_URL}ui/crosshair.png`);
+      if (!tex) return;
+      const n = Math.max(1, Math.floor(tex.width / TILE));
+      for (let i = 0; i < n; i++) this.crosshairFrames.push(new Texture({ source: tex.source, frame: new Rectangle(i * TILE, 0, TILE, TILE) }));
+    }
+    if (!this.crosshairSprite) { this.crosshairSprite = new Sprite(); this.overlay.addChildAt(this.crosshairSprite, 0); }
+    const s = this.crosshairSprite;
+    const tx = Math.floor((h.x / scale - originX) / TILE);
+    const ty = Math.floor((h.y / scale - originY) / TILE);
+    void cam;
+    s.texture = this.crosshairFrames[Math.floor(now / CROSSHAIR_FRAME_MS) % this.crosshairFrames.length]!;
+    s.x = originX + tx * TILE;
+    s.y = originY + ty * TILE;
+    s.visible = true;
   }
 
   // ------------------------------------------------------------------ icones de criatura

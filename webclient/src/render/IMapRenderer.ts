@@ -35,6 +35,8 @@ export interface IMapRenderer {
   destroy(): void;
   /** tile (no andar do jogador) sob um ponto do canvas, em px CSS relativos ao canvas */
   pickTile(x: number, y: number): Position | null;
+  /** ponto do mouse sobre o canvas (px CSS) para o quadrado do tile sob o cursor; null = mouse fora / celular */
+  setHoverPoint(p: { x: number; y: number } | null): void;
   /**
    * piso de luz ambiente (0..1) escolhido pelo jogador: 0 = a escuridao do Tibia
    * (caverna e noite fechadas), 1 = mapa sempre claro. Mesmo papel do
