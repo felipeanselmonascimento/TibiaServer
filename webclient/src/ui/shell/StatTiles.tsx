@@ -16,10 +16,10 @@ export function short(n: number): string {
   return String(Math.round(n));
 }
 
-const rate = (v: number | null) => (v === null ? "—" : short(v));
+export const rate = (v: number | null) => (v === null ? "—" : short(v));
 
 /** relogio de 1 s: as taxas por hora e o "Session:" andam sem pacote novo */
-function useClock(session: GameSession): number {
+export function useClock(session: GameSession): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);

@@ -43,6 +43,7 @@ import { HUD_WINDOW_LABEL } from "@/core/game/HudWindows";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
 import { PreyTrackerPanel } from "../components/PreyTrackerPanel";
 import { QuestTrackerPanel } from "../components/QuestTrackerPanel";
+import { HuntTrackerPanel } from "../components/HuntTrackerPanel";
 import { Hotkeys } from "@/core/game/Hotkeys";
 import { acceptItemDrag, makeSpriteGhost, readItemDrag, startMouseDrag, startPayloadTouchDrag, type DragPayload } from "../dnd";
 import { ConditionIcons } from "../components/ConditionIcons";
@@ -707,6 +708,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {session && scene && isOnline && <BestiaryTrackerPanel session={session} scene={scene} />}
               {session && scene && isOnline && <PreyTrackerPanel session={session} scene={scene} />}
               {session && scene && isOnline && <QuestTrackerPanel session={session} />}
+              {/* Hunting Analyser pendurado: celular (sem os cards) e mapa em tela cheia; so' com a cacada ligada */}
+              {session && isOnline && (mobile || mapFull) && <HuntTrackerPanel session={session} />}
               {mobile && session && isOnline && <TapModes mode={tapMode} onMode={(m) => { setUseWith(null); setTapMode(m); }} />}
               {useWith && (
                 <button type="button" className="use-with-hint sh-pill on" data-testid="use-with-hint" onClick={() => setUseWith(null)}>
