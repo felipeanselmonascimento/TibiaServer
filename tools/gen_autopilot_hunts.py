@@ -55,6 +55,11 @@ HUNTS = [
         # a hunt e' so' o templo. O retangulo cobre o componente conexo inteiro (conferido tile
         # a tile em tools/hunt_map.py) com folga de 3 SQMs para as paredes entrarem na copia.
         "key": "yalahar_cults",
+        # CONGELADA: a rota desta hunt foi ajustada A MAO no commit 4429fcbc (ordem dos nodes
+        # + ancoras de andar) depois de gerada. Regerar produz outra ordem de waypoints, entao
+        # o gerador COPIA o bloco que ja' esta' no autopilot_hunts.lua em vez de recalcular.
+        # Para mexer nela de novo: tirar o "frozen", regerar e refazer o ajuste.
+        "frozen": True,
         "name": "Yalahar - Cults",
         "description": "O templo dos cultistas sob o bairro dos magos. Tres andares, ligados por escadas.",
         "town": "YALAHAR",
@@ -69,6 +74,89 @@ HUNTS = [
             # NAO entra na copia: sem tile do outro lado, o servidor simplesmente nao move
             # ninguem (queryDestination sem destTile) — a saida vira chao comum.
         },
+        "route_from_map": True,
+    },
+    # ------------------------------------------------------------------------------------
+    # Faixa 100-130 pedida pelo Felipe (2026-09-13), da lista de hunts de sorcerer tirada
+    # dos sites (TibiaVault, TibiaWiki). Cada area foi ACHADA no nosso mapa, nao copiada de
+    # guia: a janela de 64x64 com mais spawns dos bichos da hunt no melhor andar, com 3 SQMs
+    # de folga para as paredes entrarem na copia, e a entrada = tile andavel do componente
+    # conexo mais perto do centro dos spawns (conferido com o tools/hunt_map.py). Todas sao
+    # de UM andar: onde a janela pegava escada para outro andar, o outro andar nao entra —
+    # sem tile do outro lado, o servidor nao move ninguem e a escada vira chao comum.
+    # Templos = os do proprio .otbm (lista de towns no fim do arquivo).
+    {
+        "key": "banuta",
+        "name": "Port Hope - Banuta",
+        "description": "O andar mais fundo de Banuta: medusas, souleaters, hydras e serpent spawns.",
+        "town": "PORT HOPE",
+        "temple": (32594, 32745, 7),
+        "levels": (110, 160),
+        # 72/72 spawns alcancaveis; Medusa 26, Souleater 14, Hydra 9, Serpent Spawn 7, Eternal Guardian 5
+        "instance": {"bbox": (32735, 32549, 32815, 32629), "floor": 15, "entry": (32775, 32590, 15)},
+        "route_from_map": True,
+    },
+    {
+        # O "Upper Spike" dos guias lista crystalcrusher/deepworm/diremaw. No nosso mapa os
+        # crystalcrushers estao espalhados em cavernas de Kazordoon, misturados com earth
+        # elemental e rato mutante; o grupo denso e conexo e' o de DIREMAW + DEEPWORM, a
+        # leste de Darashia no andar 15 — e' ele que virou a hunt.
+        "key": "spike",
+        "name": "The Spike - Diremaws",
+        "description": "O fundo da Spike: diremaws e deepworms.",
+        "town": "DARASHIA",
+        "temple": (33213, 32454, 1),
+        "levels": (100, 140),
+        # 84/84 spawns alcancaveis; Diremaw 42, Deepworm 33, Spit Nettle 6, Mole 3
+        "instance": {"bbox": (33251, 32295, 33321, 32365), "floor": 15, "entry": (33284, 32329, 15)},
+        "route_from_map": True,
+    },
+    {
+        # ANDAR 9, nao o 10. O 10 tem a maior densidade de asura, mas 103 das 173 sao TRUE
+        # asuras (9000 de vida, conteudo muito acima de 130): um Knight level 500 da sonda
+        # morreu DUAS vezes em segundos ao entrar. O 9 e' o andar das asuras comuns
+        # (~3000 de vida, 4100 de xp), que e' a Asura Palace da faixa 100-130 dos guias.
+        "key": "asura",
+        "name": "Port Hope - Asura Palace",
+        "description": "O andar das asuras comuns: midnight, dawnfire e frost flower, com hellspawns.",
+        "town": "PORT HOPE",
+        "temple": (32594, 32745, 7),
+        "levels": (110, 150),
+        # 106/107 spawns alcancaveis; Midnight 52, Dawnfire 25, Frost Flower 13, Hellspawn 12, True 4
+        "instance": {"bbox": (32809, 32736, 32879, 32806), "floor": 9, "entry": (32843, 32773, 9)},
+        "route_from_map": True,
+    },
+    {
+        "key": "krailos",
+        "name": "Krailos - Werecreatures",
+        "description": "Cavernas de Krailos: werewolves, werebears, wereboars e war wolves.",
+        "town": "KRAILOS",
+        "temple": (33657, 31665, 8),
+        "levels": (90, 130),
+        # 70/103 spawns alcancaveis — a caverna e' dividida em bolsoes; fica o maior
+        "instance": {"bbox": (33397, 31527, 33503, 31613), "floor": 11, "entry": (33461, 31568, 11)},
+        "route_from_map": True,
+    },
+    {
+        "key": "glooth",
+        "name": "Oramond - Glooth Bandits",
+        "description": "O covil dos glooth bandits e brigands sob Oramond.",
+        "town": "RATHLETON",
+        "temple": (33594, 31899, 6),
+        "levels": (100, 140),
+        # 56/56 spawns alcancaveis; Glooth Bandit e Glooth Brigand
+        "instance": {"bbox": (33643, 31940, 33713, 32010), "floor": 12, "entry": (33677, 31977, 12)},
+        "route_from_map": True,
+    },
+    {
+        "key": "wyrms",
+        "name": "Darashia - Wyrms",
+        "description": "Caverna de wyrms e elder wyrms.",
+        "town": "DARASHIA",
+        "temple": (33213, 32454, 1),
+        "levels": (90, 130),
+        # 88/88 spawns alcancaveis; Elder Wyrm 44, Wyrm 42
+        "instance": {"bbox": (33044, 32351, 33114, 32421), "floor": 14, "entry": (33073, 32387, 14)},
         "route_from_map": True,
     },
 ]
@@ -149,8 +237,19 @@ def lua_pos(p):
 def main():
     out = ["-- GERADO por tools/gen_autopilot_hunts.py — nao editar a mao (regerar depois de mudar spawns ou o mapa)",
            "AutopilotHunts = AutopilotHunts or {}", ""]
+    atual = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
     for h in HUNTS:
         print(f"{h['key']}:")
+        if h.get("frozen"):
+            # bloco ajustado a mao: copia do arquivo atual, byte a byte
+            ini = atual.find(f'AutopilotHunts["{h["key"]}"] = {{')
+            fim = atual.find("\n}\n", ini) if ini >= 0 else -1
+            if ini < 0 or fim < 0:
+                raise SystemExit(f"hunt congelada {h['key']} nao esta' no {OUT.name} — tirar o 'frozen' para gerar do zero")
+            out.extend(atual[ini:fim + 2].split("\n"))
+            out.append("")
+            print("  congelada: bloco copiado do arquivo atual")
+            continue
         inst = h.get("instance")
         floors = list(range(inst["floor"], inst["floor"] + inst.get("floors", 1))) if inst else [h["floor"]]
         # com instancia: a rota e os spawns cobrem TODO monstro do retangulo (o Helper ataca qualquer um)
@@ -188,8 +287,19 @@ def main():
         else:
             out.append(f"\t-- {len(pts)} waypoints = centros de spawn dos monstros da hunt, em rota de vizinho mais proximo")
         out.append("\twaypoints = {")
-        for p in pts:
-            out.append(f"\t\t{lua_pos(p)},")
+        for i, p in enumerate(pts):
+            prev = pts[i - 1] if i > 0 else None
+            if prev is not None and prev[2] != p[2]:
+                # ANCORA DE ANDAR (commit 4429fcbc): o 1o node depois de trocar de andar leva
+                # `back` = o node anterior, que e' o tile da escada no andar de origem. Se o
+                # cavebot mira esse node e o personagem ainda nao desceu/subiu, ele volta ate'
+                # a escada em vez de reordenar o circuito. Antes o gerador nao sabia disso e
+                # regerar APAGAVA as ancoras escritas a mao na Yalahar Cults.
+                sentido = "desce" if p[2] > prev[2] else "sobe"
+                out.append(f"\t\t-- {sentido} para o {p[2]} pela escada em {prev[0]},{prev[1]},{prev[2]}: se nao pisou nela, volta ate' la'")
+                out.append(f"\t\t{{ pos = {lua_pos(p)}, back = {lua_pos(prev)} }},")
+            else:
+                out.append(f"\t\t{lua_pos(p)},")
         out.append("\t},")
         if inst:
             bx0, by0, bx1, by1 = inst["bbox"]
