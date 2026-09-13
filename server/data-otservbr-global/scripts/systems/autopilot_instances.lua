@@ -36,6 +36,12 @@ M.STEP_MS = 15
 
 local slots = {} -- lista: { id, huntKey, x, y, z, floors, width, height, state ("free"|"building"|"busy"), template = { [key] = nItens }, owner }
 local nextX = M.BASE_X
+-- Slots em LINHAS: a faixa de x acaba em 65535 e, com 250+ hunts do TibiaWiki (71 SQMs + GAP
+-- cada), uma linha so' dava ~230 slots. Quando a proxima nao cabe, desce uma linha (altura =
+-- o slot mais alto da linha + GAP) e recomeca em BASE_X.
+M.MAX_X = 65400
+local nextY = M.BASE_Y
+local rowHeight = 0
 
 local function key(x, y, z)
 	return (z * 65536 + y) * 65536 + x
@@ -190,11 +196,17 @@ function M.acquire(huntKey, ownerId, onProgress, onReady)
 		end
 	end
 	local inst = hunt.instance
+	if nextX + inst.width > M.MAX_X then
+		nextX = M.BASE_X
+		nextY = nextY + rowHeight + M.GAP
+		rowHeight = 0
+	end
+	rowHeight = math.max(rowHeight, inst.height)
 	local slot = {
 		id = #slots + 1,
 		huntKey = huntKey,
 		x = nextX,
-		y = M.BASE_Y,
+		y = nextY,
 		z = inst.z,
 		floors = inst.floors or 1,
 		width = inst.width,

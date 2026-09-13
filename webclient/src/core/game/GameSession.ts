@@ -136,6 +136,14 @@ export function parseAutopilotState(parts: string[]): { phase: string; text: str
   };
 }
 
+/** uma pagina do catalogo: `hunts|<i>/<n>|<entradas>` (ou o formato antigo `hunts|<entradas>` = pagina unica) */
+export function parseAutopilotHuntsPage(parts: string[]): { page: number; total: number; hunts: AutopilotHunt[] } {
+  const m = /^(\d+)\/(\d+)$/.exec(parts[1] ?? "");
+  const body = (m ? parts.slice(2) : parts.slice(1)).join("|");
+  const hunts = body.split(";").filter(Boolean).map(parseAutopilotHunt).filter((h): h is AutopilotHunt => !!h);
+  return { page: m ? Number(m[1]) : 1, total: m ? Number(m[2]) : 1, hunts };
+}
+
 export function parseAutopilotHunt(entry: string): AutopilotHunt | undefined {
   if (entry.includes("\t")) {
     const [key = "", name = "", min = "0", max = "0", town = "", description = "", monsters = ""] = entry.split("\t");
@@ -253,6 +261,8 @@ export class GameSession {
   vocationOpen = false;
   /** presentes pendentes (caixinha dourada no canto do mapa); opcode 56 */
   readonly gifts: GiftsState = { pending: [], open: false, purseFlashUntil: 0, loaded: false };
+  /** paginas do catalogo de hunts ainda chegando (opcode 118 "hunts|i/n|...") */
+  private huntPages: AutopilotHunt[] = [];
   readonly autopilot: AutopilotState = { phase: "stopped", text: "", target: "", kills: 0, gold: 0, hunt: "", hunts: [], route: [], updatedAt: 0 };
   readonly helper: HelperEngine = new HelperEngine({
     now: () => this.now(),
@@ -1200,7 +1210,12 @@ export class GameSession {
       if (a.phase === "stopped") a.hunt = "";
       a.updatedAt = this.now();
     } else if (parts[0] === "hunts") {
-      a.hunts = (parts[1] ?? "").split(";").filter(Boolean).map(parseAutopilotHunt).filter((h): h is AutopilotHunt => !!h);
+      // catalogo paginado ("hunts|<i>/<n>|...", 300+ hunts nao cabem num pacote): junta as paginas e
+      // so' troca a lista na ultima; o formato antigo sem pagina continua valendo (uma pagina so')
+      const pg = parseAutopilotHuntsPage(parts);
+      if (pg.page === 1) this.huntPages = [];
+      this.huntPages.push(...pg.hunts);
+      if (pg.page >= pg.total) { a.hunts = this.huntPages; this.huntPages = []; }
     } else if (parts[0] === "route") {
       // node: "x,y,z" e, quando ele so' vale num andar, "x,y,z:bX.Y.Z" — o `b` e' a ancora de
       // andar (o tile da escada para onde a rota volta se o personagem nao estiver no andar)

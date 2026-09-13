@@ -632,3 +632,17 @@ opcode estendido 118 (aba Autopilot do Helper, que manda o preset de cura/shoote
 E2E: `tools/webclient/probe_autopilot.sh`. Regras aprendidas: so' vender loot da sessao (nunca item
 do jogador), banir alvo cuja vida nao muda em 8 s, saquear corpo adjacente mesmo em combate. NAO
 testar com conta God (mana infinita, sem cooldown, monstros ignoram).
+
+**Hunts do TibiaWiki (2026-09-13):** o catalogo do hunt finder passou de 8 para ~250 hunts
+(level 15..300) com `python tools/wiki_hunts.py` -> `tools/autopilot_hunts/wiki_hunts.json`
+(+ `wiki_report.txt` com o motivo de cada DUP/SKIP), que o `gen_autopilot_hunts.py` anexa
+as feitas a mao (`HAND_HUNTS`). Fonte: tabela "Hunting Places" do TibiaWiki (445 hunts, level
+por vocacao, `--fetch` baixa pela api.php — WebFetch da' 402 nesse site) + Mapper Coords e
+CreatureList de cada pagina (`wiki_catalog.json`, versionado). Cada hunt e' ACHADA no nosso
+mapa: janela 64x64 (numpy) com mais spawns dos bichos da wiki a ate' 130 SQMs do "here",
+ate' 4 andares contiguos, entrada = componente conexo que alcanca mais spawns (hunt_map.py);
+dedupe por 30% de area sobreposta. `hunt_map.area_index` (tools/.cache, gitignored) derrubou
+a leitura do .otbm de 18 s para 1,6 s por hunt. No Lua cada hunt vai numa funcao propria
+(LuaJIT: 65536 constantes por funcao) e o opcode 118 manda o catalogo PAGINADO
+(`hunts|<i>/<n>|...`, 6 KB por pagina); a janela Hunts do webclient tem busca e filtro
+"Meu level"/"Todas". Slots de instancia agora quebram em linhas ao chegar em x=65400.

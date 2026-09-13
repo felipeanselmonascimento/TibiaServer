@@ -18,6 +18,7 @@ Duas familias de hunt:
 from __future__ import annotations
 
 import glob
+import json
 import re
 from pathlib import Path
 
@@ -28,7 +29,7 @@ ITEMS_XML = ROOT.parent / "data" / "items" / "items.xml"
 APPEARANCES = str(ROOT.parents[1] / "client" / "data" / "things" / "1525" / "appearances-*.dat")
 OUT = ROOT / "lib" / "core" / "autopilot_hunts.lua"
 
-HUNTS = [
+HAND_HUNTS = [
     {
         "key": "newhaven",
         # a instancia copia o retangulo inteiro: o personagem caca em TODA a superficie de
@@ -161,6 +162,11 @@ HUNTS = [
     },
 ]
 
+# Hunts do TibiaWiki (level 15..300), achadas no nosso mapa pelo tools/wiki_hunts.py: mesma
+# forma das de cima, em JSON. As feitas a mao vem primeiro e ganham no dedupe de area.
+WIKI_HUNTS = Path(__file__).resolve().parent / "autopilot_hunts" / "wiki_hunts.json"
+HUNTS = HAND_HUNTS + (json.loads(WIKI_HUNTS.read_text(encoding="utf-8")) if WIKI_HUNTS.exists() else [])
+
 
 def spawn_centers(bbox, floors, monsters=None):
     """centros de spawn: (x, y, z, raio, [(nome, dx, dy, spawntime)]) — com `monsters` filtra por nome;
@@ -203,7 +209,9 @@ def map_route(hunt, centers):
 
     inst = hunt["instance"]
     x0, y0, x1, y1 = inst["bbox"]
-    floors = list(range(inst["floor"], inst["floor"] + inst.get("floors", 1)))
+    # ordem em que a rota percorre os andares (default: descendo). Torre (Amazon) entra pelo
+    # terreo e SOBE: o wiki_hunts.py manda `route_floors` invertido; a copia e' a mesma.
+    floors = list(inst.get("route_floors") or range(inst["floor"], inst["floor"] + inst.get("floors", 1)))
     print(f"  lendo o mapa em x {x0}..{x1} y {y0}..{y1} z {floors[0]}..{floors[-1]} ...")
     tiles = hunt_map.read_region(str(OTBM), x0, y0, x1, y1)
     region = hunt_map.Region(tiles, hunt_map.load_unpass(glob.glob(APPEARANCES)[0]),
@@ -217,6 +225,8 @@ def map_route(hunt, centers):
           f" {len(rep['stairs'])} escada(s) dentro dele")
     for a, b in rep["stairs"]:
         print(f"    escada {a[0]},{a[1]},{a[2]} -> {b[0]},{b[1]},{b[2]}")
+    for z in rep.get("empty_floors", []):
+        print(f"    andar z={z} sem tile alcancavel: fora da rota")
     for miss in rep.get("missing_links", []):
         print(f"    ATENCAO: sem escada de z={miss[0]} para z={miss[1]} — a rota nao fecha o circuito")
     if rep["dropped"]:
@@ -255,7 +265,14 @@ def main():
         # com instancia: a rota e os spawns cobrem TODO monstro do retangulo (o Helper ataca qualquer um)
         centers = spawn_centers(inst["bbox"], floors) if inst else spawn_centers(h["bbox"], h["floor"], h["monsters"])
         if h.get("route_from_map"):
-            pts, entry, keep = map_route(h, centers)
+            try:
+                pts, entry, keep = map_route(h, centers)
+            except (AssertionError, StopIteration, KeyError) as e:
+                if h.get("wiki"):
+                    # hunt da wiki com mapa que nao fecha: fica de fora, o resto do catalogo segue
+                    print(f"  PULADA ({type(e).__name__}: {e})")
+                    continue
+                raise
             # so' nasce o que o jogador PODE encontrar: o retangulo pega de raspao corredores
             # vizinhos fechados (Grim Reaper, Ghoul, Skeleton — outra faixa de level). O ponto
             # e o spawntime continuam sendo os do XML, como no mapa; o que muda e' o recorte.
@@ -270,7 +287,9 @@ def main():
         else:
             pts, entry = route(h["temple"], [c[:3] for c in centers]), None
         all_names = sorted({e[0] for c in centers for e in c[4]})
-        out.append(f'AutopilotHunts["{h["key"]}"] = {{')
+        # cada hunt numa funcao propria: LuaJIT limita a 65536 constantes POR FUNCAO e, com
+        # 300+ hunts do TibiaWiki num chunk so', o arquivo inteiro estourava esse teto
+        out.append(f'AutopilotHunts["{h["key"]}"] = (function() return {{')
         out.append(f'\tname = "{h["name"]}",')
         out.append(f'\tdescription = "{h["description"]}",')
         out.append(f'\ttown = "{h["town"]}",')
@@ -312,7 +331,7 @@ def main():
                 mons = ", ".join(f'{{ "{n}", {dx}, {dy}, {st} }}' for n, dx, dy, st in entries)
                 out.append(f"\t\t{{ x = {cx}, y = {cy}, z = {cz}, radius = {r}, monsters = {{ {mons} }} }},")
             out.append("\t},")
-        out.append("}")
+        out.append("} end)()")
         out.append("")
         print(f"  {len(pts)} waypoints, {len(all_names)} tipos de monstro, {sum(len(c[4]) for c in centers)} monstros")
     OUT.write_text("\n".join(out), encoding="utf-8")

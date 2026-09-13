@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAutopilotHunt, parseAutopilotState } from "@/core/game/GameSession";
+import { parseAutopilotHunt, parseAutopilotHuntsPage, parseAutopilotState } from "@/core/game/GameSession";
 
 describe("parseAutopilotHunt", () => {
   it("le o catalogo novo (campos separados por TAB)", () => {
@@ -22,6 +22,24 @@ describe("parseAutopilotHunt", () => {
     expect(parseAutopilotHunt("")).toBeUndefined();
     expect(parseAutopilotHunt("=sem chave")).toBeUndefined();
     expect(parseAutopilotHunt("\tsem chave\t1\t2")).toBeUndefined();
+  });
+});
+
+describe("parseAutopilotHuntsPage", () => {
+  it("le uma pagina do catalogo paginado (300+ hunts nao cabem num pacote)", () => {
+    const pg = parseAutopilotHuntsPage("hunts|2/3|a	A	10	40	THAIS	d	Rat;b	B	20	50			".split("|"));
+    expect(pg.page).toBe(2);
+    expect(pg.total).toBe(3);
+    expect(pg.hunts.map((h) => h.key)).toEqual(["a", "b"]);
+  });
+  it("formato antigo sem pagina = pagina unica", () => {
+    const pg = parseAutopilotHuntsPage("hunts|a	A	10	40	THAIS	d	Rat".split("|"));
+    expect(pg).toMatchObject({ page: 1, total: 1 });
+    expect(pg.hunts).toHaveLength(1);
+  });
+  it("descricao com barra vertical nao quebra a pagina (o servidor troca, mas o parser tambem aguenta)", () => {
+    const pg = parseAutopilotHuntsPage("hunts|1/1|a	A	10	40	THAIS	x|y	Rat".split("|"));
+    expect(pg.hunts[0]?.description).toBe("x|y");
   });
 });
 

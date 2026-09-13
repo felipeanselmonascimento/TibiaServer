@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { GameSession, AutopilotHunt } from "@/core/game/GameSession";
 import "./controls.css";
 import "./HuntsWindow.css";
@@ -11,6 +11,14 @@ export const PHASE_SHORT: Record<string, string> = { stopped: "Parado", loading:
 
 const FALLBACK: AutopilotHunt = { key: "newhaven", name: "Newhaven", minLevel: 1, maxLevel: 30, town: "NEWHAVEN", description: "", monsters: [] };
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** busca livre por nome, cidade ou monstro (sem acento e sem caixa) */
+export function matchHunt(h: AutopilotHunt, query: string): boolean {
+  const q = fold(query.trim());
+  if (!q) return true;
+  return fold(h.name).includes(q) || fold(h.town).includes(q) || h.monsters.some((m) => fold(m).includes(q));
+}
 
 /** situacao da hunt para este personagem: no level sugerido, abaixo ou acima (so' informa; o servidor nao barra) */
 function fit(h: AutopilotHunt, level: number): "ok" | "low" | "high" {
@@ -31,6 +39,15 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
   const level = session.player.stats.level;
   const hunts = a.hunts.length ? a.hunts : [FALLBACK];
   const [picked, setPicked] = useState<string>(a.hunt || "");
+  // 300+ hunts (TibiaWiki, level 15 a 300): a lista abre so' com as do level do personagem e
+  // tem busca por nome/cidade/monstro; "Todas" mostra o catalogo inteiro, em ordem de level
+  const [query, setQuery] = useState("");
+  const [onlyFit, setOnlyFit] = useState(true);
+  const shown = useMemo(() => {
+    const fits = hunts.filter((h) => fit(h, level) === "ok");
+    const base = onlyFit && fits.length > 0 ? fits : hunts;
+    return base.filter((h) => matchHunt(h, query));
+  }, [hunts, level, onlyFit, query]);
   const [, setTick] = useState(0);
   useEffect(() => { session.autopilotRequestHunts(); }, [session]);
   useEffect(() => { const t = setInterval(() => setTick((n) => n + 1), 500); return () => clearInterval(t); }, []);
@@ -39,6 +56,11 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
     if (running && a.hunt) { setPicked(a.hunt); return; }
     if (!hunts.some((h) => h.key === picked)) setPicked((hunts.find((h) => fit(h, level) === "ok") ?? hunts[0]!).key);
   }, [running, a.hunt, hunts, picked, level]);
+  // filtro/busca mudou e a escolhida sumiu da lista: o detalhe segue a primeira que aparece
+  useEffect(() => {
+    if (running || shown.length === 0 || shown.some((h) => h.key === picked)) return;
+    setPicked(shown[0]!.key);
+  }, [running, shown, picked]);
   const current = hunts.find((h) => h.key === picked) ?? hunts[0]!;
   const currentFit = fit(current, level);
   const isActive = running && a.hunt === current.key;
@@ -55,8 +77,17 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
 
         <div className="hu-body">
           <div className="hu-list" data-testid="hunts-list">
-            <div className="hu-list-h"><span>Escolha a hunt</span><span className="hint">{hunts.length} {hunts.length === 1 ? "disponivel" : "disponiveis"}</span></div>
-            {hunts.map((h) => {
+            <div className="hu-list-h"><span>Escolha a hunt</span><span className="hint">{shown.length} de {hunts.length}</span></div>
+            <div className="hu-filters">
+              <input className="hu-search" data-testid="hunts-search" placeholder="Buscar hunt, cidade ou monstro" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <div className="hu-seg" role="group">
+                <button type="button" className={onlyFit ? "on" : ""} data-testid="hunts-only-fit" onClick={() => setOnlyFit(true)}>Meu level</button>
+                <button type="button" className={onlyFit ? "" : "on"} data-testid="hunts-all" onClick={() => setOnlyFit(false)}>Todas</button>
+              </div>
+            </div>
+            <div className="hu-scroll" data-testid="hunts-scroll">
+            {shown.length === 0 && <div className="hu-note" data-testid="hunts-empty">Nenhuma hunt com esse filtro.</div>}
+            {shown.map((h) => {
               const f = fit(h, level);
               const active = running && a.hunt === h.key;
               return (
@@ -71,9 +102,14 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                     <span className="hu-card-name">{h.name}</span>
                     {active && <span className="hu-card-live"><span className="hu-state-dot" />ativa</span>}
                   </span>
+                  <span className="hu-card-meta">
+                    <span className={`hu-lv ${f}`}>lv {h.minLevel}{h.maxLevel > 0 ? `-${h.maxLevel}` : "+"}</span>
+                    {h.town && <span className="hu-town">{titleCase(h.town)}</span>}
+                  </span>
                 </button>
               );
             })}
+            </div>
           </div>
 
           <div className={`hu-detail ${isActive ? "live" : ""}`}>

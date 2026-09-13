@@ -19,7 +19,16 @@
 .hu-body { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
 
 /* ---- lista */
-.hu-list { display: flex; flex-direction: column; gap: 8px; }
+.hu-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* 300+ hunts: a lista rola sozinha, o detalhe fica parado ao lado */
+.hu-scroll { display: flex; flex-direction: column; gap: 8px; max-height: min(64vh, 620px); overflow-y: auto; overflow-x: hidden; padding-right: 4px; scrollbar-width: thin; }
+.hu-filters { display: flex; flex-direction: column; gap: 6px; }
+.hu-search { font: inherit; font-size: 12.5px; padding: 7px 10px; border-radius: 8px; border: 1px solid #2c3040; background: #0d0f16; color: var(--text); outline: none; min-width: 0; }
+.hu-search:focus { border-color: var(--gold-dark); }
+.hu-search::placeholder { color: #5e6378; }
+.hu-seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #2c3040; border-radius: 8px; overflow: hidden; }
+.hu-seg button { font: inherit; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 6px 4px; border: 0; background: #12151f; color: var(--muted); cursor: pointer; }
+.hu-seg button.on { background: #1e1d24; color: var(--gold); }
 .hu-list-h { display: flex; align-items: center; justify-content: space-between; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; padding: 0 2px; }
 .hu-card { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 10px 12px; border-radius: 10px; border: 1px solid #262a38; background: linear-gradient(180deg, #171a26, #101218); transition: border-color .15s, box-shadow .15s, transform .15s; }
 .hu-card:hover { border-color: #3d4358; transform: translateY(-1px); }

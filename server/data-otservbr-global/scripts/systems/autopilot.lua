@@ -10,7 +10,7 @@
 -- Comandos: !autopilot start [hunt] | stop | status | list | instances
 -- Opcode estendido 118 (webclient): C->S "start|<hunt>", "stop", "status", "hunts"
 --                                     S->C "state|<fase>|<texto>|<alvo>|<kills>|<ouro>|<hunt>"
---                                          "hunts|<key>\t<nome>\t<lvmin>\t<lvmax>\t<cidade>\t<descricao>\t<monstro,...>;..."
+--                                          "hunts|<i>/<n>|<key>\t<nome>\t<lvmin>\t<lvmax>\t<cidade>\t<descricao>\t<monstro,...>;..." (paginado)
 -- Fases: loading (copia sendo montada) -> hunt (dentro da copia) -> stopped.
 
 local OPCODE = 118
@@ -398,7 +398,7 @@ local function huntList()
 		table.insert(parts, string.format("%s=%s (lv %d-%d)", key, h.name, h.minLevel, h.maxLevel))
 	end
 	table.sort(parts)
-	return table.concat(parts, ";")
+	return table.concat(parts, ", ")
 end
 
 -- catalogo para a janela Hunts do webclient: um registro por hunt, campos separados por TAB
@@ -426,8 +426,30 @@ local function huntCatalog()
 			key, clean(h.name), tostring(h.minLevel), tostring(h.maxLevel), clean(h.town), clean(h.description), clean(table.concat(monsters, ",")),
 		}, "\t"))
 	end
-	return table.concat(parts, ";")
+	return parts
 end
+
+-- O catalogo inteiro (300+ hunts do TibiaWiki desde 2026-09-13) passa de 60 KB e nao cabe
+-- num addString: vai em paginas "hunts|<i>/<n>|<entradas>" de ate' CATALOG_PAGE_BYTES cada.
+-- O webclient junta as paginas e so' troca a lista quando a ultima chega.
+local CATALOG_PAGE_BYTES = 6000
+local function sendHuntCatalog(player)
+	local parts = huntCatalog()
+	local pages, cur, size = {}, {}, 0
+	for _, entry in ipairs(parts) do
+		if size > 0 and size + #entry + 1 > CATALOG_PAGE_BYTES then
+			table.insert(pages, table.concat(cur, ";"))
+			cur, size = {}, 0
+		end
+		table.insert(cur, entry)
+		size = size + #entry + 1
+	end
+	table.insert(pages, table.concat(cur, ";"))
+	for i, page in ipairs(pages) do
+		send(player, string.format("hunts|%d/%d|%s", i, #pages, page))
+	end
+end
+
 
 -- ---------------------------------------------------------------- talkaction
 local talk = TalkAction("!autopilot")
@@ -466,7 +488,7 @@ function opcode.onExtendedOpcode(player, op, buffer)
 	elseif cmd == "status" then
 		Autopilot.status(player)
 	elseif cmd == "hunts" then
-		send(player, "hunts|" .. huntCatalog())
+		sendHuntCatalog(player)
 	end
 	return true
 end

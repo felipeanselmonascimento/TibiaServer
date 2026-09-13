@@ -36,3 +36,6 @@ tools/minimap/*.err
 
 # certificado local do client web (tools/web/serve_web.py --make-certs)
 tools/web/certs/
+
+# indice de offsets do .otbm (tools/hunt_map.py area_index; regeravel)
+tools/.cache/

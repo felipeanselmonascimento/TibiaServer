@@ -96,11 +96,34 @@ def load_floorchange(items_xml):
     return out
 
 
-def read_region(otbm, x0, y0, x1, y1):
-    """{(x, y, z): [ids]} de um retangulo, todos os andares, numa passada."""
+OTBM_TOWNS, OTBM_TOWN = 12, 13
+CACHE_DIR = os.path.join(HERE, ".cache")
+
+
+def area_index(otbm):
+    """{(bx, by, bz): [(inicio, fim), ...]} das TILE_AREAs do .otbm + offset do no' de towns.
+
+    ARMADILHA: o mesmo bloco 256x256/andar aparece VARIAS vezes no arquivo (o editor
+    abre um TILE_AREA novo a cada troca de bloco ao salvar — 150 bytes cada), por isso
+    lista, nao um par so'. Na primeira versao o dicionario guardava so' a ultima e o
+    read_region devolvia zero tiles.
+
+    Percorrer o arquivo inteiro (193 MB) leva ~18 s em Python — e o gerador precisa de
+    um retangulo por hunt. Com 300 hunts do TibiaWiki isso virava hora e meia so' de
+    leitura, entao a passada e' feita UMA vez e o mapa de offsets fica em
+    tools/.cache/ (gitignored), chaveado por tamanho+mtime do .otbm: mapa novo, indice
+    novo. `inicio` aponta para o primeiro filho (tile) da area, `fim` para o byte apos o
+    0xFF dela.
+    """
+    import pickle
+    st = os.stat(otbm)
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    cache = os.path.join(CACHE_DIR, f"otbm_areas_{st.st_size}_{int(st.st_mtime)}.pickle")
+    if os.path.exists(cache):
+        with open(cache, "rb") as f:
+            return pickle.load(f)
     data = open(otbm, "rb").read()
     r = Reader(data)
-    out = {}
     i = 4
     if data[i] != NODE_START:
         raise ValueError("no raiz nao encontrado")
@@ -108,20 +131,76 @@ def read_region(otbm, x0, y0, x1, y1):
     if data[i] != NODE_START or data[i + 1] != OTBM_MAP_DATA:
         raise ValueError("MAP_DATA nao encontrado")
     i = r.node_props_end(i + 2)
+    index = {"areas": {}, "towns": None}
     while i < len(data) and data[i] == NODE_START:
         i += 1
-        if data[i] != OTBM_TILE_AREA:
+        kind = data[i]
+        if kind == OTBM_TOWNS:
+            index["towns"] = i - 1
+        if kind != OTBM_TILE_AREA:
             i = r.skip_node(i + 1)
             continue
         props_end = r.node_props_end(i + 1)
         props = r.unescape(i + 1, props_end)
         bx, by = struct.unpack_from("<HH", props, 0)
         bz = props[4]
-        if bx > x1 or bx + AREA <= x0 or by > y1 or by + AREA <= y0:
+        end = r.skip_node(i + 1)
+        index["areas"].setdefault((bx, by, bz), []).append((props_end, end))
+        i = end
+    with open(cache, "wb") as f:
+        pickle.dump(index, f)
+    return index
+
+
+def read_towns(otbm):
+    """[(id, nome, (x, y, z))] do no' OTBM_TOWNS — os templos que o gerador usa."""
+    data = open(otbm, "rb").read()
+    r = Reader(data)
+    at = area_index(otbm)["towns"]
+    if at is None:
+        return []
+    i = r.node_props_end(at + 2)
+    out = []
+    while i < len(data) and data[i] == NODE_START:
+        i += 1
+        if data[i] != OTBM_TOWN:
             i = r.skip_node(i + 1)
             continue
-        i = props_end
-        while i < len(data) and data[i] == NODE_START:
+        pend = r.node_props_end(i + 1)
+        p = r.unescape(i + 1, pend)
+        tid = struct.unpack_from("<I", p, 0)[0]
+        n = struct.unpack_from("<H", p, 4)[0]
+        name = p[6:6 + n].decode("latin-1")
+        x, y = struct.unpack_from("<HH", p, 6 + n)
+        z = p[10 + n]
+        out.append((tid, name, (x, y, z)))
+        i = r.skip_node(pend + 1) if data[pend] == NODE_START else pend + 1
+    return out
+
+
+def read_region(otbm, x0, y0, x1, y1, floors=None):
+    """{(x, y, z): [ids]} de um retangulo, todos os andares (ou so' `floors`), numa passada.
+
+    Le' so' as TILE_AREAs que cruzam o retangulo, achadas pelo indice (area_index).
+    """
+    data = open(otbm, "rb").read()
+    r = Reader(data)
+    out = {}
+    for (bx, by, bz), spans in area_index(otbm)["areas"].items():
+        if bx > x1 or bx + AREA <= x0 or by > y1 or by + AREA <= y0:
+            continue
+        if floors is not None and bz not in floors:
+            continue
+        for start, end in spans:
+            read_area(data, r, bx, by, bz, start, end, x0, y0, x1, y1, out)
+    return out
+
+
+def read_area(data, r, bx, by, bz, start, end, x0, y0, x1, y1, out):
+    """tiles de UM no' TILE_AREA (bytes start..end) que caem no retangulo -> out"""
+    if True:
+        i = start
+        while i < end and data[i] == NODE_START:
             i += 1
             tile_type = data[i]
             if tile_type not in (OTBM_TILE, OTBM_HOUSETILE):
@@ -146,9 +225,6 @@ def read_region(otbm, x0, y0, x1, y1):
             gx, gy = bx + tx, by + ty
             if x0 <= gx <= x1 and y0 <= gy <= y1:
                 out[(gx, gy, bz)] = ids
-        if i < len(data) and data[i] == NODE_END:
-            i += 1
-    return out
 
 
 # ------------------------------------------------------------------ regiao
@@ -319,6 +395,11 @@ def floor_route(region, spawns, entry, floors):
     cur = entry
     for i, z in enumerate(floors):
         area = {k for k in comp if k[2] == z}
+        if not area:
+            # andar da faixa que o componente nem toca (torre da Amazon: a escada para o 5 nao
+            # esta' no retangulo): fica de fora da rota, o circuito segue nos andares que existem
+            report.setdefault("empty_floors", []).append(z)
+            continue
         if cur[2] != z:
             cur = next(iter(area))
         pts = order_by_walk(region, area, by_floor.get(z, []), cur)

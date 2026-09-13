@@ -1,0 +1,10821 @@
+[
+ {
+  "page": "Ab'Dendriel_Elf_Cave",
+  "name": "Ab'Dendriel Elf Cave",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 25
+  },
+  "coords": [
+   32646,
+   31619,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Elf",
+   "Elf Scout",
+   "Elf Arcanist"
+  ]
+ },
+ {
+  "page": "Ab'Dendriel_Slimes_Cave",
+  "name": "Ab'Dendriel Slimes Cave",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 13
+  },
+  "coords": [
+   32688,
+   31583,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Bat",
+   "Poison Spider",
+   "troll",
+   "Skeleton",
+   "Rotworm",
+   "Ghoul",
+   "Slime"
+  ]
+ },
+ {
+  "page": "Abandoned_Sewers",
+  "name": "Abandoned Sewers",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   33392,
+   32086,
+   10
+  ],
+  "creatures": [
+   "Metal Gargoyle",
+   "Grim Reaper",
+   "Demon"
+  ]
+ },
+ {
+  "page": "Al_Dee_Rat_Cave",
+  "name": "Al Dee Rat Cave",
+  "city": "Rookgaard",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32063,
+   32182,
+   7
+  ],
+  "creatures": [
+   "Rat"
+  ]
+ },
+ {
+  "page": "Alatar_Lake",
+  "name": "Alatar Lake",
+  "city": "Thais",
+  "levels": {
+   "knight": 20,
+   "paladin": 15,
+   "mage": 15
+  },
+  "coords": [
+   32393,
+   32118,
+   7
+  ],
+  "creatures": [
+   "Butterfly (Purple)",
+   "Ghoul",
+   "Bonelord",
+   "Green Frog",
+   "The Frog Prince"
+  ]
+ },
+ {
+  "page": "Alchemist_Quarter",
+  "name": "Alchemist Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 35
+  },
+  "coords": [
+   32677,
+   31132,
+   7
+  ],
+  "creatures": [
+   "Mutated Human",
+   "Mercury Blob",
+   "Slime",
+   "Acid Blob",
+   "Mutated Rat",
+   "Death Blob",
+   "Mutated Bat",
+   "Bog Raider",
+   "Mutated Tiger",
+   "Spit Nettle",
+   "Nightmare Scion",
+   "Nightmare",
+   "Destroyer",
+   "Plaguesmith",
+   "Demon"
+  ]
+ },
+ {
+  "page": "Amazon_Tower",
+  "name": "Amazon Tower",
+  "city": "Carlin",
+  "levels": {
+   "knight": 15,
+   "paladin": 15,
+   "mage": 15
+  },
+  "coords": [
+   32355,
+   31645,
+   7
+  ],
+  "creatures": [
+   "Amazon",
+   "Valkyrie",
+   "Witch"
+  ]
+ },
+ {
+  "page": "Ambassador's_Mind",
+  "name": "Ambassador's Mind",
+  "city": "Issavi",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": [
+   33909,
+   31640,
+   9
+  ],
+  "creatures": [
+   "Earworm"
+  ]
+ },
+ {
+  "page": "Ancient_Ancestorial_Grounds",
+  "name": "Ancient Ancestorial Grounds",
+  "city": "Gray Beach",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Deepling Warrior",
+   "Deathling Scout",
+   "Deathling Spellsinger"
+  ]
+ },
+ {
+  "page": "Ancient_Ruins_Tomb",
+  "name": "Ancient Ruins Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 11,
+   "paladin": 11,
+   "mage": 13
+  },
+  "coords": [
+   33207,
+   32592,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Poison Spider",
+   "Cobra",
+   "Skeleton",
+   "Larva",
+   "Scorpion",
+   "Ghoul",
+   "Stalker",
+   "Ghost",
+   "Scarab",
+   "Mummy",
+   "Slime",
+   "Bonelord",
+   "Crypt Shambler",
+   "Fire Elemental",
+   "Vampire",
+   "Gargoyle",
+   "Demon Skeleton",
+   "Bonebeast",
+   "Banshee",
+   "Lich",
+   "Necromancer",
+   "Vashresamun",
+   "Magicthrower",
+   "Shredderthrower"
+  ]
+ },
+ {
+  "page": "Ancient_Temple",
+  "name": "Ancient Temple",
+  "city": "Thais",
+  "levels": {
+   "knight": 8,
+   "paladin": 13,
+   "mage": 8
+  },
+  "coords": [
+   32356,
+   32170,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Orc",
+   "Orc Warrior",
+   "Orc Shaman",
+   "Orc Spearman",
+   "Rat",
+   "Snake",
+   "Spider",
+   "Troll",
+   "Carrion Worm",
+   "Cyclops",
+   "Ghoul",
+   "Poison Spider",
+   "Rotworm",
+   "Skeleton",
+   "Slime",
+   "Grorlam",
+   "Bonelord",
+   "Dragon",
+   "Orc Berserker",
+   "Fire Devil",
+   "Deer",
+   "Minotaur",
+   "Minotaur Archer",
+   "Minotaur Guard",
+   "Minotaur Mage",
+   "Demon Skeleton",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Ankrahmun_Library_Tomb",
+  "name": "Ankrahmun Library Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 13
+  },
+  "coords": [
+   33142,
+   32838,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Snake",
+   "Hyaena",
+   "Poison Spider",
+   "Cobra",
+   "Skeleton",
+   "Larva",
+   "Scorpion",
+   "Scarab",
+   "Ghoul",
+   "Mummy",
+   "Ghost",
+   "Crypt Shambler",
+   "Vampire",
+   "Demon Skeleton",
+   "Necromancer",
+   "Ancient Scarab",
+   "Lich",
+   "Plaguethrower",
+   "Behemoth",
+   "Ashmunrah"
+  ]
+ },
+ {
+  "page": "Antrum_of_the_Fallen",
+  "name": "Antrum of the Fallen",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": null,
+  "creatures": [
+   "Blemished Spawn",
+   "Eyeless Devourer",
+   "Afflicted Strider"
+  ]
+ },
+ {
+  "page": "Aragonia",
+  "name": "Aragonia",
+  "city": "Thais",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33513,
+   32720,
+   7
+  ],
+  "creatures": [
+   "Pirate Navigator",
+   "Pirate Gunner",
+   "Pirate Cook",
+   "Pirate Quartermaster",
+   "Sea Captain"
+  ]
+ },
+ {
+  "page": "Arena_and_Zoo_Quarter",
+  "name": "Arena and Zoo Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 20,
+   "paladin": 15,
+   "mage": 20
+  },
+  "coords": [
+   32677,
+   31231,
+   7
+  ],
+  "creatures": [
+   "Squirrel",
+   "Snake",
+   "Cave Rat",
+   "Spider",
+   "Wolf",
+   "Bug",
+   "Troll",
+   "Hyaena",
+   "Bear",
+   "Panda",
+   "Crab",
+   "Cobra",
+   "Lion",
+   "Centipede",
+   "Tiger",
+   "Troll Champion",
+   "Crocodile",
+   "Scorpion",
+   "Toad",
+   "Carrion Worm",
+   "Tortoise",
+   "Kongra",
+   "Elephant",
+   "Terror Bird",
+   "Carniphila",
+   "Quara Constrictor",
+   "Quara Mantassin",
+   "Scarab",
+   "Quara Constrictor Scout",
+   "Ancient Scarab",
+   "Giant Spider",
+   "Massive Earth Elemental",
+   "Wyrm",
+   "Dragon Lord",
+   "Hydra",
+   "Behemoth",
+   "Gladiator",
+   "Mutated Rat",
+   "Nightmare Scion",
+   "Barbarian Bloodwalker",
+   "Undead Gladiator",
+   "Mutated Bat",
+   "Mutated Tiger"
+  ]
+ },
+ {
+  "page": "Ashta'daramai",
+  "name": "Ashta'daramai",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 70,
+   "paladin": 65,
+   "mage": 50
+  },
+  "coords": [
+   33101,
+   32527,
+   7
+  ],
+  "creatures": [
+   "Blue Djinn",
+   "Fire Elemental",
+   "Marid",
+   "Scarab",
+   "Lion",
+   "Stone Golem",
+   "Larva"
+  ]
+ },
+ {
+  "page": "Astral_Shaper_Dungeon",
+  "name": "Astral Shaper Dungeon",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 120,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": [
+   32780,
+   32685,
+   14
+  ],
+  "creatures": [
+   "Broken Shaper",
+   "Twisted Shaper"
+  ]
+ },
+ {
+  "page": "Astral_Shaper_Ruins",
+  "name": "Astral Shaper Ruins",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 130,
+   "paladin": 130,
+   "mage": 130
+  },
+  "coords": [
+   32905,
+   32847,
+   13
+  ],
+  "creatures": [
+   "Shaper Matriarch",
+   "Broken Shaper",
+   "Twisted Shaper",
+   "Stone Rhino"
+  ]
+ },
+ {
+  "page": "Asura_Citadel",
+  "name": "Asura Citadel",
+  "city": "Marapur",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "True Midnight Asura",
+   "True Frost Flower Asura",
+   "Winged Jaracal",
+   "Silverfrost Sentinel",
+   "Iceplume Strider"
+  ]
+ },
+ {
+  "page": "Asura_Palace",
+  "name": "Asura Palace",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   32953,
+   32685,
+   7
+  ],
+  "creatures": [
+   "Lich",
+   "Hydra",
+   "Hellspawn",
+   "Dawnfire Asura",
+   "Midnight Asura",
+   "Frost Flower Asura",
+   "Destroyer",
+   "Massive Fire Elemental",
+   "Massive Energy Elemental",
+   "True Dawnfire Asura",
+   "True Midnight Asura",
+   "True Frost Flower Asura",
+   "Hellhound"
+  ]
+ },
+ {
+  "page": "Asura_Vaults",
+  "name": "Asura Vaults",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 300,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Hellspawn",
+   "True Dawnfire Asura",
+   "True Midnight Asura",
+   "True Frost Flower Asura",
+   "Hellhound"
+  ]
+ },
+ {
+  "page": "Azzilon_Castle",
+  "name": "Azzilon Castle",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33281,
+   31848,
+   8
+  ],
+  "creatures": [
+   "Broodrider Inferniarch",
+   "Gorger Inferniarch",
+   "Sineater Inferniarch"
+  ]
+ },
+ {
+  "page": "Azzilon_Catacombs",
+  "name": "Azzilon Catacombs",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33281,
+   31848,
+   8
+  ],
+  "creatures": [
+   "Hellhunter Inferniarch",
+   "Spellreaper Inferniarch",
+   "Brinebrute Inferniarch",
+   "Gralvalon",
+   "Twisterror",
+   "Malvaroth"
+  ]
+ },
+ {
+  "page": "Banuta",
+  "name": "Banuta",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 50,
+   "paladin": 30,
+   "mage": 35
+  },
+  "coords": [
+   32807,
+   32542,
+   7
+  ],
+  "creatures": [
+   "Butterfly (Purple)",
+   "Butterfly (Red)",
+   "Parrot",
+   "Skunk",
+   "Snake",
+   "Bat",
+   "Spider",
+   "Bug",
+   "Spit Nettle",
+   "Poison Spider",
+   "Wasp",
+   "Cobra",
+   "Centipede",
+   "Tiger",
+   "Sibang",
+   "Kongra",
+   "Tarantula",
+   "Merlkin",
+   "Carniphila",
+   "Terror Bird",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Barbarian_Settlements",
+  "name": "Barbarian Settlements",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 25,
+   "paladin": 25,
+   "mage": 22
+  },
+  "coords": [
+   32136,
+   31334,
+   7
+  ],
+  "creatures": [
+   "Badger",
+   "Chicken",
+   "Barbarian Brutetamer",
+   "Barbarian Bloodwalker",
+   "Barbarian Headsplitter",
+   "Barbarian Skullhunter",
+   "Crystal Spider",
+   "Frost Troll",
+   "Ice Golem",
+   "Ice Witch",
+   "Mammoth",
+   "Polar Bear",
+   "Winter Wolf"
+  ]
+ },
+ {
+  "page": "Barkless_Cult_Trial_Zone",
+  "name": "Barkless Cult Trial Zone",
+  "city": "Ab'dendriel",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   32725,
+   31530,
+   9
+  ],
+  "creatures": [
+   "Barkless Devotee",
+   "Barkless Fanatic"
+  ]
+ },
+ {
+  "page": "Barren_Drift",
+  "name": "Barren Drift",
+  "city": "Edron",
+  "levels": {
+   "knight": 300,
+   "paladin": 350,
+   "mage": 300
+  },
+  "coords": [
+   33221,
+   31704,
+   7
+  ],
+  "creatures": [
+   "Wandering Prospector",
+   "Cursed Prospector",
+   "Evil Prospector"
+  ]
+ },
+ {
+  "page": "Beregar_Mines",
+  "name": "Beregar Mines",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 60,
+   "paladin": 60,
+   "mage": 55
+  },
+  "coords": [
+   32611,
+   31501,
+   14
+  ],
+  "creatures": [
+   "Dwarf",
+   "Dwarf Soldier",
+   "Fire Devil",
+   "Dwarf Guard",
+   "Dwarf Geomancer",
+   "Stone Golem"
+  ]
+ },
+ {
+  "page": "Beregar/Bonelord_Cave",
+  "name": "Beregar/Bonelord Cave",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 60,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": null,
+  "creatures": [
+   "Ghoul",
+   "Bonelord",
+   "Gozzler",
+   "Elder Bonelord",
+   "Braindeath"
+  ]
+ },
+ {
+  "page": "Bittermor",
+  "name": "Bittermor",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 28
+  },
+  "coords": [
+   32003,
+   31228,
+   7
+  ],
+  "creatures": [
+   "Badger",
+   "Winter Wolf",
+   "Frost Troll",
+   "Polar Bear",
+   "Barbarian Headsplitter",
+   "Barbarian Skullhunter",
+   "Barbarian Brutetamer",
+   "Mammoth",
+   "Barbarian Bloodwalker"
+  ]
+ },
+ {
+  "page": "Bloodfire_Gorge",
+  "name": "Bloodfire Gorge",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Raubritter Skirmisher",
+   "Raubritter Marksman",
+   "Raubritter Chastener"
+  ]
+ },
+ {
+  "page": "Book_World",
+  "name": "Book World",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33185,
+   31795,
+   7
+  ],
+  "creatures": [
+   "Bramble Wyrmling",
+   "Hawk Hopper",
+   "Bluebeak",
+   "Lion Hydra",
+   "Sir Leopold",
+   "Crusader",
+   "Headwalker",
+   "Sir Leonard"
+  ]
+ },
+ {
+  "page": "Bounac",
+  "name": "Bounac",
+  "city": "Thais",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Aggressive Chicken",
+   "Agrestic Chicken",
+   "Ancient Lion Knight",
+   "Ancient Lion Archer",
+   "Ancient Lion Warlock",
+   "Bat",
+   "Bear",
+   "Cat",
+   "Crypt Warrior",
+   "Deer",
+   "Dog",
+   "Lion Knight",
+   "Lion Archer",
+   "Lion Warlock",
+   "Monk of the Order",
+   "Pig",
+   "Usurper Knight",
+   "Usurper Archer",
+   "Usurper Warlock",
+   "Drume",
+   "Fugue",
+   "Hardened Usurper Archer",
+   "Hardened Usurper Knight",
+   "Hardened Usurper Warlock",
+   "Kesar",
+   "Lion Commander",
+   "Usurper Commander"
+  ]
+ },
+ {
+  "page": "Bounacean_Lion",
+  "name": "Bounacean Lion",
+  "city": "Edron",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": null,
+  "creatures": [
+   "Crypt Warrior"
+  ]
+ },
+ {
+  "page": "Brain_Grounds",
+  "name": "Brain Grounds",
+  "city": "Venore",
+  "levels": {
+   "knight": 300,
+   "paladin": 350,
+   "mage": 300
+  },
+  "coords": [
+   31904,
+   32347,
+   9
+  ],
+  "creatures": [
+   "Grim Reaper",
+   "Flimsy Lost Soul",
+   "Mean Lost Soul",
+   "Freakish Lost Soul"
+  ]
+ },
+ {
+  "page": "Brimstone_Bug_Caves",
+  "name": "Brimstone Bug Caves",
+  "city": "Farmine",
+  "levels": {
+   "knight": 100,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   33219,
+   31100,
+   7
+  ],
+  "creatures": [
+   "Toad",
+   "Lancer Beetle",
+   "Wailing Widow",
+   "Brimstone Bug",
+   "The Keeper"
+  ]
+ },
+ {
+  "page": "Bulltaur_Lair",
+  "name": "Bulltaur Lair",
+  "city": "Venore",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   32799,
+   32365,
+   8
+  ],
+  "creatures": [
+   "Bulltaur Brute",
+   "Bulltaur Alchemist",
+   "Bulltaur Forgepriest"
+  ]
+ },
+ {
+  "page": "Buried_Cathedral",
+  "name": "Buried Cathedral",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Ripper Spectre",
+   "Gazer Spectre",
+   "Burster Spectre",
+   "Arachnophobica"
+  ]
+ },
+ {
+  "page": "Calassa",
+  "name": "Calassa",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 90
+  },
+  "coords": null,
+  "creatures": [
+   "Quara Constrictor",
+   "Quara Mantassin",
+   "Quara Hydromancer",
+   "Massive Water Elemental",
+   "Quara Pincher",
+   "Quara Predator",
+   "Crustacea Gigantica",
+   "Thul"
+  ]
+ },
+ {
+  "page": "Carlin_Amazon_Camp",
+  "name": "Carlin Amazon Camp",
+  "city": "Carlin",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 8
+  },
+  "coords": [
+   32422,
+   31605,
+   7
+  ],
+  "creatures": [
+   "Amazon",
+   "Bear",
+   "Spider",
+   "Valkyrie"
+  ]
+ },
+ {
+  "page": "Carlin_Corym_Cave",
+  "name": "Carlin Corym Cave",
+  "city": "Carlin",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 35
+  },
+  "coords": [
+   32361,
+   31826,
+   11
+  ],
+  "creatures": [
+   "Rotworm",
+   "Carrion Worm",
+   "Corym Charlatan",
+   "Corym Skirmisher",
+   "Corym Vanguard"
+  ]
+ },
+ {
+  "page": "Carlin_Dragon_Lair",
+  "name": "Carlin Dragon Lair",
+  "city": "Carlin",
+  "levels": {
+   "knight": 70,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   32349,
+   31836,
+   8
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Carlin_Graveyard",
+  "name": "Carlin Graveyard",
+  "city": "Carlin",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": [
+   32404,
+   31790,
+   7
+  ],
+  "creatures": [
+   "Troll"
+  ]
+ },
+ {
+  "page": "Carlin_Sewers",
+  "name": "Carlin Sewers",
+  "city": "Carlin",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": null,
+  "creatures": [
+   "Bat",
+   "Spider",
+   "Bug",
+   "Poison Spider",
+   "Rotworm",
+   "Slime"
+  ]
+ },
+ {
+  "page": "Carnivora's_Rocks",
+  "name": "Carnivora's Rocks",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Lumbering Carnivor",
+   "Spiky Carnivor",
+   "Menacing Carnivor"
+  ]
+ },
+ {
+  "page": "Caverna_Exanima",
+  "name": "Caverna Exanima",
+  "city": "Darashia",
+  "levels": {
+   "knight": 130,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   33294,
+   32267,
+   12
+  ],
+  "creatures": [
+   "Bonebeast",
+   "Putrid Mummy",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Caves_of_the_Lost",
+  "name": "Caves of the Lost",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 130,
+   "paladin": 110,
+   "mage": 110
+  },
+  "coords": [
+   32625,
+   31852,
+   14
+  ],
+  "creatures": [
+   "Lost Thrower",
+   "Lost Husher",
+   "Lost Basher",
+   "Enslaved Dwarf"
+  ]
+ },
+ {
+  "page": "Cemetery_Quarter",
+  "name": "Cemetery Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32761,
+   31077,
+   7
+  ],
+  "creatures": [
+   "Corrupted Skeleton",
+   "Skeleton",
+   "Ghoul",
+   "Crypt Shambler",
+   "Demon Skeleton",
+   "Zombie",
+   "Nightstalker",
+   "Necromancer",
+   "Lich",
+   "Bonebeast",
+   "Mutated Bat",
+   "Banshee",
+   "Giant Spider",
+   "Braindeath",
+   "Tormented Ghost",
+   "Corrupted Ghost",
+   "Tarantula",
+   "Nightmare Scion",
+   "Nightmare",
+   "Grim Reaper"
+  ]
+ },
+ {
+  "page": "Chakoya_Iceberg",
+  "name": "Chakoya Iceberg",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 15,
+   "paladin": 15,
+   "mage": 15
+  },
+  "coords": [
+   32623,
+   32584,
+   7
+  ],
+  "creatures": [
+   "Chakoya Toolshaper",
+   "Chakoya Tribewarden",
+   "Chakoya Windcaller",
+   "Polar Bear",
+   "Frost Giantess"
+  ]
+ },
+ {
+  "page": "Chaochai",
+  "name": "Chaochai",
+  "city": "Farmine",
+  "levels": {
+   "knight": 85,
+   "paladin": 80,
+   "mage": 70
+  },
+  "coords": [
+   33242,
+   31164,
+   7
+  ],
+  "creatures": [
+   "Lizard Legionnaire",
+   "Lizard High Guard",
+   "Lizard Dragon Priest",
+   "Killer Caiman"
+  ]
+ },
+ {
+  "page": "Chazorai",
+  "name": "Chazorai",
+  "city": "Farmine",
+  "levels": {
+   "knight": 120,
+   "paladin": 100,
+   "mage": 90
+  },
+  "coords": [
+   33076,
+   31040,
+   7
+  ],
+  "creatures": [
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Draken Warmaster",
+   "Baron Brute",
+   "The Axeorcist",
+   "Menace",
+   "Fatality",
+   "Incineron",
+   "Coldheart",
+   "Dreadwing",
+   "Doomhowl",
+   "Haunter",
+   "The Dreadorian",
+   "Rocko",
+   "Tremorak",
+   "Tirecz"
+  ]
+ },
+ {
+  "page": "Chocolate_Mines",
+  "name": "Chocolate Mines",
+  "city": "Candia",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Candy Horror",
+   "Nibblemaw",
+   "Honey Elemental",
+   "Sugar Cube Worker",
+   "Fruit Drop",
+   "Sugar Daddy"
+  ]
+ },
+ {
+  "page": "Chor",
+  "name": "Chor",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 50,
+   "paladin": 50,
+   "mage": 50
+  },
+  "coords": [
+   32952,
+   32855,
+   7
+  ],
+  "creatures": [
+   "Poison Spider",
+   "Bat",
+   "Cobra",
+   "Crocodile",
+   "Larva",
+   "Lizard Sentinel",
+   "Lizard Templar",
+   "Lizard Snakecharmer",
+   "Scarab",
+   "Spit Nettle",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Chyllfroest",
+  "name": "Chyllfroest",
+  "city": "Svargrond",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32060,
+   31034,
+   7
+  ],
+  "creatures": [
+   "Penguin",
+   "Winter Wolf",
+   "Chakoya Toolshaper",
+   "Chakoya Tribewarden",
+   "Chakoya Windcaller",
+   "Polar Bear",
+   "Pirate Skeleton",
+   "Pirate Ghost",
+   "Frost Giant",
+   "Frost Giantess",
+   "Wyvern",
+   "Ice Golem",
+   "Crystal Spider",
+   "Lancer Beetle",
+   "Wailing Widow",
+   "Brimstone Bug",
+   "Giant Spider",
+   "Killer Caiman",
+   "Stampor",
+   "Mammoth",
+   "Frost Dragon Hatchling",
+   "Yeti",
+   "Frost Dragon",
+   "Ghastly Dragon",
+   "Undead Dragon",
+   "Behemoth",
+   "Hellspawn",
+   "Demon",
+   "Hellhound"
+  ]
+ },
+ {
+  "page": "Claustrophobic_Inferno",
+  "name": "Claustrophobic Inferno",
+  "city": "Kilmaresh",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Brachiodemon",
+   "Infernal Demon",
+   "Infernal Phantom"
+  ]
+ },
+ {
+  "page": "Cobra_Bastion",
+  "name": "Cobra Bastion",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Cobra Scout",
+   "Cobra Assassin",
+   "Cobra Vizier",
+   "Clutter",
+   "Cart Packed with Gold",
+   "Strange Rat",
+   "Ugly Monster",
+   "Gaffir",
+   "Custodian",
+   "Guard Captain Quaid",
+   "Scarlett Etzel"
+  ]
+ },
+ {
+  "page": "Cormaya_Dwarf_Cave",
+  "name": "Cormaya Dwarf Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   33345,
+   32027,
+   7
+  ],
+  "creatures": [
+   "Dwarf",
+   "Dwarf Soldier",
+   "Dwarf Guard",
+   "Dwarf Geomancer"
+  ]
+ },
+ {
+  "page": "Corrupted_Mines",
+  "name": "Corrupted Mines",
+  "city": "Newhaven",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32596,
+   32458,
+   7
+  ],
+  "creatures": [
+   "Corrupted Ghost",
+   "Corrupted Skeleton",
+   "The Corruptor"
+  ]
+ },
+ {
+  "page": "Corruption_Hole",
+  "name": "Corruption Hole",
+  "city": "Farmine",
+  "levels": {
+   "knight": 140,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": null,
+  "creatures": [
+   "Death Blob",
+   "Mutated Tiger",
+   "Mutated Bat",
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Lizard Chosen",
+   "Ghastly Dragon",
+   "The Voice of Ruin"
+  ]
+ },
+ {
+  "page": "Corym_Black_Market",
+  "name": "Corym Black Market",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 50,
+   "paladin": 45,
+   "mage": 45
+  },
+  "coords": [
+   32268,
+   32835,
+   7
+  ],
+  "creatures": [
+   "Bat",
+   "Cave Rat",
+   "Corym Charlatan",
+   "Corym Skirmisher",
+   "Corym Vanguard",
+   "Orc Berserker",
+   "Amazon",
+   "Wild Warrior",
+   "Minotaur Poacher",
+   "Minotaur Guard",
+   "Minotaur Mage",
+   "Forest Fury",
+   "Witch",
+   "Priestess",
+   "Kongra",
+   "Lizard Sentinel",
+   "Tarantula"
+  ]
+ },
+ {
+  "page": "Corym_Mines",
+  "name": "Corym Mines",
+  "city": "Venore",
+  "levels": {
+   "knight": 80,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   33055,
+   32012,
+   11
+  ],
+  "creatures": [
+   "Corym Charlatan",
+   "Corym Skirmisher",
+   "Corym Vanguard",
+   "Bat",
+   "Cave Rat",
+   "Tarantula",
+   "Stonerefiner"
+  ]
+ },
+ {
+  "page": "Court_of_Summer",
+  "name": "Court of Summer",
+  "city": "Feyrist",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   33584,
+   32207,
+   7
+  ],
+  "creatures": [
+   "Lacewing Moth",
+   "Crazed Summer Vanguard",
+   "Crazed Summer Rearguard",
+   "Insane Siren",
+   "Arachnophobica",
+   "Thanatursus"
+  ]
+ },
+ {
+  "page": "Court_of_Winter",
+  "name": "Court of Winter",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   32356,
+   31248,
+   3
+  ],
+  "creatures": [
+   "Hibernal Moth",
+   "Crazed Winter Vanguard",
+   "Crazed Winter Rearguard",
+   "Soul-Broken Harbinger",
+   "Arachnophobica",
+   "Thanatursus"
+  ]
+ },
+ {
+  "page": "Crimson_Court",
+  "name": "Crimson Court",
+  "city": "Thais",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   31962,
+   31898,
+   5
+  ],
+  "creatures": [
+   "Infernoid Blob",
+   "Infernoid Hound",
+   "Infernoid Soul",
+   "Infernoid Spiritual",
+   "Herald of Fire"
+  ]
+ },
+ {
+  "page": "Crumbling_Caverns",
+  "name": "Crumbling Caverns",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Cinder Wyrmling",
+   "Shell Drake"
+  ]
+ },
+ {
+  "page": "Crystal_Enigma",
+  "name": "Crystal Enigma",
+  "city": "Edron",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Headpecker",
+   "Mantosaurus",
+   "Mercurial Menace",
+   "Noxious Ripptor",
+   "Shrieking Cry-Stal"
+  ]
+ },
+ {
+  "page": "Crystal_Gardens",
+  "name": "Crystal Gardens",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 80,
+   "paladin": 75,
+   "mage": 70
+  },
+  "coords": [
+   32020,
+   32888,
+   6
+  ],
+  "creatures": [
+   "Pirate Skeleton",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Ghost",
+   "Earth Elemental",
+   "Crystalcrusher",
+   "Wyvern",
+   "Wiggler",
+   "Crystal Spider",
+   "Massive Earth Elemental",
+   "Drillworm",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Crystal_Grounds",
+  "name": "Crystal Grounds",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   33002,
+   31868,
+   13
+  ],
+  "creatures": [
+   "Earth Elemental",
+   "Crystal Crusher",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Cult_Cave",
+  "name": "Cult Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 30,
+   "paladin": 25,
+   "mage": 30
+  },
+  "coords": [
+   32359,
+   32721,
+   7
+  ],
+  "creatures": [
+   "Novice of the Cult",
+   "Tarantula",
+   "Witch",
+   "Bonelord",
+   "Dark Monk",
+   "Black Sheep",
+   "Ghoul",
+   "Acolyte of the Cult",
+   "Adept of the Cult",
+   "Vampire",
+   "Elder Bonelord"
+  ]
+ },
+ {
+  "page": "Cyclopolis",
+  "name": "Cyclopolis",
+  "city": "Edron",
+  "levels": {
+   "knight": 40,
+   "paladin": 34,
+   "mage": 45
+  },
+  "coords": [
+   33251,
+   31698,
+   7
+  ],
+  "creatures": [
+   "Cyclops",
+   "Cyclops Drone",
+   "Dwarf Soldier",
+   "Dwarf Guard",
+   "Wild Warrior",
+   "Orc Leader",
+   "Orc Berserker",
+   "Minotaur Mage",
+   "Minotaur Guard",
+   "Minotaur Archer",
+   "Elf Scout",
+   "Elf Arcanist",
+   "Scorpion",
+   "Cyclops Smith",
+   "Fire Elemental",
+   "Dragon",
+   "Dragon Lord",
+   "Behemoth"
+  ]
+ },
+ {
+  "page": "Cyclops_Camp",
+  "name": "Cyclops Camp",
+  "city": "Thais",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 25
+  },
+  "coords": [
+   32352,
+   32391,
+   7
+  ],
+  "creatures": [
+   "Wasp",
+   "Wisp",
+   "Cyclops",
+   "Cyclops Smith"
+  ]
+ },
+ {
+  "page": "Darama_Terramite_Cave",
+  "name": "Darama Terramite Cave",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 30,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   33104,
+   32697,
+   7
+  ],
+  "creatures": [
+   "Terramite"
+  ]
+ },
+ {
+  "page": "Darashia_Dragon_Lair",
+  "name": "Darashia Dragon Lair",
+  "city": "Darashia",
+  "levels": {
+   "knight": 40,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   33264,
+   32277,
+   7
+  ],
+  "creatures": [
+   "Dragon",
+   "Dragon Hatchling",
+   "Dragon Lord",
+   "Demodras"
+  ]
+ },
+ {
+  "page": "Darashia_Rotworm_Caves",
+  "name": "Darashia Rotworm Caves",
+  "city": "Darashia",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   33309,
+   32329,
+   7
+  ],
+  "creatures": [
+   "Rotworm",
+   "Carrion Worm",
+   "Rotworm Queen"
+  ]
+ },
+ {
+  "page": "Darashia_Wyrm_Hills",
+  "name": "Darashia Wyrm Hills",
+  "city": "Darashia",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 90
+  },
+  "coords": [
+   33256,
+   32325,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Sandcrawler",
+   "Lion",
+   "Wyrm",
+   "Werehyaena Shaman",
+   "Werehyaena"
+  ]
+ },
+ {
+  "page": "Dark_Cathedral",
+  "name": "Dark Cathedral",
+  "city": "Venore",
+  "levels": {
+   "knight": 25,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   32664,
+   32344,
+   7
+  ],
+  "creatures": [
+   "Bat",
+   "Poison Spider",
+   "Centipede",
+   "Skeleton",
+   "Rotworm",
+   "Scorpion",
+   "Smuggler",
+   "Wild Warrior",
+   "Bandit",
+   "Ghoul",
+   "Dark Apprentice",
+   "Assassin",
+   "Ghost",
+   "Tarantula",
+   "Witch",
+   "Dark Monk",
+   "Hunter",
+   "Mummy",
+   "Slime",
+   "Stone Golem",
+   "Bonelord",
+   "Dark Magician",
+   "Monk (Creature)",
+   "Demon Skeleton",
+   "Rukor Zad",
+   "Vampire",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Dark_Grounds",
+  "name": "Dark Grounds",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 200
+  },
+  "coords": [
+   33556,
+   32329,
+   7
+  ],
+  "creatures": [
+   "Sight of Surrender"
+  ]
+ },
+ {
+  "page": "Dark_Pyramid",
+  "name": "Dark Pyramid",
+  "city": "Darashia",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   33307,
+   32286,
+   7
+  ],
+  "creatures": [
+   "Minotaur",
+   "Minotaur Archer",
+   "Minotaur Guard",
+   "Minotaur Mage",
+   "Mummy"
+  ]
+ },
+ {
+  "page": "Darklight_Core",
+  "name": "Darklight Core",
+  "city": "Northern Darama",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Walking Pillar",
+   "Darklight Source",
+   "Darklight Striker",
+   "Darklight Matter"
+  ]
+ },
+ {
+  "page": "Dawnport_Crystal_Dungeon",
+  "name": "Dawnport Crystal Dungeon",
+  "city": "Dawnport",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 10
+  },
+  "coords": null,
+  "creatures": [
+   "Mountain Troll",
+   "Troll Trained Salamander",
+   "Dawnfly",
+   "Poison Spider",
+   "Minotaur Bruiser",
+   "Minotaur Poacher"
+  ]
+ },
+ {
+  "page": "Deep_Desert",
+  "name": "Deep Desert",
+  "city": "Darashia",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": [
+   33106,
+   32383,
+   7
+  ],
+  "creatures": [
+   "Sandcrawler",
+   "Skeleton Elite Warrior",
+   "Undead Elite Gladiator"
+  ]
+ },
+ {
+  "page": "Deeper_Banuta",
+  "name": "Deeper Banuta",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 120,
+   "paladin": 90,
+   "mage": 95
+  },
+  "coords": [
+   32853,
+   32669,
+   7
+  ],
+  "creatures": [
+   "Centipede",
+   "Gargoyle",
+   "Carniphila",
+   "Slime",
+   "Stone Golem",
+   "Bonelord",
+   "Green Djinn",
+   "Fire Elemental",
+   "Acid Blob",
+   "Elder Bonelord",
+   "Ice Golem",
+   "Efreet",
+   "Earth Elemental",
+   "Bonebeast",
+   "Water Elemental",
+   "Giant Spider",
+   "Souleater",
+   "Massive Fire Elemental",
+   "Eternal Guardian",
+   "Frost Dragon",
+   "Hydra",
+   "Nightmare",
+   "Behemoth",
+   "Hellspawn",
+   "Serpent Spawn",
+   "Medusa",
+   "Phantasm",
+   "Ghastly Dragon"
+  ]
+ },
+ {
+  "page": "Deeper_Catacombs",
+  "name": "Deeper Catacombs",
+  "city": "Darashia",
+  "levels": {
+   "knight": 15,
+   "paladin": 10,
+   "mage": 10
+  },
+  "coords": null,
+  "creatures": [
+   "Rat",
+   "Cave Rat",
+   "Skeleton",
+   "Ghoul",
+   "Crypt Shambler",
+   "Koshei the Deathless"
+  ]
+ },
+ {
+  "page": "Demon_Forge",
+  "name": "Demon Forge",
+  "city": "Edron",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 105
+  },
+  "coords": null,
+  "creatures": [
+   "Fire Devil",
+   "Fire Elemental",
+   "Hellfire Fighter",
+   "Massive Fire Elemental",
+   "Gargoyle",
+   "Stone Golem",
+   "Behemoth",
+   "Juggernaut",
+   "Ushuriel",
+   "Crystal Spider",
+   "Ice Golem",
+   "Spectre",
+   "Hand of Cursed Fate",
+   "Phantasm",
+   "Nightmare",
+   "Giant Spider",
+   "Massive Water Elemental",
+   "Quara Pincher",
+   "Quara Predator",
+   "Quara Hydromancer",
+   "Zugurosh",
+   "Dark Torturer",
+   "Betrayed Wraith",
+   "Lost Soul",
+   "Plaguesmith",
+   "Fury",
+   "Destroyer",
+   "Madareth",
+   "Defiler",
+   "Son of Verminor",
+   "Blightwalker",
+   "Hellhound",
+   "Latrivan",
+   "Golgordan",
+   "Warlock",
+   "Lich",
+   "Undead Dragon",
+   "Braindeath",
+   "Vampire",
+   "Efreet",
+   "Diabolic Imp",
+   "Demon",
+   "Annihilon",
+   "Bonebeast",
+   "Ancient Scarab",
+   "Dreadbeast",
+   "Hellgorak"
+  ]
+ },
+ {
+  "page": "Demon_Hell",
+  "name": "Demon Hell",
+  "city": "Edron",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": null,
+  "creatures": [
+   "Fire Elemental",
+   "Demon",
+   "Banshee"
+  ]
+ },
+ {
+  "page": "Demona",
+  "name": "Demona",
+  "city": "Carlin",
+  "levels": {
+   "knight": 100,
+   "paladin": 80,
+   "mage": 70
+  },
+  "coords": [
+   32479,
+   31663,
+   14
+  ],
+  "creatures": [
+   "Minotaur Guard",
+   "Stone Golem",
+   "Dwarf Guard",
+   "Elf Arcanist",
+   "Dragon",
+   "Warlock",
+   "Infernalist",
+   "Zarabustor"
+  ]
+ },
+ {
+  "page": "Demonwar_Crypt",
+  "name": "Demonwar Crypt",
+  "city": "Edron",
+  "levels": {
+   "knight": 70,
+   "paladin": 65,
+   "mage": 60
+  },
+  "coords": [
+   33167,
+   31648,
+   13
+  ],
+  "creatures": [
+   "Askarak Demon",
+   "Shaburak Demon",
+   "Askarak Lord",
+   "Shaburak Lord",
+   "Askarak Prince",
+   "Shaburak Prince"
+  ]
+ },
+ {
+  "page": "Desecrated_Glade",
+  "name": "Desecrated Glade",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   32615,
+   32266,
+   7
+  ],
+  "creatures": [
+   "Cave Parrot",
+   "Orclops Doomhauler",
+   "Orclops Ravager"
+  ]
+ },
+ {
+  "page": "Desert_Dungeon",
+  "name": "Desert Dungeon",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 30,
+   "paladin": 25,
+   "mage": 25
+  },
+  "coords": [
+   32649,
+   32094,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Spider",
+   "Poison Spider",
+   "Bear",
+   "Orc",
+   "Rotworm",
+   "White Tiger",
+   "Scorpion",
+   "Orc Warrior",
+   "Minotaur Archer",
+   "Fire Devil",
+   "Minotaur Mage",
+   "Slime",
+   "Minotaur Guard",
+   "Bonelord",
+   "Orc Berserker",
+   "Banshee"
+  ]
+ },
+ {
+  "page": "Dessert_Dungeons",
+  "name": "Dessert Dungeons",
+  "city": "Candia",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Angry Sugar Fairy",
+   "Candy Floss Elemental",
+   "Goggle Cake",
+   "Truffle Cook"
+  ]
+ },
+ {
+  "page": "Draconia",
+  "name": "Draconia",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 50,
+   "paladin": 45,
+   "mage": 40
+  },
+  "coords": [
+   32802,
+   31589,
+   7
+  ],
+  "creatures": [
+   "Bat",
+   "Poison Spider",
+   "Skeleton",
+   "Rotworm",
+   "Scorpion",
+   "Carrion Worm",
+   "Ghoul",
+   "Mummy",
+   "Slime",
+   "Demon Skeleton",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Dragonblaze_Peaks",
+  "name": "Dragonblaze Peaks",
+  "city": "Farmine",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   33228,
+   31305,
+   7
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Dragon",
+   "Dragon Lord Hatchling",
+   "Dragon Lord",
+   "Frost Dragon Hatchling",
+   "Frost Dragon"
+  ]
+ },
+ {
+  "page": "Dream_Labyrinth",
+  "name": "Dream Labyrinth",
+  "city": "Feyrist",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Hibernal Moth",
+   "Lacewing Moth",
+   "Crazed Summer Rearguard",
+   "Crazed Summer Vanguard",
+   "Crazed Winter Rearguard",
+   "Crazed Winter Vanguard",
+   "Arachnophobica",
+   "Insane Siren",
+   "Soul-Broken Harbinger",
+   "Thanatursus"
+  ]
+ },
+ {
+  "page": "Drefia_Grim_Reaper_Dungeons",
+  "name": "Drefia Grim Reaper Dungeons",
+  "city": "Darashia",
+  "levels": {
+   "knight": 170,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": null,
+  "creatures": [
+   "Tarnished Spirit",
+   "Demon Skeleton",
+   "Zombie",
+   "Necromancer",
+   "Lich",
+   "Shadow Pupil",
+   "Banshee",
+   "Gravedigger",
+   "Spectre",
+   "Grim Reaper"
+  ]
+ },
+ {
+  "page": "Drefia_Wyrm_Lair",
+  "name": "Drefia Wyrm Lair",
+  "city": "Darashia",
+  "levels": {
+   "knight": 90,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   33070,
+   32396,
+   13
+  ],
+  "creatures": [
+   "Skeleton",
+   "Scorpion",
+   "Skeleton Warrior",
+   "Ghoul",
+   "Ghost",
+   "Stalker",
+   "Mummy",
+   "Demon Skeleton",
+   "Vampire",
+   "Priestess",
+   "Necromancer",
+   "Wyrm",
+   "Elder Wyrm",
+   "Grim Reaper"
+  ]
+ },
+ {
+  "page": "Drefia",
+  "name": "Drefia",
+  "city": "Darashia",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 13
+  },
+  "coords": [
+   33018,
+   32443,
+   7
+  ],
+  "creatures": [
+   "Skeleton Warrior",
+   "Ghoul",
+   "Pirate Skeleton",
+   "Stalker",
+   "Ghost",
+   "Demon Skeleton",
+   "Pirate Ghost",
+   "Deepsea Blood Crab",
+   "Necromancer",
+   "Necropharus",
+   "Blood Hand",
+   "Blood Priest",
+   "Priestess",
+   "Shadow Pupil",
+   "Zombie",
+   "Gravedigger",
+   "White Shade",
+   "Lich",
+   "Wyrm",
+   "Elder Wyrm",
+   "Grim Reaper",
+   "Tyrn",
+   "Seagull",
+   "Snake",
+   "Sandcrawler",
+   "Hyaena",
+   "Skeleton",
+   "Scorpion",
+   "Slime",
+   "Bonelord",
+   "Vampire",
+   "Tarnished Spirit"
+  ]
+ },
+ {
+  "page": "Drillworm_Caves",
+  "name": "Drillworm Caves",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 120,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   32658,
+   32012,
+   13
+  ],
+  "creatures": [
+   "Carrion Worm",
+   "Stone Golem",
+   "Earth Elemental",
+   "Wyvern",
+   "Giant Spider",
+   "Drillworm"
+  ]
+ },
+ {
+  "page": "Druid_Room",
+  "name": "Druid Room",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": 70
+  },
+  "coords": null,
+  "creatures": [
+   "Diabolic Imp",
+   "Nightmare",
+   "Spectre"
+  ]
+ },
+ {
+  "page": "Dryad_Gardens",
+  "name": "Dryad Gardens",
+  "city": "Edron",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   33264,
+   32014,
+   7
+  ],
+  "creatures": [
+   "Rabbit",
+   "Deer",
+   "Emerald Damselfly",
+   "Leaf Golem",
+   "Marsh Stalker",
+   "Wilting Leaf Golem",
+   "Forest Fury",
+   "Haunted Treeling",
+   "Elder Forest Fury",
+   "Earth Elemental"
+  ]
+ },
+ {
+  "page": "Dusalk's_Troll_Clan_Cave",
+  "name": "Dusalk's Troll Clan Cave",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 9
+  },
+  "coords": [
+   32663,
+   31970,
+   7
+  ],
+  "creatures": [
+   "Bat",
+   "Rat",
+   "Bug",
+   "Troll",
+   "Troll Champion",
+   "Rotworm",
+   "Minotaur Archer",
+   "Minotaur Mage",
+   "Slime"
+  ]
+ },
+ {
+  "page": "Dwacatra",
+  "name": "Dwacatra",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 27
+  },
+  "coords": null,
+  "creatures": [
+   "Cyclops",
+   "Dwarf",
+   "Dwarf Guard",
+   "Dwarf Soldier",
+   "Minotaur",
+   "Minotaur Archer",
+   "Minotaur Mage",
+   "Orc Berserker",
+   "Orc Shaman",
+   "Orc Spearman",
+   "Orc Warrior",
+   "Troll",
+   "Minotaur Guard"
+  ]
+ },
+ {
+  "page": "Dwarf_Mines",
+  "name": "Dwarf Mines",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 8,
+   "paladin": 13,
+   "mage": 14
+  },
+  "coords": null,
+  "creatures": [
+   "Deer",
+   "Snake",
+   "Bat",
+   "Spider",
+   "Wolf",
+   "Poison Spider",
+   "Bear",
+   "Rotworm",
+   "Dwarf",
+   "Dwarf Soldier",
+   "Tarantula",
+   "Witch",
+   "Slime",
+   "Deepling Scout",
+   "Dwarf Guard",
+   "Dwarf Geomancer",
+   "Giant Spider",
+   "Lost Thrower",
+   "Lost Husher",
+   "Lost Basher",
+   "Enslaved Dwarf"
+  ]
+ },
+ {
+  "page": "Dwelling_of_the_Forgotten",
+  "name": "Dwelling of the Forgotten",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": null,
+  "creatures": [
+   "Cave Chimera",
+   "Varnished Diremaw",
+   "Tremendous Tyrant"
+  ]
+ },
+ {
+  "page": "Dworc_Camp",
+  "name": "Dworc Camp",
+  "city": "Port Hope",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32900,
+   32792,
+   7
+  ],
+  "creatures": [
+   "Dworc Venomsniper",
+   "Dworc Fleshhunter",
+   "Dworc Voodoomaster",
+   "Oodok Witchmaster"
+  ]
+ },
+ {
+  "page": "Earth_Sphere",
+  "name": "Earth Sphere",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": 80
+  },
+  "coords": null,
+  "creatures": [
+   "Muddy Earth Elemental",
+   "Jagged Earth Elemental",
+   "Earth Overlord"
+  ]
+ },
+ {
+  "page": "Ebb_and_Flow",
+  "name": "Ebb and Flow",
+  "city": "Kilmaresh",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Bony Sea Devil",
+   "Capricious Phantom",
+   "Hazardous Phantom",
+   "Turbulent Elemental"
+  ]
+ },
+ {
+  "page": "Edron_Bog_Raider_Cave",
+  "name": "Edron Bog Raider Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 50,
+   "paladin": 42,
+   "mage": 42
+  },
+  "coords": [
+   33303,
+   31786,
+   7
+  ],
+  "creatures": [
+   "Rotworm",
+   "Carrion Worm",
+   "Bog Raider"
+  ]
+ },
+ {
+  "page": "Edron_Dragon_Lair",
+  "name": "Edron Dragon Lair",
+  "city": "Edron",
+  "levels": {
+   "knight": 65,
+   "paladin": 40,
+   "mage": 42
+  },
+  "coords": [
+   33098,
+   31701,
+   7
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Dragon Lord Hatchling",
+   "Wyvern",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Edron_Earth_Elemental_Cave",
+  "name": "Edron Earth Elemental Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 50,
+   "paladin": 45,
+   "mage": 25
+  },
+  "coords": [
+   33158,
+   31719,
+   7
+  ],
+  "creatures": [
+   "Earth Elemental",
+   "Bog Raider"
+  ]
+ },
+ {
+  "page": "Edron_Goblin_Cave",
+  "name": "Edron Goblin Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 10
+  },
+  "coords": [
+   33108,
+   31850,
+   7
+  ],
+  "creatures": [
+   "Goblin",
+   "Goblin Assassin",
+   "Goblin Scavenger",
+   "Bug",
+   "Wasp"
+  ]
+ },
+ {
+  "page": "Edron_Lycanthropes_Cave",
+  "name": "Edron Lycanthropes Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   33179,
+   31922,
+   7
+  ],
+  "creatures": [
+   "Werefox",
+   "Werebadger",
+   "Werewolf",
+   "Wereboar",
+   "Werebear",
+   "Bloodback",
+   "Sharpclaw",
+   "Darkfang",
+   "Black Vixen",
+   "Shadowpelt"
+  ]
+ },
+ {
+  "page": "Edron_Orc_Cave",
+  "name": "Edron Orc Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   33173,
+   31901,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Badger",
+   "Snake",
+   "Bat",
+   "Fox",
+   "Poison Spider",
+   "Orc",
+   "Orc Spearman",
+   "Orc Warrior",
+   "Wisp",
+   "Orc Shaman",
+   "Orc Berserker",
+   "Orc Leader",
+   "Orc Cult Minion",
+   "Orc Cult Inquisitor",
+   "Orc Cult Priest",
+   "Orc Cult Fanatic",
+   "Orc Cultist",
+   "Orclops Doomhauler",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Edron_Rotworm_Cave",
+  "name": "Edron Rotworm Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   33213,
+   31890,
+   7
+  ],
+  "creatures": [
+   "Rotworm",
+   "Carrion Worm",
+   "Rotworm Queen"
+  ]
+ },
+ {
+  "page": "Edron_Troll_Cave",
+  "name": "Edron Troll Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": [
+   33117,
+   31781,
+   7
+  ],
+  "creatures": [
+   "Troll",
+   "Troll Champion",
+   "Bear",
+   "Frost Troll",
+   "Rat"
+  ]
+ },
+ {
+  "page": "Edron_Troll-Goblin_Peninsula",
+  "name": "Edron Troll-Goblin Peninsula",
+  "city": "Edron",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": null,
+  "creatures": [
+   "Butterfly (Purple)",
+   "Seagull",
+   "Deer",
+   "Snake",
+   "Bug",
+   "Wolf",
+   "Troll",
+   "Goblin",
+   "Goblin Scavenger"
+  ]
+ },
+ {
+  "page": "Edron_Undead_Cave",
+  "name": "Edron Undead Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 50,
+   "paladin": 50,
+   "mage": 45
+  },
+  "coords": [
+   33229,
+   31764,
+   7
+  ],
+  "creatures": [
+   "Bat",
+   "Cave Rat",
+   "Skeleton",
+   "Ghoul",
+   "Vampire",
+   "Sir Valorcrest"
+  ]
+ },
+ {
+  "page": "Edron_Vampire_Crypt",
+  "name": "Edron Vampire Crypt",
+  "city": "Edron",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   33109,
+   31722,
+   7
+  ],
+  "creatures": [
+   "Skeleton Warrior",
+   "Ghoul",
+   "Demon Skeleton",
+   "Vampire",
+   "Bonebeast",
+   "Necromancer",
+   "Snake",
+   "Vampire Viscount",
+   "Vampire Bride"
+  ]
+ },
+ {
+  "page": "Edron_Wyvern_Hill",
+  "name": "Edron Wyvern Hill",
+  "city": "Edron",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 45
+  },
+  "coords": [
+   33221,
+   31769,
+   7
+  ],
+  "creatures": [
+   "Wyvern",
+   "Heoni"
+  ]
+ },
+ {
+  "page": "Elvenbane",
+  "name": "Elvenbane",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 19
+  },
+  "coords": [
+   32590,
+   31645,
+   7
+  ],
+  "creatures": [
+   "Wasp",
+   "Orc",
+   "Orc Spearman",
+   "Elf",
+   "Orc Warrior",
+   "Troll",
+   "Dwarf",
+   "Minotaur",
+   "Minotaur Guard",
+   "Orc Berserker",
+   "Hunter",
+   "Minotaur Archer",
+   "Orc Shaman",
+   "Minotaur Mage",
+   "Elf Arcanist",
+   "Demon Skeleton",
+   "Dragon"
+  ]
+ },
+ {
+  "page": "Energy_Elemental_Lair",
+  "name": "Energy Elemental Lair",
+  "city": "Darashia",
+  "levels": {
+   "knight": 75,
+   "paladin": 70,
+   "mage": 70
+  },
+  "coords": [
+   33176,
+   32548,
+   7
+  ],
+  "creatures": [
+   "Energy Elemental"
+  ]
+ },
+ {
+  "page": "Energy_Sphere",
+  "name": "Energy Sphere",
+  "city": "Edron",
+  "levels": {
+   "knight": 80,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33268,
+   31832,
+   10
+  ],
+  "creatures": [
+   "Charged Energy Elemental",
+   "Overcharged Energy Elemental",
+   "Energy Overlord"
+  ]
+ },
+ {
+  "page": "Exotic_Cave",
+  "name": "Exotic Cave",
+  "city": "Issavi",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": null,
+  "creatures": [
+   "Exotic Cave Spider",
+   "Exotic Bat"
+  ]
+ },
+ {
+  "page": "Factory_Quarter",
+  "name": "Factory Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 35,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   32924,
+   31283,
+   7
+  ],
+  "creatures": [
+   "Dog",
+   "Cat",
+   "Seagull",
+   "Pig",
+   "Rabbit",
+   "Badger",
+   "Rat",
+   "Snake",
+   "Spider",
+   "Bug",
+   "Wolf",
+   "Poison Spider",
+   "Crab",
+   "Centipede",
+   "Crazed Beggar",
+   "Goblin Scavenger",
+   "Larva",
+   "Dwarf",
+   "Smuggler",
+   "Amazon",
+   "Bandit",
+   "Gang Member",
+   "Poacher",
+   "Damaged Worker Golem",
+   "Dark Apprentice",
+   "Assassin",
+   "Pirate Marauder",
+   "Mutated Human",
+   "Slime",
+   "Mad Scientist",
+   "Fire Elemental",
+   "Frost Dragon Hatchling",
+   "Worker Golem",
+   "War Golem"
+  ]
+ },
+ {
+  "page": "Falcon_Bastion",
+  "name": "Falcon Bastion",
+  "city": "Farmine",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": [
+   33362,
+   31343,
+   7
+  ],
+  "creatures": [
+   "Sandcrawler",
+   "Falcon Paladin",
+   "Falcon Knight",
+   "Grand Commander Soeren",
+   "Grand Chaplain Gaunder",
+   "Preceptor Lazare",
+   "Grand Canon Dominus",
+   "Grand Master Oberon",
+   "Dazed Leaf Golem",
+   "Jailer",
+   "Thawing Dragon Lord"
+  ]
+ },
+ {
+  "page": "Farmine_Mines",
+  "name": "Farmine Mines",
+  "city": "Farmine",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   33037,
+   31478,
+   11
+  ],
+  "creatures": [
+   "Gargoyle",
+   "Gozzler",
+   "Stone Golem"
+  ]
+ },
+ {
+  "page": "Femor_Hills",
+  "name": "Femor Hills",
+  "city": "Carlin",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 9
+  },
+  "coords": [
+   32569,
+   31803,
+   7
+  ],
+  "creatures": [
+   "Chicken",
+   "Black Sheep",
+   "Sheep",
+   "Pig",
+   "Bat",
+   "Wolf",
+   "Bug",
+   "Goblin",
+   "Skeleton",
+   "Goblin Scavenger",
+   "Rotworm",
+   "Goblin Assassin",
+   "Goblin Leader",
+   "Hunter",
+   "Cyclops",
+   "Demon Skeleton",
+   "Orc",
+   "Orc Warrior",
+   "War Wolf",
+   "Orc Shaman",
+   "Orc Rider",
+   "Orc Berserker",
+   "Orc Warlord",
+   "Wild Warrior"
+  ]
+ },
+ {
+  "page": "Fenrock_Dragon_Lair",
+  "name": "Fenrock Dragon Lair",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 80
+  },
+  "coords": [
+   32600,
+   31394,
+   15
+  ],
+  "creatures": [
+   "Dragon Lord Hatchling",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Fenrock",
+  "name": "Fenrock",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 25
+  },
+  "coords": [
+   32543,
+   31290,
+   7
+  ],
+  "creatures": [
+   "Barbarian Headsplitter",
+   "Barbarian Skullhunter",
+   "Barbarian Brutetamer",
+   "Rotworm",
+   "Crocodile",
+   "Carrion Worm",
+   "Tortoise",
+   "Rift Scythe",
+   "Rift Worm",
+   "War Golem",
+   "Goblin",
+   "Skeleton",
+   "Goblin Scavenger",
+   "Skeleton Warrior",
+   "Goblin Assassin",
+   "Goblin Leader",
+   "Ghoul",
+   "Scarab",
+   "Bonelord",
+   "Gozzler",
+   "Dragon Hatchling",
+   "Fire Elemental",
+   "Elder Bonelord",
+   "Bonebeast",
+   "Necromancer",
+   "Wyvern",
+   "Dragon",
+   "Ancient Scarab",
+   "Lich",
+   "Giant Spider",
+   "Braindeath",
+   "Wyrm",
+   "Dragon Lord",
+   "Diabolic Imp",
+   "Warlock"
+  ]
+ },
+ {
+  "page": "Ferngrims_Gate",
+  "name": "Ferngrims Gate",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 55,
+   "paladin": 50,
+   "mage": 45
+  },
+  "coords": [
+   32780,
+   31831,
+   7
+  ],
+  "creatures": [
+   "Rabbit",
+   "Deer",
+   "White Deer",
+   "Wisp",
+   "Snake",
+   "Troll",
+   "Wolf",
+   "Bear",
+   "Rotworm",
+   "Poacher",
+   "Dwarf Soldier",
+   "Hunter",
+   "Dwarf Guard",
+   "Wyvern",
+   "Dragon"
+  ]
+ },
+ {
+  "page": "Ferumbras_Citadel",
+  "name": "Ferumbras Citadel",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 140,
+   "paladin": 140,
+   "mage": 160
+  },
+  "coords": [
+   32121,
+   32688,
+   7
+  ],
+  "creatures": [
+   "Lich",
+   "Serpent Spawn",
+   "Hydra",
+   "Fire Elemental",
+   "Dragon Lord",
+   "Behemoth",
+   "Warlock",
+   "Demon",
+   "Magicthrower",
+   "Ferumbras"
+  ]
+ },
+ {
+  "page": "Feyrist_Meadows",
+  "name": "Feyrist Meadows",
+  "city": "Feyrist",
+  "levels": {
+   "knight": 100,
+   "paladin": 70,
+   "mage": 100
+  },
+  "coords": [
+   33510,
+   32229,
+   7
+  ],
+  "creatures": [
+   "Butterfly (Blue)",
+   "Butterfly (Purple)",
+   "Faun",
+   "Nymph",
+   "Pixie",
+   "Pooka",
+   "Swan Maiden",
+   "Boogy",
+   "Dark Faun",
+   "Twisted Pooka",
+   "Enfeebled Silencer",
+   "Weakened Frazzlemaw"
+  ]
+ },
+ {
+  "page": "Fibula_Dungeon",
+  "name": "Fibula Dungeon",
+  "city": "Thais",
+  "levels": {
+   "knight": 9,
+   "paladin": 9,
+   "mage": 9
+  },
+  "coords": [
+   32171,
+   32440,
+   7
+  ],
+  "creatures": [
+   "Poison Spider",
+   "Orc",
+   "Rotworm",
+   "Carrion_Worm",
+   "Bonelord",
+   "Skeleton",
+   "Demon Skeleton",
+   "Minotaur",
+   "Minotaur Archer",
+   "Minotaur Guard",
+   "Minotaur Mage",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Fiehonja",
+  "name": "Fiehonja",
+  "city": "Gray Beach",
+  "levels": {
+   "knight": 160,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": null,
+  "creatures": [
+   "Fish (Creature)",
+   "Jellyfish",
+   "Calamary",
+   "Northern Pike (Creature)",
+   "Manta Ray",
+   "Deepling Worker",
+   "Deepling Scout",
+   "Shark",
+   "Deepling Spellsinger",
+   "Deepling Warrior",
+   "Deepling Master Librarian",
+   "Deepling Guard",
+   "Deepling Elite",
+   "Deepling Tyrant"
+  ]
+ },
+ {
+  "page": "Fields_of_Glory",
+  "name": "Fields of Glory",
+  "city": "Carlin",
+  "levels": {
+   "knight": 15,
+   "paladin": 15,
+   "mage": 15
+  },
+  "coords": [
+   32362,
+   31683,
+   7
+  ],
+  "creatures": [
+   "Rabbit",
+   "Deer",
+   "Rat",
+   "Bat",
+   "Snake",
+   "Spider",
+   "Bug",
+   "Wolf",
+   "Poison Spider",
+   "Bear",
+   "Wasp",
+   "Goblin",
+   "Rotworm",
+   "Poacher",
+   "Amazon",
+   "Valkyrie",
+   "Witch"
+  ]
+ },
+ {
+  "page": "Fire_Dragon_Dojo",
+  "name": "Fire Dragon Dojo",
+  "city": "Farmine",
+  "levels": {
+   "knight": 140,
+   "paladin": 90,
+   "mage": 110
+  },
+  "coords": [
+   33181,
+   31202,
+   7
+  ],
+  "creatures": [
+   "Lizard Chosen"
+  ]
+ },
+ {
+  "page": "Fire_Sphere",
+  "name": "Fire Sphere",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": 80
+  },
+  "coords": null,
+  "creatures": [
+   "Blazing Fire Elemental",
+   "Blistering Fire Elemental",
+   "Fire Overlord"
+  ]
+ },
+ {
+  "page": "Folda",
+  "name": "Folda",
+  "city": "Carlin",
+  "levels": {
+   "knight": 7,
+   "paladin": 7,
+   "mage": 7
+  },
+  "coords": [
+   32020,
+   31572,
+   7
+  ],
+  "creatures": [
+   "Winter Wolf",
+   "Frost Troll",
+   "Wyvern",
+   "Rabbit",
+   "Deer",
+   "Polar Bear",
+   "Yeti",
+   "Rat",
+   "Bat",
+   "Spider",
+   "Bug",
+   "Troll",
+   "Poison Spider",
+   "Rotworm",
+   "Minotaur",
+   "Minotaur Archer",
+   "Wasp",
+   "Orc",
+   "Orc Spearman",
+   "Orc Warrior",
+   "Minotaur Mage",
+   "Slime",
+   "Snake",
+   "Scorpion",
+   "Minotaur Guard",
+   "Bonelord",
+   "Water Elemental"
+  ]
+ },
+ {
+  "page": "Forbidden_Lands",
+  "name": "Forbidden Lands",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 100,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   32973,
+   32549,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Crab",
+   "Cobra",
+   "Centipede",
+   "Tiger",
+   "Spit Nettle",
+   "Slime",
+   "Tarantula",
+   "Carniphila",
+   "Stone Golem",
+   "Terror Bird",
+   "Elephant",
+   "Massive Earth Elemental",
+   "Giant Spider",
+   "Hydra",
+   "Behemoth"
+  ]
+ },
+ {
+  "page": "Forbidden_Temple_(Carlin)",
+  "name": "Forbidden Temple (Carlin)",
+  "city": "Carlin",
+  "levels": {
+   "knight": 90,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": null,
+  "creatures": [
+   "Cult Believer",
+   "Vicious Squire",
+   "Renegade Knight",
+   "Vile Grandmaster",
+   "Cult Enforcer",
+   "Cult Scholar"
+  ]
+ },
+ {
+  "page": "Forbidden_Temple",
+  "name": "Forbidden Temple",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 60,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   33315,
+   32675,
+   7
+  ],
+  "creatures": [
+   "Cobra",
+   "Novice of the Cult",
+   "Lizard Sentinel",
+   "Lizard Templar",
+   "Lizard Snakecharmer",
+   "Acolyte of the Cult",
+   "Adept of the Cult",
+   "Enlightened of the Cult"
+  ]
+ },
+ {
+  "page": "Foreigner_Quarter/Elves",
+  "name": "Foreigner Quarter/Elves",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 19
+  },
+  "coords": [
+   32753,
+   31289,
+   7
+  ],
+  "creatures": [
+   "Elf",
+   "Elf Scout",
+   "Elf Arcanist",
+   "Dragon",
+   "Hydra",
+   "Serpent Spawn"
+  ]
+ },
+ {
+  "page": "Foreigner_Quarter",
+  "name": "Foreigner Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 25,
+   "paladin": 25,
+   "mage": 19
+  },
+  "coords": [
+   32709,
+   31308,
+   7
+  ],
+  "creatures": [
+   "Orc Spearman",
+   "Orc Warrior",
+   "Orc Shaman",
+   "Orc Berserker",
+   "Orc Warlord",
+   "Hydra",
+   "Serpent Spawn",
+   "Dragon",
+   "Elf Arcanist",
+   "Elf Scout",
+   "Elf",
+   "Minotaur",
+   "Minotaur Mage",
+   "Minotaur Guard",
+   "Minotaur Archer",
+   "Cyclops",
+   "Blood Crab (Underwater)",
+   "Cat",
+   "Dog",
+   "Pig",
+   "Troll",
+   "Goblin",
+   "Swamp Troll",
+   "Crazed Beggar",
+   "Troll Champion",
+   "Dworc Fleshhunter",
+   "Dworc Venomsniper",
+   "Smuggler",
+   "Amazon",
+   "Wild Warrior",
+   "Nomad (Basic)",
+   "Poacher",
+   "Bandit",
+   "Gang Member",
+   "Valkyrie",
+   "Lizard Sentinel",
+   "Lizard Templar",
+   "Barbarian Headsplitter",
+   "Stalker",
+   "Assassin",
+   "Dark Monk",
+   "Hunter",
+   "Dwarf Guard",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Buccaneer",
+   "Pirate Corsair"
+  ]
+ },
+ {
+  "page": "Forest_Fury_Camp",
+  "name": "Forest Fury Camp",
+  "city": "Carlin",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32444,
+   31718,
+   7
+  ],
+  "creatures": [
+   "Rabbit",
+   "Squirrel",
+   "Deer",
+   "White Deer",
+   "Goblin",
+   "Desperate White Deer",
+   "Leaf Golem",
+   "Starving Wolf",
+   "Poacher",
+   "Wilting Leaf Golem",
+   "Enraged White Deer",
+   "Forest Fury"
+  ]
+ },
+ {
+  "page": "Forest_of_Life",
+  "name": "Forest of Life",
+  "city": "Edron",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": null,
+  "creatures": [
+   "Dark Carnisylvan",
+   "Poisonous Carnisylvan",
+   "Hulking Carnisylvan"
+  ]
+ },
+ {
+  "page": "Forgotten_Crypt",
+  "name": "Forgotten Crypt",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Bone Bear",
+   "Crypt Construct",
+   "Haunted Hunter",
+   "Walking Dread"
+  ]
+ },
+ {
+  "page": "Forgotten_Tomb",
+  "name": "Forgotten Tomb",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33313,
+   31718,
+   7
+  ],
+  "creatures": [
+   "Skeleton",
+   "Ghoul",
+   "Mummy",
+   "Gargoyle",
+   "Crypt Shambler",
+   "Blue Djinn",
+   "Demon Skeleton",
+   "Vampire",
+   "Bonebeast",
+   "Mahatheb"
+  ]
+ },
+ {
+  "page": "Formorgar_Glacier/Crystal_Spiders",
+  "name": "Formorgar Glacier/Crystal Spiders",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 70,
+   "paladin": 65,
+   "mage": 65
+  },
+  "coords": [
+   32112,
+   31153,
+   1
+  ],
+  "creatures": [
+   "Silver Rabbit",
+   "Wyvern",
+   "Ice Golem",
+   "Crystal Spider"
+  ]
+ },
+ {
+  "page": "Formorgar_Glacier/Mammoths",
+  "name": "Formorgar Glacier/Mammoths",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 28
+  },
+  "coords": [
+   32152,
+   31277,
+   6
+  ],
+  "creatures": [
+   "Badger",
+   "Silver Rabbit",
+   "Frost Troll",
+   "Penguin",
+   "Winter Wolf",
+   "Polar Bear",
+   "Barbarian Brutetamer",
+   "Mammoth",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Formorgar_Glacier",
+  "name": "Formorgar Glacier",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 33
+  },
+  "coords": [
+   32102,
+   31144,
+   7
+  ],
+  "creatures": [
+   "Silver Rabbit",
+   "Deer",
+   "Penguin",
+   "Winter Wolf",
+   "Frost Troll",
+   "Polar Bear",
+   "Frost Giant",
+   "Frost Giantess",
+   "Mammoth",
+   "Ice Golem",
+   "Wyvern",
+   "Ice Witch",
+   "Crystal Spider",
+   "Dire Penguin",
+   "Man in the Cave"
+  ]
+ },
+ {
+  "page": "Formorgar_Mines",
+  "name": "Formorgar Mines",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 75,
+   "paladin": 70,
+   "mage": 70
+  },
+  "coords": [
+   32146,
+   31120,
+   9
+  ],
+  "creatures": [
+   "Frost Troll",
+   "Bandit",
+   "Novice of the Cult",
+   "Gargoyle",
+   "Stone Golem",
+   "Hunter",
+   "Mammoth",
+   "Ghost",
+   "Acolyte of the Cult",
+   "Ice Golem",
+   "Adept of the Cult",
+   "Enlightened of the Cult",
+   "Ice Witch",
+   "Crystal Spider",
+   "Nightmare Scion",
+   "Nightmare",
+   "Destroyer",
+   "Behemoth",
+   "Hellspawn",
+   "Lost Soul",
+   "Plaguesmith",
+   "Demon",
+   "Juggernaut",
+   "Yakchal",
+   "Ghazbaran"
+  ]
+ },
+ {
+  "page": "Forsaken_Crypt",
+  "name": "Forsaken Crypt",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Roaming Dread",
+   "Cyclursus",
+   "Crypt Mage"
+  ]
+ },
+ {
+  "page": "Forsaken_Mine/Cyclopes",
+  "name": "Forsaken Mine/Cyclopes",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 25,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   32648,
+   31732,
+   7
+  ],
+  "creatures": [
+   "Cyclops",
+   "Cyclops Drone",
+   "Cyclops Smith"
+  ]
+ },
+ {
+  "page": "Forsaken_Mine/Forest_Furies",
+  "name": "Forsaken Mine/Forest Furies",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32648,
+   31732,
+   7
+  ],
+  "creatures": [
+   "Leaf Golem",
+   "Wilting Leaf Golem",
+   "Forest Fury"
+  ]
+ },
+ {
+  "page": "Forsaken_Mine/Lost_Dwarves",
+  "name": "Forsaken Mine/Lost Dwarves",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 130,
+   "paladin": 110,
+   "mage": 110
+  },
+  "coords": [
+   32648,
+   31732,
+   7
+  ],
+  "creatures": [
+   "Drillworm",
+   "Lost Thrower",
+   "Lost Husher",
+   "Lost Basher"
+  ]
+ },
+ {
+  "page": "Forsaken_Mine/Rorcs",
+  "name": "Forsaken Mine/Rorcs",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32648,
+   31732,
+   7
+  ],
+  "creatures": [
+   "Rorc"
+  ]
+ },
+ {
+  "page": "Frost_Dragon_Tunnel",
+  "name": "Frost Dragon Tunnel",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 80,
+   "paladin": 75,
+   "mage": 75
+  },
+  "coords": [
+   32106,
+   31112,
+   5
+  ],
+  "creatures": [
+   "Frost Dragon Hatchling",
+   "Crystal Spider",
+   "Frost Dragon"
+  ]
+ },
+ {
+  "page": "Frozen_Trench",
+  "name": "Frozen Trench",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 50
+  },
+  "coords": null,
+  "creatures": [
+   "Quara Constrictor",
+   "Quara Mantassin",
+   "Quara Hydromancer",
+   "Quara Predator",
+   "Quara Pincher",
+   "Massive Water Elemental"
+  ]
+ },
+ {
+  "page": "Furious_Crater",
+  "name": "Furious Crater",
+  "city": "Kilmaresh",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Cloak of Terror",
+   "Vibrant Phantom",
+   "Courage Leech"
+  ]
+ },
+ {
+  "page": "Fury_Dungeon",
+  "name": "Fury Dungeon",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33303,
+   31829,
+   14
+  ],
+  "creatures": [
+   "Massive Fire Elemental",
+   "Dragon Lord",
+   "Dragonling",
+   "Diabolic Imp",
+   "Hellfire Fighter",
+   "Infernalist",
+   "Fury",
+   "Hellhound",
+   "Demon",
+   "Furyosa"
+  ]
+ },
+ {
+  "page": "Gardens_of_Night",
+  "name": "Gardens of Night",
+  "city": "Darashia",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 70
+  },
+  "coords": [
+   33056,
+   32346,
+   10
+  ],
+  "creatures": [
+   "Pigeon",
+   "Rat",
+   "Bog Frog",
+   "Scorpion",
+   "Demon Skeleton",
+   "Priestess",
+   "Shadow Pupil"
+  ]
+ },
+ {
+  "page": "Gaz'haragoth's_Nightmare",
+  "name": "Gaz'haragoth's Nightmare",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 250,
+   "paladin": 220,
+   "mage": 200
+  },
+  "coords": [
+   33550,
+   32430,
+   15
+  ],
+  "creatures": [
+   "Nightmare of Gaz'haragoth"
+  ]
+ },
+ {
+  "page": "Ghastly_Dragon_Lair",
+  "name": "Ghastly Dragon Lair",
+  "city": "Farmine",
+  "levels": {
+   "knight": 150,
+   "paladin": 130,
+   "mage": 130
+  },
+  "coords": null,
+  "creatures": [
+   "Ghastly Dragon"
+  ]
+ },
+ {
+  "page": "Ghostlands",
+  "name": "Ghostlands",
+  "city": "Carlin",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 13
+  },
+  "coords": [
+   32202,
+   31822,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Cave Rat",
+   "Bat",
+   "Poison Spider",
+   "Skeleton Warrior",
+   "Slime",
+   "Rabbit",
+   "Skeleton",
+   "Scorpion",
+   "Ghoul",
+   "Demon Skeleton",
+   "Rotworm",
+   "Stalker",
+   "Fire Devil",
+   "Bonelord",
+   "Vampire",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Ghostship",
+  "name": "Ghostship",
+  "city": "Darashia",
+  "levels": {
+   "knight": 50,
+   "paladin": 50,
+   "mage": 45
+  },
+  "coords": [
+   33321,
+   32184,
+   7
+  ],
+  "creatures": [
+   "Skeleton",
+   "Ghoul",
+   "Ghost",
+   "Demon Skeleton",
+   "Vampire",
+   "Captain Jones"
+  ]
+ },
+ {
+  "page": "Ghoul_Hill",
+  "name": "Ghoul Hill",
+  "city": "Edron",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 19
+  },
+  "coords": [
+   33203,
+   31680,
+   7
+  ],
+  "creatures": [
+   "Ghoul",
+   "Demon Skeleton"
+  ]
+ },
+ {
+  "page": "Gloom_Pillars",
+  "name": "Gloom Pillars",
+  "city": "Northern Darama",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Darklight Emitter",
+   "Darklight Construct",
+   "Wandering Pillar",
+   "Converter"
+  ]
+ },
+ {
+  "page": "Glooth_Bandit_Hideouts",
+  "name": "Glooth Bandit Hideouts",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 150,
+   "paladin": 100,
+   "mage": 170
+  },
+  "coords": [
+   33659,
+   31958,
+   12
+  ],
+  "creatures": [
+   "Glooth Bandit",
+   "Glooth Brigand"
+  ]
+ },
+ {
+  "page": "Glooth_Factory",
+  "name": "Glooth Factory",
+  "city": "Rathleton",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33549,
+   31928,
+   7
+  ],
+  "creatures": [
+   "Glooth Blob",
+   "Rot Elemental",
+   "Devourer",
+   "Metal Gargoyle",
+   "Glooth Golem",
+   "Rustheap Golem"
+  ]
+ },
+ {
+  "page": "Gnarlhound_Caves",
+  "name": "Gnarlhound Caves",
+  "city": "Farmine",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 30
+  },
+  "coords": [
+   33193,
+   31473,
+   7
+  ],
+  "creatures": [
+   "Gnarlhound"
+  ]
+ },
+ {
+  "page": "Gnome_Deep_Hub",
+  "name": "Gnome Deep Hub",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": null,
+  "creatures": [
+   "Ravenous Lava Lurker",
+   "Deepworm",
+   "Lava Lurker",
+   "Makeshift Home",
+   "Diremaw",
+   "Lost Exile"
+  ]
+ },
+ {
+  "page": "Golem_Workshop",
+  "name": "Golem Workshop",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   32943,
+   31953,
+   10
+  ],
+  "creatures": [
+   "Damaged Crystal Golem",
+   "Enraged Crystal Golem"
+  ]
+ },
+ {
+  "page": "Goroma/Dragon_Lairs",
+  "name": "Goroma/Dragon Lairs",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 65,
+   "paladin": 65,
+   "mage": 65
+  },
+  "coords": [
+   32063,
+   32607,
+   9
+  ],
+  "creatures": [
+   "Fire Devil",
+   "Fire Elemental",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Goroma",
+  "name": "Goroma",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   32095,
+   32583,
+   7
+  ],
+  "creatures": [
+   "Seagull",
+   "Island Troll",
+   "Crab",
+   "Cobra",
+   "Scorpion",
+   "Skeleton",
+   "Pirate Skeleton",
+   "Fire Devil",
+   "Ghost",
+   "Witch",
+   "Stone Golem",
+   "Blood Crab",
+   "Fire Elemental",
+   "Pirate Ghost",
+   "Elder Bonelord",
+   "Acolyte of the Cult",
+   "Efreet",
+   "Adept of the Cult",
+   "Enlightened of the Cult",
+   "Dragon",
+   "Dragon Lord",
+   "Demon",
+   "Hellhound",
+   "Morgaroth"
+  ]
+ },
+ {
+  "page": "Great_Pearl_Fan_Reef",
+  "name": "Great Pearl Fan Reef",
+  "city": "Marapur",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": [
+   33743,
+   32774,
+   8
+  ],
+  "creatures": [
+   "Foam Stalker",
+   "Two-Headed Turtle",
+   "Venerable Foam Stalker"
+  ]
+ },
+ {
+  "page": "Green_Belt",
+  "name": "Green Belt",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Scorpion",
+   "Flamingo",
+   "Lion",
+   "Young Goanna",
+   "Adult Goanna",
+   "Manticore",
+   "Feral Sphinx"
+  ]
+ },
+ {
+  "page": "Green_Claw_Swamp",
+  "name": "Green Claw Swamp",
+  "city": "Venore",
+  "levels": {
+   "knight": 25,
+   "paladin": 25,
+   "mage": 25
+  },
+  "coords": [
+   32759,
+   31989,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Snake",
+   "Cave Rat",
+   "Spider",
+   "Wolf",
+   "Bug",
+   "Troll",
+   "Poison Spider",
+   "Bear",
+   "Wasp",
+   "Skeleton",
+   "Rotworm",
+   "Troll Champion",
+   "Scorpion",
+   "Amazon",
+   "Minotaur Archer",
+   "Tarantula",
+   "Witch",
+   "Minotaur Mage",
+   "Mummy",
+   "Slime",
+   "Bonelord",
+   "Giant Spider",
+   "Black Knight",
+   "Yaga the Crone",
+   "The Weakened Count",
+   "The Count",
+   "Giant Spider (Wyda)"
+  ]
+ },
+ {
+  "page": "Grimvale",
+  "name": "Grimvale",
+  "city": "Edron",
+  "levels": {
+   "knight": 100,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33333,
+   31690,
+   7
+  ],
+  "creatures": [
+   "Badger",
+   "Bandit",
+   "Butterfly (Blue)",
+   "Butterfly (Red)",
+   "Werebadger",
+   "Wereboar",
+   "Owin (Creature)",
+   "Werebear",
+   "Werewolf"
+  ]
+ },
+ {
+  "page": "Grotto_of_the_Lost",
+  "name": "Grotto of the Lost",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 350,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": null,
+  "creatures": [
+   "Lavafungus",
+   "Lavaworm",
+   "Streaked Devourer"
+  ]
+ },
+ {
+  "page": "Grounds_of_Damnation",
+  "name": "Grounds of Damnation",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33420,
+   32685,
+   13
+  ],
+  "creatures": [
+   "Dark Torturer",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer"
+  ]
+ },
+ {
+  "page": "Grounds_of_Deceit",
+  "name": "Grounds of Deceit",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33642,
+   32686,
+   11
+  ],
+  "creatures": [
+   "Nightmare",
+   "Phantasm",
+   "Vexclaw",
+   "Grimeleech"
+  ]
+ },
+ {
+  "page": "Grounds_of_Despair",
+  "name": "Grounds of Despair",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33463,
+   32798,
+   8
+  ],
+  "creatures": [
+   "Spectre",
+   "Hand of Cursed Fate",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer"
+  ]
+ },
+ {
+  "page": "Grounds_of_Destruction",
+  "name": "Grounds of Destruction",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 400,
+   "paladin": 350,
+   "mage": 350
+  },
+  "coords": [
+   33426,
+   32447,
+   13
+  ],
+  "creatures": [
+   "Destroyer",
+   "Fury",
+   "Vexclaw",
+   "Hellflayer",
+   "Juggernaut"
+  ]
+ },
+ {
+  "page": "Grounds_of_Fire",
+  "name": "Grounds of Fire",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33612,
+   32630,
+   14
+  ],
+  "creatures": [
+   "Fury",
+   "Hellfire Fighter",
+   "Hellhound",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer"
+  ]
+ },
+ {
+  "page": "Grounds_of_Plague",
+  "name": "Grounds of Plague",
+  "city": "Farmine",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33231,
+   31441,
+   11
+  ],
+  "creatures": [
+   "Plaguesmith",
+   "Defiler",
+   "Grimeleech",
+   "Hellflayer"
+  ]
+ },
+ {
+  "page": "Grounds_of_Undeath",
+  "name": "Grounds of Undeath",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33394,
+   32336,
+   10
+  ],
+  "creatures": [
+   "Blightwalker",
+   "Undead Dragon",
+   "Vexclaw",
+   "Hellflayer",
+   "Death Dragon"
+  ]
+ },
+ {
+  "page": "Guzzlemaw_Valley",
+  "name": "Guzzlemaw Valley",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 250,
+   "paladin": 200,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Shock Head",
+   "Silencer",
+   "Frazzlemaw",
+   "Guzzlemaw",
+   "Sight of Surrender"
+  ]
+ },
+ {
+  "page": "Halls_of_Ascension",
+  "name": "Halls of Ascension",
+  "city": "Farmine",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33304,
+   31460,
+   12
+  ],
+  "creatures": [
+   "Plaguesmith",
+   "Fury",
+   "Dark Torturer",
+   "Demon",
+   "Hellhound",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer",
+   "Juggernaut"
+  ]
+ },
+ {
+  "page": "Haunted_Cellar",
+  "name": "Haunted Cellar",
+  "city": "Venore",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": null,
+  "creatures": [
+   "Ripper Spectre",
+   "Arachnophobica"
+  ]
+ },
+ {
+  "page": "Haunted_Temple",
+  "name": "Haunted Temple",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 200,
+   "paladin": 250,
+   "mage": 200
+  },
+  "coords": null,
+  "creatures": [
+   "Gazer Spectre",
+   "Thanatursus"
+  ]
+ },
+ {
+  "page": "Haunted_Tomb",
+  "name": "Haunted Tomb",
+  "city": "Darashia",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Burster Spectre"
+  ]
+ },
+ {
+  "page": "Helheim",
+  "name": "Helheim",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 25
+  },
+  "coords": [
+   32478,
+   31179,
+   7
+  ],
+  "creatures": [
+   "Penguin",
+   "Skeleton",
+   "Ghoul",
+   "Mummy",
+   "Crypt Shambler",
+   "Demon Skeleton",
+   "Bonebeast",
+   "Bonelord",
+   "Elder Bonelord",
+   "Braindeath",
+   "Lost Soul",
+   "Betrayed Wraith",
+   "Undead Dragon"
+  ]
+ },
+ {
+  "page": "Hell_Hub",
+  "name": "Hell Hub",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33303,
+   32387,
+   13
+  ],
+  "creatures": [
+   "Demon",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer"
+  ]
+ },
+ {
+  "page": "Hellgate",
+  "name": "Hellgate",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 50,
+   "paladin": 45,
+   "mage": 35
+  },
+  "coords": [
+   32675,
+   31647,
+   10
+  ],
+  "creatures": [
+   "Rat",
+   "Spider",
+   "Bug",
+   "Rotworm",
+   "Skeleton",
+   "Elf",
+   "Carrion Worm",
+   "Rotworm Queen",
+   "Elf Scout",
+   "Ghoul",
+   "Gazer",
+   "Slime",
+   "Bonelord",
+   "Furious Fire Elemental",
+   "Crypt Shambler",
+   "Demon Skeleton",
+   "Elder Bonelord",
+   "Vampire",
+   "The Evil Eye",
+   "Giant Spider",
+   "Zevelon Duskbringer"
+  ]
+ },
+ {
+  "page": "Hellgorge",
+  "name": "Hellgorge",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 100,
+   "paladin": 90,
+   "mage": 80
+  },
+  "coords": [
+   32097,
+   32631,
+   7
+  ],
+  "creatures": [
+   "Fire Elemental",
+   "Fire Devil",
+   "Acolyte of the Cult",
+   "Witch",
+   "Adept of the Cult",
+   "Elder Bonelord",
+   "Demon Skeleton",
+   "Lavahole",
+   "Efreet",
+   "Enlightened of the Cult",
+   "Priestess",
+   "Dragon Lord",
+   "Demon",
+   "Hellhound",
+   "Morgaroth"
+  ]
+ },
+ {
+  "page": "Hero_Cave/Star_Room",
+  "name": "Hero Cave/Star Room",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Priestess",
+   "Orc Shaman",
+   "Bonelord",
+   "Demon Skeleton",
+   "Elf Arcanist",
+   "Dark Magician",
+   "Minotaur Mage"
+  ]
+ },
+ {
+  "page": "Hero_Cave",
+  "name": "Hero Cave",
+  "city": "Edron",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 50
+  },
+  "coords": [
+   33164,
+   31638,
+   7
+  ],
+  "creatures": [
+   "Wild Warrior",
+   "Demon Skeleton",
+   "Stalker",
+   "Priestess",
+   "Monk (Creature)",
+   "Bat",
+   "Dark Magician",
+   "Hunter",
+   "Bonelord",
+   "Poison Spider",
+   "Skeleton",
+   "Slime",
+   "Dark Apprentice",
+   "Necromancer",
+   "Orc Shaman",
+   "Elf Arcanist",
+   "Minotaur Mage",
+   "Dragon Hatchling",
+   "Dragon",
+   "Giant Spider",
+   "Grim Reaper",
+   "Scorpion",
+   "Hero",
+   "Minotaur Guard",
+   "Fire Elemental",
+   "Stone Golem",
+   "Witch",
+   "Warlock",
+   "Massive Fire Elemental",
+   "Demon",
+   "Banshee",
+   "Ungreez"
+  ]
+ },
+ {
+  "page": "Hidden_Lizard_Temple",
+  "name": "Hidden Lizard Temple",
+  "city": "Thais",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   31936,
+   31863,
+   7
+  ],
+  "creatures": [
+   "Lizard Commander",
+   "Lizard Executioner",
+   "Lizard Henchman",
+   "Lizard Magician",
+   "Lizard Swordmaster"
+  ]
+ },
+ {
+  "page": "Hive_Outpost",
+  "name": "Hive Outpost",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 140,
+   "paladin": 130,
+   "mage": 130
+  },
+  "coords": [
+   32163,
+   32838,
+   7
+  ],
+  "creatures": [
+   "Swarmer",
+   "Insectoid Worker",
+   "Crawler",
+   "Spidris",
+   "Kollos",
+   "Waspoid",
+   "Spitter",
+   "Spidris Elite",
+   "Hive Overseer",
+   "The Manhunter",
+   "The Mean Masher",
+   "The Hungerer"
+  ]
+ },
+ {
+  "page": "Horestis_Tomb",
+  "name": "Horestis Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   33062,
+   32731,
+   6
+  ],
+  "creatures": [
+   "Hyaena",
+   "Nomad (Basic)",
+   "Ghoulish Hyaena",
+   "Tomb Servant",
+   "Sacred Spider",
+   "Clay Guardian",
+   "Elder Mummy",
+   "Grave Guard",
+   "Sandstone Scorpion",
+   "Death Priest",
+   "Skeleton",
+   "Insect Swarm",
+   "Larva",
+   "Scorpion",
+   "Grave Robber",
+   "Honour Guard",
+   "Crypt Defiler",
+   "Dark Apprentice",
+   "Squidgy Slime",
+   "Stalker"
+  ]
+ },
+ {
+  "page": "Hot_Spot",
+  "name": "Hot Spot",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 110,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   32869,
+   31908,
+   13
+  ],
+  "creatures": [
+   "Vulcongra",
+   "Massive Fire Elemental",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Hrodmir_Quara_Scout_Caves",
+  "name": "Hrodmir Quara Scout Caves",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32023,
+   31123,
+   7
+  ],
+  "creatures": [
+   "Quara Mantassin Scout",
+   "Quara Constrictor Scout",
+   "Quara Predator Scout",
+   "Quara Pincher Scout",
+   "Quara Hydromancer Scout"
+  ]
+ },
+ {
+  "page": "Hrodmir_Stone_Golem_Caves",
+  "name": "Hrodmir Stone Golem Caves",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 15
+  },
+  "coords": [
+   32065,
+   31194,
+   7
+  ],
+  "creatures": [
+   "Gargoyle",
+   "Stone Golem"
+  ]
+ },
+ {
+  "page": "Hunter_Camp",
+  "name": "Hunter Camp",
+  "city": "Port Hope",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32900,
+   32792,
+   7
+  ],
+  "creatures": [
+   "Poacher",
+   "Hunter",
+   "Arthom The Hunter"
+  ]
+ },
+ {
+  "page": "Hyaena_Lairs",
+  "name": "Hyaena Lairs",
+  "city": "Darashia",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": null,
+  "creatures": [
+   "Lich",
+   "Werehyaena",
+   "Werehyaena Shaman"
+  ]
+ },
+ {
+  "page": "Hydra_Hill",
+  "name": "Hydra Hill",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 75
+  },
+  "coords": [
+   32986,
+   32682,
+   7
+  ],
+  "creatures": [
+   "Hydra"
+  ]
+ },
+ {
+  "page": "Hydra_Mountain",
+  "name": "Hydra Mountain",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 85,
+   "paladin": 80,
+   "mage": 75
+  },
+  "coords": [
+   32978,
+   32637,
+   7
+  ],
+  "creatures": [
+   "Stone Golem",
+   "Hydra"
+  ]
+ },
+ {
+  "page": "Ice_Sphere",
+  "name": "Ice Sphere",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": 80,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Slick Water Elemental",
+   "Roaring Water Elemental",
+   "Ice Overlord"
+  ]
+ },
+ {
+  "page": "Ice_Witch_Temple",
+  "name": "Ice Witch Temple",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 60
+  },
+  "coords": [
+   31923,
+   31360,
+   7
+  ],
+  "creatures": [
+   "Ice Golem",
+   "Ice Witch",
+   "Crystal Spider",
+   "Frost Dragon Hatchling",
+   "Frost Dragon"
+  ]
+ },
+ {
+  "page": "Iksupan_Last_Stand",
+  "name": "Iksupan Last Stand",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   34062,
+   31706,
+   9
+  ],
+  "creatures": [
+   "Iks Yapunac",
+   "Mitmah Seer",
+   "Mitmah Scout"
+  ]
+ },
+ {
+  "page": "Iksupan_Occupied_Sanctuary",
+  "name": "Iksupan Occupied Sanctuary",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   34071,
+   31484,
+   11
+  ],
+  "creatures": [
+   "Mitmah Seer",
+   "Mitmah Scout",
+   "Iks Yapunac"
+  ]
+ },
+ {
+  "page": "Iksupan_Undercity",
+  "name": "Iksupan Undercity",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   34008,
+   31592,
+   10
+  ],
+  "creatures": [
+   "Iks Yapunac",
+   "Mitmah Scout",
+   "Mitmah Seer",
+   "Cursed Ape",
+   "Giant Spider",
+   "Atab",
+   "Mystic Jaguar"
+  ]
+ },
+ {
+  "page": "Iksupan_Waterways",
+  "name": "Iksupan Waterways",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   34072,
+   31540,
+   9
+  ],
+  "creatures": [
+   "Iks Yapunac",
+   "Mitmah Scout",
+   "Mitmah Seer",
+   "Cursed Ape"
+  ]
+ },
+ {
+  "page": "Iksupan",
+  "name": "Iksupan",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   32727,
+   32876,
+   7
+  ],
+  "creatures": [
+   "Cursed Ape",
+   "Iks Aucar",
+   "Iks Pututu",
+   "Iks Chuka",
+   "Iks Churrascan",
+   "Iks Ahpututu"
+  ]
+ },
+ {
+  "page": "Inukaya",
+  "name": "Inukaya",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 30,
+   "paladin": 25,
+   "mage": 30
+  },
+  "coords": null,
+  "creatures": [
+   "Penguin",
+   "Rat",
+   "Winter Wolf",
+   "Polar Bear",
+   "Chakoya Tribewarden",
+   "Chakoya Toolshaper",
+   "Chakoya Windcaller"
+  ]
+ },
+ {
+  "page": "Isle_of_Ada",
+  "name": "Isle of Ada",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Deer",
+   "Stag",
+   "Raubritter Chastener",
+   "Raubritter Marksman",
+   "Raubritter Skirmisher",
+   "Night Harpy",
+   "Adlerauge",
+   "Clavius",
+   "Court Warlock",
+   "Michael the Stalwart",
+   "Overseer Osverger"
+  ]
+ },
+ {
+  "page": "Isle_of_the_Kings",
+  "name": "Isle of the Kings",
+  "city": "Carlin",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   32173,
+   31938,
+   7
+  ],
+  "creatures": [
+   "Rabbit",
+   "Dog",
+   "Pig",
+   "Skeleton",
+   "Ghoul",
+   "Stalker",
+   "Ghost",
+   "Fire Devil",
+   "Monk (Creature)",
+   "Demon Skeleton"
+  ]
+ },
+ {
+  "page": "Isle_of_the_Mists",
+  "name": "Isle of the Mists",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": 25
+  },
+  "coords": [
+   32831,
+   32295,
+   7
+  ],
+  "creatures": [
+   "Fernfang",
+   "War Wolf"
+  ]
+ },
+ {
+  "page": "Issavi_Sewers",
+  "name": "Issavi Sewers",
+  "city": "Issavi",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Priestess of the Wild Sun",
+   "Black Sphinx Acolyte",
+   "Burning Gladiator"
+  ]
+ },
+ {
+  "page": "Jaccus_Maxxen's_Dungeon",
+  "name": "Jaccus Maxxen's Dungeon",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": null,
+  "creatures": [
+   "Rot Elemental",
+   "Blood Beast",
+   "Metal Gargoyle",
+   "Devourer",
+   "Glooth Anemone",
+   "Lost Basher",
+   "Lost Husher",
+   "Glooth Golem",
+   "Rustheap Golem",
+   "Enslaved Dwarf",
+   "Lost Berserker",
+   "Glooth Blob",
+   "Lost Thrower",
+   "Vulcongra",
+   "Massive Fire Elemental",
+   "Hellfire Fighter",
+   "War Golem"
+  ]
+ },
+ {
+  "page": "Jaded_Roots",
+  "name": "Jaded Roots",
+  "city": "Northern Darama",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Sopping Corpus",
+   "Bloated Man-Maggot",
+   "Mycobiontic Beetle",
+   "Oozing Corpus",
+   "Decaying Totem"
+  ]
+ },
+ {
+  "page": "Jakundaf_Desert",
+  "name": "Jakundaf Desert",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   32633,
+   32113,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Snake",
+   "Bug",
+   "Lion",
+   "Scorpion"
+  ]
+ },
+ {
+  "page": "Jotunar",
+  "name": "Jotunar",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32385,
+   31269,
+   7
+  ],
+  "creatures": [
+   "Frost Giant",
+   "Frost Giantess",
+   "Mammoth"
+  ]
+ },
+ {
+  "page": "Kazordoon_Dragon_Lair",
+  "name": "Kazordoon Dragon Lair",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 50,
+   "paladin": 55,
+   "mage": 40
+  },
+  "coords": [
+   32658,
+   31895,
+   7
+  ],
+  "creatures": [
+   "Dragon"
+  ]
+ },
+ {
+  "page": "Kazordoon_Minotaurs",
+  "name": "Kazordoon Minotaurs",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 20,
+   "paladin": 15,
+   "mage": 15
+  },
+  "coords": null,
+  "creatures": [
+   "Deer",
+   "Snake",
+   "Spider",
+   "Wolf",
+   "Poison Spider",
+   "Bear",
+   "Minotaur",
+   "Minotaur Archer",
+   "Bat",
+   "The Horned Fox",
+   "Minotaur Guard",
+   "Minotaur Mage"
+  ]
+ },
+ {
+  "page": "Kendram_Benson's_Grave",
+  "name": "Kendram Benson's Grave",
+  "city": "Rookgaard",
+  "levels": {
+   "knight": 7,
+   "paladin": 7,
+   "mage": 7
+  },
+  "coords": [
+   32151,
+   32149,
+   7
+  ],
+  "creatures": [
+   "Spider",
+   "Poison Spider",
+   "Skeleton",
+   "Rotworm",
+   "Rottie the Rotworm",
+   "Ghoul"
+  ]
+ },
+ {
+  "page": "Kha'zeel_Dragon_Lairs/Kha'labal",
+  "name": "Kha'zeel Dragon Lairs/Kha'labal",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 40,
+   "paladin": 25,
+   "mage": 28
+  },
+  "coords": [
+   33060,
+   32736,
+   7
+  ],
+  "creatures": [
+   "Scorpion",
+   "Dragon",
+   "Dragon Lord",
+   "Fire Elemental"
+  ]
+ },
+ {
+  "page": "Kha'zeel_Dragon_Lairs/Tiquanda",
+  "name": "Kha'zeel Dragon Lairs/Tiquanda",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32980,
+   32646,
+   7
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Dragon",
+   "Dragon Lord",
+   "Dragon Lord Hatchling"
+  ]
+ },
+ {
+  "page": "Kha'zeel_Scarab_Lair",
+  "name": "Kha'zeel Scarab Lair",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 80,
+   "paladin": 75,
+   "mage": 60
+  },
+  "coords": [
+   33077,
+   32547,
+   7
+  ],
+  "creatures": [
+   "Larva",
+   "Scarab",
+   "Ancient Scarab"
+  ]
+ },
+ {
+  "page": "Killer_Caiman_Cave",
+  "name": "Killer Caiman Cave",
+  "city": "Farmine",
+  "levels": {
+   "knight": 60,
+   "paladin": 70,
+   "mage": 60
+  },
+  "coords": [
+   33137,
+   31448,
+   7
+  ],
+  "creatures": [
+   "Killer Caiman"
+  ]
+ },
+ {
+  "page": "Kilmaresh_Catacombs",
+  "name": "Kilmaresh Catacombs",
+  "city": "Issavi",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Crypt Warden",
+   "Sphinx",
+   "Priestess of the Wild Sun",
+   "Black Sphinx Acolyte",
+   "Burning Gladiator"
+  ]
+ },
+ {
+  "page": "Kilmaresh_Central_Steppe",
+  "name": "Kilmaresh Central Steppe",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Seagull",
+   "Flamingo",
+   "Crocodile",
+   "Hyaena",
+   "Lion",
+   "Scorpion",
+   "Young Goanna",
+   "Adult Goanna",
+   "Feral Sphinx",
+   "Manticore",
+   "Ogre Sage",
+   "Ogre Rowdy",
+   "Ogre Ruffian",
+   "Lamassu",
+   "Sphinx"
+  ]
+ },
+ {
+  "page": "Kilmaresh_Mountains",
+  "name": "Kilmaresh Mountains",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Priestess of the Wild Sun",
+   "Black Sphinx Acolyte",
+   "Burning Gladiator",
+   "Lamassu",
+   "Gryphon"
+  ]
+ },
+ {
+  "page": "Kilmaresh_Southern_Steppe",
+  "name": "Kilmaresh Southern Steppe",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Young Goanna",
+   "Adult Goanna",
+   "Sphinx",
+   "Lamassu",
+   "Feral Sphinx"
+  ]
+ },
+ {
+  "page": "Krailos_Ruins",
+  "name": "Krailos Ruins",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 110,
+   "paladin": 110,
+   "mage": 110
+  },
+  "coords": [
+   33580,
+   31584,
+   7
+  ],
+  "creatures": [
+   "Undead Gladiator",
+   "Nightmare scion",
+   "Nightmare"
+  ]
+ },
+ {
+  "page": "Krailos_Spider_Lair",
+  "name": "Krailos Spider Lair",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   33686,
+   31744,
+   7
+  ],
+  "creatures": [
+   "Wailing Widow",
+   "Brimstone Bug",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Krailos_Steppe",
+  "name": "Krailos Steppe",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 80
+  },
+  "coords": [
+   33639,
+   31656,
+   7
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Clomp",
+   "Ogre Shaman",
+   "Dragon",
+   "Ogre Brute",
+   "Ogre Savage",
+   "Dragon Lord",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Buccaneer",
+   "Pirate Corsair",
+   "Pirat Cutthroat",
+   "Jellyfish",
+   "Water Elemental",
+   "Shark"
+  ]
+ },
+ {
+  "page": "Krimhorn",
+  "name": "Krimhorn",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 45,
+   "paladin": 35,
+   "mage": 40
+  },
+  "coords": [
+   32028,
+   31397,
+   7
+  ],
+  "creatures": [
+   "Barbarian Brutetamer",
+   "Barbarian Bloodwalker",
+   "Barbarian Headsplitter",
+   "Barbarian Skullhunter",
+   "Chicken",
+   "Ice Witch"
+  ]
+ },
+ {
+  "page": "Laguna_Islands",
+  "name": "Laguna Islands",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 27
+  },
+  "coords": [
+   32466,
+   32939,
+   7
+  ],
+  "creatures": [
+   "Amazon",
+   "Azure Frog",
+   "Crab",
+   "Crimson Frog",
+   "Green Frog",
+   "Orchid Frog",
+   "Coral Frog",
+   "Crocodile",
+   "Seagull",
+   "Toad",
+   "Tortoise",
+   "Thornback Tortoise",
+   "Blood Crab"
+  ]
+ },
+ {
+  "page": "Lair_of_the_Treeling_Witch",
+  "name": "Lair of the Treeling Witch",
+  "city": "Edron",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   33338,
+   31972,
+   7
+  ],
+  "creatures": [
+   "Bug",
+   "Swampling",
+   "Leaf Golem",
+   "Wilting Leaf Golem",
+   "Witch",
+   "Haunted Treeling"
+  ]
+ },
+ {
+  "page": "Larva_Caves",
+  "name": "Larva Caves",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 15,
+   "paladin": 15,
+   "mage": 13
+  },
+  "coords": [
+   33072,
+   32760,
+   7
+  ],
+  "creatures": [
+   "Larva",
+   "Scarab",
+   "Ancient Scarab"
+  ]
+ },
+ {
+  "page": "Last_Sanctum",
+  "name": "Last Sanctum",
+  "city": "Edron",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   33352,
+   32003,
+   7
+  ],
+  "creatures": [
+   "Werefox",
+   "Werebadger",
+   "Werewolf",
+   "Wereboar",
+   "Werebear"
+  ]
+ },
+ {
+  "page": "Lich_Hell",
+  "name": "Lich Hell",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 90,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": null,
+  "creatures": [
+   "Ghost",
+   "Mummy",
+   "Demon Skeleton",
+   "Vampire",
+   "Priestess",
+   "Bonebeast",
+   "Necromancer",
+   "Undead Cavebear",
+   "Lich"
+  ]
+ },
+ {
+  "page": "Lion_Sanctum",
+  "name": "Lion Sanctum",
+  "city": "Darashia",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "White Lion",
+   "Werelion",
+   "Werelioness",
+   "Katex Blood Tongue",
+   "Srezz Yellow Eyes",
+   "Utua Stone Sting",
+   "Yirkas Blue Scales"
+  ]
+ },
+ {
+  "page": "Lion's_Rock",
+  "name": "Lion's Rock",
+  "city": "Darashia",
+  "levels": {
+   "knight": 70,
+   "paladin": 70,
+   "mage": 60
+  },
+  "coords": [
+   33138,
+   32358,
+   7
+  ],
+  "creatures": [
+   "Cobra",
+   "Larva",
+   "Scorpion",
+   "Ghoul",
+   "Scarab",
+   "Mummy",
+   "Terramite",
+   "Crypt Shambler",
+   "Demon Skeleton",
+   "Noble Lion",
+   "Bonebeast",
+   "Ancient Scarab",
+   "Roaring Lion"
+  ]
+ },
+ {
+  "page": "Lost_Mines",
+  "name": "Lost Mines",
+  "city": "Edron",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   33104,
+   31811,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Undead Mine Worker",
+   "Undead Prospector"
+  ]
+ },
+ {
+  "page": "Lower_Drainage_Area",
+  "name": "Lower Drainage Area",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   33643,
+   31893,
+   10
+  ],
+  "creatures": [
+   "Glooth Anemone",
+   "Humongous Fungus",
+   "Hideous Fungus"
+  ]
+ },
+ {
+  "page": "Lower_Roshamuul",
+  "name": "Lower Roshamuul",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 130
+  },
+  "coords": null,
+  "creatures": [
+   "Shock Head",
+   "Frazzlemaw",
+   "Silencer"
+  ]
+ },
+ {
+  "page": "Lower_Spike",
+  "name": "Lower Spike",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": null,
+  "creatures": [
+   "Nightmare Scion",
+   "Drillworm",
+   "Vulcongra",
+   "Enslaved Dwarf",
+   "Lost Basher",
+   "Lost Husher",
+   "Lost Thrower",
+   "Dragon Lord",
+   "Wyrm",
+   "Massive Earth Elemental",
+   "Behemoth"
+  ]
+ },
+ {
+  "page": "Lycanthrope_Grounds",
+  "name": "Lycanthrope Grounds",
+  "city": "Edron",
+  "levels": {
+   "knight": 120,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   33186,
+   31915,
+   7
+  ],
+  "creatures": [
+   "Werefox",
+   "Werebadger",
+   "Wereboar",
+   "Werebear",
+   "Werewolf",
+   "Black Vixen",
+   "Sharpclaw",
+   "Bloodback",
+   "Shadowpelt",
+   "Darkfang"
+  ]
+ },
+ {
+  "page": "Mad_Mage_Room",
+  "name": "Mad Mage Room",
+  "city": "Thais",
+  "levels": {
+   "knight": 40,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": null,
+  "creatures": [
+   "Poison Spider",
+   "Skeleton",
+   "Scorpion",
+   "Ghoul",
+   "Cyclops",
+   "Bonelord",
+   "Demon Skeleton",
+   "Dragon",
+   "Giant Spider",
+   "Rat"
+  ]
+ },
+ {
+  "page": "Mad_Mage_Valley",
+  "name": "Mad Mage Valley",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": [
+   32516,
+   31962,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Snake",
+   "Bat",
+   "Spider",
+   "Wolf",
+   "Poison Spider",
+   "Bear"
+  ]
+ },
+ {
+  "page": "Magician_Quarter/Academy_of_Magic",
+  "name": "Magician Quarter/Academy of Magic",
+  "city": "Yalahar",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32856,
+   31142,
+   7
+  ],
+  "creatures": [
+   "Dark Apprentice",
+   "Dark Magician",
+   "Mad Scientist",
+   "Priestess"
+  ]
+ },
+ {
+  "page": "Magician_Quarter/Efreet_Territory",
+  "name": "Magician Quarter/Efreet Territory",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   32876,
+   31115,
+   7
+  ],
+  "creatures": [
+   "Green Djinn",
+   "Efreet",
+   "Merikh the Slaughterer"
+  ]
+ },
+ {
+  "page": "Magician_Quarter/Marid_Territory",
+  "name": "Magician Quarter/Marid Territory",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   32820,
+   31121,
+   7
+  ],
+  "creatures": [
+   "Blue Djinn",
+   "Marid",
+   "Fahim The Wise"
+  ]
+ },
+ {
+  "page": "Magician_Quarter/Research_Centre",
+  "name": "Magician Quarter/Research Centre",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 30,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32826,
+   31082,
+   7
+  ],
+  "creatures": [
+   "Novice of the Cult",
+   "Acolyte of the Cult",
+   "Adept of the Cult",
+   "Enlightened of the Cult",
+   "Serpent Spawn"
+  ]
+ },
+ {
+  "page": "Magician_Quarter/Residential_Area",
+  "name": "Magician Quarter/Residential Area",
+  "city": "Yalahar",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32896,
+   31080,
+   7
+  ],
+  "creatures": [
+   "Butterfly (Red)",
+   "Cat",
+   "Rabbit",
+   "Mad Scientist",
+   "Necromancer",
+   "Hero",
+   "Infernalist",
+   "Ice Witch",
+   "Warlock",
+   "Dark Apprentice",
+   "Dark Magician"
+  ]
+ },
+ {
+  "page": "Magician_Quarter/Restricted_Area",
+  "name": "Magician Quarter/Restricted Area",
+  "city": "Yalahar",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32849,
+   31046,
+   7
+  ],
+  "creatures": [
+   "Gozzler",
+   "Necromancer",
+   "Enlightened of the Cult",
+   "Hero",
+   "Hellspawn",
+   "Plaguesmith",
+   "Demon"
+  ]
+ },
+ {
+  "page": "Magician_Quarter",
+  "name": "Magician Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 45,
+   "paladin": 45,
+   "mage": 40
+  },
+  "coords": [
+   32887,
+   31094,
+   7
+  ],
+  "creatures": []
+ },
+ {
+  "page": "Magician_Tower",
+  "name": "Magician Tower",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 16
+  },
+  "coords": [
+   32502,
+   32041,
+   7
+  ],
+  "creatures": [
+   "War Wolf",
+   "Ghoul",
+   "Dark Apprentice",
+   "Fire Devil",
+   "Dark Magician"
+  ]
+ },
+ {
+  "page": "Mal'ouquah",
+  "name": "Mal'ouquah",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 55,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   33041,
+   32627,
+   7
+  ],
+  "creatures": [
+   "Scorpion",
+   "Gargoyle",
+   "Stalker",
+   "Green Djinn",
+   "Efreet",
+   "Mummy",
+   "Hyaena"
+  ]
+ },
+ {
+  "page": "Malada",
+  "name": "Malada",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   32016,
+   32713,
+   7
+  ],
+  "creatures": [
+   "Seagull",
+   "Tarantula",
+   "Quara Constrictor Scout",
+   "Quara Mantassin Scout",
+   "Quara Pincher Scout",
+   "Water Elemental",
+   "Giant Spider",
+   "Quara Predator Scout",
+   "Quara Hydromancer Scout",
+   "Bog Raider",
+   "Hydra"
+  ]
+ },
+ {
+  "page": "Mammoth_Shearing_Factory",
+  "name": "Mammoth Shearing Factory",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 40,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32230,
+   31016,
+   7
+  ],
+  "creatures": [
+   "Witch",
+   "Frost Giant",
+   "Frost Giantess",
+   "Elephant",
+   "Mammoth"
+  ]
+ },
+ {
+  "page": "Mawhawk's_Lair",
+  "name": "Mawhawk's Lair",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 180,
+   "paladin": 150,
+   "mage": 140
+  },
+  "coords": null,
+  "creatures": [
+   "Frazzlemaw",
+   "Guzzlemaw",
+   "Mawhawk"
+  ]
+ },
+ {
+  "page": "Maze_of_Lost_Souls",
+  "name": "Maze of Lost Souls",
+  "city": "Carlin",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32490,
+   31697,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Snake",
+   "Spider",
+   "Bug",
+   "Wolf",
+   "Troll",
+   "Poison Spider",
+   "Bear",
+   "Wasp",
+   "Goblin",
+   "Skeleton",
+   "Rotworm",
+   "Elf",
+   "Scorpion",
+   "Dwarf",
+   "Minotaur",
+   "Orc Warrior",
+   "Wild Warrior",
+   "Minotaur Archer",
+   "Dwarf Soldier",
+   "Elf Scout",
+   "Ghoul",
+   "Orc Shaman",
+   "Hunter",
+   "Minotaur Mage",
+   "Mummy",
+   "Cyclops",
+   "Slime",
+   "Minotaur Guard",
+   "Stone Golem",
+   "Dwarf Guard",
+   "Bonelord",
+   "Orc Berserker",
+   "Monk (Creature)",
+   "Demon Skeleton",
+   "Orc Leader",
+   "Dragon",
+   "Giant Spider",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Medusa_Cave",
+  "name": "Medusa Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 150,
+   "paladin": 120,
+   "mage": 140
+  },
+  "coords": null,
+  "creatures": [
+   "Serpent Spawn",
+   "Medusa"
+  ]
+ },
+ {
+  "page": "Medusa_Tower",
+  "name": "Medusa Tower",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   32860,
+   32829,
+   7
+  ],
+  "creatures": [
+   "Gargoyle",
+   "Slime",
+   "Stone Golem",
+   "Clay Guardian",
+   "Omnivora",
+   "Behemoth",
+   "Serpent Spawn",
+   "Medusa"
+  ]
+ },
+ {
+  "page": "Meriana_Gargoyle_Cave",
+  "name": "Meriana Gargoyle Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 35,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   32389,
+   32604,
+   7
+  ],
+  "creatures": [
+   "Tarantula",
+   "Gargoyle",
+   "Stone Golem",
+   "Blood Crab",
+   "Thornback Tortoise"
+  ]
+ },
+ {
+  "page": "Meriana",
+  "name": "Meriana",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 13
+  },
+  "coords": [
+   32389,
+   32604,
+   7
+  ],
+  "creatures": [
+   "Azure Frog",
+   "Bat",
+   "Butterfly (Blue)",
+   "Butterfly (Purple)",
+   "Butterfly (Red)",
+   "Centipede",
+   "Chicken",
+   "Cobra",
+   "Crab",
+   "Crimson Frog",
+   "Crocodile",
+   "Flamingo",
+   "Green Frog",
+   "Parrot",
+   "Poison Spider",
+   "Rat",
+   "Seagull",
+   "Spider",
+   "Tarantula",
+   "Tiger",
+   "Wasp"
+  ]
+ },
+ {
+  "page": "Middle_Spike",
+  "name": "Middle Spike",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 70,
+   "paladin": 70,
+   "mage": 70
+  },
+  "coords": null,
+  "creatures": [
+   "Clay Guardian",
+   "Earth Elemental",
+   "Mutated Rat",
+   "Crystalcrusher",
+   "Bonebeast",
+   "Mutated Bat",
+   "Ancient Scarab"
+  ]
+ },
+ {
+  "page": "Minotaur_Camp",
+  "name": "Minotaur Camp",
+  "city": "Thais",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": null,
+  "creatures": [
+   "Minotaur",
+   "Deer",
+   "Bat"
+  ]
+ },
+ {
+  "page": "Minotaur_Hell",
+  "name": "Minotaur Hell",
+  "city": "Rookgaard",
+  "levels": {
+   "knight": 6,
+   "paladin": 6,
+   "mage": 6
+  },
+  "coords": [
+   32094,
+   32137,
+   7
+  ],
+  "creatures": [
+   "Wolf",
+   "Orc",
+   "Minotaur",
+   "Apprentice Sheng",
+   "Minotaur Mage"
+  ]
+ },
+ {
+  "page": "Minotaurs_Cult_Cave",
+  "name": "Minotaurs Cult Cave",
+  "city": "Thais",
+  "levels": {
+   "knight": 65,
+   "paladin": 65,
+   "mage": 50
+  },
+  "coords": [
+   32496,
+   32102,
+   15
+  ],
+  "creatures": [
+   "Minotaur Cult Follower",
+   "Minotaur Cult Zealot",
+   "Minotaur Cult Prophet"
+  ]
+ },
+ {
+  "page": "Mintwallin",
+  "name": "Mintwallin",
+  "city": "Thais",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 27
+  },
+  "coords": [
+   32410,
+   32157,
+   15
+  ],
+  "creatures": [
+   "Dog",
+   "Snake",
+   "Minotaur",
+   "Minotaur Archer",
+   "Minotaur Mage",
+   "Minotaur Guard",
+   "General Murius",
+   "Dragon",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Mirrored_Nightmare",
+  "name": "Mirrored Nightmare",
+  "city": "Kilmaresh",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Many Faces",
+   "Distorted Phantom",
+   "Mirror Image",
+   "Druid's Apparition",
+   "Knight's Apparition",
+   "Monk's Apparition",
+   "Paladin's Apparition",
+   "Sorcerer's Apparition"
+  ]
+ },
+ {
+  "page": "Misguided_Camp",
+  "name": "Misguided Camp",
+  "city": "Thais",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   32509,
+   32356,
+   8
+  ],
+  "creatures": [
+   "Misguided Thief",
+   "Misguided Bully"
+  ]
+ },
+ {
+  "page": "Mistrock",
+  "name": "Mistrock",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32567,
+   31442,
+   7
+  ],
+  "creatures": [
+   "Cyclops",
+   "Cyclops Drone",
+   "Cyclops Smith",
+   "Blood Crab"
+  ]
+ },
+ {
+  "page": "Monster_Graveyard",
+  "name": "Monster Graveyard",
+  "city": "Edron",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Sulphider",
+   "Sulphur Spouter",
+   "Nighthunter",
+   "Stalking Stalk",
+   "Undertaker"
+  ]
+ },
+ {
+  "page": "Mother_of_Scarabs_Lair",
+  "name": "Mother of Scarabs Lair",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 55
+  },
+  "coords": [
+   33236,
+   32577,
+   7
+  ],
+  "creatures": [
+   "Larva",
+   "Mummy",
+   "Scarab",
+   "Bonebeast",
+   "Necromancer",
+   "Ancient Scarab"
+  ]
+ },
+ {
+  "page": "Mount_Sternum/Dragon_Cave",
+  "name": "Mount Sternum/Dragon Cave",
+  "city": "Thais",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 28
+  },
+  "coords": null,
+  "creatures": []
+ },
+ {
+  "page": "Mount_Sternum/Undead_Cave",
+  "name": "Mount Sternum/Undead Cave",
+  "city": "Thais",
+  "levels": {
+   "knight": 15,
+   "paladin": 15,
+   "mage": 13
+  },
+  "coords": [
+   32418,
+   32017,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Bear",
+   "Skeleton",
+   "Scorpion",
+   "Minotaur Archer",
+   "Poison Spider",
+   "Bat",
+   "Cave Rat",
+   "Ghoul",
+   "Crypt Shambler",
+   "Bonelord",
+   "Mummy",
+   "Ghost",
+   "Dragon",
+   "Dwarf Guard",
+   "Dwarf Geomancer",
+   "Giant Spider",
+   "Slime",
+   "Grorlam",
+   "Lost Husher",
+   "Lost Thrower",
+   "Lost Basher",
+   "Enslaved Dwarf"
+  ]
+ },
+ {
+  "page": "Mount_Sternum",
+  "name": "Mount Sternum",
+  "city": "Thais",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   32494,
+   32072,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Bat",
+   "Spider",
+   "Poison Spider",
+   "Skeleton",
+   "Ghoul",
+   "Cyclops",
+   "Cyclops Drone",
+   "Cyclops Smith",
+   "Wolf",
+   "Bear",
+   "Hunter",
+   "Elf",
+   "Elf Scout",
+   "Elf Arcanist"
+  ]
+ },
+ {
+  "page": "Mountain_Tomb",
+  "name": "Mountain Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 13
+  },
+  "coords": [
+   33132,
+   32568,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Cave Rat",
+   "Hyaena",
+   "Poison Spider",
+   "Cobra",
+   "Skeleton",
+   "Larva",
+   "Ghoul",
+   "Stalker",
+   "Scarab",
+   "Mummy",
+   "Demon Skeleton",
+   "Magicthrower",
+   "Ghost",
+   "Gargoyle",
+   "Slime",
+   "Bonelord",
+   "Vampire",
+   "Priestess",
+   "Necromancer",
+   "Lich",
+   "Green Djinn",
+   "Dipthrah"
+  ]
+ },
+ {
+  "page": "Muggy_Plains",
+  "name": "Muggy Plains",
+  "city": "Farmine",
+  "levels": {
+   "knight": 100,
+   "paladin": 65,
+   "mage": 60
+  },
+  "coords": [
+   33270,
+   31165,
+   7
+  ],
+  "creatures": [
+   "Death Blob",
+   "Mutated Bat",
+   "Dragon",
+   "Mutated Tiger",
+   "Killer Caiman",
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Lizard Zaogun",
+   "Dreadmaw",
+   "Draptor",
+   "Flamecaller Zazrak"
+  ]
+ },
+ {
+  "page": "Muglex_Clan_Camp",
+  "name": "Muglex Clan Camp",
+  "city": "Newhaven",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32526,
+   32430,
+   7
+  ],
+  "creatures": [
+   "Muglex Clan Footman",
+   "Muglex Clan Assassin",
+   "Deer",
+   "Muglex Clan Chief"
+  ]
+ },
+ {
+  "page": "Murky_Caverns",
+  "name": "Murky Caverns",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   32966,
+   32927,
+   8
+  ],
+  "creatures": [
+   "Werepanther",
+   "Feral Werecrocodile",
+   "Werecrocodile"
+  ]
+ },
+ {
+  "page": "Museum_of_Tibian_Arts",
+  "name": "Museum of Tibian Arts",
+  "city": "Thais",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   32394,
+   32194,
+   8
+  ],
+  "creatures": [
+   "Animated Rotworm",
+   "Animated Mummy",
+   "Animated Cyclops",
+   "Museum Stone Golem",
+   "Animated Clomp",
+   "Animated Ogre Shaman",
+   "Animated Ogre Brute",
+   "Animated Ogre Savage",
+   "Museum Stone Rhino",
+   "Animated Guzzlemaw",
+   "Goldhanded Cultist",
+   "Goldhanded Cultist Bride"
+  ]
+ },
+ {
+  "page": "Mushroom_Gardens",
+  "name": "Mushroom Gardens",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   32980,
+   31882,
+   11
+  ],
+  "creatures": [
+   "Mutated Rat",
+   "Wyvern",
+   "Wiggler",
+   "Giant Spider",
+   "Massive Earth Elemental",
+   "Crystal Crusher",
+   "Crystal Spider"
+  ]
+ },
+ {
+  "page": "Nargor_Undead_Cave",
+  "name": "Nargor Undead Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 40,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32020,
+   32821,
+   9
+  ],
+  "creatures": [
+   "Ghoul",
+   "Pirate Skeleton",
+   "Tarantula",
+   "Slime",
+   "Pirate Ghost",
+   "Diblis The Fair"
+  ]
+ },
+ {
+  "page": "Nargor",
+  "name": "Nargor",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 45,
+   "paladin": 35,
+   "mage": 35
+  },
+  "coords": [
+   31994,
+   32860,
+   7
+  ],
+  "creatures": [
+   "Pig",
+   "Crab",
+   "Smuggler",
+   "Ghoul",
+   "Pirate Skeleton",
+   "Tarantula",
+   "Pirate Marauder",
+   "Thornback Tortoise",
+   "Slime",
+   "Pirate Cutthroat",
+   "Pirate Ghost",
+   "Pirate Buccaneer",
+   "Pirate Corsair"
+  ]
+ },
+ {
+  "page": "Netherworld",
+  "name": "Netherworld",
+  "city": "Venore",
+  "levels": {
+   "knight": 300,
+   "paladin": 350,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Flimsy Lost Soul",
+   "Mean Lost Soul",
+   "Freakish Lost Soul",
+   "Unaz the Mean",
+   "Irgix the Flimsy",
+   "Vok the Freakish"
+  ]
+ },
+ {
+  "page": "Nibelor_Ice_Cave",
+  "name": "Nibelor Ice Cave",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 60,
+   "paladin": 40,
+   "mage": 45
+  },
+  "coords": [
+   32356,
+   31087,
+   7
+  ],
+  "creatures": [
+   "Ice Golem",
+   "Crystal Spider"
+  ]
+ },
+ {
+  "page": "Nibelor",
+  "name": "Nibelor",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 20,
+   "paladin": 15,
+   "mage": 20
+  },
+  "coords": [
+   32353,
+   31053,
+   7
+  ],
+  "creatures": [
+   "Chakoya Tribewarden",
+   "Husky",
+   "Penguin",
+   "Polar Bear",
+   "Silver Rabbit",
+   "Winter Wolf"
+  ]
+ },
+ {
+  "page": "Nightmare_Isles",
+  "name": "Nightmare Isles",
+  "city": "Darama",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": [
+   33037,
+   32404,
+   7
+  ],
+  "creatures": [
+   "Silencer",
+   "Retching Horror",
+   "Choking Fear",
+   "Terrorsleep"
+  ]
+ },
+ {
+  "page": "Nimmersatt's_Breeding_Ground",
+  "name": "Nimmersatt's Breeding Ground",
+  "city": "Zao",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   33213,
+   31068,
+   14
+  ],
+  "creatures": [
+   "Dragolisk",
+   "Mega Dragon",
+   "Wardragon"
+  ]
+ },
+ {
+  "page": "Nomad_Cave",
+  "name": "Nomad Cave",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 12,
+   "paladin": 12,
+   "mage": 13
+  },
+  "coords": [
+   33205,
+   32544,
+   7
+  ],
+  "creatures": [
+   "Rotworm",
+   "Scorpion",
+   "Nomad (Basic)",
+   "Carrion Worm"
+  ]
+ },
+ {
+  "page": "Norcferatu_Dungeons",
+  "name": "Norcferatu Dungeons",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 550,
+   "paladin": 550,
+   "mage": 550
+  },
+  "coords": [
+   32912,
+   31430,
+   8
+  ],
+  "creatures": [
+   "Dworc Shadowstalker",
+   "Gloom Maw",
+   "Norcferatu Heartless",
+   "Norcferatu Nightweaver",
+   "Orclops Bloodbreaker",
+   "Varg",
+   "Vladrukh"
+  ]
+ },
+ {
+  "page": "Norcferatu_Fortress",
+  "name": "Norcferatu Fortress",
+  "city": "Yalahar",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32914,
+   31451,
+   7
+  ],
+  "creatures": [
+   "Dworc Shadowstalker",
+   "Gloom Maw",
+   "Norcferatu Heartless",
+   "Norcferatu Nightweaver",
+   "Orclops Bloodbreaker",
+   "Varg"
+  ]
+ },
+ {
+  "page": "Northern_Zao_Plantations",
+  "name": "Northern Zao Plantations",
+  "city": "Farmine",
+  "levels": {
+   "knight": 110,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   33324,
+   31090,
+   7
+  ],
+  "creatures": [
+   "Insect Swarm",
+   "Toad",
+   "Lancer Beetle",
+   "Death Blob",
+   "Haunted Treeling",
+   "Mutated Rat",
+   "Wailing Widow",
+   "Mutated Bat",
+   "Mutated Tiger",
+   "Brimstone Bug",
+   "Killer Caiman",
+   "Lizard Legionnaire",
+   "Souleater",
+   "Lizard Dragon Priest",
+   "Lizard High Guard"
+  ]
+ },
+ {
+  "page": "Nykri_Delta",
+  "name": "Nykri Delta",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Sheep",
+   "Seagull",
+   "Flamingo",
+   "Cobra",
+   "Crab",
+   "Sandcrawler",
+   "Crocodile",
+   "Scorpion",
+   "Sphinx",
+   "Lamassu"
+  ]
+ },
+ {
+  "page": "Oasis_Tomb",
+  "name": "Oasis Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 13
+  },
+  "coords": [
+   33132,
+   32641,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Hyaena",
+   "Poison Spider",
+   "Skeleton",
+   "Elf",
+   "Dwarf",
+   "Scorpion",
+   "Amazon",
+   "Ghoul",
+   "Stalker",
+   "Scarab",
+   "Mummy",
+   "Slime",
+   "Ghost",
+   "Bonelord",
+   "Green Djinn",
+   "Crypt Shambler",
+   "Vampire",
+   "Lich",
+   "Demon Skeleton",
+   "Necromancer",
+   "Warlock",
+   "Demongoblin",
+   "Rahemos",
+   "Magicthrower"
+  ]
+ },
+ {
+  "page": "Okolnir",
+  "name": "Okolnir",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 90,
+   "paladin": 80,
+   "mage": 110
+  },
+  "coords": [
+   32230,
+   31412,
+   7
+  ],
+  "creatures": [
+   "Penguin",
+   "Frost Dragon Hatchling",
+   "Frost Dragon"
+  ]
+ },
+ {
+  "page": "Old_Fortress",
+  "name": "Old Fortress",
+  "city": "Edron",
+  "levels": {
+   "knight": 60,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   33224,
+   31652,
+   7
+  ],
+  "creatures": [
+   "Wyvern",
+   "Bonebeast",
+   "Necromancer",
+   "Vicious Squire",
+   "Blood Priest",
+   "Lich",
+   "Hero",
+   "Renegade Knight",
+   "Vile Grandmaster",
+   "Undead Gladiator"
+  ]
+ },
+ {
+  "page": "Old_Masonry",
+  "name": "Old Masonry",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 120,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": [
+   32805,
+   31657,
+   8
+  ],
+  "creatures": [
+   "Necromancer",
+   "Lich",
+   "Undead Gladiator",
+   "Vicious Squire",
+   "Renegade Knight",
+   "Vile Grandmaster",
+   "Warlock",
+   "Shaper Matriarch",
+   "Broken Shaper",
+   "Twisted Shaper"
+  ]
+ },
+ {
+  "page": "Oramond_Dungeon",
+  "name": "Oramond Dungeon",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 160,
+   "paladin": 140,
+   "mage": 150
+  },
+  "coords": [
+   33467,
+   31778,
+   8
+  ],
+  "creatures": [
+   "Glooth Golem",
+   "Rustheap Golem",
+   "Worker Golem",
+   "War Golem",
+   "Minotaur Amazon",
+   "Execowtioner",
+   "Moohtant",
+   "Destroyer",
+   "Hellspawn",
+   "Grim Reaper",
+   "Dark Torturer",
+   "Demon",
+   "Hellhound",
+   "Juggernaut"
+  ]
+ },
+ {
+  "page": "Oramond_Factory_Raids",
+  "name": "Oramond Factory Raids",
+  "city": "Rathleton",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": 300
+  },
+  "coords": [
+   33549,
+   31953,
+   13
+  ],
+  "creatures": [
+   "Minotaur Totem",
+   "Depowered Minotaur",
+   "Minotaur Invader",
+   "Worm Priestess",
+   "Minotaur Hunter",
+   "Mooh'Tah Warrior",
+   "Minotaur Amazon",
+   "Execowtioner",
+   "Moohtant",
+   "Glooth Powered Minotaur",
+   "Moohtant Wallbreaker",
+   "Worker Golem",
+   "Glooth Golem",
+   "Rustheap Golem",
+   "Metal Gargoyle",
+   "War Golem",
+   "High Voltage Elemental",
+   "Walker",
+   "Glooth Battery",
+   "Control Tower",
+   "Glooth Bomb",
+   "Blood Beast",
+   "Drillworm",
+   "Wyrm",
+   "Devourer",
+   "Glooth Anemone",
+   "Behemoth",
+   "Elder Wyrm",
+   "Tremor Worm"
+  ]
+ },
+ {
+  "page": "Oramond_Fury_Dungeon",
+  "name": "Oramond Fury Dungeon",
+  "city": "Rathleton",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33666,
+   31924,
+   7
+  ],
+  "creatures": [
+   "Spectre",
+   "Nightmare",
+   "Fury",
+   "Minotaur Hunter",
+   "Mooh'Tah Warrior",
+   "Worm Priestess",
+   "Minotaur Amazon",
+   "Execowtioner",
+   "Moohtant",
+   "Betrayed Wraith",
+   "Lost Soul",
+   "Dark Torturer",
+   "Undead Dragon"
+  ]
+ },
+ {
+  "page": "Oramond_Hydra/Bog_Raider_Cave",
+  "name": "Oramond Hydra/Bog Raider Cave",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 120
+  },
+  "coords": [
+   33517,
+   31906,
+   7
+  ],
+  "creatures": [
+   "Hydra",
+   "Bog Raider"
+  ]
+ },
+ {
+  "page": "Oramond_Marshes",
+  "name": "Oramond Marshes",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 120
+  },
+  "coords": null,
+  "creatures": [
+   "Blood Beast",
+   "Mooh'Tah Warrior",
+   "Minotaur Hunter",
+   "Worm Priestess"
+  ]
+ },
+ {
+  "page": "Oramond_Minotaur_Camp",
+  "name": "Oramond Minotaur Camp",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 120
+  },
+  "coords": [
+   33701,
+   31929,
+   7
+  ],
+  "creatures": [
+   "Mooh'Tah Warrior",
+   "Minotaur Hunter",
+   "Worm Priestess",
+   "Execowtioner",
+   "Moohtant",
+   "Minotaur Amazon"
+  ]
+ },
+ {
+  "page": "Oramond/Western_Plains",
+  "name": "Oramond/Western Plains",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   33527,
+   31940,
+   7
+  ],
+  "creatures": [
+   "Glooth Blob",
+   "Rot Elemental",
+   "Blood Beast",
+   "Devourer",
+   "Quara Constrictor Scout",
+   "Quara Pincher Scout",
+   "Quara Predator Scout",
+   "Quara Hydromancer Scout"
+  ]
+ },
+ {
+  "page": "Orc_Peninsula",
+  "name": "Orc Peninsula",
+  "city": "Thais",
+  "levels": {
+   "knight": 30,
+   "paladin": 25,
+   "mage": 27
+  },
+  "coords": [
+   32324,
+   32039,
+   7
+  ],
+  "creatures": [
+   "Orc",
+   "Orc Spearman",
+   "Orc Warrior",
+   "War Wolf",
+   "Orc Rider",
+   "Orc Berserker"
+  ]
+ },
+ {
+  "page": "Oskayaat_Undercity",
+  "name": "Oskayaat Undercity",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   32999,
+   32933,
+   8
+  ],
+  "creatures": [
+   "Weretiger",
+   "Cunning Werepanther",
+   "White Weretiger"
+  ]
+ },
+ {
+  "page": "Otherworld_(Dwarf_Bridge)",
+  "name": "Otherworld (Dwarf Bridge)",
+  "city": "Thais",
+  "levels": {
+   "knight": 100,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   32520,
+   32021,
+   8
+  ],
+  "creatures": [
+   "Burster",
+   "Instable Breach Brood",
+   "Instable Sparkion"
+  ]
+ },
+ {
+  "page": "Otherworld_(Edron)",
+  "name": "Otherworld (Edron)",
+  "city": "Edron",
+  "levels": {
+   "knight": 150,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": [
+   33194,
+   31624,
+   8
+  ],
+  "creatures": [
+   "Dreadful Disruptor",
+   "Stabilizing Reality Reaver",
+   "Stabilizing Dread Intruder"
+  ]
+ },
+ {
+  "page": "Otherworld",
+  "name": "Otherworld",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 200,
+   "paladin": 200,
+   "mage": 200
+  },
+  "coords": [
+   33168,
+   32638,
+   7
+  ],
+  "creatures": [
+   "Sparkion",
+   "Breach Brood",
+   "Reality Reaver",
+   "Dread Intruder",
+   "Charger",
+   "Spark of Destruction",
+   "Charged Anomaly",
+   "Anomaly",
+   "Crackler",
+   "Depolarized Crackler",
+   "Damage Resonance",
+   "Rupture",
+   "Unstable Spark",
+   "Foreshock",
+   "Aftershock",
+   "Realityquake",
+   "Eradicator",
+   "Charging Outburst",
+   "Outburst",
+   "Greed",
+   "The Hunger",
+   "Disruption",
+   "Charged Disruption",
+   "Overcharged Disruption",
+   "The Destruction",
+   "Frenzy",
+   "The Rage",
+   "World Devourer"
+  ]
+ },
+ {
+  "page": "Outlaw_Camp/Water_Elemental_Dungeon",
+  "name": "Outlaw Camp/Water Elemental Dungeon",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 55
+  },
+  "coords": [
+   32590,
+   32314,
+   7
+  ],
+  "creatures": [
+   "Water Elemental"
+  ]
+ },
+ {
+  "page": "Outlaw_Camp",
+  "name": "Outlaw Camp",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   32643,
+   32222,
+   7
+  ],
+  "creatures": [
+   "Rabbit",
+   "Deer",
+   "Snake",
+   "Wolf",
+   "Smuggler",
+   "Boar",
+   "Wild Warrior",
+   "Bandit",
+   "Troll",
+   "Orc Warrior",
+   "Minotaur Archer",
+   "Poison Spider",
+   "Bear",
+   "Rat",
+   "Bat",
+   "Cyclops",
+   "Minotaur",
+   "Minotaur Mage",
+   "Minotaur Guard",
+   "Bug",
+   "Spider",
+   "Scorpion",
+   "Rotworm",
+   "Wasp",
+   "Hunter",
+   "Skeleton",
+   "Orc Spearman",
+   "Ghoul",
+   "Orc Shaman",
+   "Bonelord",
+   "Orc Berserker",
+   "Demon Skeleton",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Peninsula_Tomb",
+  "name": "Peninsula Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 20,
+   "paladin": 15,
+   "mage": 13
+  },
+  "coords": [
+   33027,
+   32870,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Spider",
+   "Poison Spider",
+   "Skeleton",
+   "Lion",
+   "Larva",
+   "Ghoul",
+   "Scarab",
+   "Cobra",
+   "Scorpion",
+   "Mummy",
+   "Slime",
+   "Stone Golem",
+   "Crypt Shambler",
+   "Stalker",
+   "Ghost",
+   "Gargoyle",
+   "Bonelord",
+   "Demon Skeleton",
+   "Vampire",
+   "Bonebeast",
+   "Green Djinn",
+   "Vampire Bride",
+   "Necromancer",
+   "Ancient Scarab",
+   "Magicthrower",
+   "Omruc"
+  ]
+ },
+ {
+  "page": "Percht_Island",
+  "name": "Percht Island",
+  "city": "Gray Beach",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": null,
+  "creatures": [
+   "Bonny Bunny",
+   "Baleful Bunny",
+   "Schiach",
+   "Percht"
+  ]
+ },
+ {
+  "page": "Pirat_Mine",
+  "name": "Pirat Mine",
+  "city": "Issavi",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": null,
+  "creatures": [
+   "Pirat Cutthroat",
+   "Pirat Scoundrel",
+   "Pirat Bombardier"
+  ]
+ },
+ {
+  "page": "Pits_of_Inferno_Dragon_Lair",
+  "name": "Pits of Inferno Dragon Lair",
+  "city": "Venore",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 80
+  },
+  "coords": [
+   32788,
+   32335,
+   12
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Pits_of_Inferno_Levers",
+  "name": "Pits of Inferno Levers",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": []
+ },
+ {
+  "page": "Pits_of_Inferno_Spa",
+  "name": "Pits of Inferno Spa",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": []
+ },
+ {
+  "page": "Pits_of_Inferno",
+  "name": "Pits of Inferno",
+  "city": "Venore",
+  "levels": {
+   "knight": 160,
+   "paladin": 130,
+   "mage": 140
+  },
+  "coords": null,
+  "creatures": [
+   "Demon Skeleton",
+   "Spectre",
+   "Nightmare",
+   "Diabolic Imp",
+   "Defiler",
+   "Destroyer",
+   "Hellfire Fighter",
+   "Plaguesmith",
+   "Lost Soul",
+   "Fire Devil",
+   "Dark Torturer",
+   "Blightwalker",
+   "Phantasm",
+   "Betrayed Wraith",
+   "Flamethrower",
+   "Hand of Cursed Fate",
+   "Hellhound",
+   "Demon",
+   "The Imperor",
+   "The Handmaiden",
+   "Son of Verminor",
+   "The Plasmother",
+   "Banshee",
+   "Mr. Punish",
+   "Fury",
+   "Juggernaut",
+   "Massacre",
+   "Demongoblin",
+   "Countess Sorrow",
+   "Lich",
+   "Undead Dragon",
+   "Dracola",
+   "Demon (Goblin)",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Plains_of_Havoc/Dragon_Lair",
+  "name": "Plains of Havoc/Dragon Lair",
+  "city": "Venore",
+  "levels": {
+   "knight": 80,
+   "paladin": 65,
+   "mage": 70
+  },
+  "coords": [
+   32775,
+   32267,
+   7
+  ],
+  "creatures": [
+   "Fire Devil",
+   "Dragon",
+   "Dragon Lord",
+   "Demodras"
+  ]
+ },
+ {
+  "page": "Plains_of_Havoc",
+  "name": "Plains of Havoc",
+  "city": "Venore",
+  "levels": {
+   "knight": 25,
+   "paladin": 20,
+   "mage": 19
+  },
+  "coords": [
+   32735,
+   32297,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Wolf",
+   "Poison Spider",
+   "Bear",
+   "Orc",
+   "Skeleton",
+   "Rotworm",
+   "Elf",
+   "Scorpion",
+   "Orc Warrior",
+   "Minotaur",
+   "Minotaur Archer",
+   "Elf Scout",
+   "Orc Shaman",
+   "Witch",
+   "Tarantula",
+   "Cyclops",
+   "Hunter",
+   "Minotaur Mage",
+   "Slime",
+   "Minotaur Guard",
+   "Orc Berserker",
+   "Demon Skeleton",
+   "Orc Leader",
+   "Vampire",
+   "Wyvern",
+   "Dragon",
+   "Giant Spider",
+   "Dragon Lord",
+   "The Old Widow",
+   "Demodras"
+  ]
+ },
+ {
+  "page": "Poacher_Caves/Game",
+  "name": "Poacher Caves/Game",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32754,
+   31928,
+   7
+  ],
+  "creatures": [
+   "Wolf",
+   "War Wolf",
+   "Bear",
+   "Boar",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Poacher_Caves/Gloomy",
+  "name": "Poacher Caves/Gloomy",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32754,
+   31928,
+   7
+  ],
+  "creatures": [
+   "Ghost Wolf",
+   "Gloom Wolf",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Poacher_Caves/Poachers",
+  "name": "Poacher Caves/Poachers",
+  "city": "Venore",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": null
+  },
+  "coords": [
+   32754,
+   31928,
+   7
+  ],
+  "creatures": [
+   "Poacher",
+   "Hunter",
+   "Wolf",
+   "Wyvern"
+  ]
+ },
+ {
+  "page": "Podzilla",
+  "name": "Podzilla",
+  "city": "Oramond",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Grove Guardian",
+   "Herd Weevil",
+   "Common Beetle",
+   "Rootthing Amber Shaper",
+   "Rootthing Bug Tracker",
+   "Rootthing Nutshell",
+   "Quara Raider",
+   "Quara Plunderer",
+   "Quara Looter",
+   "Shark",
+   "The Rootkraken"
+  ]
+ },
+ {
+  "page": "Port_Hope_Swamp_Trolls",
+  "name": "Port Hope Swamp Trolls",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": [
+   32662,
+   32742,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Bug",
+   "Spider",
+   "Poison Spider",
+   "Swamp Troll",
+   "Crab",
+   "Skeleton",
+   "Bonelord"
+  ]
+ },
+ {
+  "page": "Putrefactory",
+  "name": "Putrefactory",
+  "city": "Northern Darama",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Oozing Carcass",
+   "Sopping Carcass",
+   "Rotten Man-Maggot",
+   "Meandering Mushroom"
+  ]
+ },
+ {
+  "page": "Quara_Grotto",
+  "name": "Quara Grotto",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32208,
+   32887,
+   7
+  ],
+  "creatures": [
+   "Crab",
+   "Quara Mantassin Scout",
+   "Quara Constrictor Scout",
+   "Quara Predator Scout",
+   "Quara Pincher Scout",
+   "Quara Hydromancer Scout",
+   "Quara Mantassin",
+   "Quara Constrictor",
+   "Quara Predator",
+   "Quara Pincher",
+   "Quara Hydromancer"
+  ]
+ },
+ {
+  "page": "Radiant_Ascendancy",
+  "name": "Radiant Ascendancy",
+  "city": "Marapur",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Radiant Templar",
+   "Radiant Inquisitor",
+   "Radiant Zealot",
+   "Devoted Radiant Templar",
+   "Devoted Radiant Inquisitor",
+   "Devoted Radiant Zealot"
+  ]
+ },
+ {
+  "page": "Radiant_Skyhold",
+  "name": "Radiant Skyhold",
+  "city": "Marapur",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Radiant Warden",
+   "Radiant Paragon",
+   "Radiant Acolyte",
+   "Devoted Radiant Warden",
+   "Devoted Radiant Paragon",
+   "Devoted Radiant Acolyte"
+  ]
+ },
+ {
+  "page": "Ragnir",
+  "name": "Ragnir",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 50
+  },
+  "coords": [
+   32135,
+   31332,
+   7
+  ],
+  "creatures": [
+   "Winter Wolf",
+   "Barbarian Skullhunter",
+   "Barbarian Headsplitter",
+   "Barbarian Brutetamer",
+   "Mammoth",
+   "Barbarian Bloodwalker"
+  ]
+ },
+ {
+  "page": "Ramoa",
+  "name": "Ramoa",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   31931,
+   32567,
+   7
+  ],
+  "creatures": [
+   "Cobra",
+   "Scorpion",
+   "Ghost",
+   "Crypt_Shambler <!--Appears while digging-->",
+   "Demon Skeleton",
+   "Water Elemental",
+   "Bonebeast",
+   "Giant Spider",
+   "Mummy",
+   "Vampire",
+   "Priestess",
+   "Necromancer",
+   "Lich"
+  ]
+ },
+ {
+  "page": "Rathleton_Ancient_Sewers",
+  "name": "Rathleton Ancient Sewers",
+  "city": "Rathleton",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33584,
+   31955,
+   8
+  ],
+  "creatures": [
+   "Glooth Blob",
+   "Rot Elemental",
+   "Glooth Anemone",
+   "Glooth Golem",
+   "Rustheap Golem"
+  ]
+ },
+ {
+  "page": "Rathleton_New_Sewers",
+  "name": "Rathleton New Sewers",
+  "city": "Rathleton",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33641,
+   31950,
+   9
+  ],
+  "creatures": [
+   "Devourer",
+   "Glooth Anemone",
+   "Glooth Golem",
+   "Rustheap Golem",
+   "Humongous Fungus",
+   "Hideous Fungus",
+   "Glooth Fairy"
+  ]
+ },
+ {
+  "page": "Razachai/Inner_Sanctum",
+  "name": "Razachai/Inner Sanctum",
+  "city": "Farmine",
+  "levels": {
+   "knight": null,
+   "paladin": 190,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Draken Abomination",
+   "Ghastly Dragon",
+   "Undead Dragon",
+   "Hatebreeder",
+   "Draken Elite",
+   "Fury of the Emperor",
+   "Scorn of the Emperor",
+   "Spite of the Emperor",
+   "Wrath of the Emperor"
+  ]
+ },
+ {
+  "page": "Razachai",
+  "name": "Razachai",
+  "city": "Farmine",
+  "levels": {
+   "knight": 130,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": null,
+  "creatures": [
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Lizard Zaogun",
+   "Lizard Noble",
+   "Lizard Magistratus",
+   "Draken Warmaster",
+   "Draken Spellweaver",
+   "Centipede",
+   "Terramite",
+   "Lancer Beetle",
+   "Mutated Rat",
+   "Wailing Widow",
+   "Brimstone Bug",
+   "Dragon Lord Hatchling",
+   "Wyrm",
+   "Frost Dragon",
+   "Dragon Lord",
+   "Lizard Chosen",
+   "Serpent Spawn",
+   "Draken Abomination",
+   "Draken Elite",
+   "Ghastly Dragon",
+   "Demon",
+   "Undead Dragon",
+   "Fury Of The Emperor",
+   "Wrath Of The Emperor",
+   "Scorn Of The Emperor",
+   "Spite Of The Emperor",
+   "Snake God Essence",
+   "Snake Thing",
+   "Lizard Abomination",
+   "Mutated Zalamon",
+   "Fazzrah",
+   "Paiz the Pauperizer",
+   "Zanakeph"
+  ]
+ },
+ {
+  "page": "Replica_Dungeon",
+  "name": "Replica Dungeon",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 110,
+   "paladin": 110,
+   "mage": 110
+  },
+  "coords": [
+   32786,
+   32818,
+   13
+  ],
+  "creatures": [
+   "Iron Servant Replica",
+   "Golden Servant Replica",
+   "Diamond Servant Replica"
+  ]
+ },
+ {
+  "page": "Robson's_Isle",
+  "name": "Robson's Isle",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 60
+  },
+  "coords": null,
+  "creatures": [
+   "Tarantula",
+   "Mutated Human",
+   "Mutated Rat",
+   "Earth Elemental",
+   "Nightstalker",
+   "Bonebeast",
+   "Bog Raider",
+   "Banshee",
+   "Giant Spider",
+   "Nightmare Scion"
+  ]
+ },
+ {
+  "page": "Rookgaard_Bear_Cave",
+  "name": "Rookgaard Bear Cave",
+  "city": "Rookgaard",
+  "levels": {
+   "knight": 5,
+   "paladin": 5,
+   "mage": 5
+  },
+  "coords": [
+   32147,
+   32208,
+   7
+  ],
+  "creatures": [
+   "Bear"
+  ]
+ },
+ {
+  "page": "Rookgaard_Orc_Fortress",
+  "name": "Rookgaard Orc Fortress",
+  "city": "Rookgaard",
+  "levels": {
+   "knight": 7,
+   "paladin": 7,
+   "mage": 7
+  },
+  "coords": [
+   31984,
+   32159,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Snake",
+   "Wasp",
+   "Orc",
+   "Orc Spearman",
+   "Kraknaknork"
+  ]
+ },
+ {
+  "page": "Rorc_Plains",
+  "name": "Rorc Plains",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 55,
+   "paladin": 50,
+   "mage": 45
+  },
+  "coords": [
+   32802,
+   31796,
+   7
+  ],
+  "creatures": [
+   "Deer",
+   "Wasp",
+   "Rorc"
+  ]
+ },
+ {
+  "page": "Roshamuul_Cistern",
+  "name": "Roshamuul Cistern",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33668,
+   32274,
+   10
+  ],
+  "creatures": [
+   "Terrorsleep",
+   "Feversleep",
+   "Shiversleep"
+  ]
+ },
+ {
+  "page": "Roshamuul_Mines",
+  "name": "Roshamuul Mines",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33690,
+   32348,
+   7
+  ],
+  "creatures": []
+ },
+ {
+  "page": "Roshamuul_Prison",
+  "name": "Roshamuul Prison",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": null,
+  "creatures": [
+   "Betrayed Wraith",
+   "Nightmare",
+   "Lost Soul",
+   "Plaguesmith",
+   "Dark Torturer",
+   "Demon Outcast",
+   "Blightwalker",
+   "Hellhound",
+   "Juggernaut",
+   "Gaz'haragoth",
+   "Omrafir",
+   "Zavarash",
+   "Horadron",
+   "Terofar",
+   "Prince Drazzak"
+  ]
+ },
+ {
+  "page": "Rotten_Wasteland",
+  "name": "Rotten Wasteland",
+  "city": "Kilmaresh",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Branchy Crawler",
+   "Mould Phantom",
+   "Rotten Golem"
+  ]
+ },
+ {
+  "page": "Ruins_of_Nuur",
+  "name": "Ruins of Nuur",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   33808,
+   31694,
+   8
+  ],
+  "creatures": [
+   "Venerable Girtablilu",
+   "Girtablilu Warrior"
+  ]
+ },
+ {
+  "page": "Salt_Caves",
+  "name": "Salt Caves",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Juvenile Bashmu",
+   "Bashmu"
+  ]
+ },
+ {
+  "page": "Sea_Serpent_Area",
+  "name": "Sea Serpent Area",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 100,
+   "paladin": 70,
+   "mage": 110
+  },
+  "coords": [
+   31929,
+   31069,
+   8
+  ],
+  "creatures": [
+   "Deepsea Blood Crab",
+   "Young Sea Serpent",
+   "Sea Serpent"
+  ]
+ },
+ {
+  "page": "Seacrest_Grounds",
+  "name": "Seacrest Grounds",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 130,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": [
+   33550,
+   31869,
+   7
+  ],
+  "creatures": [
+   "Abyssal Calamary",
+   "Blood Crab",
+   "Shark",
+   "Quara Mantassin",
+   "Quara Constrictor",
+   "Quara Hydromancer",
+   "Quara Pincher",
+   "Quara Predator",
+   "Renegade Quara Mantassin",
+   "Renegade Quara Constrictor",
+   "Renegade Quara Hydromancer",
+   "Renegade Quara Pincher",
+   "Renegade Quara Predator",
+   "Sea Serpent",
+   "Seacrest Serpent",
+   "Young Sea Serpent"
+  ]
+ },
+ {
+  "page": "Secret_Library",
+  "name": "Secret Library",
+  "city": "Carlin",
+  "levels": {
+   "knight": 350,
+   "paladin": 300,
+   "mage": 300
+  },
+  "coords": [
+   32177,
+   31927,
+   7
+  ],
+  "creatures": [
+   "Flying Book",
+   "Ink Blob",
+   "Guardian of Tales",
+   "Rage Squid",
+   "Burning Book",
+   "Biting Book",
+   "Knowledge Elemental",
+   "Energuardian of Tales",
+   "Brain Squid",
+   "Energetic Book",
+   "Librarian",
+   "Animated Feather",
+   "Squid Warden",
+   "Icecold Book",
+   "Cursed Book",
+   "Lokathmor",
+   "Mazzinor",
+   "Ghulosh",
+   "Gorzindel",
+   "The Scourge of Oblivion"
+  ]
+ },
+ {
+  "page": "Shadow_Caves",
+  "name": "Shadow Caves",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": null,
+  "creatures": [
+   "Troll",
+   "Troll Champion"
+  ]
+ },
+ {
+  "page": "Shadow_Tomb",
+  "name": "Shadow Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 19
+  },
+  "coords": [
+   33255,
+   32833,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Snake",
+   "Poison Spider",
+   "Skeleton",
+   "Larva",
+   "Scorpion",
+   "Ghoul",
+   "Stalker",
+   "Scarab",
+   "Mummy",
+   "Slime",
+   "Bonelord",
+   "Ghost",
+   "Crypt Shambler",
+   "Fire Devil",
+   "Fire Elemental",
+   "Vampire",
+   "Demon Skeleton",
+   "Green Djinn",
+   "Flamethrower",
+   "Necromancer",
+   "Dragon",
+   "Dragon Lord",
+   "Mahrdis"
+  ]
+ },
+ {
+  "page": "Shadowthorn",
+  "name": "Shadowthorn",
+  "city": "Venore",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   33075,
+   32170,
+   7
+  ],
+  "creatures": [
+   "Bog Frog",
+   "Elf",
+   "Toad",
+   "Elf Scout",
+   "Firestarter",
+   "Ghoul",
+   "Cyclops",
+   "Elf Arcanist",
+   "Demon Skeleton",
+   "Dragon",
+   "Thornfire Wolf",
+   "Crystal Wolf",
+   "Elf Overseer"
+  ]
+ },
+ {
+  "page": "Silencer_Plateau",
+  "name": "Silencer Plateau",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33655,
+   32522,
+   7
+  ],
+  "creatures": []
+ },
+ {
+  "page": "Souleater_Mountains",
+  "name": "Souleater Mountains",
+  "city": "Farmine",
+  "levels": {
+   "knight": 150,
+   "paladin": 135,
+   "mage": 95
+  },
+  "coords": null,
+  "creatures": [
+   "Death Blob",
+   "Mutated Rat",
+   "Mutated Bat",
+   "Mutated Tiger",
+   "Killer Caiman",
+   "Souleater"
+  ]
+ },
+ {
+  "page": "Sparkling_Pools",
+  "name": "Sparkling Pools",
+  "city": "Edron",
+  "levels": {
+   "knight": 600,
+   "paladin": 600,
+   "mage": 600
+  },
+  "coords": null,
+  "creatures": [
+   "Emerald Tortoise",
+   "Gore Horn",
+   "Gorerilla",
+   "Hulking Prehemoth",
+   "Sabretooth (Creature)"
+  ]
+ },
+ {
+  "page": "Spider_Caves",
+  "name": "Spider Caves",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   32844,
+   32871,
+   7
+  ],
+  "creatures": [
+   "Poison Spider",
+   "Tarantula",
+   "Giant Spider"
+  ]
+ },
+ {
+  "page": "Stag_Bastion",
+  "name": "Stag Bastion",
+  "city": "Edron",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33890,
+   32114,
+   4
+  ],
+  "creatures": [
+   "Deer",
+   "Stag",
+   "Raubritter Chastener",
+   "Raubritter Marksman",
+   "Raubritter Skirmisher",
+   "Night Harpy",
+   "Clavius",
+   "Michael the Stalwart",
+   "Overseer Osverger"
+  ]
+ },
+ {
+  "page": "Stalker_Cave",
+  "name": "Stalker Cave",
+  "city": "Thais",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 28
+  },
+  "coords": null,
+  "creatures": [
+   "Stalker",
+   "Banshee",
+   "Ghoul"
+  ]
+ },
+ {
+  "page": "Stampor_Cave",
+  "name": "Stampor Cave",
+  "city": "Farmine",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 60
+  },
+  "coords": null,
+  "creatures": [
+   "Stampor"
+  ]
+ },
+ {
+  "page": "Stone_Tomb",
+  "name": "Stone Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 15,
+   "paladin": 15,
+   "mage": 13
+  },
+  "coords": [
+   33282,
+   32743,
+   7
+  ],
+  "creatures": [
+   "Hyaena",
+   "Poison Spider",
+   "Skeleton",
+   "Larva",
+   "Scorpion",
+   "Ghoul",
+   "Scarab",
+   "Cobra",
+   "Stalker",
+   "Mummy",
+   "Slime",
+   "Crypt Shambler",
+   "Bonelord",
+   "Demon Skeleton",
+   "Vampire",
+   "Ghost",
+   "Bone Beast",
+   "Necromancer",
+   "Ancient Scarab",
+   "Giant Spider",
+   "Plaguethrower",
+   "Thalas"
+  ]
+ },
+ {
+  "page": "Sunken_Mines",
+  "name": "Sunken Mines",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32550,
+   31989,
+   7
+  ],
+  "creatures": [
+   "Deepling Scout",
+   "Groam"
+  ]
+ },
+ {
+  "page": "Sunken_Quarter",
+  "name": "Sunken Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 55
+  },
+  "coords": [
+   32949,
+   31182,
+   7
+  ],
+  "creatures": [
+   "Quara Constrictor",
+   "Quara Mantassin",
+   "Quara Hydromancer",
+   "Quara Pincher",
+   "Quara Predator",
+   "Inky",
+   "Splasher",
+   "Sharptooth"
+  ]
+ },
+ {
+  "page": "Sunken_Temple",
+  "name": "Sunken Temple",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 250,
+   "paladin": 250,
+   "mage": 250
+  },
+  "coords": [
+   32871,
+   32520,
+   7
+  ],
+  "creatures": [
+   "Deepling Warrior",
+   "Deathling Scout",
+   "Deathling Spellsinger"
+  ]
+ },
+ {
+  "page": "Swamp_Troll_Cave",
+  "name": "Swamp Troll Cave",
+  "city": "Venore",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   32938,
+   32219,
+   7
+  ],
+  "creatures": [
+   "Swamp Troll",
+   "Slug",
+   "Rotworm",
+   "Bat",
+   "Cave Rat",
+   "Skeleton",
+   "Ghoul"
+  ]
+ },
+ {
+  "page": "Tainted_Caves",
+  "name": "Tainted Caves",
+  "city": "Venore",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32711,
+   31939,
+   7
+  ],
+  "creatures": [
+   "Tainted Soul",
+   "Toad",
+   "Gloom Wolf",
+   "Witch",
+   "Ekatrix"
+  ]
+ },
+ {
+  "page": "Talahu",
+  "name": "Talahu",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 80,
+   "paladin": 60,
+   "mage": 60
+  },
+  "coords": [
+   31953,
+   32660,
+   7
+  ],
+  "creatures": [
+   "Cobra",
+   "Crocodile",
+   "Scorpion",
+   "Slime",
+   "Quara Mantassin Scout",
+   "Quara Constrictor Scout",
+   "Quara Pincher Scout",
+   "Quara Predator Scout",
+   "Water_Elemental",
+   "Quara Hydromancer Scout",
+   "Bog_Raider",
+   "Hydra",
+   "Serpent Spawn",
+   "Medusa"
+  ]
+ },
+ {
+  "page": "Tarpit_Tomb",
+  "name": "Tarpit Tomb",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": 25,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   33233,
+   32705,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Poison Spider",
+   "Skeleton",
+   "Scorpion",
+   "Ghoul",
+   "Scarab",
+   "Mummy",
+   "Bonelord",
+   "Crypt Shambler",
+   "Larva",
+   "Cobra",
+   "Stalker",
+   "Ghost",
+   "Demon Skeleton",
+   "Vampire",
+   "Bonebeast",
+   "Necromancer",
+   "Gargoyle",
+   "Stone Golem",
+   "Behemoth",
+   "Morguthis"
+  ]
+ },
+ {
+  "page": "Temple_Complex",
+  "name": "Temple Complex",
+  "city": "Farmine",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": [
+   33344,
+   31167,
+   7
+  ],
+  "creatures": [
+   "Mutated Bat",
+   "Mutated Tiger",
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Lizard Chosen",
+   "Draken Warmaster",
+   "Draken Spellweaver",
+   "Soulcatcher",
+   "Corrupted Soul",
+   "Dragonking Zyrtarch",
+   "Soul of Dragonking Zyrtarch"
+  ]
+ },
+ {
+  "page": "Temple_of_Equilibrium",
+  "name": "Temple of Equilibrium",
+  "city": "Farmine",
+  "levels": {
+   "knight": 110,
+   "paladin": 85,
+   "mage": 80
+  },
+  "coords": [
+   33176,
+   31199,
+   7
+  ],
+  "creatures": [
+   "Lizard Legionnaire",
+   "Lizard High Guard",
+   "Lizard Dragon Priest",
+   "Lizard Zaogun",
+   "Lizard Chosen",
+   "Battlemaster Zunzu"
+  ]
+ },
+ {
+  "page": "Temple_of_the_Moon_Goddess",
+  "name": "Temple of the Moon Goddess",
+  "city": "Marapur",
+  "levels": {
+   "knight": 400,
+   "paladin": 400,
+   "mage": 400
+  },
+  "coords": [
+   33659,
+   32740,
+   8
+  ],
+  "creatures": [
+   "Naga Warrior",
+   "Naga Archer",
+   "Makara"
+  ]
+ },
+ {
+  "page": "Terramite_Breeding_Tunnels",
+  "name": "Terramite Breeding Tunnels",
+  "city": "Darashia",
+  "levels": {
+   "knight": 30,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": null,
+  "creatures": [
+   "Terramite"
+  ]
+ },
+ {
+  "page": "Thais_Bandit_Cave",
+  "name": "Thais Bandit Cave",
+  "city": "Thais",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 15
+  },
+  "coords": null,
+  "creatures": [
+   "Bandit",
+   "Bat"
+  ]
+ },
+ {
+  "page": "Thais_Bat_Dungeon",
+  "name": "Thais Bat Dungeon",
+  "city": "Thais",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": [
+   32331,
+   32383,
+   7
+  ],
+  "creatures": [
+   "Bat"
+  ]
+ },
+ {
+  "page": "Thais_Dragon_Lair",
+  "name": "Thais Dragon Lair",
+  "city": "Thais",
+  "levels": {
+   "knight": 60,
+   "paladin": 40,
+   "mage": 50
+  },
+  "coords": [
+   32349,
+   32112,
+   10
+  ],
+  "creatures": [
+   "Dragon Hatchling",
+   "Dragon Lord Hatchling",
+   "Dragon",
+   "Dragon Lord",
+   "Demodras"
+  ]
+ },
+ {
+  "page": "Thais_Sewers",
+  "name": "Thais Sewers",
+  "city": "Thais",
+  "levels": {
+   "knight": 6,
+   "paladin": 6,
+   "mage": 6
+  },
+  "coords": null,
+  "creatures": [
+   "Rat",
+   "Cave Rat",
+   "Spider",
+   "Bat"
+  ]
+ },
+ {
+  "page": "Thais_Troll_Cave",
+  "name": "Thais Troll Cave",
+  "city": "Thais",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": null,
+  "creatures": [
+   "Rabbit",
+   "Snake",
+   "Poison Spider",
+   "Wolf",
+   "Troll",
+   "Wasp",
+   "Orc",
+   "Troll Champion",
+   "Orc Warrior",
+   "Rat",
+   "Scorpion",
+   "Rotworm",
+   "Carrion Worm",
+   "Slime",
+   "Skeleton"
+  ]
+ },
+ {
+  "page": "Thais_Wasp_Dungeon",
+  "name": "Thais Wasp Dungeon",
+  "city": "Thais",
+  "levels": {
+   "knight": 10,
+   "paladin": 10,
+   "mage": 12
+  },
+  "coords": [
+   32428,
+   32315,
+   7
+  ],
+  "creatures": [
+   "Wasp"
+  ]
+ },
+ {
+  "page": "Thais_Wolf_Den",
+  "name": "Thais Wolf Den",
+  "city": "Thais",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 8
+  },
+  "coords": [
+   32505,
+   32283,
+   7
+  ],
+  "creatures": [
+   "Cave Rat",
+   "Rabid Wolf",
+   "Ragged Rabid Wolf",
+   "Trollwut"
+  ]
+ },
+ {
+  "page": "Thais_Wolf_Dungeon",
+  "name": "Thais Wolf Dungeon",
+  "city": "Thais",
+  "levels": {
+   "knight": 10,
+   "paladin": 12,
+   "mage": 12
+  },
+  "coords": [
+   32347,
+   32311,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Spider",
+   "Wolf",
+   "War Wolf"
+  ]
+ },
+ {
+  "page": "The_Cave",
+  "name": "The Cave",
+  "city": "Carlin",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 28
+  },
+  "coords": [
+   32534,
+   31629,
+   7
+  ],
+  "creatures": [
+   "Smuggler",
+   "Bandit",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Buccaneer",
+   "Ghoul",
+   "Pirate Skeleton",
+   "Pirate Ghost"
+  ]
+ },
+ {
+  "page": "The_Extension_Site",
+  "name": "The Extension Site",
+  "city": "Thais",
+  "levels": {
+   "knight": 400,
+   "paladin": 350,
+   "mage": 450
+  },
+  "coords": [
+   33246,
+   32098,
+   8
+  ],
+  "creatures": [
+   "Fury",
+   "Retching Horror",
+   "Floating Savant",
+   "Demon",
+   "Hellhound",
+   "Lava Golem"
+  ]
+ },
+ {
+  "page": "The_First_Dragon's_Lair",
+  "name": "The First Dragon's Lair",
+  "city": "Ankrahmun",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33049,
+   32758,
+   7
+  ],
+  "creatures": [
+   "Dragon",
+   "Dragon Lord",
+   "Ice Dragon",
+   "Haunted Dragon",
+   "Fallen Challenger",
+   "Dragon Warden",
+   "Spirit of Fertility",
+   "Unbeatable Dragon",
+   "Angry Plant",
+   "Somewhat Beatable Dragon",
+   "Dragon Essence",
+   "The First Dragon"
+  ]
+ },
+ {
+  "page": "The_Hive",
+  "name": "The Hive",
+  "city": "Gray Beach",
+  "levels": {
+   "knight": 80,
+   "paladin": 70,
+   "mage": 70
+  },
+  "coords": null,
+  "creatures": [
+   "Hive Pore",
+   "Lesser Swarmer",
+   "Swarmer",
+   "Insectoid Worker",
+   "Waspoid",
+   "Crawler",
+   "Ladybug",
+   "Floor Blob",
+   "Spitter",
+   "Kollos",
+   "Spidris",
+   "Spidris Elite",
+   "Hive Overseer",
+   "Chopper",
+   "Fleshslicer",
+   "Maw",
+   "Mindmasher",
+   "Rotspit",
+   "Shadowstalker"
+  ]
+ },
+ {
+  "page": "The_Witches'_Cliff",
+  "name": "The Witches' Cliff",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": null,
+  "creatures": [
+   "Cat",
+   "Cave Rat",
+   "Green Frog",
+   "Ghoul",
+   "Witch",
+   "Dark Magician"
+  ]
+ },
+ {
+  "page": "The_Wreckoning",
+  "name": "The Wreckoning",
+  "city": "Issavi",
+  "levels": {
+   "knight": 150,
+   "paladin": 150,
+   "mage": 150
+  },
+  "coords": null,
+  "creatures": [
+   "Pirat Scoundrel",
+   "Pirat Bombardier",
+   "Pirat Cutthroat",
+   "Pirat Mate"
+  ]
+ },
+ {
+  "page": "Time_Travel_Dungeon",
+  "name": "Time Travel Dungeon",
+  "city": "Thais",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   33514,
+   31027,
+   8
+  ],
+  "creatures": [
+   "Memory of a Carnisylvan",
+   "Memory of a Manticore",
+   "Memory of a Werelion",
+   "Memory of a Book",
+   "Memory of a Shaper",
+   "Memory of a Faun",
+   "Memory of an Ogre",
+   "Memory of a Frazzlemaw",
+   "Memory of a Fungus",
+   "Memory of a Golem",
+   "Memory of an Insectoid",
+   "Memory of a Lizard",
+   "Memory of a Mammoth",
+   "Memory of a Pirate",
+   "Memory of a Vampire",
+   "Memory of a Yalahari",
+   "Memory of a Banshee",
+   "Memory of a Hydra",
+   "Memory of a Scarab",
+   "Memory of an Amazon",
+   "Memory of a Dwarf",
+   "Memory of a Hero",
+   "Memory of an Elf",
+   "Memory of a Wolf"
+  ]
+ },
+ {
+  "page": "Tiquanda_Corym_Cave",
+  "name": "Tiquanda Corym Cave",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 50,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   32607,
+   32800,
+   7
+  ],
+  "creatures": [
+   "Corym Charlatan",
+   "Corym Skirmisher",
+   "Corym Vanguard"
+  ]
+ },
+ {
+  "page": "Tiquanda_Laboratory",
+  "name": "Tiquanda Laboratory",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   32886,
+   32590,
+   7
+  ],
+  "creatures": [
+   "Mutated Human",
+   "Spit Nettle",
+   "Swampling",
+   "Carniphila",
+   "Haunted Treeling",
+   "Humongous Fungus",
+   "Hideous Fungus",
+   "Mad Scientist"
+  ]
+ },
+ {
+  "page": "Tiquanda/Bandit_Caves",
+  "name": "Tiquanda/Bandit Caves",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 15
+  },
+  "coords": [
+   32555,
+   32679,
+   7
+  ],
+  "creatures": [
+   "Smuggler",
+   "Wolf",
+   "Bandit",
+   "Smuggler Baron Silvertoe"
+  ]
+ },
+ {
+  "page": "Tiquanda/Dwarf_Cave",
+  "name": "Tiquanda/Dwarf Cave",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 45,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   32978,
+   32661,
+   7
+  ],
+  "creatures": [
+   "Dwarf",
+   "Dwarf Soldier",
+   "Dwarf Guard",
+   "Dwarf Geomancer"
+  ]
+ },
+ {
+  "page": "Tiquanda/Reptile_and_Crustacean_Caves",
+  "name": "Tiquanda/Reptile and Crustacean Caves",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 16,
+   "paladin": 16,
+   "mage": 15
+  },
+  "coords": [
+   32613,
+   32704,
+   7
+  ],
+  "creatures": [
+   "Crab",
+   "Crocodile",
+   "The Snapper",
+   "Green Frog",
+   "Tortoise",
+   "Blood Crab",
+   "Carrion Worm"
+  ]
+ },
+ {
+  "page": "Tiquanda/Tarantula_Caves",
+  "name": "Tiquanda/Tarantula Caves",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 35,
+   "paladin": 20,
+   "mage": 30
+  },
+  "coords": [
+   32726,
+   32794,
+   7
+  ],
+  "creatures": [
+   "Spider",
+   "Poison Spider",
+   "Tarantula",
+   "Centipede",
+   "Toad"
+  ]
+ },
+ {
+  "page": "Tiquanda/Trapwood",
+  "name": "Tiquanda/Trapwood",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 25,
+   "paladin": 20,
+   "mage": 25
+  },
+  "coords": [
+   32688,
+   32911,
+   7
+  ],
+  "creatures": [
+   "Bug",
+   "Butterfly (Blue)",
+   "Butterfly (Purple)",
+   "Butterfly (Red)",
+   "Carniphila",
+   "Cave Rat",
+   "Centipede",
+   "Crab",
+   "Crypt Shambler",
+   "Dworc Fleshhunter",
+   "Dworc Venomsniper",
+   "Dworc Voodoomaster",
+   "Flamingo",
+   "Lizard Commander",
+   "Lizard Executioner",
+   "Lizard Henchman",
+   "Lizard Magician",
+   "Lizard Swordmaster",
+   "Panda",
+   "Poison Spider",
+   "Seagull",
+   "Snake",
+   "Spider",
+   "Spit Nettle",
+   "Tarantula",
+   "Terror Bird",
+   "Tiger",
+   "Wasp",
+   "Wisp"
+  ]
+ },
+ {
+  "page": "Tiquanda/Water_Elemental_Cave",
+  "name": "Tiquanda/Water Elemental Cave",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 55
+  },
+  "coords": [
+   32559,
+   32861,
+   7
+  ],
+  "creatures": [
+   "Water Elemental",
+   "Quara Mantassin Scout"
+  ]
+ },
+ {
+  "page": "Tiquanda",
+  "name": "Tiquanda",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 35,
+   "paladin": 35,
+   "mage": 35
+  },
+  "coords": [
+   32812,
+   32699,
+   7
+  ],
+  "creatures": [
+   "Butterfly (Blue)",
+   "Butterfly (Purple)",
+   "Butterfly (Red)",
+   "Flamingo",
+   "Bat",
+   "Cave Rat",
+   "Snake",
+   "Spider",
+   "Wolf",
+   "Bug",
+   "Spit Nettle",
+   "Poison Spider",
+   "Panda",
+   "Wasp",
+   "Swamp Troll",
+   "Crab",
+   "Cobra",
+   "Centipede",
+   "Tiger",
+   "Crocodile",
+   "Smuggler",
+   "Filth Toad",
+   "Hunter",
+   "Carniphilia",
+   "Terror Bird",
+   "Slime",
+   "Elephant",
+   "Crypt Shambler",
+   "Hydra"
+  ]
+ },
+ {
+  "page": "Trade_Quarter",
+  "name": "Trade Quarter",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 27
+  },
+  "coords": [
+   32826,
+   31325,
+   7
+  ],
+  "creatures": [
+   "Crazed Beggar",
+   "Crocodile",
+   "Elf",
+   "Smuggler",
+   "Goblin Assassin",
+   "Amazon",
+   "Wild Warrior",
+   "Nomad (Basic)",
+   "Bandit",
+   "Poacher",
+   "Gang Member",
+   "Valkyrie",
+   "Barbarian Headsplitter",
+   "Barbarian Skullhunter",
+   "Hunter",
+   "Monk (Creature)",
+   "Witch",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Buccaneer",
+   "Pirate Corsair",
+   "Stalker",
+   "Assassin",
+   "Gladiator",
+   "Mad Scientist"
+  ]
+ },
+ {
+  "page": "Treasure_Island",
+  "name": "Treasure Island",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 12,
+   "paladin": 10,
+   "mage": 10
+  },
+  "coords": [
+   32156,
+   32948,
+   7
+  ],
+  "creatures": [
+   "Seagull",
+   "Crab",
+   "Larva",
+   "Scorpion",
+   "Blood Crab",
+   "Quara Constrictor Scout",
+   "Crustacea Gigantica",
+   "Skeleton",
+   "Ghoul",
+   "Pirate Skeleton",
+   "Ghost",
+   "Scarab",
+   "Crypt Shambler",
+   "Pirate Ghost",
+   "Zombie"
+  ]
+ },
+ {
+  "page": "Triangle_Tower",
+  "name": "Triangle Tower",
+  "city": "Thais",
+  "levels": {
+   "knight": 45,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32562,
+   32120,
+   7
+  ],
+  "creatures": [
+   "Bonelord",
+   "Skeleton",
+   "Ghoul",
+   "Demon Skeleton",
+   "Stalker",
+   "Witch",
+   "Monk (Creature)",
+   "Dwarf Geomancer"
+  ]
+ },
+ {
+  "page": "Truffels_Garden",
+  "name": "Truffels Garden",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   32868,
+   31835,
+   13
+  ],
+  "creatures": [
+   "Mushroom Sniffer",
+   "Wyvern",
+   "Wiggler",
+   "Massive Earth Elemental"
+  ]
+ },
+ {
+  "page": "Tyrsung_Furrier_Camp",
+  "name": "Tyrsung Furrier Camp",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 20,
+   "paladin": 20,
+   "mage": 20
+  },
+  "coords": [
+   32363,
+   31338,
+   7
+  ],
+  "creatures": [
+   "Polar Bear",
+   "Smuggler",
+   "Bandit",
+   "Hunter",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Buccaneer"
+  ]
+ },
+ {
+  "page": "Tyrsung",
+  "name": "Tyrsung",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 25,
+   "paladin": 25,
+   "mage": 25
+  },
+  "coords": [
+   32374,
+   31311,
+   7
+  ],
+  "creatures": [
+   "Penguin",
+   "Winter Wolf",
+   "Polar Bear",
+   "Smuggler",
+   "Bandit",
+   "Hunter",
+   "Mammoth",
+   "Frost Giant",
+   "Frost Giantess",
+   "Pirate Marauder",
+   "Pirate Cutthroat",
+   "Pirate Buccaneer",
+   "Dire Penguin"
+  ]
+ },
+ {
+  "page": "Ulderek's_Rock",
+  "name": "Ulderek's Rock",
+  "city": "Venore",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 50
+  },
+  "coords": [
+   32930,
+   31774,
+   7
+  ],
+  "creatures": [
+   "Chicken",
+   "Wolf",
+   "Bear",
+   "Orc",
+   "Orc Spearman",
+   "Elf",
+   "Orc Warrior",
+   "War Wolf",
+   "Rorc",
+   "Orc Shaman",
+   "Orc Rider",
+   "Cyclops",
+   "Orc Berserker",
+   "Orc Leader",
+   "Orc Warlord",
+   "Warlord Ruzad",
+   "Slime",
+   "Stone Golem",
+   "Bonelord",
+   "Dragon"
+  ]
+ },
+ {
+  "page": "Underground_Glooth_Factory",
+  "name": "Underground Glooth Factory",
+  "city": "Rathleton",
+  "levels": {
+   "knight": 110,
+   "paladin": 100,
+   "mage": 100
+  },
+  "coords": [
+   33651,
+   31942,
+   7
+  ],
+  "creatures": [
+   "Glooth Blob",
+   "Rot Elemental",
+   "Bog Raider",
+   "Metal Gargoyle",
+   "Glooth Brigand",
+   "Glooth Bandit",
+   "Glooth Anemone",
+   "Hydra",
+   "Glooth Golem",
+   "Rustheap Golem",
+   "Walker"
+  ]
+ },
+ {
+  "page": "Underground_Nightmare_Knights_Base",
+  "name": "Underground Nightmare Knights Base",
+  "city": "Venore",
+  "levels": {
+   "knight": 60,
+   "paladin": 50,
+   "mage": 50
+  },
+  "coords": [
+   32782,
+   32349,
+   10
+  ],
+  "creatures": [
+   "Ghost",
+   "Demon Skeleton"
+  ]
+ },
+ {
+  "page": "Unhallowed_Crypt",
+  "name": "Unhallowed Crypt",
+  "city": "Ab'Dendriel",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Crypt Fiend",
+   "Creepy Crawler",
+   "Crypt Construct"
+  ]
+ },
+ {
+  "page": "Upper_Roshamuul",
+  "name": "Upper Roshamuul",
+  "city": "Roshamuul",
+  "levels": {
+   "knight": 250,
+   "paladin": 220,
+   "mage": 200
+  },
+  "coords": null,
+  "creatures": [
+   "Frazzlemaw",
+   "Silencer",
+   "Retching Horror",
+   "Choking Fear",
+   "Guzzlemaw",
+   "Minion of Gaz'haragoth",
+   "Nightmare of Gaz'haragoth",
+   "Gaz'haragoth",
+   "Feversleep",
+   "Terrorsleep",
+   "Shiversleep",
+   "Sight of Surrender"
+  ]
+ },
+ {
+  "page": "Upper_Spike",
+  "name": "Upper Spike",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32246,
+   32601,
+   8
+  ],
+  "creatures": []
+ },
+ {
+  "page": "Vampire_Crypts",
+  "name": "Vampire Crypts",
+  "city": "Darashia",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   32973,
+   32442,
+   12
+  ],
+  "creatures": [
+   "Stalker",
+   "Tarnished Spirit",
+   "Demon Skeleton",
+   "Necromancer",
+   "Gravedigger",
+   "Bat",
+   "White Shade",
+   "Zombie",
+   "Vampire",
+   "Lich",
+   "Arachir The Ancient One",
+   "Gravelord Oshuran",
+   "Vampire Viscount",
+   "Blood Priest",
+   "Banshee",
+   "Vampire Bride",
+   "Nightfiend",
+   "The Pale Count"
+  ]
+ },
+ {
+  "page": "Vandura_Bonelord_Cave",
+  "name": "Vandura Bonelord Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 35,
+   "paladin": 30,
+   "mage": 30
+  },
+  "coords": [
+   32159,
+   32782,
+   7
+  ],
+  "creatures": [
+   "Gazer",
+   "Bonelord",
+   "Elder Bonelord",
+   "Braindeath"
+  ]
+ },
+ {
+  "page": "Vandura_Mountain",
+  "name": "Vandura Mountain",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   32415,
+   32776,
+   7
+  ],
+  "creatures": [
+   "Nightstalker",
+   "Wyvern",
+   "Bonebeast",
+   "Giant Spider",
+   "Earth Elemental",
+   "Energy Elemental",
+   "Wyrm",
+   "Behemoth",
+   "Medusa"
+  ]
+ },
+ {
+  "page": "Vandura_Rotworm_Cave",
+  "name": "Vandura Rotworm Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": null,
+  "creatures": [
+   "Butterfly (Purple)",
+   "Parrot",
+   "Flamingo",
+   "Seagull",
+   "Skunk",
+   "Rat",
+   "Spider",
+   "Bug",
+   "Poison Spider",
+   "Wasp",
+   "Centipede",
+   "Rotworm",
+   "Carrion Worm",
+   "Tarantula",
+   "Rotworm Queen"
+  ]
+ },
+ {
+  "page": "Vandura_Wyrm_Cave",
+  "name": "Vandura Wyrm Cave",
+  "city": "Liberty Bay",
+  "levels": {
+   "knight": 90,
+   "paladin": 80,
+   "mage": 80
+  },
+  "coords": [
+   32388,
+   32842,
+   7
+  ],
+  "creatures": [
+   "Wyrm",
+   "Elder Wyrm",
+   "Tyrn"
+  ]
+ },
+ {
+  "page": "Vengoth/Castle",
+  "name": "Vengoth/Castle",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 95,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   32953,
+   31465,
+   7
+  ],
+  "creatures": [
+   "Ghostly Apparition",
+   "Vampire Bride",
+   "Werewolf",
+   "Hellspawn",
+   "Vampire",
+   "Mutated Bat",
+   "Spectre",
+   "Arthei",
+   "Priestess",
+   "Banshee",
+   "Nightmare Scion",
+   "Nightmare",
+   "Marziel",
+   "Nightstalker",
+   "Bonebeast",
+   "Lersatio",
+   "Haunted Treeling",
+   "Earth Elemental",
+   "Mutated Rat",
+   "Bog Raider",
+   "Boreth",
+   "Bat",
+   "Spider",
+   "Poison Spider",
+   "Skeleton",
+   "Tarantula",
+   "Bonelord",
+   "Demon Skeleton",
+   "Elder Bonelord",
+   "Giant Spider",
+   "Gargoyle",
+   "Zombie"
+  ]
+ },
+ {
+  "page": "Vengoth/Werewolf_Cave",
+  "name": "Vengoth/Werewolf Cave",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 80,
+   "paladin": 80,
+   "mage": 90
+  },
+  "coords": [
+   32980,
+   31497,
+   7
+  ],
+  "creatures": [
+   "War Wolf",
+   "Werewolf"
+  ]
+ },
+ {
+  "page": "Vengoth",
+  "name": "Vengoth",
+  "city": "Yalahar",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 40
+  },
+  "coords": [
+   32916,
+   31516,
+   7
+  ],
+  "creatures": [
+   "Scorpion",
+   "War Wolf",
+   "Tarantula",
+   "Slime",
+   "Demon Skeleton",
+   "Haunted Treeling",
+   "Gargoyle",
+   "Elder Bonelord",
+   "Vampire",
+   "Energy Elemental"
+  ]
+ },
+ {
+  "page": "Venore_Amazon_Camp",
+  "name": "Venore Amazon Camp",
+  "city": "Venore",
+  "levels": {
+   "knight": 10,
+   "paladin": 12,
+   "mage": 15
+  },
+  "coords": [
+   32853,
+   31924,
+   7
+  ],
+  "creatures": [
+   "Lion",
+   "Amazon",
+   "Poacher",
+   "Ghoul",
+   "Valkyrie",
+   "Witch",
+   "Mummy",
+   "Hunter",
+   "Xenia"
+  ]
+ },
+ {
+  "page": "Venore_Corym_Cave",
+  "name": "Venore Corym Cave",
+  "city": "Venore",
+  "levels": {
+   "knight": 40,
+   "paladin": 35,
+   "mage": 35
+  },
+  "coords": [
+   33073,
+   32085,
+   7
+  ],
+  "creatures": [
+   "Corym Charlatan",
+   "Corym Skirmisher",
+   "Corym Vanguard"
+  ]
+ },
+ {
+  "page": "Venore_Dragon_Lair",
+  "name": "Venore Dragon Lair",
+  "city": "Venore",
+  "levels": {
+   "knight": 50,
+   "paladin": 55,
+   "mage": 40
+  },
+  "coords": [
+   32804,
+   32148,
+   7
+  ],
+  "creatures": [
+   "Scorpion",
+   "Dragon Hatchling",
+   "Dragon Lord Hatchling",
+   "Dragon",
+   "Dragon Lord"
+  ]
+ },
+ {
+  "page": "Venore_Orc_Cave",
+  "name": "Venore Orc Cave",
+  "city": "Venore",
+  "levels": {
+   "knight": 13,
+   "paladin": 13,
+   "mage": 13
+  },
+  "coords": [
+   33056,
+   32030,
+   7
+  ],
+  "creatures": [
+   "Snake",
+   "Orc",
+   "Orc Spearman",
+   "Orc Shaman"
+  ]
+ },
+ {
+  "page": "Venore_Salamander_Cave",
+  "name": "Venore Salamander Cave",
+  "city": "Venore",
+  "levels": {
+   "knight": 8,
+   "paladin": 8,
+   "mage": 7
+  },
+  "coords": [
+   32924,
+   32148,
+   7
+  ],
+  "creatures": [
+   "Salamander",
+   "Swampling",
+   "Emerald Damselfly",
+   "Marsh Stalker"
+  ]
+ },
+ {
+  "page": "Villa_Scapula",
+  "name": "Villa Scapula",
+  "city": "Venore",
+  "levels": {
+   "knight": 60,
+   "paladin": 50,
+   "mage": 50
+  },
+  "coords": [
+   32821,
+   31964,
+   7
+  ],
+  "creatures": [
+   "Bat",
+   "Skeleton",
+   "Scorpion",
+   "Slime",
+   "Bonelord",
+   "Wyvern",
+   "Black Knight"
+  ]
+ },
+ {
+  "page": "Warzone_1",
+  "name": "Warzone 1",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Humongous Fungus",
+   "Armadile",
+   "Stone Devourer",
+   "Hideous Fungus",
+   "Deathstrike"
+  ]
+ },
+ {
+  "page": "Warzone_2",
+  "name": "Warzone 2",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33080,
+   31931,
+   11
+  ],
+  "creatures": [
+   "Lost Berserker",
+   "Magma Crawler",
+   "Weeper",
+   "Lava Golem",
+   "Infected Weeper",
+   "Gnomevil"
+  ]
+ },
+ {
+  "page": "Warzone_3",
+  "name": "Warzone 3",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Lost Berserker",
+   "Ironblight",
+   "Orewalker",
+   "Cliff Strider",
+   "Minion of Versperoth",
+   "Versperoth",
+   "Abyssador"
+  ]
+ },
+ {
+  "page": "Warzone_4",
+  "name": "Warzone 4",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": 100,
+   "paladin": 100,
+   "mage": 150
+  },
+  "coords": [
+   33827,
+   32172,
+   14
+  ],
+  "creatures": [
+   "Mole",
+   "Drillworm",
+   "Elder Wyrm",
+   "Lava Lurker",
+   "Chasm Spawn",
+   "Aggressive Lava",
+   "Organic Matter",
+   "The Baron From Below"
+  ]
+ },
+ {
+  "page": "Warzone_5",
+  "name": "Warzone 5",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33777,
+   32192,
+   14
+  ],
+  "creatures": [
+   "High Voltage Elemental",
+   "Cave Devourer",
+   "Tunnel Tyrant",
+   "Ember Beast",
+   "The Count Of The Core"
+  ]
+ },
+ {
+  "page": "Warzone_6",
+  "name": "Warzone 6",
+  "city": "Kazordoon",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": [
+   33829,
+   32128,
+   14
+  ],
+  "creatures": [
+   "Mole",
+   "Spit Nettle",
+   "Deepworm",
+   "Diremaw",
+   "Humongous Fungus",
+   "Aggressive Lava",
+   "Fiery Blood",
+   "Fiery Heart (Creature)",
+   "The Duke Of The Depths"
+  ]
+ },
+ {
+  "page": "Water_Elemental_Dungeon",
+  "name": "Water Elemental Dungeon",
+  "city": "Port Hope",
+  "levels": {
+   "knight": 70,
+   "paladin": 60,
+   "mage": 55
+  },
+  "coords": [
+   32679,
+   32964,
+   7
+  ],
+  "creatures": [
+   "Water Elemental",
+   "Quara Hydromancer Scout",
+   "Quara Mantassin Scout",
+   "Quara Pincher Scout",
+   "Massive Water Elemental"
+  ]
+ },
+ {
+  "page": "White_Flower_Temple",
+  "name": "White Flower Temple",
+  "city": "Thais",
+  "levels": {
+   "knight": 30,
+   "paladin": 30,
+   "mage": 28
+  },
+  "coords": [
+   32346,
+   32364,
+   7
+  ],
+  "creatures": [
+   "Rat",
+   "Snake",
+   "Bug",
+   "Poison Spider",
+   "Wasp",
+   "Skeleton",
+   "Rotworm",
+   "Bear",
+   "Ghoul",
+   "Stalker",
+   "Slime",
+   "Demon Skeleton",
+   "Banshee"
+  ]
+ },
+ {
+  "page": "Yakchal_Crypt",
+  "name": "Yakchal Crypt",
+  "city": "Svargrond",
+  "levels": {
+   "knight": 180,
+   "paladin": 160,
+   "mage": 130
+  },
+  "coords": [
+   32205,
+   31002,
+   14
+  ],
+  "creatures": [
+   "Ice Witch",
+   "Ice Golem",
+   "Crystal Spider",
+   "Frost Dragon",
+   "Yakchal"
+  ]
+ },
+ {
+  "page": "Yielothax_Dimension",
+  "name": "Yielothax Dimension",
+  "city": "Farmine",
+  "levels": {
+   "knight": 110,
+   "paladin": 100,
+   "mage": 120
+  },
+  "coords": [
+   33142,
+   31525,
+   7
+  ],
+  "creatures": [
+   "Sandcrawler",
+   "Gnarlhound",
+   "Death Blob",
+   "Energized Raging Mage",
+   "Raging Mage",
+   "Yielothax"
+  ]
+ },
+ {
+  "page": "Zao_Orc_Land",
+  "name": "Zao Orc Land",
+  "city": "Farmine",
+  "levels": {
+   "knight": 50,
+   "paladin": 40,
+   "mage": 50
+  },
+  "coords": [
+   33066,
+   31306,
+   6
+  ],
+  "creatures": [
+   "Sandcrawler",
+   "Orc",
+   "Orc Spearman",
+   "Orc Warrior",
+   "Gnarlhound",
+   "Rat",
+   "Slime",
+   "Orc Shaman",
+   "Orc Berserker",
+   "Orc Leader",
+   "Orc Warlord",
+   "Renegade Orc",
+   "Lizard Zaogun",
+   "Lizard Legionnaire",
+   "Lizard High Guard",
+   "Dragon Lord",
+   "Mooh'Tah Master",
+   "Orc Marauder"
+  ]
+ },
+ {
+  "page": "Zao_Palace_Antechambers",
+  "name": "Zao Palace Antechambers",
+  "city": "Farmine",
+  "levels": {
+   "knight": 100,
+   "paladin": 90,
+   "mage": 90
+  },
+  "coords": [
+   33163,
+   31280,
+   9
+  ],
+  "creatures": [
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard"
+  ]
+ },
+ {
+  "page": "Zao_Palace",
+  "name": "Zao Palace",
+  "city": "Farmine",
+  "levels": {
+   "knight": 130,
+   "paladin": 120,
+   "mage": 120
+  },
+  "coords": [
+   33154,
+   31263,
+   10
+  ],
+  "creatures": [
+   "Lizard Legionnaire",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Lizard Zaogun",
+   "Draken Warmaster",
+   "Draken Spellweaver",
+   "Ghastly Dragon"
+  ]
+ },
+ {
+  "page": "Zao_Steppe",
+  "name": "Zao Steppe",
+  "city": "Farmine",
+  "levels": {
+   "knight": null,
+   "paladin": null,
+   "mage": null
+  },
+  "coords": null,
+  "creatures": [
+   "Sandcrawler",
+   "Hyaena",
+   "Orc",
+   "Orc Spearman",
+   "Insect Swarm",
+   "Orc Warrior",
+   "War Wolf",
+   "Gnarlhound",
+   "Orc Shaman",
+   "Terror Bird",
+   "Orc Berserker",
+   "Orc Marauder"
+  ]
+ },
+ {
+  "page": "Zao_Terramite_Caves",
+  "name": "Zao Terramite Caves",
+  "city": "Farmine",
+  "levels": {
+   "knight": 30,
+   "paladin": 35,
+   "mage": 30
+  },
+  "coords": [
+   33196,
+   31545,
+   7
+  ],
+  "creatures": [
+   "Terramite",
+   "Sandcrawler"
+  ]
+ },
+ {
+  "page": "Zao_Wailing_Widow_Cave",
+  "name": "Zao Wailing Widow Cave",
+  "city": "Farmine",
+  "levels": {
+   "knight": 60,
+   "paladin": 55,
+   "mage": 50
+  },
+  "coords": [
+   33223,
+   31397,
+   7
+  ],
+  "creatures": [
+   "Lancer Beetle",
+   "Wailing Widow"
+  ]
+ },
+ {
+  "page": "Zarganash",
+  "name": "Zarganash",
+  "city": "Issavi",
+  "levels": {
+   "knight": 300,
+   "paladin": 350,
+   "mage": 300
+  },
+  "coords": null,
+  "creatures": [
+   "Flimsy Lost Soul",
+   "Mean Lost Soul",
+   "Freakish Lost Soul"
+  ]
+ },
+ {
+  "page": "Zzaion",
+  "name": "Zzaion",
+  "city": "Farmine",
+  "levels": {
+   "knight": 75,
+   "paladin": 60,
+   "mage": 55
+  },
+  "coords": [
+   33316,
+   31558,
+   7
+  ],
+  "creatures": [
+   "Lizard Sentinel",
+   "Lizard Snakecharmer",
+   "Lizard Templar",
+   "Lizard Dragon Priest",
+   "Lizard High Guard",
+   "Lizard Legionnaire",
+   "Lizard Zaogun",
+   "Draken Warmaster",
+   "Draken Spellweaver"
+  ]
+ }
+]
