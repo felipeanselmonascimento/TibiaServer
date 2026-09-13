@@ -4,8 +4,9 @@
  * OTClient (`client/data/images/game/states/`, copiada para `public/ui/states/`).
  *
  * O Canary NAO tem bit de fome: o `PlayerStates.Hungry = -1` do client e' um estado
- * de mentira herdado do upstream, entao a fome nunca acende aqui (a arte fica no lugar
- * caso o servidor ganhe o icone um dia).
+ * derivado — o skills.lua chama `onHungryChange(player, regenerationTime > 0)` a cada
+ * 0xA0, ou seja, fome = tempo de regeneracao (comida) zerado. Aqui e' igual: o icone
+ * entra por ultimo na fileira (moveHungryToLast do topbar) quando `regenerationTime == 0`.
  */
 export interface ConditionIcon {
   /** posicao do bit no u64 do 0xA2 (= valor do enum PlayerIcon do Canary) */
@@ -51,7 +52,11 @@ export const CONDITION_ICONS: readonly ConditionIcon[] = [
   { bit: 29, key: "mentor", art: "mentored", label: "Mentor por perto" },
 ];
 
-/** os icones acesos, na ordem do bit (a mesma do client oficial) */
-export function conditionsOf(states: bigint): ConditionIcon[] {
-  return CONDITION_ICONS.filter((c) => (states & (1n << BigInt(c.bit))) !== 0n);
+/** fome: nao e' bit do 0xA2, e' `regenerationTime == 0` no 0xA0 (bit -1 = "nenhum") */
+export const HUNGRY_ICON: ConditionIcon = { bit: -1, key: "hungry", art: "hungry", label: "Voce esta com fome" };
+
+/** os icones acesos, na ordem do bit (a mesma do client oficial); a fome vai por ultimo */
+export function conditionsOf(states: bigint, hungry = false): ConditionIcon[] {
+  const on = CONDITION_ICONS.filter((c) => (states & (1n << BigInt(c.bit))) !== 0n);
+  return hungry ? [...on, HUNGRY_ICON] : on;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CONDITION_ICONS, conditionsOf } from "@/core/game/PlayerConditions";
+import { CONDITION_ICONS, HUNGRY_ICON, conditionsOf } from "@/core/game/PlayerConditions";
 import { LocalPlayer } from "@/core/game/LocalPlayer";
 
 /** o bit e' o valor do enum PlayerIcon do Canary (src/enums/player_icons.hpp) */
@@ -40,5 +40,21 @@ describe("icones de condicao (0xA2)", () => {
     expect(p.isInPz).toBe(true);
     p.states = bit(2);
     expect(p.isInPz).toBe(false);
+  });
+});
+
+describe("fome (regenerationTime do 0xA0, como o skills.lua do client de PC)", () => {
+  it("entra por ultimo na fileira quando pedida, sem mexer nos bits", () => {
+    expect(conditionsOf(bit(14), true).map((c) => c.key)).toEqual(["pz", "hungry"]);
+    expect(conditionsOf(0n, true)).toEqual([HUNGRY_ICON]);
+    expect(conditionsOf(bit(14), false).map((c) => c.key)).toEqual(["pz"]);
+  });
+  it("no jogador: comida zerada = fome; antes do 1o stats nao acende", () => {
+    const p = new LocalPlayer();
+    expect(p.conditions).toEqual([]); // maxHealth 0: stats ainda nao chegou
+    p.stats.maxHealth = 100; p.stats.regenerationTime = 0;
+    expect(p.conditions.map((c) => c.key)).toEqual(["hungry"]);
+    p.stats.regenerationTime = 600;
+    expect(p.conditions).toEqual([]);
   });
 });

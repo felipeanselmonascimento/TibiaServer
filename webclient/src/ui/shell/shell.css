@@ -100,6 +100,10 @@
 .an-card .an-big { font-size: 22px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .an-card .an-big em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); }
 .an-empty { margin: auto 0 0; font-size: 11px; color: var(--sh-dim); }
+.an-boost { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: -2px; padding: 0; font: inherit; font-size: 11px; color: var(--muted); background: none; border: 0; cursor: pointer; }
+.an-boost b { font-weight: 800; font-variant-numeric: tabular-nums; } .an-boost.bad b { color: var(--sh-danger, #e5484d); } .an-boost.ok b { color: var(--sh-ok); }
+.an-boost em { font-style: normal; font-size: 10px; color: var(--sh-ok); } .an-boost img { width: 13px; height: 13px; image-rendering: pixelated; }
+.an-boost:hover { color: var(--text); }
 .an-grid { display: flex; flex-wrap: wrap; gap: 4px; overflow-y: auto; min-height: 0; flex: 1; align-content: flex-start; scrollbar-width: thin; }
 .an-item { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: rgba(0, 0, 0, .3); border: 1px solid var(--sh-line); border-radius: 6px; }
 .an-item b { position: absolute; right: 1px; bottom: 0; font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 1px 1px 0 #000; }

@@ -3,7 +3,7 @@ import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import { Item } from "@/core/game/Thing";
 import { ThingCategory } from "@/core/assets/ThingTypes";
-import { sessionClock } from "@/core/game/Analysers";
+import { hoursMinutes, sessionClock, xpBoostLeft } from "@/core/game/Analysers";
 import { ItemIcon } from "../components/ItemIcon";
 import { Icon } from "./icons";
 
@@ -45,6 +45,7 @@ export function StatTiles({ session, scene }: { session: GameSession; scene: Map
   const s = session.player.stats;
   const stamina = `${Math.floor(s.stamina / 60)}:${String(s.stamina % 60).padStart(2, "0")}`;
   const kills = h.sortedKills();
+  const boostLeft = xpBoostLeft(s, now);
   const icon = (id: number) => {
     const t = scene.things.get(id, ThingCategory.Item);
     return t ? <ItemIcon item={new Item(t)} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={28} draggable={false} /> : null;
@@ -80,6 +81,12 @@ export function StatTiles({ session, scene }: { session: GameSession; scene: Map
         <small className={s.stamina < 14 * 60 ? "warn" : "ok"}>
           stamina {stamina}{kills.length > 0 ? ` · ${kills.slice(0, 3).map((k) => `${k.count}x ${k.name}`).join(", ")}` : ""}
         </small>
+        {/* "Store Boost 00:00" do painel de skills do PC: vermelho sem boost (ou < 5 min), verde com; clique abre a loja */}
+        <button type="button" className={`an-boost ${boostLeft <= 300 ? "bad" : "ok"}`} data-testid="store-boost" title="XP boost da loja: clique para comprar mais"
+          onClick={() => session.openStore()}>
+          <span>Store Boost</span><b>{hoursMinutes(boostLeft)}</b>{s.xpBoostPercent > 0 && boostLeft > 0 && <em>+{s.xpBoostPercent}%</em>}
+          <img src={`${import.meta.env.BASE_URL}ui/icons/xp_boost.png`} alt="" draggable={false} />
+        </button>
       </div>
       <div className="tile sh-card an-card gold" data-testid="loot-analyser">
         <div className="an-head"><span className="sh-label">Loot Analyser</span><span className="an-clock">{rate(h.perHour(loot, now))}/h</span></div>

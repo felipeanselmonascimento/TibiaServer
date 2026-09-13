@@ -1320,7 +1320,7 @@ export class GameParser {
     s.levelPercent = Math.floor(msg.getU16() / 100);
     msg.getU16(); // base xp gain
     msg.getU16(); // grinding addend
-    msg.getU16(); // store boost addend
+    s.xpBoostPercent = msg.getU16(); // xp boost da loja (%)
     msg.getU16(); // hunting boost factor
     s.mana = msg.getU32();
     s.maxMana = msg.getU32();
@@ -1329,7 +1329,8 @@ export class GameParser {
     s.baseSpeed = msg.getU16();
     s.regenerationTime = msg.getU16();
     s.offlineTrainingTime = msg.getU16();
-    msg.getU16(); // xp boost time
+    s.xpBoostTime = msg.getU16(); // segundos restantes do xp boost da loja
+    s.xpBoostAt = this.now();
     msg.getU8(); // can buy xp boost
     s.manaShield = msg.getU32();
     s.maxManaShield = msg.getU32();

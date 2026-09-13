@@ -21,6 +21,10 @@ export interface PlayerStats {
   baseSpeed: number;
   regenerationTime: number;
   offlineTrainingTime: number;
+  /** XP boost da loja: % em cima e segundos restantes no ultimo 0xA0 (o relogio local desconta a partir de `xpBoostAt`) */
+  xpBoostPercent: number;
+  xpBoostTime: number;
+  xpBoostAt: number;
 }
 
 export interface SkillInfo { level: number; baseLevel: number; percent: number }
@@ -51,7 +55,8 @@ export class LocalPlayer extends Creature {
   /** IconPz do OTClient (const.h): bit 14 dos player states */
   get isInPz(): boolean { return (this.states & (1n << 14n)) !== 0n; }
   /** os icones de condicao acesos (0xA2), na ordem do client oficial */
-  get conditions(): ConditionIcon[] { return conditionsOf(this.states); }
+  /** fome so' depois do 1o 0xA0 (maxHealth > 0): antes dele o regenerationTime e' 0 por nao ter chegado */
+  get conditions(): ConditionIcon[] { return conditionsOf(this.states, this.stats.maxHealth > 0 && this.stats.regenerationTime === 0); }
   /** saldos do 0xEE por tipo (ResourceType); u64 do wire cabe em number para o que a UI mostra */
   readonly resources = new Map<number, number>();
   serverBeat = 50;
@@ -60,7 +65,7 @@ export class LocalPlayer extends Creature {
     health: 0, maxHealth: 0, mana: 0, maxMana: 0, manaShield: 0, maxManaShield: 0,
     freeCapacity: 0, totalCapacity: 0, experience: 0n, level: 0, levelPercent: 0,
     magicLevel: 0, magicLevelPercent: 0, soul: 0, stamina: 0, baseSpeed: 0,
-    regenerationTime: 0, offlineTrainingTime: 0,
+    regenerationTime: 0, offlineTrainingTime: 0, xpBoostPercent: 0, xpBoostTime: 0, xpBoostAt: 0,
   };
   /** 0 fist .. 6 fishing */
   skills: SkillInfo[] = [];

@@ -4,7 +4,7 @@ import { GameParser } from "@/core/protocol/GameParser";
 import { GameMap } from "@/core/game/GameMap";
 import { LocalPlayer } from "@/core/game/LocalPlayer";
 import { ThingTypes } from "@/core/assets/ThingTypes";
-import { HuntAnalyser, sessionClock } from "@/core/game/Analysers";
+import { HuntAnalyser, hoursMinutes, sessionClock, xpBoostLeft } from "@/core/game/Analysers";
 import type { Outfit } from "@/core/game/Outfit";
 
 const things = new ThingTypes({ version: "t", objects: [[3031, { st: 1 }, [[2, 1, 1, 1, 1, 1, [1], 0, 0, 0, 0, 0]], "gold coin"]], outfits: [], effects: [], missiles: [] });
@@ -52,6 +52,17 @@ describe("Hunting Session / Loot / Supply Analyser (motor)", () => {
     h.addKill("Rat", 21); h.addKill("Rat", 21); h.addKill("Cave Rat", 56);
     expect(h.killCount).toBe(3);
     expect(h.sortedKills()[0]).toEqual({ name: "Rat", lookType: 21, count: 2 });
+  });
+
+  it("Store Boost: hh:mm do que resta, descontado pelo relogio local desde o ultimo 0xA0", () => {
+    expect(hoursMinutes(0)).toBe("00:00");
+    expect(hoursMinutes(3599)).toBe("00:59");
+    expect(hoursMinutes(2 * 3600 + 5 * 60 + 9)).toBe("02:05");
+    const st = { xpBoostTime: 600, xpBoostAt: 1_000_000 };
+    expect(xpBoostLeft(st, 1_000_000)).toBe(600);
+    expect(xpBoostLeft(st, 1_000_000 + 90_000)).toBe(510);
+    expect(xpBoostLeft(st, 1_000_000 + 999_000)).toBe(0);
+    expect(xpBoostLeft({ xpBoostTime: 0, xpBoostAt: 0 }, 5)).toBe(0);
   });
 
   it("relogio da sessao no formato do PC", () => {

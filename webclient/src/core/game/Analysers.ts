@@ -99,6 +99,18 @@ export class HuntAnalyser {
   sortedKills(): KillEntry[] { return [...this.kills.values()].sort((a, b) => b.count - a.count); }
 }
 
+/** "Store Boost" do painel de skills do PC: hh:mm do que resta (formatTimeBySeconds) */
+export function hoursMinutes(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;
+}
+
+/** segundos que restam do xp boost agora: o 0xA0 so' vem de vez em quando, o relogio local desconta */
+export function xpBoostLeft(stats: { xpBoostTime: number; xpBoostAt: number }, now: number): number {
+  if (stats.xpBoostTime <= 0) return 0;
+  return Math.max(0, stats.xpBoostTime - Math.floor((now - stats.xpBoostAt) / 1000));
+}
+
 /** "01:23h" como o Session: do PC */
 export function sessionClock(ms: number): string {
   const s = Math.floor(ms / 1000);
