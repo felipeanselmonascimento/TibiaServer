@@ -17,6 +17,13 @@
 .hu-state.on .hu-state-dot, .hu-card-live .hu-state-dot, .hu-now .hu-state-dot { animation: pulse 1.4s ease-in-out infinite; }
 
 .hu-body { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+/* modo celular pelo hook (?ui=mobile nas sondas tambem): uma coluna, uma tela por vez */
+.hu-body.mobile { grid-template-columns: 1fr; }
+/* uma tela por vez: o detalhe entra no lugar da lista; "Voltar" em cima, botao antes das tags */
+.hu-body.mobile .hu-detail { min-height: 0; padding: 12px 14px; gap: 10px; }
+.hu-body.mobile .hu-back { align-self: flex-start; }
+.hu-body.mobile .hu-tags { order: 3; }
+.hu-body.mobile .hu-name { font-size: 20px; }
 
 /* ---- lista */
 .hu-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -95,6 +102,7 @@
   .hu { position: relative; }
   .hu-head { flex-wrap: wrap; padding-right: 44px; }
   .hu-head .close { position: absolute; top: 12px; right: 12px; }
+  .hu-scroll { max-height: calc(100dvh - 250px); }
 }
 
 /* aviso da instancia: legenda embaixo do botao, sem cara de segundo alerta */

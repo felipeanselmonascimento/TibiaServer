@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { GameSession, AutopilotHunt } from "@/core/game/GameSession";
+import { useIsMobile } from "../shell/useMediaQuery";
 import "./controls.css";
 import "./HuntsWindow.css";
 
@@ -39,6 +40,13 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
   const level = session.player.stats.level;
   const hunts = a.hunts.length ? a.hunts : [FALLBACK];
   const [picked, setPicked] = useState<string>(a.hunt || "");
+  // CELULAR: lista e detalhe nao cabem lado a lado e o detalhe (com o botao "Ligar hunt") ficava
+  // escondido embaixo da lista rolavel — o Felipe nao achava onde clicar para cacar. No celular
+  // e' uma tela por vez: tocar no card abre o detalhe, "Voltar" traz a lista; com hunt ativa
+  // abre direto no painel vivo.
+  const mobile = useIsMobile();
+  const [showDetail, setShowDetail] = useState(false);
+  const pick = (key: string) => { setPicked(key); if (mobile) setShowDetail(true); };
   // 300+ hunts (TibiaWiki, level 15 a 300): a lista abre so' com as do level do personagem e
   // tem busca por nome/cidade/monstro; "Todas" mostra o catalogo inteiro, em ordem de level
   const [query, setQuery] = useState("");
@@ -64,6 +72,8 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
   const current = hunts.find((h) => h.key === picked) ?? hunts[0]!;
   const currentFit = fit(current, level);
   const isActive = running && a.hunt === current.key;
+  const listVisible = !mobile || (!showDetail && !running);
+  const detailVisible = !mobile || showDetail || running;
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -75,8 +85,8 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
           <button type="button" className="ghost close" title="Fechar" onClick={onClose}>×</button>
         </header>
 
-        <div className="hu-body">
-          <div className="hu-list" data-testid="hunts-list">
+        <div className={`hu-body ${mobile ? "mobile" : ""}`}>
+          {listVisible && <div className="hu-list" data-testid="hunts-list">
             <div className="hu-list-h"><span>Escolha a hunt</span><span className="hint">{shown.length} de {hunts.length}</span></div>
             <div className="hu-filters">
               <input className="hu-search" data-testid="hunts-search" placeholder="Buscar hunt, cidade ou monstro" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -96,7 +106,7 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                   key={h.key}
                   className={`hu-card ${picked === h.key ? "picked" : ""} ${active ? "active" : ""} fit-${f}`}
                   data-testid={`hunt-card-${h.key}`}
-                  onClick={() => setPicked(h.key)}
+                  onClick={() => pick(h.key)}
                 >
                   <span className="hu-card-top">
                     <span className="hu-card-name">{h.name}</span>
@@ -110,17 +120,19 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
               );
             })}
             </div>
-          </div>
+          </div>}
 
-          <div className={`hu-detail ${isActive ? "live" : ""}`}>
+          {detailVisible && <div className={`hu-detail ${isActive ? "live" : ""}`} data-testid="hunt-detail">
             <div className="hu-detail-top">
+              {mobile && !running && <button type="button" className="ghost hu-back" data-testid="hunts-back" onClick={() => setShowDetail(false)}>‹ Voltar à lista</button>}
               <div className="hu-kicker">{isActive ? "O servidor esta' cacando com voce" : "Hunt"}</div>
               <div className="hu-name">{current.name}</div>
-              <div className="hu-tags">
+            </div>
+            {/* no celular as tags vao DEPOIS do botao (CSS order): "Ligar hunt" aparece sem rolar */}
+            <div className="hu-tags">
                 <span className={`hu-lv big ${currentFit}`}>level sugerido {current.minLevel}{current.maxLevel > 0 ? ` a ${current.maxLevel}` : "+"}</span>
                 {current.town && titleCase(current.town) !== current.name && <span className="hu-tag">{titleCase(current.town)}</span>}
                 {current.monsters.map((m) => <span key={m} className="hu-tag">{m}</span>)}
-              </div>
             </div>
 
             {isActive ? (
@@ -141,7 +153,7 @@ export function HuntsWindow({ session, onClose }: { session: GameSession; onClos
                 <div className="hu-note solo" data-testid="hunt-solo-note">Hunt instanciada: a área é uma cópia sua, só você caça lá. Para caçar em party, vá andando até o local.</div>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       </section>
     </div>
