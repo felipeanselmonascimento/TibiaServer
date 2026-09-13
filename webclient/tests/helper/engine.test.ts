@@ -98,8 +98,8 @@ describe("HelperEngine", () => {
     w.player.stats.health = 500; // 50%: spell sim, potion nao
     w.tick(300);
     expect(w.log).toEqual(["say exura ico"]);
-    w.tick(600);
-    expect(w.log.length).toBeGreaterThanOrEqual(2); // 500 ms de cooldown local passaram: fala de novo
+    w.tick(2100);
+    expect(w.log.length).toBeGreaterThanOrEqual(2); // o cooldown da exura ico (2 s, o mesmo que o servidor cobra) passou: fala de novo
     w.player.stats.health = 300; // 30%: potion tambem
     w.tick(250);
     expect(w.log.filter((l) => l === "self 7643").length).toBe(1);
@@ -191,7 +191,9 @@ describe("HelperEngine", () => {
     w.player.attackingId = m.id;
     w.engine.update((c) => { c.magicShooterStrictOrder = true; const p = c.shooterProfiles.Default!; p.spells[0]!.priority = 2; p.spells[1]!.id = hur.id; p.spells[1]!.priority = 1; p.spells[1]!.percent = 1; p.spells[1]!.forceCast = true; });
     w.log.length = 0;
-    w.tick(200); w.advance(600); w.tick(200); w.advance(600); w.tick(200);
+    // as duas sao do grupo de ataque (2 s de cooldown de grupo, que a trava local agora respeita)
+    // (exori hur tem 6 s de cooldown proprio: a 2a hur so' depois disso)
+    w.tick(200); w.advance(2100); w.tick(200); w.advance(4000); w.tick(200);
     expect(w.log.slice(0, 3)).toEqual(["say exori hur", "say exori", "say exori hur"]);
   });
 
@@ -277,7 +279,7 @@ describe("HelperEngine", () => {
     // trocar para Protector com o shooter ligado nao e' permitido pela UI; pelo motor a nova stance sai na hora
     const prot = cat.byName("Protector")!;
     w.engine.update((c) => { c.shooterProfiles.Default!.instance = prot.id; });
-    w.tick(1000);
+    w.tick(2500); // stances dividem o grupo de suporte: 2 s depois da renovacao
     expect(w.log.at(-1)).toBe("say utamo tempo");
     expect(w.engine.stanceRemaining(rage.id)).toBe(0); // a anterior caiu
   });

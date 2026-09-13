@@ -333,11 +333,16 @@ export class HelperEngine {
     }
     return false;
   }
-  private markCast(spell: { id: number; group: Record<string, number> | number }, ms = 500): void {
-    const until = this.host.now() + ms;
-    this.localSpellUntil.set(spell.id, until);
-    const groups = typeof spell.group === "number" ? [String(spell.group)] : Object.keys(spell.group);
-    for (const g of groups) this.localGroupUntil.set(g, until);
+  /**
+   * Trava local depois de falar a magia: o cooldown da propria spell e o do grupo, como o
+   * servidor vai cobrar (0xA4/0xA5 chegam depois — e conta god nem recebe). Antes eram 500 ms
+   * fixos e, com o servidor demorando a responder, a haste saia 5x seguidas em "exhausted".
+   */
+  private markCast(spell: { id: number; exhaustion?: number; group: Record<string, number> | number }, ms = 500): void {
+    const now = this.host.now();
+    this.localSpellUntil.set(spell.id, now + Math.max(ms, spell.exhaustion ?? 0));
+    if (typeof spell.group === "number") this.localGroupUntil.set(String(spell.group), now + ms);
+    else for (const [g, cd] of Object.entries(spell.group)) this.localGroupUntil.set(g, now + Math.max(ms, cd));
   }
 
   /** var_0_45: monstros vivos, nao-summon, conhecidos no mapa (mesmo andar do jogador) */
@@ -573,7 +578,6 @@ export class HelperEngine {
     if (!h.safecast && this.player.isInPz) return;
     const spell = this.catalog.get(h.id);
     if (!spell) return;
-    if (!this.healthPriorityOk()) return;
     const now = this.host.now();
     // Os icones do 0xA2 mandam: paralisado = a haste ja' caiu (o Canary remove a haste ao
     // paralisar), relanca na hora — o helper.lua so' esperava a duracao acabar e o personagem
@@ -583,6 +587,9 @@ export class HelperEngine {
     const hasted = (this.player.states & (1n << BigInt(ICON_HASTE))) !== 0n;
     if (!paralyzed && hasted) return;
     if (!paralyzed && now < this.lastHasteAt + spell.duration) return;
+    // vida abaixo de alguma regra de cura segura a haste (checkHealthPriority do .exe) — MENOS
+    // paralisado: a cura e' de outro grupo de magia e nao atrasa, e parado se morre mais
+    if (!paralyzed && !this.healthPriorityOk()) return;
     if (this.castSpell(h.id, paralyzed ? "haste (paralisado)" : "haste")) this.lastHasteAt = now;
   }
 
