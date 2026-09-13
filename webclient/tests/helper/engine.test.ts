@@ -369,3 +369,28 @@ describe("hunt do autopilot liga o Helper inteiro", () => {
     expect(w.engine.config.magicShooterEnabled).toBe(false);
   });
 });
+
+describe("auto haste olha os icones do 0xA2", () => {
+  const hasteId = () => new SpellCatalog().byName("Haste")!.id;
+  it("paralisado (bit 5) relanca a haste na hora, sem esperar a duracao da magia", () => {
+    const w = world();
+    w.engine.setEnabled(true);
+    w.engine.update((c) => { c.haste = [{ enabled: true, safecast: false, id: hasteId() }]; });
+    w.tick(600);
+    expect(w.log.filter((l) => l === "say utani hur").length).toBe(1);
+    w.player.states = 1n << 6n; // icone de haste aceso: nada a fazer
+    w.tick(2000);
+    expect(w.log.filter((l) => l === "say utani hur").length).toBe(1);
+    w.player.states = 1n << 5n; // paralisado: o servidor tirou a haste
+    w.tick(600);
+    expect(w.log.filter((l) => l === "say utani hur").length).toBe(2);
+  });
+  it("sem icone nenhum vale a regra antiga: espera a duracao antes de relancar", () => {
+    const w = world();
+    w.engine.setEnabled(true);
+    w.engine.update((c) => { c.haste = [{ enabled: true, safecast: false, id: hasteId() }]; });
+    w.tick(600);
+    w.tick(5000);
+    expect(w.log.filter((l) => l === "say utani hur").length).toBe(1);
+  });
+});

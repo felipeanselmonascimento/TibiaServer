@@ -46,6 +46,9 @@ const CYCLE_MS = 50;
 const INTERVALS = { health: 250, mana: 100, routine: 1000, friend: 250, haste: 500, shooter: 100, target: 250, exercise: 10000, posture: 50, route: 500 } as const;
 type CheckName = keyof typeof INTERVALS;
 const POTION_EXHAUST = 1000;
+/** bits do 0xA2 (PlayerIcon do Canary): Paralyze = 5, Haste = 6 */
+const ICON_PARALYZE = 5;
+const ICON_HASTE = 6;
 const FOOD_EXHAUST = 1000;
 /** raio (SQMs) em que o Auto Training procura o dummy (g_map.findItemsById(id, 5) do helper.lua) */
 const EXERCISE_DUMMY_RANGE = 5;
@@ -372,7 +375,7 @@ export class HelperEngine {
     }
     this.host.say(spell.words);
     this.markCast(spell);
-    this.note(`${what}: ${spell.name} (${spell.words})`, what === "cura" ? "heal" : what === "haste" ? "haste" : "shooter");
+    this.note(`${what}: ${spell.name} (${spell.words})`, what === "cura" ? "heal" : what.startsWith("haste") ? "haste" : "shooter");
     return true;
   }
 
@@ -572,8 +575,15 @@ export class HelperEngine {
     if (!spell) return;
     if (!this.healthPriorityOk()) return;
     const now = this.host.now();
-    if (now < this.lastHasteAt + spell.duration) return;
-    if (this.castSpell(h.id, "haste")) this.lastHasteAt = now;
+    // Os icones do 0xA2 mandam: paralisado = a haste ja' caiu (o Canary remove a haste ao
+    // paralisar), relanca na hora — o helper.lua so' esperava a duracao acabar e o personagem
+    // ficava parado ate' 30 s. Com o icone de haste aceso nao ha' o que fazer; sem os dois,
+    // vale a regra antiga da duracao (icone pode ainda nao ter chegado).
+    const paralyzed = (this.player.states & (1n << BigInt(ICON_PARALYZE))) !== 0n;
+    const hasted = (this.player.states & (1n << BigInt(ICON_HASTE))) !== 0n;
+    if (!paralyzed && hasted) return;
+    if (!paralyzed && now < this.lastHasteAt + spell.duration) return;
+    if (this.castSpell(h.id, paralyzed ? "haste (paralisado)" : "haste")) this.lastHasteAt = now;
   }
 
   /** checkHealthPriority: com a vida abaixo de alguma regra de cura, nada de haste/sio */
