@@ -3,7 +3,7 @@
 #
 # Pedido do Felipe: digitar o nome de um monstro e o alvo automatico nunca marcar ele.
 # A regra mora no `ignoresMonster` (HelperConfig) e e' aplicada no `checkAutoTarget`
-# (HelperEngine); a edicao e' o componente MonsterIgnoreList, que aparece na aba Postura
+# (HelperEngine); a edicao e' o componente MonsterIgnoreList, que aparece na secao Ataca sozinho
 # do desktop e na secao "Ataca sozinho" do celular.
 #
 # Aqui a prova e' de ponta a ponta, COM MONSTRO DE VERDADE: um god invoca dois bichos ao
@@ -88,9 +88,9 @@ rodada(){ # $1 nome  $2 flags de tela  $3 como abrir a caixa
   sleep 10   # o server segura o personagem em memoria depois do logout
 }
 
-# desktop: item Helper na sidebar -> aba Postura; celular: gaveta Helper -> Ataca sozinho
+# desktop: item Helper na sidebar -> secao Ataca sozinho; celular: gaveta Helper -> Ataca sozinho
 ABRE_DESK='(function(){var b=[].slice.call(document.querySelectorAll(".sb-item")).find(function(x){return /helper/i.test(x.textContent)});if(!b)return "sem item helper";b.click();
-  return new Promise(function(r){setTimeout(function(){var t=[].slice.call(document.querySelectorAll("[role=tab], .hw-tabs button")).find(function(x){return /postura/i.test(x.textContent)});if(t)t.click();setTimeout(function(){r("postura")},300)},400)})})()'
+  return new Promise(function(r){setTimeout(function(){var t=[].slice.call(document.querySelectorAll("[role=tab]")).find(function(x){return /ataca sozinho/i.test(x.textContent)});if(t)t.click();setTimeout(function(){r("ataca sozinho")},300)},400)})})()'
 ABRE_CEL='(function(){var b=document.querySelector("[data-testid=tab-helper]");if(!b)return "sem gaveta";b.click();
   return new Promise(function(r){setTimeout(function(){
     var f=[].slice.call(document.querySelectorAll(".hq-fn-txt")).find(function(x){return /ataca sozinho/i.test(x.textContent)});
