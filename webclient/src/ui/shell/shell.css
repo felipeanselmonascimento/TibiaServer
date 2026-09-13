@@ -178,12 +178,31 @@
 .m-stick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(232, 193, 92, .35); border: 2px solid var(--sh-gold); box-shadow: 0 0 18px rgba(232, 193, 92, .35); transition: transform .06s linear; pointer-events: none; }
 .m-stick.live .m-stick-knob { background: rgba(232, 193, 92, .55); transition: none; }
 .m-actions { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; z-index: 5; }
-.m-quick { display: flex; flex-direction: column; gap: 6px; }
-.m-quick button { width: 48px; height: 44px; border-radius: 12px; background: rgba(12, 13, 20, .6); border: 1px solid var(--sh-line2); color: var(--sh-dim); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 3px; -webkit-tap-highlight-color: transparent; }
-.m-quick button.set { color: var(--sh-gold); border-color: rgba(232, 193, 92, .5); background: rgba(232, 193, 92, .1); }
-.m-quick button b { font-size: 11px; font-weight: 800; line-height: 1; }
-.m-quick button small { font-size: 8.5px; line-height: 1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
-.m-quick button:active { background: rgba(232, 193, 92, .3); }
+/* F1..F5 do celular (QuickHotkeys): vidro escuro solido, icone do que dispara, tecla no canto */
+.m-quick { display: flex; flex-direction: column; gap: 7px; }
+.m-quick button.qh { position: relative; width: 50px; height: 46px; border-radius: 13px; padding: 0; font: inherit; color: var(--sh-dim);
+  background: linear-gradient(180deg, rgba(28, 32, 44, .96), rgba(14, 16, 24, .96)); border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45), inset 0 1px rgba(255, 255, 255, .08); display: grid; place-items: center;
+  -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+.m-quick button.qh.set { border-color: rgba(232, 193, 92, .55); box-shadow: 0 6px 16px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(232, 193, 92, .25), 0 0 14px rgba(232, 193, 92, .18); }
+.m-quick button.qh:active { transform: scale(.94); background: linear-gradient(180deg, rgba(232, 193, 92, .32), rgba(232, 193, 92, .18)); }
+.m-quick .qh-key { position: absolute; top: 3px; left: 5px; font-size: 8.5px; font-weight: 800; letter-spacing: .3px; color: var(--sh-gold); text-shadow: 0 1px 2px #000; }
+.m-quick .qh-empty { color: rgba(255, 255, 255, .35); margin-top: 6px; }
+.m-quick .qh-art { margin-top: 8px; display: grid; place-items: center; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
+.m-quick .qh-text { margin-top: 10px; max-width: 44px; font-size: 8.5px; line-height: 1; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* janela de escolher a hotkey (HotkeyPicker) */
+.panel-box.md-window.hk-picker { width: min(420px, 94vw); max-height: min(88vh, calc(100dvh - 16px)); }
+.hk-tabs { flex: none; }
+.hk-search { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; background: #0d121b; border: 1px solid #232c3b; color: #e8eef7; flex: none; }
+.hk-clear { font: inherit; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: rgba(229, 72, 77, .15); border: 1px solid rgba(229, 72, 77, .5); color: #ffb3b3; cursor: pointer; }
+.hk-list { list-style: none; margin: 0; padding: 4px; overflow-y: auto; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; background: #0d121b; border: 1px solid #232c3b; border-radius: 10px; }
+.hk-list li button { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; font: inherit; text-align: left; color: #e8eef7; background: none; border: 0; cursor: pointer; }
+.hk-list li button:active, .hk-list li button:hover { background: #16202e; }
+.hk-art { width: 34px; height: 34px; display: grid; place-items: center; background: #1a2230; border: 1px solid #2c3646; border-radius: 6px; }
+.hk-name { font-size: 12.5px; font-weight: 600; }
+.hk-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.hk-empty { padding: 12px; font-size: 12px; color: var(--sh-dim); }
 .m-attack { width: 68px; height: 68px; border-radius: 50%; background: rgba(232, 71, 75, .28); border: 2px solid #e8474b; color: #ffb3b3; display: grid; place-items: center; box-shadow: 0 0 22px rgba(232, 71, 75, .35); padding: 0; -webkit-tap-highlight-color: transparent; }
 .m-attack.on { background: rgba(232, 71, 75, .55); }
 .m-attack:active { transform: scale(.95); }

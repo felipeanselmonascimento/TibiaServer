@@ -58,6 +58,7 @@ import { StatTiles } from "../shell/StatTiles";
 import { HelperQuick, type HelperTab } from "../shell/HelperQuick";
 import { Drawer, MobileChip, Rail, RotateOverlay, TapModes, type MobilePanel, type TapMode } from "../shell/MobileHud";
 import { TouchStick } from "../shell/TouchStick";
+import { QuickHotkeys } from "../shell/QuickHotkeys";
 import { Icon } from "../shell/icons";
 import { Switch } from "../components/ui/switch";
 import { OptionsPanel, ambientValue, type AmbientPreset } from "../components/OptionsPanel";
@@ -720,16 +721,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
               {mobile && session && isOnline && (
                 <div className="m-actions">
                   <button type="button" className={`m-attack${session.player.attackingId ? " on" : ""}`} data-testid="attack-button" aria-label="atacar o mais perto" onPointerDown={(e) => { e.preventDefault(); attackNearest(); }}><Icon name="sword" size={30} /></button>
-                  <div className="m-quick">
-                    {["F1", "F2", "F3", "F4", "F5"].map((k) => {
-                      const hk = session.hotkeys.get(k);
-                      return (
-                        <button key={k} type="button" className={hk ? "set" : ""} aria-label={`hotkey ${k}`} onPointerDown={(e) => { e.preventDefault(); quick(k); }}>
-                          <b>{k}</b>{hk && <small>{hk.mode === "text" || hk.mode === "textAuto" ? hk.text : "item"}</small>}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {scene && <QuickHotkeys session={session} scene={scene} onTrigger={quick} onSaved={saveHotkeys} />}
                 </div>
               )}
               {session && <ScreenMessages session={session} />}
