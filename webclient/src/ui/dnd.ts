@@ -14,7 +14,9 @@ export interface DragPayload { position: Position; id: number; stackPos: number;
 export function startItemDrag(e: DragEvent, item: Item): void {
   const payload: DragPayload = { position: item.position, id: item.id, stackPos: item.stackPos, count: item.count };
   e.dataTransfer.setData(ITEM_MIME, JSON.stringify(payload));
-  e.dataTransfer.effectAllowed = "move";
+  // copyMove, nao "move": com Ctrl segurado o navegador pede "copy" e, se so' "move" e'
+  // permitido, o drop NEM DISPARA (era por isso que Ctrl + arrastar nao abria a quantidade)
+  e.dataTransfer.effectAllowed = "copyMove";
 }
 
 export function readItemDrag(e: DragEvent): DragPayload | null {
@@ -26,7 +28,7 @@ export function readItemDrag(e: DragEvent): DragPayload | null {
 }
 
 export function acceptItemDrag(e: DragEvent): void {
-  if (e.dataTransfer.types.includes(ITEM_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }
+  if (e.dataTransfer.types.includes(ITEM_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey ? "copy" : "move"; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -99,13 +101,13 @@ export function makeSpriteGhost(css: { file: string; x: number; y: number; w: nu
   return ghost;
 }
 
-/** solta o item no que estiver embaixo do dedo, com o mesmo evento que o mouse manda */
-function dropItemAt(x: number, y: number, payload: DragPayload): void {
+/** solta o item no que estiver embaixo do dedo/ponteiro; `keys` = Shift/Ctrl do mouse (1 unidade / pergunta) */
+function dropItemAt(x: number, y: number, payload: DragPayload, keys: { shiftKey: boolean; ctrlKey: boolean } = { shiftKey: false, ctrlKey: false }): void {
   const target = document.elementFromPoint(x, y);
   if (!target) return;
   let data: DataTransfer | null = null;
   try { data = new DataTransfer(); data.setData(ITEM_MIME, JSON.stringify(payload)); } catch { data = null; }
-  const init = { bubbles: true, cancelable: true, clientX: x, clientY: y };
+  const init = { bubbles: true, cancelable: true, clientX: x, clientY: y, shiftKey: keys.shiftKey, ctrlKey: keys.ctrlKey };
   const event = typeof DragEvent === "function"
     ? new DragEvent("drop", { ...init, dataTransfer: data })
     : new MouseEvent("drop", init);
@@ -231,7 +233,7 @@ export function startMouseDrag(
     stop();
     if (!arrastou) { onClique?.(); return; }
     e.preventDefault();
-    dropItemAt(at.x, at.y, payload);
+    dropItemAt(at.x, at.y, payload, { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey });
   }
 
   document.addEventListener("mousemove", onMove);
