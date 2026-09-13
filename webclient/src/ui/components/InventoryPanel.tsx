@@ -3,10 +3,11 @@ import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import type { Item } from "@/core/game/Thing";
 import { inventorySlotPosition } from "@/core/game/Container";
+import type { Position } from "@/core/game/Position";
 import { INVENTORY_SLOT_PURSE } from "@/core/game/LocalPlayer";
 import { ItemIcon } from "./ItemIcon";
 import { Icon } from "../shell/icons";
-import { acceptItemDrag, readItemDrag } from "../dnd";
+import { acceptItemDrag } from "../dnd";
 import "./InventoryPanel.css";
 
 const SLOT_NAMES = ["", "Cabeca", "Colar", "Mochila", "Armadura", "Mao direita", "Mao esquerda", "Pernas", "Pes", "Anel", "Municao"];
@@ -25,7 +26,7 @@ if (typeof Image !== "undefined") for (const n of ["button-store-inbox-up", "but
  * pes fica a PURSE (Store Inbox, slot 11) — o botao oficial de 34x12 — que abre a
  * caixa onde chegam as compras da loja e onde a Loot Pouch mora.
  */
-export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resolveDragged }: {
+export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resolveDragged, onDropMove }: {
   session: GameSession;
   scene: MapScene;
   onItemMenu(e: MouseEvent, item: Item): void;
@@ -34,6 +35,8 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resol
   /** um toque: so' age se houver View/Use armado (celular) ou "usar com" pendente */
   onTap(item: Item, container?: undefined, e?: MouseEvent): boolean;
   resolveDragged(e: React.DragEvent): Item | null;
+  /** move o item solto: quantas unidades vao e' regra do GameScreen (Shift = 1, Ctrl = pergunta) */
+  onDropMove(e: React.DragEvent, item: Item, to: Position): void;
 }) {
   const p = session.player;
   const purse = p.inventory[INVENTORY_SLOT_PURSE];
@@ -90,7 +93,7 @@ export function InventoryPanel({ session, scene, onItemMenu, onUse, onTap, resol
               onDrop={(e) => {
                 e.preventDefault();
                 const dragged = resolveDragged(e);
-                if (dragged && slot) session.move(dragged, inventorySlotPosition(slot), readItemDrag(e)?.count ?? 1);
+                if (dragged && slot) onDropMove(e, dragged, inventorySlotPosition(slot));
               }}>
               {slot && !item && <i className="slot-art" style={{ backgroundImage: `url(${ART}inventory-${SLOT_ART[slot]}.png)` }} />}
               {item && <ItemIcon item={item} sheets={scene.sheets} sheetUrl={scene.sheetUrl} onTap={() => onTap(item)} />}

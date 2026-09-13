@@ -84,6 +84,25 @@
 .tile.gold b { color: var(--sh-gold); }
 .tile small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile small.ok { color: var(--sh-ok); } .tile small.warn { color: #f5c542; }
+
+/* ---- analysers (Hunting Session / Loot / Supply) no lugar dos 4 tiles */
+.tiles.analysers { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+.an-card { padding: 12px 14px; gap: 6px; height: 158px; }
+.an-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.an-head .sh-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-clock { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-reset { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 7px;
+  color: var(--muted); background: rgba(255, 255, 255, .05); border: 1px solid var(--sh-line); cursor: pointer; white-space: nowrap; }
+.an-reset:hover { color: var(--text); background: rgba(255, 255, 255, .1); }
+.an-rows { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 8px; font-size: 11px; color: var(--muted); align-items: baseline; }
+.an-rows b { font-size: 12.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.an-rows b.gold { color: var(--sh-gold); } .an-rows b.ok { color: var(--sh-ok); } .an-rows b.bad { color: var(--sh-danger, #e5484d); }
+.an-card .an-big { font-size: 22px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.an-card .an-big em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); }
+.an-empty { margin: auto 0 0; font-size: 11px; color: var(--sh-dim); }
+.an-grid { display: flex; flex-wrap: wrap; gap: 4px; overflow-y: auto; min-height: 0; flex: 1; align-content: flex-start; scrollbar-width: thin; }
+.an-item { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: rgba(0, 0, 0, .3); border: 1px solid var(--sh-line); border-radius: 6px; }
+.an-item b { position: absolute; right: 1px; bottom: 0; font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 1px 1px 0 #000; }
 .chat-card { flex: none; height: 176px; display: flex; flex-direction: column; overflow: hidden; }
 .chat-card .chat { flex: 1; min-height: 0; background: transparent; border: 0; }
 .sh-right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }

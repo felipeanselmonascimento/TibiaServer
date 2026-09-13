@@ -776,8 +776,13 @@ export class HelperEngine {
   }
 
   private checkMagicShooter(): void {
-    if (!this.enabled || !this.config.magicShooterEnabled) { this.reason("shooter", this.enabled ? "desligado" : "helper desligado"); return; }
     const p = this.player;
+    // na hunt do autopilot o shooter religa sozinho ao sair da PZ, como o alvo (a loja/templo sao pulos)
+    if (this.enabled && (this.host.autopilotHunting?.() ?? false) && !p.isInPz && !this.config.magicShooterEnabled) {
+      this.update((c) => { c.magicShooterEnabled = true; });
+      this.note("shooter ligado pela hunt", "shooter");
+    }
+    if (!this.enabled || !this.config.magicShooterEnabled) { this.reason("shooter", this.enabled ? "desligado" : "helper desligado"); return; }
     if (p.isInPz) { if (this.host.autopilotHunting?.()) { this.reason("shooter", "zona de protecao"); return; } this.disableShooter("zona de protecao"); return; }
     if (p.followingId) { this.disableShooter("seguindo alguem"); return; }
     const now = this.host.now();

@@ -1,0 +1,7 @@
+/* janela de quantidade (Ctrl + arrastar / "Dividir..." do menu do item) */
+.panel-box.md-window.count-dialog { width: min(360px, 94vw); }
+.cd-body { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.cd-icon { width: 40px; height: 40px; display: grid; place-items: center; background: #1a2230; border: 1px solid #2c3646; border-radius: 6px; }
+.cd-name { font-size: 12.5px; color: #e8eef7; }
+.cd-body input[type="range"] { grid-column: 1 / -1; width: 100%; }
+.cd-body input[type="number"] { grid-column: 1 / -1; font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; background: #0d121b; border: 1px solid #232c3b; color: #e8eef7; }

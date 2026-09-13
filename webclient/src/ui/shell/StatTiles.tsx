@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { GameSession } from "@/core/game/GameSession";
+import type { MapScene } from "@/render/IMapRenderer";
+import { Item } from "@/core/game/Thing";
+import { ThingCategory } from "@/core/assets/ThingTypes";
+import { sessionClock } from "@/core/game/Analysers";
+import { ItemIcon } from "../components/ItemIcon";
+import { Icon } from "./icons";
 
 /** 312000 -> "312k", 1.2e6 -> "1.2M" */
 export function short(n: number): string {
@@ -10,41 +16,81 @@ export function short(n: number): string {
   return String(Math.round(n));
 }
 
-/**
- * XP por hora da sessao: media desde que o personagem ficou online (a primeira leitura de
- * experiencia > 0). Nos primeiros 60 s ainda nao ha' numero honesto e sai "—".
- */
-export function useXpRate(session: GameSession): number | null {
-  const start = useRef<{ exp: bigint; at: number } | null>(null);
-  const [rate, setRate] = useState<number | null>(null);
+const rate = (v: number | null) => (v === null ? "—" : short(v));
+
+/** relogio de 1 s: as taxas por hora e o "Session:" andam sem pacote novo */
+function useClock(session: GameSession): number {
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => {
-      const exp = session.player.stats.experience;
-      if (!session.isOnline || exp <= 0n) { start.current = null; setRate(null); return; }
-      if (!start.current) { start.current = { exp, at: Date.now() }; setRate(null); return; }
-      const ms = Date.now() - start.current.at;
-      if (ms < 60_000) { setRate(null); return; }
-      setRate(Number(exp - start.current.exp) / (ms / 3_600_000));
-    }, 1000);
+    const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [session]);
-  return rate;
+  return now;
 }
 
-/** os 4 numeros da sessao (desktop, abaixo do mapa): XP/h, ouro da hunt, kills, stamina */
-export function StatTiles({ session }: { session: GameSession }) {
-  const xp = useXpRate(session);
-  const a = session.autopilot;
+/**
+ * Os tres analysers do client de PC (Hunting Session / Loot / Supply) no lugar dos tiles
+ * antigos, abaixo do mapa. Os numeros vem do `session.hunt` (pacotes 0xCC/0xCE/0xCF/0xD1 +
+ * XP do 0xA0); o valor de cada item e' `session.itemUnitValue` (moeda > media do market >
+ * o que o NPC paga), consultado ao desenhar — a media chega depois do login e o PC tambem
+ * reprecifica. "Nova sessao" = o "Start New Session" do menu do Hunting Analyser.
+ */
+export function StatTiles({ session, scene }: { session: GameSession; scene: MapScene }) {
+  const now = useClock(session);
+  const h = session.hunt;
+  const unit = (id: number) => session.itemUnitValue(id);
+  const loot = h.lootValue(unit);
+  const supplies = h.suppliesValue(unit);
+  const balance = loot - supplies;
   const s = session.player.stats;
-  const running = session.autopilotRunning;
   const stamina = `${Math.floor(s.stamina / 60)}:${String(s.stamina % 60).padStart(2, "0")}`;
-  const staminaLow = s.stamina < 14 * 60;
+  const kills = h.sortedKills();
+  const icon = (id: number) => {
+    const t = scene.things.get(id, ThingCategory.Item);
+    return t ? <ItemIcon item={new Item(t)} sheets={scene.sheets} sheetUrl={scene.sheetUrl} size={28} draggable={false} /> : null;
+  };
+  const grid = (rows: Array<{ id: number; count: number; value: number; name?: string }>, testid: string, empty: string) => (
+    rows.length === 0 ? <p className="an-empty">{empty}</p> : (
+      <div className="an-grid" data-testid={testid}>
+        {rows.map((e) => (
+          <span key={e.id} className="an-item" title={`${e.count}x ${e.name || scene.things.get(e.id, ThingCategory.Item)?.name || `#${e.id}`} · ${e.value.toLocaleString("pt-BR")} gp`}>
+            {icon(e.id)}
+            <b>{e.count > 999 ? short(e.count) : e.count}</b>
+          </span>
+        ))}
+      </div>
+    )
+  );
+
   return (
-    <div className="tiles" data-testid="stat-tiles">
-      <div className="tile sh-card"><span className="sh-label">XP por hora</span><b>{xp === null ? "—" : short(xp)}</b><small>{xp === null ? "medindo…" : `level ${s.level} · ${s.levelPercent}%`}</small></div>
-      <div className="tile sh-card gold"><span className="sh-label">Ouro da hunt</span><b>{running ? short(a.gold) : "—"}</b><small>{running ? "saqueado nesta hunt" : "nenhuma hunt ativa"}</small></div>
-      <div className="tile sh-card"><span className="sh-label">Kills</span><b>{running ? a.kills : "—"}</b><small>{running && a.target ? a.target : running ? "procurando alvo" : "nenhuma hunt ativa"}</small></div>
-      <div className="tile sh-card"><span className="sh-label">Stamina</span><b>{stamina}</b><small className={staminaLow ? "warn" : "ok"}>{staminaLow ? "abaixo de 14 h: sem bonus" : "bonus de XP ativo"}</small></div>
+    <div className="tiles analysers" data-testid="stat-tiles">
+      <div className="tile sh-card an-card an-hunt" data-testid="hunting-analyser">
+        <div className="an-head">
+          <span className="sh-label">Hunting</span>
+          <span className="an-clock" data-testid="hunt-session">{h.active ? sessionClock(h.elapsedMs(now)) : "—"}</span>
+          <button type="button" className="an-reset" title="Nova sessao (zera os analysers)" data-testid="hunt-restart" onClick={() => session.restartHunt()}><Icon name="clock" size={12} />Nova sessão</button>
+        </div>
+        <div className="an-rows">
+          <span>XP ganho</span><b data-testid="hunt-xp">{short(h.xpGain)}</b><span>XP/h</span><b>{rate(h.perHour(h.xpGain, now))}</b>
+          <span>Loot</span><b className="gold">{short(loot)}</b><span>Supplies</span><b>{short(supplies)}</b>
+          <span>Balanço</span><b className={balance >= 0 ? "ok" : "bad"} data-testid="hunt-balance">{balance >= 0 ? "+" : "−"}{short(Math.abs(balance))}</b><span>Kills</span><b data-testid="hunt-kills">{h.killCount}</b>
+          <span>Dano</span><b>{short(h.damage)}</b><span>Dano/h</span><b>{rate(h.perHour(h.damage, now))}</b>
+          <span>Cura</span><b>{short(h.healing)}</b><span>Cura/h</span><b>{rate(h.perHour(h.healing, now))}</b>
+        </div>
+        <small className={s.stamina < 14 * 60 ? "warn" : "ok"}>
+          stamina {stamina}{kills.length > 0 ? ` · ${kills.slice(0, 3).map((k) => `${k.count}x ${k.name}`).join(", ")}` : ""}
+        </small>
+      </div>
+      <div className="tile sh-card an-card gold" data-testid="loot-analyser">
+        <div className="an-head"><span className="sh-label">Loot Analyser</span><span className="an-clock">{rate(h.perHour(loot, now))}/h</span></div>
+        <b className="an-big" data-testid="loot-value">{short(loot)} <em>gp</em></b>
+        {grid(h.sortedLoot(unit), "loot-grid", "nada saqueado ainda")}
+      </div>
+      <div className="tile sh-card an-card" data-testid="supply-analyser">
+        <div className="an-head"><span className="sh-label">Supply Analyser</span><span className="an-clock">{rate(h.perHour(supplies, now))}/h</span></div>
+        <b className="an-big" data-testid="supply-value">{short(supplies)} <em>gp</em></b>
+        {grid(h.sortedSupplies(unit), "supply-grid", "nenhum supply usado ainda")}
+      </div>
     </div>
   );
 }

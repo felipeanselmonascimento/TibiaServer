@@ -140,6 +140,12 @@ export interface ParserEvents {
   onImbuementWindow?(data: ImbuementWindowData): void;
   onCloseImbuementWindow?(): void;
   onImbuementResult?(message: string): void;
+  /** analysers (Hunting/Loot/Supply): 0xCC impacto (0 cura, 1 dano+elemento, 2 recebido+elemento+fonte),
+   *  0xCE uma unidade de supply consumida, 0xCF item saqueado (+ nome), 0xD1 monstro morto (+ outfit + corpo) */
+  onImpactTracker?(type: number, amount: number, element: number, target: string): void;
+  onSupplyTracker?(itemId: number): void;
+  onLootTracker?(item: Item, name: string): void;
+  onKillTracker?(name: string, outfit: Outfit, corpse: Item[]): void;
   /** 0x2A: stash e market liberados — o Canary liga ao PISAR no tile em frente ao locker/market e desliga ao sair */
   onSpecialContainers?(stash: boolean, market: boolean): void;
   /** supply stash (0x29): lista inteira de (id, quantidade); chega ao usar a stash e depois de cada guardar/retirar */
@@ -674,7 +680,12 @@ export class GameParser {
         for (let k = 0; k < 4; k++) { const n = msg.getU16(); for (let i = 0; i < n; i++) msg.getString(); }
         return;
       }
-      case ServerOpcode.SendUpdateImpactTracker: { const t = msg.getU8(); msg.getU32(); if (t === 1) msg.getU8(); else if (t === 2) { msg.getU8(); msg.getString(); } return; }
+      case ServerOpcode.SendUpdateImpactTracker: {
+        const t = msg.getU8(); const amount = msg.getU32(); let element = 0; let target = "";
+        if (t === 1) element = msg.getU8(); else if (t === 2) { element = msg.getU8(); target = msg.getString(); }
+        this.events.onImpactTracker?.(t, amount, element, target);
+        return;
+      }
       case ServerOpcode.SendItemsPrice: {
         const n = msg.getU16();
         for (let i = 0; i < n; i++) {
@@ -685,8 +696,8 @@ export class GameParser {
         }
         return;
       }
-      case ServerOpcode.SendUpdateSupplyTracker: msg.getU16(); return;
-      case ServerOpcode.SendUpdateLootTracker: this.getItem(msg); msg.getString(); return;
+      case ServerOpcode.SendUpdateSupplyTracker: { const id = msg.getU16(); this.events.onSupplyTracker?.(id); return; }
+      case ServerOpcode.SendUpdateLootTracker: { const item = this.getItem(msg); const name = msg.getString(); this.events.onLootTracker?.(item, name); return; }
       case ServerOpcode.QuestTracker: this.parseQuestTracker(msg); return;
       case ServerOpcode.SpecialContainer: { const stash = msg.getU8() === 1; const market = msg.getU8() === 1; this.events.onSpecialContainers?.(stash, market); return; }
       case ServerOpcode.QuestLog: {
@@ -701,7 +712,12 @@ export class GameParser {
         this.events.onQuestLine?.(questId, missions);
         return;
       }
-      case ServerOpcode.KillTracker: { msg.getString(); this.getOutfit(msg, false); const n = msg.getU8(); for (let i = 0; i < n; i++) this.getItem(msg); return; }
+      case ServerOpcode.KillTracker: {
+        const name = msg.getString(); const outfit = this.getOutfit(msg, false); const n = msg.getU8(); const items: Item[] = [];
+        for (let i = 0; i < n; i++) items.push(this.getItem(msg));
+        this.events.onKillTracker?.(name, outfit, items);
+        return;
+      }
       case ServerOpcode.ChooseOutfit: { const data = this.parseOutfitWindow(msg); this.events.onOpenOutfitWindow?.(data); } return;
       case ServerOpcode.VipAdd: {
         const id = msg.getU32(); const name = msg.getString(); const description = msg.getString();

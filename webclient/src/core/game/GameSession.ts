@@ -30,6 +30,7 @@ import { Market, MarketRequest } from "./Market";
 import { Store, StoreAction } from "./Store";
 import { Blessings } from "./Blessings";
 import { Stash, StashAction, SUPPLY_STASH_ITEM } from "./Stash";
+import { HuntAnalyser } from "./Analysers";
 import { DailyReward, OPEN_FROM_SHRINE } from "./DailyReward";
 import { HUD_WINDOW_TIMEOUT_MS, hudWindowReady, type HudWindow } from "./HudWindows";
 import { HelperEngine } from "../helper/HelperEngine";
@@ -223,6 +224,8 @@ export class GameSession {
   /** supply stash (0x29); `stash.open` = janela na tela, `stash.available` = pisando no tile do depot (0x2A) */
   readonly stash = new Stash();
   marketAvailable = false;
+  /** Hunting Session / Loot / Supply Analyser (pacotes 0xCC/0xCE/0xCF/0xD1 + XP do 0xA0) */
+  readonly hunt = new HuntAnalyser();
   /** reward wall (0xE4/0xE2/0xE5); `dailyReward.open` = janela na tela (a reward shrine abre sozinha) */
   readonly dailyReward = new DailyReward();
   /** loja (0xFB..0xFE); `store.open` = janela na tela */
@@ -397,7 +400,7 @@ export class GameSession {
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
         onPendingGame: () => { this.setState("pending"); this.send(new OutputMessage(2).addU8(ClientOpcode.EnterGame).toBytes()); },
-        onEnterGame: () => { this.setState("online"); this.sendAimAtTarget(true); this.sendExtendedOpcode(MARKET_AVG_OPCODE, "get"); },
+        onEnterGame: () => { this.setState("online"); this.hunt.start(this.now()); this.sendAimAtTarget(true); this.sendExtendedOpcode(MARKET_AVG_OPCODE, "get"); },
         onLoginSuccess: (id) => this.logger.info(`login ok, player id ${id}`),
         onLoginError: (m) => { this.chat.push("server", "warning", m, this.now()); this.setState("error", m); },
         onLoginAdvice: (m) => this.chat.push("server", "info", m, this.now()),
@@ -433,7 +436,11 @@ export class GameSession {
           this.changed();
         },
         onMapDescription: () => this.events.emit("map"),
-        onStatsChanged: () => { this.events.emit("stats"); this.changed(); },
+        onStatsChanged: () => { this.hunt.onExperience(this.player.stats.experience); this.events.emit("stats"); this.changed(); },
+        onImpactTracker: (t, amount) => { this.hunt.addImpact(t, amount); },
+        onSupplyTracker: (id) => { this.hunt.addSupply(id); this.changed(); },
+        onLootTracker: (item, name) => { this.hunt.addLoot(item.id, name, Math.max(1, item.count)); this.changed(); },
+        onKillTracker: (name, outfit) => { this.hunt.addKill(name, outfit.lookType); this.changed(); },
         onDeath: () => { this.chat.push("server", "warning", "Voce morreu.", this.now()); this.changed(); },
         onCancelWalk: (dir) => this.cancelWalk(dir),
         onWalkWait: (ms) => { this.player.walkLockedUntil = this.now() + ms; },
@@ -926,6 +933,10 @@ export class GameSession {
     this.changed();
   }
 
+  // ------------------------------------------------------------------ analysers
+  /** "Start New Session" do Hunting Analyser do PC */
+  restartHunt(): void { this.hunt.start(this.now()); this.hunt.onExperience(this.player.stats.experience); this.changed(); }
+
   // ------------------------------------------------------------------ supply stash
   /** de onde a stash foi aberta (o item "your supply stash" do locker), para pedir a lista de novo */
   private stashSource: { position: Position; stackPos: number; containerId: number | undefined } | null = null;
@@ -1315,11 +1326,11 @@ export class GameSession {
   /** escolha confirmada de vocacao (base id: 1 sorcerer, 2 druid, 3 paladin, 4 knight, 9 monk); quem valida e' o servidor */
   pickVocation(baseId: number): void { this.sendExtendedOpcode(VOCATION_OPCODE, `pick|${baseId}`); this.vocationOpen = false; this.changed(); }
 
-  /** liga a hunt: o servidor cuida da instancia/rota/bichos; quem luta e' o HELPER, entao ele e o Alvo ligam junto */
+  /** liga a hunt: o servidor cuida da instancia/rota/bichos; quem luta e' o HELPER, entao ele, o Alvo e o Shooter ligam junto */
   autopilotStart(hunt: string): void {
     this.autopilot.hunt = hunt;
     if (!this.helper.enabled) this.helper.setEnabled(true);
-    if (!this.helper.config.autoTargetEnabled) this.helper.update((c) => { c.autoTargetEnabled = true; });
+    if (!this.helper.config.autoTargetEnabled || !this.helper.config.magicShooterEnabled) this.helper.update((c) => { c.autoTargetEnabled = true; c.magicShooterEnabled = true; });
     this.sendExtendedOpcode(AUTOPILOT_OPCODE, `start|${hunt}`);
     this.changed();
   }

@@ -2,12 +2,13 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import type { GameSession } from "@/core/game/GameSession";
 import type { MapScene } from "@/render/IMapRenderer";
 import { Container, containerPages, containerSlotPosition } from "@/core/game/Container";
+import type { Position } from "@/core/game/Position";
 import type { Item } from "@/core/game/Thing";
 import { ItemIcon } from "./ItemIcon";
-import { acceptItemDrag, readItemDrag } from "../dnd";
+import { acceptItemDrag } from "../dnd";
 import "./ContainerPanel.css";
 
-export function ContainerPanel({ container, session, scene, onItemMenu, onUse, onTap, resolveDragged }: {
+export function ContainerPanel({ container, session, scene, onItemMenu, onUse, onTap, resolveDragged, onDropMove }: {
   container: Container;
   session: GameSession;
   scene: MapScene;
@@ -17,6 +18,8 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
   /** um toque: so' age se houver View/Use armado (celular) ou "usar com" pendente */
   onTap(item: Item, container?: Container, e?: MouseEvent): boolean;
   resolveDragged(e: React.DragEvent): Item | null;
+  /** move o item solto: quantas unidades vao e' regra do GameScreen (Shift = 1, Ctrl = pergunta) */
+  onDropMove(e: React.DragEvent, item: Item, to: Position): void;
 }) {
   const slots = Array.from({ length: Math.max(container.capacity, container.items.length) }, (_, i) => container.items[i] ?? null);
   /**
@@ -40,7 +43,7 @@ export function ContainerPanel({ container, session, scene, onItemMenu, onUse, o
     // soltar em cima de um container dentro do container: entra nele; senao vai para o slot
     const target = container.items[slot];
     const to = target && target.type.isContainer && target !== dragged ? containerSlotPosition(container.id, slot) : containerSlotPosition(container.id, Math.min(slot, container.items.length));
-    session.move(dragged, to, readItemDrag(e)?.count ?? 1);
+    onDropMove(e, dragged, to);
   };
   return (
     <section className="panel-box container" data-testid={`container-${container.id}`}>

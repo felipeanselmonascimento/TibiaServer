@@ -35,6 +35,9 @@ import { DailyRewardWindow } from "../components/DailyRewardWindow";
 import { ImbuementWindow } from "../components/ImbuementWindow";
 import { ForgeWindow } from "../components/ForgeWindow";
 import { StashWindow } from "../components/StashWindow";
+import { CountDialog } from "../components/CountDialog";
+import { dropCount } from "../input/moveCount";
+import { containerSlotPosition } from "@/core/game/Container";
 import { LoadingOverlay } from "../components/LoadingOverlay";
 import { HUD_WINDOW_LABEL } from "@/core/game/HudWindows";
 import { BestiaryTrackerPanel } from "../components/BestiaryTrackerPanel";
@@ -107,6 +110,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const [tapMode, setTapMode] = useState<TapMode | null>(null);
   /** item multiuso esperando alvo (o "Use with ..." do client) */
   const [useWith, setUseWith] = useState<Item | null>(null);
+  /** pilha esperando a quantidade (Ctrl + arrastar ou "Dividir..."): a CountWindow do client de PC */
+  const [pendingMove, setPendingMove] = useState<{ item: Item; to: Position; max: number } | null>(null);
   /** luz do mapa: piso de ambiente escolhido pelo jogador (0 = escuridao do Tibia) */
   const [ambient, setAmbient] = useState<AmbientPreset>(() => ((settings.get(AMBIENT_SETTING) as AmbientPreset | null) ?? "escuro"));
   /** mouse no mapa: preset do client de PC (so' desktop; o toque do celular tem regra propria) */
@@ -327,6 +332,16 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     return item && item.isItem && item.id === id ? item : null;
   }, [game.session]);
 
+  /** todo drop de item passa aqui: Shift = 1 unidade, Ctrl = pergunta a quantidade, senao a pilha inteira (moveStackableItem do PC) */
+  const moveDrop = useCallback((e: DragEvent, item: Item, to: Position): void => {
+    const session = game.session;
+    if (!session) return;
+    const carried = readItemDrag(e)?.count ?? item.count;
+    const n = dropCount(carried, item.type.isStackable, { shift: e.shiftKey, ctrl: e.ctrlKey });
+    if (n === "ask") { setPendingMove({ item, to, max: carried }); return; }
+    session.move(item, to, n);
+  }, [game.session]);
+
   const onMapDrop = (e: DragEvent) => {
     e.preventDefault();
     const session = game.session;
@@ -335,7 +350,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     if (!session || !renderer || !item) return;
     const rect = host.current!.getBoundingClientRect();
     const pos = renderer.pickTile(e.clientX - rect.left, e.clientY - rect.top);
-    if (pos) session.move(item, pos, readItemDrag(e)?.count ?? 1);
+    if (pos) moveDrop(e, item, pos);
   };
 
   /**
@@ -559,6 +574,9 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
     else if (item.type.isMultiUse) entries.push({ label: "Usar com ...", onClick: () => setUseWith(item) });
     else entries.push({ label: "Usar", onClick: () => session.use(item) });
 
+    if (container && item.type.isStackable && item.count > 1) {
+      entries.push({ label: "Dividir...", onClick: () => setPendingMove({ item, to: containerSlotPosition(container.id, container.items.length), max: item.count }) });
+    }
     // stash aberta: "Stow" / "Stow all items of this type" / "Stow container's content" do client de PC.
     // Guardavel = marketavel sem tier e nao-container (Item::isStowable do Canary); so' o que o jogador carrega
     if (session.stash.open && session.stash.available && item.position.x === 0xffff) {
@@ -634,8 +652,8 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   const bagPanels = session && scene && (
     <>
       <StatusPanel session={session} />
-      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} onTap={tapThing} resolveDragged={resolveDragged} />
-      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} onTap={tapThing} resolveDragged={resolveDragged} />)}
+      <InventoryPanel session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} onTap={tapThing} resolveDragged={resolveDragged} onDropMove={moveDrop} />
+      {containers.map((c) => <ContainerPanel key={c.id} container={c} session={session} scene={scene} onItemMenu={onItemMenu} onUse={useThing} onTap={tapThing} resolveDragged={resolveDragged} onDropMove={moveDrop} />)}
     </>
   );
   const morePanels = session && scene && (
@@ -714,6 +732,10 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {/* janela modal do servidor: por cima de TUDO, inclusive das outras janelas —
           o script Lua fica parado esperando a resposta */}
       {session && <ModalDialogWindow session={session} />}
+      {session && scene && pendingMove && (
+        <CountDialog item={pendingMove.item} max={pendingMove.max} scene={scene}
+          onConfirm={(n) => { session.move(pendingMove.item, pendingMove.to, n); setPendingMove(null); }} onCancel={() => setPendingMove(null)} />
+      )}
               {session && scene && session.npcChat.open && (
                 <NpcDialog session={session} scene={scene} onFocusChange={(f) => { chatFocused.current = f; }} />
               )}
@@ -743,7 +765,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
                 </div>
               )}
             </div>
-            {!mobile && !mapFull && session && <StatTiles session={session} />}
+            {!mobile && !mapFull && session && scene && <StatTiles session={session} scene={scene} />}
             {!mobile && !mapFull && session && (
               <div className="chat-card sh-card">
                 <ChatPanel session={session} focusRequest={chatFocus} onFocusChange={(f) => { chatFocused.current = f; }} />

@@ -349,3 +349,23 @@ describe("nunca atacar (lista de monstros ignorados)", () => {
     expect(w.engine.status.targetId).toBe(outro.id);
   });
 });
+
+describe("hunt do autopilot liga o Helper inteiro", () => {
+  it("com a hunt ligada e fora da PZ, alvo E shooter religam sozinhos no ciclo", () => {
+    const w = world();
+    w.engine.setEnabled(true);
+    w.engine.update((c) => { c.autoTargetEnabled = false; c.magicShooterEnabled = false; });
+    w.hunt([{ x: 100, y: 100, z: 7 }]);
+    w.tick(300); // alvo checa a cada 250 ms, shooter a cada 100
+    expect(w.engine.config.autoTargetEnabled).toBe(true);
+    expect(w.engine.config.magicShooterEnabled).toBe(true);
+  });
+  it("sem hunt, o que o jogador desligou fica desligado", () => {
+    const w = world();
+    w.engine.setEnabled(true);
+    w.engine.update((c) => { c.autoTargetEnabled = false; c.magicShooterEnabled = false; });
+    w.tick(300);
+    expect(w.engine.config.autoTargetEnabled).toBe(false);
+    expect(w.engine.config.magicShooterEnabled).toBe(false);
+  });
+});
