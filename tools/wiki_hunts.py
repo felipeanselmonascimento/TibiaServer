@@ -178,6 +178,31 @@ def focus_names(hunt_name, names):
     return focus or names
 
 
+MONSTERS = DATA / "monster"
+# bicho vale a hunt se da' pelo menos LEVEL_EXP_FACTOR x level de experiencia (level 40: ghoul 85 fica, skeleton 35 sai)
+LEVEL_EXP_FACTOR = 2
+
+
+def load_monster_exp():
+    """{nome em minusculas: experience} dos monster/**/*.lua do datapack"""
+    out = {}
+    for f in MONSTERS.rglob("*.lua"):
+        t = f.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r'createMonsterType\("([^"]+)"\)', t)
+        e = re.search(r"monster\.experience\s*=\s*(\d+)", t)
+        if m and e:
+            out[m.group(1).lower()] = int(e.group(1))
+    return out
+
+
+def strong_names(names, min_level, exp):
+    """tira os bichos de passagem: quem da' menos experiencia do que o level minimo da hunt
+    (Maze of Lost Souls, level 40, lista da wiki com rat, snake, goblin... ate' dragon lord —
+    a janela caiu numa sala de goblins). Bicho sem ficha no datapack fica."""
+    keep = [n for n in names if exp.get(n.lower(), 10 ** 9) >= LEVEL_EXP_FACTOR * min_level]
+    return keep or names
+
+
 def slug(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
@@ -358,6 +383,7 @@ def build(cat, existing):
     for p in spawns:
         by_name.setdefault(p[0], []).append(p)
     index = SpawnIndex(spawns)
+    exp = load_monster_exp()
     towns = [(n, pos) for _, n, pos in hunt_map.read_towns(str(OTBM)) if n not in SKIP_TOWNS]
     town_by_name = {n.lower(): (n, pos) for n, pos in towns}
     mapchk = MapCheck()
@@ -388,8 +414,14 @@ def build(cat, existing):
             ax, ay, radius = None, None, None
         # 1a tentativa: so' os bichos que dao nome a hunt; se eles sao esparsos demais para uma
         # janela (Hero Cave: 18 heroes espalhados por 4 andares), volta a contar todos os da pagina
+        # ordem: bichos citados no nome da hunt -> bichos a altura do level -> todos da pagina
         focus = focus_names(h["name"], names)
-        tries = [focus] if focus == names else [focus, names]
+        strong = strong_names(names, mn, exp)
+        # (focus == names quando o nome nao cita bicho — ai' NAO pode entrar na frente do strong,
+        # senao a lista inteira, com o rat e o skeleton, e' tentada primeiro: foi o que pos a
+        # Mad Mage Room nos ghouls/skeletons rasos do Mount Sternum)
+        tries = [t for t in (focus, strong) if t != names] + [names]
+        tries = [t for i, t in enumerate(tries) if t not in tries[:i]]
         cands, scope, mine_sel = [], "world", []
         for use in tries:
             mine = [p for n in use for p in by_name[n]]

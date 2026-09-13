@@ -2,7 +2,7 @@
  {
   "key": "arena_and_zoo_quarter",
   "name": "Yalahar - Arena and Zoo Quarter",
-  "description": "Arena and Zoo Quarter (Yalahar), andares 7-6. Level do TibiaWiki: knight 20+, paladin 15+, mago 20+.",
+  "description": "Arena and Zoo Quarter (Yalahar), andares 7-6-5. Level do TibiaWiki: knight 20+, paladin 15+, mago 20+.",
   "town": "YALAHAR",
   "temple": [
    32787,
@@ -20,16 +20,17 @@
     32703,
     31267
    ],
-   "floor": 6,
-   "floors": 2,
+   "floor": 5,
+   "floors": 3,
    "entry": [
-    32670,
-    31233,
+    32675,
+    31230,
     7
    ],
    "route_floors": [
     7,
-    6
+    6,
+    5
    ]
   },
   "route_from_map": true,
@@ -43,16 +44,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Squirrel",
-    "Snake",
-    "Cave Rat",
-    "Spider",
-    "Wolf",
-    "Bug",
-    "Troll",
-    "Hyaena",
-    "Bear",
-    "Panda",
     "Crab",
     "Cobra",
     "Lion",
@@ -87,8 +78,8 @@
     "Mutated Bat",
     "Mutated Tiger"
    ],
-   "spawns": 81,
-   "window_total": 84,
+   "spawns": 70,
+   "window_total": 97,
    "component": 6429
   }
  },
@@ -147,72 +138,6 @@
   }
  },
  {
-  "key": "fields_of_glory",
-  "name": "Carlin - Fields of Glory",
-  "description": "Fields of Glory (Carlin), andar 8. Level do TibiaWiki: knight 15+, paladin 15+, mago 15+.",
-  "town": "CARLIN",
-  "temple": [
-   32360,
-   31782,
-   7
-  ],
-  "levels": [
-   15,
-   45
-  ],
-  "instance": {
-   "bbox": [
-    32319,
-    31747,
-    32388,
-    31816
-   ],
-   "floor": 8,
-   "floors": 1,
-   "entry": [
-    32357,
-    31772,
-    8
-   ],
-   "route_floors": [
-    8
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Fields_of_Glory",
-   "city": "Carlin",
-   "levels": {
-    "knight": 15,
-    "paladin": 15,
-    "mage": 15
-   },
-   "scope": "here",
-   "creatures": [
-    "Rabbit",
-    "Deer",
-    "Rat",
-    "Bat",
-    "Snake",
-    "Spider",
-    "Bug",
-    "Wolf",
-    "Poison Spider",
-    "Bear",
-    "Wasp",
-    "Goblin",
-    "Rotworm",
-    "Poacher",
-    "Amazon",
-    "Valkyrie",
-    "Witch"
-   ],
-   "spawns": 43,
-   "window_total": 43,
-   "component": 1392
-  }
- },
- {
   "key": "hrodmir_stone_golem_caves",
   "name": "Svargrond - Hrodmir Stone Golem Caves",
   "description": "Hrodmir Stone Golem Caves (Svargrond), andares 7-8. Level do TibiaWiki: knight 20+, paladin 20+, mago 15+.",
@@ -266,7 +191,7 @@
  {
   "key": "kazordoon_minotaurs",
   "name": "Kazordoon Minotaurs",
-  "description": "Kazordoon Minotaurs (Kazordoon), andar 9. Level do TibiaWiki: knight 20+, paladin 15+, mago 15+.",
+  "description": "Kazordoon Minotaurs (Kazordoon), andares 14-15. Level do TibiaWiki: knight 20+, paladin 15+, mago 15+.",
   "town": "KAZORDOON",
   "temple": [
    32649,
@@ -279,20 +204,21 @@
   ],
   "instance": {
    "bbox": [
-    32412,
-    31914,
-    32481,
-    31983
+    32394,
+    32090,
+    32463,
+    32159
    ],
-   "floor": 9,
-   "floors": 1,
+   "floor": 14,
+   "floors": 2,
    "entry": [
-    32446,
-    31950,
-    9
+    32434,
+    32128,
+    14
    ],
    "route_floors": [
-    9
+    14,
+    15
    ]
   },
   "route_from_map": true,
@@ -311,15 +237,15 @@
     "Minotaur Guard",
     "Minotaur Mage"
    ],
-   "spawns": 21,
-   "window_total": 41,
-   "component": 1651
+   "spawns": 48,
+   "window_total": 55,
+   "component": 2721
   }
  },
  {
   "key": "nibelor",
   "name": "Svargrond - Nibelor",
-  "description": "Nibelor (Svargrond), andar 7. Level do TibiaWiki: knight 20+, paladin 15+, mago 20+.",
+  "description": "Nibelor (Svargrond), andar 11. Level do TibiaWiki: knight 20+, paladin 15+, mago 20+.",
   "town": "SVARGROND",
   "temple": [
    32212,
@@ -332,20 +258,20 @@
   ],
   "instance": {
    "bbox": [
-    32322,
-    31016,
-    32391,
-    31085
+    32399,
+    31068,
+    32468,
+    31137
    ],
-   "floor": 7,
+   "floor": 11,
    "floors": 1,
    "entry": [
-    32356,
-    31058,
-    7
+    32441,
+    31096,
+    11
    ],
    "route_floors": [
-    7
+    11
    ]
   },
   "route_from_map": true,
@@ -359,16 +285,11 @@
    },
    "scope": "here",
    "creatures": [
-    "Chakoya Tribewarden",
-    "Husky",
-    "Penguin",
-    "Polar Bear",
-    "Silver Rabbit",
-    "Winter Wolf"
+    "Chakoya Tribewarden"
    ],
-   "spawns": 46,
-   "window_total": 46,
-   "component": 6877
+   "spawns": 10,
+   "window_total": 107,
+   "component": 401
   }
  },
  {
@@ -466,12 +387,11 @@
    "creatures": [
     "Crab",
     "Crocodile",
-    "Green Frog",
     "Tortoise",
     "Blood Crab",
     "Carrion Worm"
    ],
-   "spawns": 19,
+   "spawns": 18,
    "window_total": 60,
    "component": 2755
   }
@@ -543,10 +463,10 @@
   ],
   "instance": {
    "bbox": [
-    32569,
-    31634,
-    32638,
-    31703
+    32548,
+    31618,
+    32617,
+    31687
    ],
    "floor": 7,
    "floors": 4,
@@ -573,12 +493,9 @@
    },
    "scope": "here",
    "creatures": [
-    "Wasp",
-    "Orc",
     "Orc Spearman",
     "Elf",
     "Orc Warrior",
-    "Troll",
     "Dwarf",
     "Minotaur",
     "Minotaur Guard",
@@ -591,15 +508,15 @@
     "Demon Skeleton",
     "Dragon"
    ],
-   "spawns": 62,
-   "window_total": 98,
-   "component": 1407
+   "spawns": 51,
+   "window_total": 85,
+   "component": 1419
   }
  },
  {
   "key": "foreigner_quarter",
   "name": "Yalahar - Foreigner Quarter",
-  "description": "Foreigner Quarter (Yalahar), andares 7-6. Level do TibiaWiki: knight 25+, paladin 25+, mago 19+.",
+  "description": "Foreigner Quarter (Yalahar), andares 7-6-5. Level do TibiaWiki: knight 25+, paladin 25+, mago 19+.",
   "town": "YALAHAR",
   "temple": [
    32787,
@@ -612,21 +529,22 @@
   ],
   "instance": {
    "bbox": [
-    32680,
-    31280,
-    32749,
-    31349
+    32681,
+    31279,
+    32750,
+    31348
    ],
-   "floor": 6,
-   "floors": 2,
+   "floor": 5,
+   "floors": 3,
    "entry": [
-    32718,
-    31314,
+    32721,
+    31316,
     7
    ],
    "route_floors": [
     7,
-    6
+    6,
+    5
    ]
   },
   "route_from_map": true,
@@ -657,16 +575,8 @@
     "Minotaur Archer",
     "Cyclops",
     "Blood Crab",
-    "Cat",
-    "Dog",
-    "Pig",
-    "Troll",
-    "Goblin",
-    "Swamp Troll",
-    "Crazed Beggar",
     "Troll Champion",
     "Dworc Fleshhunter",
-    "Dworc Venomsniper",
     "Smuggler",
     "Amazon",
     "Wild Warrior",
@@ -688,9 +598,60 @@
     "Pirate Buccaneer",
     "Pirate Corsair"
    ],
-   "spawns": 109,
-   "window_total": 126,
-   "component": 4605
+   "spawns": 122,
+   "window_total": 146,
+   "component": 4999
+  }
+ },
+ {
+  "key": "ghoul_hill",
+  "name": "Edron - Ghoul Hill",
+  "description": "Ghoul Hill (Edron), andares 9-10. Level do TibiaWiki: knight 20+, paladin 20+, mago 19+.",
+  "town": "EDRON",
+  "temple": [
+   33217,
+   31814,
+   8
+  ],
+  "levels": [
+   19,
+   49
+  ],
+  "instance": {
+   "bbox": [
+    33208,
+    31730,
+    33277,
+    31799
+   ],
+   "floor": 9,
+   "floors": 2,
+   "entry": [
+    33253,
+    31768,
+    9
+   ],
+   "route_floors": [
+    9,
+    10
+   ]
+  },
+  "route_from_map": true,
+  "wiki": {
+   "page": "Ghoul_Hill",
+   "city": "Edron",
+   "levels": {
+    "knight": 20,
+    "paladin": 20,
+    "mage": 19
+   },
+   "scope": "here",
+   "creatures": [
+    "Ghoul"
+   ],
+   "spawns": 11,
+   "window_total": 26,
+   "component": 469
   }
  },
  {
@@ -709,16 +670,16 @@
   ],
   "instance": {
    "bbox": [
-    32760,
-    32223,
-    32829,
-    32292
+    32761,
+    32226,
+    32830,
+    32295
    ],
    "floor": 7,
    "floors": 2,
    "entry": [
-    32791,
-    32253,
+    32787,
+    32254,
     7
    ],
    "route_floors": [
@@ -737,12 +698,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Rat",
-    "Wolf",
-    "Poison Spider",
-    "Bear",
-    "Orc",
-    "Skeleton",
     "Rotworm",
     "Elf",
     "Scorpion",
@@ -767,15 +722,15 @@
     "Giant Spider",
     "Dragon Lord"
    ],
-   "spawns": 76,
-   "window_total": 104,
-   "component": 3959
+   "spawns": 58,
+   "window_total": 103,
+   "component": 3984
   }
  },
  {
   "key": "shadow_tomb",
   "name": "Ankrahmun - Shadow Tomb",
-  "description": "Shadow Tomb (Ankrahmun), andares 12-13. Level do TibiaWiki: knight 20+, paladin 20+, mago 19+.",
+  "description": "Shadow Tomb (Ankrahmun), andar 13. Level do TibiaWiki: knight 20+, paladin 20+, mago 19+.",
   "town": "ANKRAHMUN",
   "temple": [
    33194,
@@ -788,20 +743,19 @@
   ],
   "instance": {
    "bbox": [
-    33221,
-    32821,
-    33290,
-    32890
+    33321,
+    32716,
+    33390,
+    32785
    ],
-   "floor": 12,
-   "floors": 2,
+   "floor": 13,
+   "floors": 1,
    "entry": [
-    33251,
-    32851,
-    12
+    33358,
+    32753,
+    13
    ],
    "route_floors": [
-    12,
     13
    ]
   },
@@ -816,10 +770,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Cave Rat",
-    "Snake",
-    "Poison Spider",
-    "Skeleton",
     "Larva",
     "Scorpion",
     "Ghoul",
@@ -835,15 +785,14 @@
     "Vampire",
     "Demon Skeleton",
     "Green Djinn",
-    "Flamethrower",
     "Necromancer",
     "Dragon",
     "Dragon Lord",
     "Mahrdis"
    ],
-   "spawns": 81,
-   "window_total": 186,
-   "component": 2329
+   "spawns": 54,
+   "window_total": 136,
+   "component": 1407
   }
  },
  {
@@ -967,15 +916,15 @@
   "instance": {
    "bbox": [
     33120,
-    31867,
+    31869,
     33189,
-    31936
+    31938
    ],
    "floor": 10,
    "floors": 1,
    "entry": [
-    33156,
-    31906,
+    33154,
+    31904,
     10
    ],
    "route_floors": [
@@ -993,16 +942,7 @@
    },
    "scope": "here",
    "creatures": [
-    "Deer",
-    "Badger",
-    "Snake",
-    "Bat",
-    "Fox",
-    "Poison Spider",
-    "Orc",
-    "Orc Spearman",
     "Orc Warrior",
-    "Wisp",
     "Orc Shaman",
     "Orc Berserker",
     "Orc Leader",
@@ -1014,9 +954,9 @@
     "Orclops Doomhauler",
     "Giant Spider"
    ],
-   "spawns": 80,
-   "window_total": 242,
-   "component": 3171
+   "spawns": 57,
+   "window_total": 227,
+   "component": 2640
   }
  },
  {
@@ -1167,8 +1107,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Penguin",
-    "Skeleton",
     "Ghoul",
     "Mummy",
     "Crypt Shambler",
@@ -1231,7 +1169,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Hyaena",
     "Nomad",
     "Ghoulish Hyaena",
     "Tomb Servant",
@@ -1241,7 +1178,6 @@
     "Grave Guard",
     "Sandstone Scorpion",
     "Death Priest",
-    "Skeleton",
     "Insect Swarm",
     "Larva",
     "Scorpion",
@@ -1298,10 +1234,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Rabbit",
-    "Dog",
-    "Pig",
-    "Skeleton",
     "Ghoul",
     "Stalker",
     "Ghost",
@@ -1312,6 +1244,65 @@
    "spawns": 29,
    "window_total": 82,
    "component": 897
+  }
+ },
+ {
+  "key": "mount_sternum",
+  "name": "Thais - Mount Sternum",
+  "description": "Mount Sternum (Thais), andares 7-8-9. Level do TibiaWiki: knight 20+, paladin 20+, mago 20+.",
+  "town": "THAIS",
+  "temple": [
+   32369,
+   32241,
+   7
+  ],
+  "levels": [
+   20,
+   50
+  ],
+  "instance": {
+   "bbox": [
+    32424,
+    32022,
+    32493,
+    32091
+   ],
+   "floor": 7,
+   "floors": 3,
+   "entry": [
+    32477,
+    32061,
+    7
+   ],
+   "route_floors": [
+    7,
+    8,
+    9
+   ]
+  },
+  "route_from_map": true,
+  "wiki": {
+   "page": "Mount_Sternum",
+   "city": "Thais",
+   "levels": {
+    "knight": 20,
+    "paladin": 20,
+    "mage": 20
+   },
+   "scope": "here",
+   "creatures": [
+    "Ghoul",
+    "Cyclops",
+    "Cyclops Drone",
+    "Cyclops Smith",
+    "Hunter",
+    "Elf",
+    "Elf Scout",
+    "Elf Arcanist"
+   ],
+   "spawns": 32,
+   "window_total": 106,
+   "component": 3179
   }
  },
  {
@@ -1338,7 +1329,7 @@
    "floor": 7,
    "floors": 2,
    "entry": [
-    32649,
+    32646,
     32343,
     7
    ],
@@ -1358,33 +1349,19 @@
    },
    "scope": "here",
    "creatures": [
-    "Rabbit",
-    "Deer",
-    "Snake",
-    "Wolf",
     "Smuggler",
     "Boar",
     "Wild Warrior",
     "Bandit",
-    "Troll",
     "Orc Warrior",
     "Minotaur Archer",
-    "Poison Spider",
-    "Bear",
-    "Rat",
-    "Bat",
     "Cyclops",
     "Minotaur",
     "Minotaur Mage",
     "Minotaur Guard",
-    "Bug",
-    "Spider",
     "Scorpion",
     "Rotworm",
-    "Wasp",
     "Hunter",
-    "Skeleton",
-    "Orc Spearman",
     "Ghoul",
     "Orc Shaman",
     "Bonelord",
@@ -1392,7 +1369,7 @@
     "Demon Skeleton",
     "Giant Spider"
    ],
-   "spawns": 54,
+   "spawns": 32,
    "window_total": 84,
    "component": 2064
   }
@@ -1400,7 +1377,7 @@
  {
   "key": "tarpit_tomb",
   "name": "Ankrahmun - Tarpit Tomb",
-  "description": "Tarpit Tomb (Ankrahmun), andar 10. Level do TibiaWiki: knight 25+, paladin 20+, mago 20+.",
+  "description": "Tarpit Tomb (Ankrahmun), andar 9. Level do TibiaWiki: knight 25+, paladin 20+, mago 20+.",
   "town": "ANKRAHMUN",
   "temple": [
    33194,
@@ -1413,20 +1390,20 @@
   ],
   "instance": {
    "bbox": [
-    33216,
-    32602,
-    33285,
-    32671
+    33159,
+    32588,
+    33228,
+    32657
    ],
-   "floor": 10,
+   "floor": 9,
    "floors": 1,
    "entry": [
-    33253,
-    32633,
-    10
+    33205,
+    32624,
+    9
    ],
    "route_floors": [
-    10
+    9
    ]
   },
   "route_from_map": true,
@@ -1440,9 +1417,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Cave Rat",
-    "Poison Spider",
-    "Skeleton",
     "Scorpion",
     "Ghoul",
     "Scarab",
@@ -1450,7 +1424,6 @@
     "Bonelord",
     "Crypt Shambler",
     "Larva",
-    "Cobra",
     "Stalker",
     "Ghost",
     "Demon Skeleton",
@@ -1462,9 +1435,9 @@
     "Behemoth",
     "Morguthis"
    ],
-   "spawns": 70,
-   "window_total": 134,
-   "component": 2444
+   "spawns": 39,
+   "window_total": 182,
+   "component": 1454
   }
  },
  {
@@ -1521,7 +1494,7 @@
  {
   "key": "tiquanda_trapwood",
   "name": "Port Hope - Tiquanda - Trapwood",
-  "description": "Tiquanda - Trapwood (Port Hope), andar 8. Level do TibiaWiki: knight 25+, paladin 20+, mago 25+.",
+  "description": "Tiquanda - Trapwood (Port Hope), andar 11. Level do TibiaWiki: knight 25+, paladin 20+, mago 25+.",
   "town": "PORT HOPE",
   "temple": [
    32594,
@@ -1534,20 +1507,20 @@
   ],
   "instance": {
    "bbox": [
-    32651,
-    32870,
-    32720,
-    32939
+    32733,
+    32860,
+    32802,
+    32929
    ],
-   "floor": 8,
+   "floor": 11,
    "floors": 1,
    "entry": [
-    32686,
-    32900,
-    8
+    32770,
+    32896,
+    11
    ],
    "route_floors": [
-    8
+    11
    ]
   },
   "route_from_map": true,
@@ -1561,37 +1534,22 @@
    },
    "scope": "here",
    "creatures": [
-    "Bug",
-    "Butterfly",
     "Carniphila",
-    "Cave Rat",
-    "Centipede",
-    "Crab",
     "Crypt Shambler",
     "Dworc Fleshhunter",
-    "Dworc Venomsniper",
     "Dworc Voodoomaster",
-    "Flamingo",
     "Lizard Commander",
     "Lizard Executioner",
     "Lizard Henchman",
     "Lizard Magician",
     "Lizard Swordmaster",
-    "Panda",
-    "Poison Spider",
-    "Seagull",
-    "Snake",
-    "Spider",
-    "Spit Nettle",
     "Tarantula",
     "Terror Bird",
-    "Tiger",
-    "Wasp",
-    "Wisp"
+    "Tiger"
    ],
-   "spawns": 92,
-   "window_total": 146,
-   "component": 4819
+   "spawns": 29,
+   "window_total": 159,
+   "component": 4128
   }
  },
  {
@@ -1637,7 +1595,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Polar Bear",
     "Smuggler",
     "Bandit",
     "Hunter",
@@ -1699,7 +1656,6 @@
     "Witch",
     "Bonelord",
     "Dark Monk",
-    "Black Sheep",
     "Ghoul",
     "Acolyte of the Cult",
     "Adept of the Cult",
@@ -1764,7 +1720,7 @@
  {
   "key": "fenrock",
   "name": "Yalahar - Fenrock",
-  "description": "Fenrock (Yalahar), andar 9. Level do TibiaWiki: knight 30+, paladin 30+, mago 25+.",
+  "description": "Fenrock (Yalahar), andar 12. Level do TibiaWiki: knight 30+, paladin 30+, mago 25+.",
   "town": "YALAHAR",
   "temple": [
    32787,
@@ -1777,20 +1733,20 @@
   ],
   "instance": {
    "bbox": [
-    32498,
-    31276,
-    32567,
-    31345
+    32449,
+    31151,
+    32518,
+    31220
    ],
-   "floor": 9,
+   "floor": 12,
    "floors": 1,
    "entry": [
-    32540,
-    31309,
-    9
+    32484,
+    31190,
+    12
    ],
    "route_floors": [
-    9
+    12
    ]
   },
   "route_from_map": true,
@@ -1807,17 +1763,11 @@
     "Barbarian Headsplitter",
     "Barbarian Skullhunter",
     "Barbarian Brutetamer",
-    "Rotworm",
-    "Crocodile",
     "Carrion Worm",
     "Tortoise",
     "Rift Scythe",
     "Rift Worm",
     "War Golem",
-    "Goblin",
-    "Skeleton",
-    "Goblin Scavenger",
-    "Skeleton Warrior",
     "Goblin Assassin",
     "Goblin Leader",
     "Ghoul",
@@ -1840,15 +1790,15 @@
     "Diabolic Imp",
     "Warlock"
    ],
-   "spawns": 46,
-   "window_total": 50,
-   "component": 3462
+   "spawns": 39,
+   "window_total": 42,
+   "component": 3057
   }
  },
  {
   "key": "green_claw_swamp",
   "name": "Venore - Green Claw Swamp",
-  "description": "Green Claw Swamp (Venore), andares 8-9. Level do TibiaWiki: knight 25+, paladin 25+, mago 25+.",
+  "description": "Green Claw Swamp (Venore), andar 7. Level do TibiaWiki: knight 25+, paladin 25+, mago 25+.",
   "town": "VENORE",
   "temple": [
    32957,
@@ -1861,21 +1811,20 @@
   ],
   "instance": {
    "bbox": [
-    32623,
-    31954,
-    32692,
-    32023
+    32808,
+    31897,
+    32877,
+    31966
    ],
-   "floor": 8,
-   "floors": 2,
+   "floor": 7,
+   "floors": 1,
    "entry": [
-    32644,
-    31989,
-    8
+    32845,
+    31924,
+    7
    ],
    "route_floors": [
-    8,
-    9
+    7
    ]
   },
   "route_from_map": true,
@@ -1889,20 +1838,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Rat",
-    "Snake",
-    "Cave Rat",
-    "Spider",
-    "Wolf",
-    "Bug",
-    "Troll",
-    "Poison Spider",
-    "Bear",
-    "Wasp",
-    "Skeleton",
-    "Rotworm",
-    "Troll Champion",
-    "Scorpion",
     "Amazon",
     "Minotaur Archer",
     "Tarantula",
@@ -1914,9 +1849,9 @@
     "Giant Spider",
     "Black Knight"
    ],
-   "spawns": 59,
-   "window_total": 91,
-   "component": 1554
+   "spawns": 30,
+   "window_total": 52,
+   "component": 2330
   }
  },
  {
@@ -1978,7 +1913,7 @@
  {
   "key": "orc_peninsula",
   "name": "Thais - Orc Peninsula",
-  "description": "Orc Peninsula (Thais), andar 10. Level do TibiaWiki: knight 30+, paladin 25+, mago 27+.",
+  "description": "Orc Peninsula (Thais), andar 7. Level do TibiaWiki: knight 30+, paladin 25+, mago 27+.",
   "town": "THAIS",
   "temple": [
    32369,
@@ -1991,20 +1926,20 @@
   ],
   "instance": {
    "bbox": [
-    32278,
-    32103,
-    32347,
-    32172
+    32284,
+    32003,
+    32353,
+    32072
    ],
-   "floor": 10,
+   "floor": 7,
    "floors": 1,
    "entry": [
-    32311,
-    32140,
-    10
+    32325,
+    32038,
+    7
    ],
    "route_floors": [
-    10
+    7
    ]
   },
   "route_from_map": true,
@@ -2018,16 +1953,14 @@
    },
    "scope": "here",
    "creatures": [
-    "Orc",
-    "Orc Spearman",
     "Orc Warrior",
     "War Wolf",
     "Orc Rider",
     "Orc Berserker"
    ],
-   "spawns": 33,
-   "window_total": 38,
-   "component": 876
+   "spawns": 13,
+   "window_total": 21,
+   "component": 631
   }
  },
  {
@@ -2074,17 +2007,12 @@
    "scope": "cidade",
    "creatures": [
     "Cyclops",
-    "Dwarf",
     "Dwarf Guard",
     "Dwarf Soldier",
-    "Minotaur",
     "Minotaur Archer",
     "Minotaur Mage",
     "Orc Berserker",
     "Orc Shaman",
-    "Orc Spearman",
-    "Orc Warrior",
-    "Troll",
     "Minotaur Guard"
    ],
    "spawns": 77,
@@ -2095,7 +2023,7 @@
  {
   "key": "laguna_islands",
   "name": "Liberty Bay - Laguna Islands",
-  "description": "Laguna Islands (Liberty Bay), andar 7. Level do TibiaWiki: knight 30+, paladin 30+, mago 27+.",
+  "description": "Laguna Islands (Liberty Bay), andar 8. Level do TibiaWiki: knight 30+, paladin 30+, mago 27+.",
   "town": "LIBERTY BAY",
   "temple": [
    32317,
@@ -2108,20 +2036,20 @@
   ],
   "instance": {
    "bbox": [
-    32342,
-    32900,
-    32411,
-    32969
+    32346,
+    32901,
+    32415,
+    32970
    ],
-   "floor": 7,
+   "floor": 8,
    "floors": 1,
    "entry": [
-    32377,
-    32934,
-    7
+    32383,
+    32932,
+    8
    ],
    "route_floors": [
-    7
+    8
    ]
   },
   "route_from_map": true,
@@ -2136,80 +2064,14 @@
    "scope": "here",
    "creatures": [
     "Amazon",
-    "Azure Frog",
-    "Crab",
-    "Crimson Frog",
-    "Green Frog",
-    "Orchid Frog",
-    "Coral Frog",
-    "Crocodile",
-    "Seagull",
     "Toad",
     "Tortoise",
     "Thornback Tortoise",
     "Blood Crab"
    ],
-   "spawns": 82,
+   "spawns": 56,
    "window_total": 245,
-   "component": 3820
-  }
- },
- {
-  "key": "mintwallin",
-  "name": "Thais - Mintwallin",
-  "description": "Mintwallin (Thais), andares 14-15. Level do TibiaWiki: knight 35+, paladin 30+, mago 27+.",
-  "town": "THAIS",
-  "temple": [
-   32369,
-   32241,
-   7
-  ],
-  "levels": [
-   27,
-   57
-  ],
-  "instance": {
-   "bbox": [
-    32400,
-    32088,
-    32469,
-    32157
-   ],
-   "floor": 14,
-   "floors": 2,
-   "entry": [
-    32439,
-    32107,
-    14
-   ],
-   "route_floors": [
-    14,
-    15
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Mintwallin",
-   "city": "Thais",
-   "levels": {
-    "knight": 35,
-    "paladin": 30,
-    "mage": 27
-   },
-   "scope": "here",
-   "creatures": [
-    "Dog",
-    "Snake",
-    "Minotaur",
-    "Minotaur Archer",
-    "Minotaur Mage",
-    "Minotaur Guard",
-    "Dragon",
-    "Giant Spider"
-   ],
-   "spawns": 44,
-   "window_total": 56,
-   "component": 2509
+   "component": 1535
   }
  },
  {
@@ -2228,16 +2090,16 @@
   ],
   "instance": {
    "bbox": [
-    32788,
-    31307,
-    32857,
-    31376
+    32787,
+    31298,
+    32856,
+    31367
    ],
    "floor": 5,
    "floors": 3,
    "entry": [
-    32827,
-    31340,
+    32828,
+    31333,
     7
    ],
    "route_floors": [
@@ -2257,11 +2119,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Crazed Beggar",
-    "Crocodile",
-    "Elf",
-    "Smuggler",
-    "Goblin Assassin",
     "Amazon",
     "Wild Warrior",
     "Nomad",
@@ -2283,15 +2140,15 @@
     "Gladiator",
     "Mad Scientist"
    ],
-   "spawns": 107,
-   "window_total": 135,
-   "component": 4174
+   "spawns": 92,
+   "window_total": 133,
+   "component": 4620
   }
  },
  {
   "key": "bittermor",
   "name": "Svargrond - Bittermor",
-  "description": "Bittermor (Svargrond), andares 7-6. Level do TibiaWiki: knight 35+, paladin 30+, mago 28+.",
+  "description": "Bittermor (Svargrond), andar 7. Level do TibiaWiki: knight 35+, paladin 30+, mago 28+.",
   "town": "SVARGROND",
   "temple": [
    32212,
@@ -2304,21 +2161,20 @@
   ],
   "instance": {
    "bbox": [
-    31983,
-    31198,
-    32052,
-    31267
+    31963,
+    31196,
+    32032,
+    31265
    ],
-   "floor": 6,
-   "floors": 2,
+   "floor": 7,
+   "floors": 1,
    "entry": [
-    32016,
-    31233,
+    32007,
+    31231,
     7
    ],
    "route_floors": [
-    7,
-    6
+    7
    ]
   },
   "route_from_map": true,
@@ -2332,19 +2188,15 @@
    },
    "scope": "here",
    "creatures": [
-    "Badger",
-    "Winter Wolf",
-    "Frost Troll",
-    "Polar Bear",
     "Barbarian Headsplitter",
     "Barbarian Skullhunter",
     "Barbarian Brutetamer",
     "Mammoth",
     "Barbarian Bloodwalker"
    ],
-   "spawns": 86,
-   "window_total": 93,
-   "component": 3910
+   "spawns": 57,
+   "window_total": 65,
+   "component": 3841
   }
  },
  {
@@ -2400,7 +2252,7 @@
  {
   "key": "the_cave",
   "name": "Carlin - The Cave",
-  "description": "The Cave (Carlin), andar 9. Level do TibiaWiki: knight 35+, paladin 30+, mago 28+.",
+  "description": "The Cave (Carlin), andares 11-12. Level do TibiaWiki: knight 35+, paladin 30+, mago 28+.",
   "town": "CARLIN",
   "temple": [
    32360,
@@ -2413,20 +2265,21 @@
   ],
   "instance": {
    "bbox": [
-    32521,
-    31584,
-    32590,
-    31653
+    32524,
+    31582,
+    32593,
+    31651
    ],
-   "floor": 9,
-   "floors": 1,
+   "floor": 11,
+   "floors": 2,
    "entry": [
-    32549,
-    31625,
-    9
+    32551,
+    31621,
+    11
    ],
    "route_floors": [
-    9
+    11,
+    12
    ]
   },
   "route_from_map": true,
@@ -2440,7 +2293,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Smuggler",
     "Bandit",
     "Pirate Marauder",
     "Pirate Cutthroat",
@@ -2449,9 +2301,9 @@
     "Pirate Skeleton",
     "Pirate Ghost"
    ],
-   "spawns": 33,
-   "window_total": 83,
-   "component": 2186
+   "spawns": 24,
+   "window_total": 80,
+   "component": 2218
   }
  },
  {
@@ -2561,19 +2413,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Butterfly",
-    "Parrot",
-    "Skunk",
-    "Snake",
-    "Bat",
-    "Spider",
-    "Bug",
-    "Spit Nettle",
-    "Poison Spider",
-    "Wasp",
-    "Cobra",
-    "Centipede",
-    "Tiger",
     "Sibang",
     "Kongra",
     "Tarantula",
@@ -2590,7 +2429,7 @@
  {
   "key": "cormaya_dwarf_cave",
   "name": "Edron - Cormaya Dwarf Cave",
-  "description": "Cormaya Dwarf Cave (Edron), andar 8. Level do TibiaWiki: knight 35+, paladin 30+, mago 30+.",
+  "description": "Cormaya Dwarf Cave (Edron), andares 8-9. Level do TibiaWiki: knight 35+, paladin 30+, mago 30+.",
   "town": "EDRON",
   "temple": [
    33217,
@@ -2603,20 +2442,21 @@
   ],
   "instance": {
    "bbox": [
-    33295,
-    32012,
-    33364,
-    32081
+    33293,
+    32007,
+    33362,
+    32076
    ],
    "floor": 8,
-   "floors": 1,
+   "floors": 2,
    "entry": [
-    33328,
-    32046,
+    33324,
+    32038,
     8
    ],
    "route_floors": [
-    8
+    8,
+    9
    ]
   },
   "route_from_map": true,
@@ -2630,14 +2470,13 @@
    },
    "scope": "here",
    "creatures": [
-    "Dwarf",
     "Dwarf Soldier",
     "Dwarf Guard",
     "Dwarf Geomancer"
    ],
-   "spawns": 60,
-   "window_total": 60,
-   "component": 2774
+   "spawns": 47,
+   "window_total": 80,
+   "component": 3277
   }
  },
  {
@@ -2693,7 +2532,7 @@
  {
   "key": "factory_quarter",
   "name": "Yalahar - Factory Quarter",
-  "description": "Factory Quarter (Yalahar), andar 7. Level do TibiaWiki: knight 35+, paladin 35+, mago 30+.",
+  "description": "Factory Quarter (Yalahar), andares 7-8-9-10. Level do TibiaWiki: knight 35+, paladin 35+, mago 30+.",
   "town": "YALAHAR",
   "temple": [
    32787,
@@ -2706,20 +2545,23 @@
   ],
   "instance": {
    "bbox": [
-    32864,
-    31243,
-    32933,
-    31312
+    32848,
+    31252,
+    32917,
+    31321
    ],
    "floor": 7,
-   "floors": 1,
+   "floors": 4,
    "entry": [
-    32895,
-    31279,
+    32887,
+    31282,
     7
    ],
    "route_floors": [
-    7
+    7,
+    8,
+    9,
+    10
    ]
   },
   "route_from_map": true,
@@ -2733,25 +2575,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Dog",
-    "Cat",
-    "Seagull",
-    "Pig",
-    "Rabbit",
-    "Badger",
-    "Rat",
-    "Snake",
-    "Spider",
-    "Bug",
-    "Wolf",
-    "Poison Spider",
-    "Crab",
-    "Centipede",
-    "Crazed Beggar",
-    "Goblin Scavenger",
-    "Larva",
-    "Dwarf",
-    "Smuggler",
     "Amazon",
     "Bandit",
     "Gang Member",
@@ -2768,9 +2591,9 @@
     "Worker Golem",
     "War Golem"
    ],
-   "spawns": 80,
-   "window_total": 83,
-   "component": 5481
+   "spawns": 66,
+   "window_total": 135,
+   "component": 6375
   }
  },
  {
@@ -2827,9 +2650,66 @@
   }
  },
  {
-  "key": "forest_fury_camp",
-  "name": "Carlin - Forest Fury Camp",
-  "description": "Forest Fury Camp (Carlin), andares 5-4. Level do TibiaWiki: knight 30+, paladin 30+, mago 30+.",
+  "key": "formorgar_glacier",
+  "name": "Svargrond - Formorgar Glacier",
+  "description": "Formorgar Glacier (Svargrond), andar 1. Level do TibiaWiki: knight 30+, paladin 30+, mago 33+.",
+  "town": "SVARGROND",
+  "temple": [
+   32212,
+   31132,
+   7
+  ],
+  "levels": [
+   30,
+   60
+  ],
+  "instance": {
+   "bbox": [
+    32061,
+    31144,
+    32130,
+    31213
+   ],
+   "floor": 1,
+   "floors": 1,
+   "entry": [
+    32092,
+    31178,
+    1
+   ],
+   "route_floors": [
+    1
+   ]
+  },
+  "route_from_map": true,
+  "wiki": {
+   "page": "Formorgar_Glacier",
+   "city": "Svargrond",
+   "levels": {
+    "knight": 30,
+    "paladin": 30,
+    "mage": 33
+   },
+   "scope": "here",
+   "creatures": [
+    "Frost Giant",
+    "Frost Giantess",
+    "Mammoth",
+    "Ice Golem",
+    "Wyvern",
+    "Ice Witch",
+    "Crystal Spider",
+    "Dire Penguin"
+   ],
+   "spawns": 15,
+   "window_total": 97,
+   "component": 2725
+  }
+ },
+ {
+  "key": "forsaken_mine_forest_furies",
+  "name": "Forsaken Mine - Forest Furies",
+  "description": "Forsaken Mine - Forest Furies (Carlin), andares 6-5-4. Level do TibiaWiki: knight 30+, paladin 30+, mago 30+.",
   "town": "CARLIN",
   "temple": [
    32360,
@@ -2848,98 +2728,35 @@
     31762
    ],
    "floor": 4,
-   "floors": 2,
+   "floors": 3,
    "entry": [
-    32456,
-    31708,
-    5
+    32455,
+    31718,
+    6
    ],
    "route_floors": [
+    6,
     5,
     4
    ]
   },
   "route_from_map": true,
   "wiki": {
-   "page": "Forest_Fury_Camp",
-   "city": "Carlin",
+   "page": "Forsaken_Mine/Forest_Furies",
+   "city": "Ab'Dendriel",
    "levels": {
     "knight": 30,
     "paladin": 30,
     "mage": 30
    },
-   "scope": "here",
+   "scope": "world",
    "creatures": [
+    "Wilting Leaf Golem",
     "Forest Fury"
    ],
-   "spawns": 11,
-   "window_total": 15,
+   "spawns": 21,
+   "window_total": 21,
    "component": 5370
-  }
- },
- {
-  "key": "formorgar_glacier",
-  "name": "Svargrond - Formorgar Glacier",
-  "description": "Formorgar Glacier (Svargrond), andares 4-3-2. Level do TibiaWiki: knight 30+, paladin 30+, mago 33+.",
-  "town": "SVARGROND",
-  "temple": [
-   32212,
-   31132,
-   7
-  ],
-  "levels": [
-   30,
-   60
-  ],
-  "instance": {
-   "bbox": [
-    32034,
-    31145,
-    32103,
-    31214
-   ],
-   "floor": 2,
-   "floors": 3,
-   "entry": [
-    32071,
-    31182,
-    4
-   ],
-   "route_floors": [
-    4,
-    3,
-    2
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Formorgar_Glacier",
-   "city": "Svargrond",
-   "levels": {
-    "knight": 30,
-    "paladin": 30,
-    "mage": 33
-   },
-   "scope": "here",
-   "creatures": [
-    "Silver Rabbit",
-    "Deer",
-    "Penguin",
-    "Winter Wolf",
-    "Frost Troll",
-    "Polar Bear",
-    "Frost Giant",
-    "Frost Giantess",
-    "Mammoth",
-    "Ice Golem",
-    "Wyvern",
-    "Ice Witch",
-    "Crystal Spider",
-    "Dire Penguin"
-   ],
-   "spawns": 71,
-   "window_total": 122,
-   "component": 2324
   }
  },
  {
@@ -2995,7 +2812,7 @@
  {
   "key": "lair_of_the_treeling_witch",
   "name": "Edron - Lair of the Treeling Witch",
-  "description": "Lair of the Treeling Witch (Edron), andar 8. Level do TibiaWiki: knight 30+, paladin 30+, mago 30+.",
+  "description": "Lair of the Treeling Witch (Edron), andares 10-11. Level do TibiaWiki: knight 30+, paladin 30+, mago 30+.",
   "town": "EDRON",
   "temple": [
    33217,
@@ -3008,20 +2825,21 @@
   ],
   "instance": {
    "bbox": [
-    33305,
-    31925,
-    33374,
-    31994
+    33198,
+    31955,
+    33267,
+    32024
    ],
-   "floor": 8,
-   "floors": 1,
+   "floor": 10,
+   "floors": 2,
    "entry": [
-    33326,
-    31951,
-    8
+    33239,
+    31993,
+    10
    ],
    "route_floors": [
-    8
+    10,
+    11
    ]
   },
   "route_from_map": true,
@@ -3035,16 +2853,13 @@
    },
    "scope": "here",
    "creatures": [
-    "Bug",
-    "Swampling",
-    "Leaf Golem",
     "Wilting Leaf Golem",
     "Witch",
     "Haunted Treeling"
    ],
-   "spawns": 27,
-   "window_total": 53,
-   "component": 2544
+   "spawns": 23,
+   "window_total": 57,
+   "component": 3220
   }
  },
  {
@@ -3207,7 +3022,7 @@
  {
   "key": "shadowthorn",
   "name": "Venore - Shadowthorn",
-  "description": "Shadowthorn (Venore), andar 8. Level do TibiaWiki: knight 30+, paladin 30+, mago 30+.",
+  "description": "Shadowthorn (Venore), andares 8-9. Level do TibiaWiki: knight 30+, paladin 30+, mago 30+.",
   "town": "VENORE",
   "temple": [
    32957,
@@ -3220,20 +3035,21 @@
   ],
   "instance": {
    "bbox": [
-    33038,
-    32136,
-    33107,
-    32205
+    33026,
+    32147,
+    33095,
+    32216
    ],
    "floor": 8,
-   "floors": 1,
+   "floors": 2,
    "entry": [
-    33067,
-    32175,
+    33053,
+    32181,
     8
    ],
    "route_floors": [
-    8
+    8,
+    9
    ]
   },
   "route_from_map": true,
@@ -3247,8 +3063,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Bog Frog",
-    "Elf",
     "Toad",
     "Elf Scout",
     "Firestarter",
@@ -3261,9 +3075,9 @@
     "Crystal Wolf",
     "Elf Overseer"
    ],
-   "spawns": 32,
-   "window_total": 59,
-   "component": 1287
+   "spawns": 28,
+   "window_total": 68,
+   "component": 1341
   }
  },
  {
@@ -3382,16 +3196,16 @@
   ],
   "instance": {
    "bbox": [
-    32952,
-    32608,
-    33021,
-    32677
+    32946,
+    32623,
+    33015,
+    32692
    ],
    "floor": 9,
    "floors": 2,
    "entry": [
-    32982,
-    32642,
+    32980,
+    32658,
     9
    ],
    "route_floors": [
@@ -3410,20 +3224,19 @@
    },
    "scope": "here",
    "creatures": [
-    "Dwarf",
     "Dwarf Soldier",
     "Dwarf Guard",
     "Dwarf Geomancer"
    ],
-   "spawns": 46,
-   "window_total": 46,
-   "component": 918
+   "spawns": 32,
+   "window_total": 45,
+   "component": 963
   }
  },
  {
   "key": "tiquanda_laboratory",
   "name": "Port Hope - Tiquanda Laboratory",
-  "description": "Tiquanda Laboratory (Port Hope), andar 9. Level do TibiaWiki: knight 40+, paladin 35+, mago 30+.",
+  "description": "Tiquanda Laboratory (Port Hope), andar 10. Level do TibiaWiki: knight 40+, paladin 35+, mago 30+.",
   "town": "PORT HOPE",
   "temple": [
    32594,
@@ -3441,15 +3254,15 @@
     32944,
     32606
    ],
-   "floor": 9,
+   "floor": 10,
    "floors": 1,
    "entry": [
-    32898,
-    32575,
-    9
+    32921,
+    32566,
+    10
    ],
    "route_floors": [
-    9
+    10
    ]
   },
   "route_from_map": true,
@@ -3464,15 +3277,13 @@
    "scope": "here",
    "creatures": [
     "Mutated Human",
-    "Spit Nettle",
-    "Swampling",
     "Carniphila",
     "Haunted Treeling",
     "Humongous Fungus",
     "Hideous Fungus",
     "Mad Scientist"
    ],
-   "spawns": 28,
+   "spawns": 25,
    "window_total": 64,
    "component": 3032
   }
@@ -3582,7 +3393,7 @@
  {
   "key": "cyclopolis",
   "name": "Edron - Cyclopolis",
-  "description": "Cyclopolis (Edron), andar 8. Level do TibiaWiki: knight 40+, paladin 34+, mago 45+.",
+  "description": "Cyclopolis (Edron), andares 13-14-15. Level do TibiaWiki: knight 40+, paladin 34+, mago 45+.",
   "town": "EDRON",
   "temple": [
    33217,
@@ -3595,20 +3406,22 @@
   ],
   "instance": {
    "bbox": [
-    33187,
-    31644,
-    33256,
-    31713
+    33253,
+    31658,
+    33322,
+    31727
    ],
-   "floor": 8,
-   "floors": 1,
+   "floor": 13,
+   "floors": 3,
    "entry": [
-    33222,
-    31684,
-    8
+    33291,
+    31696,
+    13
    ],
    "route_floors": [
-    8
+    13,
+    14,
+    15
    ]
   },
   "route_from_map": true,
@@ -3626,24 +3439,21 @@
     "Cyclops Drone",
     "Dwarf Soldier",
     "Dwarf Guard",
-    "Wild Warrior",
     "Orc Leader",
     "Orc Berserker",
     "Minotaur Mage",
     "Minotaur Guard",
-    "Minotaur Archer",
     "Elf Scout",
     "Elf Arcanist",
-    "Scorpion",
     "Cyclops Smith",
     "Fire Elemental",
     "Dragon",
     "Dragon Lord",
     "Behemoth"
    ],
-   "spawns": 41,
-   "window_total": 72,
-   "component": 2787
+   "spawns": 76,
+   "window_total": 86,
+   "component": 2769
   }
  },
  {
@@ -3700,14 +3510,13 @@
     "Mutated Bat",
     "Bog Raider",
     "Mutated Tiger",
-    "Spit Nettle",
     "Nightmare Scion",
     "Nightmare",
     "Destroyer",
     "Plaguesmith",
     "Demon"
    ],
-   "spawns": 79,
+   "spawns": 77,
    "window_total": 109,
    "component": 6794
   }
@@ -3788,7 +3597,7 @@
    "floor": 14,
    "floors": 1,
    "entry": [
-    32741,
+    32743,
     31664,
     14
    ],
@@ -3807,12 +3616,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Rat",
-    "Spider",
-    "Bug",
-    "Rotworm",
-    "Skeleton",
-    "Elf",
     "Carrion Worm",
     "Elf Scout",
     "Ghoul",
@@ -3825,7 +3628,7 @@
     "Vampire",
     "Giant Spider"
    ],
-   "spawns": 80,
+   "spawns": 58,
    "window_total": 80,
    "component": 2613
   }
@@ -3877,7 +3680,6 @@
     "Barbarian Bloodwalker",
     "Barbarian Headsplitter",
     "Barbarian Skullhunter",
-    "Chicken",
     "Ice Witch"
    ],
    "spawns": 41,
@@ -3888,7 +3690,7 @@
  {
   "key": "nargor",
   "name": "Liberty Bay - Nargor",
-  "description": "Nargor (Liberty Bay), andares 5-4. Level do TibiaWiki: knight 45+, paladin 35+, mago 35+.",
+  "description": "Nargor (Liberty Bay), andares 6-5-4-3. Level do TibiaWiki: knight 45+, paladin 35+, mago 35+.",
   "town": "LIBERTY BAY",
   "temple": [
    32317,
@@ -3901,21 +3703,23 @@
   ],
   "instance": {
    "bbox": [
-    31934,
-    32803,
-    32003,
-    32872
+    31939,
+    32820,
+    32008,
+    32889
    ],
-   "floor": 4,
-   "floors": 2,
+   "floor": 3,
+   "floors": 4,
    "entry": [
-    31975,
-    32826,
-    5
+    31978,
+    32858,
+    6
    ],
    "route_floors": [
+    6,
     5,
-    4
+    4,
+    3
    ]
   },
   "route_from_map": true,
@@ -3929,9 +3733,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Pig",
-    "Crab",
-    "Smuggler",
     "Ghoul",
     "Pirate Skeleton",
     "Tarantula",
@@ -3943,15 +3744,15 @@
     "Pirate Buccaneer",
     "Pirate Corsair"
    ],
-   "spawns": 40,
-   "window_total": 124,
-   "component": 1451
+   "spawns": 91,
+   "window_total": 120,
+   "component": 3674
   }
  },
  {
   "key": "tiquanda",
   "name": "Port Hope - Tiquanda",
-  "description": "Tiquanda (Port Hope), andar 7. Level do TibiaWiki: knight 35+, paladin 35+, mago 35+.",
+  "description": "Tiquanda (Port Hope), andar 12. Level do TibiaWiki: knight 35+, paladin 35+, mago 35+.",
   "town": "PORT HOPE",
   "temple": [
    32594,
@@ -3964,20 +3765,20 @@
   ],
   "instance": {
    "bbox": [
-    32678,
-    32581,
-    32747,
-    32650
+    32720,
+    32608,
+    32789,
+    32677
    ],
-   "floor": 7,
+   "floor": 12,
    "floors": 1,
    "entry": [
-    32714,
-    32616,
-    7
+    32758,
+    32634,
+    12
    ],
    "route_floors": [
-    7
+    12
    ]
   },
   "route_from_map": true,
@@ -3991,25 +3792,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Butterfly",
-    "Flamingo",
-    "Bat",
-    "Cave Rat",
-    "Snake",
-    "Spider",
-    "Wolf",
-    "Bug",
-    "Spit Nettle",
-    "Poison Spider",
-    "Panda",
-    "Wasp",
-    "Swamp Troll",
-    "Crab",
-    "Cobra",
-    "Centipede",
-    "Tiger",
-    "Crocodile",
-    "Smuggler",
     "Hunter",
     "Terror Bird",
     "Slime",
@@ -4017,9 +3799,9 @@
     "Crypt Shambler",
     "Hydra"
    ],
-   "spawns": 47,
-   "window_total": 120,
-   "component": 6011
+   "spawns": 11,
+   "window_total": 26,
+   "component": 791
   }
  },
  {
@@ -4091,15 +3873,15 @@
   "instance": {
    "bbox": [
     32708,
-    31045,
+    31038,
     32777,
-    31114
+    31107
    ],
    "floor": 7,
    "floors": 2,
    "entry": [
     32742,
-    31077,
+    31072,
     7
    ],
    "route_floors": [
@@ -4118,8 +3900,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Corrupted Skeleton",
-    "Skeleton",
     "Ghoul",
     "Crypt Shambler",
     "Demon Skeleton",
@@ -4132,15 +3912,14 @@
     "Banshee",
     "Giant Spider",
     "Braindeath",
-    "Corrupted Ghost",
     "Tarantula",
     "Nightmare Scion",
     "Nightmare",
     "Grim Reaper"
    ],
-   "spawns": 48,
-   "window_total": 84,
-   "component": 5948
+   "spawns": 52,
+   "window_total": 81,
+   "component": 6139
   }
  },
  {
@@ -4219,8 +3998,8 @@
    "floor": 13,
    "floors": 2,
    "entry": [
-    32797,
-    31659,
+    32799,
+    31658,
     13
    ],
    "route_floors": [
@@ -4239,12 +4018,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Bat",
-    "Poison Spider",
-    "Skeleton",
-    "Rotworm",
-    "Scorpion",
-    "Carrion Worm",
     "Ghoul",
     "Mummy",
     "Slime",
@@ -4252,7 +4025,7 @@
     "Dragon",
     "Dragon Lord"
    ],
-   "spawns": 75,
+   "spawns": 60,
    "window_total": 96,
    "component": 3526
   }
@@ -4330,16 +4103,16 @@
   ],
   "instance": {
    "bbox": [
-    33167,
-    31993,
-    33236,
-    32062
+    33155,
+    31982,
+    33224,
+    32051
    ],
    "floor": 10,
    "floors": 2,
    "entry": [
-    33197,
-    32030,
+    33190,
+    32021,
     10
    ],
    "route_floors": [
@@ -4358,19 +4131,14 @@
    },
    "scope": "here",
    "creatures": [
-    "Rabbit",
-    "Deer",
-    "Emerald Damselfly",
-    "Leaf Golem",
-    "Marsh Stalker",
     "Wilting Leaf Golem",
     "Forest Fury",
     "Haunted Treeling",
     "Earth Elemental"
    ],
-   "spawns": 75,
-   "window_total": 90,
-   "component": 3144
+   "spawns": 38,
+   "window_total": 82,
+   "component": 2920
   }
  },
  {
@@ -4473,7 +4241,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Cobra",
     "Novice of the Cult",
     "Lizard Sentinel",
     "Lizard Templar",
@@ -4482,7 +4249,7 @@
     "Adept of the Cult",
     "Enlightened of the Cult"
    ],
-   "spawns": 113,
+   "spawns": 99,
    "window_total": 126,
    "component": 2200
   }
@@ -4702,7 +4469,7 @@
  {
   "key": "mad_mage_room",
   "name": "Thais - Mad Mage Room",
-  "description": "Mad Mage Room (Thais), andares 9-10. Level do TibiaWiki: knight 40+, paladin 40+, mago 40+.",
+  "description": "Mad Mage Room (Thais), andar 11. Level do TibiaWiki: knight 40+, paladin 40+, mago 40+.",
   "town": "THAIS",
   "temple": [
    32369,
@@ -4715,21 +4482,20 @@
   ],
   "instance": {
    "bbox": [
-    32370,
-    31997,
-    32439,
-    32066
+    32352,
+    31992,
+    32421,
+    32061
    ],
-   "floor": 9,
-   "floors": 2,
+   "floor": 11,
+   "floors": 1,
    "entry": [
-    32401,
-    32029,
-    9
+    32389,
+    32026,
+    11
    ],
    "route_floors": [
-    9,
-    10
+    11
    ]
   },
   "route_from_map": true,
@@ -4743,108 +4509,16 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Poison Spider",
-    "Skeleton",
-    "Scorpion",
     "Ghoul",
     "Cyclops",
     "Bonelord",
     "Demon Skeleton",
     "Dragon",
-    "Giant Spider",
-    "Rat"
+    "Giant Spider"
    ],
-   "spawns": 73,
-   "window_total": 126,
-   "component": 5027
-  }
- },
- {
-  "key": "maze_of_lost_souls",
-  "name": "Carlin - Maze of Lost Souls",
-  "description": "Maze of Lost Souls (Carlin), andar 7. Level do TibiaWiki: knight 45+, paladin 40+, mago 40+.",
-  "town": "CARLIN",
-  "temple": [
-   32360,
-   31782,
-   7
-  ],
-  "levels": [
-   40,
-   70
-  ],
-  "instance": {
-   "bbox": [
-    32535,
-    31757,
-    32604,
-    31826
-   ],
-   "floor": 7,
-   "floors": 1,
-   "entry": [
-    32576,
-    31802,
-    7
-   ],
-   "route_floors": [
-    7
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Maze_of_Lost_Souls",
-   "city": "Carlin",
-   "levels": {
-    "knight": 45,
-    "paladin": 40,
-    "mage": 40
-   },
-   "scope": "here",
-   "creatures": [
-    "Rat",
-    "Snake",
-    "Spider",
-    "Bug",
-    "Wolf",
-    "Troll",
-    "Poison Spider",
-    "Bear",
-    "Wasp",
-    "Goblin",
-    "Skeleton",
-    "Rotworm",
-    "Elf",
-    "Scorpion",
-    "Dwarf",
-    "Minotaur",
-    "Orc Warrior",
-    "Wild Warrior",
-    "Minotaur Archer",
-    "Dwarf Soldier",
-    "Elf Scout",
-    "Ghoul",
-    "Orc Shaman",
-    "Hunter",
-    "Minotaur Mage",
-    "Mummy",
-    "Cyclops",
-    "Slime",
-    "Minotaur Guard",
-    "Stone Golem",
-    "Dwarf Guard",
-    "Bonelord",
-    "Orc Berserker",
-    "Monk",
-    "Demon Skeleton",
-    "Orc Leader",
-    "Dragon",
-    "Giant Spider",
-    "Dragon Lord"
-   ],
-   "spawns": 12,
-   "window_total": 74,
-   "component": 581
+   "spawns": 28,
+   "window_total": 66,
+   "component": 3860
   }
  },
  {
@@ -4958,7 +4632,7 @@
  {
   "key": "ragnir",
   "name": "Svargrond - Ragnir",
-  "description": "Ragnir (Svargrond), andares 7-6. Level do TibiaWiki: knight 45+, paladin 40+, mago 50+.",
+  "description": "Ragnir (Svargrond), andares 7-6-5. Level do TibiaWiki: knight 45+, paladin 40+, mago 50+.",
   "town": "SVARGROND",
   "temple": [
    32212,
@@ -4971,21 +4645,22 @@
   ],
   "instance": {
    "bbox": [
-    32115,
-    31289,
-    32184,
-    31358
+    32106,
+    31297,
+    32175,
+    31366
    ],
-   "floor": 6,
-   "floors": 2,
+   "floor": 5,
+   "floors": 3,
    "entry": [
-    32135,
-    31331,
+    32137,
+    31332,
     7
    ],
    "route_floors": [
     7,
-    6
+    6,
+    5
    ]
   },
   "route_from_map": true,
@@ -4999,16 +4674,15 @@
    },
    "scope": "here",
    "creatures": [
-    "Winter Wolf",
     "Barbarian Skullhunter",
     "Barbarian Headsplitter",
     "Barbarian Brutetamer",
     "Mammoth",
     "Barbarian Bloodwalker"
    ],
-   "spawns": 43,
-   "window_total": 72,
-   "component": 1784
+   "spawns": 54,
+   "window_total": 76,
+   "component": 2071
   }
  },
  {
@@ -5067,7 +4741,7 @@
  {
   "key": "triangle_tower",
   "name": "Thais - Triangle Tower",
-  "description": "Triangle Tower (Thais), andar 9. Level do TibiaWiki: knight 45+, paladin 40+, mago 40+.",
+  "description": "Triangle Tower (Thais), andar 11. Level do TibiaWiki: knight 45+, paladin 40+, mago 40+.",
   "town": "THAIS",
   "temple": [
    32369,
@@ -5080,20 +4754,20 @@
   ],
   "instance": {
    "bbox": [
-    32422,
-    31988,
-    32491,
-    32057
+    32515,
+    32164,
+    32584,
+    32233
    ],
-   "floor": 9,
+   "floor": 11,
    "floors": 1,
    "entry": [
-    32441,
-    32029,
-    9
+    32553,
+    32203,
+    11
    ],
    "route_floors": [
-    9
+    11
    ]
   },
   "route_from_map": true,
@@ -5108,7 +4782,6 @@
    "scope": "here",
    "creatures": [
     "Bonelord",
-    "Skeleton",
     "Ghoul",
     "Demon Skeleton",
     "Stalker",
@@ -5116,15 +4789,15 @@
     "Monk",
     "Dwarf Geomancer"
    ],
-   "spawns": 11,
-   "window_total": 59,
-   "component": 1333
+   "spawns": 12,
+   "window_total": 14,
+   "component": 195
   }
  },
  {
   "key": "ulderek_s_rock",
   "name": "Venore - Ulderek's Rock",
-  "description": "Ulderek's Rock (Venore), andares 7-6. Level do TibiaWiki: knight 50+, paladin 40+, mago 50+.",
+  "description": "Ulderek's Rock (Venore), andares 7-8-9. Level do TibiaWiki: knight 50+, paladin 40+, mago 50+.",
   "town": "VENORE",
   "temple": [
    32957,
@@ -5137,21 +4810,22 @@
   ],
   "instance": {
    "bbox": [
-    32914,
-    31710,
-    32983,
-    31779
+    32924,
+    31729,
+    32993,
+    31798
    ],
-   "floor": 6,
-   "floors": 2,
+   "floor": 7,
+   "floors": 3,
    "entry": [
-    32961,
-    31745,
+    32956,
+    31766,
     7
    ],
    "route_floors": [
     7,
-    6
+    8,
+    9
    ]
   },
   "route_from_map": true,
@@ -5165,14 +4839,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Chicken",
-    "Wolf",
-    "Bear",
-    "Orc",
-    "Orc Spearman",
-    "Elf",
-    "Orc Warrior",
-    "War Wolf",
     "Rorc",
     "Orc Shaman",
     "Orc Rider",
@@ -5185,9 +4851,9 @@
     "Bonelord",
     "Dragon"
    ],
-   "spawns": 118,
-   "window_total": 142,
-   "component": 4711
+   "spawns": 83,
+   "window_total": 160,
+   "component": 3786
   }
  },
  {
@@ -5206,16 +4872,16 @@
   ],
   "instance": {
    "bbox": [
-    32864,
+    32873,
     31486,
-    32933,
+    32942,
     31555
    ],
    "floor": 7,
    "floors": 1,
    "entry": [
-    32904,
-    31521,
+    32907,
+    31520,
     7
    ],
    "route_floors": [
@@ -5233,8 +4899,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Scorpion",
-    "War Wolf",
     "Tarantula",
     "Slime",
     "Demon Skeleton",
@@ -5244,9 +4908,9 @@
     "Vampire",
     "Energy Elemental"
    ],
-   "spawns": 78,
+   "spawns": 65,
    "window_total": 78,
-   "component": 3194
+   "component": 3527
   }
  },
  {
@@ -5347,12 +5011,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Sandcrawler",
-    "Orc",
-    "Orc Spearman",
-    "Orc Warrior",
-    "Gnarlhound",
-    "Rat",
     "Slime",
     "Orc Shaman",
     "Orc Berserker",
@@ -5363,7 +5021,6 @@
     "Lizard Legionnaire",
     "Lizard High Guard",
     "Dragon Lord",
-    "Mooh'Tah Master",
     "Orc Marauder"
    ],
    "spawns": 61,
@@ -5478,12 +5135,12 @@
  {
   "key": "edron_undead_cave",
   "name": "Edron Undead Cave",
-  "description": "Edron Undead Cave (Edron), andares 9-10. Level do TibiaWiki: knight 50+, paladin 50+, mago 45+.",
-  "town": "EDRON",
+  "description": "Edron Undead Cave (Farmine), andares 6-5-4. Level do TibiaWiki: knight 50+, paladin 50+, mago 45+.",
+  "town": "FARMINE",
   "temple": [
-   33217,
-   31814,
-   8
+   33023,
+   31521,
+   11
   ],
   "levels": [
    45,
@@ -5491,21 +5148,22 @@
   ],
   "instance": {
    "bbox": [
-    33208,
-    31730,
-    33277,
-    31799
+    32898,
+    31537,
+    32967,
+    31606
    ],
-   "floor": 9,
-   "floors": 2,
+   "floor": 4,
+   "floors": 3,
    "entry": [
-    33253,
-    31767,
-    9
+    32933,
+    31571,
+    6
    ],
    "route_floors": [
-    9,
-    10
+    6,
+    5,
+    4
    ]
   },
   "route_from_map": true,
@@ -5517,28 +5175,24 @@
     "paladin": 50,
     "mage": 45
    },
-   "scope": "here",
+   "scope": "world",
    "creatures": [
-    "Bat",
-    "Cave Rat",
-    "Skeleton",
-    "Ghoul",
     "Vampire"
    ],
-   "spawns": 23,
-   "window_total": 41,
-   "component": 808
+   "spawns": 12,
+   "window_total": 19,
+   "component": 1274
   }
  },
  {
-  "key": "ferngrims_gate",
-  "name": "Kazordoon - Ferngrims Gate",
-  "description": "Ferngrims Gate (Kazordoon), andares 7-8. Level do TibiaWiki: knight 55+, paladin 50+, mago 45+.",
-  "town": "KAZORDOON",
+  "key": "ghostship",
+  "name": "Ghostship",
+  "description": "Ghostship (Ankrahmun), andares 13-14. Level do TibiaWiki: knight 50+, paladin 50+, mago 45+.",
+  "town": "ANKRAHMUN",
   "temple": [
-   32649,
-   31925,
-   11
+   33194,
+   32853,
+   8
   ],
   "levels": [
    45,
@@ -5546,53 +5200,41 @@
   ],
   "instance": {
    "bbox": [
-    32669,
-    31785,
-    32738,
-    31854
+    33095,
+    32907,
+    33164,
+    32976
    ],
-   "floor": 7,
+   "floor": 13,
    "floors": 2,
    "entry": [
-    32691,
-    31814,
-    7
+    33132,
+    32952,
+    13
    ],
    "route_floors": [
-    7,
-    8
+    13,
+    14
    ]
   },
   "route_from_map": true,
   "wiki": {
-   "page": "Ferngrims_Gate",
-   "city": "Kazordoon",
+   "page": "Ghostship",
+   "city": "Darashia",
    "levels": {
-    "knight": 55,
+    "knight": 50,
     "paladin": 50,
     "mage": 45
    },
-   "scope": "here",
+   "scope": "world",
    "creatures": [
-    "Rabbit",
-    "Deer",
-    "White Deer",
-    "Wisp",
-    "Snake",
-    "Troll",
-    "Wolf",
-    "Bear",
-    "Rotworm",
-    "Poacher",
-    "Dwarf Soldier",
-    "Hunter",
-    "Dwarf Guard",
-    "Wyvern",
-    "Dragon"
+    "Ghost",
+    "Demon Skeleton",
+    "Vampire"
    ],
-   "spawns": 28,
-   "window_total": 34,
-   "component": 1923
+   "spawns": 41,
+   "window_total": 151,
+   "component": 1939
   }
  },
  {
@@ -5643,62 +5285,6 @@
    "spawns": 35,
    "window_total": 55,
    "component": 4040
-  }
- },
- {
-  "key": "ashta_daramai",
-  "name": "Ankrahmun - Ashta'daramai",
-  "description": "Ashta'daramai (Ankrahmun), andar 9. Level do TibiaWiki: knight 70+, paladin 65+, mago 50+.",
-  "town": "ANKRAHMUN",
-  "temple": [
-   33194,
-   32853,
-   8
-  ],
-  "levels": [
-   50,
-   80
-  ],
-  "instance": {
-   "bbox": [
-    33159,
-    32568,
-    33228,
-    32637
-   ],
-   "floor": 9,
-   "floors": 1,
-   "entry": [
-    33206,
-    32613,
-    9
-   ],
-   "route_floors": [
-    9
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Ashta'daramai",
-   "city": "Ankrahmun",
-   "levels": {
-    "knight": 70,
-    "paladin": 65,
-    "mage": 50
-   },
-   "scope": "here",
-   "creatures": [
-    "Blue Djinn",
-    "Fire Elemental",
-    "Marid",
-    "Scarab",
-    "Lion",
-    "Stone Golem",
-    "Larva"
-   ],
-   "spawns": 34,
-   "window_total": 178,
-   "component": 1098
   }
  },
  {
@@ -5769,16 +5355,16 @@
   ],
   "instance": {
    "bbox": [
-    32937,
-    32776,
-    33006,
-    32845
+    32917,
+    32816,
+    32986,
+    32885
    ],
    "floor": 7,
    "floors": 1,
    "entry": [
-    32979,
-    32817,
+    32954,
+    32848,
     7
    ],
    "route_floors": [
@@ -5796,21 +5382,15 @@
    },
    "scope": "here",
    "creatures": [
-    "Poison Spider",
-    "Bat",
-    "Cobra",
-    "Crocodile",
-    "Larva",
     "Lizard Sentinel",
     "Lizard Templar",
     "Lizard Snakecharmer",
     "Scarab",
-    "Spit Nettle",
     "Wyvern"
    ],
-   "spawns": 76,
-   "window_total": 109,
-   "component": 1921
+   "spawns": 87,
+   "window_total": 92,
+   "component": 2687
   }
  },
  {
@@ -5869,7 +5449,7 @@
  {
   "key": "hero_cave",
   "name": "Edron - Hero Cave",
-  "description": "Hero Cave (Edron), andares 10-11-12. Level do TibiaWiki: knight 70+, paladin 60+, mago 50+.",
+  "description": "Hero Cave (Edron), andares 12-13-14-15. Level do TibiaWiki: knight 70+, paladin 60+, mago 50+.",
   "town": "EDRON",
   "temple": [
    33217,
@@ -5882,22 +5462,23 @@
   ],
   "instance": {
    "bbox": [
-    33136,
-    31587,
-    33205,
-    31656
+    33102,
+    31567,
+    33171,
+    31636
    ],
-   "floor": 10,
-   "floors": 3,
+   "floor": 12,
+   "floors": 4,
    "entry": [
-    33168,
-    31609,
-    10
+    33143,
+    31603,
+    12
    ],
    "route_floors": [
-    10,
-    11,
-    12
+    12,
+    13,
+    14,
+    15
    ]
   },
   "route_from_map": true,
@@ -5911,17 +5492,12 @@
    },
    "scope": "here",
    "creatures": [
-    "Wild Warrior",
     "Demon Skeleton",
-    "Stalker",
     "Priestess",
     "Monk",
-    "Bat",
     "Dark Magician",
     "Hunter",
     "Bonelord",
-    "Poison Spider",
-    "Skeleton",
     "Slime",
     "Dark Apprentice",
     "Necromancer",
@@ -5932,7 +5508,6 @@
     "Dragon",
     "Giant Spider",
     "Grim Reaper",
-    "Scorpion",
     "Hero",
     "Minotaur Guard",
     "Fire Elemental",
@@ -5944,9 +5519,9 @@
     "Banshee",
     "Ungreez"
    ],
-   "spawns": 45,
-   "window_total": 94,
-   "component": 2652
+   "spawns": 63,
+   "window_total": 78,
+   "component": 1387
   }
  },
  {
@@ -6100,13 +5675,10 @@
    },
    "scope": "here",
    "creatures": [
-    "Scorpion",
     "Gargoyle",
-    "Stalker",
     "Green Djinn",
     "Efreet",
-    "Mummy",
-    "Hyaena"
+    "Mummy"
    ],
    "spawns": 25,
    "window_total": 93,
@@ -6387,16 +5959,16 @@
   ],
   "instance": {
    "bbox": [
-    32635,
-    31435,
-    32704,
-    31504
+    32618,
+    31434,
+    32687,
+    31503
    ],
    "floor": 14,
    "floors": 1,
    "entry": [
-    32670,
-    31470,
+    32664,
+    31466,
     14
    ],
    "route_floors": [
@@ -6414,16 +5986,14 @@
    },
    "scope": "here",
    "creatures": [
-    "Dwarf",
-    "Dwarf Soldier",
     "Fire Devil",
     "Dwarf Guard",
     "Dwarf Geomancer",
     "Stone Golem"
    ],
-   "spawns": 30,
-   "window_total": 57,
-   "component": 860
+   "spawns": 14,
+   "window_total": 52,
+   "component": 779
   }
  },
  {
@@ -6698,57 +6268,6 @@
   }
  },
  {
-  "key": "beregar_bonelord_cave",
-  "name": "Yalahar - Beregar - Bonelord Cave",
-  "description": "Beregar - Bonelord Cave (Yalahar), andar 12. Level do TibiaWiki: knight 60+, paladin 60+, mago 60+.",
-  "town": "YALAHAR",
-  "temple": [
-   32787,
-   31276,
-   7
-  ],
-  "levels": [
-   60,
-   90
-  ],
-  "instance": {
-   "bbox": [
-    32444,
-    31138,
-    32513,
-    31207
-   ],
-   "floor": 12,
-   "floors": 1,
-   "entry": [
-    32488,
-    31178,
-    12
-   ],
-   "route_floors": [
-    12
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Beregar/Bonelord_Cave",
-   "city": "Yalahar",
-   "levels": {
-    "knight": 60,
-    "paladin": 60,
-    "mage": 60
-   },
-   "scope": "cidade",
-   "creatures": [
-    "Bonelord",
-    "Elder Bonelord"
-   ],
-   "spawns": 21,
-   "window_total": 36,
-   "component": 2378
-  }
- },
- {
   "key": "corym_mines",
   "name": "Venore - Corym Mines",
   "description": "Corym Mines (Venore), andar 10. Level do TibiaWiki: knight 80+, paladin 60+, mago 60+.",
@@ -6856,7 +6375,7 @@
  {
   "key": "forbidden_lands",
   "name": "Port Hope - Forbidden Lands",
-  "description": "Forbidden Lands (Port Hope), andar 7. Level do TibiaWiki: knight 100+, paladin 60+, mago 60+.",
+  "description": "Forbidden Lands (Port Hope), andar 8. Level do TibiaWiki: knight 100+, paladin 60+, mago 60+.",
   "town": "PORT HOPE",
   "temple": [
    32594,
@@ -6869,20 +6388,20 @@
   ],
   "instance": {
    "bbox": [
-    32923,
-    32507,
-    32992,
-    32576
+    32907,
+    32494,
+    32976,
+    32563
    ],
-   "floor": 7,
+   "floor": 8,
    "floors": 1,
    "entry": [
-    32959,
+    32943,
     32540,
-    7
+    8
    ],
    "route_floors": [
-    7
+    8
    ]
   },
   "route_from_map": true,
@@ -6896,12 +6415,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Snake",
-    "Crab",
-    "Cobra",
-    "Centipede",
-    "Tiger",
-    "Spit Nettle",
     "Slime",
     "Tarantula",
     "Carniphila",
@@ -6913,15 +6426,15 @@
     "Hydra",
     "Behemoth"
    ],
-   "spawns": 68,
-   "window_total": 119,
-   "component": 4010
+   "spawns": 46,
+   "window_total": 110,
+   "component": 3149
   }
  },
  {
   "key": "goroma",
   "name": "Liberty Bay - Goroma",
-  "description": "Goroma (Liberty Bay), andares 7-8. Level do TibiaWiki: knight 70+, paladin 60+, mago 60+.",
+  "description": "Goroma (Liberty Bay), andar 9. Level do TibiaWiki: knight 70+, paladin 60+, mago 60+.",
   "town": "LIBERTY BAY",
   "temple": [
    32317,
@@ -6934,21 +6447,20 @@
   ],
   "instance": {
    "bbox": [
-    32030,
-    32578,
-    32099,
-    32647
+    32025,
+    32560,
+    32094,
+    32629
    ],
-   "floor": 7,
-   "floors": 2,
+   "floor": 9,
+   "floors": 1,
    "entry": [
-    32077,
-    32628,
-    7
+    32056,
+    32601,
+    9
    ],
    "route_floors": [
-    7,
-    8
+    9
    ]
   },
   "route_from_map": true,
@@ -6962,13 +6474,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Seagull",
-    "Island Troll",
-    "Crab",
-    "Cobra",
-    "Scorpion",
-    "Skeleton",
-    "Pirate Skeleton",
     "Fire Devil",
     "Ghost",
     "Witch",
@@ -6986,9 +6491,9 @@
     "Demon",
     "Hellhound"
    ],
-   "spawns": 43,
-   "window_total": 163,
-   "component": 2082
+   "spawns": 39,
+   "window_total": 141,
+   "component": 2238
   }
  },
  {
@@ -7214,16 +6719,16 @@
   ],
   "instance": {
    "bbox": [
-    31989,
-    32667,
-    32058,
-    32736
+    31990,
+    32673,
+    32059,
+    32742
    ],
    "floor": 7,
    "floors": 2,
    "entry": [
-    32023,
-    32706,
+    32020,
+    32710,
     7
    ],
    "route_floors": [
@@ -7242,10 +6747,8 @@
    },
    "scope": "here",
    "creatures": [
-    "Seagull",
     "Tarantula",
     "Quara Constrictor Scout",
-    "Quara Mantassin Scout",
     "Quara Pincher Scout",
     "Water Elemental",
     "Giant Spider",
@@ -7254,9 +6757,9 @@
     "Bog Raider",
     "Hydra"
    ],
-   "spawns": 91,
+   "spawns": 81,
    "window_total": 152,
-   "component": 4506
+   "component": 4392
   }
  },
  {
@@ -7400,8 +6903,8 @@
    "floor": 7,
    "floors": 1,
    "entry": [
-    31935,
-    32571,
+    31938,
+    32570,
     7
    ],
    "route_floors": [
@@ -7419,8 +6922,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Cobra",
-    "Scorpion",
     "Ghost",
     "Demon Skeleton",
     "Water Elemental",
@@ -7432,7 +6933,7 @@
     "Necromancer",
     "Lich"
    ],
-   "spawns": 69,
+   "spawns": 43,
    "window_total": 190,
    "component": 4777
   }
@@ -7601,7 +7102,7 @@
  {
   "key": "talahu",
   "name": "Liberty Bay - Talahu",
-  "description": "Talahu (Liberty Bay), andares 7-8. Level do TibiaWiki: knight 80+, paladin 60+, mago 60+.",
+  "description": "Talahu (Liberty Bay), andar 10. Level do TibiaWiki: knight 80+, paladin 60+, mago 60+.",
   "town": "LIBERTY BAY",
   "temple": [
    32317,
@@ -7619,16 +7120,15 @@
     31970,
     32699
    ],
-   "floor": 7,
-   "floors": 2,
+   "floor": 10,
+   "floors": 1,
    "entry": [
-    31949,
-    32658,
-    7
+    31928,
+    32664,
+    10
    ],
    "route_floors": [
-    7,
-    8
+    10
    ]
   },
   "route_from_map": true,
@@ -7642,11 +7142,7 @@
    },
    "scope": "here",
    "creatures": [
-    "Cobra",
-    "Crocodile",
-    "Scorpion",
     "Slime",
-    "Quara Mantassin Scout",
     "Quara Constrictor Scout",
     "Quara Pincher Scout",
     "Quara Predator Scout",
@@ -7655,7 +7151,7 @@
     "Serpent Spawn",
     "Medusa"
    ],
-   "spawns": 71,
+   "spawns": 49,
    "window_total": 182,
    "component": 4296
   }
@@ -7663,7 +7159,7 @@
  {
   "key": "formorgar_glacier_crystal_spiders",
   "name": "Svargrond - Formorgar Glacier - Crystal Spiders",
-  "description": "Formorgar Glacier - Crystal Spiders (Svargrond), andar 12. Level do TibiaWiki: knight 70+, paladin 65+, mago 65+.",
+  "description": "Formorgar Glacier - Crystal Spiders (Svargrond), andar 3. Level do TibiaWiki: knight 70+, paladin 65+, mago 65+.",
   "town": "SVARGROND",
   "temple": [
    32212,
@@ -7676,20 +7172,20 @@
   ],
   "instance": {
    "bbox": [
-    32177,
-    31077,
-    32246,
-    31146
+    32026,
+    31161,
+    32095,
+    31230
    ],
-   "floor": 12,
+   "floor": 3,
    "floors": 1,
    "entry": [
-    32203,
-    31107,
-    12
+    32072,
+    31185,
+    3
    ],
    "route_floors": [
-    12
+    3
    ]
   },
   "route_from_map": true,
@@ -7705,63 +7201,9 @@
    "creatures": [
     "Crystal Spider"
    ],
-   "spawns": 10,
-   "window_total": 25,
-   "component": 1069
-  }
- },
- {
-  "key": "goroma_dragon_lairs",
-  "name": "Liberty Bay - Goroma - Dragon Lairs",
-  "description": "Goroma - Dragon Lairs (Liberty Bay), andares 9-10. Level do TibiaWiki: knight 65+, paladin 65+, mago 65+.",
-  "town": "LIBERTY BAY",
-  "temple": [
-   32317,
-   32826,
-   7
-  ],
-  "levels": [
-   65,
-   95
-  ],
-  "instance": {
-   "bbox": [
-    31998,
-    32566,
-    32067,
-    32635
-   ],
-   "floor": 9,
-   "floors": 2,
-   "entry": [
-    32036,
-    32604,
-    9
-   ],
-   "route_floors": [
-    9,
-    10
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Goroma/Dragon_Lairs",
-   "city": "Liberty Bay",
-   "levels": {
-    "knight": 65,
-    "paladin": 65,
-    "mage": 65
-   },
-   "scope": "here",
-   "creatures": [
-    "Fire Devil",
-    "Fire Elemental",
-    "Dragon",
-    "Dragon Lord"
-   ],
-   "spawns": 58,
-   "window_total": 69,
-   "component": 2602
+   "spawns": 13,
+   "window_total": 22,
+   "component": 1535
   }
  },
  {
@@ -8000,7 +7442,7 @@
    "floor": 7,
    "floors": 1,
    "entry": [
-    33560,
+    33559,
     32194,
     7
    ],
@@ -8019,7 +7461,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Butterfly",
     "Faun",
     "Nymph",
     "Pixie",
@@ -8031,7 +7472,7 @@
     "Enfeebled Silencer",
     "Weakened Frazzlemaw"
    ],
-   "spawns": 81,
+   "spawns": 76,
    "window_total": 178,
    "component": 4331
   }
@@ -8039,7 +7480,7 @@
  {
   "key": "formorgar_mines",
   "name": "Svargrond - Formorgar Mines",
-  "description": "Formorgar Mines (Svargrond), andar 9. Level do TibiaWiki: knight 75+, paladin 70+, mago 70+.",
+  "description": "Formorgar Mines (Svargrond), andares 10-11. Level do TibiaWiki: knight 75+, paladin 70+, mago 70+.",
   "town": "SVARGROND",
   "temple": [
    32212,
@@ -8052,20 +7493,21 @@
   ],
   "instance": {
    "bbox": [
-    32082,
-    31024,
-    32151,
-    31093
+    32184,
+    31039,
+    32253,
+    31108
    ],
-   "floor": 9,
-   "floors": 1,
+   "floor": 10,
+   "floors": 2,
    "entry": [
-    32116,
-    31059,
-    9
+    32212,
+    31064,
+    10
    ],
    "route_floors": [
-    9
+    10,
+    11
    ]
   },
   "route_from_map": true,
@@ -8079,14 +7521,10 @@
    },
    "scope": "here",
    "creatures": [
-    "Frost Troll",
-    "Bandit",
-    "Novice of the Cult",
     "Gargoyle",
     "Stone Golem",
     "Hunter",
     "Mammoth",
-    "Ghost",
     "Acolyte of the Cult",
     "Ice Golem",
     "Adept of the Cult",
@@ -8103,15 +7541,15 @@
     "Demon",
     "Juggernaut"
    ],
-   "spawns": 47,
-   "window_total": 77,
-   "component": 1556
+   "spawns": 55,
+   "window_total": 67,
+   "component": 1612
   }
  },
  {
   "key": "gardens_of_night",
   "name": "Darashia - Gardens of Night",
-  "description": "Gardens of Night (Darashia), andar 10. Level do TibiaWiki: knight 80+, paladin 70+, mago 70+.",
+  "description": "Gardens of Night (Darashia), andar 9. Level do TibiaWiki: knight 80+, paladin 70+, mago 70+.",
   "town": "DARASHIA",
   "temple": [
    33213,
@@ -8124,20 +7562,20 @@
   ],
   "instance": {
    "bbox": [
-    33013,
-    32343,
-    33082,
-    32412
+    32968,
+    32396,
+    33037,
+    32465
    ],
-   "floor": 10,
+   "floor": 9,
    "floors": 1,
    "entry": [
-    33049,
-    32366,
-    10
+    32997,
+    32433,
+    9
    ],
    "route_floors": [
-    10
+    9
    ]
   },
   "route_from_map": true,
@@ -8151,17 +7589,13 @@
    },
    "scope": "here",
    "creatures": [
-    "Pigeon",
-    "Rat",
-    "Bog Frog",
-    "Scorpion",
     "Demon Skeleton",
     "Priestess",
     "Shadow Pupil"
    ],
-   "spawns": 22,
-   "window_total": 70,
-   "component": 2405
+   "spawns": 15,
+   "window_total": 37,
+   "component": 10228
   }
  },
  {
@@ -8214,12 +7648,10 @@
     "Ogre Brute",
     "Ogre Savage",
     "Dragon Lord",
-    "Pirate Marauder",
     "Pirate Cutthroat",
     "Pirate Buccaneer",
     "Pirate Corsair",
     "Pirat Cutthroat",
-    "Jellyfish",
     "Water Elemental",
     "Shark"
    ],
@@ -8364,7 +7796,7 @@
    "floors": 4,
    "entry": [
     33515,
-    31201,
+    31200,
     7
    ],
    "route_floors": [
@@ -8385,21 +7817,17 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Hive Pore",
-    "Lesser Swarmer",
     "Swarmer",
     "Insectoid Worker",
     "Waspoid",
     "Crawler",
-    "Ladybug",
-    "Floor Blob",
     "Spitter",
     "Kollos",
     "Spidris",
     "Spidris Elite",
     "Hive Overseer"
    ],
-   "spawns": 287,
+   "spawns": 284,
    "window_total": 312,
    "component": 10427
   }
@@ -8786,8 +8214,8 @@
    "floor": 10,
    "floors": 1,
    "entry": [
-    32949,
-    31955,
+    32951,
+    31956,
     10
    ],
    "route_floors": [
@@ -8805,10 +8233,9 @@
    },
    "scope": "here",
    "creatures": [
-    "Damaged Crystal Golem",
     "Enraged Crystal Golem"
    ],
-   "spawns": 35,
+   "spawns": 23,
    "window_total": 35,
    "component": 1399
   }
@@ -8816,7 +8243,7 @@
  {
   "key": "hellgorge",
   "name": "Liberty Bay - Hellgorge",
-  "description": "Hellgorge (Liberty Bay), andar 10. Level do TibiaWiki: knight 100+, paladin 90+, mago 80+.",
+  "description": "Hellgorge (Liberty Bay), andares 11-12. Level do TibiaWiki: knight 100+, paladin 90+, mago 80+.",
   "town": "LIBERTY BAY",
   "temple": [
    32317,
@@ -8834,15 +8261,16 @@
     32127,
     32623
    ],
-   "floor": 10,
-   "floors": 1,
+   "floor": 11,
+   "floors": 2,
    "entry": [
-    32105,
-    32594,
-    10
+    32104,
+    32587,
+    11
    ],
    "route_floors": [
-    10
+    11,
+    12
    ]
   },
   "route_from_map": true,
@@ -8857,13 +8285,10 @@
    "scope": "here",
    "creatures": [
     "Fire Elemental",
-    "Fire Devil",
     "Acolyte of the Cult",
-    "Witch",
     "Adept of the Cult",
     "Elder Bonelord",
     "Demon Skeleton",
-    "Lavahole",
     "Efreet",
     "Enlightened of the Cult",
     "Priestess",
@@ -8871,9 +8296,9 @@
     "Demon",
     "Hellhound"
    ],
-   "spawns": 56,
-   "window_total": 142,
-   "component": 1626
+   "spawns": 46,
+   "window_total": 114,
+   "component": 1317
   }
  },
  {
@@ -8971,11 +8396,10 @@
    },
    "scope": "here",
    "creatures": [
-    "Penguin",
     "Frost Dragon Hatchling",
     "Frost Dragon"
    ],
-   "spawns": 34,
+   "spawns": 33,
    "window_total": 48,
    "component": 3370
   }
@@ -9047,16 +8471,16 @@
   ],
   "instance": {
    "bbox": [
-    32839,
-    31779,
-    32908,
-    31848
+    32838,
+    31760,
+    32907,
+    31829
    ],
    "floor": 13,
    "floors": 3,
    "entry": [
     32867,
-    31802,
+    31801,
     13
    ],
    "route_floors": [
@@ -9076,14 +8500,13 @@
    },
    "scope": "here",
    "creatures": [
-    "Mushroom Sniffer",
     "Wyvern",
     "Wiggler",
     "Massive Earth Elemental"
    ],
-   "spawns": 113,
-   "window_total": 113,
-   "component": 2136
+   "spawns": 90,
+   "window_total": 111,
+   "component": 1744
   }
  },
  {
@@ -9349,12 +8772,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Centipede",
-    "Gargoyle",
-    "Carniphila",
-    "Slime",
-    "Stone Golem",
-    "Bonelord",
     "Green Djinn",
     "Fire Elemental",
     "Acid Blob",
@@ -9696,7 +9113,7 @@
  {
   "key": "vengoth_castle",
   "name": "Yalahar - Vengoth - Castle",
-  "description": "Vengoth - Castle (Yalahar), andares 7-6-5-4. Level do TibiaWiki: knight 95+, paladin 90+, mago 90+.",
+  "description": "Vengoth - Castle (Yalahar), andares 6-5-4-3. Level do TibiaWiki: knight 95+, paladin 90+, mago 90+.",
   "town": "YALAHAR",
   "temple": [
    32787,
@@ -9709,23 +9126,23 @@
   ],
   "instance": {
    "bbox": [
-    32937,
-    31441,
-    33006,
-    31510
+    32931,
+    31427,
+    33000,
+    31496
    ],
-   "floor": 4,
+   "floor": 3,
    "floors": 4,
    "entry": [
-    32963,
-    31477,
-    7
+    32953,
+    31447,
+    6
    ],
    "route_floors": [
-    7,
     6,
     5,
-    4
+    4,
+    3
    ]
   },
   "route_from_map": true,
@@ -9755,21 +9172,14 @@
     "Earth Elemental",
     "Mutated Rat",
     "Bog Raider",
-    "Bat",
-    "Spider",
-    "Poison Spider",
-    "Skeleton",
-    "Tarantula",
-    "Bonelord",
     "Demon Skeleton",
     "Elder Bonelord",
     "Giant Spider",
-    "Gargoyle",
     "Zombie"
    ],
-   "spawns": 34,
-   "window_total": 184,
-   "component": 1055
+   "spawns": 28,
+   "window_total": 171,
+   "component": 989
   }
  },
  {
@@ -9938,16 +9348,16 @@
   ],
   "instance": {
    "bbox": [
-    32697,
-    32173,
-    32766,
-    32242
+    32696,
+    32165,
+    32765,
+    32234
    ],
    "floor": 8,
    "floors": 3,
    "entry": [
     32739,
-    32202,
+    32200,
     8
    ],
    "route_floors": [
@@ -9967,13 +9377,12 @@
    },
    "scope": "here",
    "creatures": [
-    "Cave Parrot",
     "Orclops Doomhauler",
     "Orclops Ravager"
    ],
-   "spawns": 42,
-   "window_total": 60,
-   "component": 1165
+   "spawns": 41,
+   "window_total": 49,
+   "component": 1161
   }
  },
  {
@@ -10155,8 +9564,8 @@
    "floor": 8,
    "floors": 1,
    "entry": [
-    33336,
-    31665,
+    33334,
+    31666,
     8
    ],
    "route_floors": [
@@ -10174,17 +9583,14 @@
    },
    "scope": "here",
    "creatures": [
-    "Badger",
-    "Bandit",
-    "Butterfly",
     "Werebadger",
     "Wereboar",
     "Werebear",
     "Werewolf"
    ],
-   "spawns": 44,
-   "window_total": 95,
-   "component": 2043
+   "spawns": 41,
+   "window_total": 77,
+   "component": 1540
   }
  },
  {
@@ -10336,8 +9742,6 @@
    },
    "scope": "world",
    "creatures": [
-    "Animated Rotworm",
-    "Animated Mummy",
     "Animated Clomp",
     "Animated Ogre Shaman",
     "Animated Ogre Brute",
@@ -10624,13 +10028,12 @@
    },
    "scope": "world",
    "creatures": [
-    "Mole",
     "Drillworm",
     "Elder Wyrm",
     "Lava Lurker",
     "Chasm Spawn"
    ],
-   "spawns": 35,
+   "spawns": 34,
    "window_total": 35,
    "component": 995
   }
@@ -10857,16 +10260,16 @@
   ],
   "instance": {
    "bbox": [
-    33448,
-    31172,
-    33517,
-    31241
+    33445,
+    31173,
+    33514,
+    31242
    ],
    "floor": 11,
    "floors": 3,
    "entry": [
-    33477,
-    31198,
+    33472,
+    31197,
     11
    ],
    "route_floors": [
@@ -10886,13 +10289,6 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Fish",
-    "Jellyfish",
-    "Calamary",
-    "Northern Pike",
-    "Manta Ray",
-    "Deepling Worker",
-    "Deepling Scout",
     "Shark",
     "Deepling Spellsinger",
     "Deepling Warrior",
@@ -10901,9 +10297,9 @@
     "Deepling Elite",
     "Deepling Tyrant"
    ],
-   "spawns": 119,
-   "window_total": 121,
-   "component": 2271
+   "spawns": 91,
+   "window_total": 119,
+   "component": 2787
   }
  },
  {
@@ -11121,8 +10517,6 @@
     "Lizard Magistratus",
     "Draken Warmaster",
     "Draken Spellweaver",
-    "Centipede",
-    "Terramite",
     "Lancer Beetle",
     "Mutated Rat",
     "Wailing Widow",
@@ -11161,16 +10555,16 @@
   ],
   "instance": {
    "bbox": [
-    33500,
+    33492,
     31739,
-    33569,
+    33561,
     31808
    ],
    "floor": 14,
    "floors": 2,
    "entry": [
-    33537,
-    31768,
+    33533,
+    31764,
     14
    ],
    "route_floors": [
@@ -11189,7 +10583,6 @@
    },
    "scope": "here",
    "creatures": [
-    "Blood Crab",
     "Shark",
     "Quara Mantassin",
     "Quara Constrictor",
@@ -11200,9 +10593,9 @@
     "Seacrest Serpent",
     "Young Sea Serpent"
    ],
-   "spawns": 35,
-   "window_total": 50,
-   "component": 2967
+   "spawns": 30,
+   "window_total": 49,
+   "component": 2994
   }
  },
  {
@@ -11428,7 +10821,7 @@
  {
   "key": "pits_of_inferno",
   "name": "Venore - Pits of Inferno",
-  "description": "Pits of Inferno (Venore), andar 13. Level do TibiaWiki: knight 160+, paladin 130+, mago 140+.",
+  "description": "Pits of Inferno (Venore), andar 15. Level do TibiaWiki: knight 160+, paladin 130+, mago 140+.",
   "town": "VENORE",
   "temple": [
    32957,
@@ -11441,20 +10834,20 @@
   ],
   "instance": {
    "bbox": [
-    32832,
+    32793,
     32305,
-    32901,
+    32862,
     32374
    ],
-   "floor": 13,
+   "floor": 15,
    "floors": 1,
    "entry": [
-    32867,
+    32845,
     32346,
-    13
+    15
    ],
    "route_floors": [
-    13
+    15
    ]
   },
   "route_from_map": true,
@@ -11468,7 +10861,6 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Demon Skeleton",
     "Spectre",
     "Nightmare",
     "Diabolic Imp",
@@ -11477,12 +10869,10 @@
     "Hellfire Fighter",
     "Plaguesmith",
     "Lost Soul",
-    "Fire Devil",
     "Dark Torturer",
     "Blightwalker",
     "Phantasm",
     "Betrayed Wraith",
-    "Flamethrower",
     "Hand of Cursed Fate",
     "Hellhound",
     "Demon",
@@ -11495,9 +10885,9 @@
     "Dragon",
     "Dragon Lord"
    ],
-   "spawns": 26,
-   "window_total": 170,
-   "component": 1944
+   "spawns": 65,
+   "window_total": 190,
+   "component": 716
   }
  },
  {
@@ -11569,16 +10959,16 @@
   ],
   "instance": {
    "bbox": [
-    32070,
-    32653,
-    32139,
-    32722
+    32073,
+    32650,
+    32142,
+    32719
    ],
    "floor": 6,
    "floors": 2,
    "entry": [
     32120,
-    32688,
+    32687,
     7
    ],
    "route_floors": [
@@ -11600,16 +10990,14 @@
     "Lich",
     "Serpent Spawn",
     "Hydra",
-    "Fire Elemental",
     "Dragon Lord",
     "Behemoth",
     "Warlock",
-    "Demon",
-    "Magicthrower"
+    "Demon"
    ],
-   "spawns": 52,
+   "spawns": 39,
    "window_total": 65,
-   "component": 2062
+   "component": 2038
   }
  },
  {
@@ -12685,7 +12073,6 @@
     "Rot Elemental",
     "Blood Beast",
     "Devourer",
-    "Quara Constrictor Scout",
     "Quara Pincher Scout",
     "Quara Predator Scout",
     "Quara Hydromancer Scout"
@@ -12741,8 +12128,7 @@
     "Sparkion",
     "Breach Brood",
     "Reality Reaver",
-    "Dread Intruder",
-    "Spark of Destruction"
+    "Dread Intruder"
    ],
    "spawns": 122,
    "window_total": 315,
@@ -12797,7 +12183,6 @@
     "Retching Horror",
     "Choking Fear",
     "Guzzlemaw",
-    "Nightmare of Gaz'haragoth",
     "Feversleep",
     "Terrorsleep",
     "Sight of Surrender"
@@ -12863,7 +12248,7 @@
  {
   "key": "bounac",
   "name": "Thais - Bounac",
-  "description": "Bounac (Thais), andares 6-5. Level do TibiaWiki: knight 250+, paladin 250+, mago 250+.",
+  "description": "Bounac (Thais), andares 9-10. Level do TibiaWiki: knight 250+, paladin 250+, mago 250+.",
   "town": "THAIS",
   "temple": [
    32369,
@@ -12876,21 +12261,21 @@
   ],
   "instance": {
    "bbox": [
-    32366,
-    32440,
-    32435,
-    32509
+    32425,
+    32467,
+    32494,
+    32536
    ],
-   "floor": 5,
+   "floor": 9,
    "floors": 2,
    "entry": [
-    32397,
-    32478,
-    6
+    32451,
+    32505,
+    9
    ],
    "route_floors": [
-    6,
-    5
+    9,
+    10
    ]
   },
   "route_from_map": true,
@@ -12904,28 +12289,15 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Agrestic Chicken",
     "Ancient Lion Knight",
-    "Ancient Lion Archer",
-    "Ancient Lion Warlock",
-    "Bat",
-    "Bear",
-    "Cat",
     "Crypt Warrior",
-    "Deer",
-    "Dog",
-    "Lion Knight",
-    "Lion Archer",
-    "Lion Warlock",
-    "Monk of the Order",
-    "Pig",
     "Usurper Knight",
     "Usurper Archer",
     "Usurper Warlock"
    ],
-   "spawns": 61,
-   "window_total": 103,
-   "component": 1743
+   "spawns": 35,
+   "window_total": 76,
+   "component": 3290
   }
  },
  {
@@ -13077,11 +12449,10 @@
    },
    "scope": "here",
    "creatures": [
-    "Sandcrawler",
     "Skeleton Elite Warrior",
     "Undead Elite Gladiator"
    ],
-   "spawns": 29,
+   "spawns": 25,
    "window_total": 108,
    "component": 1035
   }
@@ -13240,9 +12611,6 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Scorpion",
-    "Flamingo",
-    "Lion",
     "Young Goanna",
     "Adult Goanna",
     "Manticore",
@@ -13346,12 +12714,6 @@
    },
    "scope": "cidade",
    "creatures": [
-    "Seagull",
-    "Flamingo",
-    "Crocodile",
-    "Hyaena",
-    "Lion",
-    "Scorpion",
     "Young Goanna",
     "Adult Goanna",
     "Feral Sphinx",
@@ -13579,65 +12941,6 @@
    "spawns": 17,
    "window_total": 86,
    "component": 484
-  }
- },
- {
-  "key": "nykri_delta",
-  "name": "Issavi - Nykri Delta",
-  "description": "Nykri Delta (Issavi), andar 7. Level do TibiaWiki: knight 300+, paladin 250+, mago 250+.",
-  "town": "ISSAVI",
-  "temple": [
-   33921,
-   31477,
-   5
-  ],
-  "levels": [
-   250,
-   350
-  ],
-  "instance": {
-   "bbox": [
-    33786,
-    31450,
-    33855,
-    31519
-   ],
-   "floor": 7,
-   "floors": 1,
-   "entry": [
-    33836,
-    31481,
-    7
-   ],
-   "route_floors": [
-    7
-   ]
-  },
-  "route_from_map": true,
-  "wiki": {
-   "page": "Nykri_Delta",
-   "city": "Issavi",
-   "levels": {
-    "knight": 300,
-    "paladin": 250,
-    "mage": 250
-   },
-   "scope": "cidade",
-   "creatures": [
-    "Sheep",
-    "Seagull",
-    "Flamingo",
-    "Cobra",
-    "Crab",
-    "Sandcrawler",
-    "Crocodile",
-    "Scorpion",
-    "Sphinx",
-    "Lamassu"
-   ],
-   "spawns": 25,
-   "window_total": 41,
-   "component": 1975
   }
  },
  {
@@ -14592,8 +13895,8 @@
    "floor": 12,
    "floors": 2,
    "entry": [
-    32619,
-    32697,
+    32618,
+    32698,
     12
    ],
    "route_floors": [
@@ -14612,7 +13915,6 @@
    },
    "scope": "world",
    "creatures": [
-    "Flying Book",
     "Ink Blob",
     "Guardian of Tales",
     "Rage Squid",
@@ -14622,13 +13924,12 @@
     "Energuardian of Tales",
     "Brain Squid",
     "Energetic Book",
-    "Librarian",
     "Animated Feather",
     "Squid Warden",
     "Icecold Book",
     "Cursed Book"
    ],
-   "spawns": 91,
+   "spawns": 90,
    "window_total": 95,
    "component": 3207
   }
