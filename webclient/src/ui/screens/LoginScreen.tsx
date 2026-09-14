@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useLogin } from "../hooks/useLogin";
+import { useServices } from "../ServicesContext";
 import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
 
 export function LoginScreen() {
   const { login, status, errorMessage, rememberedEmail } = useLogin();
+  const { siteUrl } = useServices().config;
   const [email, setEmail] = useState(rememberedEmail);
   const [password, setPassword] = useState("");
   const [stayLoggedIn, setStayLoggedIn] = useState(rememberedEmail !== "");
@@ -33,8 +35,8 @@ export function LoginScreen() {
           <Button type="submit" disabled={busy} data-testid="login-submit">{busy ? "Entrando…" : "Entrar"}</Button>
         </form>
         <nav className="links">
-          <a href="/account/create" target="_blank" rel="noreferrer">Criar conta</a>
-          <a href="/account/lost" target="_blank" rel="noreferrer">Esqueci a senha</a>
+          <a href={`${siteUrl}/account/create`} target="_blank" rel="noreferrer">Criar conta</a>
+          <a href={`${siteUrl}/account/lost`} target="_blank" rel="noreferrer">Esqueci a senha</a>
         </nav>
       </div>
     </main>
