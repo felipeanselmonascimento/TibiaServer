@@ -646,3 +646,14 @@ a leitura do .otbm de 18 s para 1,6 s por hunt. No Lua cada hunt vai numa funcao
 (LuaJIT: 65536 constantes por funcao) e o opcode 118 manda o catalogo PAGINADO
 (`hunts|<i>/<n>|...`, 6 KB por pagina); a janela Hunts do webclient tem busca e filtro
 "Meu level"/"Todas". Slots de instancia agora quebram em linhas ao chegar em x=65400.
+**Instancia = a CAVERNA inteira, nao um retangulo (2026-09-14):** o Felipe viu mapa cortado ao
+meio e escada que nao subia. `MapCheck.carve` le' o mapa a 96 SQMs em volta da janela, pega o
+componente conexo (escadas incluidas), fica so' com andares ligados nos DOIS sentidos por
+escada andavel (buraco e' so' ida; corda/escada de mao o cavebot nao usa) e a instancia vira
+o retangulo do componente + 3 (teto 128x128, 6 andares; acima disso recorta e conta `cut`).
+Bichos de passagem saem da conta: primeiro os citados no NOME da hunt, depois os que dao
+>= 2x o level em experiencia (monster/*.lua), por ultimo todos. O gerador recalcula para
+TODA hunt (ate' as feitas a mao) as **escadas mortas** (destino fora da copia) e emite
+`deadStairs`; o copiador (`autopilot_instances.lua`) tira o item ou troca o chao-escada por
+chao comum. **Conferencia: `python tools/check_autopilot_hunts.py`** — por hunt: spawns
+alcancaveis, escadas ok/mortas, rota fechada, recorte, waypoints fora; sai 1 se algo falhar.

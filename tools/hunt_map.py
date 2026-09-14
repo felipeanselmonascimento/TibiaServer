@@ -360,8 +360,68 @@ def order_by_walk(region, area, points, start):
     return out
 
 
-def floor_route(region, spawns, entry, floors):
+def component_within(region, start, floors, box):
+    """componente conexo a pe' (escadas incluidas) SO' pelos andares `floors` e dentro de `box`
+    (x0, y0, x1, y1) — e' o que o personagem alcanca DENTRO da instancia copiada; o
+    region.component() solto atravessa buraco para andar que nao foi copiado e volta por
+    outra escada, contando como alcancavel o que na copia e' inalcancavel."""
+    floors = set(floors)
+
+    def ok(k):
+        return box[0] <= k[0] <= box[2] and box[1] <= k[1] <= box[3] and k[2] in floors
+
+    seen = {start}
+    q = deque([start])
+    while q:
+        k = q.popleft()
+        x, y, z = k
+        d = region.dest(k)
+        if d is not None:
+            if d in region.walk and d not in seen and ok(d):
+                seen.add(d)
+                q.append(d)
+            continue
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                n = (x + dx, y + dy, z)
+                if n != k and n in region.walk and n not in seen and ok(n):
+                    seen.add(n)
+                    q.append(n)
+    return seen
+
+
+def dead_stairs(region, comp, box, floors, floorchange):
+    """escadas do componente cujo destino nao esta' na copia (fora de box/floors ou nao andavel):
+    [{x, y, z, ids: [ids de escada do tile], ground: chao substituto ou None}] — o copiador da
+    instancia tira esses itens (ou troca o chao-escada), senao fica escada que nao sobe nem desce"""
+    floors = set(floors)
+    out = []
+    for k in sorted(comp):
+        if k not in region.flags:
+            continue
+        d = region.dest(k)
+        if d is not None and d in region.walk and box[0] <= d[0] <= box[2] and box[1] <= d[1] <= box[3] and d[2] in floors:
+            continue
+        ids = region.tiles[k]
+        fc = [i for i in ids if i in floorchange]
+        ground = None
+        if ids and ids[0] in floorchange:
+            near = {}
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    n = (k[0] + dx, k[1] + dy, k[2])
+                    t = region.tiles.get(n)
+                    if n != k and n in region.walk and n not in region.flags and t:
+                        near[t[0]] = near.get(t[0], 0) + 1
+            ground = max(near, key=near.get) if near else None
+        out.append({"x": k[0], "y": k[1], "z": k[2], "ids": fc, "ground": ground})
+    return out
+
+
+def floor_route(region, spawns, entry, floors, box=None):
     """Rota fechada (ida e volta) passando por todos os andares.
+
+    Com `box` = (x0, y0, x1, y1), o componente e' limitado a ele e aos `floors` (a instancia).
 
     `floors` vem na ordem da DESCIDA. A rota faz: spawns do andar 1 -> escada -> spawns do
     andar 2 -> escada -> ... -> spawns do ultimo e, do fundo, SOBE pelas mesmas escadas ate'
@@ -371,7 +431,7 @@ def floor_route(region, spawns, entry, floors):
 
     Devolve (waypoints, relatorio).
     """
-    comp = region.component(entry)
+    comp = component_within(region, entry, floors, box) if box else region.component(entry)
     report = {"component": len(comp), "dropped": [], "stairs": [], "keep": set()}
     by_floor = {z: [] for z in floors}
     for p in spawns:

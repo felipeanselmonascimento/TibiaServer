@@ -208,7 +208,10 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
 
 
-MAX_FLOORS = 4     # andares contiguos que uma hunt pode levar (torre da Amazon = 7 andares, fica com 4)
+MAX_FLOORS = 4     # andares contiguos da JANELA de busca (torre da Amazon = 7 andares, fica com 4)
+MAX_FLOORS_INST = 6  # andares que a instancia copia, no maximo
+REACH = 96         # quanto o mapa e' lido em volta da janela para achar a caverna inteira
+MAX_SIZE = 128     # teto do retangulo da instancia (acima disso a caverna e' recortada e `cut` conta)
 
 
 class SpawnIndex:
@@ -307,72 +310,185 @@ class MapCheck:
         self.unpass = hunt_map.load_unpass(glob.glob(APPEARANCES)[0])
         self.floorchange = hunt_map.load_floorchange(str(ITEMS_XML))
 
-    def entry(self, bbox, span, ez, spawns):
-        """(entrada, alcancados, tamanho do componente, andares usados).
+    def carve(self, wbox, spawns):
+        """Talha a instancia em volta da janela: a CAVERNA inteira, nao o retangulo de 64x64.
 
-        Componente conexo (escadas incluidas) semeado em cada spawn; fica o que alcanca mais
-        spawns. A entrada e' o tile andavel desse componente no andar `ez` mais perto do centro
-        dos spawns alcancados. Se o componente nem toca o andar `ez` (spawns da superficie
-        isolados dos da caverna, por exemplo), a entrada vai para o andar dele com mais spawns
-        e a faixa de andares encolhe para o lado que tem os bichos — a rota e' linear.
-        spawns = [(x, y, z)] de todos os andares.
+        O Felipe viu hunt com o mapa cortado ao meio e escada que nao subia nem descia
+        (2026-09-13): o retangulo fixo partia a caverna e a escada levava a andar/posicao que
+        nao entrou na copia. Agora: le' o mapa em volta da janela (REACH de cada lado, todos
+        os andares), pega o componente conexo semeado nos spawns (escadas incluidas), fica com
+        a faixa de andares ligada nos DOIS sentidos por escada andavel (o cavebot nao usa corda
+        nem escada de mao) e a instancia vira o retangulo desse componente + folga. Teto de
+        MAX_SIZE x MAX_SIZE e MAX_FLOORS_INST andares: acima disso a caverna e' recortada em
+        volta do centro dos spawns e o recorte e' contado em `cut` (tiles do componente
+        encostados em chao que ficou de fora). Escada do componente cujo destino nao entrou na
+        copia vai em `dead` para o copiador tirar (ou trocar o chao-escada por chao comum).
+
+        spawns = [(x, y, z, nome)]. Devolve dict ou None.
         """
-        x0, y0, x1, y1 = bbox
-        tiles = hunt_map.read_region(str(OTBM), x0, y0, x1, y1)
+        cx0, cy0 = (wbox[0] + wbox[2]) // 2, (wbox[1] + wbox[3]) // 2
+        rbox = (cx0 - REACH, cy0 - REACH, cx0 + REACH, cy0 + REACH)
+        tiles = hunt_map.read_region(str(OTBM), *rbox)
         region = hunt_map.Region(tiles, self.unpass, self.floorchange)
-        snapped = [region.nearest_walkable((x, y, sz)) for x, y, sz in spawns]
-        snapped = [s for s in snapped if s is not None]
+        snapped = []
+        for x, y, sz, name in spawns:
+            k = region.nearest_walkable((x, y, sz))
+            if k is not None:
+                snapped.append((k, name))
         if not snapped:
-            return None, 0, 0, span
+            return None
         covered, best = set(), None
-        for seed in snapped:
+        for seed, _ in snapped:
             if seed in covered:
                 continue
             comp = region.component(seed)
             covered |= comp
-            reached = [s for s in snapped if s in comp]
+            reached = [(k, n) for k, n in snapped if k in comp]
             if best is None or len(reached) > len(best[1]):
                 best = (comp, reached)
         comp, reached = best
-        floors_in = Counter(s[2] for s in reached)
-        # O CIRCUITO TEM QUE FECHAR: o cavebot so' anda (nao usa corda nem escada de mao), e a
-        # maioria das cavernas desce por buraco (385, so' ida) e volta por escada de mao/corda.
-        # Ficam so' faixas de andares ligadas nos DOIS sentidos por floorchange andavel; a que
-        # tem mais spawns vence. Como a entrada e' teleporte, ela pode ser em qualquer andar.
+        floors_in = Counter(k[2] for k, _ in reached)
         links = set()
         for k in comp:
             d = region.dest(k)
-            if d is not None and d[2] != k[2]:
+            if d is not None and d[2] != k[2] and d in region.walk:
                 links.add((k[2], d[2]))
+        present = sorted({k[2] for k in comp})
         subs = []
-        for a in span:
-            for b in span:
-                if b < a:
+        for a in present:
+            for b in present:
+                if b < a or b - a + 1 > MAX_FLOORS_INST:
                     continue
                 if all((z, z + 1) in links and (z + 1, z) in links for z in range(a, b)):
                     n = sum(floors_in.get(z, 0) for z in range(a, b + 1))
                     if n:
                         subs.append((n, -(b - a), list(range(a, b + 1))))
         if not subs:
-            return None, 0, len(comp), span
+            return None
         subs.sort(reverse=True)
         used = subs[0][2]
         if 7 in used and used[0] != 7 and used[-1] != 7:
-            # so' pode entrar por uma ponta: fica o lado da superficie com mais spawns
             below = [z for z in used if z >= 7]
             above = [z for z in used if z <= 7]
             used = below if sum(floors_in.get(z, 0) for z in below) >= sum(floors_in.get(z, 0) for z in above) else above
         ez = entry_floor(used)
-        reached = [s for s in reached if s[2] in used]
+        reached = [(k, n) for k, n in reached if k[2] in used]
         if not reached:
-            return None, 0, len(comp), used
-        cx = sum(s[0] for s in reached) / len(reached)
-        cy = sum(s[1] for s in reached) / len(reached)
-        cands = [k for k in comp if k[2] == ez and not region.is_stair(k)]
-        if not cands:
-            return None, 0, len(comp), used
-        entry = min(cands, key=lambda k: max(abs(k[0] - cx), abs(k[1] - cy)))
-        return entry, len(reached), len(comp), used
+            return None
+        cx = sum(k[0] for k, _ in reached) / len(reached)
+        cy = sum(k[1] for k, _ in reached) / len(reached)
+
+        def pick_entry(box):
+            cands = [k for k in comp if k[2] == ez and not region.is_stair(k) and inside(k, box, used)]
+            return min(cands, key=lambda k: max(abs(k[0] - cx), abs(k[1] - cy))) if cands else None
+
+        entry = pick_entry(rbox)
+        if entry is None:
+            return None
+        clip = rbox
+        comp2 = component_within(region, entry, used, rbox)
+        xs = [k[0] for k in comp2]; ys = [k[1] for k in comp2]
+        if max(xs) - min(xs) + 1 > MAX_SIZE or max(ys) - min(ys) + 1 > MAX_SIZE:
+            half = MAX_SIZE // 2
+            box = (int(cx) - half, int(cy) - half, int(cx) - half + MAX_SIZE - 1, int(cy) - half + MAX_SIZE - 1)
+            entry = pick_entry(box)
+            if entry is None:
+                return None
+            clip = box
+            comp2 = component_within(region, entry, used, box)
+            xs = [k[0] for k in comp2]; ys = [k[1] for k in comp2]
+        # o circuito tem que fechar DENTRO do componente final: o elo de volta que existia no
+        # componente solto pode ter ficado fora do recorte (Trapwood e Hive Outpost sairam
+        # "ABERTA" no verificador). Andar sem ida E volta a partir da entrada cai fora.
+        zs = sorted({k[2] for k in comp2})
+        order = zs if ez == zs[0] else list(reversed(zs))
+        links2 = set()
+        for k in comp2:
+            d = region.dest(k)
+            if d is not None and d in comp2 and d[2] != k[2]:
+                links2.add((k[2], d[2]))
+        keep = [order[0]]
+        for z in order[1:]:
+            if (keep[-1], z) in links2 and (z, keep[-1]) in links2:
+                keep.append(z)
+            else:
+                break
+        if len(keep) < len(zs):
+            used = sorted(keep)
+            comp2 = component_within(region, entry, used, clip)
+            xs = [k[0] for k in comp2]; ys = [k[1] for k in comp2]
+            zs = sorted({k[2] for k in comp2})
+        reached = [(k, n) for k, n in reached if k in comp2]
+        bbox = (min(xs) - MARGIN, min(ys) - MARGIN, max(xs) + MARGIN, max(ys) + MARGIN)
+        floors = list(range(zs[0], zs[-1] + 1))
+        route_floors = floors if ez == floors[0] else list(reversed(floors))
+        # recorte: tile do componente com vizinho andavel (mesmo andar) do lado de fora do
+        # recorte (a caverna continua alem do teto MAX_SIZE ou do alcance REACH da leitura)
+        cut = 0
+        for k in comp2:
+            x, y, z = k
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    n = (x + dx, y + dy, z)
+                    if n in region.walk and n not in comp2 and not inside(n, clip, floors):
+                        cut += 1
+                        break
+                else:
+                    continue
+                break
+        # escadas do componente sem destino dentro da copia
+        dead = []
+        for k in sorted(comp2):
+            if k not in region.flags:
+                continue
+            d = region.dest(k)
+            if d is not None and inside(d, bbox, floors) and d in region.walk:
+                continue
+            ids = region.tiles[k]
+            fc = [i for i in ids if i in self.floorchange]
+            ground = None
+            if ids and ids[0] in self.floorchange:
+                near = Counter()
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        n = (k[0] + dx, k[1] + dy, k[2])
+                        t = region.tiles.get(n)
+                        if n != k and n in region.walk and n not in region.flags and t:
+                            near[t[0]] += 1
+                ground = near.most_common(1)[0][0] if near else None
+            dead.append({"x": k[0], "y": k[1], "z": k[2], "ids": fc, "ground": ground})
+        return {
+            "bbox": bbox, "floors": floors, "entry": entry, "route_floors": route_floors,
+            "reached": len(reached), "counts": Counter(n for _, n in reached), "comp": len(comp2),
+            "cut": cut, "dead": dead,
+        }
+
+
+def inside(k, box, floors):
+    return box[0] <= k[0] <= box[2] and box[1] <= k[1] <= box[3] and k[2] in floors
+
+
+def component_within(region, start, floors, box):
+    """componente conexo a pe' (escadas incluidas) SO' pelos andares `floors` e dentro de `box`"""
+    from collections import deque
+    seen = {start}
+    q = deque([start])
+    while q:
+        k = q.popleft()
+        x, y, z = k
+        d = region.dest(k)
+        if d is not None:
+            if d in region.walk and d not in seen and inside(d, box, floors):
+                seen.add(d)
+                q.append(d)
+            continue
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                n = (x + dx, y + dy, z)
+                if n != k and n in region.walk and n not in seen and inside(n, box, floors):
+                    seen.add(n)
+                    q.append(n)
+    return seen
 
 
 # ------------------------------------------------------------------ principal
@@ -461,21 +577,26 @@ def build(cat, existing):
                 why.append(f"z{span} {wx},{wy}: mesma area de '{dup['name']}'")
                 continue
             inwin = [p for p in spawns if p[3] in zset and p[0] in nameset and wx <= p[1] < wx + WINDOW and wy <= p[2] < wy + WINDOW]
-            my = [(p[1], p[2], p[3]) for p in inwin]
-            entry, reached, comp, span = mapchk.entry(bbox, span, entry_floor(span), my)
-            if entry is None or reached < MIN_SPAWNS or comp < MIN_COMPONENT:
-                why.append(f"z{span} {wx},{wy}: mapa nao fecha (entrada {entry}, {reached}/{len(my)} alcancaveis, componente {comp})")
+            my = [(p[1], p[2], p[3], p[0]) for p in inwin]
+            cv = mapchk.carve((wx, wy, wx + WINDOW - 1, wy + WINDOW - 1), my)
+            if not cv or cv["reached"] < MIN_SPAWNS or cv["comp"] < MIN_COMPONENT:
+                why.append(f"z{span} {wx},{wy}: mapa nao fecha ({cv['reached'] if cv else 0}/{len(my)} alcancaveis, componente {cv['comp'] if cv else 0})")
                 continue
-            picked = (span, wx, wy, n_hunt, n_all, bbox, inwin, entry, reached, comp)
+            # a caverna talhada pode ser bem maior que a janela: dedupe de novo com o retangulo real
+            dup = next((t for t in taken if set(cv["floors"]) & t["floors"] and overlap(cv["bbox"], t["bbox"]) >= OVERLAP), None)
+            if dup:
+                why.append(f"z{cv['floors']} {cv['bbox'][:2]}: mesma area de '{dup['name']}'")
+                continue
+            picked = (cv, wx, wy, n_hunt, n_all)
             break
         if not picked:
             tag = "DUP  " if why and all("mesma area" in w for w in why) else "SKIP "
             report.append(f"{tag} {h['name']}: " + " | ".join(why))
             continue
-        span, wx, wy, n_hunt, n_all, bbox, inwin, entry, reached, comp = picked
+        cv, wx, wy, n_hunt, n_all = picked
+        bbox, span, entry, route_floors, reached, comp = cv["bbox"], cv["floors"], cv["entry"], cv["route_floors"], cv["reached"], cv["comp"]
         zset = set(span)
         z = span[0]
-        route_floors = span if entry[2] == span[0] else list(reversed(span))
         # cidade = a da wiki quando ela e' town do mapa (Hero Cave e' de Edron mesmo que o templo
         # de Farmine fique mais perto em linha reta); senao a town mais proxima do retangulo
         # Achada longe da cidade da wiki ("world"): a cidade da wiki nao vale — o nome e o templo
@@ -492,20 +613,22 @@ def build(cat, existing):
         name = wname if scope == "world" or wname.lower().startswith(city.lower()) else f"{city} - {wname}"
         lv = h["levels"]
         desc = ", ".join(f"{k} {v}+" for k, v in (("knight", lv["knight"]), ("paladin", lv["paladin"]), ("mago", lv["mage"])) if v)
-        counts = Counter(p[0] for p in inwin)
-        top = ", ".join(f"{n} {c}" for n, c in counts.most_common(5))
+        top = ", ".join(f"{n} {c}" for n, c in cv["counts"].most_common(5))
         rows.append({
             "key": key, "name": name,
             "description": f"{wname} ({city}), {'andar ' + str(z) if len(span) == 1 else 'andares ' + '-'.join(str(f) for f in route_floors)}. Level do TibiaWiki: {desc}.",
             "town": tname.upper(), "temple": list(tpos),
             "levels": [mn, mn + max(30, round(mn * 0.4))],
-            "instance": {"bbox": list(bbox), "floor": z, "floors": len(span), "entry": list(entry), "route_floors": route_floors},
+            "instance": {"bbox": list(bbox), "floor": z, "floors": len(span), "entry": list(entry), "route_floors": route_floors,
+                         "dead_stairs": cv["dead"], "cut": cv["cut"]},
             "route_from_map": True,
             "wiki": {"page": h["page"], "city": h["city"], "levels": lv, "scope": scope,
                      "creatures": names, "spawns": reached, "window_total": n_all, "component": comp},
         })
         taken.append(dict(bbox=bbox, floors=zset, name=h["name"]))
-        report.append(f"OK    {h['name']}: z{route_floors} {bbox} entrada {entry} — {reached}/{n_hunt} alcancaveis de {n_all} na janela ({scope}); {top}; templo {tname}")
+        size = f"{bbox[2] - bbox[0] + 1}x{bbox[3] - bbox[1] + 1}"
+        report.append(f"OK    {h['name']}: z{route_floors} {bbox} {size} entrada {entry} — {reached}/{n_hunt} alcancaveis de {n_all} na janela ({scope}); "
+                      f"{top}; {len(cv['dead'])} escada(s) morta(s), recorte {cv['cut']}; templo {tname}")
         print(report[-1], flush=True)
     rows.sort(key=lambda r: (r["levels"][0], r["key"]))
     return rows, report

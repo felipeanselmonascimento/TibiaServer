@@ -68,6 +68,24 @@ function M.contains(slot, pos)
 		and pos.x >= slot.x and pos.x < slot.x + slot.width and pos.y >= slot.y and pos.y < slot.y + slot.height
 end
 
+-- escadas mortas da hunt (deadStairs, gerado) indexadas por posicao original, na primeira consulta
+local deadIndex = {} -- [huntKey] = { [key(x,y,z)] = { set = { [id] = true }, ground = id|nil } }
+local function deadAt(hunt, x, y, z)
+	local idx = deadIndex[hunt.name]
+	if not idx then
+		idx = {}
+		for _, d in ipairs(hunt.deadStairs or {}) do
+			local set = {}
+			for _, id in ipairs(d.ids or {}) do
+				set[id] = true
+			end
+			idx[key(d.x, d.y, d.z)] = { set = set, ground = d.ground }
+		end
+		deadIndex[hunt.name] = idx
+	end
+	return idx[key(x, y, z)]
+end
+
 -- copia UMA linha do retangulo original para o slot, em TODOS os andares; devolve quantos itens criou
 local function copyRow(slot, hunt, row)
 	local inst = hunt.instance
@@ -81,9 +99,18 @@ local function copyRow(slot, hunt, row)
 				local dst = Game.createTile(dstPos)
 				local ids = {}
 				local count = 0
+				-- escada morta (destino fora da copia, gerador): o chao-escada vira chao comum e o
+				-- item de escada nao e' copiado — senao ficava uma escada que nao sobe nem desce
+				local dead = deadAt(hunt, inst.x + col, inst.y + row, z)
 				local ground = src:getGround()
-				if ground and Game.createItem(ground:getId(), 1, dstPos) then
-					count = count + 1
+				if ground then
+					local gid = ground:getId()
+					if dead and dead.ground and dead.set[gid] then
+						gid = dead.ground
+					end
+					if Game.createItem(gid, 1, dstPos) then
+						count = count + 1
+					end
 				end
 				local items = src:getItems()
 				if items then
@@ -92,7 +119,9 @@ local function copyRow(slot, hunt, row)
 					for i = #items, 1, -1 do
 						local item = items[i]
 						local itype = item:getType()
-						if not itype:isCorpse() and not itype:isMovable() then
+						if dead and dead.set[item:getId()] then
+							-- escada morta: fica de fora
+						elseif not itype:isCorpse() and not itype:isMovable() then
 							local c = itype:isStackable() and item:getCount() or item:getSubType()
 							if Game.createItem(item:getId(), c > 0 and c or 1, dstPos) then
 								ids[item:getId()] = (ids[item:getId()] or 0) + 1

@@ -214,13 +214,31 @@ def map_route(hunt, centers):
     floors = list(inst.get("route_floors") or range(inst["floor"], inst["floor"] + inst.get("floors", 1)))
     print(f"  lendo o mapa em x {x0}..{x1} y {y0}..{y1} z {floors[0]}..{floors[-1]} ...")
     tiles = hunt_map.read_region(str(OTBM), x0, y0, x1, y1)
-    region = hunt_map.Region(tiles, hunt_map.load_unpass(glob.glob(APPEARANCES)[0]),
-                             hunt_map.load_floorchange(str(ITEMS_XML)))
+    region_floorchange = hunt_map.load_floorchange(str(ITEMS_XML))
+    region = hunt_map.Region(tiles, hunt_map.load_unpass(glob.glob(APPEARANCES)[0]), region_floorchange)
     entry = tuple(inst["entry"])
+    # ESCADAS MORTAS (2026-09-13, "escada que nao sobe nem desce"): escada do componente cujo
+    # destino nao entrou na copia. O copiador tira o item (ou troca o chao-escada); aqui a
+    # flag some para a rota nao contar com ela. Recalculado para TODA hunt, inclusive as a mao.
+    box = (x0, y0, x1, y1)
+    # ate' convergir: tirar uma escada morta vira chao e o componente cresce — pode alcancar
+    # OUTRA escada morta (o verificador pegou 1..5 sobrando por hunt na primeira versao)
+    inst["dead_stairs"] = []
+    for _ in range(8):
+        comp0 = hunt_map.component_within(region, entry, floors, box)
+        novas = hunt_map.dead_stairs(region, comp0, box, floors, region_floorchange)
+        if not novas:
+            break
+        inst["dead_stairs"].extend(novas)
+        for d in novas:
+            region.flags.pop((d["x"], d["y"], d["z"]), None)
+    if inst["dead_stairs"]:
+        print(f"  {len(inst['dead_stairs'])} escada(s) morta(s) tirada(s) da copia")
     # um waypoint por MONSTRO do XML (nao por centro de spawn): e' o que faz a rota passar
-    # onde o bicho nasce
+    # onde o bicho nasce. Componente LIMITADO a instancia: o que so' se alcanca por um andar
+    # que nao foi copiado nao entra na rota
     spawns = [(cx + dx, cy + dy, cz) for cx, cy, cz, _, entries in centers for _, dx, dy, _ in entries]
-    wps, rep = hunt_map.floor_route(region, spawns, entry, floors)
+    wps, rep = hunt_map.floor_route(region, spawns, entry, floors, box)
     print(f"  componente conexo: {rep['component']} tiles;"
           f" {len(rep['stairs'])} escada(s) dentro dele")
     for a, b in rep["stairs"]:
@@ -234,6 +252,7 @@ def map_route(hunt, centers):
     # conferencia final: todo waypoint andavel e dentro do retangulo copiado
     for w in wps:
         assert w in region.walk, f"waypoint {w} nao e' andavel"
+        assert w in comp0 or w in hunt_map.component_within(region, entry, floors, box), f"waypoint {w} fora do componente da entrada"
         assert x0 <= w[0] <= x1 and y0 <= w[1] <= y1 and w[2] in floors, f"waypoint {w} fora da instancia"
     per_floor = {z: sum(1 for w in wps if w[2] == z) for z in floors}
     print(f"  rota: {len(wps)} waypoints {per_floor}")
@@ -324,6 +343,15 @@ def main():
             bx0, by0, bx1, by1 = inst["bbox"]
             out.append("\t-- instancia: retangulo copiado para cada jogador (autopilot_instances.lua)")
             out.append(f"\tinstance = {{ x = {bx0}, y = {by0}, z = {inst['floor']}, width = {bx1 - bx0 + 1}, height = {by1 - by0 + 1}, floors = {inst.get('floors', 1)} }},")
+            if inst.get("dead_stairs"):
+                out.append("\t-- escadas do componente cujo destino nao entrou na copia: o copiador tira o item")
+                out.append("\t-- (ou troca o chao-escada por `ground`), senao ficava uma escada que nao sobe nem desce")
+                out.append("\tdeadStairs = {")
+                for d in inst["dead_stairs"]:
+                    ids = ", ".join(str(i) for i in d["ids"])
+                    g = f", ground = {d['ground']}" if d.get("ground") else ""
+                    out.append(f"\t\t{{ x = {d['x']}, y = {d['y']}, z = {d['z']}, ids = {{ {ids} }}{g} }},")
+                out.append("\t},")
             n_mon = sum(len(c[4]) for c in centers)
             out.append(f"\t-- {len(centers)} pontos de spawn do XML ({n_mon} monstros): nascem na instancia com o proprio spawntime, como no mapa")
             out.append("\tspawns = {")
