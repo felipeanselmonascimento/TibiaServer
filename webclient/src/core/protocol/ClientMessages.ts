@@ -205,3 +205,17 @@ export function encodeForgeRequest(action: number, convergence = false, firstIte
 export function encodeForgeHistory(page: number): Uint8Array {
   return new OutputMessage(4).addU8(ClientOpcode.ForgeBrowseHistory).addU16(0).addU8(page).toBytes();
 }
+
+/** categoria do reporte de bug (BUG_CATEGORY_* do Canary) */
+export const BUG_CATEGORY_MAP = 0;
+
+/**
+ * 0xE6 (ReportBug): categoria u8, texto e — so' na categoria "mapa" — a posicao. Mandamos
+ * SEMPRE como mapa com a posicao do jogador: e' o que faz o Player:onReportBug do datapack
+ * gravar "[Map position: x, y, z]" junto do comentario em data/reports/bugs/<nome>/report.txt.
+ */
+export function encodeReportBug(text: string, pos: Position, category = BUG_CATEGORY_MAP): Uint8Array {
+  const m = new OutputMessage(text.length + 12).addU8(ClientOpcode.ReportBug).addU8(category).addString(text);
+  if (category === BUG_CATEGORY_MAP) m.addU16(pos.x).addU16(pos.y).addU8(pos.z);
+  return m.toBytes();
+}

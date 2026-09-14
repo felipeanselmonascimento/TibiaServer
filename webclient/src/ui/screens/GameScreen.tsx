@@ -36,6 +36,7 @@ import { ImbuementWindow } from "../components/ImbuementWindow";
 import { ForgeWindow } from "../components/ForgeWindow";
 import { StashWindow } from "../components/StashWindow";
 import { CountDialog } from "../components/CountDialog";
+import { BugReportDialog } from "../components/BugReportDialog";
 import { dropCount } from "../input/moveCount";
 import { containerSlotPosition } from "@/core/game/Container";
 import { LoadingOverlay } from "../components/LoadingOverlay";
@@ -119,6 +120,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   /** mouse no mapa: preset do client de PC (so' desktop; o toque do celular tem regra propria) */
   const [mousePreset, setMousePreset] = useState<MousePreset>(() => mousePresetValue(settings.get(MOUSE_PRESET_SETTING)));
   const [rightTab, setRightTab] = useState<RightTab>("bag");
+  const [bugReportOpen, setBugReportOpen] = useState(false);
   const [mapFull, setMapFull] = useState(false);
   /**
    * tela de entrada: brasao pulsando por cima de tudo ate' (1) estar online, (2) o mapa ter
@@ -670,7 +672,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
   return (
     <main className={`screen screen-game shell${mobile ? " mobile" : ""}${mapFull && !mobile ? " full" : ""}`}>
       {!mobile && session && (
-        <Sidebar session={session} online={isOnline} tab={rightTab} onTab={(t) => { setRightTab(t); setMapFull(false); }} onHelper={() => openHelper()} onLeave={leave} />
+        <Sidebar session={session} online={isOnline} tab={rightTab} onTab={(t) => { setRightTab(t); setMapFull(false); }} onHelper={() => openHelper()} onBugReport={() => setBugReportOpen(true)} onLeave={leave} />
       )}
       <div className="sh-main">
         {!mobile && (
@@ -728,6 +730,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       {/* janela modal do servidor: por cima de TUDO, inclusive das outras janelas —
           o script Lua fica parado esperando a resposta */}
       {session && <ModalDialogWindow session={session} />}
+      {bugReportOpen && session && <BugReportDialog session={session} onClose={() => setBugReportOpen(false)} />}
       {session && scene && pendingMove && (
         <CountDialog item={pendingMove.item} max={pendingMove.max} scene={scene}
           onConfirm={(n) => { session.move(pendingMove.item, pendingMove.to, n); setPendingMove(null); }} onCancel={() => setPendingMove(null)} />
@@ -813,6 +816,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
             <button type="button" className="sh-btn" data-testid="wheel-button" disabled={!isOnline} onClick={() => session.openWheel()}><Icon name="wheel" />Roda</button>
             <button type="button" className="sh-btn" data-testid="store-button" disabled={!isOnline} onClick={() => session.openStore()}><Icon name="store" />Loja</button>
             <button type="button" className="sh-btn" data-testid="blessings-button" disabled={!isOnline} onClick={() => session.requestBlessings()}><Icon name="bless" />Bless</button>
+            <button type="button" className="sh-btn" data-testid="bugreport-button" disabled={!isOnline} onClick={() => setBugReportOpen(true)}><Icon name="flask" />Reportar bug</button>
             <button type="button" className="sh-btn" data-testid="dailyreward-button" disabled={!isOnline} onClick={() => session.openRewardWall()}><Icon name="coin" />Recompensa</button>
             <button type="button" className="sh-btn" data-testid="outfit-button" disabled={!isOnline} onClick={() => session.requestOutfit()}><Icon name="outfit" />Outfit</button>
           </div>

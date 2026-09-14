@@ -1,0 +1,19 @@
+/* janela "Reportar bug" (0xE6) */
+.panel-box.md-window.bug-dialog { width: min(440px, 94vw); }
+.bug-text { width: 100%; resize: vertical; min-height: 96px; font: inherit; font-size: 13px; line-height: 1.4; padding: 9px 11px; border-radius: 8px;
+  background: #0d121b; border: 1px solid #232c3b; color: #e8eef7; box-sizing: border-box; }
+.bug-text:focus { outline: none; border-color: var(--gold, #e8c15c); }
+.bug-meta { display: flex; justify-content: space-between; font-size: 11px; color: #8d99ad; }
+
+/* confirmacao: anel que se fecha + check que se desenha + texto que sobe */
+.bug-done { display: grid; place-items: center; gap: 4px; padding: 14px 0 8px; text-align: center; color: #cfd8e6; font-size: 12.5px; }
+.bug-done b { color: #e8eef7; font-size: 15px; margin-top: 6px; animation: bug-rise .45s ease-out .5s both; }
+.bug-done span { animation: bug-rise .45s ease-out .65s both; }
+.bug-check { width: 64px; height: 64px; }
+.bug-check-ring { stroke: #4fd07a; stroke-width: 3; stroke-dasharray: 151; stroke-dashoffset: 151; animation: bug-draw .55s ease-out forwards; }
+.bug-check-mark { stroke: #4fd07a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; stroke-dashoffset: 36;
+  transform-origin: 50% 50%; animation: bug-draw .35s ease-out .45s forwards, bug-pop .3s ease-out .8s; }
+@keyframes bug-draw { to { stroke-dashoffset: 0; } }
+@keyframes bug-pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes bug-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bug-check-ring, .bug-check-mark, .bug-done b, .bug-done span { animation: none; stroke-dashoffset: 0; opacity: 1; } }

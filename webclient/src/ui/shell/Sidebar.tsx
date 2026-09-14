@@ -12,6 +12,7 @@ export interface SidebarProps {
   tab: RightTab;
   onTab(tab: RightTab): void;
   onHelper(): void;
+  onBugReport(): void;
   onLeave(): void;
 }
 
@@ -31,7 +32,7 @@ function NavItem({ icon, label, active, danger, disabled, testId, onClick }: { i
  * NAO tem item de Cacada (tirado a pedido do Felipe em 2026-09-12): a aba "Automacao" da coluna
  * da direita e' o mesmo destino, e o mapa ja' tem o botao "Escolher hunt".
  */
-export function Sidebar({ session, online, tab, onTab, onHelper, onLeave }: SidebarProps) {
+export function Sidebar({ session, online, tab, onTab, onHelper, onBugReport, onLeave }: SidebarProps) {
   const p = session.player;
   const s = p.stats;
   const name = p.name || "—";
@@ -61,6 +62,7 @@ export function Sidebar({ session, online, tab, onTab, onHelper, onLeave }: Side
       <NavItem icon="outfit" label="Outfit" disabled={!online} testId="outfit-button" onClick={() => session.requestOutfit()} />
       <div className="sb-spacer" />
       <NavItem icon="settings" label="Opções" active={tab === "more"} onClick={() => onTab("more")} />
+      <NavItem icon="flask" label="Reportar bug" disabled={!online} testId="bugreport-button" onClick={onBugReport} />
       <NavItem icon="logout" label="Sair" danger testId="leave-button" onClick={onLeave} />
     </aside>
   );

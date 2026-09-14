@@ -59,6 +59,8 @@ export const ClientOpcode = {
   OpenWheel: 0x61,
   /** 0x62: aplica a roda (36 x u16 de pontos + 4 vessels) */
   SaveWheel: 0x62,
+  /** 0xE6: reporte de bug (parseBugReport do Canary: categoria u8, texto, posicao se categoria = mapa) */
+  ReportBug: 0xe6,
   /** 0xE7: acoes de gema do atelier (destroy/reveal/switch/lock/improve) */
   WheelGemAction: 0xe7,
   CancelAttackAndFollow: 0xbe,
