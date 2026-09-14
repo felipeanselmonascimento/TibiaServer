@@ -44,6 +44,8 @@ export const ClientOpcode = {
   BuyItem: 0x7a,
   SellItem: 0x7b,
   CloseNpcTrade: 0x7c,
+  /** 0x91: lista de loot ignorado/aceito (parseQuickLootBlackWhitelist do Canary) */
+  QuickLootBlackWhitelist: 0x91,
   Talk: 0x96,
   RequestChannels: 0x97,
   JoinChannel: 0x98,

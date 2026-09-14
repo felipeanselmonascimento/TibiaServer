@@ -9,6 +9,7 @@ import { ThingCategory } from "../assets/ThingTypes";
 import type { ThingTypes } from "../assets/ThingTypes";
 import { GameMap } from "./GameMap";
 import { LocalPlayer } from "./LocalPlayer";
+import { LootFilter } from "./LootFilter";
 import { DIRECTION_DELTA, Direction, isDiagonal, positionEquals, type DirectionValue, type Position, type RouteNode } from "./Position";
 import { EventBus } from "../events/EventBus";
 import { Chat } from "./Chat";
@@ -23,7 +24,7 @@ import { findPath, knownPrefix, classifyStep } from "./Pathfinder";
 import { Hotkeys, type Hotkey } from "./Hotkeys";
 import type { NpcTradeOffer, VipEntry } from "../protocol/GameParser";
 import type { Outfit, OutfitWindowData } from "./Outfit";
-import { encodeAimAtTarget, encodeStashStow, encodeStashWithdraw, encodeForgeHistory, encodeForgeRequest, encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests, encodeReportBug } from "../protocol/ClientMessages";
+import { encodeAimAtTarget, encodeStashStow, encodeStashWithdraw, encodeForgeHistory, encodeForgeRequest, encodeApplyImbuement, encodeClearImbuement, encodeImbuementAction, encodeBuyStoreOffer, encodeOpenStore, encodeOpenTransactionHistory, encodeRequestTransactionHistory, encodeStoreOffers, encodeMarketAcceptOffer, encodeMarketBrowse, encodeMarketCancelOffer, encodeMarketCreateOffer, encodeCharacterInfoRequest, encodeBestiaryOverview, encodeBestiarySearch, encodeBestiaryTracker, encodeBuyCharmRune, encodeChangeOutfit, encodePreyAction, encodeToggleMount, encodeTrackedQuests, encodeReportBug, encodeQuickLootBlackWhitelist, QUICKLOOT_SKIPPED } from "../protocol/ClientMessages";
 import { Bestiary } from "./Bestiary";
 import { CharacterInfo } from "./CharacterInfo";
 import { Market, MarketRequest } from "./Market";
@@ -209,6 +210,8 @@ export const TalkMode = { Say: 1, Whisper: 2, Yell: 3, PrivateTo: 5, Channel: 7,
 export class GameSession {
   readonly map = new GameMap();
   readonly player = new LocalPlayer();
+  /** itens que a Loot Pouch / quick loot deixam no corpo (por personagem, no localStorage) */
+  readonly lootFilter = new LootFilter();
   readonly chat = new Chat();
   /** rotulos sobre o mapa (look verde, aviso vermelho, status): game_textmessage */
   readonly screen = new ScreenMessages();
@@ -410,7 +413,7 @@ export class GameSession {
         onFeatures: (f) => this.logger.info(`features do servidor: ${[...f].join(",")}`),
         onChallenge: (ts, rand) => this.sendLogin(ts, rand),
         onPendingGame: () => { this.setState("pending"); this.send(new OutputMessage(2).addU8(ClientOpcode.EnterGame).toBytes()); },
-        onEnterGame: () => { this.setState("online"); this.hunt.start(this.now()); this.sendAimAtTarget(true); this.sendExtendedOpcode(MARKET_AVG_OPCODE, "get"); },
+        onEnterGame: () => { this.setState("online"); this.hunt.start(this.now()); this.sendAimAtTarget(true); this.lootFilter.load(this.player.id); this.sendLootFilter(); this.sendExtendedOpcode(MARKET_AVG_OPCODE, "get"); },
         onLoginSuccess: (id) => this.logger.info(`login ok, player id ${id}`),
         onLoginError: (m) => { this.chat.push("server", "warning", m, this.now()); this.setState("error", m); },
         onLoginAdvice: (m) => this.chat.push("server", "info", m, this.now()),
@@ -1164,6 +1167,19 @@ export class GameSession {
   /** alguma janela modal (outfit, quest log, prey) esta' aberta — o teclado do mapa fica desligado */
   get modalOpen(): boolean { return this.dailyReward.open || this.outfitWindow !== null || this.questLogOpen || this.preyOpen || this.bestiaryOpen || this.characterOpen || this.market.open || this.store.open || this.blessings.open || this.imbuing.open || this.forge.open || this.vocationOpen || this.gifts.open || this.proficiency.open || this.taskBoard.open || this.wheel.open; }
   closeModal(): void { this.finishWindow(); this.dailyReward.close(); this.stash.close(); this.gifts.open = false; this.outfitWindow = null; this.questLogOpen = false; this.preyOpen = false; this.bestiaryOpen = false; this.characterOpen = false; this.proficiency.open = false; this.taskBoard.open = false; this.taskBoard.prefOpen = false; this.wheel.open = false; if (this.market.open) this.leaveMarket(); this.store.close(); this.changed(); }
+
+  // ------------------------------------------------------------------ filtro de loot (0x91)
+  /** manda a lista inteira: o Canary substitui a anterior (nao ha' "adicionar um") */
+  sendLootFilter(): void {
+    if (!this.isOnline) return;
+    this.send(encodeQuickLootBlackWhitelist(QUICKLOOT_SKIPPED, this.lootFilter.list()));
+  }
+  /** liga/desliga "nao pegar com a Loot Pouch" para um item id; reenvia e redesenha */
+  setLootSkip(itemId: number, skip: boolean): void {
+    if (skip) this.lootFilter.add(itemId); else this.lootFilter.remove(itemId);
+    this.sendLootFilter(); this.changed();
+  }
+  clearLootSkip(): void { this.lootFilter.clear(); this.sendLootFilter(); this.changed(); }
 
   // ------------------------------------------------------------------ reporte de bug (0xE6)
   /** manda o texto com a posicao atual; o servidor grava em data/reports/bugs/<nome>/report.txt */

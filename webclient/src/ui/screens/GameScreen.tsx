@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEve
 import { useServices } from "../ServicesContext";
 import { useSessionStore } from "@/state/sessionStore";
 import { useGameSession } from "../hooks/useGameSession";
+import type { GameSession } from "@/core/game/GameSession";
 import { Direction, positionEquals, type DirectionValue, type Position } from "@/core/game/Position";
 import type { Item, Thing } from "@/core/game/Thing";
 import type { Container } from "@/core/game/Container";
@@ -37,6 +38,7 @@ import { ForgeWindow } from "../components/ForgeWindow";
 import { StashWindow } from "../components/StashWindow";
 import { CountDialog } from "../components/CountDialog";
 import { BugReportDialog } from "../components/BugReportDialog";
+import { LootFilterPanel } from "../components/LootFilterPanel";
 import { dropCount } from "../input/moveCount";
 import { containerSlotPosition } from "@/core/game/Container";
 import { LoadingOverlay } from "../components/LoadingOverlay";
@@ -93,6 +95,12 @@ interface Menu { x: number; y: number; entries: MenuEntry[] }
  * direito = menu (olhar/usar/abrir/atacar/seguir). Teclado: setas/WASD/numpad,
  * Ctrl+seta vira, Enter foca o chat, Esc para de atacar.
  */
+/** entrada do menu do item: liga/desliga o "nao pegar com a Loot Pouch" (lista do LootFilter, 0x91) */
+function lootSkipEntry(session: GameSession, itemId: number): MenuEntry {
+  const skipped = session.lootFilter.has(itemId);
+  return { label: skipped ? "Voltar a pegar com a Loot Pouch" : "Não pegar com a Loot Pouch", onClick: () => session.setLootSkip(itemId, !skipped) };
+}
+
 export function GameScreen({ onLeave }: { onLeave(): void }) {
   const { createMapRenderer, settings } = useServices();
   const character = useSessionStore((s) => s.selectedCharacter);
@@ -553,6 +561,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
         else if (t.type.isUsable || t.type.isForceUse) entries.push({ label: "Usar", onClick: () => session.use(t) });
         if (t.type.flags.ro) entries.push({ label: "Girar", onClick: () => session.rotate(t) });
         if (!t.type.isNotMoveable) entries.push({ label: "Trazer ate' mim", onClick: () => session.move(t, session.player.visualPosition, t.count) });
+        if (t.type.isPickupable) entries.push(lootSkipEntry(session, t.id));
       }
     }
     if (positionEquals(pos, session.player.visualPosition)) {
@@ -591,6 +600,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       }
     }
     if (!item.type.isNotMoveable) entries.push({ label: "Largar no chao", onClick: () => session.move(item, session.player.visualPosition, item.count) });
+    entries.push(lootSkipEntry(session, item.id));
     setMenu({ x: at.x, y: at.y, entries });
   };
 
@@ -666,6 +676,7 @@ export function GameScreen({ onLeave }: { onLeave(): void }) {
       <OptionsPanel ambient={ambient} onAmbient={changeAmbient}
         mouse={mobile ? undefined : { preset: mousePreset, onPreset: changeMousePreset }} />
       <HotkeysPanel session={session} onChange={saveHotkeys} />
+      <LootFilterPanel session={session} scene={scene} />
     </>
   );
 

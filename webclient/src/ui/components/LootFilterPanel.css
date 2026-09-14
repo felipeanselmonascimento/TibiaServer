@@ -1,0 +1,11 @@
+/* Loot ignorado (aba Opcoes / Mais) */
+.lootfilter .lf-hint { margin: 0 0 8px; line-height: 1.4; }
+.lf-lista { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lf-lista li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; background: rgba(255, 255, 255, .035); border: 1px solid var(--sh-line, #2c3646); }
+.lf-ico { width: 30px; height: 30px; display: grid; place-items: center; flex: none; background: #0d121b; border-radius: 6px; }
+.lf-nome { flex: 1; min-width: 0; font-size: 12px; color: var(--text, #e8eef7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+.lf-x { flex: none; width: 26px; height: 26px; font: inherit; font-size: 15px; line-height: 1; border-radius: 7px; cursor: pointer;
+  background: #1b2230; border: 1px solid #3a4658; color: #cfd8e6; }
+.lf-x:hover { background: #3a2226; border-color: #6a2f36; color: #fff; }
+.lf-limpar { width: 100%; }
+@media (pointer: coarse) { .lf-x { width: 34px; height: 34px; } }

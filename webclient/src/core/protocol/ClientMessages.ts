@@ -219,3 +219,14 @@ export function encodeReportBug(text: string, pos: Position, category = BUG_CATE
   if (category === BUG_CATEGORY_MAP) m.addU16(pos.x).addU16(pos.y).addU8(pos.z);
   return m.toBytes();
 }
+
+/** filtro do quick loot (QuickLootFilter_t do Canary): 0 = a lista e' o que se IGNORA, 1 = so' a lista entra */
+export const QUICKLOOT_SKIPPED = 0;
+export const QUICKLOOT_ACCEPTED = 1;
+
+/** 0x91 (QuickLootBlackWhitelist): filtro u8, quantidade u16 e um u16 por item id */
+export function encodeQuickLootBlackWhitelist(filter: number, itemIds: number[]): Uint8Array {
+  const m = new OutputMessage(4 + itemIds.length * 2).addU8(ClientOpcode.QuickLootBlackWhitelist).addU8(filter).addU16(itemIds.length);
+  for (const id of itemIds) m.addU16(id);
+  return m.toBytes();
+}
