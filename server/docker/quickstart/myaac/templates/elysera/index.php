@@ -24,7 +24,8 @@ $elyMenus = [
 	],
 	'Biblioteca' => [
 		['Server Info', 'ots-info'],
-		['Downloads', 'downloads'],
+		// Downloads saiu do menu: o launcher foi aposentado (2026-09-14), o jogo
+		// e' pelo navegador (ELY_PLAY_URL). A pagina segue de pe' e redireciona.
 		['Regras', 'rules'],
 	],
 	'Comunidade' => [
@@ -41,6 +42,9 @@ $elyMenus = [
 ];
 
 $elyActive = defined('PAGE') ? PAGE : '';
+
+// Onde se joga: o webclient (beta). O launcher foi aposentado em 2026-09-14.
+$elyPlayUrl = 'https://play.elysera.online/beta/';
 
 // ===== dados do rail (todas guardadas: sem banco, o layout sobrevive) =====
 $elyOnline = null; $elyTop5 = []; $elyBoostCreature = null; $elyBoostBoss = null; $elyRecord = null;
@@ -186,9 +190,9 @@ function ely_title($title) {
 				</div>
 			</div>
 
-			<a class="ely-download" href="<?php echo getLink('downloads'); ?>">
-				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 3v12M6 11l6 5 6-5"/><path d="M4 20h16"/></svg>
-				Baixar o launcher
+			<a class="ely-download" href="<?php echo $elyPlayUrl; ?>">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>
+				Jogar no navegador
 			</a>
 
 			<?php foreach ($elyMenus as $catName => $items): ?>
@@ -213,7 +217,7 @@ function ely_title($title) {
 		<div class="ely-center">
 
 			<div class="ely-topbar">
-				<a href="<?php echo getLink('downloads'); ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffb72d" stroke-width="2.2"><path d="M12 3v12M6 11l6 5 6-5"/><path d="M4 20h16"/></svg> Download</a>
+				<a href="<?php echo $elyPlayUrl; ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="#ffb72d"><path d="M7 4v16l13-8z"/></svg> Jogar</a>
 				<a href="<?php echo getLink('online'); ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7ec46a" stroke-width="2.2"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.4c2.3.2 4 1.7 4.5 4.1"/></svg>
 					<?php if ($elyOnline !== null): ?><span class="num"><?php echo $elyOnline; ?></span>&nbsp;Online<?php else: ?>Quem está online<?php endif; ?></a>
 				<span style="margin-left: auto; display: inline-flex; align-items: center;">
