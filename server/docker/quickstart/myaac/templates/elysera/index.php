@@ -11,9 +11,9 @@ global $db;
 
 // ===== menu (estatico de proposito: e a lista do que temos) =====
 $elyMenus = [
-	'News' => [
-		['Últimas notícias', 'news'],
-	],
+	// Caixa NEWS vazia a pedido do Felipe (2026-09-14): a caixa continua no
+	// menu lateral, sem item dentro (a logo ja leva para as noticias).
+	'News' => [],
 	'Conta' => [
 		['Gerenciar conta', 'account/manage'],
 		['Criar conta', 'account/create'],
@@ -294,7 +294,7 @@ function ely_title($title) {
 	<!-- ==== rodape ==== -->
 	<div class="ely-footer">
 		<div class="ely-footer-grid">
-			<?php foreach ($elyMenus as $catName => $items): ?>
+			<?php foreach ($elyMenus as $catName => $items): if (!$items) continue; ?>
 			<div class="col">
 				<div class="h"><?php echo mb_strtoupper($catName); ?></div>
 				<?php foreach ($items as $it): ?><a href="<?php echo getLink($it[1]); ?>"><?php echo $it[0]; ?></a><?php endforeach; ?>
