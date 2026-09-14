@@ -184,6 +184,11 @@ export class HelperEngine {
 
   private cycle(): void {
     if (!this.host.isOnline()) return;
+    // PRIORIDADE 1: paralisado, a haste sai antes de qualquer outra checagem, em todo tick
+    // (50 ms), nao so' a cada 500 ms — e' o que tira o personagem da paralisia
+    if (this.hastePending()) {
+      try { this.checkAutoHaste(); } catch (e) { this.note(`erro em haste: ${(e as Error).message}`); }
+    }
     for (const name of Object.keys(INTERVALS) as CheckName[]) {
       this.elapsed[name] += CYCLE_MS;
       if (this.elapsed[name] < INTERVALS[name]) continue;
@@ -467,6 +472,8 @@ export class HelperEngine {
    */
   private renewStances(): void {
     if (!this.config.magicShooterEnabled) { this.reason("stance", ""); return; }
+    // stance e' do grupo de suporte, o mesmo da haste: paralisado, a haste tem a vez
+    if (this.hastePending()) { this.reason("stance", "esperando a haste (paralisado)"); return; }
     const profile = this.profile;
     const list = this.stancesFor();
     const p = this.player;
@@ -571,6 +578,16 @@ export class HelperEngine {
   }
 
   // ------------------------------------------------------------------ haste
+  /** paralisado com auto haste configurado e a haste ainda nao de volta: a haste e' prioridade 1 */
+  private hastePending(): boolean {
+    if (!this.enabled) return false;
+    const h = this.config.haste[0];
+    if (!h || !h.enabled || h.id === 0) return false;
+    const paralyzed = (this.player.states & (1n << BigInt(ICON_PARALYZE))) !== 0n;
+    const hasted = (this.player.states & (1n << BigInt(ICON_HASTE))) !== 0n;
+    return paralyzed && !hasted;
+  }
+
   private checkAutoHaste(): void {
     if (!this.enabled) return;
     const h = this.config.haste[0];

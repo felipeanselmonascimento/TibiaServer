@@ -396,3 +396,30 @@ describe("auto haste olha os icones do 0xA2", () => {
     expect(w.log.filter((l) => l === "say utani hur").length).toBe(1);
   });
 });
+
+describe("paralisado, a haste e' prioridade 1", () => {
+  const hasteId = () => new SpellCatalog().byName("Haste")!.id;
+  it("sai no PRIMEIRO tick (50 ms), antes da cura, mesmo com a vida abaixo da regra de cura", () => {
+    const w = world();
+    const ico = w.engine.catalog.spells.find((s) => s.words === "exura ico")!.id;
+    w.engine.setEnabled(true);
+    w.engine.update((c) => { c.haste = [{ enabled: true, safecast: true, id: hasteId() }]; c.spells[0] = { id: ico, percent: 60 }; });
+    w.player.stats.health = 300; // 30%: a cura esta' devida
+    w.player.states = 1n << 5n; // paralisado
+    w.tick(50);
+    expect(w.log[0]).toBe("say utani hur"); // antes de qualquer outra fala
+    w.tick(300);
+    expect(w.log).toContain("say exura ico"); // a cura vem logo atras (outro grupo)
+  });
+  it("stance espera a haste enquanto paralisado (mesmo grupo de suporte)", () => {
+    const w = world();
+    const rage = w.engine.catalog.byName("Blood Rage")!;
+    w.engine.setEnabled(true);
+    w.engine.update((c) => { c.haste = [{ enabled: true, safecast: true, id: hasteId() }]; c.magicShooterEnabled = true; c.shooterProfiles.Default!.instance = rage.id; });
+    w.player.states = 1n << 5n;
+    w.tick(1100);
+    expect(w.log.filter((l) => l === "say utito tempo").length).toBe(0);
+    expect(w.log.filter((l) => l === "say utani hur").length).toBe(1);
+    expect(w.engine.status.reasons.stance).toBe("esperando a haste (paralisado)");
+  });
+});
